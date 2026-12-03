@@ -360,6 +360,13 @@ fn open_composite_keeps_its_members() {
     assert_eq!(r.context.bodies.len(), 1, "closed consumes the members");
     let comp = &r.display.bodies[0];
     assert!(comp.composite.as_ref().is_some_and(|i| i.closed) && !comp.mesh.indices.is_empty());
+    // Live rc56-cp-then-fillet s16: a closed composite's edge is still its member's ("Part 1").
+    let count = |refs: &[Reference]| refs.iter().fold(std::collections::BTreeMap::<String, usize>::new(), |mut m, x| {
+        *m.entry(comp.composite_member_name(x).unwrap_or("?").to_string()).or_default() += 1;
+        m
+    });
+    let parts = |n: usize| [("Part 1".to_string(), n), ("Part 2".to_string(), n)].into_iter().collect::<std::collections::BTreeMap<_, _>>();
+    assert_eq!((count(&comp.face_refs), count(&comp.edge_refs), count(&comp.vertex_refs)), (parts(6), parts(12), parts(8)));
 }
 
 /// P1 COMPOSITE-LATER-FEATURE (psui 11-01): a Fillet on an edge of an open composite's member filleted the composite

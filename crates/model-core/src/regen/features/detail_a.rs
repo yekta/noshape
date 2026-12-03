@@ -599,6 +599,37 @@ fn propagate_tangent_faces(shape: &Shape, seed: &[usize], pull: DVec3, angle: f6
 
 // ------------------------------------------------------------------ face blend
 
+/// A rolling ball of `radius` along a straight edge between two planar faces touches each face `radius / tan(θ/2)`
+/// from the edge (θ the angle between them): past the far side of either face it touches no wall.
+fn ball_overruns_walls(shape: &Shape, edges: &[usize], radius: f64) -> FResult<bool> {
+    let edge_faces = shape.edge_faces()?;
+    for &ei in edges {
+        let Ok(k::Curve::Line { origin, direction }) = shape.sub_shape(ShapeType::Edge, ei)?.edge_curve() else { continue };
+        let dir = direction.normalize();
+        let Some([f1, f2]) = edge_faces.get(ei).and_then(|fs| <[u32; 2]>::try_from(fs.as_slice()).ok()) else { continue };
+        let mut walls = Vec::new();
+        for f in [f1, f2] {
+            let face = shape.sub_shape(ShapeType::Face, f as usize)?;
+            if face.face_plane()?.is_none() {
+                return Ok(false);
+            }
+            let across = |p: DVec3| (p - origin) - dir * (p - origin).dot(dir);
+            let far = face.vertices().iter().filter_map(|v| v.vertex_point().ok()).map(across).max_by(|a, b| a.length().total_cmp(&b.length()));
+            let Some(far) = far.filter(|v| v.length() > 1e-9) else { return Ok(false) };
+            walls.push(far);
+        }
+        let theta = walls[0].angle_between(walls[1]);
+        if theta < 1e-6 {
+            continue;
+        }
+        let touch = radius / (theta / 2.0).tan();
+        if walls.iter().any(|w| touch > w.length() + 1e-7) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 pub fn face_blend(ev: &mut EvalCtx) -> FResult<()> {
     use crate::regen::eval::err_at;
     // std's checkParameters, in its order (live 2333's texts and fields).
@@ -822,6 +853,10 @@ pub fn face_blend(ev: &mut EvalCtx) -> FResult<()> {
             super::blend_section::section_blend(ev, bi, &edges, &spec).map_err(blend_failed)?;
             done = true;
             continue;
+        }
+        // The ball has to touch both walls (live fb90-r20: Radius 20 on a 10 mm high front face).
+        if ball_overruns_walls(&body.shape, &edges, radius)? {
+            return crate::regen::eval::err_at(&["side1", "side2"], crate::regen::custom_features::error_text("FACE_BLEND_DIMENSION_TOO_LARGE"));
         }
         let shapes: Vec<Shape> = edges.iter().filter_map(|e| body.shape.sub_shape(ShapeType::Edge, *e).ok()).collect();
         let res = k::fillet_checked(&body.shape, &shapes, &[radius]).map_err(kerr("Failed to blend faces."))?;

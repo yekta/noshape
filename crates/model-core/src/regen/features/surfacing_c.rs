@@ -420,8 +420,9 @@ pub fn constrained_surface(ev: &mut EvalCtx) -> FResult<()> {
     let tol = ev.length("tolerance").unwrap_or(1e-5).max(1e-9);
     let opts = k::SurfaceFitOptions { tolerance: tol, interpolate: !mesh, smooth: ev.is("optimize", "SMOOTH") };
     let fit = k::fit_surface(&points, &normals, &opts).map_err(|e| fe(format!("The surface could not be fitted: {e}")))?;
+    // The disabled Maximum deviation field shows it; the feature stays ok (live cs105-tol-small, cs62-tolerance).
     if ev.bool("computeDeviation") {
-        ev.warnings.push(format!("Maximum deviation: {}", noshape_units::format_quantity(noshape_units::Quantity::meters(fit.max_deviation), ev.units)));
+        ev.computed.push(("maxDeviation".into(), crate::display::ComputedValue::Length(fit.max_deviation)));
     }
     let name: Name = Arc::new(TopoName::face(ev.feature, Role::New(0)));
     ev.apply_operation(vec![NamedShape::new(fit.face, vec![name])], "NEW", None, BodyKind::Surface)

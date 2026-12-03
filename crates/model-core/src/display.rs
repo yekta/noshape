@@ -278,10 +278,36 @@ pub struct BodyDisplay {
 /// A Composite part's members (Help PartStudio__composite_part). An open
 /// composite keeps them as parts of their own (its body is not drawn: the
 /// members are); a closed one consumed them.
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct CompositeInfo {
     pub members: Vec<BodyId>,
     pub closed: bool,
+    /// The members' part names (a closed composite consumed them; its picks are still theirs: live rc56-cp-then-fillet
+    /// s16, an edge's owner "Part 1").
+    #[serde(default)]
+    pub member_names: Vec<String>,
+    /// The member (index in `members`) each face, edge and vertex of the composite's shape came from.
+    #[serde(default)]
+    pub face_members: Vec<u32>,
+    #[serde(default)]
+    pub edge_members: Vec<u32>,
+    #[serde(default)]
+    pub vertex_members: Vec<u32>,
+}
+
+impl BodyDisplay {
+    /// The name of the composite member a face, edge or vertex of this composite part came from.
+    pub fn composite_member_name(&self, r: &Reference) -> Option<&str> {
+        let c = self.composite.as_ref()?;
+        let (refs, members) = match r {
+            Reference::Face(_) => (&self.face_refs, &c.face_members),
+            Reference::Edge(_) => (&self.edge_refs, &c.edge_members),
+            Reference::Vertex(_) => (&self.vertex_refs, &c.vertex_members),
+            _ => return None,
+        };
+        let i = refs.iter().position(|x| x == r)?;
+        c.member_names.get(*members.get(i)? as usize).map(String::as_str)
+    }
 }
 
 /// Constraint state of a sketch entity (drives color).

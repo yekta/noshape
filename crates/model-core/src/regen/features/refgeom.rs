@@ -509,20 +509,25 @@ fn composite_body(members: &[Arc<Body>], id: BodyId, name: String, color: usize,
     let mut faces = vec![fallback(); nf];
     let mut edges = vec![fallback(); ne];
     let mut vertices = vec![fallback(); nv];
-    for m in members {
+    let (mut face_members, mut edge_members, mut vertex_members) = (vec![0u32; nf], vec![0u32; ne], vec![0u32; nv]);
+    for (mi, m) in members.iter().enumerate() {
+        let mi = mi as u32;
         for (i, f) in m.shape.faces().iter().enumerate() {
             if let (Some(j), Some(n)) = (compound.index_of(f, ShapeType::Face), m.faces.get(i)) {
                 faces[j] = n.clone();
+                face_members[j] = mi;
             }
         }
         for (i, e) in m.shape.edges().iter().enumerate() {
             if let (Some(j), Some(n)) = (compound.index_of(e, ShapeType::Edge), m.edges.get(i)) {
                 edges[j] = n.clone();
+                edge_members[j] = mi;
             }
         }
         for (i, v) in m.shape.vertices().iter().enumerate() {
             if let (Some(j), Some(n)) = (compound.index_of(v, ShapeType::Vertex), m.vertices.get(i)) {
                 vertices[j] = n.clone();
+                vertex_members[j] = mi;
             }
         }
     }
@@ -536,7 +541,14 @@ fn composite_body(members: &[Arc<Body>], id: BodyId, name: String, color: usize,
     let mut body = Body::new(id, name, kind, compound, faces, color, feature);
     body.edges = edges;
     body.vertices = vertices;
-    body.composite = Some(crate::display::CompositeInfo { members: members.iter().map(|b| b.id.clone()).collect(), closed });
+    body.composite = Some(crate::display::CompositeInfo {
+        members: members.iter().map(|b| b.id.clone()).collect(),
+        closed,
+        member_names: members.iter().map(|b| b.name.clone()).collect(),
+        face_members,
+        edge_members,
+        vertex_members,
+    });
     body
 }
 

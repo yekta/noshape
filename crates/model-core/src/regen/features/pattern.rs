@@ -2501,6 +2501,11 @@ pub fn transform(ev: &mut EvalCtx) -> FResult<()> {
     if bodies.is_empty() && conn_refs.is_empty() {
         return crate::regen::eval::err_at(&["entities"], "Cannot resolve entities.");
     }
+    // A point clicked on an edge resolves to nothing in Line or points: "Missing Edge point" (live tr96-line).
+    if ev.is("transformType", "TRANSLATION_ENTITY") {
+        let implicit: Vec<Reference> = ev.query("transformLine").iter().filter(|r| matches!(r, Reference::Implicit { .. })).cloned().collect();
+        ev.refused.extend(implicit);
+    }
     let t = transform_of(ev)?;
     let copy = t.is_none() || ev.bool("makeCopy");
     let t = t.unwrap_or(k::Transform::Translate(DVec3::ZERO));

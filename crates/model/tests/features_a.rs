@@ -1312,6 +1312,14 @@ fn face_blend_adjacent_faces() {
     let st = res.display.features.last().unwrap();
     assert!(st.status == FeatureStatus::Error && st.message.as_deref() == Some("Side 1 direction is invalid."), "{:?}", st.message);
     assert_eq!(res.context.bodies[0].faces.len(), 6);
+    // Live fb90-r20: a radius twice the side's height touches no side wall: FACE_BLEND_DIMENSION_TOO_LARGE, both
+    // sides red, the part as it was.
+    t.set(fb, "flipSide1", b(false));
+    t.set(fb, "radius", e("40 mm"));
+    let res = t.regen();
+    let st = res.display.features.last().unwrap();
+    assert_eq!((st.status, st.message.as_deref(), st.faulty.clone()), (FeatureStatus::Error, Some("Provided dimension is too large."), vec!["side1".to_string(), "side2".to_string()]));
+    assert_eq!(res.context.bodies[0].faces.len(), 6);
 }
 
 /// Face blend's Adjacent propagation carries the blend on only along edges as convex or concave as the picked faces'

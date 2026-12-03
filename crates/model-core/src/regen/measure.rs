@@ -1121,7 +1121,7 @@ mod tests {
     fn a_composite_parts_member_owns_its_entities() {
         let a = k::make_box(&k::Plane::xy(), 2.0, 4.0, 6.0).unwrap();
         let mut composite = body(1, a.clone());
-        Arc::get_mut(&mut composite).unwrap().composite = Some(crate::display::CompositeInfo { members: vec![BodyId { feature: FeatureId(1), index: 0 }], closed: false });
+        Arc::get_mut(&mut composite).unwrap().composite = Some(crate::display::CompositeInfo { members: vec![BodyId { feature: FeatureId(1), index: 0 }], closed: false, ..Default::default() });
         let ctx = Context { bodies: vec![body(0, a), composite].into(), ..Default::default() };
         assert_eq!(owners(&ctx, |_| true).iter().map(|b| b.id.index).collect::<Vec<_>>(), vec![0], "the member, not the composite too");
         assert_eq!(owners(&ctx, |b| b.composite.is_some()).iter().map(|b| b.id.index).collect::<Vec<_>>(), vec![1], "the composite when only it holds it");

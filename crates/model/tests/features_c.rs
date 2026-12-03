@@ -1072,7 +1072,10 @@ fn constrained_surface_from_points_and_mesh() {
         }
     }
     assert!(worst < 1e-5, "deviation {worst}");
-    assert!(r.display.features.last().unwrap().message.as_deref().unwrap_or("").contains("deviation"));
+    // Live cs105-tol-small: the feature stays ok and the disabled Maximum deviation field shows the value.
+    let st = r.display.features.last().unwrap();
+    assert!(st.status == FeatureStatus::Ok && st.message.is_none(), "{:?} {:?}", st.status, st.message);
+    assert!(matches!(st.computed("maxDeviation"), Some(noshape_model::display::ComputedValue::Length(d)) if *d < 1e-5), "{:?}", st.computed);
 
     // Mesh mode: fit the top face vertices of a box-shaped mesh-like part.
     let mut s = Studio::new();
@@ -1354,6 +1357,28 @@ fn unfold_then_refold_restores_the_part() {
     let bb2 = r.context.bodies[0].shape.bounding_box(true).unwrap();
     assert!((bb2.max - bb0.max).length() < 1e-6 && (bb2.min - bb0.min).length() < 1e-6, "refolded {bb2:?} vs {bb0:?}");
     assert!(near(volume(&r, 0), v0, 1e-12), "refold volume {} vs {v0}", volume(&r, 0));
+}
+
+/// Transform, Translate by line with the top front edge clicked at its middle (live tr96-line): the point resolves to
+/// nothing, so the chip is "Missing Edge point" and the feature fails with Part 1 unmoved.
+#[test]
+fn a_transform_line_from_an_edge_point_is_missing() {
+    use noshape_model::reference::Inference;
+    let mut s = block();
+    let r = s.ok();
+    let (id, edge) = (r.context.bodies[0].id.clone(), edge_near(&r, 0, DVec3::new(0.05, 0.0, 0.025)));
+    let point = Reference::Implicit { on: Box::new(edge), inference: Inference::Midpoint };
+    let picked = point.clone();
+    s.add("transform", move |pv| {
+        pv.set("entities", ParamValue::Query(vec![Reference::Body(id)]));
+        pv.set("transformType", ParamValue::Enum("TRANSLATION_ENTITY".into()));
+        pv.set("transformLine", ParamValue::Query(vec![picked]));
+    });
+    let r = s.regen();
+    let st = r.display.features.last().unwrap();
+    assert_eq!((st.status, st.missing_refs.clone()), (FeatureStatus::Error, vec![point]));
+    let bb = r.context.bodies[0].shape.bounding_box(true).unwrap();
+    assert!(near(bb.min.x, 0.0, 1e-9) && near(bb.max.z, 0.025, 1e-9), "unmoved: {bb:?}");
 }
 
 /// 100 x 50 x 25 mm block on the Top plane.
