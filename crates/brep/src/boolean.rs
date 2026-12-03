@@ -3542,7 +3542,13 @@ impl Ctx<'_> {
                     }
                     let line = self.faces[f].edges.iter().map(|x| x.0).find(|&e| {
                         let s = Seg { v: self.edges[e].v, g: self.edges[e].g };
-                        matches!(s.g, Geo::Line) && (0..=8).all(|k| self.seg_param(&s, c.curve.at(c.t0 + (c.t1 - c.t0) * k as f64 / 8.0)).1 <= tol)
+                        // (Within the edge, not only on its line (a spline face's section with a bore 3.5 mm long,
+                        // in line with that face's edge starting where it ends: c2-impeller-loft's chamfer tool).)
+                        let slack = tol / self.seg_length(&s).max(1e-300);
+                        matches!(s.g, Geo::Line) && (0..=8).all(|k| {
+                            let (u, d) = self.seg_param(&s, c.curve.at(c.t0 + (c.t1 - c.t0) * k as f64 / 8.0));
+                            d <= tol && (-slack..=1.0 + slack).contains(&u)
+                        })
                     });
                     if let Some(e) = line {
                         on_edge.push((e, g, c.curve.at(c.t0), c.curve.at(c.t1)));
@@ -4852,7 +4858,19 @@ impl Ctx<'_> {
                         if !free::ray_meets(p, r, g.lo, g.hi) {
                             continue;
                         }
-                        for (uv, t) in free::ray_hits(ns, g.patches.get_or_init(|| free::cached_grouped(g)), g.uvbox, p, r) {
+                        let mut raw = free::ray_hits(ns, g.patches.get_or_init(|| free::cached_grouped(g)), g.uvbox, p, r);
+                        // (Every crossing behind the point, the point within the face's box: Newton's from its own place
+                        // on the face too (a chamfer tool's strip 6 um off a spline face, the crossing 31 um ahead
+                        // missed for one 1.8 mm behind, the strip taken as inside: c2-impeller-loft).)
+                        if !raw.is_empty()
+                            && raw.iter().all(|h| h.1 < 0.0)
+                            && boxes_meet(p, p, g.lo, g.hi, tol)
+                            && let Some(h) = free::ray_hit_near(ns, g.uvbox, p, r, g.uv_of(p))
+                            && !raw.iter().any(|x| (x.1 - h.1).abs() < 1e-9)
+                        {
+                            raw.push(h);
+                        }
+                        for (uv, t) in raw {
                             // Grazing it: another ray.
                             let d = ns.derivs(uv.x, uv.y);
                             if d[1].cross(d[2]).normalize_or_zero().dot(r).abs() < 1e-3 {

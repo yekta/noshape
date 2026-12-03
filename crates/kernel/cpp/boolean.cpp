@@ -123,6 +123,7 @@
 #include <ShapeAnalysis_Surface.hxx>
 #include <ShapeBuild_ReShape.hxx>
 #include <ShapeFix_Face.hxx>
+#include <ShapeFix_FixSmallFace.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <Geom_BezierSurface.hxx>
 #include <BRepTools.hxx>
@@ -13556,6 +13557,26 @@ OpOut op_unify_edges(const OcShape& s)
   if (!u.History().IsNull())
     hist->Merge(u.History());
   return make_result({s.shape}, u.Shape(), hist.get());
+}
+
+// Faces narrower than `width` (two edges between the same vertices at most `width` apart) removed, their edges merged
+// (ShapeFix_FixSmallFace); unchanged when the result isn't one valid shape.
+OpOut op_remove_strip_faces(const OcShape& s, double width)
+{
+  require_non_null(s.shape, "shape");
+  ShapeFix_FixSmallFace fx;
+  fx.Init(s.shape);
+  fx.SetPrecision(width);
+  fx.SetMaxTolerance(width * 10);
+  fx.Perform();
+  const TopoDS_Shape r = fx.FixShape();
+  fail_if_cancelled();
+  if (r.IsNull() || !BRepCheck_Analyzer(r).IsValid())
+    return make_result({s.shape}, s.shape, nullptr);
+  HHist hist = new BRepTools_History();
+  if (!fx.Context().IsNull() && !fx.Context()->History().IsNull())
+    hist->Merge(fx.Context()->History());
+  return make_result({s.shape}, r, hist.get());
 }
 
 // Edges shorter than `len` whose middle is within `len` of one of `pts` collapsed into one vertex at their middle, its

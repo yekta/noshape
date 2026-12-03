@@ -4135,3 +4135,31 @@ fn a_cones_halves_common_with_slabs_and_with_the_cone_as_occt() {
         assert!((ours.volume().unwrap() - occt.volume().unwrap()).abs() <= 1e-9 * occt.volume().unwrap(), "{name} volume");
     }
 }
+
+/// c2-impeller-loft's Chamfer Stevenrohr Halterung: the rim chamfer's tool cut back to the bore, its strip faces
+/// (12 um wide where each spline tail meets the bore) removed, cut from the part's rim (kept near the tool):
+/// noshape's Boolean takes it, as OCCT's (each tail's side crosses the bore along a section in line with a part's
+/// edge that starts where it ends; a tool strip 6 um off a spline face, a ray's crossing 31 um ahead of its point).
+#[test]
+fn a_rim_chamfers_tool_along_a_bore_cuts_as_occt() {
+    let _ = k::set_working_scale(1000.0);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
+    let body = k::io::read_brep(&dir.join("impeller-rim-body.brep")).unwrap();
+    let tool = k::io::read_brep(&dir.join("impeller-rim-tool.brep")).unwrap();
+    let tool = k::boolean::remove_strip_faces(&tool, 2e-5).unwrap().shape;
+    assert!(tool.is_valid());
+    assert_eq!(tool.count(k::ShapeType::Face), 7);
+    let opts = k::BooleanOptions::default();
+    k::set_rust_boolean(Some(false));
+    let occt = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&body), std::slice::from_ref(&tool), &opts).unwrap().shape;
+    k::set_rust_boolean(None);
+    k::set_rust_boolean_only(true);
+    let r = k::boolean(k::BooleanOp::Cut, &[body], &[tool], &opts);
+    let why = k::last_rust_decline();
+    k::set_rust_boolean_only(false);
+    let r = r.unwrap_or_else(|e| panic!("noshape's Boolean declined: {why} ({e})")).shape;
+    assert!(r.is_valid());
+    assert_eq!((r.count(k::ShapeType::Face), r.count(k::ShapeType::Edge)), (occt.count(k::ShapeType::Face), occt.count(k::ShapeType::Edge)));
+    let (v, w) = (r.volume().unwrap(), occt.volume().unwrap());
+    assert!((v / w - 1.0).abs() < 1e-6, "{v} vs {w}");
+}

@@ -558,7 +558,6 @@ fn patch_points(ns: &FreeSurface, pa: &Patch) -> Vec<DVec3> {
 /// passes, Newton's method on (u, v, t); each hit's (u, v) and t (distinct ones).
 pub(super) fn ray_hits(ns: &FreeSurface, patches: &Patches, uv: [f64; 4], p: DVec3, r: DVec3) -> Vec<(DVec2, f64)> {
     let mut out: Vec<(DVec2, f64)> = Vec::new();
-    let [u0, u1, v0, v1] = uv;
     // (A run whose box the ray misses: so does each of its patches'.)
     let met = patches.groups.iter().enumerate().filter(|x| ray_meets_box(p, r, x.1.0, x.1.1)).flat_map(|(k, _)| &patches.all[k * GROUP..((k + 1) * GROUP).min(patches.all.len())]);
     for pa in met {
@@ -577,39 +576,7 @@ pub(super) fn ray_hits(ns: &FreeSurface, patches: &Patches, uv: [f64; 4], p: DVe
         }
         let [ua, ub, va, vb] = pa.uv;
         // (Newton's from a start: a crossing within the face, on the ray.)
-        let newton = |mut uv: DVec2, leash: bool| -> Option<(DVec2, f64)> {
-            let mut t = (ns.at(uv.x, uv.y) - p).dot(r);
-            let mut ok = false;
-            for _ in 0..40 {
-                let d = ns.derivs(uv.x, uv.y);
-                // F = S(u, v) - p - t r = 0: [Su Sv -r] (du dv dt) = -F.
-                let f = d[0] - p - r * t;
-                let m = glam::DMat3::from_cols(d[1], d[2], -r);
-                if m.determinant().abs() < 1e-300 {
-                    break;
-                }
-                let x = m.inverse() * -f;
-                uv += DVec2::new(x.x, x.y);
-                t += x.z;
-                if x.length() < 1e-15 * (1.0 + uv.length() + t.abs()) {
-                    ok = true;
-                    break;
-                }
-                // (A piece's start gone a piece away: the crossing, if any, is another piece's.)
-                if leash && (uv.x < 2.0 * ua - ub || uv.x > 2.0 * ub - ua || uv.y < 2.0 * va - vb || uv.y > 2.0 * vb - va) {
-                    break;
-                }
-            }
-            // (Where the steps stall at rounding, there if it is on the ray: a 3 mm letter's wall over u 0 .. 1 moves u
-            // by its rounding, 3e-14 a step; the ray crossed it unseen, the letter's counter taken as inside it.)
-            if !ok {
-                ok = (ns.at(uv.x, uv.y) - p - r * t).length() <= 1e-12;
-            }
-            if !ok || uv.x < u0 - 1e-12 || uv.x > u1 + 1e-12 || uv.y < v0 - 1e-12 || uv.y > v1 + 1e-12 {
-                return None;
-            }
-            ((ns.at(uv.x, uv.y) - p - r * t).length() <= 1e-9).then_some((uv, t))
-        };
+        let newton = |start: DVec2, leash: bool| ray_newton(ns, start, p, r, uv, leash.then_some(pa.uv));
         let mut add = |h: (DVec2, f64)| {
             if !out.iter().any(|x| (x.1 - h.1).abs() < 1e-9) {
                 out.push(h);
@@ -663,6 +630,50 @@ pub(super) fn ray_hits(ns: &FreeSurface, patches: &Patches, uv: [f64; 4], p: DVe
         }
     }
     out
+}
+
+/// Newton's method on (u, v, t) from `uv` for where the ray `p + t r` crosses a NURBS surface within `uv` (its
+/// parameter box); `leash`: a patch's box the steps must stay near.
+fn ray_newton(ns: &FreeSurface, mut uv: DVec2, p: DVec3, r: DVec3, uvbox: [f64; 4], leash: Option<[f64; 4]>) -> Option<(DVec2, f64)> {
+    let [u0, u1, v0, v1] = uvbox;
+    let mut t = (ns.at(uv.x, uv.y) - p).dot(r);
+    let mut ok = false;
+    for _ in 0..40 {
+        let d = ns.derivs(uv.x, uv.y);
+        // F = S(u, v) - p - t r = 0: [Su Sv -r] (du dv dt) = -F.
+        let f = d[0] - p - r * t;
+        let m = glam::DMat3::from_cols(d[1], d[2], -r);
+        if m.determinant().abs() < 1e-300 {
+            break;
+        }
+        let x = m.inverse() * -f;
+        uv += DVec2::new(x.x, x.y);
+        t += x.z;
+        if x.length() < 1e-15 * (1.0 + uv.length() + t.abs()) {
+            ok = true;
+            break;
+        }
+        // (A piece's start gone a piece away: the crossing, if any, is another piece's.)
+        if let Some([ua, ub, va, vb]) = leash
+            && (uv.x < 2.0 * ua - ub || uv.x > 2.0 * ub - ua || uv.y < 2.0 * va - vb || uv.y > 2.0 * vb - va)
+        {
+            break;
+        }
+    }
+    // (Where the steps stall at rounding, there if it is on the ray: a 3 mm letter's wall over u 0 .. 1 moves u
+    // by its rounding, 3e-14 a step; the ray crossed it unseen, the letter's counter taken as inside it.)
+    if !ok {
+        ok = (ns.at(uv.x, uv.y) - p - r * t).length() <= 1e-12;
+    }
+    if !ok || uv.x < u0 - 1e-12 || uv.x > u1 + 1e-12 || uv.y < v0 - 1e-12 || uv.y > v1 + 1e-12 {
+        return None;
+    }
+    ((ns.at(uv.x, uv.y) - p - r * t).length() <= 1e-9).then_some((uv, t))
+}
+
+/// Where the ray `p + t r` crosses a NURBS surface, by Newton's method from `uv` (the point's own place on it).
+pub(super) fn ray_hit_near(ns: &FreeSurface, uvbox: [f64; 4], p: DVec3, r: DVec3, uv: DVec2) -> Option<(DVec2, f64)> {
+    ray_newton(ns, uv, p, r, uvbox, None)
 }
 
 /// Whether the ray `p + t r` (t >= 0) passes the box.

@@ -1073,6 +1073,7 @@ OpOut op_unify(const OcShape& s);
 MergedFaces merge_same_surface_faces(const OcShape& s, bool periodic, rust::Slice<const uint32_t> styled_faces);
 OpOut op_join_edges(const OcShape& s);
 OpOut op_unify_edges(const OcShape& s);
+OpOut op_remove_strip_faces(const OcShape& s, double width);
 OpOut op_join_edges_at(const OcShape& s, rust::Slice<const double> pts, double tol, double max_turn);
 OpOut op_merge_on_surfaces(const OcShape& s, const OcShapeList& ons, double tol);
 OpOut op_join_across_closure(const OcShape& s, const OcShape& face);

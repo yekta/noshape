@@ -840,6 +840,7 @@ pub(crate) mod ffi {
         fn merge_same_surface_faces(s: &OcShape, periodic: bool, styled_faces: &[u32]) -> Result<MergedFaces>;
         fn op_join_edges(s: &OcShape) -> Result<OpOut>;
         fn op_unify_edges(s: &OcShape) -> Result<OpOut>;
+        fn op_remove_strip_faces(s: &OcShape, width: f64) -> Result<OpOut>;
         fn op_join_edges_at(s: &OcShape, pts: &[f64], tol: f64, max_turn: f64) -> Result<OpOut>;
         fn op_merge_on_surfaces(s: &OcShape, ons: &OcShapeList, tol: f64) -> Result<OpOut>;
         fn op_join_across_closure(s: &OcShape, face: &OcShape) -> Result<OpOut>;

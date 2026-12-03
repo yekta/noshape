@@ -613,6 +613,12 @@ pub fn unify_edges(shape: &Shape) -> Result<OpResult> {
     Ok(OpResult::from_ffi(ck(ffi::op_unify_edges(shape.raw()))?))
 }
 
+/// Faces narrower than `width` (two edges between the same vertices at most `width` apart) removed and their edges
+/// merged; the shape unchanged where the result isn't valid.
+pub fn remove_strip_faces(shape: &Shape, width: f64) -> Result<OpResult> {
+    Ok(OpResult::from_ffi(ck(ffi::op_remove_strip_faces(shape.raw(), width))?))
+}
+
 /// Edges between two faces shorter than `len` with their middle within `len` of one of `points` collapsed into one
 /// vertex at their middle (its tolerance reaching both old ends), as Parasolid leaves a blend's sliver end; the shape
 /// unchanged where the result isn't valid.

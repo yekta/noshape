@@ -192,6 +192,10 @@ pub fn prism_rim_chamfer(shape: &Shape, edges: &[usize], d: f64, e: f64) -> Resu
     // At the stop: only what's on the side of that face's surface its material isn't.
     if let Some(stop) = stop {
         tool = boolean::boolean(BooleanOp::Common, &[tool], &[stop], &opts)?.shape;
+        // (A tail's side meeting the stop a few micrometres off it leaves a strip face there (a lens 12 um wide, 0.31 mm
+        // long): gone, its two edges one, the cut ours instead of OCCT's (c2-impeller-loft's Chamfer Stevenrohr
+        // Halterung).)
+        tool = boolean::remove_strip_faces(&tool, 2e-5)?.shape;
     }
     if tool.count(ShapeType::Solid) == 0 {
         return Ok(None);
