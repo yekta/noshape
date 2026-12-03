@@ -155,7 +155,15 @@ impl PartStudioView {
         });
         // An open Create selection panel: its picks are the selection (live mirror-face-create-selection).
         let cs_seeds = self.ui.create_selection.as_ref().map(|c| c.seeds.clone());
-        let picked = in_sketch.or(cs_seeds).or_else(|| dialog.map(|d| d.active_refs()));
+        // A whole sketch in a curve field is its curves in live's selection (bs101-sketches s7: "Edges of Sketch 2" is
+        // one SKETCH_ENTITY of Sketch 2).
+        let curves_of = |r: &Reference| -> Vec<Reference> {
+            let Reference::Sketch(f) = r else { return vec![r.clone()] };
+            let edges = dialog.and_then(|d| d.active_filter()).is_some_and(|(_, q, _)| q.intersects(QueryFilter::SKETCH_EDGE) && !q.intersects(QueryFilter::SKETCH_REGION));
+            let Some(sk) = self.display.sketches.iter().find(|s| s.feature == *f).filter(|_| edges) else { return vec![r.clone()] };
+            sk.curves.iter().filter(|c| !c.construction && !c.external && !c.handle).map(|c| Reference::SketchEntity { sketch: *f, entity: c.entity }).collect()
+        };
+        let picked = in_sketch.or(cs_seeds).or_else(|| dialog.map(|d| d.active_refs().iter().flat_map(curves_of).collect()));
         let items: Vec<Value> = picked
             .as_ref()
             .unwrap_or(&self.selection)
