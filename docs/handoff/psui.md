@@ -76,39 +76,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-30 (12-03 13:46; NOW-15..25 in docs/handoff/archive/psui.md)
-
-QUEUED f7e29253 (8 commits from worktree psui; tests t22.sh green): Configure suppression submenu; sketch Measure panel
-rows + region Area test; FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (other_sketch_point_at ray depth); Frame/Loft
-NO_EDGE_POINT; runner fixes (ui_script.rs click target hoisted for clippy); TICKETS. A failed land is the next task.
-On land: qa re-filed FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE open on main (row ~42): drop the duplicate (union merge).
-Spline reach is skasm's: my fix kept as /root/psui-scratch/spline-reach-eval.patch.
-UNCOMMITTED in worktree psui (COMPOSITE-PART-ROW-AND-EDGE-OWNER, second half): ui_script.rs selection_kind_owner uses
-skasm's BodyDisplay::composite_member_name (f5f3c39394) first; test measure_matrix a_closed_composites_edge_names_its_member
-GREEN with the fix (t23.sh) BUT ALSO WITHOUT it (12-03 13:5x): the old context lookup (member()) already names the
-member here, so the test doesn't show qa's "Composite part 1" (rc56-cp-then-fillet s17, picked in Fillet's dialog:
-try the pick through the dialog / preview_before). Find the real path first; don't queue the unproven change.
-The row's first half (s17 click on the collapsed "Composite parts (1)" row) is a live-runner click on a hidden row.
-der46: fixed by a6521d98f3 (field mark); added to ~/tmp/psui/list-ip117.txt (vibex9) for the post-stack replay.
-Replay r66a/r66b on vibex9 (pre-rebase tree; log /root/psui-scratch/resp/r66.log) was still building at 13:24.
-
-NEXT (lead 12-03 13:4x, qa TICKETS 2fd80bb58d; FEEL-PS-HIDDEN-EDGE-MIDPOINT-THROUGH-BODY WITHDRAWN, live does the same):
-1. FEEL-PS-SKETCH-MIDPOINT-REACH (confirmed vs live): a shown sketch curve's midpoint target in the Part Studio is
-   smaller than a part edge's 9 px square: live took the line at (-8.4, 6.8) / (-6.8, 8.1) px from the midpoint and
-   the arc at (4.0, -6.0) px -> half-side < 6 (likely the 5 px pick square). behaviors.rs update_hover /
-   in_midpoint_window: a SketchCurve raw pick gets the smaller window; keep hover_matrix sketch_linemid_* green.
-   Probe pattern: GPU test with super::feel::{gpu_pointer, Pointer} on Matrix::open (measure_matrix_tests.rs).
-2. FEEL-PS-SKETCH-CURVE-REACH-7PX: Part Studio, 20 notches (0.112 mm/px), an arc 7 px off: live misses (PLANE Front),
-   ours takes it; lines, circles, points match. (Arc reach vs line: check the arc's drawn pick width / reach.)
-3. FEEL-PICK-FACE-OVER-HIDDEN-EDGE: click at the pixel of (330, -4, 0), the extruded ellipse's hidden back bottom
-   edge: live FACE Part 9, ours EDGE Part 9 (PS and sketch open). GPU pick edge depth bias lets a hidden edge through.
-skasm has FEEL-SKETCH-CIRCLE-REACH-7PX and FEEL-SKETCH-OPEN-PART-POINT-PICK.
-
-THEN:
-4. Read r66 replay; TICKETS [x] for qa's 1bed3bfd17 rows (FIELD-FOCUS-AFTER-PICK-AND-TAB, APPEARANCE-DIALOG-UNDO,
-   FACE-MENU-EDIT-APPEARANCE, CHIP-NAMES-CURVE-VERTEX, TAG-PCB-HOLES-ITEM-MARK, LOFT-APEX-VERTEX-PICK),
-   PRESELECT-TRIM-CURVE, LOFT-PATH-SECTIONS-EDGE, ADDED-ARRAY-ITEM-* where matched. ISOPARAM-FOCUS-AFTER-FACE likely
-   fixed by a6521d98f3 + the runner (replay list-ip117). Core row for ec116 (Edit curve on circle/ellipse fails,
-   ec116-circle s6; arc Degree live 3 ours 2); tell qa lf115-surface-normal is a live race.
-5. Open psui rows: der46 (select_item.rs ~2490 + ui_script.rs:306 chain), COMPOSITE-PART-ROW-AND-EDGE-OWNER,
-   FILLET-VARIABLE-AND-CONIC (fv51 x5). TAG-FRAME-PROFILE-FACE stays core.
+## RESUME HERE: NOW-31 (12-03 14:57; NOW-30 in docs/handoff/archive/psui.md)
+- QUEUED 30180fbd63 (worktree psui, agent/psui; folds f7e29253 and 2b412516): the 7-commit stack minus the dispute
+  commit f7e2925362 (lead ruling: FEEL-PS-SKETCH-MIDPOINT-REACH stands, fix it) plus a TICKETS commit dropping a
+  union-merge duplicate UI-DUMP-SKETCH-MEASURE-PANEL row. On land: rerun r66 with ~/tmp/psui/list-ip117.txt (vibex9).
+- UNCOMMITTED in worktree psui (also branch psui-wip-1203, one WIP commit on the old f7e2925362 base):
+  1. FEEL-PS-SKETCH-MIDPOINT-REACH fix: behaviors.rs SKETCH_MIDPOINT_WINDOW_PX 5 for Reference::SketchEntity in
+     update_hover (in_midpoint_window takes `half`; unit test extended). Test measure_matrix_tests.rs
+     a_shown_sketch_curves_midpoint_takes_a_smaller_square_than_an_edges FAILS at "the curve": no SketchCurve pick whose
+     edge_midpoint is (30,-60,0) / the arc's 45 deg point (65+12cos45, -70+12sin45) found: print the SketchCurve picks'
+     midpoints (Sketch 10 shown? built.picks?) and fix the lookup. hover_matrix sketch_linemid_* and sketch_hover reach stay green.
+     Spline: ours POINT x3 (midpoint or end point), live spline/spline/miss: check after the fix (qa pmhit.py).
+  2. FEEL-PICK-FACE-OVER-HIDDEN-EDGE fix: renderer.rs pick_reaching_exact's reach is (radius, far_radius, far_exact);
+     past `radius` an Edge over its face needs exact (projected polyline) <= far_exact; viewport.rs EDGE_OVER_FACE_EXACT
+     6.15 (live 6.0 lit, 6.31 not). Test feel_tests.rs a_click_6_3_px_below_an_ellipses_top_edge_takes_its_side_face
+     passes, as do a_click_beside_an_edge, boss_tops_middle, edge_ending_*, render tests. UNVERIFIED: whether the GPU
+     tests really ran on vibex9 (gpu_pointer prints "feel: GPU pointer tests skipped" if not: grep ~/tmp/psui/t25-t.txt
+     on vibex9) and whether the test fails without the fix.
+  3. Live Measure chip text (e8a472b5): test a_sketchs_measure_chips_name_the_sketch_as_live FAILS with chips [] for all
+     five takes: the chips are read from measure_panel_state.0["text"] after FIELD up to "Measure type:"; check what that
+     text holds in a sketch (maybe the panel state isn't built in sketch mode, or measured_names come from
+     self.selection only, not the sketch editor's picks: menus.rs ~2093). Live: "Edge of Sketch 10", "Vertex of Sketch
+     10", "Face of Sketch 10", line+circle two "Edge of Sketch 10", line+edge "... · Edge of Extrude 1".
+  Scripts: /root/psui-scratch/t25.sh (all the above tests), reach.py (live clicks' screen distance with live's camera).
+- FEEL-PS-SKETCH-CURVE-REACH-7PX: open, waits on live (REQUESTS psui 12-03 14:5x: arc reach outside vs inside, line
+  both sides). Live's own camera puts the hits at: line 6.02 px taken, arc 6.72 / 7.16 px missed (perpendicular on
+  screen), while hover-p0 had a line lit at 7: tessellation sagitta or slant. Don't change Line-class reach before.
+- Composite owner (COMPOSITE-PART-ROW-AND-EDGE-OWNER): ~/tmp/psui/composite-owner-wip.patch, test passes without the
+  fix: find qa's real path first. Never queue it unproven.
+- Next after these: FILLET-VARIABLE-AND-CONIC; qa-mmcheck2 reruns the 20 measure takes once the stack is green.
