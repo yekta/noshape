@@ -9,18 +9,12 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 
 ## RESUME HERE (12-03 13:0x)
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
-SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-dep125 / qa-mmcheck2, or suites/loop.log's line count;
+SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
 re-arm after every fire (stop it first, then re-arm, before changing its unit list).
 
-0. **Measure check**: run 1 (14:49, green 38113fd84, skasm's stack in): 17/20, mm/cmp-1449.txt; the 3 DIFFs are known rows
-   (mmq-14 spline reach, mmq-17 hidden Sketch 1 line, mmq-07 runner row scroll); lead + skasm told. Rerun 2 (lead 14:5x, target 20/20):
-   unit qa-mmcheck2 (bin/mmrun2.sh) waits for skasm "a click just off a sketch spline selects it with its sketch open, as live"
-   (queue 5cd1de87) + psui "sketch-mode picks: another sketch's point behind a part isn't taken over the visible edge" + psui
-   "ui-parity: a feature row below the list's fold is wheeled into view" (both queue f7e29253) on main + green, 3 x 300 s;
-   then MMRUN-DONE in mm/run.log, cmp in mm/cmp.txt. Report the score to the lead; file any new DIFF to its owner.
-   The runner row-scroll fix is psui's (f7e29253); qa's own edit was dropped. psui's f7e29253 TICKETS edit disputes
-   FEEL-PS-SKETCH-MIDPOINT-REACH from the 12:59 text; live's pick-matrix backs the row (psui told 15:0x). Check for union-merge
-   duplicate rows in the pick matrix section when it lands.
+0. **Measure check**: rerun 2 (21:17, green 68d2e78bc) 19/20 (mm/cmp.txt; run 1 mm/cmp-1449.txt 17/20). Only mmq-07 is left: the
+   runner (Parts list row "Part 1" not wheeled in; psui RUNNER-ROW-SCROLL-SHELL, c2f2cf6fdb). Once psui names the fix: rerun
+   bin/mmrun2.sh as a unit (change has() to its subject) for 20/20.
 1. **Depth 123-124 DONE** 18:2x: ec123 0/11 (all on FRAME-PROFILE-NAME s3, raised P1), sh124 9/13; TICKETS 1e88dad9bc, lead told
    (psui told 19:5x). **Depth 125-126 DONE** 19:5x: oc125 5/13, gu126 13/15; TICKETS edb6384c0b (core 4, psui runner row), told.
    127-132 not on main at 19:5x: once green has them, `systemd-run --unit=qa-dep125b -E HOME=/root -E PATH=$PATH bash
