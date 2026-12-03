@@ -36,6 +36,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-03 11:3x: measure check tooling (lead 11:2x: independent real-click check of skasm's measure stack, 20 pairs; /root/qa-scratch/mm)
 - [ ] P2 **UI-DUMP-SKETCH-MEASURE-PANEL (psui)**: with a sketch open, the ui_state "measure" is the sketch readout (ui_script.rs ui_sketch_measure: `"panel": null`) even when the Measure panel is open ("["), so a ui-parity take cannot read the panel's rows in a sketch (measure-matrix-live-* rows with "context": "sketch" record them). Wanted: with the panel open, "measure.panel.items" holds its rows in a sketch too (as in the Part Studio, where measure_panel_state's rows are dumped). qa's 8 sketch pairs (mm/scen mmq-13..20) check only the quick readout until then.
+- [x] P2 **UI-DUMP-SKETCH-MEASURE-PANEL (psui)** fixed (psui 12-03: panel rows in ui_state, a region's Area): with a sketch open, the ui_state "measure" is the sketch readout (ui_script.rs ui_sketch_measure: `"panel": null`) even when the Measure panel is open ("["), so a ui-parity take cannot read the panel's rows in a sketch (measure-matrix-live-* rows with "context": "sketch" record them). Wanted: with the panel open, "measure.panel.items" holds its rows in a sketch too (as in the Part Studio, where measure_panel_state's rows are dumped). qa's 8 sketch pairs (mm/scen mmq-13..20) check only the quick readout until then.
 - [ ] P0 **FEEL-SKETCH-SPLINE-PICK-REACH (skasm; lead 12-03: from psui)**: with Sketch 10 open, a click 5.6 px off a sketch spline selects
   nothing and clears the selection; in the Part Studio the same click at the same zoom selects the spline, and live
   selects it in both. measure-matrix start, iso view, 30 wheel notches in at (116, -60.13, 0) (0.063 mm/px), click
@@ -43,7 +44,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   0.377 mm away, at (115.777, -60.434). Live: measure-matrix-live-s-line.json#18 (take mmf3-s-line-sk1, selected
   [SKETCH_ENTITY Sketch 10] x2, Min dist 66.708). Ours: /root/qa-scratch/mm take mmq-14 (selection 0 after the
   click); Part Studio: mmq-11 (selected). Green b620eb70d.
-- [ ] P0 **FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (psui)**: with Sketch 10 open, a click on Part 1's front top
+- [x] P0 **FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (psui)** fixed (psui 12-03: another sketch's point behind a part isn't taken): with Sketch 10 open, a click on Part 1's front top
   edge at (28, -30, 20) selects Sketch 1's line (10,0)-(50,0) at z 0: Sketch 1 is hidden (its list row hidden), and the
   line lies behind the part, on the same pixel in the iso fit view (0.357 mm/px); live selects the visible EDGE Part 1. Live:
   measure-matrix-live-s-circle.json#9 (selected [SKETCH_ENTITY Sketch 10], [EDGE Part 1]; Min dist 52.451). Ours:
@@ -94,7 +95,7 @@ fr121 Frame 3/12, th122 Thicken 6/12. First differences by owner (`python3 /root
   1 (Part 2). th122-cyl-cone s10.
 - [ ] P1 **THICKEN-FLIP-10-ERROR (core)**: Thicken of the Extrude 2 face at 10 mm, flipped: live marks the faces field red; ours ok.
   th122-cyl-flip-10 s18.
-- [ ] P1 **FRAME-CHIP-EDGE-POINT (psui)**: Frame's second selection chip after picking a block edge reads "Edge point"; live "Edge of
+- [x] P1 **FRAME-CHIP-EDGE-POINT (psui)** fixed (psui 12-03: AllowEdgePoint.NO): Frame's second selection chip after picking a block edge reads "Edge point"; live "Edge of
   Extrude 1". fr121-block-l s10, fr121-top-loop s10, fr121-top-loop-merge-off s10.
 - [ ] P1 **ISOPARAM-FOCUS-AFTER-FACE (psui)**: Isoparametric curve: after the face pick live moves focus to Position (field 3 focused);
   ours stays in Select face. ip117-cyl s14, ip117-ellipse s14, ip117-cone s14, ip117-sphere s18, ip117-torus-v s18, ip117-freeform-v
