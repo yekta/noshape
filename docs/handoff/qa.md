@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-03 11:2x)
+# QA handoff (agent qa; current state only, updated 2026-12-03 11:4x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,11 +7,17 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-03 11:2x)
+## RESUME HERE (12-03 11:4x)
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
-SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, or the state of units qa-tc66v / qa-dep116;
+SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, or the state of units qa-dep116 / qa-mmdry / qa-mmcheck;
 re-arm after every fire (stop it first, then re-arm, before changing its unit list).
 
+0. **Measure check (lead 11:2x)**: an independent real-click check of skasm's measure stack. bin/mmgen.py writes 20 two-pick
+   takes (12 Part Studio, 8 with Sketch 10 open via right-click its line > "Edit Sketch 10…") from live's matrix rows into
+   mm/scen (manifest.json); bin/mmrun.sh (unit qa-mmcheck) waits for "Measure follows pick order in a sketch" on main + green
+   (3 x 300 s), replays them on vibex9 (displays 561x, under uip.lock + qaslot) and bin/mmcmp.py scores quick + panel (icons
+   blind; sketch: quick only until psui's UI-DUMP-SKETCH-MEASURE-PANEL) -> mm/cmp.txt, MMRUN-DONE in mm/run.log. File each
+   mismatch to skasm with its row (file#index); report only failures. MM_NOWAIT=1 = a dry run now (qa-mmdry).
 1. **Depth 116-122 rerun WAITING** (unit qa-dep116, bin/uipdep116.sh, suites/uipdep116-1203, displays 541x): waits for "depth batch
    122:" on main and in green (6 x 300 s; 116 landed 08:46, 117-119 09:10), then all 11[6-9]|12[0-2] takes (84: ec116 Edit curve, ip117
    Isoparametric, il118 Isocline, os119 Offset surface, dp120 Delete part, fr121 Frame, th122 Thicken). Then score per batch, file a TICKETS section, tell owners + lead.
@@ -38,10 +44,13 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
    vibex7 display :672, private dock copy). Alert line "qa dock tab return ..." per run. Last: 601dbed6 89-92.5 ms median vs
    v0.4.53 93-93.5 ms; live's tab switch 2.3-2.7 s. Report only a regression (>= 20 % and >= 100 ms over v0.4.53).
 6. Other units left running (not mine to touch without a reason): qa-suites (bin/qa-suites-loop2.sh: full suites every 4 h,
-   yields to active depth reruns; stop with touch suites/stop), qa-w7-nightly, qa-index-daily, qa-xvfb110, and two old
+   yields to active depth reruns; stop with touch suites/stop; next 13:29 (QA_FIRST). 11:3x: it had not run since 12-02 15:12
+   (an interrupted checkout in qa-suite; fixed with checkout -f); a run that does not finish now writes "ABORTED <why>" to
+   loop.log and qa-alerts), qa-w7-nightly, qa-index-daily, qa-xvfb110, and two old
    waiters from 11-20 (qa-wait-psui-readout, qa-wait-studios-drwdlg).
 
 ## Done 12-03 (reported)
+- 11:3x UI-DUMP-SKETCH-MEASURE-PANEL to psui (3dabb3f07b); full suites dead since 12-02 15:12 found and fixed (lead told).
 - 10:1x tc66 verify: core 499a87d55a fixes TRIM-CURVE-EXTEND-EMPTY-RED ([x] 9338f706a8); next diffs to psui CHIP-NAMES-CURVE-VERTEX, PRESELECT-TRIM-CURVE, core TRIM-CURVE-FAIL-FIELD.
 - 09:3x depth 107-115 first run 72/108 (2680/3042): TICKETS 1bed3bfd17 (psui 20 takes, core 16); psui, core, lead told.
 - 04:50 cut verdict GO e46739b2 vs 0.4.82 (user/ticket/authored SAME, SPEED OK). 03:45 check c814637e: corpus britatap
