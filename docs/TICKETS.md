@@ -21,13 +21,23 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   take mmq-17 (selected [SKETCH_ENTITY Sketch 10], [SKETCH_ENTITY Sketch 1]; Min dist 98.350). Green b620eb70d.
 
 ## skasm via lead 12-03 11:2x: extruded circle edges' frame
-- [ ] P1 **EXTRUDED-CIRCLE-FRAME (core; bool's gate before landing)**: an extruded circle edge must keep the sketch
-  circle's frame (live: z along the sketch normal, x the sketch's x, t = 0 at +X, ccw; behaviours.md "Extruded
-  cylinder (F)"; the cylinder face alone takes the far-end flipped frame). op_prism's `seat_circles`
-  (crates/kernel/cpp/features.cpp:352) restarts every cap circle at gp_Ax2's default x for -d (-X for a Top sketch
-  extruded up), so FS evCurveDefinition and Measure differ (measure matrix circle#14: a connector at the rim's centre
-  measures X -10, live +10). seat_circles exists because OCCT fillets fail on a circle trimmed off its own frame
-  (rust-zero-solid-f197). When it lands, skasm drops the provisional allowance in measure_matrix_tests.rs.
+- [ ] P1 **EXTRUDED-CIRCLE-FRAME (core; bool's gate before landing)**: an extruded circle's cap EDGES must keep the
+  sketch circle's frame while the cylinder FACE keeps Parasolid's; today `seat_circles` (crates/kernel/cpp/features.cpp:352)
+  gives both the face's. Exact condition (behaviours.md "Extruded cylinder (F)", Ø20 on Top, Extrude 20 up):
+  - FACE, unchanged (DECISIONS 12-02 line 240, text23-pin-use-face s17): CYL origin at the far end (0,0,20), z toward the
+    sketch (0,0,-1), x = gp_Ax2(z) = (-1,0,0): the seam at -X for a pin on Top. Keep it there.
+  - EDGES, the fix (both caps, z 0 and z 20): z the sketch normal (0,0,+1), x the sketch circle's x (+1,0,0), the edge
+    starting at t0 = (10,0,z) with tangent (0,1,0): ccw from +X, as drawn. Rows: behaviours (F) via FS
+    evCurveDefinition / evEdgeTangentLine; measure-matrix circle#14 (a connector at the rim's centre: Min and Max dist X
+    +10, ours -10). Revolved circle edges keep the revolve's (face's) frame: unchanged.
+  - So only the cap circles' curve frame and start change (from -d's gp_Ax2 to the sketch circle's); the seam edge, the
+    face frame and the -d case's face stay. OCCT needs the circle's vertex on the seam (-X): give the cap curve the
+    sketch frame with its range shifted (e.g. [pi, 3pi]) and make evCurveDefinition / the edge's t = 0 read the sketch
+    start, so text23 s17's Use line still ends at the seam vertex. Unrecorded in live: extrude down, symmetric, a
+    sketch on Front/Right or a face (behaviours (F) rule (3) says edges keep the sketch's orientation for all
+    extrudes; ask live for one row before generalising). seat_circles exists because OCCT fillets fail on a circle
+    trimmed off its own frame (rust-zero-solid-f197). When it lands, skasm drops circle#14's allowance in
+    measure_matrix_tests.rs.
 
 ## skasm via lead 12-03 10:5x: a kernel row (low priority)
 - [ ] P3 **KERNEL-ELLIPSE-LENGTH-PROPS (core)**: OCCT BRepGProp::LinearProperties (kernel props_linear) reads a 12 x 6
