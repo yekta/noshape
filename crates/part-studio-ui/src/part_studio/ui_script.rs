@@ -336,7 +336,13 @@ impl PartStudioView {
             "camera": self.viewport.read(cx).ui_camera_state(),
             // (No readout while a feature dialog is open: the readout isn't rebuilt then.)
             "measure": match self.ui_sketch_measure(cx).or_else(|| self.ui.measure_panel_state.as_ref().map(|s| s.1.clone())) {
-                Some(m) => m,
+                // In a sketch the open Measure panel's rows come with the sketch's readout.
+                Some(mut m) => {
+                    if let Some(panel) = self.ui.measure_panel_state.as_ref().map(|s| s.1["panel"].clone()) {
+                        m["panel"] = panel;
+                    }
+                    m
+                }
                 None if self.ui.measure_readout.is_empty() || (self.edit.is_some() && !self.sketch_model_readout()) || self.interference_open() => Value::Null,
                 None => json!({ "readout": self.ui.measure_readout, "panel": null }),
             },

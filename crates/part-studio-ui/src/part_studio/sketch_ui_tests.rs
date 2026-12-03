@@ -12409,6 +12409,30 @@ fn a_dimension_on_an_edge_the_sketch_already_fixes_as_live(cx: &mut TestAppConte
     }
 }
 
+/// qa UI-DUMP-SKETCH-MEASURE-PANEL: a sketch keeps the Measure panel, its picks' rows read with the sketch's readout.
+#[gpui::test]
+fn a_sketchs_measure_panel_reads_its_rows(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "measure-panel", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (650., 420.));
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    let bottom = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let mids: Vec<DVec2> = d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).filter_map(|e| { let (a, b) = d.sketch.endpoints(e.id)?; Some((d.sketch.point(a)? + d.sketch.point(b)?) / 2.0) }).collect();
+        *mids.iter().min_by(|a, b| a.y.total_cmp(&b.y)).unwrap()
+    });
+    let on = on_screen(cx, &view, bottom);
+    click(cx, window, &view, (on.x, on.y));
+    draw(cx, window);
+    view.update(cx, |v, cx| { v.ui.measure_pinned = true; cx.notify(); });
+    draw(cx, window);
+    let m = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"].clone()).unwrap();
+    assert_eq!(m["readout"][0]["name"], serde_json::json!("Length"), "the sketch's readout: {m}");
+    // Live measure-matrix s-line: the panel holds the one Length row.
+    assert_eq!(m["panel"]["items"], serde_json::json!([m["readout"][0]]), "the panel's rows: {m}");
+}
+
 /// Live offset-tab-focus-1130: with a side picked for Offset and a 3 typed (it goes nowhere), Tab focuses the Measure
 /// button; Enter there commits the offset at its default 5 mm, ends the tool and opens the Measure panel.
 #[gpui::test]
