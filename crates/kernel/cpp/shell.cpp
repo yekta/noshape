@@ -1620,7 +1620,8 @@ gp_Dir normal_at_uv(const TopoDS_Face& f, double u, double v)
 }
 
 // Outward normal of `f` at the foot of `p`, searched from (u, v) near it (no projector's grid over the whole surface,
-// 0.2 ms each on c2-impeller-loft's lofted faces).
+// 0.2 ms each on c2-impeller-loft's lofted faces). (A search that ends farther off than it started (a cone's vertex
+// at u 6.44 past its bound 2 pi, held there 38 mm away: cf-snap-hook's Shell 1) is the whole projection's.)
 gp_Dir normal_near(const TopoDS_Face& f, const gp_Pnt& p, double u, double v)
 {
   try
@@ -1628,7 +1629,7 @@ gp_Dir normal_near(const TopoDS_Face& f, const gp_Pnt& p, double u, double v)
     const BRepAdaptor_Surface s(f, false);
     Extrema_GenLocateExtPS    loc(s);
     loc.Perform(p, u, v);
-    if (loc.IsDone())
+    if (loc.IsDone() && std::sqrt(loc.SquareDistance()) <= s.Value(u, v).Distance(p) + Precision::Confusion())
     {
       double fu, fv;
       loc.Point().Parameter(fu, fv);
@@ -5789,6 +5790,9 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     // A flat rim's end: the first corner on the rim's plane, the second on the line of tangency itself (where the
     // wall's offset crosses it), the bridge on the wall's offset (hinge and e1 / e2 unused, -1).
     bool rim = false;
+    // (Both flat rims' ends at a vertex where every face is tangent to the removed one (a round's corner touching it at
+    // a point): the second corner the vertex itself, the bridge straight down to the offsets' corner, both rims'.)
+    bool at_vertex = false;
   };
   std::vector<SplitCorner> splits;
   std::vector<int>         vsplit(nv + 1, -1);
@@ -5914,8 +5918,29 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     bool all_tangent = fs.size() >= 2 && col == fs.end();
     for (size_t p = 0; p < fs.size() && all_tangent; ++p)
       all_tangent = kept[(size_t)fs[p]] && (n_at(fs[p]).Dot(n_at(fs[0])) > 1 - 1e-9 || (!outward && gp_Dir(n_at(fs[p])).Angle(gp_Dir(n_at(fs[0]))) * thickness <= std::max(BRep_Tool::Tolerance(v), 10 * tol)));
+    // (Every face tangent there, one of them a removed plane whose two edges there are flat rims' lines: cf-snap-hook's
+    // Shell 1, a round's corner torus touching the removed top where its cylinder's and cone's rims meet.)
+    bool rim_point = !outward && !all_tangent && col == fs.end() && find(i) == i
+                  && std::count_if(fs.begin(), fs.end(), [&](int f) { return !kept[(size_t)f]; }) == 1
+                  && std::count_if(es.begin(), es.end(), [&](int e) { return rimt[(size_t)e] != 0; }) == 2
+                  && std::all_of(es.begin(), es.end(), [&](int e) { return tangent[(size_t)e] != 0 && seam[(size_t)e] == 0 && group[(size_t)e] == 0; });
+    for (size_t p = 0; p < fs.size() && rim_point; ++p)
+      rim_point = n_at(fs[p]).Dot(n_at(fs[0])) > 1 - 1e-9 && (kept[(size_t)fs[p]] || BRepAdaptor_Surface(TopoDS::Face(faces(fs[p]))).GetType() == GeomAbs_Plane);
     if (all_tangent)
       x = V.XYZ() - n_at(fs[0]) * t;
+    else if (rim_point)
+    {
+      if (dbg)
+        std::fprintf(stderr, "quadrics: two flat rims meet at %.4f %.4f %.4f mm\n", V.X() * 1e3, V.Y() * 1e3, V.Z() * 1e3);
+      x = V.XYZ() - n_at(fs[0]) * t;
+      SplitCorner sp{};
+      sp.v     = i;
+      sp.hinge = sp.e1 = sp.e2 = sp.wall = sp.w1 = sp.w2 = -1;
+      sp.rim = sp.at_vertex = true;
+      sp.pb    = V.XYZ();
+      vsplit[(size_t)i] = (int)splits.size();
+      splits.push_back(sp);
+    }
     else if (col != fs.end())
     {
       // A corner of a collapsing fillet: where its neighbours' offsets meet the cap's.
@@ -6438,7 +6463,10 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (find(i) == i)
       bld.MakeVertex(vx[(size_t)i], gp_Pnt(pts[(size_t)i]), 1e3 * tol);
   for (SplitCorner& sp : splits)
-    bld.MakeVertex(sp.vb, gp_Pnt(sp.pb), 1e3 * tol);
+    if (sp.at_vertex)
+      sp.vb = TopoDS::Vertex(verts(sp.v).Oriented(TopAbs_FORWARD));
+    else
+      bld.MakeVertex(sp.vb, gp_Pnt(sp.pb), 1e3 * tol);
   // An edge's end at vertex v (by its index): the second corner of a split one for its e2 and w2.
   auto second = [&](int e, int v) {
     for (const int k : {vsplit[(size_t)v], vsplit2[(size_t)v]})
@@ -7221,7 +7249,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (sp.rim)
     {
       // A flat rim's end: across the wall's offset along the rim's plane, straight (a planar wall's).
-      if (A.Distance(B) <= 10 * tol || std::abs(quad::eval(sf[(size_t)sp.wall], 0.5 * (A.XYZ() + B.XYZ()))) > 1e3 * tol)
+      if (A.Distance(B) <= 10 * tol || (!sp.at_vertex && std::abs(quad::eval(sf[(size_t)sp.wall], 0.5 * (A.XYZ() + B.XYZ()))) > 1e3 * tol))
         return no("a flat rim's end edge not straight");
       BRepBuilderAPI_MakeEdge mk(new Geom_Line(A, gp_Dir(gp_Vec(A, B))), vx[(size_t)sp.v], sp.vb, 0.0, A.Distance(B));
       if (!mk.IsDone())
@@ -7305,8 +7333,10 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     GeomAPI_ProjectPointOnCurve   pa(gp_Pnt(splits[(size_t)ka].pb), c3), pb(gp_Pnt(splits[(size_t)kb].pb), c3);
     if (c3.IsNull() || pa.NbPoints() == 0 || pb.NbPoints() == 0)
       return no("a flat rim's line without both ends");
-    const double ua = pa.LowerDistanceParameter(), ub = pb.LowerDistanceParameter();
-    if (!(f0 < ua && ua < ub && ub < f1))
+    // (A rim's end at the line's own vertex: no skin there.)
+    const bool   at_a = splits[(size_t)ka].at_vertex, at_b = splits[(size_t)kb].at_vertex;
+    const double ua = at_a ? f0 : pa.LowerDistanceParameter(), ub = at_b ? f1 : pb.LowerDistanceParameter();
+    if (!((at_a || f0 < ua) && ua < ub && (at_b || ub < f1)))
       return no("a flat rim's ends cross");
     auto piece = [&](const TopoDS_Vertex& v0, const TopoDS_Vertex& v1, double u0, double u1) {
       TopoDS_Edge pe;
@@ -7316,9 +7346,10 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       bld.Range(pe, u0, u1);
       return pe;
     };
-    pieces[i] = {piece(a, splits[(size_t)ka].vb, f0, ua), piece(splits[(size_t)ka].vb, splits[(size_t)kb].vb, ua, ub), piece(splits[(size_t)kb].vb, b, ub, f1)};
+    pieces[i] = {at_a ? TopoDS_Edge() : piece(a, splits[(size_t)ka].vb, f0, ua), piece(splits[(size_t)ka].vb, splits[(size_t)kb].vb, ua, ub), at_b ? TopoDS_Edge() : piece(splits[(size_t)kb].vb, b, ub, f1)};
     for (const TopoDS_Edge& pe : pieces[i])
-      h_rim_edges.emplace_back(edges(i), pe);
+      if (!pe.IsNull())
+        h_rim_edges.emplace_back(edges(i), pe);
   }
   // A split corner's edge on a face (surface g): projected, a whole number of periods on to start where its first
   // corner's edge `by` ends on the face. (Not projected, a short bridge on a free-form offset (c2-rings-loft's Shell 1
@@ -7476,6 +7507,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         for (int j = 0; j < 3; ++j)
         {
           const TopoDS_Edge& pe = pc->second[(size_t)(fwd ? j : 2 - j)];
+          if (pe.IsNull())
+            continue;
           if (!piece_curve(k, pe, ff, nf))
           {
             ok = false;
@@ -7853,7 +7886,13 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             if (!rimt[(size_t)lk])
               continue;
             if (rimt[(size_t)edges.FindIndex(seq[nx])])
-              return no("two lines of tangency meet");
+            {
+              // (Two rims ending at their shared vertex: no skin between them.)
+              const int sv = vsplit[(size_t)verts.FindIndex(TopExp::LastVertex(seq[at], true))];
+              if (sv < 0 || !splits[(size_t)sv].at_vertex)
+                return no("two lines of tangency meet");
+              continue;
+            }
             std::vector<TopoDS_Edge> run;
             size_t                   end = nx;
             while (!rimt[(size_t)edges.FindIndex(seq[end])])
@@ -7867,7 +7906,9 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             const TopoDS_Vertex vs = TopExp::FirstVertex(run.front(), true), ve = TopExp::LastVertex(run.back(), true);
             // A line's piece at vertex v: the first (the line's start) or the last, and whether it leaves v.
             auto end_piece = [&](const std::array<TopoDS_Edge, 3>& p3, const TopoDS_Vertex& v, bool leaving) {
-              const TopoDS_Edge& pe = TopExp::FirstVertex(p3[0]).IsSame(v) ? p3[0] : p3[2];
+              const TopoDS_Edge& pe = !p3[0].IsNull() && TopExp::FirstVertex(p3[0]).IsSame(v) ? p3[0] : p3[2];
+              if (pe.IsNull())
+                return TopoDS_Edge();
               const bool         starts = TopExp::FirstVertex(pe).IsSame(v);
               return TopoDS::Edge(pe.Oriented(starts == leaving ? TopAbs_FORWARD : TopAbs_REVERSED));
             };
@@ -7878,6 +7919,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             for (const TopoDS_Edge& x : run)
               bld.Add(sw, x);
             const TopoDS_Edge out_piece = end_piece(pn, ve, true), in_piece = end_piece(pp, vs, false);
+            if (out_piece.IsNull() || in_piece.IsNull())
+              return no("a skin's end at two rims' vertex");
             bld.Add(sw, out_piece);
             for (auto r = run.rbegin(); r != run.rend(); ++r)
             {
