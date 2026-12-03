@@ -1853,6 +1853,10 @@ impl SketchEditor {
             self.selection.clear();
             self.selected_constraints.clear();
         }
+        // A drawing tool drops a selected model edge as well (live hover-tool-state-1203 §4: `l`).
+        if self.tool.draws() {
+            self.model_selection.clear();
+        }
         if self.tool != Tool::InsertImage {
             self.editing_image = None;
         }
@@ -16323,6 +16327,38 @@ mod tests {
         ed.dim_edit = Some(DimEdit { constraint: cid, text: "20 mm".into(), created: false });
         assert!(ed.cancel());
         assert_eq!(ed.selected_constraints, vec![cid]);
+    }
+
+    /// Live hover-tool-state-1203 §3: a line selected with the Select tool, then a tool. Line drops the selection;
+    /// Offset, Trim and Mirror keep it. A click on the line then drops it (Select), trims the line away (Trim) or leaves
+    /// nothing selected (Mirror), the tool staying on.
+    #[test]
+    fn a_selected_line_through_a_tool_start_and_a_click_as_live() {
+        let mut got = Vec::new();
+        for tool in [Tool::Select, Tool::Line, Tool::Offset, Tool::Trim, Tool::Mirror] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            d.sketch.add_line(v(0.02, -0.06), v(0.04, -0.06));
+            click(&mut ed, &mut d, v(0.025, -0.06));
+            assert_eq!(ed.selection.len(), 1, "the line selected");
+            if tool != Tool::Select {
+                ed.set_tool(tool);
+                ed.apply_preselection(&mut d);
+            }
+            let at_start = ed.selection.len();
+            if tool == Tool::Offset {
+                // (Live's click kept it, ui-parity sketch-offset's dropped it: the click may take the preview's copy.)
+                assert_eq!(at_start, 1, "Offset keeps the selected line");
+                continue;
+            }
+            click(&mut ed, &mut d, v(0.025, -0.06));
+            got.push((tool, at_start, ed.selection.len(), ed.tool, count(&d, EntityKind::Line)));
+        }
+        assert_eq!(got, vec![
+            (Tool::Select, 1, 0, Tool::Select, 1),
+            (Tool::Line, 0, 0, Tool::Line, 1),
+            (Tool::Trim, 1, 0, Tool::Trim, 0),
+            (Tool::Mirror, 1, 0, Tool::Mirror, 1),
+        ], "(tool, selected when it starts, selected after a click on the line, the tool after it, lines)");
     }
 
     #[test]

@@ -1640,7 +1640,30 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
             let down = (sk.frame.normal * 1e-6).as_vec3();
             let flat = |p: [f32; 3]| -> [f32; 3] { (glam::Vec3::from(p) - down).into() };
             let outline = region_outline(&reg.positions, &reg.indices);
-            for &(a, b) in &outline {
+            // A hovered region's boundary shared with a picked region keeps the picked colour (live
+            // hover-tool-state-1203 §2: the inner disk hovered beside a picked ring, chg 0).
+            let picked: Vec<([f32; 3], [f32; 3])> = if hovered {
+                selection
+                    .iter()
+                    .filter_map(|s| match s {
+                        Reference::SketchRegion { sketch: s2, key: k2 } if s2 == sketch && k2 != key => sk.regions.iter().find(|g| &g.key == k2),
+                        _ => None,
+                    })
+                    .flat_map(|g| region_outline(&g.positions, &g.indices))
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let on_picked = |a: [f32; 3], b: [f32; 3]| {
+                let (a, b) = (glam::Vec3::from(a), glam::Vec3::from(b));
+                let (m, tol) = ((a + b) * 0.5, a.distance(b) * 0.25);
+                picked.iter().any(|&(p, q)| {
+                    let (p, q) = (glam::Vec3::from(p), glam::Vec3::from(q));
+                    let t = ((m - p).dot(q - p) / (q - p).length_squared().max(f32::MIN_POSITIVE)).clamp(0.0, 1.0);
+                    m.distance(p + (q - p) * t) < tol
+                })
+            };
+            for &(a, b) in outline.iter().filter(|&&(a, b)| !on_picked(a, b)) {
                 // Live (dialogs/extrude-02, 03): 3 rows of colour on a 30°
                 // edge (~2.6 px), hovered or picked.
                 overlay_lines.segments.push(LineSegment { a: flat(a), b: flat(b), color: lin_to_u8(c), pick_id: 0, width: 3.0, style: 0, dash_from: 0.0 });

@@ -4608,3 +4608,101 @@ fn part_row_hovered_other_selected(cx: &mut TestAppContext) {
     let (tint, face_fill) = (alike(&m.crop(cx, top), &tinted), alike(&near_centre(&m.crop(cx, face), 10.).collect::<Vec<_>>(), &near_centre(&fill, 10.).collect::<Vec<_>>()));
     assert!(lit >= 300 && tint >= 0.99 && face_fill >= 0.99, "lit {lit} px, Part 2's tint {tint} alike, Part 1's fill {face_fill} alike");
 }
+
+/// The measure-matrix start round Sketch 10 at live's fit scale (hover-tool-state-1203: the line's x 25 and x 30 are
+/// 12 px apart), iso.
+fn sketch10_matrix(cx: &mut TestAppContext, name: &str) -> Matrix {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let m = matrix_studio_from(cx, name, starts["measure-matrix"].clone());
+    cx.update(|cx| m.view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let h = vp.size().y;
+        vp.camera = live_iso_camera(h, [60., -65., 0.]);
+        vp.camera.distance = 0.42e-3 * h / (2.0 * (vp.camera.fov_y * 0.5).tan());
+        vp.request_frame(cx);
+    });
+    m.pointer.frames(cx, &m.view);
+    m
+}
+
+/// Pixels changed by more than 24 in a channel (live's `chg`).
+fn chg(a: &[[u8; 3]], b: &[[u8; 3]]) -> usize {
+    a.iter().zip(b).filter(|(x, y)| x.iter().zip(y.iter()).any(|(p, q)| (*p as i32 - *q as i32).abs() > 24)).count()
+}
+
+/// The crop at `at` with the pointer parked, then after it comes on.
+fn parked_and_on(cx: &mut TestAppContext, m: &Matrix, at: DVec2) -> (Vec<[u8; 3]>, Vec<[u8; 3]>) {
+    m.park(cx);
+    let rest = m.crop(cx, at);
+    approach(cx, m, at);
+    (rest, m.crop(cx, at))
+}
+
+/// Live hover-tool-state-1203 §1 (hts-sweep): with Sweep path active, hovering Sketch 10's line lights it in hover
+/// colour (75 px #ffc685); picked, it draws in select colour and hovering it changes nothing (chg 0).
+#[gpui::test]
+fn sweep_paths_picked_line_shows_no_hover_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = sketch10_matrix(cx, "hts-sweep");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("sweep", w, cx))).unwrap();
+    draw(cx, m.window);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| m.view.read(cx).edit.as_ref().expect("the Sweep dialog").dialog.clone());
+    let field = gpui_kit::VisualTestContext::from_window(m.window, cx).debug_bounds("q-path").expect("Sweep path");
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_click(field.center(), gpui_kit::Modifiers::default());
+    draw(cx, m.window);
+    let p = m.exact(cx, [25., -60., 0.]);
+    let (_, lit) = parked_and_on(cx, &m, p);
+    let active = cx.update(|cx| dialog.read(cx).active_query.clone());
+    assert_eq!(active.as_deref(), Some("path"), "Sweep path is the active field");
+    m.pointer.click(cx, &m.view, p);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    let (picked, again) = parked_and_on(cx, &m, p);
+    let got = (count(&lit, 0xffc685), count(&picked, 0xffa90a), chg(&picked, &again));
+    assert!(got.0 >= 40 && got.1 >= 20 && got.2 <= 4, "(hover px before the pick, select px picked, chg hovering it) {got:?}: live (75, 54, 0)");
+}
+
+/// Live hover-tool-state-1203 §2 (hts-extrude): with the ring region picked in a new Extrude's field, hovering the ring,
+/// the inner disk beside it, or Sketch 10's line (no preselection while a region field is active) changes nothing.
+#[gpui::test]
+fn extrudes_picked_ring_and_its_neighbours_show_no_hover_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = sketch10_matrix(cx, "hts-extrude");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    draw(cx, m.window);
+    m.park(cx);
+    let ring = m.exact(cx, [93.182, -63.818, 0.]);
+    approach(cx, &m, ring);
+    m.pointer.click(cx, &m.view, ring);
+    wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
+    let mut wrong = Vec::new();
+    for (name, at) in [("ring", [93.182, -63.818, 0.]), ("disk", [91.061, -65.939, 0.]), ("line x 25", [25., -60., 0.]), ("line x 30", [30., -60., 0.])] {
+        let p = m.exact(cx, at);
+        let (rest, on) = parked_and_on(cx, &m, p);
+        if chg(&rest, &on) > 4 {
+            wrong.push(format!("{name}: chg {}", chg(&rest, &on)));
+        }
+    }
+    assert!(wrong.is_empty(), "live chg 0 each: {}", wrong.join("; "));
+}
+
+/// Live hover-tool-state-1203 §4 (hts-sk-edge): in Sketch 10, Part 1's edge selected with the Select tool, `l` (Line)
+/// drops the selection (no select colour) and hovering the edge then lights it in hover colour (38 px #ffc685).
+#[gpui::test]
+fn line_tool_drops_a_selected_model_edge_and_hovers_it_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = sketch10_matrix(cx, "hts-sk-edge");
+    let id = cx.update(|cx| m.view.read(cx).display.sketches.iter().find(|s| s.name == "Sketch 10").map(|s| s.feature).expect("Sketch 10"));
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| m.view.read(cx).sketch.is_some() && !m.view.read(cx).ui_busy());
+    m.pointer.frames(cx, &m.view);
+    let e = m.exact(cx, [28., -30., 20.]);
+    approach(cx, &m, e);
+    m.pointer.click(cx, &m.view, e);
+    m.park(cx);
+    let selected = count(&m.crop(cx, e), 0xffa90a);
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    draw(cx, m.window);
+    let (rest, on) = parked_and_on(cx, &m, e);
+    let got = (selected, count(&rest, 0xffa90a), count(&on, 0xffc685));
+    assert!(got.0 >= 20 && got.1 <= 3 && got.2 >= 15, "(select px selected, select px after l, hover px on it) {got:?}: live (72, 0, 38)");
+}
