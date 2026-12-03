@@ -2342,6 +2342,44 @@ impl PartStudioView {
         Some(scene_builder::PickTarget { reference: r.clone(), kind: PickKind::Edge, anchor: Some(p) })
     }
 
+    /// A shown sketch's curve under the pointer on the open feature's own preview, for a field that takes it (live
+    /// lf115-path-sections s18: Loft's Path takes Sketch 4's line through the loft's preview).
+    fn before_sketch_curve_under(&self, position: glam::DVec2, cx: &App) -> Option<scene_builder::PickTarget> {
+        let dialog = self.edit.as_ref()?.dialog.read(cx);
+        let (_, filter, _) = dialog.active_filter()?;
+        let vp = self.viewport.read(cx);
+        let p3 = |p: &[f32; 3]| glam::DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]));
+        let mut nearest: Option<(f64, Reference, glam::DVec3)> = None;
+        for sk in self.display.sketches.iter().filter(|s| !s.hidden && !s.on_flat && s.feature != dialog.feature.id) {
+            for c in sk.curves.iter().filter(|c| !c.handle && !c.external) {
+                let r = Reference::SketchEntity { sketch: sk.feature, entity: c.entity };
+                if !kind_matches(PickKind::SketchCurve, &r, filter) || dialog.selected_refs().contains(&r) {
+                    continue;
+                }
+                for w in c.points.windows(2) {
+                    let (a3, b3) = (p3(&w[0]), p3(&w[1]));
+                    let (Some(a), Some(b)) = (vp.project(a3), vp.project(b3)) else { continue };
+                    let s = b - a;
+                    let u = ((position - a).dot(s) / s.length_squared().max(1e-12)).clamp(0.0, 1.0);
+                    let dist = (a + s * u).distance(position);
+                    if dist <= 5.0 && nearest.as_ref().is_none_or(|(n, _, _)| dist < *n) {
+                        nearest = Some((dist, r.clone(), a3.lerp(b3, u)));
+                    }
+                }
+            }
+        }
+        let (_, r, p) = nearest?;
+        // (Not one a face of the model before the feature hides.)
+        if let Some(before) = self.ui.preview_before.as_ref() {
+            let (o, d) = vp.ray(vp.project(p)?);
+            let t = (p - o).dot(d) / d.length_squared();
+            if face_depths(before, None, o, d).iter().any(|f| *f < t - 1e-5) {
+                return None;
+            }
+        }
+        Some(scene_builder::PickTarget { reference: r, kind: PickKind::SketchCurve, anchor: Some(p) })
+    }
+
     /// A shown plane under the pointer on the open feature's own preview where the model before it has no face (live
     /// mi54-face-mirror s22: Right plane clicked through a Mirror's preview face unpicks it; a Fillet's band over its
     /// part takes the part's faces, not Front plane in front of them).
@@ -2655,9 +2693,11 @@ impl PartStudioView {
         let toggle = if missing.is_empty() { refs } else { missing };
         let order: Vec<FeatureId> = self.studio(cx).map(|s| s.features.iter().map(|f| f.id).collect()).unwrap_or_default();
         dialog.update(cx, |d, cx| {
-            d.add_picks(toggle, cx);
             if filter.intersects(QueryFilter::FEATURE) {
+                d.add_list_picks(toggle, cx);
                 d.sort_active_features(&order);
+            } else {
+                d.add_picks(toggle, cx);
             }
         });
         self.refresh_scene(false, cx);
@@ -3035,7 +3075,7 @@ impl PartStudioView {
                 let own = self.edit.as_ref().map(|e| e.dialog.read(cx).feature.id);
                 let target = match target {
                     Some(t) if !own.is_some_and(|f| behaviors::made_by(&t.reference, f)) => Some(t),
-                    t => self.held_face_under(*position, cx).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
+                    t => self.held_face_under(*position, cx).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_sketch_curve_under(*position, cx)).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
                 };
                 let (now, os_double) = self.viewport.update(cx, |vp, _| (vp.now(), vp.take_click_count() >= 2));
                 let dbl = target.as_ref().is_some_and(|t| self.edit.is_none() && self.is_double_click(&t.reference, now, os_double));

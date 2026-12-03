@@ -329,6 +329,8 @@ pub struct FeatureDialog {
     open_items: std::collections::HashSet<String>,
     /// A box array's items folded by their ▾ (live 1722: "Point 0 (click to collapse)").
     closed_items: std::collections::HashSet<String>,
+    /// A feature-list click is adding: the field's pick limit doesn't replace (live tg110-frame-face s10).
+    list_pick: bool,
     /// While a pick is dragged in reorder mode: list path, the row it would
     /// land next to, after it.
     pick_drop: Option<(String, usize, bool)>,
@@ -478,6 +480,7 @@ impl FeatureDialog {
             reordering: std::collections::HashSet::new(),
             open_items: std::collections::HashSet::new(),
             closed_items: std::collections::HashSet::new(),
+            list_pick: false,
             pick_drop: None,
             configure_mode: false,
             nested: false,
@@ -951,12 +954,21 @@ impl FeatureDialog {
 
     /// The active field's features in the feature list's `order` (live mi54-feature-fillet s36: Fillet 1, then Extrude 1
     /// clicked, reads Extrude 1, Fillet 1).
+    /// [`Self::add_picks`] from a feature-list click: a feature field takes it beside its pick, whatever its limit (live
+    /// tg110-frame-face s10: Tag's Sketch profile, "Extrude 1" from a face, then Sketch 1's row: "Sketch 1", "Extrude 1").
+    pub fn add_list_picks(&mut self, refs: impl IntoIterator<Item = Reference>, cx: &mut Context<Self>) -> bool {
+        self.list_pick = true;
+        let added = self.add_picks(refs, cx);
+        self.list_pick = false;
+        added
+    }
+
     pub fn sort_active_features(&mut self, order: &[FeatureId]) {
         let Some((path, _, _)) = self.active_filter() else { return };
         let Some((vals, id)) = self.values_for_path_mut(&path) else { return };
         let Some(ParamValue::Query(q)) = vals.0.get_mut(&id) else { return };
         let at: Option<Vec<usize>> = q.iter().map(|r| match r {
-            Reference::Feature(f) => Some(order.iter().position(|o| o == f).unwrap_or(usize::MAX)),
+            Reference::Feature(f) | Reference::Sketch(f) => Some(order.iter().position(|o| o == f).unwrap_or(usize::MAX)),
             _ => None,
         }).collect();
         let Some(at) = at else { return };
@@ -1061,6 +1073,7 @@ impl FeatureDialog {
             return true;
         }
         let order = self.feature_order.clone();
+        let list_pick = self.list_pick;
         let Some((vals, id)) = self.values_for_path_mut(&path) else { return false };
         let q = vals.query_mut(&id);
         let was_empty = q.is_empty();
@@ -1075,6 +1088,7 @@ impl FeatureDialog {
                 if let Some(n) = max
                     && n > 0
                     && q.len() >= n
+                    && !list_pick
                 {
                     q.remove(0);
                 }

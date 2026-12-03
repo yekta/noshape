@@ -1614,6 +1614,25 @@ fn a_feature_opened_in_a_version_is_read_only(cx: &mut TestAppContext) {
     assert_eq!(after, (false, false, picks));
 }
 
+/// Live tg110-frame-face s10: Tag's Sketch profile (one pick) holding Extrude 1 takes Sketch 1's row beside it, in
+/// feature order.
+#[gpui::test]
+fn a_feature_list_click_adds_beside_a_one_pick_feature_fields_pick(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-tag-list-pick");
+    let (sketch, extrude) = cx.update(|cx| {
+        let s = view.read(cx).studio(cx).expect("the studio");
+        let id = |ty: &str| s.features.iter().find(|f| f.type_id == ty).map(|f| f.id).expect(ty);
+        (id("sketch"), id("extrude"))
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Tag dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("sketch", noshape_model::params::ParamValue::Query(vec![Reference::Feature(extrude)]), cx)));
+    cx.update(|cx| view.update(cx, |v, cx| v.pick_feature_into_dialog(sketch, cx)));
+    let picks = cx.update(|cx| dialog.read(cx).feature.params.query("sketch").to_vec());
+    assert_eq!(picks.len(), 2, "{picks:?}");
+    assert_eq!(picks[1], Reference::Feature(extrude), "{picks:?}");
+}
+
 /// Live cl100-clear s15, cl100-col-frame s23-24: Cut list's Overrides box reads each override's title, its Column as
 /// applied ("?" while it is being typed, the text after Tab).
 #[gpui::test]
