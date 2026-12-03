@@ -1,0 +1,521 @@
+{
+ "source": "live 12-03 (lead: EXTRUDED-CIRCLE-FRAME, TICKETS 6c8a9fd6b1)",
+ "note": "FeatureScript evCurveDefinition / evEdgeTangentLine (t 0 and 0.25) on every circle edge and evSurfaceDefinition on the cylinder face, after the Extrude. The rim clicks landed off the asked point, so the radii differ (10.097, 6.045, 8.178, 10.026); the frames don't depend on them. Rule: the cap edges always take the sketch circle's frame (z the sketch normal, x the sketch x, start at +x, ccw). The face keeps rule (1): origin at the end away from the sketch (Symmetric: the +normal end), z toward the sketch, x = gp_Ax2(z) (the seam).",
+ "takes": {
+  "ecf-top-down": {
+   "about": "lead EXTRUDED-CIRCLE-FRAME (TICKETS): every circle edge's evCurveDefinition (frame, x-dir) and t = 0 start, and the cylinder face's evSurfaceDefinition (its seam at the frame's x), read by FeatureScript. Sketch on Top, a circle centred at the origin with its rim clicked at (6, 8) (r 10), ✓; Extrude, Opposite direction (down), Depth 20, ✓ Live: both cap circles (r 10.0971) keep the sketch circle's frame: z (0, 0, 1), x (1, 0, 0); t = 0 at (10.097, 0, 0) and (10.097, 0, -20) with tangent (0, 1, 0) (ccw about the sketch normal from the sketch x, wherever the rim was clicked). The cylinder face: origin (0, 0, -20), z (0, 0, 1), x (1, 0, 0) (the seam), 2 edges.",
+   "live": {
+    "edges": [
+     {
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "x": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "z": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "start": [
+       10.097,
+       0.0,
+       0.0
+      ],
+      "startDir": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "r": 10.0971
+     },
+     {
+      "origin": [
+       0.0,
+       0.0,
+       -20.0
+      ],
+      "x": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "z": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "start": [
+       10.097,
+       0.0,
+       -20.0
+      ],
+      "startDir": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "r": 10.0971
+     }
+    ],
+    "sketchCircle": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "start": [
+      10.097,
+      0.0,
+      0.0
+     ]
+    },
+    "face": {
+     "origin": [
+      0.0,
+      0.0,
+      -20.0
+     ],
+     "x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "edgeCount": 2
+    }
+   }
+  },
+  "ecf-top-sym": {
+   "about": "lead EXTRUDED-CIRCLE-FRAME (TICKETS): every circle edge's evCurveDefinition (frame, x-dir) and t = 0 start, and the cylinder face's evSurfaceDefinition (its seam at the frame's x), read by FeatureScript. Sketch on Top, a circle centred at the origin, rim at (6, 8) (r 10), ✓; Extrude, Symmetric, Depth 20, ✓ Live: both cap circles (r 10.0971) keep the sketch circle's frame: z (0, 0, 1), x (1, 0, 0); t = 0 at (10.097, 0, -10) and (10.097, 0, 10) with tangent (0, 1, 0) (ccw about the sketch normal from the sketch x, wherever the rim was clicked). The cylinder face: origin (0, 0, 10), z (0, 0, -1), x (-1, 0, 0) (the seam), 2 edges.",
+   "live": {
+    "edges": [
+     {
+      "origin": [
+       0.0,
+       0.0,
+       -10.0
+      ],
+      "x": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "z": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "start": [
+       10.097,
+       0.0,
+       -10.0
+      ],
+      "startDir": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "r": 10.0971
+     },
+     {
+      "origin": [
+       0.0,
+       0.0,
+       10.0
+      ],
+      "x": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "z": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "start": [
+       10.097,
+       0.0,
+       10.0
+      ],
+      "startDir": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "r": 10.0971
+     }
+    ],
+    "sketchCircle": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "start": [
+      10.097,
+      0.0,
+      0.0
+     ]
+    },
+    "face": {
+     "origin": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "z": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "edgeCount": 2
+    }
+   }
+  },
+  "ecf-front": {
+   "about": "lead EXTRUDED-CIRCLE-FRAME (TICKETS): every circle edge's evCurveDefinition (frame, x-dir) and t = 0 start, and the cylinder face's evSurfaceDefinition (its seam at the frame's x), read by FeatureScript. Sketch on Front, a circle centred at the origin, rim at sketch (6, 8) (r 10), ✓; Extrude, Depth 20 (default direction), ✓ Live: both cap circles (r 6.0447) keep the sketch circle's frame: z (0, -1, 0), x (1, 0, 0); t = 0 at (6.045, 0, 0) and (6.045, -20, 0) with tangent (0, 0, 1) (ccw about the sketch normal from the sketch x, wherever the rim was clicked). The cylinder face: origin (0, -20, 0), z (0, 1, 0), x (0, 0, 1) (the seam), 2 edges.",
+   "live": {
+    "edges": [
+     {
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "x": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "z": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "start": [
+       6.045,
+       0.0,
+       0.0
+      ],
+      "startDir": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "r": 6.0447
+     },
+     {
+      "origin": [
+       0.0,
+       -20.0,
+       0.0
+      ],
+      "x": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "z": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "start": [
+       6.045,
+       -20.0,
+       0.0
+      ],
+      "startDir": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "r": 6.0447
+     }
+    ],
+    "sketchCircle": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "z": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "start": [
+      6.045,
+      0.0,
+      0.0
+     ]
+    },
+    "face": {
+     "origin": [
+      0.0,
+      -20.0,
+      0.0
+     ],
+     "x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "z": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "edgeCount": 2
+    }
+   }
+  },
+  "ecf-right": {
+   "about": "lead EXTRUDED-CIRCLE-FRAME (TICKETS): every circle edge's evCurveDefinition (frame, x-dir) and t = 0 start, and the cylinder face's evSurfaceDefinition (its seam at the frame's x), read by FeatureScript. Sketch on Right, a circle centred at the origin, rim at sketch (6, 8) (r 10), ✓; Extrude, Depth 20 (default direction), ✓ Live: both cap circles (r 8.1777) keep the sketch circle's frame: z (1, 0, 0), x (0, 1, 0); t = 0 at (0, 8.178, 0) and (20, 8.178, 0) with tangent (0, 0, 1) (ccw about the sketch normal from the sketch x, wherever the rim was clicked). The cylinder face: origin (20, 0, 0), z (-1, 0, 0), x (0, 0, 1) (the seam), 2 edges.",
+   "live": {
+    "edges": [
+     {
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "x": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "z": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "start": [
+       0.0,
+       8.178,
+       0.0
+      ],
+      "startDir": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "r": 8.1777
+     },
+     {
+      "origin": [
+       20.0,
+       0.0,
+       0.0
+      ],
+      "x": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "z": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "start": [
+       20.0,
+       8.178,
+       0.0
+      ],
+      "startDir": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "r": 8.1777
+     }
+    ],
+    "sketchCircle": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "z": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "start": [
+      0.0,
+      8.178,
+      0.0
+     ]
+    },
+    "face": {
+     "origin": [
+      20.0,
+      0.0,
+      0.0
+     ],
+     "x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "z": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "edgeCount": 2
+    }
+   }
+  },
+  "ecf-face": {
+   "about": "lead EXTRUDED-CIRCLE-FRAME (TICKETS): every circle edge's evCurveDefinition (frame, x-dir) and t = 0 start, and the cylinder face's evSurfaceDefinition (its seam at the frame's x), read by FeatureScript. Sketch on the block's top face (z 10) at (20, 15, 10), a circle centred at (20, 15), rim at (26, 23) (r 10), ✓; Extrude (New), Depth 20 up, ✓ Live: both cap circles (r 10.026) keep the sketch circle's frame: z (0, 0, 1), x (1, 0, 0); t = 0 at (30.113, 15.021, 10) and (30.113, 15.021, 30) with tangent (0, 1, 0) (ccw about the sketch normal from the sketch x, wherever the rim was clicked). The cylinder face: origin (20.087, 15.021, 30), z (0, 0, -1), x (-1, 0, 0) (the seam), 2 edges.",
+   "live": {
+    "edges": [
+     {
+      "origin": [
+       20.087,
+       15.021,
+       10.0
+      ],
+      "x": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "z": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "start": [
+       30.113,
+       15.021,
+       10.0
+      ],
+      "startDir": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "r": 10.026
+     },
+     {
+      "origin": [
+       20.087,
+       15.021,
+       30.0
+      ],
+      "x": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "z": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "start": [
+       30.113,
+       15.021,
+       30.0
+      ],
+      "startDir": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "r": 10.026
+     }
+    ],
+    "sketchCircle": {
+     "origin": [
+      20.087,
+      15.021,
+      10.0
+     ],
+     "x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "z": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "start": [
+      30.113,
+      15.021,
+      10.0
+     ]
+    },
+    "face": {
+     "origin": [
+      20.087,
+      15.021,
+      30.0
+     ],
+     "x": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "z": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "edgeCount": 2
+    }
+   }
+  }
+ }
+}
