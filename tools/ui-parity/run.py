@@ -443,6 +443,9 @@ def forget_old_query_states(live):
 # viewer's transforms (as drawn: a mate dialog's preview); before, all of them over REST. Ours gives the REST transform
 # as `restTransform` where it differs.
 PAGE_TRANSFORMS_SINCE = (2026, 11, 28, 5)
+# From 2026-12-03.1 (live batch 133) it also reads a Replicate's or pattern's copies, which have no rows, from the viewer.
+PATTERN_COPIES_SINCE = (2026, 12, 3, 1)
+PATTERN_ROW = re.compile(r"^(Replicate|Linear pattern|Circular pattern|Curve pattern|Pattern) \d+$")
 
 
 def recorder_version(live):
@@ -453,6 +456,7 @@ def recorder_version(live):
 def transforms_as_read(live, ours):
     """Ours' instance transforms as the take's recorder read them."""
     page = recorder_version(live) >= PAGE_TRANSFORMS_SINCE
+    copies = recorder_version(live) >= PATTERN_COPIES_SINCE
     start = ours.get("start") if isinstance(ours.get("start"), dict) else {}
     for st in [start.get("state", start)] + [s.get("state") for s in ours.get("steps") or []]:
         asm = st.get("assembly") if isinstance(st, dict) else None
@@ -463,6 +467,8 @@ def transforms_as_read(live, ours):
             if rest is not None and not page:
                 i["transform"] = rest
         rows = {r.get("name") for r in ((st.get("features") or {}).get("rows") or []) if isinstance(r, dict)}
+        if copies and any(PATTERN_ROW.match(str(r)) for r in rows):
+            continue
         if page and rows and isinstance(asm.get("instances"), list):
             asm["instances"] = [i for i in asm["instances"] if not isinstance(i, dict) or i.get("name") in rows]
     return ours

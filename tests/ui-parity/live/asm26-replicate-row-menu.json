@@ -1,6 +1,6 @@
 {
  "scenario": "asm26-replicate-row-menu",
- "recorded": "2026-11-29T19:34:17.874Z",
+ "recorded": "2026-12-03T18:02:31.024Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -9,12 +9,12 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.1"
  },
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "2ce1cc8c3390556bfe2dbfa9",
+  "element": "4e797dc236b90a9fc0ad7efd",
   "start": "pin-block-holes",
   "startElement": "f02e8534166ab9ceacb9e9c7",
   "runner": "live2 .nstate-uip-2.json"
@@ -101,28 +101,6 @@
   "assembly": {
    "instances": [
     {
-     "name": "Part 1 <1>",
-     "fixed": true,
-     "transform": [
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      1
-     ]
-    },
-    {
      "name": "Part 2 <1>",
      "fixed": false,
      "transform": [
@@ -138,6 +116,28 @@
       0,
       1,
       -5,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": true,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
       0,
       0,
       0,
@@ -192,12 +192,16 @@
     }
    },
    "ok": true,
-   "ti": 27113,
-   "tmove": 27162,
+   "ti": 28245,
+   "tmove": 28296,
    "moves": 1,
-   "tdown": 27487,
+   "tdown": 28613,
    "at": [
     738,
+    58
+   ],
+   "atExact": [
+    737.75,
     58
    ],
    "state": {
@@ -292,7 +296,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -449,8 +453,8 @@
     },
     "measure": null
    },
-   "t": 29720,
-   "te": 29721
+   "t": 30827,
+   "te": 30828
   },
   {
    "step": 2,
@@ -459,7 +463,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 29721,
+   "ti": 30828,
    "state": {
     "focus": {
      "kind": "field",
@@ -552,7 +556,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -709,8 +713,8 @@
     },
     "measure": null
    },
-   "t": 34095,
-   "te": 34095
+   "t": 35198,
+   "te": 35198
   },
   {
    "step": 3,
@@ -726,8 +730,8 @@
     }
    },
    "ok": true,
-   "ti": 34095,
-   "tmove": 34137,
+   "ti": 35198,
+   "tmove": 35247,
    "moves": 1,
    "hover": [
     {
@@ -737,10 +741,14 @@
      ]
     }
    ],
-   "tdown": 35471,
+   "tdown": 36560,
    "at": [
     963,
     467
+   ],
+   "atExact": [
+    963.0170949609421,
+    467.26237755259706
    ],
    "state": {
     "focus": {
@@ -845,7 +853,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1002,8 +1010,8 @@
     },
     "measure": null
    },
-   "t": 37421,
-   "te": 37421
+   "t": 38768,
+   "te": 38768
   },
   {
    "step": 4,
@@ -1012,7 +1020,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 37421,
+   "ti": 38768,
    "state": {
     "focus": {
      "kind": "none"
@@ -1116,7 +1124,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1273,8 +1281,8 @@
     },
     "measure": null
    },
-   "t": 41756,
-   "te": 41756
+   "t": 43339,
+   "te": 43339
   },
   {
    "step": 5,
@@ -1285,13 +1293,17 @@
     }
    },
    "ok": true,
-   "ti": 41756,
-   "tmove": 41787,
+   "ti": 43340,
+   "tmove": 43394,
    "moves": 1,
-   "tdown": 42134,
+   "tdown": 43748,
    "at": [
     356,
     254
+   ],
+   "atExact": [
+    356,
+    253.8203125
    ],
    "state": {
     "focus": {
@@ -1393,7 +1405,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1550,8 +1562,8 @@
     },
     "measure": null
    },
-   "t": 44054,
-   "te": 44054
+   "t": 45827,
+   "te": 45828
   },
   {
    "step": 6,
@@ -1567,8 +1579,8 @@
     }
    },
    "ok": true,
-   "ti": 44054,
-   "tmove": 44089,
+   "ti": 45828,
+   "tmove": 45918,
    "moves": 1,
    "hover": [
     {
@@ -1578,10 +1590,14 @@
      ]
     }
    ],
-   "tdown": 45402,
+   "tdown": 47279,
    "at": [
     1246,
     394
+   ],
+   "atExact": [
+    1245.7166869819216,
+    393.6578733492675
    ],
    "state": {
     "focus": {
@@ -1690,7 +1706,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1766,28 +1782,6 @@
     "assembly": {
      "instances": [
       {
-       "name": "Part 2 <1>",
-       "fixed": false,
-       "transform": [
-        1,
-        0,
-        0,
-        -60,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        -5,
-        0,
-        0,
-        0,
-        1
-       ]
-      },
-      {
        "name": "Part 1 <1>",
        "fixed": true,
        "transform": [
@@ -1803,6 +1797,28 @@
         0,
         1,
         0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -5,
         0,
         0,
         0,
@@ -1847,8 +1863,8 @@
     },
     "measure": null
    },
-   "t": 47321,
-   "te": 47321
+   "t": 50020,
+   "te": 50020
   },
   {
    "step": 7,
@@ -1857,7 +1873,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 47321,
+   "ti": 50020,
    "state": {
     "focus": {
      "kind": "none"
@@ -1965,7 +1981,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2041,28 +2057,6 @@
     "assembly": {
      "instances": [
       {
-       "name": "Part 2 <1>",
-       "fixed": false,
-       "transform": [
-        1,
-        0,
-        0,
-        -60,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        -5,
-        0,
-        0,
-        0,
-        1
-       ]
-      },
-      {
        "name": "Part 1 <1>",
        "fixed": true,
        "transform": [
@@ -2078,6 +2072,28 @@
         0,
         1,
         0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -5,
         0,
         0,
         0,
@@ -2122,8 +2138,8 @@
     },
     "measure": null
    },
-   "t": 51648,
-   "te": 51648
+   "t": 55112,
+   "te": 55112
   },
   {
    "step": 8,
@@ -2133,7 +2149,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 51648,
+   "ti": 55112,
    "state": {
     "focus": {
      "kind": "none"
@@ -2241,7 +2257,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2317,28 +2333,6 @@
     "assembly": {
      "instances": [
       {
-       "name": "Part 2 <1>",
-       "fixed": false,
-       "transform": [
-        1,
-        0,
-        0,
-        -60,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        -5,
-        0,
-        0,
-        0,
-        1
-       ]
-      },
-      {
        "name": "Part 1 <1>",
        "fixed": true,
        "transform": [
@@ -2354,6 +2348,28 @@
         0,
         1,
         0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -5,
         0,
         0,
         0,
@@ -2398,8 +2414,8 @@
     },
     "measure": null
    },
-   "t": 54979,
-   "te": 54979
+   "t": 59360,
+   "te": 59360
   },
   {
    "step": 9,
@@ -2410,11 +2426,15 @@
     }
    },
    "ok": true,
-   "ti": 54979,
-   "tmove": 55020,
+   "ti": 59361,
+   "tmove": 59429,
    "moves": 1,
-   "tdown": 55312,
+   "tdown": 59728,
    "at": [
+    424,
+    93
+   ],
+   "atExact": [
     424,
     93
    ],
@@ -2433,7 +2453,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2551,6 +2571,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -2590,8 +2654,8 @@
     },
     "measure": null
    },
-   "t": 57251,
-   "te": 57251
+   "t": 61980,
+   "te": 61980
   },
   {
    "step": 10,
@@ -2600,7 +2664,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 57251,
+   "ti": 61980,
    "state": {
     "focus": {
      "kind": "none"
@@ -2616,7 +2680,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2734,6 +2798,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -2773,8 +2881,8 @@
     },
     "measure": null
    },
-   "t": 61645,
-   "te": 61645
+   "t": 66351,
+   "te": 66351
   },
   {
    "step": 11,
@@ -2784,7 +2892,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 61645,
+   "ti": 66351,
    "state": {
     "focus": {
      "kind": "none"
@@ -2800,7 +2908,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2918,6 +3026,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -2957,8 +3109,8 @@
     },
     "measure": null
    },
-   "t": 65016,
-   "te": 65016
+   "t": 69749,
+   "te": 69750
   },
   {
    "step": 12,
@@ -2969,11 +3121,15 @@
     }
    },
    "ok": true,
-   "ti": 65016,
-   "tmove": 65355,
+   "ti": 69750,
+   "tmove": 70092,
    "moves": 1,
-   "tdown": 65654,
+   "tdown": 70404,
    "at": [
+    90,
+    261
+   ],
+   "atExact": [
     90,
     261
    ],
@@ -3014,7 +3170,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3132,6 +3288,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -3171,8 +3371,8 @@
     },
     "measure": null
    },
-   "t": 67687,
-   "te": 67687
+   "t": 72478,
+   "te": 72478
   },
   {
    "step": 13,
@@ -3182,7 +3382,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 67687,
+   "ti": 72478,
    "state": {
     "focus": {
      "kind": "none"
@@ -3220,7 +3420,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3338,6 +3538,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -3377,40 +3621,8 @@
     },
     "measure": null
    },
-   "t": 70436,
-   "te": 70436,
-   "liveRead": [
-    {
-     "read": "menu2",
-     "result": {
-      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
-      "rect": [
-       100,
-       273,
-       174,
-       359
-      ],
-      "items": [
-       "Rename",
-       "Edit\u2026",
-       "Hide",
-       "Hide other instances",
-       "Hide all instances",
-       "Isolate\u2026",
-       "Make transparent\u2026",
-       "Suppress",
-       "Dynamic suppression",
-       "Dissolve Replicate 1",
-       "Add comment",
-       "Zoom to selection",
-       "Add selection to folder\u2026",
-       "Expand",
-       "Collapse",
-       "Delete"
-      ]
-     }
-    }
-   ]
+   "t": 75255,
+   "te": 75255
   },
   {
    "step": 14,
@@ -3419,7 +3631,7 @@
     "name": "menu"
    },
    "ok": true,
-   "ti": 72314,
+   "ti": 75255,
    "shot": "/root/live-scratch/uipshots/asm26-replicate-row-menu-menu.png",
    "state": {
     "focus": {
@@ -3458,7 +3670,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3576,6 +3788,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -3615,41 +3871,8 @@
     },
     "measure": null
    },
-   "t": 74351,
-   "te": 74351,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 77366,
+   "te": 77366
   },
   {
    "step": 15,
@@ -3658,7 +3881,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 76191,
+   "ti": 77366,
    "pointer": {
     "at": [
      90,
@@ -3668,13 +3891,13 @@
      {
       "_serializedByteLength": 0,
       "path": [
-       "MWySYf79gVCrdvMPU"
+       "MQg2Z8iEA1G7ZuBnj"
       ]
      }
     ],
     "element": "div#context-menu-layer"
    },
-   "tdown": 76197,
+   "tdown": 77373,
    "state": {
     "focus": {
      "kind": "none"
@@ -3690,7 +3913,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3808,6 +4031,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -3847,8 +4114,8 @@
     },
     "measure": null
    },
-   "t": 79653,
-   "te": 79653
+   "t": 80774,
+   "te": 80774
   },
   {
    "step": 16,
@@ -3858,7 +4125,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 79653,
+   "ti": 80774,
    "state": {
     "focus": {
      "kind": "none"
@@ -3874,7 +4141,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3992,6 +4259,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -4031,97 +4342,8 @@
     },
     "measure": null
    },
-   "t": 82294,
-   "te": 82294,
-   "liveRead": [
-    {
-     "read": "tip",
-     "result": {
-      "tips": [
-       "Assembly 1",
-       "start empty",
-       "start block",
-       "start block Copy 4",
-       "start block Copy 3",
-       "start block Copy 2",
-       "start block Copy 1",
-       "start vars",
-       "start block-fillet",
-       "start block-broken",
-       "start live1866",
-       "start pin-block",
-       "start pin-block asm",
-       "start pin-block asm Copy 1 Drawing 1",
-       "start pin-block-apart asm",
-       "audit 1943 FS",
-       "audit 1943 parts",
-       "audit 1943 sub",
-       "audit 1943",
-       "start two-blocks",
-       "start config-blocks",
-       "start two-blocks asm",
-       "Sketch audit 1969",
-       "hole 1987 A",
-       "cyl probe 1989",
-       "audit 1990",
-       "frames 1989 c1",
-       "frames 1989 c2",
-       "frames 1989 c3",
-       "frames 1989 c4",
-       "frames 1989 c5",
-       "deleted creator 1993",
-       "block 1995",
-       "start sm-sketch",
-       "start plate (ui)",
-       "start plate",
-       "start hole-plate",
-       "start overlap",
-       "start config-blocks asm",
-       "live2 2233 case 1",
-       "live2 2233 case 2",
-       "live2 2233 case 3",
-       "live2 2233 case r6",
-       "live2 2233 case r10",
-       "live2 2233 case r50",
-       "Feature Studio 1",
-       "start frame-L",
-       "start frame-drawing",
-       "start pin",
-       "start hole-sketch",
-       "start surfaces",
-       "start curves",
-       "start frame-l",
-       "start sm-box",
-       "start bracket",
-       "start plate-bend",
-       "start boss-block",
-       "Part Studio 1",
-       "start hole-types-plate",
-       "q flat ops",
-       "start chamfer-fillet-block-drawing",
-       "start cylinder-drawing",
-       "start wrap-cylinder",
-       "start loft-guides",
-       "start measure-ties",
-       "start ridge",
-       "start up-to-next",
-       "start pin-block-holes",
-       "start pin-block-holes asm",
-       "start pin-block-holes asm Copy 1",
-       "start maker-plate",
-       "start spline-fillet-asm",
-       "start spline-fillet-asm asm",
-       "CAD Imports",
-       "Replicate 1",
-       "Replicate 1"
-      ],
-      "msgs": [],
-      "head": [],
-      "rows": [],
-      "bubbles": []
-     }
-    }
-   ]
+   "t": 83411,
+   "te": 83411
   },
   {
    "step": 17,
@@ -4130,8 +4352,8 @@
     "name": "after-escape"
    },
    "ok": true,
-   "ti": 85499,
-   "shot": "/root/live-scratch/uipshots/asm26-replicate-row-menu-pin2-row-hover.png",
+   "ti": 83411,
+   "shot": "/root/live-scratch/uipshots/asm26-replicate-row-menu-after-escape.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -4147,7 +4369,7 @@
     "features": {
      "rows": [
       {
-       "name": "start pin-block-holes asm Copy 1",
+       "name": "start pin-block-holes asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -4265,6 +4487,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -4304,42 +4570,9 @@
     },
     "measure": null
    },
-   "t": 87519,
-   "te": 87519,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 85492,
+   "te": 85492
   }
  ],
- "t0_epoch_ms": 1795980836504
+ "t0_epoch_ms": 1796320923137
 }

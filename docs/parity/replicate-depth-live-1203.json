@@ -1,5 +1,5 @@
 {
- "source": "live Onshape 12-03 17:09-17:34 UTC, depth batch 133 (standing approval: Replicate, picked from the regenerated thin.txt), start pin-block-holes (block 40 x 80 x 20 with Ø10 holes at y 0, 20, 40; the pin Part 2 <1> on Revolute 1 in the y 0 hole), lanes 2 and 4. The recorder's instance read was fixed for this batch (copies under the folded Replicate row now come from REST); the takes that commit copies were rerun 17:24-17:34.",
+ "source": "live Onshape 12-03 17:09-17:34 UTC, depth batch 133 (standing approval: Replicate, picked from the regenerated thin.txt), start pin-block-holes (block 40 x 80 x 20 with Ø10 holes at y 0, 20, 40; the pin Part 2 <1> on Revolute 1 in the y 0 hole), lanes 2 and 4. Recorder 2026-12-03.1/.2 (this batch): a Replicate's / pattern's copies, which have no Instances-list rows, are read from the viewer's occurrence data and named over REST; the takes with copies were rerecorded 17:53-18:21.",
  "takes": {
   "rp133-peek1": "Replicate as it opens: Instances (active), Mate to be matched, the select at Match faces in parts, Parts to find match in red; the title red. The select's list is recorded.",
   "rp133-indiv-one": "The pin, Match individual faces: the last field becomes 'Individual faces to match' (red while empty); the y 20 hole's wall gives the chip 'Face of Part 1 <1>', title ok. ✓: OK, one copy Part 2 <2> at y 20; row tooltip just 'Replicate 1'.",
@@ -8,7 +8,7 @@
   "rp133-features-hole": "Match faces in features: the last field becomes 'Features to find match in' (red while empty); a click on the y 20 hole's wall takes 'Face of Part 1 <1>' (title ok). ✓: OK, copies in the y 20 and y 40 holes.",
   "rp133-two-instances": "Instances: the pin and then the block: both chips kept (Part 2 <1>, Part 1 <1>), Mate to be matched stays Revolute 1, Parts to find match in red, the title red; Escape.",
   "rp133-peek2": "Replicate after the L2 takes opens the same as rp133-peek1 (Match faces in parts): the match mode is not remembered.",
-  "rp133-reedit-individual": "Match faces in parts with the block ✓: copies at y 20 and y 40. Re-edit: the dialog reopens with its picks; switched to Match individual faces, the y 40 wall, ✓: one copy left, named Part 2 <2>, at y 40 (the name moves to the remaining copy).",
+  "rp133-reedit-individual": "Match faces in parts with the block ✓: copies Part 2 <2> at y 20 and Part 2 <3> at y 40. Re-edit: the dialog reopens with its picks; switched to Match individual faces, the y 40 wall, ✓: one copy left, at y 40. Its name read as Part 2 <3> (this recording, REST read after the change) and as Part 2 <2> in an earlier run's REST read: the renumbering is not settled; compare the position, not the name.",
   "rp133-suppress": "Replicate 1 (two copies) › Suppress: both copies go; the seed pin and Revolute 1 stay.",
   "rp133-delete-copy": "Replicate 1 (two copies); a click on the copy Part 2 <2>'s top selects a face of Part 2; Delete does nothing (no dialog, the copies stay).",
   "rp133-tooltips": "Replicate 1 (two copies); the row tooltips are just the names: 'Replicate 1', 'Part 2 <1>'.",

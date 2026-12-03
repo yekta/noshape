@@ -1,6 +1,6 @@
 {
  "scenario": "asm42-replicate-dissolve",
- "recorded": "2026-11-30T15:43:46.717Z",
+ "recorded": "2026-12-03T18:10:31.517Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -9,15 +9,15 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.1"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "e5c966b0d989703db69ad8ca",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "afd991332235f4a0971351e0",
   "start": "pin-block-holes",
-  "startElement": "f02e8534166ab9ceacb9e9c7",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "322764cad4a9d37c2ba69332",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -192,12 +192,16 @@
     }
    },
    "ok": true,
-   "ti": 36887,
-   "tmove": 36947,
+   "ti": 31770,
+   "tmove": 31823,
    "moves": 1,
-   "tdown": 37275,
+   "tdown": 32135,
    "at": [
     738,
+    58
+   ],
+   "atExact": [
+    737.75,
     58
    ],
    "state": {
@@ -449,8 +453,8 @@
     },
     "measure": null
    },
-   "t": 39568,
-   "te": 39569
+   "t": 34283,
+   "te": 34283
   },
   {
    "step": 2,
@@ -459,7 +463,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 39569,
+   "ti": 34283,
    "state": {
     "focus": {
      "kind": "field",
@@ -709,8 +713,8 @@
     },
     "measure": null
    },
-   "t": 44060,
-   "te": 44060
+   "t": 38736,
+   "te": 38736
   },
   {
    "step": 3,
@@ -726,8 +730,8 @@
     }
    },
    "ok": true,
-   "ti": 44060,
-   "tmove": 44120,
+   "ti": 38736,
+   "tmove": 38793,
    "moves": 1,
    "hover": [
     {
@@ -737,10 +741,14 @@
      ]
     }
    ],
-   "tdown": 45536,
+   "tdown": 40169,
    "at": [
     963,
     467
+   ],
+   "atExact": [
+    963.0170949609421,
+    467.26237755259706
    ],
    "state": {
     "focus": {
@@ -1002,8 +1010,8 @@
     },
     "measure": null
    },
-   "t": 47668,
-   "te": 47668
+   "t": 42249,
+   "te": 42249
   },
   {
    "step": 4,
@@ -1012,7 +1020,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 47668,
+   "ti": 42249,
    "state": {
     "focus": {
      "kind": "none"
@@ -1273,8 +1281,8 @@
     },
     "measure": null
    },
-   "t": 52351,
-   "te": 52352
+   "t": 46679,
+   "te": 46679
   },
   {
    "step": 5,
@@ -1285,13 +1293,17 @@
     }
    },
    "ok": true,
-   "ti": 52352,
-   "tmove": 52476,
+   "ti": 46680,
+   "tmove": 46724,
    "moves": 1,
-   "tdown": 52873,
+   "tdown": 47066,
    "at": [
     356,
     254
+   ],
+   "atExact": [
+    356,
+    253.8203125
    ],
    "state": {
     "focus": {
@@ -1550,8 +1562,8 @@
     },
     "measure": null
    },
-   "t": 55136,
-   "te": 55136
+   "t": 49074,
+   "te": 49074
   },
   {
    "step": 6,
@@ -1567,8 +1579,8 @@
     }
    },
    "ok": true,
-   "ti": 55136,
-   "tmove": 55249,
+   "ti": 49074,
+   "tmove": 49133,
    "moves": 1,
    "hover": [
     {
@@ -1578,10 +1590,14 @@
      ]
     }
    ],
-   "tdown": 56634,
+   "tdown": 50457,
    "at": [
     1246,
     394
+   ],
+   "atExact": [
+    1245.7166869819216,
+    393.6578733492675
    ],
    "state": {
     "focus": {
@@ -1766,28 +1782,6 @@
     "assembly": {
      "instances": [
       {
-       "name": "Part 2 <1>",
-       "fixed": false,
-       "transform": [
-        1,
-        0,
-        0,
-        -60,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        -5,
-        0,
-        0,
-        0,
-        1
-       ]
-      },
-      {
        "name": "Part 1 <1>",
        "fixed": true,
        "transform": [
@@ -1803,6 +1797,28 @@
         0,
         1,
         0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -5,
         0,
         0,
         0,
@@ -1847,8 +1863,8 @@
     },
     "measure": null
    },
-   "t": 59116,
-   "te": 59116
+   "t": 53079,
+   "te": 53079
   },
   {
    "step": 7,
@@ -1857,7 +1873,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 59116,
+   "ti": 53079,
    "state": {
     "focus": {
      "kind": "none"
@@ -2041,28 +2057,6 @@
     "assembly": {
      "instances": [
       {
-       "name": "Part 2 <1>",
-       "fixed": false,
-       "transform": [
-        1,
-        0,
-        0,
-        -60,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        -5,
-        0,
-        0,
-        0,
-        1
-       ]
-      },
-      {
        "name": "Part 1 <1>",
        "fixed": true,
        "transform": [
@@ -2078,6 +2072,28 @@
         0,
         1,
         0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -5,
         0,
         0,
         0,
@@ -2122,8 +2138,8 @@
     },
     "measure": null
    },
-   "t": 63704,
-   "te": 63705
+   "t": 58103,
+   "te": 58103
   },
   {
    "step": 8,
@@ -2133,7 +2149,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 63705,
+   "ti": 58103,
    "state": {
     "focus": {
      "kind": "none"
@@ -2317,28 +2333,6 @@
     "assembly": {
      "instances": [
       {
-       "name": "Part 2 <1>",
-       "fixed": false,
-       "transform": [
-        1,
-        0,
-        0,
-        -60,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        -5,
-        0,
-        0,
-        0,
-        1
-       ]
-      },
-      {
        "name": "Part 1 <1>",
        "fixed": true,
        "transform": [
@@ -2354,6 +2348,28 @@
         0,
         1,
         0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -5,
         0,
         0,
         0,
@@ -2398,8 +2414,8 @@
     },
     "measure": null
    },
-   "t": 67121,
-   "te": 67121
+   "t": 62660,
+   "te": 62660
   },
   {
    "step": 9,
@@ -2410,11 +2426,15 @@
     }
    },
    "ok": true,
-   "ti": 67121,
-   "tmove": 67179,
+   "ti": 62660,
+   "tmove": 62724,
    "moves": 1,
-   "tdown": 67477,
+   "tdown": 63013,
    "at": [
+    424,
+    93
+   ],
+   "atExact": [
     424,
     93
    ],
@@ -2551,6 +2571,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -2590,8 +2654,8 @@
     },
     "measure": null
    },
-   "t": 69765,
-   "te": 69765
+   "t": 65336,
+   "te": 65337
   },
   {
    "step": 10,
@@ -2600,7 +2664,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 69765,
+   "ti": 65337,
    "state": {
     "focus": {
      "kind": "none"
@@ -2734,6 +2798,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -2773,8 +2881,8 @@
     },
     "measure": null
    },
-   "t": 74256,
-   "te": 74256
+   "t": 69734,
+   "te": 69734
   },
   {
    "step": 11,
@@ -2784,7 +2892,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 74256,
+   "ti": 69734,
    "state": {
     "focus": {
      "kind": "none"
@@ -2918,6 +3026,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -2957,8 +3109,8 @@
     },
     "measure": null
    },
-   "t": 77710,
-   "te": 77710
+   "t": 73073,
+   "te": 73073
   },
   {
    "step": 12,
@@ -2969,11 +3121,15 @@
     }
    },
    "ok": true,
-   "ti": 77710,
-   "tmove": 78082,
+   "ti": 73073,
+   "tmove": 73411,
    "moves": 1,
-   "tdown": 78387,
+   "tdown": 73719,
    "at": [
+    90,
+    261
+   ],
+   "atExact": [
     90,
     261
    ],
@@ -3132,6 +3288,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -3171,8 +3371,8 @@
     },
     "measure": null
    },
-   "t": 80730,
-   "te": 80730
+   "t": 75793,
+   "te": 75793
   },
   {
    "step": 13,
@@ -3182,7 +3382,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 80730,
+   "ti": 75793,
    "state": {
     "focus": {
      "kind": "none"
@@ -3338,6 +3538,50 @@
         0,
         1
        ]
+      },
+      {
+       "name": "Part 2 <3>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        -60,
+        0,
+        1,
+        0,
+        20,
+        0,
+        0,
+        1,
+        -5,
+        0,
+        0,
+        0,
+        1
+       ]
       }
      ],
      "mates": [
@@ -3377,8 +3621,8 @@
     },
     "measure": null
    },
-   "t": 83659,
-   "te": 83659
+   "t": 78552,
+   "te": 78552
   },
   {
    "step": 14,
@@ -3389,11 +3633,15 @@
     }
    },
    "ok": true,
-   "ti": 83659,
-   "tmove": 83758,
+   "ti": 78552,
+   "tmove": 78594,
    "moves": 2,
-   "tdown": 84885,
+   "tdown": 79667,
    "at": [
+    187,
+    484
+   ],
+   "atExact": [
     187,
     484
    ],
@@ -3650,8 +3898,8 @@
     },
     "measure": null
    },
-   "t": 87215,
-   "te": 87215
+   "t": 81902,
+   "te": 81902
   },
   {
    "step": 15,
@@ -3660,7 +3908,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 87215,
+   "ti": 81902,
    "state": {
     "focus": {
      "kind": "none"
@@ -3914,8 +4162,8 @@
     },
     "measure": null
    },
-   "t": 91823,
-   "te": 91823
+   "t": 86338,
+   "te": 86338
   },
   {
    "step": 16,
@@ -3925,7 +4173,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 91823,
+   "ti": 86338,
    "state": {
     "focus": {
      "kind": "none"
@@ -4179,8 +4427,8 @@
     },
     "measure": null
    },
-   "t": 95315,
-   "te": 95315
+   "t": 89713,
+   "te": 89713
   },
   {
    "step": 17,
@@ -4189,7 +4437,7 @@
     "name": "dissolved"
    },
    "ok": true,
-   "ti": 95315,
+   "ti": 89713,
    "shot": "/root/live-scratch/uipshots/asm42-replicate-dissolve-dissolved.png",
    "state": {
     "focus": {
@@ -4444,465 +4692,8 @@
     },
     "measure": null
    },
-   "t": 97491,
-   "te": 97491,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    },
-    {
-     "read": "rowcol",
-     "result": [
-      {
-       "text": "start pin-block-holes asm Copy 1",
-       "title": "",
-       "cls": "os-list-item is-instance ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-list-item-icon os-feature-type-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-column ns-fix-icon ns-fix-icon-within",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Origin",
-       "title": "",
-       "cls": "os-list-item ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon ns-mate-icon ns-mate-icon os-show",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Part 1 <1>",
-       "title": "",
-       "cls": "os-list-item is-instance ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon os-feature-type-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Part 2 <1>",
-       "title": "",
-       "cls": "os-list-item is-instance ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon os-feature-type-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Part 2 <2>",
-       "title": "",
-       "cls": "os-list-item is-instance ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon os-feature-type-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Part 2 <3>",
-       "title": "",
-       "cls": "os-list-item is-instance ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon os-feature-type-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Simulation features (0)",
-       "title": "",
-       "cls": "os-list-item is-folder ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon expanded",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Mate features (3)",
-       "title": "",
-       "cls": "os-list-item is-folder ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon expanded",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Revolute 1",
-       "title": "",
-       "cls": "os-list-item ns-list-item-hidden is-mate-item ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon ns-mate-icon ns-mate-icon disable-icon-ove",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Revolute 1",
-       "title": "",
-       "cls": "os-list-item ns-list-item-hidden is-mate-item ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon ns-mate-icon ns-mate-icon disable-icon-ove",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Revolute 1",
-       "title": "",
-       "cls": "os-list-item ns-list-item-hidden is-mate-item ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon ns-mate-icon ns-mate-icon disable-icon-ove",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      }
-     ]
-    },
-    {
-     "read": "tip",
-     "result": {
-      "tips": [
-       "Assembly 1",
-       "start empty",
-       "start empty Copy 2",
-       "start empty Copy 1",
-       "start block",
-       "start block Copy 4",
-       "start block Copy 3",
-       "start block Copy 2",
-       "start block Copy 1",
-       "start vars",
-       "start block-broken",
-       "start live1866",
-       "start pin-block",
-       "start pin-block asm",
-       "start pin-block asm Copy 1 Drawing 1",
-       "start pin-block-apart asm",
-       "audit 1943 FS",
-       "audit 1943 parts",
-       "audit 1943 sub",
-       "audit 1943",
-       "start two-blocks",
-       "start config-blocks",
-       "start two-blocks asm",
-       "Sketch audit 1969",
-       "hole 1987 A",
-       "cyl probe 1989",
-       "audit 1990",
-       "frames 1989 c1",
-       "frames 1989 c2",
-       "frames 1989 c3",
-       "frames 1989 c4",
-       "frames 1989 c5",
-       "deleted creator 1993",
-       "block 1995",
-       "start sm-sketch",
-       "start plate (ui)",
-       "start plate",
-       "start hole-plate",
-       "start overlap",
-       "start config-blocks asm",
-       "live2 2233 case 1",
-       "live2 2233 case 2",
-       "live2 2233 case 3",
-       "live2 2233 case r6",
-       "live2 2233 case r10",
-       "live2 2233 case r50",
-       "Feature Studio 1",
-       "start frame-L",
-       "start frame-drawing",
-       "start pin",
-       "start hole-sketch",
-       "start surfaces",
-       "start curves",
-       "start frame-l",
-       "start sm-box",
-       "start bracket",
-       "start plate-bend",
-       "start boss-block",
-       "Part Studio 1",
-       "start hole-types-plate",
-       "q flat ops",
-       "start chamfer-fillet-block-drawing",
-       "start cylinder-drawing",
-       "start wrap-cylinder",
-       "start loft-guides",
-       "start measure-ties",
-       "start ridge",
-       "start up-to-next",
-       "start pin-block-holes",
-       "start pin-block-holes asm",
-       "start pin-block-holes asm Copy 1",
-       "start maker-plate",
-       "start spline-fillet-asm",
-       "start spline-fillet-asm asm",
-       "CAD Imports",
-       "start block-fillet"
-      ],
-      "msgs": [],
-      "head": [],
-      "rows": [],
-      "bubbles": []
-     }
-    }
-   ]
+   "t": 91819,
+   "te": 91819
   },
   {
    "step": 18,
@@ -4912,7 +4703,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 103283,
+   "ti": 91819,
    "state": {
     "focus": {
      "kind": "none"
@@ -5166,8 +4957,8 @@
     },
     "measure": null
    },
-   "t": 105858,
-   "te": 105858
+   "t": 94309,
+   "te": 94309
   },
   {
    "step": 19,
@@ -5190,7 +4981,7 @@
     "hold": true
    },
    "ok": true,
-   "ti": 105858,
+   "ti": 94309,
    "dragPx": [
     [
      1115.1433384418315,
@@ -5202,9 +4993,9 @@
      319.4137688427895
     ]
    ],
-   "tmove": 105932,
+   "tmove": 94350,
    "moves": 16,
-   "tdown": 106276,
+   "tdown": 94684,
    "hold": true,
    "state": {
     "focus": {
@@ -5349,12 +5140,12 @@
        "name": "Part 2 <2>",
        "fixed": false,
        "transform": [
-        0.651344217,
-        0.758782387,
+        0.651344214,
+        0.75878239,
         0,
         -39.080653,
-        -0.758782387,
-        0.651344217,
+        -0.75878239,
+        0.651344214,
         0,
         65.526943,
         0,
@@ -5459,8 +5250,8 @@
     },
     "measure": null
    },
-   "t": 111239,
-   "te": 111239
+   "t": 99405,
+   "te": 99405
   },
   {
    "step": 20,
@@ -5470,7 +5261,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 111239,
+   "ti": 99405,
    "state": {
     "focus": {
      "kind": "none"
@@ -5614,12 +5405,12 @@
        "name": "Part 2 <2>",
        "fixed": false,
        "transform": [
-        0.651344217,
-        0.758782387,
+        0.651344214,
+        0.75878239,
         0,
         -39.080653,
-        -0.758782387,
-        0.651344217,
+        -0.75878239,
+        0.651344214,
         0,
         65.526943,
         0,
@@ -5724,8 +5515,8 @@
     },
     "measure": null
    },
-   "t": 114390,
-   "te": 114390
+   "t": 102201,
+   "te": 102201
   },
   {
    "step": 21,
@@ -5734,7 +5525,7 @@
     "name": "copy-held"
    },
    "ok": true,
-   "ti": 114390,
+   "ti": 102201,
    "shot": "/root/live-scratch/uipshots/asm42-replicate-dissolve-copy-held.png",
    "state": {
     "focus": {
@@ -5879,12 +5670,12 @@
        "name": "Part 2 <2>",
        "fixed": false,
        "transform": [
-        0.651344217,
-        0.758782387,
+        0.651344214,
+        0.75878239,
         0,
         -39.080653,
-        -0.758782387,
-        0.651344217,
+        -0.75878239,
+        0.651344214,
         0,
         65.526943,
         0,
@@ -5989,41 +5780,8 @@
     },
     "measure": null
    },
-   "t": 116973,
-   "te": 116973,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 104325,
+   "te": 104325
   },
   {
    "step": 22,
@@ -6031,8 +5789,8 @@
     "do": "release"
    },
    "ok": true,
-   "ti": 119086,
-   "tup": 119086,
+   "ti": 104325,
+   "tup": 104325,
    "state": {
     "focus": {
      "kind": "none"
@@ -6176,12 +5934,12 @@
        "name": "Part 2 <2>",
        "fixed": false,
        "transform": [
-        0.651344217,
-        0.758782387,
+        0.651344214,
+        0.75878239,
         0,
         -39.080653,
-        -0.758782387,
-        0.651344217,
+        -0.75878239,
+        0.651344214,
         0,
         65.526943,
         0,
@@ -6286,8 +6044,8 @@
     },
     "measure": null
    },
-   "t": 121704,
-   "te": 121704
+   "t": 106688,
+   "te": 106688
   },
   {
    "step": 23,
@@ -6296,7 +6054,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 121704,
+   "ti": 106688,
    "state": {
     "focus": {
      "kind": "none"
@@ -6440,12 +6198,12 @@
        "name": "Part 2 <2>",
        "fixed": false,
        "transform": [
-        0.651344217,
-        0.758782387,
+        0.651344214,
+        0.75878239,
         0,
         -39.080653,
-        -0.758782387,
-        0.651344217,
+        -0.75878239,
+        0.651344214,
         0,
         65.526943,
         0,
@@ -6550,8 +6308,8 @@
     },
     "measure": null
    },
-   "t": 126481,
-   "te": 126481
+   "t": 111063,
+   "te": 111063
   },
   {
    "step": 24,
@@ -6561,7 +6319,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 126481,
+   "ti": 111063,
    "state": {
     "focus": {
      "kind": "none"
@@ -6705,12 +6463,12 @@
        "name": "Part 2 <2>",
        "fixed": false,
        "transform": [
-        0.651344217,
-        0.758782387,
+        0.651344214,
+        0.75878239,
         0,
         -39.080653,
-        -0.758782387,
-        0.651344217,
+        -0.75878239,
+        0.651344214,
         0,
         65.526943,
         0,
@@ -6815,8 +6573,8 @@
     },
     "measure": null
    },
-   "t": 129864,
-   "te": 129864
+   "t": 114126,
+   "te": 114126
   },
   {
    "step": 25,
@@ -6825,7 +6583,7 @@
     "name": "copy-released"
    },
    "ok": true,
-   "ti": 129864,
+   "ti": 114126,
    "shot": "/root/live-scratch/uipshots/asm42-replicate-dissolve-copy-released.png",
    "state": {
     "focus": {
@@ -6970,12 +6728,12 @@
        "name": "Part 2 <2>",
        "fixed": false,
        "transform": [
-        0.651344217,
-        0.758782387,
+        0.651344214,
+        0.75878239,
         0,
         -39.080653,
-        -0.758782387,
-        0.651344217,
+        -0.75878239,
+        0.651344214,
         0,
         65.526943,
         0,
@@ -7080,42 +6838,9 @@
     },
     "measure": null
    },
-   "t": 132372,
-   "te": 132372,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 116197,
+   "te": 116197
   }
  ],
- "t0_epoch_ms": 1796053390239
+ "t0_epoch_ms": 1796321400131
 }
