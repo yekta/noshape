@@ -1,0 +1,112 @@
+{
+ "name": "ecb-fillet",
+ "about": "core REQUESTS 13:26: Edit curve with nothing ticked, \u2713; the result wire's full evCurveDefinition (degree, isPeriodic, isRational, knots, control points, weights) and the input edges' evCurveDefinition (frame, t = 0) by FeatureScript. Input: Part 1's r 10 fillet arc at z 20 (after 20 wheel notches)",
+ "area": "part-studio",
+ "source": "live 12-03 (core REQUESTS 13:26)",
+ "start": "measure-matrix",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Edit curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "edge": [
+     10.937,
+     -24.226,
+     20
+    ]
+   },
+   "dy": -120,
+   "times": 20
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     10.937,
+     -24.226,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "pick"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "fillet"
+  }
+ ]
+}
