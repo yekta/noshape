@@ -152,8 +152,7 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   OFFSET-CURVE-TYPE-SWITCH-RED, BODY-DRAFT-*, 3D-FIT-SPLINE-EDGES, FIT-SPLINE-MAX-DEVIATION, core not messaged: 231k, lead asked
   to relay). live + psui + lead told. 73-74 seeds fixed by live 590935c377 (lands after batch 105): qa-dep7374 (bin/uipdep7374.sh,
   display 532, suites/uipdep7374-1202, 24 ec73/os74 takes) waits for its subject on main and in green, then reruns.
-  psui 8f268fa4a9 (Add <item> buttons clickable; behind 45bff553): qa-addbtn (bin/uipaddbtn.sh, display 533, suites/uipaddbtn-1202:
-  iso72 x8, fv51-variable-point-on-edge/-too-big/-two-vertices, ec67-override) waits for it on main and in green. psui took
+  qa-addbtn DONE 06:30 (app 601dbed6c): psui 1bac57294f verified, 2/24, 388/740; next diffs TICKETS 0d15289dd2 (ADDED-ARRAY-ITEM-*). psui took
   MIRROR-FEATURES-ORDER; SWEEP-FAILS-IN-LIVE (core, sw93 x3) filed bd27430dcb from psui's finding.
   SPEED-CHAMFER-TANGENT-ARC (core 0bff3624 queued, 226 -> 108 ms): qa-ch3time (bin/ch3time.sh) waits until the compat loop has
   checked a commit holding it, then qatime A/B on vibex8 (crash957 rolled back after Draft 2, 2 mm tangent chamfer on the arc at
@@ -169,10 +168,12 @@ edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings: docs/DECISION
   01:0x 12-03 DEPTH 96-106 + RESEEDED DONE: 143/240 (5296/6773), suites/uipdep96106-1202; filed ebf7f92de5 (section qa 12-03 01:0x:
   psui 7 rows incl. regression PRESELECT-FILLS-FRAME-GROUPS (639e2d6001), core 5 rows + ENCLOSE / CONSTRAINED-SURFACE sub-bullets;
   DEPTH-73-74-REMEMBERED-UNITLESS and BRIDGING-CURVE-REMEMBERED verified); psui, core and the lead told.
-  qa-addbtn now 24 takes (+ all 12 cl100, CUT-LIST-ADD-COLUMN-OVERRIDE), restarted 01:1x, still waits for psui 8f268fa4a9 on main + green.
+  qa-retime601 (bin/retime601.sh, log compat/retime601.log, lead 06:3x): core's chamfer e8df7eec + Replace face fcd18bfd landed 03:50 (green
+  601dbed6c); CI 72fc9ceff failed so the compat loop never checked them: builds 601dbed6c's release CLI under qa-compat.lock, then
+  ch3time601.sh (compat/ch3time.txt, live 7 ms) and cptime601.sh (compat/cptime.txt, live 318 ms). qa-ch3time/qa-cptime stopped.
   qa-dep107112 (bin/uipdep107112.sh, display 531, suites/uipdep107115-1203): batches 107-115 (108 takes; 107-111 on main 05:0x, 112-115
   queued as live's a4325021) once 'depth batch 115:' is on main + green.
-  Waiter wait4.sh: qa-dep107112 qa-addbtn qa-ch3time qa-cptime (re-arm after each fire).
+  Waiter wait4.sh: qa-dep107112 qa-retime601 + 'qa cut' alerts (re-arm after each fire).
   04:50 qa-cut-0450 verdict: GO e46739b2 vs 0.4.82 (all user/ticket/authored SAME, SPEED OK; compat/cut-1203-0450.txt); told the lead.
   03:45 check c814637e: corpus britatap 12/21/11 -> 14/25/13 = core's intended 0dbd7a4e26. ch3time/cptime now wait on core's commit
   subjects (not SHAs: a rebase changes them). NEXT: re-times, Add-button rerun, 107-112 as their commits reach main + green.
