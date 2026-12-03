@@ -13,7 +13,7 @@ fn call(ctx: &mut Ctx, tool: &str, args: Value) -> Result<Value, String> {
 }
 
 /// A selection as the start names it: "Sketch 1 region 0" (the sketch's
-/// region by index), "edge through [20, 0, 10]" (also face / vertex; mm),
+/// region by index), "edge through [20, 0, 10]" (also face / vertex; mm; "Sketch 5 edge through [150, 0, 10]": a line of that sketch),
 /// "Sketch 1 edges" (all its curves: a Frame's path), "Sketch 2 circle centre at [20, 10]" (a circle's centre point,
 /// sketch mm: a Hole's location), "part 0" (the studio's first part: a Convert's part).
 fn entity(ctx: &mut Ctx, name: &str) -> Result<Value, String> {
@@ -37,6 +37,9 @@ fn entity(ctx: &mut Ctx, name: &str) -> Result<Value, String> {
     }
     if let Some((kind, at)) = name.split_once(" through ") {
         let at: Value = serde_json::from_str(at).map_err(|e| format!("`{name}`: {e}"))?;
+        if let Some(sketch) = kind.strip_suffix(" edge") {
+            return sketch_line_through(ctx, name, sketch, &at);
+        }
         let kind = match kind {
             "edge" => "edges",
             "face" => "faces",
@@ -49,6 +52,26 @@ fn entity(ctx: &mut Ctx, name: &str) -> Result<Value, String> {
     let index: usize = index.parse().map_err(|_| format!("`{name}`: the region index"))?;
     let got = call(ctx, "sketch_get", json!({ "sketch": sketch }))?;
     got["regions"].get(index).and_then(|r| r["id"].as_str()).map(|id| json!(id)).ok_or_else(|| format!("`{name}`: {sketch} has {} regions", got["regions"].as_array().map_or(0, Vec::len)))
+}
+
+/// "Sketch 5 edge through [150, 0, 10]": the line of that sketch through the point (mm; a Revolve's axis).
+fn sketch_line_through(ctx: &mut Ctx, name: &str, sketch: &str, at: &Value) -> Result<Value, String> {
+    let v3 = |v: &Value| -> Option<[f64; 3]> { Some([v.get(0)?.as_f64()?, v.get(1)?.as_f64()?, v.get(2)?.as_f64()?]) };
+    let v2 = |v: &Value| -> Option<[f64; 2]> { Some([v.get(0)?.as_f64()?, v.get(1)?.as_f64()?]) };
+    let at = v3(at).ok_or_else(|| format!("`{name}`: not [x, y, z]"))?;
+    let got = call(ctx, "sketch_get", json!({ "sketch": sketch }))?;
+    let fr = &got["frame"];
+    let (o, x, y) = v3(&fr["origin"]).zip(v3(&fr["x"])).zip(v3(&fr["y"])).map(|((o, x), y)| (o, x, y)).ok_or_else(|| format!("`{name}`: {sketch} has no frame"))?;
+    let d = [at[0] - o[0], at[1] - o[1], at[2] - o[2]];
+    let dot = |a: [f64; 3], b: [f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let (u, w, off) = (dot(d, x), dot(d, y), (dot(d, d) - dot(d, x).powi(2) - dot(d, y).powi(2)).max(0.0).sqrt());
+    let on = |e: &Value| {
+        let Some((a, b)) = v2(&e["start"]).zip(v2(&e["end"])) else { return false };
+        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+        let t = (((u - a[0]) * dx + (w - a[1]) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+        off < 1e-6 && (a[0] + t * dx - u).hypot(a[1] + t * dy - w) < 1e-6
+    };
+    got["entities"].as_array().into_iter().flatten().find(|e| e["type"] == "line" && on(e)).and_then(|e| e["id"].as_str()).map(|id| json!(id)).ok_or_else(|| format!("`{name}`: no line of {sketch} through it"))
 }
 
 /// Selections named in a feature's params, resolved to ours.
@@ -567,6 +590,27 @@ mod tests {
         let ht = call(&mut ctx, "drawing_view_table", json!({ "drawing": d["drawing"], "kind": "hole", "view": view["id"], "origin": corner, "position": [20, 120] })).unwrap();
         let t = call(&mut ctx, "drawing_get", json!({ "drawing": d["drawing"], "edges": false })).unwrap()["tables"].as_array().unwrap().iter().find(|t| t["id"] == ht["table"]).cloned().unwrap();
         assert!(t["rows"][0].as_array().unwrap().iter().any(|c| c.as_str().is_some_and(|s| s.contains(".197"))), "Ø.197: {t}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// live's measure-matrix sphere: a Revolve about its own sketch's line, named "Sketch 1 edge through [x, y, z]".
+    #[test]
+    fn a_starts_revolve_axis_is_its_sketchs_line_through_a_point() {
+        let start = json!({ "units": "mm", "features": [
+            { "type": "newSketch", "name": "Sketch 1", "plane": "Front", "shapes": [{ "circle": [[190, 10], [200, 10]] }, { "line": [[190, -2], [190, 22]] }] },
+            { "type": "revolve", "name": "Revolve 1", "params": { "entities": ["Sketch 1 region 0"], "axis": ["Sketch 1 edge through [190, 0, 21]"], "operationType": "NEW" } }
+        ] });
+        let dir = std::env::temp_dir().join(format!("noshape-uip-axis-{}", std::process::id()));
+        let path = dir.join("axis.noshape");
+        let mut ctx = Ctx::new();
+        build_start(&mut ctx, &path, &start).unwrap();
+        let spheres = call(&mut ctx, "query_entities", json!({ "kind": "faces", "surface": "sphere" })).unwrap();
+        assert_eq!(spheres["faces"].as_array().map(Vec::len), Some(1), "{spheres}");
+        let err = build_start(&mut Ctx::new(), &dir.join("miss.noshape"), &json!({ "units": "mm", "features": [
+            start["features"][0].clone(),
+            { "type": "revolve", "name": "Revolve 1", "params": { "entities": ["Sketch 1 region 0"], "axis": ["Sketch 1 edge through [195, 0, 21]"], "operationType": "NEW" } }
+        ] }));
+        assert!(err.as_ref().is_err_and(|e| e.contains("no line of Sketch 1 through it")), "{err:?}");
         let _ = std::fs::remove_dir_all(dir);
     }
 

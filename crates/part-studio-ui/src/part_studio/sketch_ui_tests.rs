@@ -8666,6 +8666,8 @@ mod snaps;
 mod list;
 #[path = "measure_feel_tests.rs"]
 mod measure;
+#[path = "measure_matrix_tests.rs"]
+mod measure_matrix;
 #[path = "nav_feel_tests.rs"]
 mod nav;
 #[path = "chrome_feel_tests.rs"]

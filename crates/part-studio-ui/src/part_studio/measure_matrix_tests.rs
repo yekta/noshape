@@ -1,0 +1,321 @@
+//! The measure matrix against live (P1 12-03): every selection of docs/parity/measure-matrix-live-<kind>.json on the
+//! "measure-matrix" start, in the Part Studio or with its sketch open: the quick readout and the Measure panel's rows
+//! (names, values, units, in order). `MEASURE_MATRIX_OUT=<dir>` writes ours in live's shape
+//! (measure-matrix-ours-<kind>.json); `MEASURE_SEL=<part of an id>` runs only those selections ("<kind>#<index>").
+
+use super::*;
+use glam::DVec3;
+use serde_json::{Value, json};
+
+/// Files whose every selection must match live, but for [`GAPS`]; the others are only reported.
+const CHECKED: &[&str] = &[];
+
+/// Selections of [`CHECKED`] files ours doesn't match yet ("<kind>#<index>"); the test fails when one's status moves.
+const GAPS: &[&str] = &[];
+
+fn repo() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+/// Live's files by kind.
+fn live_files() -> Vec<(String, Value)> {
+    let mut out: Vec<(String, Value)> = std::fs::read_dir(repo().join("docs/parity"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().to_string();
+            let kind = name.strip_prefix("measure-matrix-live-")?.strip_suffix(".json")?.to_string();
+            let text = std::fs::read_to_string(e.path()).ok()?;
+            Some((kind, serde_json::from_str(&text).unwrap_or_else(|err| panic!("{name}: {err}"))))
+        })
+        .collect();
+    out.sort_by(|a, b| a.0.cmp(&b.0));
+    out
+}
+
+/// Rows as "<name>: <value> <units>".
+fn lines(rows: &Value) -> Vec<String> {
+    rows.as_array().into_iter().flatten().map(|r| format!("{}: {} {}", r["name"].as_str().unwrap_or(""), r["value"].as_str().unwrap_or(""), r["units"].as_str().unwrap_or("")).trim().to_string()).collect()
+}
+
+/// The sketch a selection is measured in ("context": "sketch"), else none (the Part Studio).
+fn open_sketch(sel: &Value) -> Option<String> {
+    if !sel["context"].as_str().is_some_and(|c| c.contains("sketch")) {
+        return None;
+    }
+    let named = sel["sketch"].as_str().or_else(|| sel["picks"].as_array()?.iter().find_map(|p| p["sketch"].as_str()));
+    Some(named.unwrap_or("Sketch 10").to_string())
+}
+
+#[derive(Clone, Debug)]
+enum Pick {
+    Model(Reference),
+    SketchEntity { sketch: noshape_model::reference::FeatureId, entity: u32 },
+}
+
+struct Matrix {
+    window: AnyWindowHandle,
+    view: Entity<PartStudioView>,
+    path: std::path::PathBuf,
+}
+
+impl Matrix {
+    fn open(cx: &mut TestAppContext, start: Value) -> Self {
+        let (window, view) = part_studio_from(cx, "measure-matrix", Some(start));
+        cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+        draw(cx, window);
+        let failed = cx.update(|cx| {
+            let v = view.read(cx);
+            v.studio(cx).unwrap().features.iter().filter_map(|f| v.display.feature_state(f.id).filter(|s| s.status != noshape_model::display::FeatureStatus::Ok).map(|s| format!("{}: {:?}", f.name, s.message))).collect::<Vec<_>>()
+        });
+        if !failed.is_empty() {
+            eprintln!("measure matrix: the start's {failed:?} didn't regenerate");
+        }
+        let path = cx.update(|cx| view.read(cx).doc.read(cx).session.path.clone());
+        Matrix { window, view, path }
+    }
+
+    /// A pick of live's file: {"kind", "at" (mm), "sketch" / "plane" / "feature" / "part"}.
+    fn pick(&self, cx: &mut TestAppContext, p: &Value) -> Result<Pick, String> {
+        let kind = p["kind"].as_str().unwrap_or("").to_ascii_lowercase();
+        let at = p["at"].as_array().and_then(|a| Some(DVec3::new(a.first()?.as_f64()?, a.get(1)?.as_f64()?, a.get(2)?.as_f64()?)));
+        let name = |key: &str| p[key].as_str().map(str::to_string);
+        if let Some(sketch) = name("sketch") {
+            return self.sketch_pick(cx, &sketch, &kind, at.ok_or(format!("no \"at\": {p}"))?);
+        }
+        if kind == "origin" {
+            return Ok(Pick::Model(Reference::Origin));
+        }
+        if kind.contains("part") {
+            let part = name("part").ok_or(format!("no \"part\": {p}"))?;
+            return cx.update(|cx| self.view.read(cx).display.bodies.iter().find(|b| b.name == part).map(|b| Pick::Model(Reference::Body(b.id.clone())))).ok_or(format!("no part {part}"));
+        }
+        if kind.contains("connector") {
+            let feature = name("feature").or(name("connector"));
+            return cx
+                .update(|cx| {
+                    let v = self.view.read(cx);
+                    let by_name = v.display.connectors.iter().find(|c| feature.as_deref().is_some_and(|f| c.name == f));
+                    by_name.or_else(|| at.and_then(|at| v.display.connectors.iter().min_by(|a, b| a.origin.distance(at * 1e-3).total_cmp(&b.origin.distance(at * 1e-3))))).map(|c| Pick::Model(c.reference.clone()))
+                })
+                .ok_or(format!("no mate connector for {p}"));
+        }
+        const FACES: [&str; 6] = ["face", "cylinder", "cone", "sphere", "torus", "surface"];
+        const EDGES: [&str; 6] = ["edge", "line", "circle", "arc", "spline", "ellipse"];
+        let kinds = if FACES.iter().any(|f| kind.contains(f)) {
+            "faces"
+        } else if kind.contains("vertex") || kind.contains("point") {
+            "vertices"
+        } else if EDGES.iter().any(|e| kind.contains(e)) {
+            "edges"
+        } else if kind.contains("plane") {
+            let plane = name("plane").or(name("feature")).ok_or(format!("no \"plane\": {p}"))?;
+            let shown = cx.update(|cx| self.view.read(cx).display.planes.iter().find(|d| d.name.eq_ignore_ascii_case(&plane)).map(|d| d.reference.clone()));
+            return shown.or_else(|| noshape_ops::refs::parse_str(&format!("plane:{plane}"))).map(Pick::Model).ok_or(format!("no plane {plane}"));
+        } else {
+            return Err(format!("unknown pick kind {kind}: {p}"));
+        };
+        let at = at.ok_or(format!("no \"at\": {p}"))?;
+        let mut ctx = noshape_ops::Ctx::new();
+        let args = json!({ "doc": self.path.to_str(), "kind": kinds, "at": [[at.x, at.y, at.z]] });
+        let op = noshape_ops::registry::by_tool_name("query_entities").ok_or("no query_entities")?;
+        let got = noshape_ops::registry::run(&mut ctx, op, &args).map_err(|e| e.to_json().to_string())?.value;
+        let id = got[kinds].get(0).and_then(|v| v["id"].as_str()).ok_or(format!("nothing for {p}: {got}"))?;
+        noshape_ops::refs::parse_str(id).map(Pick::Model).ok_or(format!("no reference {id}"))
+    }
+
+    /// The entity of `sketch` nearest `at` (mm): a point for "point" / "vertex" kinds, a region for "region", else a
+    /// curve; within 0.5 mm.
+    fn sketch_pick(&self, cx: &mut TestAppContext, sketch: &str, kind: &str, at: DVec3) -> Result<Pick, String> {
+        let at = at * 1e-3;
+        cx.update(|cx| {
+            let v = self.view.read(cx);
+            let s = v.display.sketches.iter().find(|s| s.name == sketch).ok_or(format!("no sketch {sketch}"))?;
+            let p3 = |q: [f32; 3]| DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64);
+            if kind.contains("region") {
+                let local = s.frame.to_local(at);
+                let inside = |r: &noshape_model::display::SketchRegionDisplay| {
+                    r.indices.chunks(3).any(|t| {
+                        let [a, b, c] = [0, 1, 2].map(|i| s.frame.to_local(p3(r.positions[t[i] as usize])));
+                        let side = |p: glam::DVec2, q: glam::DVec2| (q - p).perp_dot(local - p);
+                        let (x, y, z) = (side(a, b), side(b, c), side(c, a));
+                        (x >= 0.0 && y >= 0.0 && z >= 0.0) || (x <= 0.0 && y <= 0.0 && z <= 0.0)
+                    })
+                };
+                return s.regions.iter().find(|r| inside(r)).map(|r| Pick::Model(Reference::SketchRegion { sketch: s.feature, key: r.key.clone() })).ok_or(format!("no region of {sketch} at {at}"));
+            }
+            let segment = |a: DVec3, b: DVec3| {
+                let t = ((at - a).dot(b - a) / (b - a).length_squared().max(1e-30)).clamp(0.0, 1.0);
+                (a + (b - a) * t).distance(at)
+            };
+            let best = if kind.contains("point") || kind.contains("vertex") {
+                s.points.iter().map(|q| (p3(q.position).distance(at), q.entity)).min_by(|a, b| a.0.total_cmp(&b.0))
+            } else {
+                s.curves.iter().map(|c| (c.points.windows(2).map(|w| segment(p3(w[0]), p3(w[1]))).fold(f64::INFINITY, f64::min), c.entity)).min_by(|a, b| a.0.total_cmp(&b.0))
+            };
+            match best {
+                Some((d, entity)) if d < 0.5e-3 => Ok(Pick::SketchEntity { sketch: s.feature, entity }),
+                _ => Err(format!("no {kind} of {sketch} within 0.5 mm of {at} m ({best:?})")),
+            }
+        })
+    }
+
+    /// Opens `sketch` for editing (none: closes the open one).
+    fn enter(&self, cx: &mut TestAppContext, sketch: Option<&str>) {
+        if cx.update(|cx| self.view.read(cx).sketch.is_some()) {
+            cx.update_window(self.window, |_, w, cx| self.view.update(cx, |v, cx| drop(v.finish_sketch(w, cx)))).unwrap();
+            wait_until(cx, self.window, |cx| self.view.read(cx).sketch.is_none() && !self.view.read(cx).ui_busy());
+        }
+        let Some(name) = sketch else { return };
+        let id = cx.update(|cx| self.view.read(cx).display.sketches.iter().find(|s| s.name == name).map(|s| s.feature)).unwrap_or_else(|| panic!("no {name}"));
+        cx.update_window(self.window, |_, w, cx| self.view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+        wait_until(cx, self.window, |cx| self.view.read(cx).sketch.is_some() && !self.view.read(cx).ui_busy());
+    }
+
+    /// Selects `picks` (the open sketch's own entities in its editor, the rest as model picks).
+    fn select(&self, cx: &mut TestAppContext, picks: &[Pick]) {
+        cx.update(|cx| {
+            self.view.update(cx, |v, cx| {
+                let own = |s: &noshape_model::reference::FeatureId| v.sketch.as_ref().is_some_and(|ed| ed.feature == *s);
+                let model: Vec<Reference> = picks
+                    .iter()
+                    .filter_map(|p| match p {
+                        Pick::Model(Reference::SketchRegion { sketch, .. }) if own(sketch) => None,
+                        Pick::Model(r) => Some(r.clone()),
+                        Pick::SketchEntity { sketch, entity } if !own(sketch) => Some(Reference::SketchEntity { sketch: *sketch, entity: *entity }),
+                        Pick::SketchEntity { .. } => None,
+                    })
+                    .collect();
+                let mine: Vec<noshape_sketch::EntityId> = picks.iter().filter_map(|p| match p {
+                    Pick::SketchEntity { sketch, entity } if own(sketch) => Some(noshape_sketch::EntityId(*entity)),
+                    _ => None,
+                }).collect();
+                let regions: Vec<Vec<u32>> = picks.iter().filter_map(|p| match p {
+                    Pick::Model(Reference::SketchRegion { sketch, key }) if own(sketch) => Some(key.clone()),
+                    _ => None,
+                }).collect();
+                match v.sketch.as_mut() {
+                    Some(ed) => {
+                        ed.selection = mine;
+                        ed.selected_regions = regions;
+                        ed.selected_constraints.clear();
+                        ed.model_selection = model;
+                    }
+                    None => {
+                        v.selection = model;
+                        v.selected_features.clear();
+                    }
+                }
+                v.refresh_scene(false, cx);
+                cx.notify();
+            })
+        });
+    }
+
+    /// Draws until the selection's measurement is in (a background task), at most 20 s.
+    fn settle(&self, cx: &mut TestAppContext) {
+        let t = std::time::Instant::now();
+        loop {
+            draw(cx, self.window);
+            let pending = cx.update(|cx| self.view.read(cx).measure_cache.as_ref().is_some_and(|m| m.results.is_none()));
+            if !pending || t.elapsed() > std::time::Duration::from_secs(20) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            cx.executor().advance_clock(std::time::Duration::from_millis(20));
+        }
+        draw(cx, self.window);
+    }
+
+    fn measure_state(&self, cx: &mut TestAppContext) -> Value {
+        cx.update_window(self.window, |_, w, cx| self.view.read(cx).ui_state(w, cx)["measure"].clone()).unwrap()
+    }
+
+    /// The Measure panel opened or closed (its "[" shortcut).
+    fn panel(&self, cx: &mut TestAppContext, open: bool) {
+        if cx.update(|cx| self.view.read(cx).ui.measure_pinned) != open {
+            let focus = cx.update(|cx| self.view.read(cx).focus.clone());
+            cx.update_window(self.window, |_, w, cx| w.focus(&focus, cx)).unwrap();
+            gpui_kit::VisualTestContext::from_window(self.window, cx).simulate_keystrokes("[");
+            draw(cx, self.window);
+        }
+    }
+
+    /// `sel`'s picks selected: our quick readout (panel closed), then the Measure panel's rows.
+    fn measure(&self, cx: &mut TestAppContext, sel: &Value) -> Result<(Value, Value), String> {
+        let picks: Vec<Pick> = sel["picks"].as_array().ok_or("no \"picks\"")?.iter().map(|p| self.pick(cx, p)).collect::<Result<_, _>>()?;
+        self.panel(cx, false);
+        // From nothing selected, as live's recorder starts each selection.
+        self.select(cx, &[]);
+        self.settle(cx);
+        self.select(cx, &picks);
+        self.settle(cx);
+        let quick = self.measure_state(cx)["readout"].clone();
+        self.panel(cx, true);
+        self.settle(cx);
+        // (With a sketch open the state's "measure" is the sketch's readout: the panel's rows are read directly.)
+        let panel = cx.update(|cx| self.view.read(cx).ui.measure_panel_state.as_ref().map(|s| s.1["panel"]["items"].clone())).unwrap_or(Value::Null);
+        self.panel(cx, false);
+        Ok((if quick.is_null() { json!([]) } else { quick }, if panel.is_null() { json!([]) } else { panel }))
+    }
+}
+
+/// Every recorded selection against live's rows. Prints each one (= / ≠ with ours); fails when a [`CHECKED`] file's
+/// selection differs and isn't a gap, or a gap matches.
+#[gpui::test]
+fn the_measure_matrix_matches_lives_files(cx: &mut TestAppContext) {
+    let files = live_files();
+    let starts: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tests/ui-parity/starts.json")).unwrap()).unwrap();
+    let Some(start) = starts.get("measure-matrix").cloned().filter(|_| !files.is_empty()) else {
+        eprintln!("measure matrix: no start or no live files yet");
+        return;
+    };
+    let m = Matrix::open(cx, start);
+    let only = std::env::var("MEASURE_SEL").ok();
+    // The Part Studio's selections first, then each sketch's with it open.
+    let mut jobs: Vec<(usize, usize, Option<String>)> = files.iter().enumerate().flat_map(|(fi, (_, f))| f["selections"].as_array().into_iter().flatten().enumerate().map(move |(si, s)| (fi, si, open_sketch(s)))).collect();
+    jobs.sort_by(|a, b| a.2.cmp(&b.2));
+    let mut ours: Vec<Value> = files.iter().map(|f| f.1.clone()).collect();
+    let (mut report, mut moved) = (Vec::new(), Vec::new());
+    let mut open: Option<String> = None;
+    for (fi, si, sketch) in jobs {
+        let id = format!("{}#{si}", files[fi].0);
+        if only.as_deref().is_some_and(|o| !id.contains(o)) {
+            continue;
+        }
+        if open != sketch {
+            m.enter(cx, sketch.as_deref());
+            open = sketch;
+        }
+        let sel = &files[fi].1["selections"][si];
+        let picks: Vec<String> = sel["picks"].as_array().into_iter().flatten().map(|p| p["kind"].as_str().unwrap_or("?").to_string()).collect();
+        let (want_quick, want_panel) = (lines(&sel["quick"]), lines(&sel["panel"]));
+        let (ok, why) = match m.measure(cx, sel) {
+            Ok((quick, panel)) => {
+                let (q, p) = (lines(&quick), lines(&panel));
+                ours[fi]["selections"][si]["quick"] = quick;
+                ours[fi]["selections"][si]["panel"] = panel;
+                let panel_ok = sel["panel"].is_null() || p == want_panel;
+                (q == want_quick && panel_ok, format!("ours quick {q:?}{}", if panel_ok { String::new() } else { format!(", panel {p:?}") }))
+            }
+            Err(e) => (false, e),
+        };
+        let ctx = open.as_deref().unwrap_or("part studio");
+        report.push(format!("{} {id} {picks:?} in {ctx}: live quick {want_quick:?}{}", if ok { "=" } else { "≠" }, if ok { String::new() } else { format!("\n    {why}\n    live panel {want_panel:?}") }));
+        if CHECKED.contains(&files[fi].0.as_str()) && ok == GAPS.contains(&id.as_str()) {
+            moved.push(id);
+        }
+    }
+    m.enter(cx, None);
+    if let Ok(dir) = std::env::var("MEASURE_MATRIX_OUT") {
+        std::fs::create_dir_all(&dir).unwrap();
+        for ((kind, _), v) in files.iter().zip(&ours) {
+            std::fs::write(std::path::Path::new(&dir).join(format!("measure-matrix-ours-{kind}.json")), serde_json::to_string_pretty(v).unwrap()).unwrap();
+        }
+    }
+    let matched = report.iter().filter(|l| l.starts_with('=')).count();
+    eprintln!("measure matrix: {matched} / {} selections match live\n{}", report.len(), report.join("\n"));
+    assert!(moved.is_empty(), "selections whose status moved (update GAPS): {moved:?}");
+}
