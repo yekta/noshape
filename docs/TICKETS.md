@@ -5,6 +5,22 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
+## qa 12-03 09:3x: depth batches 107-115, first run (108 takes, tree and app green 96bd52e65; suites/uipdep107115-1203): 72/108 scenarios, 2680/3042 states
+fs107 3D fit spline 12/12, ic108 Intersection curve 12/12, hx111 Helix 12/12, mf109 Modify fillet 11/12, et112 External thread 10/12, lf115 Loft 6/12, tc114 Trim curve 5/12, fa113 Face appearance 4/12, tg110 Tag 0/12. psui 20 takes, core 16.
+- [ ] P2 **FIELD-FOCUS-AFTER-PICK-AND-TAB (psui; with FIELD-FOCUS-AND-TAB)** (et112-size-list, -tpi-list s16: a Size / Threads/inch picked from its list; fa113-face-toggled, -two-faces s8: a face clicked with Appearance open; fa113-mixer s8: the Mixer tab; lf115-surface-normal s7: Loft's Surface tab): live's focus is none afterwards, ours stays on a field (fa113-mixer: "Faces or features").
+- [ ] P2 **APPEARANCE-DIALOG-UNDO (psui)** (fa113-alpha-half s20, -reedit s21, -spline-face s23, -stacked s18: "Add appearance to face…" from the context menu): with the Appearance dialog open live's Undo is disabled, ours enabled.
+- [ ] P2 **FACE-MENU-EDIT-APPEARANCE (psui)** (fa113-reopen-menus s18): right-click on a face that already has an appearance: live's menu says "Edit face appearance…", ours "Add appearance to face…".
+- [ ] P2 **CHIP-NAMES-CURVE-VERTEX (psui; with CHIP-NAMES-SKETCH-AND-ORIGIN)** (tc114-extend-100, -extend-inch, -reedit-distance, -suppress s25, -helix-help s45): a curve feature's end vertex as Trim curve's Help point: live "Vertex of Composite curve 1" / "Vertex of Helix 1", ours "Vertex".
+- [ ] P2 **TAG-PCB-HOLES-ITEM-MARK (psui)** (tg110-pcb-no-base s10, -pcb-plated s20, -pcb-two-holes s16): Tag PCB holes, a hole face picked: the Holes row reads live "Holes [?] Face of Extrude 2 ×", ours "Holes [] Face of Extrude 2 ×" (live's item carries a "?" mark ours lacks).
+- [ ] P2 **LOFT-APEX-VERTEX-PICK (psui)** (lf115-apex s10): a click on Sketch 2's point (0, 0, 60) into Profiles: live "Vertex of Sketch 2", ours "Face of Sketch 2".
+- [ ] P2 **TAG-FRAME-PROFILE-FACE (core)** (tg110-frame-face s5: face (20, 20, 20) -> live "Extrude 1"; tg110-align-point, -col-clear, -reedit-standard, -suppress, -two-columns s4: face (30, 20, 0) -> live "Sketch 1", Tag ok): Tag Frame's Sketch profile takes a clicked face as its owning feature in live; ours keeps it empty and Tag 1 is red.
+- [ ] P2 **TAG-FORM-ORIGIN-FIELD-ERROR (core)** (tg110-form-add, -form-add-flat, -form-remove s10): "Form origin mate connector is outside the bounding box of parts to add and remove.": live marks the Form origin mate connector field red, ours leaves it ok (message and red Tag 1 match).
+- [ ] P2 **TRIM-CURVE-FAIL-FIELD (core; with TRIM-CURVE-EXTEND-EMPTY-RED)** (tc114-trim-in-plane s25: Up to entity Top plane: live marks Curves to adjust red, ours none; tc114-upto-crossed s29: Right plane: live marks Curves to adjust only, ours also Help point).
+- [ ] P2 **LOFT-GUIDES-EMPTY-INFO (core)** (lf115-guides s14): "Guides and continuity" ticked, no guide yet: live no message, ours "Some selections could not be used as guides, check that selections are not construction entities."
+- [ ] P2 **LOFT-THIN-MID-AND-TWO (core)** (lf115-thin-mid s24: Thin 5 mm, Mid plane ticked; lf115-thin-two s26): live ok with 1 part, ours red with no part.
+- [ ] P2 **LOFT-PATH-SECTIONS-EDGE (core; psui if the pick never reaches the field)** (lf115-path-sections s18): Path, edge (0, 0, 30) of Sketch 4: live "Edge of Sketch 4", ours empty.
+- [ ] P2 **MODIFY-FILLET-SPLINE-RADIUS (core)** (mf109-sp-spline-r1 s7): Fillet 2's face (50.586, 15, 19.414) picked: live fills Fillet radius with the fillet's own 2 mm and is ok; ours keeps 5 mm and is red.
+
 ## qa 12-03 06:3x: the Add-button rerun after psui 1bac57294f (24 takes: iso72 x7, fv51 x3, ec67-override, cl100 x12; app 601dbed6c; suites/uipaddbtn-1202): 2/24 scenarios, 388/740 states
 All 24 now get past their Add <item> click (iso72-one-curve and -undo match). The next first differences:
 - [ ] P2 **ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS (core)** (fv51-variable-point-on-edge s17; all 12 cl100 s11): an item just added with Add point on edge / Add Column Override has an empty required selection or value, and live then marks the feature red (title and Feature list row "error"); ours stays ok. Cut list: live's preview also drops to 2 parts, ours keeps 3.
