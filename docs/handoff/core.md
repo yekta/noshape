@@ -1,31 +1,27 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 13:56 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
- QUEUED (lead reports lands): 9568c8e0 (F29 lens face), cc70ff31 (core-ch: thin loft one-sided test), 74552ec9
-   (core-el: KERNEL-ELLIPSE-LENGTH-PROPS, psui measure 29/29 + g13 clean), and core-el 771d3d572d (land.sh started
-   13:5x: ISO-CURVE-COUNT iso part (closed boundary isolines left out, periodic direction i/n), OFFSET-SURFACE-TORUS-
-   ERROR, THICKEN-FLIP-10-ERROR; features_c tests; model iso/offset/thicken 51/51). core-ch: f4b83811a7 DROPPED.
+RESUME HERE (12-03 14:29 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ QUEUED (lead reports lands): 346f7295 (core-el: KERNEL-ELLIPSE-LENGTH-PROPS + ISO-CURVE-COUNT iso part, OFFSET-
+   SURFACE-TORUS-ERROR, THICKEN-FLIP-10-ERROR), 3b21991e (core-ch, 4 commits: FRAME-SINGLE-CURVE-ERROR (frames.rs
+   sweepable: closed circle -> CANDIDATE_FACES; profile past the centre of curvature -> sweep failed; other closed ->
+   CANDIDATE_FACES; messages are placeholders, live REQUESTS 14:05 asks the texts), EDIT-CURVE-CLOSED-INPUT-ERROR +
+   -ARC-DEGREE (evaluate.rs conic_cubic: exact rational cubic, spans <= 180 deg, per live's 14:02 data; ops.rs
+   opCreateBSplineCurve takes a clamped "periodic" curve as closed clamped), THICKEN-MERGE-SCOPE-TWO-FACES
+   (studio.rs auto_operation: scope follows the faces' parts until user-set)). Model 742, ops 111, custom 19 green.
  IN FLIGHT:
- - core-fr b01d3cfb11 EXTRUDED-CIRCLE-FRAME (generalised per live a5fcab8a; seam stays -X, DECISIONS 240): committed,
-   q11 green (kernel 77, model 44, psui 2), g13 clean, + Symmetric case in features_b. bool's gate running on vibex8
-   -> /root/core-scratch/ch/gate-b01d.out (VERDICT line). Then fillet docs A/B (core-scratch/ch/ud-frame.sh: base
-   = b01d3cfb11^ (1138add1f1), new = core-fr; wt names to adapt), land.sh from core-fr, tell skasm (circle#14) via lead.
- - IMPELLER-CHAMFER-LENS-TOOL (core-ch clean at cc70ff31): local_boolean face floor 200 vs 40 makes no difference
-   (587/702 vs 596/598 ms): dropped. Rim tool dump (patch core-scratch/ch/rim-dump.diff, TMPDBG_RIM; breps vibex9
-   ~/tmp/core-ch/rim-*.brep): the lens = edges on the slab bottom (3.5 mm down) along each 0.31 mm spline: the spline
-   wedge's B-spline (on the part's side face) and a circle 12 um off = the STOP cylinder (stop_region: the bore) the
-   splines nearly follow; the stop Common leaves a 12 um sliver per spline. Idea: drop/clip the spline wedges where
-   the side face lies within ~tol of the stop surface. Chain: arc 53.6 mm + 2 splines; 4 Booleans = fuse/slab/stop/cut.
- - qa rows: parked repros (core-scratch/qa/repro-isocline-sphere.rs, two features_c tests built as measure-matrix's
-   start): ISO-CURVE-COUNT isocline: cone rulings stop 0.23 mm short of the apex (22.1278 vs 22.3607) -> 2 wires;
-   THICKEN-NEW-PART-NO-MERGE: r10 sphere (circle halved by its axis line at x 190) + 5 mm shell not fused (4188.79 +
-   9948.38 mm3, live one 14137.1669): coincident spheres' Boolean. EDIT-CURVE-*: live REQUESTS 13:26 asks the full
-   B-spline of circle/arc/ellipse (live: non-rational cubic; circle 7 poles 11 knots 2 spans, length 37.6991; our
-   ev_approximate_bspline_curve returns the exact rational, circle fails). Left: FRAME-SINGLE-CURVE-ERROR,
-   THICKEN-MERGE-SCOPE-TWO-FACES (dialog touch probe misses the cone's shell).
- NEXT: the rows above, SPEED-CHAMFER-TANGENT-ARC, SPEED-FILLET-SPLIT-1203. TICKETS has SPEED-FILLET-SPLIT-1203 twice
-   again (union merge, lines ~723-724): drop one in a docs land.
- Background runs: timeout 7200000; rb.sh bash -c "$(cat script)". g13: core-scratch/g13-fr.sh form (cargo to a log,
-   no head pipe: head made exit 101). After lands: rm vibex9 targets of core-el/core-fr (<=3 worktrees per host).
+ - core-fr b01d3cfb11 EXTRUDED-CIRCLE-FRAME: bool's gate on vibex8 -> /root/core-scratch/ch/gate-b01d.out (VERDICT
+   line; running since 14:03). Fillet docs A/B: core-scratch/ch/ud-fr2.sh -> ud-fr2.out (base cli from core-ho at
+   1138add1f1 built; core-fr building). Both pass -> land.sh from core-fr, tell skasm (circle#14) via lead.
+ - IMPELLER-CHAMFER-LENS-TOOL (rim_chamfer.rs prism_rim_chamfer): the final tool (vibex9 ~/tmp/core-ch/rim-tool.brep)
+   is ONE 9-face solid: 2 spline sides, chamfer cone, top plane, 3 stop-cylinder faces, and the lens = 2 two-edge
+   planar faces of 0.0025 mm2 (0.297 x 0.09 mm) on the slab bottom (depth d), where the chamfer's lower edge meets
+   the bore: spline side face vs stop cylinder 12 um apart there. Ideas: slab bottom vs the wedges' apex at d; or
+   sew/remove two-edge tiny faces of the tool before the Cut. Repro: patch core-scratch/ch/rim-dump.diff + c10.sh.
+ - parked repros (core-scratch/qa/repro-isocline-sphere.rs): ISO-CURVE-COUNT isocline (cone rulings stop 0.23 mm
+   short of the apex -> 2 wires); THICKEN-NEW-PART-NO-MERGE (r10 sphere + 5 mm shell not fused: coincident spheres).
+ NEXT: lens fix, SPEED-CHAMFER-TANGENT-ARC, SPEED-FILLET-SPLIT-1203. TICKETS has SPEED-FILLET-SPLIT-1203 twice
+   (union merge, lines ~723-724): drop one in a docs land; tick the qa rows once 346f7295/3b21991e land.
+ Background runs: timeout 7200000; tools/tiers/rb.sh bash -c "$(cat script)" (rb.sh is not on PATH). After lands:
+   rm vibex9 targets of core-el/core-fr (<=3 worktrees per host). core-ch target trimmed (release removed).
  (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
    edge -> psui's pick (lead passed it on). core-gu worktree + vibex9 dirs removed. 53d59808 QUEUED (precheck ok).
