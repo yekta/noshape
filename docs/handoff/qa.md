@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-03 12:4x)
+## RESUME HERE (12-03 12:5x)
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-dep116 / qa-dep123 / qa-mmcheck, or suites/loop.log's line count;
 re-arm after every fire (stop it first, then re-arm, before changing its unit list).
@@ -25,10 +25,18 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
 1. **Depth 116-122 DONE** 12:27: 43/84, filed dd46848ee1 (core 8 rows, psui 4), owners told. Batches 123 End cap + 124 Shell (23
    takes): unit qa-dep123 (bin/uipdep123.sh, suites/uipdep123-1203, displays 542x) waits for "depth batch 124:" on main + green; then
    the same: per-batch score (uip.log lines), first differences by owner (bin/uipshow.py), TICKETS section, tell owners + lead.
-2. **Sketch pick matrix (lead 12:3x)**: bin/pmgen.py -> pm/scen, 30 takes on measure-matrix: reach (3/5/7 px off point, line, arc,
-   circle, spline, Sketch 9 ellipse; fit + 20 notches; sketch open / Part Studio) and occlusion (hidden sketches / hidden edges under
-   a visible edge or face). bin/pmrun.sh (unit qa-pm, displays 562x) replays on green -> pm/out, bin/pmsum.py -> pm/sum.txt. Live
-   values from interaction-feel.md where they exist; the rest asked of live in REQUESTS; mismatches to psui (P0 feel).
+2. **Sketch pick matrix (lead 12:3x) IN PROGRESS**: bin/pmgen.py -> pm/scen, 30 takes on measure-matrix (22 reach: 3/5/7 px off
+   point, line (25,-60), arc 25 deg, circle top, spline (120.742,-67.164), Sketch 9 ellipse 60 deg; fit + 20 notches; sk = sketch open
+   / ps = Part Studio; a click on {empty} between clicks (Esc keeps a selection in live, behaviours.md:189); 8 occlusion). bin/pmrun.sh
+   (unit qa-pm, displays 562x) -> pm/out, bin/pmsum.py -> pm/sum.txt (per click: what got selected). Run 1 (12:39, green 3dabb3f07)
+   was invalid (Esc between clicks, midpoints, Sketch 9 row not shown); takes REGENERATED 12:5x, NOT yet rerun. Next: (a) rerun
+   `systemd-run --unit qa-pm -E HOME=/root -E PATH=$PATH /usr/bin/bash /root/qa-scratch/bin/pmrun.sh`, check sum.txt (ellipse takes
+   enter Sketch 9 via the top face menu "Edit Sketch 9"); (b) REQUESTS entry for live (NOT yet written): record the 30 takes of
+   /root/qa-scratch/pm/scen in live (same runner format; live fit 0.357036 mm/px and 2^(1/12)/notch = ours) and give per click the
+   selection; (c) compare with interaction-feel.md (sketch mode line: 4 px out / 7 in) now and with live's takes later; file
+   mismatches to psui as P0 feel. Run-1 occlusion suspects to confirm: ps hidden-left-edge picks Part 1 POINT (the hidden left
+   bottom edge's midpoint, through the part); ellipse-back picks the hidden back bottom EDGE of Part 9 through the body (sk + ps);
+   sk hidden-left-edge picks nothing (the visible fillet face not taken with a sketch open?); sk circle 7 px out took PLANE:Front.
 2. (spare)
 3. **Compat loop** (qa-compat-loop = bin/compat-loop3.sh 0.4.83 since 11:15, out compat/loop3-0483.out; v0.4.83 published 10:23): every 5 min it picks the newest
    main commit whose ci.yml run is T1-green on all 3 OSes, builds its release CLI on vibex8 (bin/compat-check.sh, qa-bisect
