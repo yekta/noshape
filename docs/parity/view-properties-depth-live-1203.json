@@ -1,0 +1,15 @@
+{
+ "source": "live 2026-12-03 20:51-21:59 UTC, depth batch 136 (drawing View properties); start block-drawing",
+ "takes": {
+  "vp136-orientation-iso": "Front's View properties: View orientation Front -> Isometric, OK. Front becomes an Isometric view, and its projected views Right and Top turn with it: all four views read orientation isometric and are named Isometric. Positions and scales unchanged.",
+  "vp136-scale-zero": "Front's View properties: Scale typed 0, Enter: the Scale field gets a red underline; the field keeps 0. OK closes the dialog and the scale stays 1:1 (Sheet) for every view.",
+  "vp136-scale-ratio": "Front's View properties: Scale typed 1:2, Enter: the field reads 1:2 and Scale label ticks itself. OK: Front 1:2 (source Custom); Right, Top and Isometric follow (1:2, Parent); every view's scale label is on; positions unchanged.",
+  "vp136-scale-text": "Front's View properties: Scale typed abc, Enter: red underline under Scale, the field keeps abc. OK closes; the scale stays 1:1 (Sheet).",
+  "vp136-projected-orientation": "Right's (projected) View properties: View orientation Right -> Top (its Scale reads 1:1 (Parent); the dialog adds Suppress alignment with parent and Synchronize breaks from parent, both off). OK: the whole family turns so Right's slot shows Top: the base view becomes Left, the view below it Back, the projected view Top; Isometric unchanged. Positions unchanged, still aligned.",
+  "vp136-projected-suppress-alignment": "Right's View properties: Suppress alignment with parent on, OK (Right's suppressAlignmentWithParent true). Then Front's View properties Scale 2, OK: Front reads 2:1 (Custom) and every view follows (2:1, Parent), the unaligned Right too; scale labels turn on; positions unchanged.",
+  "vp136-name-duplicate": "Right's View properties: Name typed Front (the base view's name): no red underline. OK: accepted, two views are named Front.",
+  "vp136-name-empty": "Front's View properties: Name cleared: a red underline under Name. OK closes the dialog and the name stays Front.",
+  "vp136-simplification-ratio": "Front's View properties: View simplification Auto -> Ratio to studio: a number field appears with 1. OK: Front's simplification is ratio to studio, threshold 0.01; the other views stay automatic.",
+  "vp136-cancel": "Front's View properties: Scale label ticked (and Rotation angle typed 30, which the field did not take: it reads 0), then Escape: the dialog closes and nothing is applied; reopened, Scale label is off and Rotation angle 0."
+ }
+}
