@@ -1,33 +1,36 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 08:29 UTC; moved to a fresh thread by the lead). Read docs/DECISIONS.md tail, then
-   core-scratch/f29/NOTES.md tail ("LENS FACE" section).
- QUEUED dff23a98 (worktree core-f29, 2 commits): impeller #31 sketch imprint overlap fix (regions.rs
-   drop_overlap_crossings, IMPRINT_OVERLAP 1 um: #31 52 faces, live 59, was 108) + parity Move face 1 (parity.rs
-   faces_by_sum at the query-list level + line_with: #33 volume/area as live) + TICKETS SPEED-FILLET-SPLIT-1203.
-   Full parity 140/189 docs, only impeller moved (29/48 as main). T1 green. The lead reports the land; don't poll.
- vibex9: targets of core-f29/btr/fcb/hl/rail/ch deleted (lead 07:5x, 20 GB cap); every build script exports
-   CARGO_PROFILE_DEV_DEBUG=line-tables-only. Delete a worktree's vibex9 target once its work lands.
- NOW: F29 rest = the lens face (lead: before the Chamfer rows). Worktree core-f29 holds UNCOMMITTED probes
-   (= core-scratch/f29/lens-probes.diff: step2-probes.diff + uface print for all y with edge lengths +
-   TMPDBG_EWSHIFT/TMPDBG_EWTILT on the V corner's round-B edge_wall cut, blend_section.rs ~3500). Script r2.sh.
-   LENS = uface 45 of the once-fuse (46/127/84, +2.438 mm3): B-spline, 2 edges of 1.119 mm, 0.0062 mm2, x 5.88..7,
-   y -0.279..-0.261, between tube 14 and plane 44 (round 56's edge_wall cut). Cause: the edge_wall plane through V
-   contains x (it stands on plane 29), and round B's tube contact runs from V along x too; they cross near x 5.88.
-   y<0 keeps a 0-11 um strip; on y>0 numeric noise merges it.
-   Tilting the cut (m + t * plane 29's normal, pivot at V) removes the lens on both sides: 45 faces, 1 solid, valid,
-   mirrored. Volumes: +2.256 (t 0.02), +2.358 (t -0.02), +2.337 (t 0.05); live +2.48. Shifting the plane
-   (0.01/0.02 r) only moves slivers; -0.01 fails the union.
-   RUNNING unit core-f29-r3 (log core-scratch/f29/r3.log; a local systemd unit, so just read the log when done):
-   tilts -0.005, 0.005, -0.01, 0.01, -0.05, -0.1.
-   NEXT: pick the tilt that removes the lens with a margin (DECISIONS 12-01) and whose volume is nearest +2.48;
-   hardcode it and strip TMPDBG (git diff must have no TMPDBG). Then: impeller parity (#29 45 faces, volume); time
-   Fillet Bohrungssitz Ansaugflasch (it should stop declining 7/9 cuts to OCCT; 5.95 s Mac vs live 246 ms); run
-   model fillet tests, blend lib, clippy model-core; commit "core: ..."; land.sh; update the handoff.
- Then the Chamfer rows together (IMPELLER-CHAMFER-LENS-TOOL: impeller Chamfer Stevenrohr Halterung 287 ms Mac vs
-   live 15, a 12 um x 0.31 mm lens face on the tool; SPEED-CHAMFER-TANGENT-ARC: crash957 Chamfer 4 110 ms vs live 7;
-   4 Booleans per chamfer). Worktree core-ch: a TMPDBG_SLAB A/B of rim_chamfer's slab Common, inconclusive, never
-   commit it. Then SPEED-FILLET-SPLIT-1203 (TICKETS row), then qa's ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS (suite
-   suites/uipaddbtn-1202 on vibex9, uipshow.py). skasm has Delete face 2.
+RESUME HERE (12-03 09:41 UTC; lead queued a compaction). Read docs/DECISIONS.md tail, core-scratch/f29/NOTES.md tail.
+ QUEUED 9568c8e0 (worktree core-f29, 2 commits on top of dff23a98, which landed): F29 lens face = V corner edge_wall
+   cut leant 0.02 off the plane its edge leaves (blend_section ~3501, const LEAN; tilt sweep r3: +-0.005..0.05 clean,
+   -0.1 slivers). Impeller #29 46 -> 45 faces, 1 solid; Fillet Bohrungssitz 19.6 -> 9.1 s dev (loads differ). Clippy
+   model-core clean; blend lib 7, model fillet 39, chamfer 31 ok. + TICKETS: SPEED-FILLET-SPLIT-1203 op_split -> bool
+   (lead 09:2x). The lead reports the land. Tell lead: their note says Delete-face costs are core's, the row says skasm's.
+ ORDER (lead 09:4x): qa's 16 depth 107-115 takes (TICKETS 1bed3bfd17, suite /root/qa-scratch/suites/uipdep107115-1203,
+   python3 /root/qa-scratch/bin/uipshow.py <suite> <take> <step>) BEFORE the Chamfer rows, then speed rows.
+ QA WORK IN core-ch (uncommitted, off origin/main 09:0x; rim probe saved as core-scratch/ch/rim-probe1.diff):
+   - MODIFY-FILLET-SPLINE-RADIUS: custom evaluate.rs ev_fillet_radius: BSpline -> rolled_radius (larger principal
+     curvature constant within 1% on a 5x5 grid). e2e test modify_fillet_takes_a_spline_fillets_radius (radius "2 mm":
+     check the exact string feature_get returns).
+   - LOFT-GUIDES-EMPTY-INFO: solid_a.rs info only when a guidesArray item has empty guideEntities (none yet = no info,
+     lf115-guides s14); engine.rs a_loft_with_guides_on_and_none_picked_builds_with_an_info updated (both cases).
+   - TRIM-CURVE-FAIL-FIELD: curves.rs: help point required only for Blind; both no-intersection errors err_at wires
+     (live tc114-trim-in-plane, -upto-crossed, tc66-trim-face). No test yet: add one (model tests near tc66 ones).
+   - LOFT-THIN-MID-AND-TWO: THIN uses wireProfilesArray (std loft.fs); probe test e2e::tmpdbg_qa_loft_thin (REMOVE
+     before commit) fixed to wire keys; first run used sheet keys (useless). Live: thin-two t1 2 t2 1 = 29245.5378 mm3,
+     thin-mid 5 = 47773.9052, 4 faces. RUNNING q2 (core-scratch/qa/q2.sh, log q2.log): probe + 2 tests.
+   - TAG-FRAME-PROFILE-FACE (6 takes): sketch_for_field (behaviors.rs, 59efb3c3, on main) + its gpui test pass, but the
+     real click on the sm-sketch region (30,20,0) still leaves Sketch profile empty (tg65 and tg110): the click path
+     differs from v.pick; needs an app replay: tools/ui-parity/run.py --app <bin> --display :NNN --out <dir> <take>
+     (Xvfb :NNN -screen 0 1920x1080x24 -nolisten tcp &, on vibex9 via ~/bin/slot). Also a face of Extrude 1 must give
+     the feature 'Extrude 1' (FEATURE filter: a click maps to its creating feature).
+   - LOFT-PATH-SECTIONS-EDGE: Sketch 4's line (0,0,0)-(0,0,60) is the frustum's axis, inside the loft preview: our
+     pick likely hits the preview -> psui's (tell lead) unless the replay shows otherwise.
+   - TAG-FORM-ORIGIN-FIELD-ERROR (3): not started (Form origin mate connector field red for the bounding-box error).
+ CHAMFER LENS (IMPELLER-CHAMFER-LENS-TOOL) probe result: chain = 2 splines 0.3117 mm + circle 53.61 mm, d 3.5 e 1.2739;
+   tool twin edges BSpline/Circle at x=1.5 (slab bottom) over the splines' span, 12 um apart: a sliver of the tool's
+   bottom face between the spline wedge's and the arc wedge's chamfer faces. Next: why the arc wedge reaches there.
+ vibex9 ~/agents/core-keep/c3: c3t.py + sig.py (SPEED-CHAMFER-TANGENT-ARC timing, crash957 ticket doc ~/qa/tickets).
+ Background runs: use timeout 7200000 (the 30-min default kills rb.sh runs mid-build).
  Cleanup when idle: stale local worktrees core-tc, core-tc-bak, core-c3, core-rfs, core-hl, core-fc, core-fcb,
    core-bnd (check each is landed first).
  Then P3 BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
