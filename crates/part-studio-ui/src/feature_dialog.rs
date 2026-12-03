@@ -4023,6 +4023,8 @@ impl FeatureDialog {
                                 div()
                                     .id(SharedString::from(format!("dqt-{path}-{k}")))
                                     .debug_selector(|| format!("dqt-{path}-{k}"))
+                                    // The ui-parity driver's `{"array_item": title}` (live's runner clicks an entry's title).
+                                    .map(|d| crate::ui_script::mark_first(d, || format!("array_item:{label}")))
                                     .flex_1()
                                     .truncate()
                                     .child(label.clone())
@@ -4053,6 +4055,8 @@ impl FeatureDialog {
                                 d.child(
                                     div()
                                         .id(SharedString::from(format!("dqx-{path}-{k}")))
+                                        // `{"button": "x", "field": <the array>, "index": k}`, as a chip's × (live bs101-remove: U profiles).
+                                        .map(|d| crate::ui_script::mark(d, || format!("button:x:{}:{k}", crate::i18n::spec(s.label))))
                                     // Live (woolsthorpe.css .os-param-selection-list-entry-delete:
                                     // a 20 px cell, 5 px padding, 5 px in): the ink 12 px from
                                     // the field's border (extrude-03, sketch/01).

@@ -384,7 +384,8 @@ impl FeatureDialog {
                         continue;
                     }
                     // Collapsed entries, some open (live ahc68-bnd-u): a selection of each entry's title, an open one's
-                    // chips after it, then the open entries' fields.
+                    // chips after it (of each of its selections: live cs105-normal s33, the Vertex then the Normal), then
+                    // the open entries' fields.
                     let open: Vec<usize> = (0..values.array(s.id).len()).filter(|k| self.open_items.contains(&format!("{}.{k}", s.id))).collect();
                     if s.hints.has(Hints::COLLAPSE_ARRAY_ITEMS) && !open.is_empty() {
                         let inner: Vec<Vec<Value>> = open.iter().map(|k| self.item_fields(s.id, *k, specs)).collect();
@@ -392,8 +393,7 @@ impl FeatureDialog {
                         for (k, it) in values.array(s.id).iter().enumerate() {
                             items.push(Value::from(self.entry_label(s, specs, it, k)));
                             let Some(at) = open.iter().position(|o| *o == k) else { continue };
-                            let chips = inner[at].iter().find(|f| f["kind"] == "query").and_then(|f| f["items"].as_array().cloned());
-                            items.extend(chips.unwrap_or_default());
+                            items.extend(inner[at].iter().filter(|f| f["kind"] == "query").flat_map(|f| f["items"].as_array().cloned().unwrap_or_default()));
                         }
                         let active = self.active_query.as_deref().is_some_and(|a| a == s.id || a.starts_with(&format!("{}.", s.id)));
                         let state = if self.field_error(s.id).is_some() { "error" } else { "ok" };
