@@ -2048,6 +2048,49 @@ fn a_plate_split_by_a_plane_as_occts_splitter() {
     assert_eq!(rel(&ours), rel(&occt));
 }
 
+/// The plate split by a shallow cylindrical face across it (a curved split tool, c2-knifehandle's Fillet 2 splits
+/// so): ours (the plate's common and cut with the face swept up past it) as OCCT's Splitter: two valid solids of its
+/// volumes sharing their cut faces, the plate's faces Modified, kept or gone alike.
+#[test]
+fn a_plate_split_by_a_curved_face_as_occts_splitter() {
+    let _ = k::set_working_scale(1000.0);
+    let opts = k::BooleanOptions::default();
+    let plate = k::make_box_corners(DVec3::ZERO, DVec3::new(0.04, 0.02, 0.006)).unwrap();
+    let hole = |x: f64| k::make_cylinder(&z_frame(DVec3::new(x, 0.01, -0.001)), 0.003, 0.008, TAU).unwrap();
+    let plate = k::boolean(k::BooleanOp::Cut, &[plate], &[hole(0.01), hole(0.03)], &opts).unwrap().shape;
+    // (A 0.3 rad strip of a 0.5 m cylinder along y, its top at z = 3 mm over the plate's middle.)
+    let frame = k::Plane::new(DVec3::new(0.02, -0.01, -0.497), DVec3::Y, DVec3::new(-0.15f64.sin(), 0.0, 0.15f64.cos()));
+    let cyl = k::make_cylinder(&frame, 0.5, 0.04, 0.3).unwrap();
+    let tool = (0..cyl.count(k::ShapeType::Face))
+        .map(|i| cyl.sub_shape(k::ShapeType::Face, i).unwrap())
+        .max_by(|a, b| a.centroid().unwrap().z.total_cmp(&b.centroid().unwrap().z))
+        .expect("the strip's curved face");
+    let ours = k::split(std::slice::from_ref(&plate), std::slice::from_ref(&tool), &opts).unwrap();
+    k::set_rust_boolean(Some(false));
+    let occt = k::split(std::slice::from_ref(&plate), std::slice::from_ref(&tool), &opts).unwrap();
+    k::set_rust_boolean(None);
+    assert!(ours.shape.is_valid());
+    let vols = |s: &k::Shape| {
+        let mut v: Vec<f64> = s.sub_shapes(k::ShapeType::Solid).iter().map(|x| x.volume().unwrap()).collect();
+        v.sort_by(f64::total_cmp);
+        v
+    };
+    let (a, b) = (vols(&ours.shape), vols(&occt.shape));
+    assert_eq!(a.len(), 2);
+    assert_eq!(a.len(), b.len());
+    for (x, y) in a.iter().zip(&b) {
+        assert!((x - y).abs() <= 1e-7 * y, "volume {x} against OCCT's {y}");
+    }
+    assert_eq!(ours.shape.count(k::ShapeType::Face), occt.shape.count(k::ShapeType::Face), "the cut faces shared as OCCT's");
+    let rel = |r: &k::OpResult| {
+        let mut v: Vec<(u32, u32, String)> = r.history.records.iter().filter(|h| h.input_kind == k::ShapeType::Face).map(|h| (h.arg, h.input_index, format!("{:?}", h.relation))).collect();
+        v.sort();
+        v.dedup();
+        v
+    };
+    assert_eq!(rel(&ours), rel(&occt));
+}
+
 /// c2-sm-louver's Mirror 2 (from skasm): the mirrored half's bend-end cutter is inside out (its volume below zero, a
 /// mirror's image not turned back). Ours declines it first ("an inside-out tool", no section computed), not after
 /// 0.35 s of work ("no clean ray"); OCCT then cuts it as it is.

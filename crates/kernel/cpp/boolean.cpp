@@ -12266,9 +12266,10 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
 
 namespace
 {
-// One solid split by one planar face covering its whole section (a convex polygon holding the projection of the
-// solid's box): the solid's common with the half-space on the face's side and its cut by it, by noshape's Boolean, with
-// OCCT's Splitter's history (the tool face Modified into the section faces). False where it doesn't apply or declines.
+// One solid split by one face covering its whole section (a convex polygon holding the projection of the solid's box,
+// or a curved face whose sweep's walls miss the solid): the solid's common with the half-space on the face's side and
+// its cut by it, by noshape's Boolean, with OCCT's Splitter's history (the tool face Modified into the section faces).
+// False where it doesn't apply or declines.
 bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoDS_Shape& out, HHist& hist);
 
 // (An exception inside it: declined, OCCT's Splitter runs.)
@@ -12286,77 +12287,142 @@ bool split_by_plane_ours(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoDS
   }
 }
 
+// A point's normal on a face's surface (as its surface has it, not the face), at the point's projection on it.
+bool surface_normal_near(const TopoDS_Face& x, const gp_Pnt& p, gp_Vec& n)
+{
+  GeomAPI_ProjectPointOnSurf pr(p, BRep_Tool::Surface(x));
+  if (!pr.IsDone() || pr.NbPoints() == 0)
+    return false;
+  double u, v;
+  pr.LowerDistanceParameters(u, v);
+  gp_Pnt q;
+  BRepGProp_Face(TopoDS::Face(x.Oriented(TopAbs_FORWARD))).Normal(u, v, q, n);
+  return n.Magnitude() > 1e-30;
+}
+
+// Whether a point lies on an edge's curve within its range.
+bool on_edge(const TopoDS_Edge& e, const gp_Pnt& p, double tol)
+{
+  double                          f, l;
+  const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, f, l);
+  if (c.IsNull())
+    return false;
+  GeomAPI_ProjectPointOnCurve pr(p, c, f, l);
+  return pr.NbPoints() > 0 && pr.LowerDistance() <= tol;
+}
+
+// The half-space of a curved face: the face swept past the solid along its surface's normal at its middle, where every
+// normal of its surface leans that way (one sheet over the sweep's plane). Its walls and far end must miss the solid,
+// checked on the Booleans' histories.
+bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& h, TopoDS_Face& hbase)
+{
+  double u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  const BRepGProp_Face sf(TopoDS::Face(f.Oriented(TopAbs_FORWARD)));
+  gp_Pnt               q;
+  gp_Vec               d;
+  sf.Normal(0.5 * (u0 + u1), 0.5 * (v0 + v1), q, d);
+  if (d.Magnitude() <= 1e-30)
+    return false;
+  d.Normalize();
+  constexpr int N = 8;
+  for (int i = 0; i <= N; ++i)
+    for (int j = 0; j <= N; ++j)
+    {
+      gp_Vec m;
+      sf.Normal(u0 + (u1 - u0) * i / N, v0 + (v1 - v0) * j / N, q, m);
+      if (m.Magnitude() <= 1e-30 || m.Dot(d) < 0.1 * m.Magnitude())
+        return false;
+    }
+  Bnd_Box bb;
+  BRepBndLib::Add(a, bb, false);
+  BRepBndLib::Add(f, bb, false);
+  if (bb.IsVoid())
+    return false;
+  BRepPrimAPI_MakePrism hp(f, d * (2 * std::sqrt(bb.SquareExtent()) + 1e-3), false, true);
+  if (!hp.IsDone())
+    return false;
+  h     = hp.Shape();
+  hbase = TopoDS::Face(hp.FirstShape());
+  return !hbase.IsNull();
+}
+
 bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoDS_Shape& out, HHist& hist)
 {
   if (!rust_boolean_on() || a.ShapeType() != TopAbs_SOLID || tool.ShapeType() != TopAbs_FACE)
     return false;
   const TopoDS_Face   f = TopoDS::Face(tool);
   BRepAdaptor_Surface su(f, false);
-  if (su.GetType() != GeomAbs_Plane)
+  TopoDS_Shape        h;
+  TopoDS_Face         hbase;
+  const bool          planar = su.GetType() == GeomAbs_Plane;
+  if (!planar && !free_half_space(a, f, h, hbase))
     return false;
-  // A convex polygon: one wire of straight edges turning one way.
-  ShapeIMap wires;
-  TopExp::MapShapes(f, TopAbs_WIRE, wires);
-  if (wires.Extent() != 1)
-    return false;
-  const gp_Pln        pl = su.Plane();
-  const gp_Dir        n  = pl.Axis().Direction();
-  std::vector<gp_Pnt> poly;
-  for (BRepTools_WireExplorer w(TopoDS::Wire(wires(1)), f); w.More(); w.Next())
+  if (planar)
   {
-    if (BRepAdaptor_Curve(w.Current()).GetType() != GeomAbs_Line)
+    // A convex polygon: one wire of straight edges turning one way.
+    ShapeIMap wires;
+    TopExp::MapShapes(f, TopAbs_WIRE, wires);
+    if (wires.Extent() != 1)
       return false;
-    poly.push_back(BRep_Tool::Pnt(w.CurrentVertex()));
-  }
-  if (poly.size() < 3)
-    return false;
-  int turn = 0;
-  for (size_t i = 0; i < poly.size(); ++i)
-  {
-    const gp_Vec u(poly[i], poly[(i + 1) % poly.size()]), v(poly[(i + 1) % poly.size()], poly[(i + 2) % poly.size()]);
-    const double c = u.Crossed(v).Dot(gp_Vec(n));
-    if (std::abs(c) <= 1e-18)
-      continue;
-    const int sg = c > 0 ? 1 : -1;
-    if (turn != 0 && sg != turn)
+    const gp_Pln        pl = su.Plane();
+    const gp_Dir        n  = pl.Axis().Direction();
+    std::vector<gp_Pnt> poly;
+    for (BRepTools_WireExplorer w(TopoDS::Wire(wires(1)), f); w.More(); w.Next())
+    {
+      if (BRepAdaptor_Curve(w.Current()).GetType() != GeomAbs_Line)
+        return false;
+      poly.push_back(BRep_Tool::Pnt(w.CurrentVertex()));
+    }
+    if (poly.size() < 3)
       return false;
-    turn = sg;
-  }
-  // The solid's box, its corners on the plane inside the polygon.
-  Bnd_Box bb;
-  BRepBndLib::Add(a, bb, false);
-  if (bb.IsVoid())
-    return false;
-  double x0, y0, z0, x1, y1, z1;
-  bb.Get(x0, y0, z0, x1, y1, z1);
-  for (int k = 0; k < 8; ++k)
-  {
-    const gp_Pnt c((k & 1) ? x1 : x0, (k & 2) ? y1 : y0, (k & 4) ? z1 : z0);
-    const gp_Pnt q = c.Translated(gp_Vec(n) * -gp_Vec(pl.Location(), c).Dot(gp_Vec(n)));
-    BRepClass_FaceClassifier fc(f, q, Precision::Confusion());
-    if (fc.State() != TopAbs_IN && fc.State() != TopAbs_ON)
+    int turn = 0;
+    for (size_t i = 0; i < poly.size(); ++i)
+    {
+      const gp_Vec u(poly[i], poly[(i + 1) % poly.size()]), v(poly[(i + 1) % poly.size()], poly[(i + 2) % poly.size()]);
+      const double c = u.Crossed(v).Dot(gp_Vec(n));
+      if (std::abs(c) <= 1e-18)
+        continue;
+      const int sg = c > 0 ? 1 : -1;
+      if (turn != 0 && sg != turn)
+        return false;
+      turn = sg;
+    }
+    // The solid's box, its corners on the plane inside the polygon.
+    Bnd_Box bb;
+    BRepBndLib::Add(a, bb, false);
+    if (bb.IsVoid())
+      return false;
+    double x0, y0, z0, x1, y1, z1;
+    bb.Get(x0, y0, z0, x1, y1, z1);
+    for (int k = 0; k < 8; ++k)
+    {
+      const gp_Pnt c((k & 1) ? x1 : x0, (k & 2) ? y1 : y0, (k & 4) ? z1 : z0);
+      const gp_Pnt q = c.Translated(gp_Vec(n) * -gp_Vec(pl.Location(), c).Dot(gp_Vec(n)));
+      BRepClass_FaceClassifier fc(f, q, Precision::Confusion());
+      if (fc.State() != TopAbs_IN && fc.State() != TopAbs_ON)
+        return false;
+    }
+    // The half-space: a square on the plane past the box, swept along the normal past it.
+    const double size = 2 * std::sqrt(bb.SquareExtent()) + 1;
+    const gp_Pnt mid  = gp_Pnt((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    const gp_Pnt o    = mid.Translated(gp_Vec(n) * -gp_Vec(pl.Location(), mid).Dot(gp_Vec(n)));
+    const gp_Pln sq(gp_Ax3(o, n, pl.Position().XDirection()));
+    const TopoDS_Face base = BRepBuilderAPI_MakeFace(sq, -size, size, -size, size).Face();
+    BRepPrimAPI_MakePrism hp(base, gp_Vec(n) * size, false, true);
+    if (!hp.IsDone())
+      return false;
+    h = hp.Shape();
+    for (TopExp_Explorer e(h, TopAbs_FACE); e.More(); e.Next())
+    {
+      BRepAdaptor_Surface hs(TopoDS::Face(e.Current()), false);
+      if (hs.GetType() == GeomAbs_Plane && std::abs(gp_Vec(hs.Plane().Location(), o).Dot(gp_Vec(n))) <= 1e-12 * size &&
+          hs.Plane().Axis().Direction().IsParallel(n, 1e-12))
+        hbase = TopoDS::Face(e.Current());
+    }
+    if (hbase.IsNull())
       return false;
   }
-  // The half-space: a square on the plane past the box, swept along the normal past it.
-  const double size = 2 * std::sqrt(bb.SquareExtent()) + 1;
-  const gp_Pnt mid  = gp_Pnt((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-  const gp_Pnt o    = mid.Translated(gp_Vec(n) * -gp_Vec(pl.Location(), mid).Dot(gp_Vec(n)));
-  const gp_Pln sq(gp_Ax3(o, n, pl.Position().XDirection()));
-  const TopoDS_Face base = BRepBuilderAPI_MakeFace(sq, -size, size, -size, size).Face();
-  BRepPrimAPI_MakePrism hp(base, gp_Vec(n) * size, false, true);
-  if (!hp.IsDone())
-    return false;
-  const TopoDS_Shape h = hp.Shape();
-  TopoDS_Face        hbase;
-  for (TopExp_Explorer e(h, TopAbs_FACE); e.More(); e.Next())
-  {
-    BRepAdaptor_Surface hs(TopoDS::Face(e.Current()), false);
-    if (hs.GetType() == GeomAbs_Plane && std::abs(gp_Vec(hs.Plane().Location(), o).Dot(gp_Vec(n))) <= 1e-12 * size &&
-        hs.Plane().Axis().Direction().IsParallel(n, 1e-12))
-      hbase = TopoDS::Face(e.Current());
-  }
-  if (hbase.IsNull())
-    return false;
   TopoDS_Shape                          parts[2];
   HHist                                 hs[2];
   for (int k = 0; k < 2; ++k)
@@ -12368,6 +12434,12 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     if (!TopExp_Explorer(parts[k], TopAbs_SOLID).More())
       return false;
   }
+  // (A curved face's sweep: its walls and far end gone from both, the solid split by the face alone.)
+  for (TopExp_Explorer e(h, TopAbs_FACE); e.More() && !planar; e.Next())
+    if (!e.Current().IsSame(hbase))
+      for (const HHist& x : hs)
+        if (x.IsNull() || !x->IsRemoved(e.Current()))
+          return false;
   // The halves share their cut faces, edges and vertices, as OCCT's Splitter's (the display meshes faces shared between
   // bodies once, and names go by them): the cut's replaced by the common's, matched by place.
   occ::handle<BRepTools_History> moved;
@@ -12415,9 +12487,11 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
           continue;
         const gp_Pnt p = BRep_Tool::Pnt(TopoDS::Vertex(x.Current()));
         int          found = 0;
-        for (int i = 1; i <= v1s.Extent() && found == 0; ++i)
-          if (BRep_Tool::Pnt(TopoDS::Vertex(v1s(i))).Distance(p) <= tol)
-            found = i;
+        // (The nearest: a section's edge can be shorter than the tolerance, c2-knifehandle's Fillet 2.)
+        double best = tol;
+        for (int i = 1; i <= v1s.Extent(); ++i)
+          if (const double d = BRep_Tool::Pnt(TopoDS::Vertex(v1s(i))).Distance(p); d <= best)
+            found = i, best = d;
         if (found == 0)
           return false;
         vmap.Bind(x.Current(), v1s(found));
@@ -12440,7 +12514,8 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
           TopoDS_Vertex     a1v, b1v;
           TopExp::Vertices(e1, a1v, b1v);
           BRepAdaptor_Curve cb(e1);
-          if (cb.Value(0.5 * (cb.FirstParameter() + cb.LastParameter())).Distance(m2) > tol)
+          // (A curved face's section edges are each Boolean's own B-splines, parametrised apart: the middle on the curve.)
+          if (cb.Value(0.5 * (cb.FirstParameter() + cb.LastParameter())).Distance(m2) > tol && (planar || !on_edge(e1, m2, tol + 2 * (BRep_Tool::Tolerance(e1) + BRep_Tool::Tolerance(e2)))))
             continue;
           if (a1v.IsSame(vmap.Find(a2v)) && b1v.IsSame(vmap.Find(b2v)))
             found = i, same = true;
@@ -12453,7 +12528,10 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
       }
       // (Its normal the way the cut's own face's was.)
       BRepAdaptor_Surface sa(f1, false), sb(f2, false);
-      const bool alike = sa.Plane().Axis().Direction().Dot(sb.Plane().Axis().Direction()) > 0;
+      gp_Vec              na, nb;
+      if (!planar && !(surface_normal_near(f1, c1, na) && surface_normal_near(f2, c1, nb)))
+        return false;
+      const bool alike = planar ? sa.Plane().Axis().Direction().Dot(sb.Plane().Axis().Direction()) > 0 : na.Dot(nb) > 0;
       rs->Replace(f2.Oriented(TopAbs_FORWARD), f1.Oriented(alike ? TopAbs_FORWARD : TopAbs_REVERSED));
     }
     parts[1] = rs->Apply(parts[1]);
