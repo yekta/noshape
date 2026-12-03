@@ -692,6 +692,33 @@ fn join_short_imprint_pieces(raw: &[(usize, f64, f64)], own: usize, pts: &[DVec2
     *pos = kept;
 }
 
+/// A sketch curve and an imprinted face edge this close all along are one curve (c2-impeller-loft's Sketch Stroemungskanal
+/// 2: its circle on the face's channel edges, splines within 0.013 µm of it).
+const IMPRINT_OVERLAP: f64 = 1e-6;
+
+/// A sketch curve's crossings with an imprinted face edge `(t1, t2)` without those inside a stretch where the two lie on
+/// each other: only where the edge leaves the curve splits them (live c2-impeller-loft's Extrude impellerraum: a tube
+/// on the channel's edges, not one face per crossing of curves 0.013 µm apart).
+fn drop_overlap_crossings(ci: &Curve2, cj: &Curve2, mut xs: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
+    if xs.len() < 2 {
+        return xs;
+    }
+    xs.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let (a, b) = ci.domain();
+    let periodic = ci.is_periodic();
+    let on = |t0: f64, t1: f64| (1..8).all(|k| cj.closest(ci.point(t0 + (t1 - t0) * k as f64 / 8.0)).2 <= IMPRINT_OVERLAP);
+    let n = xs.len();
+    let keep: Vec<bool> = (0..n)
+        .map(|k| {
+            let t = xs[k].0;
+            let prev = if k > 0 { Some(xs[k - 1].0) } else { periodic.then(|| xs[n - 1].0 - (b - a)) };
+            let next = if k + 1 < n { Some(xs[k + 1].0) } else { periodic.then(|| xs[0].0 + (b - a)) };
+            !(prev.is_some_and(|p| on(p, t)) && next.is_some_and(|q| on(t, q)))
+        })
+        .collect();
+    xs.into_iter().zip(keep).filter_map(|(x, k)| k.then_some(x)).collect()
+}
+
 /// Curve pairs' crossings `(t1, t2)` by (tolerance, the two curves' exact
 /// values) ([`build_edges`]).
 static CROSSINGS: ExactMemo<Vec<(f64, f64)>> = std::sync::LazyLock::new(Default::default);
@@ -740,6 +767,7 @@ fn build_edges(curves: &[(EntityId, Curve2)], own: usize, boxes: &[BBox], tol: f
                 xs
             }
         };
+        let xs = if i < own && j >= own { drop_overlap_crossings(&curves[i].1, &curves[j].1, xs) } else { xs };
         for (t1, t2) in xs {
             splits[i].push(t1);
             splits[j].push(t2);
@@ -1444,6 +1472,19 @@ fn chain_loops(segs: &[(ProfileSegment, SegmentSource)], close: impl Fn(DVec2, D
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A circle's crossings with an imprinted spline lying on it (well inside its ends, where a natural fit drifts):
+    /// only the two where the spline leaves it are kept;
+    /// a spline 1 mm off keeps them all.
+    #[test]
+    fn imprint_crossings_inside_an_overlap_are_dropped() {
+        let circle = Curve2::Circle { center: DVec2::ZERO, radius: 1.0 };
+        let on = |r: f64| Curve2::Nurbs(Nurbs::interpolate(&(0..=60).map(|k| DVec2::from_angle(-0.5 + 3.0 * k as f64 / 60.0) * r).collect::<Vec<_>>()).unwrap());
+        let xs: Vec<(f64, f64)> = [1.3, 0.1, 0.9, 1.9, 0.5].iter().map(|&t| (t, 0.0)).collect();
+        let kept: Vec<f64> = drop_overlap_crossings(&circle, &on(1.0), xs.clone()).iter().map(|x| x.0).collect();
+        assert_eq!(kept, [0.1, 1.9], "{kept:?}");
+        assert_eq!(drop_overlap_crossings(&circle, &on(1.001), xs).len(), 5);
+    }
 
     /// A spline segment's area term (Gauss-Legendre per knot span) equals
     /// brute-force quadrature over thousands of pieces.

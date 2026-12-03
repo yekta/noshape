@@ -2597,7 +2597,15 @@ impl<'a> Translator<'a> {
                 }
                 let mut ids = Vec::new();
                 let mut missed = Vec::new();
-                for (n, q) in queries.iter().enumerate() {
+                // Live's pieces of one face of ours, a query each: that face.
+                let all: Vec<String> = queries.iter().flat_map(|q| q["deterministicIds"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string)).collect();
+                let whole = queries.iter().all(|q| q["deterministicIds"].as_array().is_some_and(|a| !a.is_empty()))
+                    .then(|| self.faces_by_sum(self.line_with(k, &all), &all))
+                    .flatten();
+                if let Some(face) = &whole {
+                    ids.push(face.clone());
+                }
+                for (n, q) in queries.iter().enumerate().filter(|_| whole.is_none()) {
                     // (A sub-feature's query by its text first, live's ids where that finds nothing: asm-hand-drill-pinslot
                     // 9fbc05's second Spur gear centred on Extrude 1's cap edge, not a circle of its length elsewhere.)
                     let by_text = (self.sub_feature.is_some() && !texts[n].is_empty() && q["queryString"] == "")
@@ -3080,11 +3088,7 @@ impl<'a> Translator<'a> {
         }
         // Not placed just before feature k (live's line after a sketch has no
         // bodies): where an earlier line has them all (an id names one entity).
-        let k = if !ids.is_empty() && !ids.iter().all(|id| self.refs.contains_key(&(k, id.clone()))) {
-            (0..k).rev().find(|j| ids.iter().all(|id| self.refs.contains_key(&(*j, id.clone())))).unwrap_or(k)
-        } else {
-            k
-        };
+        let k = self.line_with(k, &ids);
         if use_ids && !ids.is_empty() && ids.iter().all(|id| self.refs.contains_key(&(k, id.clone()))) {
             let found: Vec<String> = match ids.iter().map(|id| self.by_geometry(k, id)).collect::<Result<Vec<_>, _>>() {
                 Ok(found) => {
@@ -5718,6 +5722,49 @@ impl<'a> Translator<'a> {
             }
         }
         found.first().and_then(id)
+    }
+
+    /// Live's line placing all of `ids`: `k`, else the last before it that has them all.
+    fn line_with(&self, k: usize, ids: &[String]) -> usize {
+        if ids.is_empty() || ids.iter().all(|id| self.refs.contains_key(&(k, id.clone()))) {
+            return k;
+        }
+        (0..k).rev().find(|j| ids.iter().all(|id| self.refs.contains_key(&(*j, id.clone())))).unwrap_or(k)
+    }
+
+    /// Live's selected faces as one of ours when they are its pieces: some of them have no face of ours of their area,
+    /// one of ours has their summed area, its centroid in their box (c2-impeller-loft's Move face 1: live splits
+    /// Extrude 6's outer wall at the sketch's imprint vertices into four, ours is one cylinder).
+    fn faces_by_sum(&mut self, k: usize, ids: &[String]) -> Option<String> {
+        if ids.len() < 2 {
+            return None;
+        }
+        let refs: Vec<LiveRef> = ids.iter().map(|id| self.refs.get(&(k, id.clone())).cloned()).collect::<Option<_>>()?;
+        if refs.iter().any(|r| r.kind != "FACE" || r.sketch || r.measure.is_none() || r.bbox.is_none() || r.body.is_none() || r.body != refs[0].body) {
+            return None;
+        }
+        let part = self.part_of(k, &refs[0])?;
+        let found = self.call("query_entities", json!({ "kind": "faces", "part": part, "limit": 100000 })).ok()?;
+        let unit = per_unit(&found["units"]);
+        let faces: Vec<(String, f64, [f64; 3])> = found["faces"]
+            .as_array()?
+            .iter()
+            .filter_map(|f| Some((f["id"].as_str()?.to_string(), f["area"].as_f64()? * unit * unit, f3(&f["centroid"])?.map(|c| c * unit))))
+            .collect();
+        // (Live's areas are its display mesh's.)
+        let near = |a: f64, b: f64| (a - b).abs() <= 1e-3 * a.max(b);
+        let areas: Vec<f64> = refs.iter().filter_map(|r| r.measure).collect();
+        if areas.iter().all(|a| faces.iter().any(|f| near(f.1, *a))) {
+            return None;
+        }
+        let boxes: Vec<[[f64; 3]; 2]> = refs.iter().filter_map(|r| r.bbox).collect();
+        let lo: [f64; 3] = std::array::from_fn(|i| boxes.iter().map(|b| b[0][i]).fold(f64::INFINITY, f64::min));
+        let hi: [f64; 3] = std::array::from_fn(|i| boxes.iter().map(|b| b[1][i]).fold(f64::NEG_INFINITY, f64::max));
+        let pad = 1e-6 + 1e-3 * (0..3).map(|i| hi[i] - lo[i]).fold(0.0, f64::max);
+        let sum: f64 = areas.iter().sum();
+        let mut whole = faces.iter().filter(|f| near(f.1, sum) && (0..3).all(|i| f.2[i] >= lo[i] - pad && f.2[i] <= hi[i] + pad));
+        let face = whole.next()?;
+        whole.next().is_none().then(|| face.0.clone())
     }
 
     /// Live's selected sketch regions as ours when some are pieces of one of ours: a sketch on a face is split by
