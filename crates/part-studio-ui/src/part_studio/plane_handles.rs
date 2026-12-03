@@ -161,7 +161,7 @@ impl PartStudioView {
     pub(super) fn plane_ring_pointer(&mut self, pos: DVec2, cx: &mut Context<Self>) -> bool {
         // Planes picked in the graphics, while still selected.
         let sel = self.selection.clone();
-        self.ui.planes_picked_in_graphics.retain(|r| sel.contains(r));
+        self.ui.picked_in_graphics.retain(|r| sel.contains(r));
         if self.ui.plane_drag.is_some() {
             return false;
         }
@@ -171,7 +171,7 @@ impl PartStudioView {
         }
         // The move cursor on any ring; the press goes to the drag only on a
         // plane picked in the graphics.
-        let (on, drags) = (ring.is_some(), ring.as_ref().is_some_and(|(r, _)| self.ui.planes_picked_in_graphics.contains(r)));
+        let (on, drags) = (ring.is_some(), ring.as_ref().is_some_and(|(r, _)| self.ui.picked_in_graphics.contains(r)));
         self.ui.plane_ring_hover = ring;
         if self.sketch.is_none() {
             self.viewport.update(cx, |vp, _| {
@@ -186,7 +186,7 @@ impl PartStudioView {
     /// (live: from a plane selected in the list it starts a box select).
     pub(super) fn plane_drag_start(&mut self, pos: DVec2, cx: &mut Context<Self>) -> bool {
         let Some((r, corner)) = self.plane_ring_at(pos, cx) else { return false };
-        if !self.ui.planes_picked_in_graphics.contains(&r) {
+        if !self.ui.picked_in_graphics.contains(&r) {
             return false;
         }
         let Some(p) = self.display.planes.iter().find(|p| p.reference == r) else { return false };

@@ -104,6 +104,11 @@ impl Bench {
                 cx.notify();
             })
         });
+        Ok(self.settled_readout(cx))
+    }
+
+    /// The quick readout's lines once the selection's measurement arrives.
+    fn settled_readout(&self, cx: &mut TestAppContext) -> Vec<String> {
         // The measurement comes from a background task; nothing may be the answer (wait it out then).
         let t = std::time::Instant::now();
         loop {
@@ -116,7 +121,7 @@ impl Bench {
             cx.executor().advance_clock(std::time::Duration::from_millis(20));
         }
         draw(cx, self.window);
-        Ok(cx.update(|cx| self.view.read(cx).ui.measure_readout.iter().map(|r| format!("{}: {} {}", r["name"].as_str().unwrap_or(""), r["value"].as_str().unwrap_or(""), r["units"].as_str().unwrap_or("")).trim().to_string()).collect()))
+        cx.update(|cx| self.view.read(cx).ui.measure_readout.iter().map(|r| format!("{}: {} {}", r["name"].as_str().unwrap_or(""), r["value"].as_str().unwrap_or(""), r["units"].as_str().unwrap_or("")).trim().to_string()).collect())
     }
 
 /// The pointer onto element `sel` (`None`: off into empty graphics), then 500 ms of the clock.
@@ -596,6 +601,34 @@ fn the_summary_keeps_its_old_text_until_the_answer(cx: &mut TestAppContext) {
 
 /// Live measure-mass-1118: with Mass properties open a face click adds its part, a face of a measured part clicked
 /// again takes the part out; the volume is the parts' sum.
+/// Live mrq-origin: the Origin clicked in the graphics is a point (with a line edge the quick readout reads Min dist; the
+/// panel adds Max dist and Length); picked from the feature list it adds nothing (measure-matrix origin#0-12).
+#[gpui::test]
+fn the_origin_measures_as_a_point_only_when_clicked_in_the_graphics(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "origin-click", 1.0);
+    let edge = b.reference(cx, E::At("edges", [20., 30., 0.])).unwrap();
+    let click = |cx: &mut TestAppContext, r: Option<&Reference>| {
+        cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| {
+            let pick = r.map(|r| v.built.as_ref().and_then(|bt| bt.picks.ids_for(r).first().copied()).unwrap_or_else(|| panic!("{r:?} is pickable")));
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position: glam::DVec2::new(500., 300.), modifiers: Modifiers::default() }, w, cx);
+        }))
+        .unwrap();
+        draw(cx, b.window);
+    };
+    click(cx, Some(&Reference::Origin));
+    click(cx, Some(&edge));
+    assert_eq!(cx.update(|cx| b.view.read(cx).selection.clone()), vec![Reference::Origin, edge.clone()]);
+    assert_eq!(b.settled_readout(cx), ["Min dist: 30.000 mm"]);
+    // The same two from the list's Origin row.
+    click(cx, None);
+    cx.update(|cx| b.view.update(cx, |v, cx| v.pick(v.list_target(&Reference::Origin), cx)));
+    draw(cx, b.window);
+    click(cx, Some(&edge));
+    assert_eq!(cx.update(|cx| b.view.read(cx).selection.clone()), vec![Reference::Origin, edge]);
+    assert_eq!(b.settled_readout(cx), ["Length: 40.000 mm"]);
+}
+
 #[gpui::test]
 fn mass_adds_a_clicked_faces_part_and_a_second_click_takes_it_out(cx: &mut TestAppContext) {
     let b = Bench::open(cx, "mass-click", 1.0);

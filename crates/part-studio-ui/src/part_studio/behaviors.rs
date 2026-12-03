@@ -775,9 +775,9 @@ pub struct UiState {
     pub plane_ring_hover: Option<(Reference, usize)>,
     /// A plane corner being dragged (plane_handles.rs).
     pub plane_drag: Option<super::plane_handles::PlaneDrag>,
-    /// Planes selected by a click in the graphics: only their rings drag
-    /// (live: from the list a ring press starts a box select).
-    pub planes_picked_in_graphics: Vec<Reference>,
+    /// Planes and the Origin selected by a click in the graphics: only those planes' rings drag (live: from the list a
+    /// ring press starts a box select), and only that Origin measures, as a point (live mrq-origin).
+    pub picked_in_graphics: Vec<Reference>,
     /// The sketch draws something with GPUI that follows the camera (set
     /// by `render_sketch_labels`: the dimension box, glyphs, counts...).
     pub sketch_follows_camera: bool,
@@ -1178,7 +1178,7 @@ impl UiState {
             shown_dims: None,
             plane_ring_hover: None,
             plane_drag: None,
-            planes_picked_in_graphics: Vec::new(),
+            picked_in_graphics: Vec::new(),
             sketch_follows_camera: false,
             sketch_dims_in_plane: false,
             query_hover: None,

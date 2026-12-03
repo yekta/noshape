@@ -1338,7 +1338,7 @@ impl PartStudioView {
             return None;
         } else {
             let sel = self.model_picks();
-            let sel_count = measured_picks(&sel, self.sketch.is_some()).len();
+            let sel_count = measured_picks(&sel, self.origin_is_point()).len();
             let ctx = self.measure_context(&sel, cx)?;
             // Live (measure-mass-1118): the old text stays until the measurement arrives (two big imported parts take
             // seconds), then refills.
@@ -3108,6 +3108,13 @@ impl PartStudioView {
     /// The selection's measurements, computed once per selection on a background thread: `None` until they arrive
     /// (the readout shows nothing meanwhile), then the view redraws with them (readout, panel and lines alike). A
     /// new selection drops the old task, and a result for a selection no longer current is ignored.
+    /// The Origin measures as a point in a sketch (live sketch-key-l-twice s12: "Point") or picked in the graphics
+    /// (live mrq-origin: with a vertex, Min dist 25 only; with a 40 mm line, Min dist 15, Max dist 25, Length 40); from
+    /// the feature list it is its feature and measures nothing (measure-matrix origin#0, #9).
+    pub(super) fn origin_is_point(&self) -> bool {
+        self.sketch.is_some() || self.ui.picked_in_graphics.contains(&noshape_model::reference::Reference::Origin)
+    }
+
     pub(super) fn selection_measurement(&mut self, sel: &[noshape_model::reference::Reference], ctx: std::sync::Arc<noshape_model::regen::context::Context>, cx: &mut Context<Self>) -> Option<Vec<(String, measure::Measurement)>> {
         // Onshape measures no whole part (live 2463: two parts leave the readout empty and the panel without rows;
         // their faces and edges measure as usual, alone beside one: measure-matrix part#2-7).
@@ -3115,18 +3122,18 @@ impl PartStudioView {
             self.measure_cache = None;
             return None;
         }
-        let in_sketch = self.sketch.is_some();
+        let origin_point = self.origin_is_point();
         if let Some(c) = &self.measure_cache
             && c.selection == sel
-            && c.in_sketch == in_sketch
+            && c.origin_point == origin_point
         {
             return c.results.clone();
         }
         let (key, of) = (sel.to_vec(), sel.to_vec());
         let task = cx.spawn(async move |this, cx| {
-            let results = cx.background_spawn(async move { studio_measure(&ctx, &of, in_sketch) }).await;
+            let results = cx.background_spawn(async move { studio_measure(&ctx, &of, origin_point) }).await;
             let _ = this.update(cx, |this, cx| {
-                let Some(c) = this.measure_cache.as_mut().filter(|c| c.selection == key && c.in_sketch == in_sketch) else { return };
+                let Some(c) = this.measure_cache.as_mut().filter(|c| c.selection == key && c.origin_point == origin_point) else { return };
                 c.results = Some(results);
                 // The readout (and the state's) from the result at once, not at the next frame.
                 let _ = this.selection_readout(cx);
@@ -3135,7 +3142,7 @@ impl PartStudioView {
                 cx.notify();
             });
         });
-        self.measure_cache = Some(super::MeasureCache { selection: sel.to_vec(), in_sketch, results: None, _task: task });
+        self.measure_cache = Some(super::MeasureCache { selection: sel.to_vec(), origin_point, results: None, _task: task });
         None
     }
 }
@@ -3160,19 +3167,18 @@ fn face_mass(ctx: &noshape_model::regen::context::Context, faces: &[noshape_mode
 }
 
 /// The picks a selection measures: no whole part (live measure-matrix part#4: a part and a sketch arc read the arc's
-/// Radius); the Origin only in a sketch, where it is a point (live sketch-key-l-twice s12: "Point"); in the Part
-/// Studio it is its feature and measures nothing (measure-matrix origin#0, #9).
-fn measured_picks(sel: &[noshape_model::reference::Reference], in_sketch: bool) -> Vec<noshape_model::reference::Reference> {
+/// Radius); the Origin only where it is a point (`origin_point`, [`PartStudioView::origin_is_point`]).
+fn measured_picks(sel: &[noshape_model::reference::Reference], origin_point: bool) -> Vec<noshape_model::reference::Reference> {
     use noshape_model::reference::Reference;
     // The Origin counts among three or more picks (live measure-matrix vertex#25: Origin + two vertices read nothing).
-    let origin_kept = in_sketch || sel.len() > 2;
+    let origin_kept = origin_point || sel.len() > 2;
     sel.iter().filter(|r| !matches!(r, Reference::Body(_)) && (origin_kept || **r != Reference::Origin)).cloned().collect()
 }
 
 /// The Part Studio's measurements of a selection: no part volume (live, qa5
 /// RD1: the volume only shows in Mass properties; the readout's went stale).
-pub(super) fn studio_measure(ctx: &noshape_model::regen::context::Context, sel: &[noshape_model::reference::Reference], in_sketch: bool) -> Vec<(String, measure::Measurement)> {
-    let picks = measured_picks(sel, in_sketch);
+pub(super) fn studio_measure(ctx: &noshape_model::regen::context::Context, sel: &[noshape_model::reference::Reference], origin_point: bool) -> Vec<(String, measure::Measurement)> {
+    let picks = measured_picks(sel, origin_point);
     if picks.is_empty() {
         return Vec::new();
     }

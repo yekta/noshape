@@ -400,7 +400,7 @@ fn only_hidden_added(a: &Feature, b: &Feature) -> bool {
 /// replaces it; a stale result is ignored).
 pub(super) struct MeasureCache {
     pub(super) selection: Vec<Reference>,
-    pub(super) in_sketch: bool,
+    pub(super) origin_point: bool,
     pub(super) results: Option<Vec<(String, noshape_model::regen::measure::Measurement)>>,
     _task: Task<()>,
 }
@@ -1777,7 +1777,7 @@ impl PartStudioView {
         // Planes picked in the graphics stop dragging their rings once
         // deselected (a later pick from the list doesn't drag, live).
         let sel = &self.selection;
-        self.ui.planes_picked_in_graphics.retain(|r| sel.contains(r));
+        self.ui.picked_in_graphics.retain(|r| sel.contains(r));
         // A plane being resized: its highlight follows the drag.
         let shown = self.with_plane_drag(self.display.clone());
         let extra_len = extra.len();
@@ -3107,9 +3107,9 @@ impl PartStudioView {
                         cx.notify();
                     }
                     Some(t) => {
-                        // Only planes picked here drag their rings (live).
-                        if t.kind == PickKind::Plane && !self.ui.planes_picked_in_graphics.contains(&t.reference) {
-                            self.ui.planes_picked_in_graphics.push(t.reference.clone());
+                        // Only planes picked here drag their rings, and only an Origin picked here measures (live).
+                        if matches!(t.kind, PickKind::Plane | PickKind::Origin) && !self.ui.picked_in_graphics.contains(&t.reference) {
+                            self.ui.picked_in_graphics.push(t.reference.clone());
                         }
                         self.pick(t, cx)
                     }
