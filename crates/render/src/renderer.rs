@@ -382,7 +382,7 @@ impl PickBuffer {
     /// none) an edge reaches `radius`: its depth-biased end drawn into a part in front of it took the click on that
     /// part's face (live split-face-ok: the face, the edge's end 6.3 px off).
     pub fn pick_reaching(&self, x: i32, y: i32, reach: (i32, f64), class: impl Fn(u32) -> PickClass, body: impl Fn(u32) -> u32, priority: impl Fn(u32) -> i32) -> Option<u32> {
-        self.pick_reaching_exact((x, y), (reach.0, reach.1, f64::INFINITY), class, body, priority, |_| None)
+        self.pick_reaching_exact((x, y), (reach.0, reach.1, f64::INFINITY, f64::INFINITY), class, body, priority, |_| None)
     }
 
     /// [`Self::pick_reaching`] where edges meeting under the pointer go to the one `exact` (its projected line's distance
@@ -390,8 +390,9 @@ impl PickBuffer {
     /// edge (gu78-rect s7: the upright, 1.02 px below the frame's corner), where the pixels tie. Lines within 0.15 px tie:
     /// at the corner's own pixel live's two lines are 0.06-0.08 px apart (the top edge lit); clicked at (1061, 523) s7's
     /// upright is 0.34 px off and the top edge 0.59. Past `radius`, an edge reaches over its face only while `exact` puts
-    /// it within `far_exact` (live pk-occ-ps-ellipse-back: the face, the top ellipse's line 6.31 px off).
-    pub fn pick_reaching_exact(&self, (x, y): (i32, i32), (radius, far_radius, far_exact): (i32, f64, f64), class: impl Fn(u32) -> PickClass, body: impl Fn(u32) -> u32, priority: impl Fn(u32) -> i32, exact: impl Fn(u32) -> Option<f64>) -> Option<u32> {
+    /// it within `far_exact` (live pk-occ-ps-ellipse-back: the face, the top ellipse's line 6.31 px off); a line with an
+    /// `exact` distance reaches as far as `line_exact` (live arc-reach-1203).
+    pub fn pick_reaching_exact(&self, (x, y): (i32, i32), (radius, far_radius, far_exact, line_exact): (i32, f64, f64, f64), class: impl Fn(u32) -> PickClass, body: impl Fn(u32) -> u32, priority: impl Fn(u32) -> i32, exact: impl Fn(u32) -> Option<f64>) -> Option<u32> {
         let far = |id: u32| class(id) == PickClass::Edge;
         let under = self.id_at(x, y).filter(|&c| c != 0 && class(c) == PickClass::Face);
         let edge_reach = if under.is_some() { far_radius.max(f64::from(radius)) } else { f64::from(radius) };
@@ -403,15 +404,16 @@ impl PickBuffer {
             if under_body != 0 && b != 0 && b != under_body { f64::from(radius * radius) } else { edge_reach2 }
         };
         let reach = (edge_reach.floor() as i32).max(radius);
-        let exact_ok: std::cell::RefCell<Vec<(u32, bool)>> = Default::default();
-        let within_exact = |id: u32| {
-            if let Some(&(_, ok)) = exact_ok.borrow().iter().find(|e| e.0 == id) {
-                return ok;
+        let exacts: std::cell::RefCell<Vec<(u32, Option<f64>)>> = Default::default();
+        let exact_of = |id: u32| {
+            if let Some(&(_, d)) = exacts.borrow().iter().find(|e| e.0 == id) {
+                return d;
             }
-            let ok = far_exact.is_infinite() || exact(id).is_none_or(|d| d <= far_exact);
-            exact_ok.borrow_mut().push((id, ok));
-            ok
+            let d = exact(id);
+            exacts.borrow_mut().push((id, d));
+            d
         };
+        let within_exact = |id: u32| far_exact.is_infinite() || exact_of(id).is_none_or(|d| d <= far_exact);
         // (id, its priority, pixels hit, nearest squared distance); a few ids under the pointer. Each one's pixels' extent
         // across and down (dx, dy min and max).
         let mut hits: Vec<(u32, i32, u32, i32)> = Vec::new();
@@ -424,10 +426,14 @@ impl PickBuffer {
                 }
                 // A slanted sketch line's band reached in the square's corner took clicks 9 px off it over a face (live
                 // workflow 36: the face at 7.9 px). Its pixels within ~5.4 px: 7 px off its 5 px band keeps the line at any
-                // slant (live hover-pick-1120), 7.9 px doesn't.
+                // slant (live hover-pick-1120), 7.9 px doesn't. With its polyline known, a line is kept within `line_exact`
+                // of it, measured from the pixel's centre (live arc-reach-1203: an arc's inside reaches further, its chords).
                 let kept = match class(id) {
                     PickClass::Edge => dx * dx + dy * dy <= radius * radius || (f64::from(dx * dx + dy * dy) <= reach2(id) && within_exact(id)),
-                    PickClass::Line => dx * dx + dy * dy <= radius * radius + 4,
+                    PickClass::Line => match exact_of(id).filter(|_| line_exact.is_finite()) {
+                        Some(d) => d <= line_exact,
+                        None => dx * dx + dy * dy <= radius * radius + 4,
+                    },
                     // (Live mc-infer-1122 reach-asm-corner: lit 6 px off, the edge at 10 along the diagonal.)
                     PickClass::Vertex => dx * dx + dy * dy <= radius * radius,
                     _ => dx.abs() <= radius && dy.abs() <= radius,
@@ -4824,13 +4830,29 @@ mod tests {
         let buf = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
         let class = |id: u32| if id == 3 { PickClass::Face } else { PickClass::Edge };
         let prio = |id: u32| if id == 3 { i32::MIN } else { 1 };
-        let pick = |d154: Option<f64>, d225: Option<f64>| buf.pick_reaching_exact((7, 7), (5, 7.0, f64::INFINITY), class, |_| 1, prio, |id| if id == 154 { d154 } else { d225 });
+        let pick = |d154: Option<f64>, d225: Option<f64>| buf.pick_reaching_exact((7, 7), (5, 7.0, f64::INFINITY, f64::INFINITY), class, |_| 1, prio, |id| if id == 154 { d154 } else { d225 });
         assert_eq!(pick(None, None), Some(225), "pixels alone");
         assert_eq!(pick(Some(0.3), Some(1.0)), Some(154), "1 px down the upright");
         assert_eq!(pick(Some(0.1), Some(0.2)), Some(225), "at the corner");
         assert_eq!(pick(Some(0.34), Some(0.59)), Some(154), "s7 clicked a pixel right");
-        let on_upright = buf.pick_reaching_exact((6, 8), (5, 7.0, f64::INFINITY), class, |_| 1, prio, |id| Some(if id == 154 { 0.66 } else { 0.11 }));
+        let on_upright = buf.pick_reaching_exact((6, 8), (5, 7.0, f64::INFINITY, f64::INFINITY), class, |_| 1, prio, |id| Some(if id == 154 { 0.66 } else { 0.11 }));
         assert_eq!(on_upright, Some(154), "gu78-rect s7: the upright's pixel under the pointer, the other line nearer");
+    }
+
+    /// Live arc-reach-1203: a shown sketch curve with its polyline's distance known is taken within `line_exact`, whatever
+    /// its pixels; without one, by its pixels within ~5.4 px.
+    #[test]
+    fn a_line_reaches_its_exact_cap() {
+        let (w, h) = (21, 21);
+        let mut ids = vec![0u32; (w * h) as usize];
+        for x in 0..w {
+            ids[(15 * w + x) as usize] = 9;
+        }
+        let buf = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
+        let pick = |d: Option<f64>| buf.pick_reaching_exact((10, 10), (5, 7.0, f64::INFINITY, 6.75), |_| PickClass::Line, |_| 0, |_| 1, |_| d);
+        assert_eq!(pick(Some(6.62)), Some(9), "6.62 px off");
+        assert_eq!(pick(Some(6.85)), None, "6.85 px off");
+        assert_eq!(pick(None), Some(9), "its band's pixels 5 px off");
     }
 
     /// Live's ranking (webgl gatherPicksFromPickPass): priority first, then (1 + distance)·(1 − coverage). An 11 × 11

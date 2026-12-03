@@ -1424,6 +1424,81 @@ fn a_click_6_3_px_below_an_ellipses_top_edge_takes_its_side_face(cx: &mut TestAp
     assert_eq!(picked, vec![("Face(".to_string(), Some("Part 9".to_string()))], "Part 9's side face");
 }
 
+/// Live arc-reach-1203 (Sketch 10 shown, iso at about 8 px/mm; distances from the clicked pixel's centre): a shown sketch
+/// line is taken 6.62 px off and missed 6.85 px off, either side; an arc's outside to 6.18 / from 6.59, its inside to 6.89 /
+/// from 7.38: the reach runs to the drawn polyline, whose chords lie inside the arc.
+#[gpui::test]
+fn a_shown_sketch_curve_reaches_6_75_px_to_its_polyline_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "sketch-curve-reach", Some(starts["measure-matrix"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.name == "Part 9") && !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let arc = |t: f64| glam::DVec3::new(0.065 + 0.012 * t.cos(), -0.070 + 0.012 * t.sin(), 0.0);
+    let line = |t: f64| glam::DVec3::new(0.020 + 0.020 * t, -0.060, 0.0);
+    // (curve, the point clicked beside, side (+1 away from the arc's centre / toward +y), px from the pixel's centre, live takes it)
+    let cases: [(&str, glam::DVec3, f64, f64, bool); 8] = [
+        ("line", line(0.25), 1.0, 6.45, true),
+        ("line", line(0.25), 1.0, 7.05, false),
+        ("line", line(0.25), -1.0, 6.45, true),
+        ("line", line(0.25), -1.0, 7.05, false),
+        ("arc", arc(25f64.to_radians()), 1.0, 5.9, true),
+        ("arc", arc(25f64.to_radians()), 1.0, 6.8, false),
+        ("arc", arc(25f64.to_radians()), -1.0, 6.85, true),
+        ("arc", arc(25f64.to_radians()), -1.0, 7.6, false),
+    ];
+    let mut wrong = vec![];
+    for (curve, base, side, want, takes) in cases {
+        cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+            let h = vp.size().y;
+            vp.camera.target = base;
+            vp.camera.distance = 0.125e-3 * h * 0.5 / (vp.camera.fov_y * 0.5).tan();
+            vp.request_frame(cx);
+        });
+        draw(cx, window);
+        // The integer pixel whose centre is `want` px off the curve on `side`, nearest the normal through `base`.
+        let (at, got) = cx.update(|cx| {
+            let vp = view.read(cx).viewport.read(cx);
+            let pts: Vec<DVec2> = (0..=4000).filter_map(|k| vp.project(if curve == "arc" { arc(f64::from(k) / 4000.0 * std::f64::consts::FRAC_PI_2) } else { line(f64::from(k) / 4000.0) })).collect();
+            let b = vp.project(base).unwrap();
+            let out = if curve == "arc" { vp.project(base + (base - glam::DVec3::new(0.065, -0.070, 0.0)) * 0.1).unwrap() - b } else { vp.project(base + glam::DVec3::Y * 1e-3).unwrap() - b };
+            let n = out.normalize() * side;
+            let dist = |p: DVec2| pts.iter().map(|q| q.distance(p)).fold(f64::MAX, f64::min);
+            let aim = b + n * want;
+            let (mut best, mut err) = (aim.floor(), f64::MAX);
+            for dy in -3..=3 {
+                for dx in -3..=3 {
+                    let p = aim.floor() + DVec2::new(f64::from(dx), f64::from(dy));
+                    let c = p + DVec2::splat(0.5);
+                    let e = (dist(c) - want).abs() + 0.05 * (c - b).perp_dot(n).abs();
+                    if (c - b).dot(n) > 0.0 && e < err {
+                        (best, err) = (p, e);
+                    }
+                }
+            }
+            (best, dist(best + DVec2::splat(0.5)))
+        });
+        assert!((got - want).abs() < 0.25, "{curve} {side}: no pixel {want} px off ({got:.2})");
+        view.update(cx, |v, cx| {
+            v.selection.clear();
+            v.refresh_scene(false, cx);
+        });
+        // (Live: an empty click between, the pointer moving in and clicking with nothing lit before the press.)
+        pointer.move_to(cx, &view, DVec2::new(8.0, 8.0));
+        pointer.move_to(cx, &view, at);
+        pointer.click(cx, &view, at);
+        let (taken, sel) = cx.update(|cx| {
+            let v = view.read(cx);
+            (v.selection.iter().any(|r| matches!(r, Reference::SketchEntity { .. })), format!("{:?}", v.selection).chars().take(80).collect::<String>())
+        });
+        if taken != takes {
+            wrong.push(format!("{curve} side {side} {got:.2} px at {at}: ours {sel}, live {takes}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// live depth batch 3 split-face-ok step 7 (start overlap, 0.275 mm a px): at (40, 10, 12) on Part 2's front face, Part
 /// 1's top edge x 40 ends where it goes into Part 2, 6.3 px off: out of reach, the face lights.
 #[gpui::test]

@@ -316,8 +316,8 @@ impl PickMap {
             if own { k as u32 + 1 } else { 0 }
         })
     }
-    /// Each edge pick id's distance from a point, its polyline in `display` (the one these picks were built from)
-    /// projected by the given projection, for the viewport's `pick_edge_distance`.
+    /// Each edge or shown sketch curve pick id's distance from a point, its polyline in `display` (the one these picks
+    /// were built from) projected by the given projection, for the viewport's `pick_edge_distance`.
     pub fn edge_distance_fn(&self, display: &StudioDisplay) -> noshape_render::EdgeDistanceFn {
         let bodies: Vec<(u32, u32, Arc<noshape_model::display::MeshBuffers>)> = self
             .bodies
@@ -327,13 +327,31 @@ impl PickMap {
                 (mesh.edges.len() == b.4 as usize).then(|| (b.2, b.4, mesh.clone()))
             })
             .collect();
+        // A shown sketch curve's drawn polyline (live arc-reach-1203 measures to it).
+        let curves: std::collections::HashMap<u32, Vec<[f32; 3]>> = self
+            .iter()
+            .enumerate()
+            .filter_map(|(i, t)| {
+                let Reference::SketchEntity { sketch, entity } = &t.reference else { return None };
+                if t.kind != PickKind::SketchCurve {
+                    return None;
+                }
+                let c = display.sketches.iter().filter(|s| s.feature == *sketch).flat_map(|s| &s.curves).find(|c| c.entity == *entity)?;
+                Some((i as u32 + 1, c.points.clone()))
+            })
+            .collect();
         Arc::new(move |id, at, project| {
-            let k = bodies.partition_point(|b| b.0 < id).checked_sub(1)?;
-            let (base, count, mesh) = &bodies[k];
-            if id - base > *count {
-                return None;
-            }
-            let line = mesh.edges.get((id - base - 1) as usize)?;
+            let line = match curves.get(&id) {
+                Some(line) => line,
+                None => {
+                    let k = bodies.partition_point(|b| b.0 < id).checked_sub(1)?;
+                    let (base, count, mesh) = &bodies[k];
+                    if id - base > *count {
+                        return None;
+                    }
+                    mesh.edges.get((id - base - 1) as usize)?
+                }
+            };
             let pts: Vec<glam::DVec2> = line.iter().filter_map(|p| project(DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2])))).collect();
             if let [p] = pts.as_slice() {
                 return Some(p.distance(at));

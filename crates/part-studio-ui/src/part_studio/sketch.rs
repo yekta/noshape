@@ -1175,10 +1175,11 @@ impl PartStudioView {
     /// ours-1118, live "feel (3D) retaken 11-18"): a sketch point within 8.5 px of the pointer on screen wins (over its
     /// lines at a corner too), a curve lights within 7 px and stays lit to 10 (the 5 px pick square reached a slanted
     /// line at 8–9). A curve out of reach gives way to what the pick finds without it. Faces and edges keep their own
-    /// pick (a sketch point behind a part stays hidden).
+    /// pick (a sketch point behind a part stays hidden). Curves measured from the pointer pixel's centre to the drawn
+    /// polyline (live arc-reach-1203: a click takes a line 6.62 px off, not 6.85).
     pub(super) fn shown_sketch_hover_id(&self, id: Option<u32>, cx: &App) -> Option<u32> {
         const POINT_REACH: f64 = 8.5;
-        const CURVE_REACH: f64 = 7.5;
+        const CURVE_REACH: f64 = 6.75;
         const CURVE_HOLD: f64 = 10.5;
         // (Out of the graphics nothing lights by reach: the pointer's last place there is no longer under it.)
         if self.sketch.is_some() || !self.viewport.read(cx).pointer_inside() {
@@ -1226,11 +1227,12 @@ impl PartStudioView {
             return point;
         }
         // A curve's distance from the pointer on screen (its drawn polyline); None for a point or no shown sketch.
+        let centre = at.floor() + 0.5;
         let curve_distance = |r: &Reference| -> Option<f64> {
             let Reference::SketchEntity { sketch, entity } = r else { return None };
             let s = shown().find(|s| s.feature == *sketch)?;
             let pts: Vec<DVec2> = s.curves.iter().filter(|c| c.entity == *entity).flat_map(|c| c.points.windows(2)).flat_map(|w| [screen(&w[0]), screen(&w[1])]).collect::<Option<_>>()?;
-            pts.chunks(2).map(|w| at.distance(closest_on_segment(at, w[0], w[1]))).min_by(f64::total_cmp)
+            pts.chunks(2).map(|w| centre.distance(closest_on_segment(centre, w[0], w[1]))).min_by(f64::total_cmp)
         };
         if !takes_curves {
             return id;

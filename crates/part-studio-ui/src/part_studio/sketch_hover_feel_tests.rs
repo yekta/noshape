@@ -144,8 +144,8 @@ fn sketch_hover_reach_and_priority_as_live(cx: &mut TestAppContext) {
 }
 
 /// Live2 hover-p0 (ours-1118, qa FEEL-SKETCH-REACH-OUTSIDE) and live "feel (3D) retaken 11-18": outside sketch mode a
-/// shown sketch's line lights from 7 px (8: not) and stays lit to 10 px on the way out (12: not), a point to 9 px (qa
-/// 11-18 on f09f8eca: 10 lit, live's 9: 8.5 px here), and
+/// shown sketch's line lights within 6.75 px of the pointer pixel's centre (live arc-reach-1203; 8: not) and stays lit
+/// to 10 px on the way out (12: not), a point to 9 px (qa 11-18 on f09f8eca: 10 lit, live's 9: 8.5 px here), and
 /// 8 px off a corner along its diagonal the corner point lights, not its lines, drawn as a disc.
 #[gpui::test]
 fn a_shown_sketchs_line_and_point_reach_outside_sketch_mode_as_live(cx: &mut TestAppContext) {
@@ -174,7 +174,7 @@ fn a_shown_sketchs_line_and_point_reach_outside_sketch_mode_as_live(cx: &mut Tes
         if n.dot((*a + *b) * 0.5 - centre) < 0.0 {
             n = -n;
         }
-        for (d, want) in [(14.0, false), (8.0, false), (7.0, true), (0.0, true), (-6.0, true), (9.0, true), (10.0, true), (12.0, false), (-14.0, false), (-8.0, false), (-7.0, true)] {
+        for (d, want) in [(14.0, false), (8.0, false), (6.0, true), (0.0, true), (-6.0, true), (9.0, true), (9.5, true), (12.0, false), (-14.0, false), (-8.0, false), (-6.0, true)] {
             pointer.move_to(cx, &view, mid + n * d);
             let got = hovered(cx, &view);
             if is_line(&got, *id) != want {

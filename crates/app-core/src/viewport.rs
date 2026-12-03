@@ -78,7 +78,7 @@ struct PickRules {
     size: DVec2,
     radius: f64,
     scale: f64,
-    reach: (i32, f64, f64),
+    reach: (i32, f64, f64, f64),
 }
 
 impl PickRules {
@@ -87,7 +87,9 @@ impl PickRules {
         let project = |p: DVec3| self.camera.project(p, self.size, self.radius);
         let at = ((local.x * self.scale) as i32, (local.y * self.scale) as i32);
         let prio = |id| if skip(id) { i32::MIN } else { (self.prio)(id) };
-        let id = b.pick_reaching_exact(at, self.reach, |id| (self.class)(id), |id| (self.body)(id), prio, |id| (self.edge)(id, local, &project))?;
+        let centre = local.floor() + 0.5;
+        let exact = |id| (self.edge)(id, if (self.class)(id) == noshape_render::PickClass::Line { centre } else { local }, &project);
+        let id = b.pick_reaching_exact(at, self.reach, |id| (self.class)(id), |id| (self.body)(id), prio, exact)?;
         // An edge drawn over an earlier part's twin gives that part's, when it may be picked.
         let twin = (self.same)(id);
         Some(if twin != id && prio(twin) != i32::MIN { twin } else { id })
@@ -200,6 +202,10 @@ const EDGE_OVER_FACE_REACH: f64 = 6.0;
 /// How far an edge's projected line reaches over its face past the pick square, CSS px: live pk-occ-ps-ellipse-back
 /// takes the face with the top ellipse's line 6.31 px off.
 const EDGE_OVER_FACE_EXACT: f64 = 6.15;
+
+/// How far a shown sketch curve's drawn polyline reaches, CSS px from the pointer pixel's centre: live arc-reach-1203
+/// takes a line 6.62 px off and misses it 6.85 px off, either side.
+const LINE_EXACT: f64 = 6.75;
 
 /// [`EDGE_OVER_FACE_REACH`] in device px to the edge's drawn pixels' centres, half a pixel further (not 7 at any ratio).
 fn edge_reach_px(scale: f32) -> f64 {
@@ -1565,7 +1571,7 @@ impl Viewport {
             size: self.size(),
             radius: self.scene_radius(),
             scale: f64::from(self.scale),
-            reach: (pick_radius_px(self.scale), edge_reach_px(self.scale), EDGE_OVER_FACE_EXACT),
+            reach: (pick_radius_px(self.scale), edge_reach_px(self.scale), EDGE_OVER_FACE_EXACT, LINE_EXACT),
         }
     }
 
