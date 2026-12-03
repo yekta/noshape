@@ -76,7 +76,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-39 (12-03 21:20; NOW-37 below still holds)
+## RESUME HERE: NOW-40 (12-03 23:0x; NOW-39 / NOW-37 below still hold)
+- QUEUED 7971fbc7 (13 commits; folds a0a8d3e7 and 70b4c328): NOW-39's stack + d430edd9a7 (TICKETS) + the mmq-07 fix
+  (crates/app ui_script.rs: a {"feature"} target falls back to a Parts list row `part:`, and the wheel loop wheels
+  the feature list, then the Parts list). r69 replays mmq-07 (b36w6bub4 -> /root/psui-scratch/r69.log; vibex9
+  ~/tmp/psui/mmscen holds mmq-07.json + starts.json + files symlink; script resp/r69.sh = r65 with --scenarios):
+  read shard-0.log in ~/tmp/psui/r63-mm for step 5 ok. Then tell qa (RUNNER-ROW-SCROLL-SHELL) to rerun.
+- fv51 r68 DONE 7/12 (FILLET-VARIABLE-AND-CONIC). UNCOMMITTED in worktree psui, fixes for all 5:
+  - asymmetric s6: feature_dialog.rs visible_selection_fields skips fields in a folded group (`folded()`):
+    Edges to keep under folded Allow edge overflow took the focus.
+  - conic-rho s8: crates/custom run.rs editing_value writes a logic-set length as "{m}*m" (live "0.005*m",
+    also corner-new-edit-reedit s8); angles unchanged.
+  - curvature-magnitude s24: mod.rs draft_checkpoint skips when range_error() (no undo step for Magnitude 2).
+  - point-on-edge s17: Add <item> with a shown query sets focus_dialog_pending + keyboard_left=false (focus Edge).
+  - two-vertices s17: ui_state.rs array summary "focused" = its first input's.
+  - tests appended to history_tests.rs (an_out_of_range_value_entered_is_no_undo_step,
+    a_field_in_a_folded_group_does_not_take_the_focus, add_point_on_edge_focuses_the_new_edge_field): NOT RUN yet.
+  t41 (Mac: custom lib 19 ok; part-studio-ui lib in flight, synced before the last 3 fixes -> /root/psui-scratch/t41.log).
+  NEXT: run part-studio-ui lib on the Mac (t41.sh), fix, commit, requeue from worktree psui, replay fv51 (r65 10 fv51).
+- Frame evaluation takes (ec123-perp, ft63-groups-overlap/-swap): skasm owns them (lead 21:2x).
+
+## NOW-39 (12-03 21:20; NOW-37 below still holds)
 - QUEUED a0a8d3e7 (worktree psui, agent/psui, 11 commits; folds 70b4c328): FRAME seed, 4 Tag P2s, region tint,
   hover-tool-state-1203 cells (all as NOW-38 described), plus 78c0ae3759 der46 DERIVED-EDIT-SOURCE-FIELD [x]: Derived's
   Select Part Studio notes itself as state.dialog (select_item.rs studio_rows_noted: search box, studio rows, every
