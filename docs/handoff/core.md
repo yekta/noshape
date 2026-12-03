@@ -1,8 +1,8 @@
 # Core modelling (agent "core"): current state
-TOP (12-03 02:46 UTC). NOW impeller F29 step 2 (IMPELLER-HALTER-F29-MITRE): step 1 QUEUED 46309fd3 (8f11696893,
-   worktree core-f29): Fillet 29 one valid solid 46/124/79 (live 39/107/69), +2.44 mm3 (live 2.48), was ERROR. Step 2:
-   remove 59's wedge cap, 60's edge cut and the tube island (46 -> 39). State + scripts: core-scratch/f29/NOTES.md
-   (tail; t1.sh, par2.sh = impeller parity with every differing feature; par3 = main baseline).
+TOP (12-03 03:08 UTC). NOW impeller #31 Extrude impellerraum (108 faces ours, main 96, live 59; lead 03:0x), worktree
+   core-f29 (clean at 46309fd3). F29 step 1 QUEUED 46309fd3 (Fillet 29 valid, 46 faces vs live 39); the rest PARKED in
+   IMPELLER-HALTER-F29-MITRE (probes core-scratch/f29/step2-probes.diff). Notes: core-scratch/f29/NOTES.md (tail);
+   par2.sh = impeller parity listing every differing feature.
  Then P3 BODY-DRAFT-NO-EFFECT-MESSAGE, SWEEP-FAILS-IN-LIVE, earlier P2s. CONTEXT: grep/python only.
  (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
  GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
