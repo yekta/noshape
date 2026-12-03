@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-03 15:41 UTC. Read docs/DECISIONS.md
+Updated 2026-12-03 23:11 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -42,33 +42,31 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     r71b (16 sketch-used): 15/16, 1451/1454. Local copies of ours: /root/tmp/skasm/ours-h*.json; r71b states on vibex8
     ~/tmp/skasm/uip-r71b. Live states: tests/ui-parity/live/<name>.json. Our recorder records no hover: compare live's
     "hover" by hand.
-    In flight (21:15 UTC), each in its own worktree under /root/projects/noshape-wt/ (lead told of every QUEUED):
-    - QUEUED: 686b135c skasm-notsolved (over-d s38); f0ac4561 skasm-pointselect (Select ▸ on a lone point: only
-      "Create selection…", live used-arc-select-1203); fdfcc798 skasm-planebehind (picks go through the open sketch's
-      own plane, SceneOptions.sketch_plane; Mac green incl. both right-plane-outline tests); 7890deba skasm-neg (a
-      line's length typed -10 keeps "-10 mm", the line flipped, solver 10; live sketch-dim-typed-negative);
-      aacd2b54 live_defects (s55 rows from 55, over-c from 50; lead ruling (a), live dim-text-1203); e03338fe
-      skdim18-matrix-circle-circle step 1 reader_artefacts.
-    - skasm-qbubble: COMMITTED 283a0c1c, NOT queued (stacked on a cherry-pick of 686b135c). Land.sh it once
-      `git log origin/main | grep "a Fix in an over-defined"` shows 686b135c landed. Q clears "Sketch could not be
-      solved." until the constraint count changes (live over-b s59, over-d s92); vibex8 green.
-    - skasm-deldim: test a_click_on_a_dimensioned_lines_middle_after_enter_selects_it (sketch_ui_tests; live
-      sketch-delete-key-dimensioned s17) passes on main (Mac). Keep it only if the dims replay still fails that take.
-    - Dimensions family (lead 20:5x, next after sketch-used/hover): 74 takes (/root/tmp/skasm/rdim1.list, rdim2.list;
-      skasm-dims worktree = plain main) replaying on vibex8 (task bv48vjfg8 -> /root/tmp/skasm/rdim?.out; out dirs
-      vibex8 ~/tmp/skasm/uip-rdim?). Fix the earliest diffs. qa 13:29's (older green) diffs: sketch-dim-typed-negative
-      (fixed), skdim18-delete-horizontal-glyph s13 (px glyph click doesn't select ours' Horizontal), sketch-delete-key-
-      dimensioned s17.
-    - Frame takes (lead 21:2x, after the dims replay): ec123-perp (End cap: live INVALID_CAP_FACE_SELECTED_ERROR even
-      with the first face alone; ours caps any planar face, no CapStart/CapEnd check), ft63-groups-overlap and -swap
-      (Frame trim: live FRAME_LENGTHWISE_TRIM; ours' cut_lengthwise in frames.rs didn't fire). Lead: a validation
-      rule -> match it, error key and all; live failing at work we can do -> keep ours + live_defects citing
-      DECISIONS. Ours' states: replay task bgjlclzqh -> /root/tmp/skasm/rframe.out (vibex8 ~/tmp/skasm/uip-rframe).
-      Notes: in live ec123-perp both picked faces (JzO, JzC) are on Part 11, the only part Frame 1 added, and the title
-      is red from the first face. Check what ours' picks at (40,-60,9) and (50,-80,9) resolve to. A wall seen through
-      the tube's hollow is a guess. If they are not CapStart/CapEnd faces (is_cap in frames.rs), end_cap should throw
-      INVALID_CAP_FACE_SELECTED_ERROR at "faces". Frame trim: std validateBeamAttributes (frameTrim.fs 476) errors when
-      an end face touches a start face after the split.
+    In flight (23:11 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
+    - LANDED 21:00-22:10: cs105, tab46, pointselect, notsolved (3d8bb4c0). QUEUED (not yet landed at 23:11):
+      fdfcc798 planebehind; 7890deba neg (fixes sketch-dim-typed-negative); aacd2b54 live_defects; e03338fe
+      circle-circle reader_artefacts; 1788af3a qbubble (rebased, notsolved dropped); 0118ba21 skasm-frames (End cap
+      on a member's Side face -> INVALID_CAP_FACE at faces; groups trim cut_lengthwise incl. Role::Generated faces ->
+      FRAME_LENGTHWISE_TRIM; tests an_end_cap_on_a_members_wall_fails_as_std, a_group_trim_of_members_side_by_side_
+      fails_as_std; Mac frames 35/35 incl. T2, clippy clean).
+    - Dims family DONE: part 1 35/37, part 2 35/37. Left: skdim18-delete-horizontal-glyph s13 (live had Show
+      constraints on: scenario seed config_files sketch-options.json show_constraints true is right but didn't fix it;
+      ours' glyph row 20.5 px off the midpoint vs live ~17; suspect the raw px click vs our window: needs a shot of
+      ours), sketch-dim-arc-angle s6 (3 point arc 3rd click 7.3 screen px inside the semicircle, on the snap's edge;
+      REQUESTS 23:04 asks live to re-record with (10, 4); no code change), circle-circle (e03338fe), typed-negative
+      (7890deba). sketch-delete-key-dimensioned matches: skasm-deldim dropped.
+    - Frame takes: replay showed all 3 stop at the Frame dialog: live's remembered profile "Rectangular tube", ours
+      "1001" (batch 123 never seeded it; fr121/gu126 do). Seeds for 14 ec123-*/ft63-* scenarios (+ the glyph
+      config_files) are set aside in /root/tmp/skasm/seeds/ (copy into tests/ui-parity/ of skasm-handoff, land alone).
+      Replay with fix + seeds: task bljdz21ao -> /root/tmp/skasm/rframe2.out (vibex8 uip-rframe2, run from
+      skasm-frames). Land the seeds when it shows the 3 past step 3.
+    - fr121 composite row (lead 23:1x, from psui; fr121-top-loop / -merge-off s18): live merges a tangent run into a
+      CLOSED composite of separate segment bodies (std frame.fs createComposites), Part 10 = the right member,
+      "Composite parts (1)"; ours fused the run into one body (Part 10 + 11). UNCOMMITTED in skasm-frames (on
+      0118ba21): frames.rs group loop pushes each segment unnamed (no part name/colour), then
+      refgeom::make_composite(closed, index = old fused id); FrameMember on the composite id. Next: Mac round
+      (/root/tmp/skasm/mac-fr2.sh: frames incl. T2 + clippy), check tests asserting fused bodies, replay
+      fr121-top-loop + -merge-off, then commit and land.sh from skasm-frames.
     Open:
     - over-d 107 (a dimension on a fully Fixed construction line): match live's capture.
     - over-d s100: live shows "A constraint must involve som…" (Fix with 3 picks incl. the Front plane); ours shows
