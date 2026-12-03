@@ -466,7 +466,8 @@ fn a_loft_guide_of_pieces_runs_at_the_geometric_mean_of_their_speeds() {
     let at = |t: f64| if from_a0 { v0 + (v1 - v0) * t } else { v1 - (v1 - v0) * t };
     let h = 1e-6;
     let speed = |t0: f64, t1: f64| on(side, at(t0)).distance(on(side, at(t1))) / (t1 - t0).abs();
-    let (left, right) = (speed(share - h, share), speed(share, share + h));
+    // Off the joint by a step: the surface's spans meet there within tolerance, not to the last digit.
+    let (left, right) = (speed(share - 2.0 * h, share - h), speed(share + h, share + 2.0 * h));
     assert!((left - mean).abs() < 1e-3 * mean && (right - mean).abs() < 1e-3 * mean, "at the joint: {left} and {right}, the mean of {spline_speed} and {line_speed} is {mean}");
 }
 

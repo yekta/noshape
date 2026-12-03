@@ -1711,8 +1711,9 @@ PropsF props_surface(const OcShape& s)
   return to_props(s.surface_props([&] { return surface_props(s.shape); }));
 }
 
-// Length properties of each distinct edge, by 10-point Gauss over parts of every C2 span (OCCT's LinearProperties
-// takes a 5-point rule over a whole ellipse: a 12 x 6 one 58.207 mm long against 58.131).
+// Length properties of each distinct edge, by 10-point Gauss over parts of every polynomial span (a C2 cubic's knots
+// inside one part left it 1.3e-6 off; OCCT's LinearProperties takes a 5-point rule over a whole ellipse: a 12 x 6 one
+// 58.207 mm long against 58.131).
 static GProp_PGProps linear_props_precise(const TopoDS_Shape& shape)
 {
   math_Vector nodes(1, 10), weights(1, 10);
@@ -1727,9 +1728,9 @@ static GProp_PGProps linear_props_precise(const TopoDS_Shape& shape)
     if (BRep_Tool::Degenerated(e) || !BRep_Tool::IsGeometric(e))
       continue;
     BRepAdaptor_Curve c(e);
-    const int         n = c.NbIntervals(GeomAbs_C2);
+    const int         n = c.NbIntervals(GeomAbs_CN);
     TColStd_Array1OfReal knots(1, n + 1);
-    c.Intervals(knots, GeomAbs_C2);
+    c.Intervals(knots, GeomAbs_CN);
     const int parts = c.GetType() == GeomAbs_Line ? 1 : n > 1 ? 2 : 8;
     for (int k = 1; k <= n; ++k)
       for (int part = 0; part < parts; ++part)
