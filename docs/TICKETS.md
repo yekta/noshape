@@ -5,7 +5,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 
-## qa 12-03 12:5x: sketch pick matrix (lead 12:4x: reach and occlusion; 30 takes /root/qa-scratch/pm, green 3dabb3f07; live: live/qa/pick-matrix-1203/index.md, 22 of 30 recorded by 13:35; per-click hits: bin/pmhit.py)
+## qa 12-03 12:5x: sketch pick matrix (lead 12:4x: reach and occlusion; 30 takes /root/qa-scratch/pm, green 3dabb3f07; live: live/qa/pick-matrix-1203/index.md, all 30 recorded (22 by 13:35; per-click hits: bin/pmhit.py)
 - [ ] P0 **FEEL-PS-SKETCH-MIDPOINT-REACH (psui)**: in the Part Studio (Sketch 10 shown, not edited), a click off a
   sketch line, arc or spline selects a point of it (POINT of SKETCH_ENTITY: the midpoint, 7-11 px away) where live
   selects the curve itself. Iso fit view (0.357 mm/px), clicks 3 / 5 / 7 px off along the in-plane normal:
@@ -16,9 +16,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P0 **FEEL-PS-SKETCH-CURVE-REACH-7PX (psui)**: in the Part Studio a click 7 px off a sketch arc takes it in ours;
   live misses it (takes the plane behind): pk-ps-arc-z20 (20 notches, 0.112 mm/px): live arc / arc / PLANE Front, ours
   arc x3. Lines, circles and points match live there (pk-ps-line-z20, pk-ps-circle-*, pk-ps-point-*).
-- [ ] P0 **FEEL-SKETCH-CIRCLE-REACH-7PX (skasm; lead 12-03: from psui)**: with Sketch 10 open, a click 7 px outside the circle (90,-67) r 6
-  at its top takes the Front plane behind in ours; live takes the circle (pk-sk-circle-z0 and -z20: live circle x3, ours
-  circle / circle / PLANE Front). Arcs match live there (pk-sk-arc-*: 7 px -> PLANE Front in both).
+- [ ] P0 **FEEL-SKETCH-CIRCLE-REACH-7PX (skasm; lead 12-03: from psui)**: with a sketch open, a click 7 px off a circle,
+  an ellipse or a line selects nothing (or the Front plane behind) in ours; live takes the curve (qa 13:5x: the ellipse and
+  line takes, recorded later, show the same). pk-sk-circle-z0 / -z20 (circle (90,-67) r 6 at its top): live circle x3,
+  ours circle / circle / PLANE Front; pk-sk-ellipse-z0 / -z20 (Sketch 9's ellipse at 60 deg): live ellipse x3, ours
+  ellipse / ellipse / nothing; pk-sk-line-z20 (20 notches): live line x3, ours line / line / nothing. Arcs match live
+  there (pk-sk-arc-*: 7 px -> PLANE Front in both); lines at the fit view and points match.
 - [ ] P0 **FEEL-PICK-FACE-OVER-HIDDEN-EDGE (psui)**: a click at the pixel of (330, -4, 0), the back of the extruded
   ellipse's bottom edge, hidden behind Extrude 6's side face, selects EDGE Part 9 in ours; live selects the FACE Part 9
   (pk-occ-ps-ellipse-back and pk-occ-sk-ellipse-back, Part Studio and with Sketch 10 open). The nearest visible edge
@@ -27,8 +30,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   midpoint of Part 1's left bottom edge, selects nothing in ours; live selects POINT Part 1, as both do in the Part Studio
   (pk-occ-sk-hidden-left-edge vs pk-occ-ps-hidden-left-edge). (12:59's FEEL-PS-HIDDEN-EDGE-MIDPOINT-THROUGH-BODY is
   withdrawn: live picks that point too.)
-- Not yet recorded in live: pk-sk-line/point/spline/ellipse (8 takes). pk-occ-sk-front-top-edge repeats
-  FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (live EDGE Part 1, ours Sketch 1's line).
+- pk-occ-sk-front-top-edge repeats FEEL-SKETCH-HIDDEN-OTHER-SKETCH-OVER-EDGE (live EDGE Part 1, ours Sketch 1's line);
+  pk-sk-spline-z20 confirms FEEL-SKETCH-SPLINE-PICK-REACH (0.112 mm/px: live spline / spline / miss, ours spline / nothing /
+  nothing).
 
 ## qa 12-03 11:3x: measure check tooling (lead 11:2x: independent real-click check of skasm's measure stack, 20 pairs; /root/qa-scratch/mm)
 - [ ] P2 **UI-DUMP-SKETCH-MEASURE-PANEL (psui)**: with a sketch open, the ui_state "measure" is the sketch readout (ui_script.rs ui_sketch_measure: `"panel": null`) even when the Measure panel is open ("["), so a ui-parity take cannot read the panel's rows in a sketch (measure-matrix-live-* rows with "context": "sketch" record them). Wanted: with the panel open, "measure.panel.items" holds its rows in a sketch too (as in the Part Studio, where measure_panel_state's rows are dumped). qa's 8 sketch pairs (mm/scen mmq-13..20) check only the quick readout until then.
