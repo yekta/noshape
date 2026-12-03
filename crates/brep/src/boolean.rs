@@ -6389,6 +6389,17 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             if grazing {
                 continue;
             }
+            // (Within a B-spline section's own tolerance of its end: that end, OCCT's pave of the curve (a section
+            // ending on an edge 3 um past another's crossing, c2-knifehandle's split).)
+            let end = [i, j].into_iter().find_map(|a| {
+                let Geo::Nurbs { id, .. } = segs[a].g else { return None };
+                let ta = cx.ncurves[id as usize].tol;
+                segs[a].v.iter().copied().find(|&w| (cx.p(w) - p).length() <= ta)
+            });
+            if let Some(w) = end {
+                cx.pool.merge_with(w, p, 0.0);
+                continue;
+            }
             let reach = cx.seg_edge_tol[f][i].0.max(cx.seg_edge_tol[f][j].0);
             if reach > tol {
                 cx.pool.add_tol(p, reach)?;
