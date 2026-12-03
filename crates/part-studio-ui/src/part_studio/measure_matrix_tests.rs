@@ -404,3 +404,38 @@ fn a_sketchs_pick_takes_the_edge_in_front(cx: &mut TestAppContext) {
     });
     assert!(picked.0 == 0 && picked.1.len() == 1 && picked.1[0].starts_with("Edge"), "the edge in front: {picked:?}");
 }
+
+/// qa FRAME-CHIP-EDGE-POINT (live fr121-block-l s10: "Edge of Extrude 1" twice): Frame's Selections take no edge
+/// midpoints (std's `AllowEdgePoint.NO`): the pointer at an edge's middle targets the edge there, its midpoint without
+/// a dialog.
+#[gpui::test]
+fn frames_selections_take_the_edge_at_its_midpoint(cx: &mut TestAppContext) {
+    let starts: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tests/ui-parity/starts.json")).unwrap()).unwrap();
+    let m = Matrix::open(cx, starts["measure-matrix"].clone());
+    let (window, view) = (m.window, m.view.clone());
+    keys(cx, window, &["f"]);
+    draw(cx, window);
+    let mid = DVec3::new(50., -15., 20.) * 1e-3;
+    let (edge, at) = cx.update(|cx| {
+        let v = view.read(cx);
+        let e = v.display.bodies.iter().flat_map(|b| &b.edge_refs).find(|e| v.edge_midpoint(e).is_some_and(|p| p.distance(mid) < 1e-6)).expect("the edge").clone();
+        let picks = &v.built.as_ref().expect("built").picks;
+        let t = picks.ids_for(&e).first().and_then(|id| picks.get(*id).cloned()).expect("its pick");
+        (t, v.viewport.read(cx).project(mid).unwrap())
+    });
+    let hover_at_mid = |cx: &mut TestAppContext| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(gpui_kit::px(at.x as f32), gpui_kit::px(at.y as f32)), None, Modifiers::default());
+        view.update(cx, |v, cx| {
+            v.ui.hover_pick = Some(edge.clone());
+            v.ui.pointer = Some(at);
+            v.ui.midpoint_armed = None;
+            v.update_hover(cx);
+            format!("{:?}", v.hover).chars().take(14).collect::<String>()
+        })
+    };
+    let bare = hover_at_mid(cx);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("frame", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let in_frame = hover_at_mid(cx);
+    assert_eq!((bare.as_str(), in_frame.as_str()), ("Some(Implicit ", "Some(Edge(Edge"), "(no dialog, Frame's Selections): the target at the edge's midpoint");
+}

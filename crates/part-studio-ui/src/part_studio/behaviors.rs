@@ -5632,6 +5632,10 @@ pub(super) fn midpoint_hover_step(armed: bool, on_edge: bool, in_window: bool) -
 /// mate connectors (their Z axis) and edges: a click at an edge's midpoint
 /// picks the edge (qa4 F11, live).
 pub(super) fn field_takes_points(f: QueryFilter) -> bool {
+    // (Live fr121-block-l s10: Frame's Selections take the edge under the pointer at its midpoint.)
+    if f.intersects(QueryFilter::NO_EDGE_POINT) {
+        return false;
+    }
     f.intersects(QueryFilter(QueryFilter::VERTEX.0 | QueryFilter::SKETCH_POINT.0 | QueryFilter::POINT_BODY.0)) || (f.intersects(QueryFilter::MATE_CONNECTOR) && !f.intersects(QueryFilter(QueryFilter::ANY_EDGE.0 | QueryFilter::LINEAR_EDGE.0)))
 }
 
@@ -5711,6 +5715,7 @@ mod field_point_tests {
         assert!(field_takes_points(QueryFilter::POINT_LIKE));
         assert!(field_takes_points(QueryFilter::MATE_CONNECTOR));
         assert!(field_takes_points(QueryFilter::SKETCH_POINT | QueryFilter::MATE_CONNECTOR));
+        assert!(!field_takes_points(QueryFilter::ANY_EDGE | QueryFilter::VERTEX | QueryFilter::NO_EDGE_POINT));
     }
 }
 

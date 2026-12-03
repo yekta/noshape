@@ -185,6 +185,8 @@ impl QueryFilter {
     /// Only mesh faces and bodies, with the face / body flags (std's `!AllowMeshGeometry.NO`: Constrained surface's
     /// Mesh bodies or faces).
     pub const MESH_ONLY: Self = Self(1 << 20);
+    /// Its vertices are never an edge's midpoint (std's `AllowEdgePoint.NO`: Frame's Selections, Loft's connections).
+    pub const NO_EDGE_POINT: Self = Self(1 << 21);
     /// Any axis-like entity: linear edges, sketch lines, cylinder/cone axes, mate connector Z.
     pub const AXIS: Self = Self(Self::LINEAR_EDGE.0 | Self::CYLINDRICAL_FACE.0 | Self::MATE_CONNECTOR.0 | Self::SKETCH_EDGE.0);
     /// Any direction-defining entity: axes plus planar faces and planes (normal).

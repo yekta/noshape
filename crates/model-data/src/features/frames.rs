@@ -44,7 +44,7 @@ pub fn frame() -> FeatureType {
         ParamSpec::text("profileSketch", "Sketch profile", "frame-library:8020/1001")
             .hints(Hints::REMEMBER_PREVIOUS_VALUE)
             .describe("A library profile (feature_frame_profiles gives its value: frame-library:<standard>/<profile>, a tab, Size=<size>), a sketch of this Part Studio by name, or a profile by kind and size (\"SHS 40x40x3\")"),
-        ParamSpec::query("selections", "Selections", QueryFilter::ANY_FACE | QueryFilter::ANY_EDGE | QueryFilter::VERTEX | QueryFilter::WIRE_BODY).describe("Faces, edges, and vertices that define sweep paths")
+        ParamSpec::query("selections", "Selections", QueryFilter::ANY_FACE | QueryFilter::ANY_EDGE | QueryFilter::VERTEX | QueryFilter::WIRE_BODY | QueryFilter::NO_EDGE_POINT).describe("Faces, edges, and vertices that define sweep paths")
             .hints(Hints::INITIAL_FOCUS),
         ParamSpec::bool("lockProfile", "Lock profile faces", false).hints(Hints::GROUP_HEADER),
         ParamSpec::query("profileLockFaces", "Faces to lock", QueryFilter::ANY_FACE).visible(|v| v.bool("lockProfile")),

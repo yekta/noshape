@@ -727,6 +727,11 @@ fn filter_of(f: Option<&Ann>) -> QueryFilter {
             let other = if matches!(&**a, Ann::Enum(t, _) if t == "SketchObject") { b } else { a };
             QueryFilter(filter_of(Some(other)).0 & !(QueryFilter::SKETCH_REGION.0 | QueryFilter::SKETCH_EDGE.0 | QueryFilter::SKETCH_POINT.0 | QueryFilter::SKETCH.0))
         }
+        // `… && AllowEdgePoint.NO`: no edge midpoints (frame.fs's Selections).
+        Ann::And(a, b) if [a, b].iter().any(|s| matches!(&***s, Ann::Enum(t, m) if t == "AllowEdgePoint" && m == "NO")) => {
+            let other = if matches!(&**a, Ann::Enum(t, _) if t == "AllowEdgePoint") { b } else { a };
+            filter_of(Some(other)) | QueryFilter::NO_EDGE_POINT
+        }
         // A condition we have no bit for (EdgeTopology.TWO_SIDED,
         // ConstructionObject.NO, AllowMeshGeometry.YES …) narrows nothing.
         Ann::And(a, b) if matches!(&**b, Ann::Enum(t, m) if enum_filter(t, m).is_none()) => filter_of(Some(a)),
