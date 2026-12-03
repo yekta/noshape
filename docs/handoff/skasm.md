@@ -42,7 +42,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     r71b (16 sketch-used): 15/16, 1451/1454. Local copies of ours: /root/tmp/skasm/ours-h*.json; r71b states on vibex8
     ~/tmp/skasm/uip-r71b. Live states: tests/ui-parity/live/<name>.json. Our recorder records no hover: compare live's
     "hover" by hand.
-    In flight (21:40 UTC), each in its own worktree under /root/projects/noshape-wt/ (lead told of every QUEUED):
+    In flight (21:15 UTC), each in its own worktree under /root/projects/noshape-wt/ (lead told of every QUEUED):
     - QUEUED: 686b135c skasm-notsolved (over-d s38); f0ac4561 skasm-pointselect (Select ▸ on a lone point: only
       "Create selection…", live used-arc-select-1203); fdfcc798 skasm-planebehind (picks go through the open sketch's
       own plane, SceneOptions.sketch_plane; Mac green incl. both right-plane-outline tests); 7890deba skasm-neg (a
