@@ -1,0 +1,16 @@
+{
+ "source": "live Onshape 12-03 19:26-19:39 UTC, depth batch 134 (standing approval: Planar and Slider mates, picked from the regenerated thin.txt), starts two-blocks (Part 1 <1> fixed, 0..40 x 0..40 x 0..20; Part 2 <1> 60..80 x 0..20 x 0..10) and pin-block-apart (block 40 x 40 x 20 with a Ø10 hole at the origin; pin Ø10 x 30 at (60, 0)), lanes 2 and 4, recorder 2026-12-03.2. Mate picks are the faces' implicit mate connectors (face centres). pl134-drag was recorded and left out: neither drag moved the Planar-mated Part 2, recorder or live not settled.",
+ "takes": {
+  "pl134-peek1": "Planar as it opens: the type select 'Planar', Mate connectors (active, empty), Offset, Limits, Simulation connection, the flip icon; the title red. Offset ticked: one offset box '0 mm', 'Rotate about X', 'Rotation angle 0 deg'. Limits ticked: three pairs 'No minimum' / 'No maximum'.",
+  "pl134-side-on-top": "Planar between Part 2's side face (x 80) and Part 1's top: Part 2 is turned so its side lies in Part 1's top plane, same-facing normals (rotation rows [0,0,1],[0,-1,0],[1,0,0], translation (15, 30, -60)): it hangs down into Part 1 (z 0..20). ✓: Planar 1 OK.",
+  "pl134-limits-inverted": "Planar between the tops (Part 2 at (-50, 10, 10), sunk into Part 1), Limits, first pair min 5 / max -5: both boxes red, the title red, Part 2 moves to x -45 (the min 5 applied). ✓ leaves the dialog open (no mate). No error text was captured (the Part Studio error reader does not work in an assembly).",
+  "pl134-reedit-offset": "Planar between the tops ✓ (Part 2 at z +10); double-click Planar 1: the dialog reopens with both connectors; Offset on (0 mm, Rotate about X, 0 deg), first box 5, ✓: Part 2 at z +15.",
+  "pl134-peek2": "Planar opened after pl134-reedit-offset: Offset off, Limits off: nothing remembered.",
+  "pl134-suppress": "Planar between the tops ✓; Planar 1 › Suppress: its row 'suppressed', Part 2 stays where it is; › Unsuppress: the row ok, Part 2 unchanged.",
+  "sl134-pin-hole": "Slider between the pin's side and the hole's wall: the pin goes onto the hole's axis, translation (-60, 0, 5) (its bottom at z 5). ✓: Slider 1 OK.",
+  "sl134-pin-hole-drag": "Slider pin into hole ✓; drag the pin by its side above the block 100 px up: held, the pin rises along the axis to z +13.83, kept on release; 150 px sideways: no move.",
+  "sl134-reorient": "Slider between the tops, Reorient secondary axis: Part 2 turns 90 deg about z (rows [0,-1,0],[1,0,0],[0,0,1], translation (30, -50, 10)). ✓: Slider 1 OK.",
+  "sl134-limits-inverted": "Slider between the tops, Limits min 20 / max -10: both boxes red, the title red, Part 2 moves to z +30 (the min 20 applied). ✓ leaves the dialog open (no mate). No error text captured.",
+  "sl134-delete": "Slider between the tops ✓; Slider 1's row selected, Delete: the mate is gone, Part 2 stays at (-50, 10, 10)."
+ }
+}
