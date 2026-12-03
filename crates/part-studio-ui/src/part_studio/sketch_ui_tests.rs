@@ -12431,6 +12431,25 @@ fn a_sketchs_measure_panel_reads_its_rows(cx: &mut TestAppContext) {
     assert_eq!(m["readout"][0]["name"], serde_json::json!("Length"), "the sketch's readout: {m}");
     // Live measure-matrix s-line: the panel holds the one Length row.
     assert_eq!(m["panel"]["items"], serde_json::json!([m["readout"][0]]), "the panel's rows: {m}");
+    // Live measure-matrix s-region: a picked region reads its Area.
+    view.update(cx, |v, cx| {
+        let f = v.sketch.as_ref().unwrap().feature;
+        let key = noshape_model::regen::eval::encode_region_key(&v.context.as_ref().unwrap().sketch(f).unwrap().regions[0].id);
+        let ed = v.sketch.as_mut().unwrap();
+        ed.selection.clear();
+        ed.selected_regions = vec![key];
+        v.refresh_scene(false, cx);
+        cx.notify();
+    });
+    draw(cx, window);
+    let regions = cx.update(|cx| view.read(cx).sketch.as_ref().map(|e| e.selected_regions.len()));
+    let m = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"].clone()).unwrap();
+    let area = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let ls: Vec<f64> = d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).filter_map(|e| d.sketch.curve(e.id)).map(|c| c.length()).collect();
+        format!("{:.3}", ls.iter().copied().fold(f64::MIN, f64::max) * ls.iter().copied().fold(f64::MAX, f64::min) * 1e6)
+    });
+    assert_eq!((regions, &m["panel"]["items"]), (Some(1), &serde_json::json!([{ "name": "Area", "value": area, "units": "mm2" }])), "the region's rows: {m}");
 }
 
 /// Live offset-tab-focus-1130: with a side picked for Offset and a 3 typed (it goes nowhere), Tab focuses the Measure
