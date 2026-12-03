@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-03 01:05 UTC. Read docs/DECISIONS.md
+Updated 2026-12-03 05:26 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,37 +8,36 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff) and land it alone as a docs-only commit (land.sh from that worktree). This copy waits
   for land35 to land (it carries older handoff commits); then rebase on origin/main, commit, land. The code worktree's
   copy of this file is stale: never commit it there.
-- 12-03 02:11 RESUME HERE (newest; supersedes the 00:59 block below where they differ).
-  - Queued: f8c716cf (measure-matrix harness + starts' "Sketch N edge through [x, y, z]"), carrying skasm-fill 9533b8b4
-    and gusset c426d375. Watch: `git log --oneline origin/main -600 | grep "measure matrix harness"`. When on main: land
-    skasm-mirror, then skasm-verro (steps in the 00:59 block; the worktree must be clean first).
-  - Worktree skasm is on branch skasm-core5 (from origin/main), UNCOMMITTED: core's 5 rows from qa's 96-106 rerun (TICKETS
-    rows 17-21) + the lead's 2 extra rows. Mac t81 was running (log /root/tmp/skasm/mac-t81.log: model --test all, custom,
-    clippy model-core/custom/model). If green: commit code ("skasm: ..."), then TICKETS as its own commit, land after
-    f8c716cf is on main.
-    - BRIDGING-CURVE-VERTEX-TANGENT: fixed in crates/custom host query.rs adjacent(): a SketchVertex that ends an open
-      curve is next to that curve. T1 features_b::a_bridging_curve_at_line_ends_matches_their_tangents (green on x8).
-    - BOUNDARY-SURFACE-MATCH-TANGENT (also the lead's extra row 1): surfaces.rs boundary two-profile loft passes the row's
-      uReference/vReference to solid_a::match_faces (now takes the chosen refs). T1
-      features_b::boundary_surface_match_tangent_meets_its_faces: ours 1276.65 mm² vs live 1272.7712 (asserted within
-      5 mm²; flat ruled = 1264.9). Curvature goes through the same path; batch 101 has no live numbers for it.
-    - PROJECTED-CURVE-TARGETS: curves.rs project_curves: a curve missing the targets gives nothing; projected edges along
-      the direction and duplicates dropped; Two sketches takes a feature-list sketch (Reference::Sketch). T1
-      features_b::projected_curves_as_lives_pc104 (first case green on x8; the rest untested before t81).
-    - LIVE-FAILS-OURS-OK: Frame trim: frames.rs cut_lengthwise = std's FRAME_LENGTHWISE_TRIM ("Trim produces start face
-      adjacent to an end face."); T1 sheetmetal_frames::a_frame_trim_along_the_member_fails_as_std (green on x8).
-      Draft dr99-pl-flip is psui's: live's "Opposite direction" click hits Switch face (alongPull), ours hits the angle's
-      flip (feature_dialog.rs ~3055 mark_first); our geometry fails like live with alongPull off
-      (T1 features_a::draft_parting_line_with_no_face_on_its_side_fails, green). Tell psui.
-    - END-CAP-OFFSET-ERROR: NOT fixed (attempt reverted). 8020 1001 outer wire: OCCT offset_wire_2d Intersection fails at
-      0.5-2 mm; Arc join works (2 mm: 753.4 mm², live 4072.051/5 = 814.4 mm², slots closed, 18 faces); offset_faces and
-      offset_shape on the extruded cap give a null shape. Needs a sharp-join offset with loop removal (kernel/bool).
-      Report to the lead as such.
-    - Lead's extra row 2, cs105-normal-edge s32 (Constrained surface, Normal = an edge along x at a top corner): NOT
-      fixed. kernel surfacing.rs fit_surface is a heightfield over the points' plane; thin_plate_grid errs "a point
-      normal is parallel to the fitted surface". Live: OK, 1360.625 mm², box x -0.41..40.06, y -0.15..30.05,
-      z -3.03..10.22. Needs a parametric fit with derivative constraints. Add a TICKETS row (core/skasm).
-  - Measure P1: live's matrix files still not on main (live records until ~04:30); the T1 rules table starts from them.
+- 12-03 05:26 RESUME HERE (newest; supersedes the blocks below where they differ).
+  - Land queue 04:44: skasm-fill 9533b8b4 FAILED (rebase conflict, psui's db6dae47/d7aac46c); mirror 7968b058, verro
+    ec950a11, core5 5ce1d153 superseded; f8c716cf (measure harness) LANDED 04:52. Lead: ONE land.sh with fill, gusset,
+    core5, mirror, verro together, after a Mac test.
+  - Worktree skasm, branch skasm-stack (from origin/main of ~05:00), DONE rebasing, clean, 14 commits: fill (4), mirror (2),
+    verro (3) = old skasm-verro rebased; then the gusset TICKETS row; core5 code + TICKETS; one TICKETS fix commit.
+    - ui_state.rs conflict: kept BOTH psui's script_item_name and my script_entry_field_name (resolved, committed).
+    - Gusset: core landed the same fix (5658b091eb, with a test): my code commit 8b191fa5b0 DROPPED (main's frames.rs
+      kept); only c426d375's TICKETS row cherry-picked, reworded "fixed core 5658b091eb, as skasm 12-02".
+    - The rebase doubled two TICKETS rows (old open RIB-SELECT-ALL-FOCUS, old RULED-SURFACE-NO-CHANGE-MESSAGE): dropped in
+      commit "TICKETS: rows the rebase doubled dropped".
+  - Running at 05:2x: vibex8 t86 (log /root/tmp/skasm/x8-t86.log: part-studio-ui, custom, model --test all, clippy of
+    the 4). NEXT: read it narrowly; Mac test of skasm-stack (model --test all, custom, part-studio-ui, clippy; script
+    like /root/tmp/skasm/mac-t81.sh); if green: `git fetch -q origin && git diff --name-only origin/main | xargs touch -c`
+    then tools/tiers/land.sh once from skasm-stack.
+  - Branch skasm-core6 (on OLD core5, committed, NOT in the stack): lead's + psui's rows of 04:0x:
+    Constrained surface deviation in the disabled maxDeviation field (computed, no warning: cs105-tol-small, cs105-limit,
+    cs62-tolerance title states); Transform Line or points: an Implicit edge point -> ev.refused ("Missing Edge point",
+    tr96-line); Face blend rolling ball past a planar wall -> FACE_BLEND_DIMENSION_TOO_LARGE on side1+side2 (fb90-r20,
+    detail_a.rs ball_overruns_walls); CompositeInfo member_names + face/edge/vertex_members and
+    BodyDisplay::composite_member_name (rc56-cp-then-fillet; tell psui when it lands so ui_script selection_kind_owner
+    uses it). T1s: features_c constrained_surface_from_points_and_mesh, a_transform_line_from_an_edge_point_is_missing,
+    features_a face_blend_adjacent_faces, qa_regressions open_composite_keeps_its_members: green on x8; Mac t84 green
+    (before the composite part). After the stack lands: rebase core6 (drop the 2 old core5 commits), add a TICKETS commit
+    (CONSTRAINED-SURFACE-DEVIATION title fixed; fb90-r20, tr96-line, rc56 notes), Mac test, land.
+  - Title-state rows checked: fb90-r2-flip, fl91-two-loops, fl91-skew-add fixed by core's 03:50 lands (after psui's 03:22
+    build); bs101-match-faces fixed in core5; cs105-normal-edge open (parametric fit; TICKETS row added in core5);
+    sw93-scale-flip: live INFO with no message recorded, stays in SWEEP-FAILS-IN-LIVE. pc104-ts-sketch1 is in core5.
+  - Open, reported: END-CAP-OFFSET-ERROR needs a kernel sharp-join face offset; cs105-normal-edge a parametric fit.
+  - Measure P1: harness landed; live's matrix files not on main yet (watch docs/parity/measure-matrix-live-*.json).
 - 12-03 00:59 RESUME HERE (newest). Read this block and the P1 block below it.
   - HARNESS DONE, branch skasm-measure (worktree skasm), commit "skasm: measure matrix harness…" (not landed; land it
     with the first rule fixes): crates/part-studio-ui/src/part_studio/measure_matrix_tests.rs (mod measure_matrix in
