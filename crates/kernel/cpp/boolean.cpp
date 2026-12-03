@@ -13830,6 +13830,30 @@ OpOut op_collapse_short_edges(const OcShape& s, rust::Slice<const double> pts, d
 
 // Edges between the same two faces joined where they meet tangentially at a vertex near one of `pts`, their curves
 // concatenated (a line and the B-spline section running on from it); every other vertex kept.
+static double edge_chord(const TopoDS_Edge& e)
+{
+  TopoDS_Vertex v0, v1;
+  TopExp::Vertices(e, v0, v1);
+  return v0.IsNull() || v1.IsNull() ? 0.0 : BRep_Tool::Pnt(v0).Distance(BRep_Tool::Pnt(v1));
+}
+
+static bool same_faces(const NCollection_IndexedDataMap<TopoDS_Shape, NCollection_List<TopoDS_Shape>, TopTools_ShapeMapHasher>& ef,
+                       const TopoDS_Edge& a, const TopoDS_Edge& b)
+{
+  const NCollection_List<TopoDS_Shape>*fa = ef.Seek(a), *fb = ef.Seek(b);
+  if (fa == nullptr || fb == nullptr || fa->Extent() != fb->Extent())
+    return false;
+  for (NCollection_List<TopoDS_Shape>::Iterator i(*fa); i.More(); i.Next())
+  {
+    bool found = false;
+    for (NCollection_List<TopoDS_Shape>::Iterator j(*fb); j.More() && !found; j.Next())
+      found = i.Value().IsSame(j.Value());
+    if (!found)
+      return false;
+  }
+  return true;
+}
+
 OpOut op_join_edges_at(const OcShape& s, rust::Slice<const double> pts, double tol, double max_turn)
 {
   require_non_null(s.shape, "shape");
@@ -13857,10 +13881,12 @@ OpOut op_join_edges_at(const OcShape& s, rust::Slice<const double> pts, double t
     if (es == nullptr || es->Extent() != 2)
       continue;
     TopoDS_Edge a = TopoDS::Edge(es->First()), b = TopoDS::Edge(es->Last());
-    if (BRepAdaptor_Curve(b).GetType() == GeomAbs_Line)
+    // (Two lines: the shorter is the section, an exact one from our Boolean turned by 1e-7 where OCCT's approximates.)
+    const bool lines = BRepAdaptor_Curve(a).GetType() == GeomAbs_Line && BRepAdaptor_Curve(b).GetType() == GeomAbs_Line;
+    if (lines ? edge_chord(b) > edge_chord(a) : BRepAdaptor_Curve(b).GetType() == GeomAbs_Line)
       std::swap(a, b);
     BRepAdaptor_Curve ca(a), cb(b);
-    if (ca.GetType() != GeomAbs_Line || cb.GetType() == GeomAbs_Line || BRep_Tool::Degenerated(b))
+    if (ca.GetType() != GeomAbs_Line || BRep_Tool::Degenerated(b) || (lines && !same_faces(ef, a, b)))
       continue;
     TopoDS_Vertex b0, b1;
     TopExp::Vertices(b, b0, b1);

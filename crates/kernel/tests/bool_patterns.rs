@@ -4162,4 +4162,16 @@ fn a_rim_chamfers_tool_along_a_bore_cuts_as_occt() {
     assert_eq!((r.count(k::ShapeType::Face), r.count(k::ShapeType::Edge)), (occt.count(k::ShapeType::Face), occt.count(k::ShapeType::Edge)));
     let (v, w) = (r.volume().unwrap(), occt.volume().unwrap());
     assert!((v / w - 1.0).abs() < 1e-6, "{v} vs {w}");
+    // The feature's merges after it: each section along the bore joins the part's edge it runs on from (ours exact
+    // lines, OCCT's B-splines), the counts OCCT's (live's).
+    let joined = |s: &k::Shape| {
+        let un = k::boolean::unify_same_domain_precise(s).unwrap().shape;
+        let ends: Vec<DVec3> = un.vertices().iter().map(|v| v.vertex_point().unwrap()).filter(|p| (p.x - 0.005).abs() < 1e-7 && (0.0025..0.003).contains(&p.y.abs())).collect();
+        let j = k::boolean::join_edges_at(&un, &ends, 1e-8, 5e-3).unwrap().shape;
+        assert!(j.is_valid());
+        (un.count(k::ShapeType::Edge), j.count(k::ShapeType::Face), j.count(k::ShapeType::Edge), j.count(k::ShapeType::Vertex))
+    };
+    let (a, b) = (joined(&r), joined(&occt));
+    assert_eq!(a, b);
+    assert_eq!(b.2, b.0 - 2, "{b:?}");
 }
