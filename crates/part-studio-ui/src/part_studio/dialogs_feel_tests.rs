@@ -1661,6 +1661,22 @@ fn cut_list_overrides_read_each_title_from_the_applied_text(cx: &mut TestAppCont
     assert_eq!(titles(cx)[0], "qty = ?", "after Tab");
 }
 
+/// Live cl69-reedit-pick s15 (qa CUT-LIST-SELECT-ALL-FOCUS): with Cut list's Overrides the active field, unticking
+/// Select all frames makes the Frames box it shows the active one.
+#[gpui::test]
+fn unticking_select_all_frames_activates_frames_over_the_overrides(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let (window, view) = block(cx, "dlg-cut-list-select-all");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("cutlist", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Cut list dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| {
+        d.set_value("selectAllFrames", ParamValue::Bool(true), cx);
+        d.active_query = Some("columnOverrides".into());
+        d.set_value("selectAllFrames", ParamValue::Bool(false), cx);
+    }));
+    assert_eq!(cx.update(|cx| dialog.read(cx).active_query.clone()).as_deref(), Some("frames"));
+}
+
 /// Live tg110-col-clear s16 (qa TAG-FOCUS-AFTER-COLUMN-CLEAR): CLEAR on Tag's Additional columns while the column's
 /// Value box has the keyboard takes the box away and no field is focused; Sketch profile stays the active field.
 #[gpui::test]

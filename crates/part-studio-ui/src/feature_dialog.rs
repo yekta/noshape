@@ -800,7 +800,13 @@ impl FeatureDialog {
             self.active_query = Some(id.to_string());
             return;
         }
-        let keep = self.active_query.as_deref().is_some_and(|a| self.selection_empty(a) || self.field_error(a).is_some());
+        // An array focused (Cut list's Overrides) isn't a selection to fill: the new field takes over (live
+        // cl69-reedit-pick s15: Select all frames unticked, Frames active).
+        let keep = self
+            .active_query
+            .as_deref()
+            .filter(|a| self.spec_for_path(a).is_none_or(|s| !matches!(s.kind, ParamKind::Array { .. })))
+            .is_some_and(|a| self.selection_empty(a) || self.field_error(a).is_some());
         if keep {
             return;
         }

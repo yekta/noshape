@@ -6523,8 +6523,10 @@ impl PartStudioView {
             if self.ui.selected_folder != Some(id) {
                 self.ui.selected_folder = Some(id);
                 cx.notify();
+                return;
             }
-            return;
+            // Its row clicked, it is taken off with them (live fl47-folders s17: Boss just named, count 0).
+            self.selected_features.clear();
         }
         self.ui.fresh_folder = None;
         // Selected alone, a click takes it off as a feature row's (live fl47-folders s17: Boss, count 0).
