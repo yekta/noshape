@@ -45,7 +45,11 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
    GO/NO-GO ..." line to /tmp/lead/qa-alerts (log compat/cut-auto.log, table compat/cut-<date>-<hhmm>.txt). The waiter fires
    on it: read compat/<sha>.txt, then send the lead one line (GO/NO-GO, commit vs release, speed, anything non-blocking).
    Corpus differences don't block; check them against core/bool commits since the release (git log -- crates/brep crates/kernel
-   crates/model-core/src/regen patches). Last: 04:50 GO e46739b2 vs 0.4.82 (compat/cut-1203-0450.txt).
+   crates/model-core/src/regen patches). Last: 16:50 NO-GO afa0f47d vs 0.4.83 (compat/cut-1203-1650.txt; lead: no 17:00 cut, late cut if fixed tonight, else 05:00).
+   Both blockers bisect to bool's 0d546991f3 (bool fixing forward, told 17:1x): bop-pairs-cli-segv-152 Shell 3 6.8 -> 30.2 s
+   (P0 speed; vibex8 ~/tmp/qa/ab-bop.jsonl) and cli-suppress-segv Draft 10 Part 1 71803.6 -> 70955.9 mm3 (bin/bisect-draft.sh,
+   bin/featroll.py). cli-shell-gpf 112 -> 91 faces is intended (992bd44165). NEXT: GO/NO-GO on the first 3-platform green
+   with bool's fix (re-run featroll + ab-feat.py on both docs).
 5. **qa-tabwatch** (bin/tabwatch.sh, guard for the fixed P0 DOCK-TAB-SWITCH-TRAILING-FRAMES): lead 12-03 07:2x: triggers only on
    psui commits on main since 07:27 touching crates/app/src/tab_thumbs.rs, crates/app/src/workspace.rs, crates/app-core/src/
    {tab_thumbnail,start_thumbnail,ui}.rs, once green holds them -> bin/tabrel.sh <green> (release build, A/B vs v0.4.53 on
