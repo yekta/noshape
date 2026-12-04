@@ -474,9 +474,10 @@ const NO_CAPS: &str = "Cannot identify frame segment start and end faces.";
 
 /// std frame.fs sweepOneEdge: a profile reaching past the path's centre of curvature fails the sweep
 /// (FRAME_SWEEP_FAILED); a closed edge leaves no start or end cap (FRAME_CANDIDATE_FACES), checked first on a
-/// circle, which live sweeps whatever its radius.
-fn sweepable(seg: &PathSeg, profile: &Shape, x0: DVec3) -> FResult<()> {
-    let Ok(info) = seg.edge.edge_info() else { return Ok(()) };
+/// circle, which live sweeps whatever its radius. True when the profile just reaches the centre (it sweeps: live
+/// fr121-top-loop-merge-off's 20 mm tube round an r 10 fillet).
+fn sweepable(seg: &PathSeg, profile: &Shape, x0: DVec3) -> FResult<bool> {
+    let Ok(info) = seg.edge.edge_info() else { return Ok(false) };
     if info.closed && matches!(info.curve, k::Curve::Circle { .. }) {
         return err_at(&["selections"], NO_CAPS);
     }
@@ -503,6 +504,7 @@ fn sweepable(seg: &PathSeg, profile: &Shape, x0: DVec3) -> FResult<()> {
     }
     let mut x = x0;
     let mut prev_t = seg.t0;
+    let mut touches = false;
     for i in 0..samples.len() {
         let t = samples[i].1;
         x = DQuat::from_rotation_arc(prev_t, t) * x;
@@ -518,14 +520,16 @@ fn sweepable(seg: &PathSeg, profile: &Shape, x0: DVec3) -> FResult<()> {
         }
         let curvature = (tb - ta) / ds;
         let y = t.cross(x);
-        if offsets.iter().any(|&(a, b)| (x * a + y * b).dot(curvature) >= 1.0 - 1e-9) {
+        let reach = offsets.iter().map(|&(a, b)| (x * a + y * b).dot(curvature)).fold(f64::NEG_INFINITY, f64::max);
+        if reach > 1.0 + 1e-9 {
             return err_at(&["selections"], SWEEP_FAILED);
         }
+        touches |= reach > 1.0 - 1e-9;
     }
     if info.closed {
         return err_at(&["selections"], NO_CAPS);
     }
-    Ok(())
+    Ok(touches)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -748,11 +752,13 @@ pub fn frame(ev: &mut EvalCtx) -> FResult<()> {
             let edge_sources = (0..n_edges).map(|k| piece_source(&s.name, feature, k as u16)).collect();
             let frame = crate::display::PlaneFrame { origin: start, x: xs, y: s.t0.cross(xs), normal: s.t0 };
             let prof = Profile { shape: pf, frame, edge_sources, key: Source::Topo(s.name.clone()), from_face: false };
-            if !s.line {
-                sweepable(s, &prof.shape, xs)?;
-            }
+            let on_axis = !s.line && sweepable(s, &prof.shape, xs)?;
             let res = if s.line {
                 k::extrude(&prof.shape, s.t0 * (s.length + plan.ext0 + plan.ext1))?
+            } else if let (true, Ok(k::Curve::Circle { center, axis: normal, radius, .. })) = (on_axis, s.edge.edge_info().map(|i| i.curve)) {
+                // A profile reaching the arc's axis: OCCT's pipe degenerates there, a revolve about the axis doesn't.
+                let axis = if normal.cross(s.start - center).dot(s.t0) > 0.0 { normal } else { -normal };
+                k::revolve(&prof.shape, center, axis, s.length / radius).map_err(|_| fe(SWEEP_FAILED))?
             } else {
                 let wire = k::make_wire(std::slice::from_ref(&s.edge))?;
                 match k::sweep(&prof.shape, &wire, &k::SweepOptions::default()) {
@@ -817,15 +823,21 @@ pub fn frame(ev: &mut EvalCtx) -> FResult<()> {
         // Numbered as std sweeps them (live frame-l: the first selected line is Part 1, the one before it Part 2).
         groups.sort_by_key(|g| g.iter().map(|i| path.sweep_rank(*i)).min());
         for g in groups {
-            let named = if g.len() == 1 {
-                built[g[0]].clone()
-            } else {
-                let tools: Vec<NamedShape> = g[1..].iter().map(|i| built[*i].clone()).collect();
-                let (sh, nm) = bool_named(ev, k::BooleanOp::Fuse, &built[g[0]], &tools)?;
-                NamedShape::new(sh, nm)
-            };
             let id = BodyId { feature, index: (pi * 1000 + g[0]) as u32 };
-            super::helpers_a::push_body(ev, id.clone(), BodyKind::Solid, named.shape, named.names.faces);
+            if g.len() == 1 {
+                super::helpers_a::push_body(ev, id.clone(), BodyKind::Solid, built[g[0]].shape.clone(), built[g[0]].names.faces.clone());
+            } else {
+                // Std createComposites: a tangent run's segments stay bodies of their own in a closed composite part
+                // (live fr121-top-loop: "Composite parts (1)" for the front line, the fillet's arc and the left line;
+                // they take no part name, the next member is Part 10).
+                for &i in &g {
+                    let seg = BodyId { feature, index: (1_000_000 + pi * 1000 + i) as u32 };
+                    ev.ctx.bodies.push(Arc::new(Body::new(seg, String::new(), BodyKind::Solid, built[i].shape.clone(), built[i].names.faces.clone(), 0, feature)));
+                }
+                let first = ev.ctx.bodies.len() - g.len();
+                let idx: Vec<usize> = (first..ev.ctx.bodies.len()).collect();
+                super::refgeom::make_composite(ev, &idx, true, id.index)?;
+            }
             let s0 = &path.segs[g[0]];
             let straight = g.len() == 1 && s0.line;
             let member = FrameMember {

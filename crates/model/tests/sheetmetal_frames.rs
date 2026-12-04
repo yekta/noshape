@@ -1689,7 +1689,7 @@ fn convert_rips_and_bends_like_onshape() {
 fn a_frame_on_a_closed_or_too_tight_curve_fails_as_live() {
     type Add = fn(&mut noshape_sketch::Sketch) -> u32;
     let (no_caps, failed) = ("Cannot identify frame segment start and end faces.", "Failed to sweep along specified path.");
-    let cases: [(&str, Add, &str); 6] = [
+    let cases: [(&str, Add, &str); 7] = [
         ("circle r6", |sk| sk.add_circle(DVec2::new(mm(90.0), mm(-67.0)), mm(6.0)).0, no_caps),
         ("circle r10", |sk| sk.add_circle(DVec2::new(mm(80.0), mm(-15.0)), mm(10.0)).0, no_caps),
         ("ellipse 12x6", |sk| sk.add_ellipse(DVec2::new(mm(330.0), mm(-10.0)), DVec2::new(mm(12.0), 0.0), mm(6.0)).0, failed),
@@ -1697,6 +1697,7 @@ fn a_frame_on_a_closed_or_too_tight_curve_fails_as_live() {
             let pts = [(105.0, -75.0), (115.0, -60.0), (125.0, -72.0), (135.0, -58.0)].map(|(x, y)| DVec2::new(mm(x), mm(y)));
             sk.add_fit_spline(&pts).unwrap().0
         }, failed),
+        ("arc r10", |sk| sk.add_arc_angles(DVec2::new(mm(65.0), mm(-70.0)), mm(10.0), 0.0, PI / 2.0).0, ""),
         ("arc r12", |sk| sk.add_arc_angles(DVec2::new(mm(65.0), mm(-70.0)), mm(12.0), 0.0, PI / 2.0).0, ""),
         ("arc r25", |sk| sk.add_arc_angles(DVec2::ZERO, mm(25.0), 0.0, PI / 2.0).0, ""),
     ];
@@ -1710,5 +1711,48 @@ fn a_frame_on_a_closed_or_too_tight_curve_fails_as_live() {
         let (st, msg) = s.last_status();
         assert_eq!(st == FeatureStatus::Ok, ok, "{what}: {st:?} {msg}");
         assert!(ok || msg == want, "{what}: {msg}");
+        if what == "arc r10" {
+            // The tube's inner wall on the arc's axis (live merge-off Part 12: 2261.9467 mm³, 3 cylinders, 6 planes).
+            let r = s.regen();
+            let v = volume(&r, 0);
+            assert!(near(v, mm(2261.9467) * 1e-6, v * 1e-5), "{what}: {v}");
+            let faces = r.context.bodies[0].shape.faces();
+            let cyl = faces.iter().filter(|f| matches!(f.face_surface().unwrap(), noshape_kernel::Surface::Cylinder { .. })).count();
+            let planes = faces.iter().filter(|f| matches!(f.face_surface().unwrap(), noshape_kernel::Surface::Plane { .. })).count();
+            assert_eq!((cyl, planes, faces.len()), (3, 6, 9), "{what}");
+        }
     }
+}
+
+/// Merge tangent segments on a block's top loop past a filleted corner (live fr121-top-loop): the right line, the
+/// fillet's arc and the back line make one closed composite part; the front line stays a part of its own.
+#[test]
+fn a_tangent_run_of_a_blocks_top_loop_is_a_closed_composite() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(0.0, 0.0), (60.0, 0.0), (60.0, 40.0), (0.0, 40.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let r = s.regen();
+    let key = r.display.sketches[0].regions[0].key.clone();
+    s.add("extrude", move |p| {
+        p.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch: sid, key }]));
+        p.set("depth", expr("20 mm"));
+    });
+    let r = s.ok();
+    let corner = edge_at(&r, 0, DVec3::new(mm(60.0), mm(40.0), mm(10.0)));
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(vec![corner]));
+        p.set("radius", expr("10 mm"));
+    });
+    let r = s.ok();
+    let at = |x: f64, y: f64| edge_at(&r, 0, DVec3::new(mm(x), mm(y), mm(20.0)));
+    let picks = vec![at(30.0, 0.0), at(60.0, 15.0), at(55.0, 35.0), at(25.0, 40.0)];
+    s.add("frame", move |p| {
+        p.set("profileSketch", ParamValue::Text("SHS 20x20x2".into()));
+        p.set("selections", ParamValue::Query(picks));
+    });
+    let r = s.ok();
+    let composites: Vec<_> = r.context.bodies.iter().filter_map(|b| b.composite.as_ref()).map(|c| (c.members.len(), c.closed)).collect();
+    assert_eq!(composites, [(3, true)]);
+    assert_eq!(r.context.bodies.len(), 3, "the block, the front line's part and the composite");
 }
