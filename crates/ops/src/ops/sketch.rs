@@ -1131,7 +1131,7 @@ fn dimension(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let mut solved = true;
     if let Some(text) = text {
         let mut ed = editor(&t);
-        ed.dim_edit = Some(sm::DimEdit { constraint: cid, text: text.clone(), created: true });
+        ed.dim_edit = Some(sm::DimEdit { constraint: cid, text: text.clone(), created: true, at: None });
         match ed.apply_dimension(&mut t.data, cid, &text, &units, &vars) {
             Ok(()) => {}
             Err(m) if m == sm::SKETCH_NOT_SOLVED => solved = false,

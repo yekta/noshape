@@ -3095,7 +3095,7 @@ impl PartStudioView {
             })
             .unwrap_or_default();
         if let Some(ed) = &mut self.sketch {
-            ed.dim_edit = Some(crate::sketch_mode::DimEdit { constraint: cid, text, created: false });
+            ed.dim_edit = Some(crate::sketch_mode::DimEdit { constraint: cid, text, created: false, at: None });
             // The label is replaced by the input, so it never sees the hover end.
             ed.hover_constraint = None;
         }

@@ -367,6 +367,8 @@ pub struct DimEdit {
     /// clears the selection, Onshape `cleanUpAfterCommit`), not of an
     /// existing one being edited.
     pub created: bool,
+    /// Where the box opens instead of at the dimension's label (an Equal fillet's session box, at that fillet).
+    pub at: Option<DVec2>,
 }
 
 /// One value box of an on-the-fly dimension (shown right after an entity
@@ -3698,16 +3700,24 @@ impl SketchEditor {
             data.dimension_labels.remove(&own.0);
             let _ = data.sketch.add_constraint(ConstraintKind::Equal { a: first, b: arc });
             self.open_value_box(data, d);
+            // (At this fillet, where its own box would be: live sk28-vbox s28, the third corner's box by that corner.)
+            let at = self.fillet_box_at(&data.sketch, arc);
+            if let Some(e) = self.dim_edit.as_mut() {
+                e.at = at;
+            }
             return;
         }
-        if let (Some(d), Some(foot)) = (rad_dim, arc_upper_end(&data.sketch, arc)) {
-            // The box where the preview's R label was, up-left of the arc's upper end (live sketch-tools-1123: its
-            // centre 61 px left of and 30 px above an R5 top-right fillet's middle at 3.9 px/mm).
-            let l = foot + DVec2::new(-47.0, 24.0) * self.world_per_px;
+        if let (Some(d), Some(l)) = (rad_dim, self.fillet_box_at(&data.sketch, arc)) {
             data.dimension_labels.insert(d.0, [l.x, l.y]);
             self.open_value_box(data, d);
         }
         self.fillet_session = Some(arc);
+    }
+
+    /// A new fillet's box, where the preview's R label was: up-left of the arc's upper end (live sketch-tools-1123:
+    /// its centre 61 px left of and 30 px above an R5 top-right fillet's middle at 3.9 px/mm).
+    fn fillet_box_at(&self, sk: &Sketch, arc: EntityId) -> Option<DVec2> {
+        Some(arc_upper_end(sk, arc)? + DVec2::new(-47.0, 24.0) * self.world_per_px)
     }
 
     fn after_chamfer(&mut self, data: &mut SketchData, r: &noshape_sketch::EditResult) {
@@ -4067,7 +4077,7 @@ impl SketchEditor {
     fn open_value_box(&mut self, data: &SketchData, cid: ConstraintId) {
         self.picks_placed.clear();
         let Some(text) = dimension_edit_text(data, cid, &UnitPrefs::default()) else { return };
-        self.dim_edit = Some(DimEdit { constraint: cid, text, created: true });
+        self.dim_edit = Some(DimEdit { constraint: cid, text, created: true, at: None });
     }
 
     /// Trim tool: trim the curve under `p` (click, or each curve a drag crosses).
@@ -7047,6 +7057,9 @@ impl SketchEditor {
     }
 
     fn label_pos(&self, data: &SketchData, cid: ConstraintId, k: &ConstraintKind) -> Option<DVec2> {
+        if let Some(at) = self.dim_edit.as_ref().filter(|d| d.constraint == cid).and_then(|d| d.at) {
+            return Some(at);
+        }
         data.dimension_labels.get(&cid.0).map(|l| DVec2::new(l[0], l[1])).or_else(|| default_label_pos(&data.sketch, k, self.world_per_px))
     }
 
@@ -11499,7 +11512,7 @@ mod tests {
     #[test]
     fn esc_closes_the_dimension_box_then_the_tool() {
         let (mut ed, _) = editor(Tool::Dimension);
-        ed.dim_edit = Some(DimEdit { constraint: ConstraintId(1), text: "abc".into(), created: false });
+        ed.dim_edit = Some(DimEdit { constraint: ConstraintId(1), text: "abc".into(), created: false, at: None });
         assert!(ed.cancel());
         assert!(ed.dim_edit.is_none() && ed.tool == Tool::Dimension, "the box closes, the tool stays");
         assert!(ed.cancel());
@@ -14001,7 +14014,14 @@ mod tests {
         assert!(ed.commit_corner(&mut d).changed);
         assert_eq!(ed.dim_edit.as_ref().map(|e| e.constraint), Some(first), "the first fillet's box again");
         assert_eq!((count(&d, EntityKind::Arc), radius_dims(&d), equals(&d)), (2, vec![first], 1));
+        // (Opened at this corner, not at the first fillet's label: live sk28-vbox s28.)
+        let label = |ed: &SketchEditor, d: &SketchData| ed.dimension_labels(d, &UnitPrefs::default()).into_iter().find(|l| l.0 == first).map(|l| l.1).unwrap();
+        let boxed = label(&ed, &d);
+        assert!((boxed - v(0.04, 0.0)).length() < (boxed - v(0.0, 0.0)).length(), "{boxed:?}");
+        let kept = d.dimension_labels.get(&first.0).copied();
         ed.dim_edit = None;
+        assert_eq!(d.dimension_labels.get(&first.0).copied(), kept);
+        assert!((label(&ed, &d) - v(0.0, 0.0)).length() < (label(&ed, &d) - v(0.04, 0.0)).length(), "back at the first fillet");
         ed.fillet_radius = 0.003;
         let at = p(&d, 2);
         click(&mut ed, &mut d, at);
@@ -14627,7 +14647,7 @@ mod tests {
             assert!(d.sketch.solve().is_solved());
             let cid = add_dimension(&mut d, ConstraintKind::Length { curve: top, value: 0.0 }, None, None).unwrap();
             assert!(!d.sketch.constraint(cid).unwrap().driving, "placed driven");
-            ed.dim_edit = Some(DimEdit { constraint: cid, text: "40 mm".into(), created: true });
+            ed.dim_edit = Some(DimEdit { constraint: cid, text: "40 mm".into(), created: true, at: None });
             let shape: Vec<DVec2> = r.points.iter().map(|p| d.sketch.point(*p).unwrap()).collect();
             let res = ed.apply_dimension(&mut d, cid, typed, &UnitPrefs::default(), &noshape_units::EmptyScope);
             assert_eq!(res, Err(SKETCH_NOT_SOLVED.to_string()), "{typed}");
@@ -16400,7 +16420,7 @@ mod tests {
         assert!(ed.selection.is_empty() && ed.selected_constraints.is_empty());
         // Editing an existing dimension keeps the selection.
         ed.selected_constraints = vec![cid];
-        ed.dim_edit = Some(DimEdit { constraint: cid, text: "20 mm".into(), created: false });
+        ed.dim_edit = Some(DimEdit { constraint: cid, text: "20 mm".into(), created: false, at: None });
         assert!(ed.cancel());
         assert_eq!(ed.selected_constraints, vec![cid]);
     }
