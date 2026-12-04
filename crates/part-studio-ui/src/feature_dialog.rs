@@ -319,8 +319,8 @@ pub struct FeatureDialog {
     dirty: bool,
     /// Each number field's last text that evaluated as its type: the title
     /// shows it while the field holds a value of the wrong type, and a
-    /// second Enter puts it back (live ui-var/03, 09).
-    valid_texts: HashMap<&'static str, String>,
+    /// second Enter puts it back (live ui-var/03, 09). An array entry's by its path.
+    valid_texts: HashMap<String, String>,
     /// Width after the user dragged the right edge (Onshape dialogs resize).
     pub width: Option<Pixels>,
     /// Selection lists in reorder mode (their "DONE" showing), by path.
@@ -410,6 +410,16 @@ fn dialog_angle_text(text: &str) -> String {
 }
 
 /// Path helpers: top-level params use their id; array items use "array.i.param".
+/// An array entry's number field: its path, applied text, spec and place.
+struct EntryNumber {
+    path: String,
+    applied: String,
+    spec: noshape_model::params::NumSpec,
+    arr: &'static str,
+    k: usize,
+    id: &'static str,
+}
+
 fn item_path(array: &str, i: usize, id: &str) -> String {
     format!("{array}.{i}.{id}")
 }
@@ -2632,11 +2642,24 @@ impl FeatureDialog {
     }
 
     /// A shown number field whose applied value is out of its range: Enter commits nothing (live errors-1123: Hole
-    /// depth 0, a flange length 0; the title keeps the last valid value).
+    /// depth 0, a flange length 0; the title keeps the last valid value). An array entry's names its array (live
+    /// iso72-location-out s13: Location 1.5, ✓ off).
     pub fn range_error(&self) -> Option<&'static str> {
-        self.ty.params.iter().filter(|s| s.is_visible(&self.feature.params) && matches!(s.kind, ParamKind::Num(_))).map(|s| s.id).find(|id| {
-            matches!(self.feature.params.get(id), Some(ParamValue::Expr(e)) if { let t = self.applied_text(id, &e.text); !t.trim().is_empty() && self.out_of_range(id, &t) })
-        })
+        let out = |path: &str, v: Option<&ParamValue>| {
+            matches!(v, Some(ParamValue::Expr(e)) if { let t = self.applied_text(path, &e.text); !t.trim().is_empty() && self.out_of_range(path, &t) })
+        };
+        let entry_out = |arr: &'static str, item: &[ParamSpec]| {
+            self.feature.params.array(arr).iter().enumerate().any(|(k, it)| {
+                let v = self.entry_values(arr, k);
+                item.iter().any(|p| matches!(p.kind, ParamKind::Num(_)) && p.is_visible(&v) && out(&item_path(arr, k, p.id), it.get(p.id)))
+            })
+        };
+        let found = self.ty.params.iter().filter(|s| s.is_visible(&self.feature.params)).find(|s| match &s.kind {
+            ParamKind::Num(_) => out(s.id, self.feature.params.get(s.id)),
+            ParamKind::Array { item, .. } => entry_out(s.id, item),
+            _ => false,
+        });
+        found.map(|s| s.id)
     }
 
     /// The title is red: an error, a warning drawn as one or a value not applied (its new row is red too: live
@@ -2741,7 +2764,39 @@ impl FeatureDialog {
                 f.params.set(s.id, ParamValue::Expr(e));
             }
         }
+        // An array entry's number out of its range previews its last valid value too (live iso72-location-out s13:
+        // the curve stays at Location 0.5 while 1.5 is in the field).
+        for EntryNumber { path, applied, arr, k, id, .. } in self.entry_numbers() {
+            if !self.out_of_range(&path, &applied) {
+                continue;
+            }
+            let Some(valid) = self.valid_texts.get(&path) else { continue };
+            if let Some(ParamValue::Array(items)) = f.params.0.get_mut(arr)
+                && let Some(ParamValue::Expr(e)) = items.get_mut(k).and_then(|it| it.0.get_mut(id))
+            {
+                e.text = valid.clone();
+                e.cached = None;
+            }
+        }
         f
+    }
+
+    /// Each shown array entry's number field: its path, applied text and spec.
+    fn entry_numbers(&self) -> Vec<EntryNumber> {
+        let mut out = Vec::new();
+        for s in self.ty.params.iter().filter(|s| s.is_visible(&self.feature.params)) {
+            let ParamKind::Array { item, .. } = &s.kind else { continue };
+            for (k, it) in self.feature.params.array(s.id).iter().enumerate() {
+                let v = self.entry_values(s.id, k);
+                for p in item.iter().filter(|p| p.is_visible(&v)) {
+                    let (ParamKind::Num(n), Some(ParamValue::Expr(e))) = (&p.kind, it.get(p.id)) else { continue };
+                    let path = item_path(s.id, k, p.id);
+                    let applied = self.applied_text(&path, &e.text);
+                    out.push(EntryNumber { path, applied, spec: *n, arr: s.id, k, id: p.id });
+                }
+            }
+        }
+        out
     }
 
     /// The feature as the list shows its row while the dialog is open.
@@ -5005,7 +5060,12 @@ impl Render for FeatureDialog {
                 && noshape_units::evaluate_as(&applied, n.kind.dim(), &self.units, &self.variables).is_ok()
                 && !self.out_of_range(spec.id, &applied)
             {
-                self.valid_texts.insert(spec.id, applied);
+                self.valid_texts.insert(spec.id.to_string(), applied);
+            }
+        }
+        for EntryNumber { path, applied, spec: n, .. } in self.entry_numbers() {
+            if noshape_units::evaluate_as(&applied, n.kind.dim(), &self.units, &self.variables).is_ok() && !self.out_of_range(&path, &applied) {
+                self.valid_texts.insert(path, applied);
             }
         }
         let status = self.title_status();

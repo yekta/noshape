@@ -1512,6 +1512,21 @@ fn add_item_keeps_the_active_field_when_the_new_items_selection_is_hidden(cx: &m
     draw(cx, window);
     let got = cx.update(|cx| { let d = dialog.read(cx); (d.active_query.clone(), d.feature.params.0.get("uvParamList").map(|a| matches!(a, noshape_model::params::ParamValue::Array(v) if v.len() == 1))) });
     assert_eq!(got, (Some("face".to_string()), Some(true)), "(active field, one curve added)");
+    // Live iso72-location-out s13: the curve's Location typed to 1.5, out of its range, turns ✓ off once applied.
+    let blocked = |cx: &mut TestAppContext, t: &str| {
+        cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("uvParamList.0.uvValue", w, cx))).unwrap();
+        draw(cx, window);
+        let typed: Vec<String> = t.chars().map(|c| c.to_string()).collect();
+        keys(cx, window, &typed.iter().map(String::as_str).chain(["tab"]).collect::<Vec<_>>());
+        draw(cx, window);
+        cx.update(|cx| { let d = dialog.read(cx); (d.range_error(), d.ok_blocked()) })
+    };
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).row_feature().params.array("uvParamList").first().and_then(|it| it.expr("uvValue")).map(|e| e.text.clone()));
+    let before = shown(cx);
+    assert!(before.is_some(), "the new curve has a Location");
+    assert_eq!(blocked(cx, "1.5"), (Some("uvParamList"), true), "Location 1.5");
+    assert_eq!(shown(cx), before, "the preview keeps the curve's last valid Location");
+    assert_eq!(blocked(cx, "0.25").0, None, "Location 0.25");
 }
 
 /// Live fl91-curvature-front s24: an edge's Curvature draws its Adjacent faces inside the Edges field (a click there
