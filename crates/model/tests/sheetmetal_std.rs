@@ -1068,7 +1068,7 @@ fn tab_editing_logic_fills_merge_face_and_offset() {
     let changed = noshape_model::custom::std_feature::editing_logic(&s.ps, index, &ConfigValues::default(), &s.units, &RegenOptions::default(), &ParamValues::default(), &new, &["tabFaces".to_string()], true).expect("editing logic");
     assert!(matches!(changed.get("booleanUnionScope"), Some(ParamValue::Query(q)) if !q.is_empty()), "{changed:?}");
     match changed.get("booleanOffset") {
-        Some(ParamValue::Expr(e)) => assert!(e.cached.is_some_and(|q| (q.value - 2e-5).abs() < 1e-12), "{e:?}"),
+        Some(ParamValue::Expr(e)) => assert_eq!(e.text, "0.02 mm"),
         v => panic!("booleanOffset {v:?} in {changed:?}"),
     }
 }

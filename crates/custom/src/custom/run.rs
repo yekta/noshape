@@ -634,12 +634,14 @@ fn editing_value(i: &mut Interp, cx: &Arc<FsContext>, d: &ParamDecl, v: &Value, 
             let n = v.as_number()? + 0.0;
             ParamValue::Expr(noshape_units::ExprValue { text: format!("{n}"), cached: Some(noshape_units::Quantity::new(n, noshape_units::Dim::UNITLESS)) })
         }
-        ParamKindFs::Num { kind: NumKind::Angle, .. } => ParamValue::Expr(noshape_units::ExprValue::from_quantity(noshape_units::Quantity::new(host::angle_of(v)?, noshape_units::Dim::ANGLE), units)),
-        // A length reads as the client writes a FeatureScript value, in meters (live fv51-conic-rho s8: Conic's Radius
-        // "0.005*m" in its box, "5 mm" out of it; corner-new-edit-reedit s8).
-        ParamKindFs::Num { .. } => {
-            let m = host::length_of(v)? + 0.0;
-            ParamValue::Expr(noshape_units::ExprValue { text: format!("{m}*m"), cached: Some(noshape_units::Quantity::new(m, noshape_units::Dim::LENGTH)) })
+        // A length or angle in the document's units, even in its box (live fv51-variable-too-big s17: the vertex Radius
+        // filletEditLogic fills reads "3 mm" focused; rc68-target-length: "91.693 mm").
+        ParamKindFs::Num { kind, .. } => {
+            let q = match kind {
+                NumKind::Angle => noshape_units::Quantity::new(host::angle_of(v)?, noshape_units::Dim::ANGLE),
+                _ => noshape_units::Quantity::new(host::length_of(v)?, noshape_units::Dim::LENGTH),
+            };
+            ParamValue::Expr(noshape_units::ExprValue::from_quantity(q, units))
         }
         ParamKindFs::Enum { tag, .. } => match v {
             Value::Enum(t, o) if t == tag => ParamValue::Enum(type_info(*tag).members.get(*o as usize)?.to_string()),

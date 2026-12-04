@@ -1992,7 +1992,7 @@ fn routing_curve_process_reads_csv_points() {
     let changed = custom::std_feature::editing_logic_in_clicked((*ctx).clone(), "routingCurve", f.id, &f.name, &fx.units, &p, &p, &[], false, "processInputs").expect("editing logic ran");
     let points = changed.array("points");
     assert_eq!(points.len(), 3, "{changed:?}");
-    assert!(matches!(points[1].get("dx"), Some(ParamValue::Expr(e)) if e.text.contains("30") || e.cached.is_some_and(|q| (q.value - 0.03).abs() < 1e-9)), "{:?}", points[1]);
+    assert!(matches!(points[1].get("dx"), Some(ParamValue::Expr(e)) if e.text.contains("30")), "{:?}", points[1]);
 }
 
 /// Routing curve › Point edit type Multiple: std's triad for the selected points keeps its offset in the hidden multiDx /
