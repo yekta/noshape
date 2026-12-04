@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-04 16:4x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-04 18:5x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,25 +32,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-48 (12-04 16:4x)
-- 5a32f90d LANDED (all of it). TICKETS: RUNNER-ROW fold 4cd8e1120c; UI-SCRIPT-UNLABELLED-DROPDOWN-AND-FLIP +
-  SKETCH-USED-BOX-SELECT ticked ad967165cf (r84 du 20/20, 552/552). Composite owner: r84 co 8/8 (185/185) on main, the WIP
-  patch DROPPED (not needed).
-- Worktree psui = origin/main a903e3cb8b + 6b65f73951 (committed, Mac 76/76: Overrides row × marked `button:x:Overrides:k`;
-  Overrides reads as a selection once any entry shows Frames) + UNCOMMITTED:
-  (a) feature_dialog.rs `activate_entry_query` after a labelled entry's × (+ debug_selector rm-{path}-{k}); test appended to
-      `cut_list_overrides_read_each_title_from_the_applied_text` (untested). Fixes cl100-delete-row s20 focus (r85 on
-      vibex8: cl100 11/12, only that diff).
-  (b) FIELD-FOCUS-AND-TAB ec73-side-face s9: Blur sets `applied_typed` when the text differs from its baseline (Tab on a
-      retyped value is an undo step, as Enter). Test `tab_after_retyping_a_value_is_an_undo_step` (end of
-      dialogs_feel_tests.rs) FAILS before the fix is reached: after focus_field_selected("offsetDistance") ui_focus is
-      still "Faces" (selection 0..0) and "0" doesn't land: End cap's INITIAL_FOCUS Faces keeps the keyboard. Try another
-      draw/run_until_parked before focusing, or click the input; then drop the diagnostics in that test.
-  Mac: /root/psui-scratch/t61.sh (dialogs history fields_feel), t61one.sh (that one test). Edits made during a Mac run: touch.
-- NEXT: get (a)+(b) green on the Mac, commit, replay cl100 (12) + ec73-side-face: `r65 10 cl100` (list-cl100 on vibex9 and
-  vibex8; vibex9 slot often 2 deep behind qa: vibex8 has a warm psui release target now, rm it after, <20 GB). cl100 12/12 ->
-  tick ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS; then land.sh. FIELD-FOCUS-AND-TAB: cs105-tol-small s27 already matches in qa
-  1204-1201 (now s31 = CONSTRAINED-SURFACE-DEVIATION), bs101-magnitude not run since.
-- Then the next feel item (TICKETS psui rows: PARTS-ROW-AFTER-SHOW-ALL, FEATURE-LIST-FOLDER-CLICK, TAG-*).
-- Disk: Mac targets cold-cleared 12-04 (reuse names psui / psui-p0 only). vibex9 ~/tmp/psui lists get pruned.
+## RESUME HERE: NOW-49 (12-04 18:5x)
+- P0 FIRST (lead): Windows CI 47366099557 (release v0.4.84) fails feel_tests a_shown_sketch_curve_reaches_6_75_px_to_its_polyline_as_live:
+  "arc side 1 5.89 px at [502, 384]: ours [Plane(Top)]". Log /tmp/lead/win-rel.log 11250-11870.
+  - Pixel-snap theory (f32 origin giving 501.99997, floor in viewport.rs PickRules::pick / device_px) DISPROVED on the Mac:
+    a test nudge of -2e-4 px breaks 4 other cases with the old code, and 2 (line +1 6.40, arc -1 6.92) even with the snap.
+    It never reproduces Windows' arc +1 case. Snap and nudge dropped.
+  - Current fix, UNCOMMITTED in worktree psui-p0 (branch agent/psui-p0 = origin/main + edit), not yet run: over a Plane
+    (class Plane, not Face) pick_reaching_exact scans only +-radius (5 px), so a sketch line is found only if a drawn pixel
+    lies in that square. A GPU drawing the pick line thinner (WARP) loses the arc 5.89 px off. render renderer.rs: reach tuple
+    gets a 5th `line_scan` (device px); the scan half = max(.., line_scan) when line_exact is finite; viewport passes
+    ceil(LINE_EXACT * scale). Unit test a_line_reaches_its_exact_cap gains a 1 px line 6 px off (taken with exact 6.1, not
+    without). Other classes keep their own explicit distance checks, so the wider square changes only Lines with exact.
+  - NEXT: Mac (worktree name psui-p0, its target now warm): `cargo test -p noshape-render --lib a_line_reaches` + part-studio-ui
+    `feel::` (script /root/psui-scratch/p0arc2.sh runs feel::), then land.sh from psui-p0. Tell the lead it is unproven on Windows
+    (no Windows host); the next Windows CI run confirms it.
+- psui worktree: origin/main + 40d6283b1a (Overrides × mark + query reading) + b037e1491d (activate_entry_query after an
+  Overrides ×; Blur sets applied_typed). Mac 77/77. NOT landed: r86 on vibex9 (15 takes: cl100 + ec73-side-face + fl47 x2)
+  = 12/15, 541/549, and all three targets still differ in the app:
+  cl100-delete-row s20 focus "none" (live field); ec73-side-face s9 undo false; fl47-reorder-above-input s19 tooltip shown.
+  The GPUI tests pass, so the app path differs. ec73: no completion list on either side; baselines only set at input
+  creation (feature_dialog.rs:1914). Next idea: a test closer to the runner (mouse click on the field, secondary-a, "0",
+  clock advanced 2 s, Tab). FEATURE-LIST-FOLDER-CLICK: the folder half is fixed (cd8ac3756a); the tooltip half (2930041f8c
+  row_tip_held on drop) does not hold in the app.
+- TAG-* rows: fixed by f816e6d1f7 (landed 11:22, after qa 1204-1201 ran on d03fca6b). Replay list ~/tmp/psui/list-tg.txt on
+  vibex9 (11 takes): `r65 10 tg` after the P0. The 3 duplicate open TAG rows were dropped (a5b84ad542).
+- PARTS-ROW-AFTER-SHOW-ALL ticked (77cf86691e: qa 1204-1201 pl47 48/48).
+- Then the next feel item from the TICKETS psui rows.
+- Disk: vibex9 ~/agents/psui release target (from r86); vibex8 psui release target (rm when done, <20 GB).
 - bo128 diffs: wall-*/pin-* s12 = SKETCH-CAP-FACE-FRAME-ORIGIN (core); cross-/sphere-sub s26 = live lagging a tab click.
