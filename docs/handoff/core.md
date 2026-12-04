@@ -1,24 +1,30 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-03 23:56 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-04 01:12 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
- QUEUED 155a999b (core-fs): OFFSET-CURVE (+ loop P2 + gusset swept edge) and FILLET SKIP. Reported. After it lands:
-   rm vibex9 ~/agents/core-fs/target.
- FIRST ACTION: core-fr = EXTRUDED-CIRCLE-FRAME (063799604d, 9696f9deab, 07bb9e5619) + f197 fix 987150d23d + TICKETS
-   77255fb01f (docs only). LEAD: land when the gate is CHECK. Everything else is DONE: g++-13 build 0; A/B ALL-SAME
-   on user docs + f197, qa, saved parity fillet sets; ticket set's one diff ACCEPTED by the lead (cli-chamfer-hang-pre
-   Shell 3: -20 R11 wall one face, 52 -> 43 faces, same volume; recorded in the EXTRUDED-CIRCLE-FRAME row).
-   GATE: systemd unit core-gate-9871b (local; started 23:20, ~77 min), `bash tools/bool/gate.sh 987150d23d --host
-   vibex8` from core-fr -> /root/core-scratch/fr/gate-9871.out (full log /root/core-fr-scratch/gate-987150d23.log).
-   (gate.sh deletes the copy it runs from: run it from the worktree.) If the unit died, restart it the same way.
-   On CHECK: cd core-fr && tools/tiers/land.sh, report (<=5 lines) + SHELL-OPEN-END-STEP below. Then rm vibex8
-   ~/agents/core-fr/target, ~/agents/core-fr-gate (gate worktree target), ~/tmp/core-ud/cli-core-{fr,hod}; vibex9
-   ~/agents/core-fr/target.
- NEW (in core-fr's TICKETS commit): P3 SHELL-MIRRORED-WALL-BANDS (live: one R11 face per hole wall, both sides; ours
-   +20 side 10 bands) and P2 SHELL-OPEN-END-STEP: live/core/shell-mirrored-1203 (STEP of the part before Shell 3,
-   live/core/hang-pre-shell3/): live 106127.199 mm³ 31 faces, ours (main too) 104327.199, 43: our cavity steps past
-   x 55 under the opening (x55 wall z-15..0, z0 floor x55..57, x57 wall z0..5, z5 floor x57..60) = exactly the 1800.
-   Live's plane list asked (REQUESTS 12-03 23:5x). Scripts on vibex8 ~/tmp/core-ud: allfaces.py <cli> <doc> <feat>,
-   walkab.py <cliA> <cliB> <doc> (first differing feature), stepout.py, cylall.py (copies in core-scratch/fr/).
+ QUEUED 155a999b (core-fs): OFFSET-CURVE (+ loop P2 + gusset swept edge) and FILLET SKIP. After it lands: rm vibex9
+   ~/agents/core-fs/target. (No other open core Offset curve / Gusset rows: GUSSET-FRAME-CORNER-ERRORS is psui's.)
+ FIRST ACTION 1, core-fr (head 83990eb754): EXTRUDED-CIRCLE-FRAME + f197 987150d23d + TICKETS 77255fb01f + 83990eb754
+   (the first gate FAILed only on crate test blend_section a_later_run_listed_from_its_middle_starts_at_its_free_end:
+   987150d23d reversed asm-scissor-lift's 2nd outline; now a later run starts at its free end nearer where the LAST RUN
+   STARTED; blend_section tests 8/8 incl. new f197 test). LEAD: land when the gate is CHECK and the A/B is ALL-SAME
+   (cli-chamfer-hang-pre's Shell 3 diff accepted). GATE: unit core-gate-8399 (`bash tools/bool/gate.sh 83990eb754
+   --host vibex8` from core-fr) -> /root/core-scratch/fr/gate-8399.out; at 00:44 it was "waiting for another gate on
+   vibex8". A/B: /root/core-scratch/fr/ud-fr8.sh -> ud-fr8b.log (user docs + f197 ALL-SAME; ticket/qa/parity running
+   at 01:10). On CHECK + ALL-SAME: cd core-fr && tools/tiers/land.sh; report (<=5 lines). Then rm vibex8
+   ~/agents/core-fr-gate, ~/tmp/core-ud/cli-core-hod (keep cli-core-fr: core-sh's A/B base).
+ FIRST ACTION 2, core-sh (stacked on core-fr): a7b355c9bc Shell's planes' polytope takes a coplanar faces' half-space
+   once (y 40 split at x ±0.1 sewed it inside out -> regions "invalid result" -> slabs: the +20 R11 bands AND the
+   opening/step). Now regions: 31 faces, 106127.199 mm3 = live exactly, 101 ms (slabs ~1 s). Kernel test
+   coplanar_faces_keep_the_direct_shell; kernel shell tests 49/49 ok. 284c63256b ticks SHELL-MIRRORED-WALL-BANDS and
+   SHELL-OPEN-END-STEP "fixed, to verify". LEAD 01:0x: live's no-opening is Parasolid's rule (offsets meet), withdrew
+   "keep the opening"; close both with this fix once A/B + bool's gate are clean; live's native rebuild request
+   (REQUESTS 12-04 00:18) is confirmation only. Running at 01:10: sh-b9g.log = release cli-core-sh on vibex9, g++-13
+   kernel (g13-sh.sh), scp to vibex8. Then (AFTER ud-fr8 is done: both use/rm ~/tmp/core-ud/{compat,priv}):
+   bash /root/core-scratch/fr/ud-sh8.sh (sh vs cli-core-fr, user/ticket/qa/parity Shell+Fillet+Chamfer sets), then
+   the gate on core-sh's head after core-fr's gate (one gate per host at a time), then land.sh from core-sh.
+   Targets: vibex9 ~/agents/core-sh/target (moved from core-fr's); vibex8 ~/agents/core-fr/target. rm both after.
+   Debug tools (not in repo): core-scratch/fr/chk.cpp, cut1.cpp (built on vibex9 ~/tmp/core-f197), s3dbg.sh,
+   s3faces.py, fedges.py, s3step.py, cylstep.py.
  GUSSET-OFFSET-5-FAILS: matches 58/58 twice on green 22:30 (core-scratch/gu/run1.sh <names>: run.py with
    /root/green/noshape on a private Xvfb :137). Row ticked "to verify" in core-fr.
  - SPEED-CHAMFER-TANGENT-ARC stays OPEN (lead 17:5x): 8c1fb739cc gave 182 vs 197 ms (interleaved 15x A/B, vibex9);
