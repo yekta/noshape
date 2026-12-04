@@ -394,6 +394,18 @@ struct Frame {
     air: bool,
 }
 
+/// The length-weighted middle of a face's edges: where its area lies, roughly, without the centroid's integral.
+fn boundary_middle(face: &Shape) -> Option<DVec3> {
+    let (mut sum, mut w) = (DVec3::ZERO, 0.0);
+    for e in face.edges() {
+        let Ok(i) = e.edge_info() else { continue };
+        let Ok(m) = e.point_at((i.first_param + i.last_param) / 2.0) else { continue };
+        sum += (i.start + i.end + 2.0 * m) * (i.length / 4.0);
+        w += i.length;
+    }
+    (w > 0.0).then(|| sum / w)
+}
+
 fn frame_at(body: &Shape, faces: [&Shape; 2], p: DVec3, tangent: DVec3, scale: f64) -> FResult<Frame> {
     let d = scale * 1e-4;
     let mut u = [DVec3::ZERO; 2];
@@ -416,13 +428,15 @@ fn frame_at(body: &Shape, faces: [&Shape; 2], p: DVec3, tangent: DVec3, scale: f
             ([], [false, true]) => vec![-1.0],
             _ => sides,
         };
-        // (Undecided, both a step from a face's corner or both on it: the side its centroid is on. A concave corner's
-        // section went into the material otherwise: c2-extension-spring's Curvature fillet.)
+        // (Undecided, both a step from a face's corner or both on it: the side its boundary's middle is on, else its
+        // centroid's (an area integral: 1.07 s on c2-impeller-loft's Stroemungskanal face). A concave corner's section
+        // went into the material otherwise: c2-extension-spring's Curvature fillet.)
+        let side_of = |c: DVec3| ((c - p).dot(dir).abs() > d).then(|| (c - p).dot(dir).signum());
         let sides = match sides.as_slice() {
             [_] => sides,
-            _ => match faces[i].centroid() {
-                Ok(c) if (c - p).dot(dir).abs() > d => vec![(c - p).dot(dir).signum()],
-                _ => vec![1.0, -1.0],
+            _ => match boundary_middle(faces[i]).and_then(side_of).or_else(|| faces[i].centroid().ok().and_then(side_of)) {
+                Some(su) => vec![su],
+                None => vec![1.0, -1.0],
             },
         };
         'search: for su in sides {
