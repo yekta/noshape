@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape, depth batch 163 (12-04 20:15 UTC): which entity moves when Symmetric, Concentric, Midpoint, Parallel and Perpendicular are applied, by pick order",
+ "takes": {
+  "cn163-sym-points": "the second point moves to the mirror of the first: (15.1, 10.1) -> (9.9, 5.1), the first stays at (-9.9, 5.1); one MIRROR",
+  "cn163-sym-line-first": "the axis picked first gives the same result: the second point moves to (9.9, 5.1), the first stays; one MIRROR",
+  "cn163-sym-circles": "the second circle moves to the mirror of the first, centre (14.9, 10.1), and its radius becomes 5 (equal to the first's); one MIRROR",
+  "cn163-sym-lines": "the second line is made to lie on the mirror of the first: it becomes (19.8, 0)-(23.0, -3.2), on the line through the mirrored ends (19.8, 0) and (9.9, 10.1), but its other end is not mirrored (length 4.5); the first line stays; one MIRROR",
+  "cn163-concentric-circles": "the second circle's centre moves to the first's: (25.1, 5.1) -> (0, 0), radius 4.1 kept; one CONCENTRIC",
+  "cn163-concentric-reverse": "picking the second circle first gives the same result: its centre moves to (0, 0) and the first circle (centre on the origin) stays; one CONCENTRIC",
+  "cn163-concentric-arc": "the arc's centre moves to the circle's centre (0, 0), the arc's radius 11.2 kept, the circle stays; one CONCENTRIC",
+  "cn163-midpoint-point-line": "the point moves to the line's midpoint (20.1, 0); the line stays; one MIDPOINT",
+  "cn163-midpoint-line-point": "the line picked first gives the same result: the point moves to (20.1, 0), the line stays; one MIDPOINT",
+  "cn163-midpoint-end-line": "both lines move: the first shortens to (0, 0)-(20.4, 0) (its start on the origin stays) and the second slides down whole to (10.2, 0)-(10.2, 20.1), its end on the first's midpoint; one MIDPOINT",
+  "cn163-parallel-order": "the line picked first turns: (0, 10.1)-(30.0, 25.2) becomes (0, 10.1)-(33.6, 10.1), turning about its start and keeping its length; the other stays; one PARALLEL",
+  "cn163-perpendicular-order": "the line picked second turns: (10.2, 5.1)-(30.0, 25.2) becomes vertical (5.2, 7.2)-(5.2, 35.4), keeping its length 28.2 but not either end; the first line stays; one PERPENDICULAR"
+ }
+}
