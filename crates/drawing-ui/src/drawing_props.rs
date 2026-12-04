@@ -88,7 +88,7 @@ pub struct ViewProps {
     /// Child views: Sheet scale (not Parent scale) while `scale` is None.
     sheet_scale: bool,
     scale_input: Entity<InputState>,
-    rotation: Entity<InputState>,
+    pub(crate) rotation: Entity<InputState>,
     /// Rotation angle › reverse direction (the angle turns clockwise).
     rot_reverse: bool,
     /// Suppress alignment with parent (child views).
@@ -108,7 +108,7 @@ pub struct ViewProps {
     asm_position: Option<AsmPosition>,
     display: Option<DisplayChoice>,
     sheet: usize,
-    name: Entity<InputState>,
+    pub(crate) name: Entity<InputState>,
     view_label: bool,
     label: Entity<InputState>,
     /// Section / detail views: the label's Prefix and Suffix (live asbv-97;
@@ -609,19 +609,31 @@ impl DrawingEditor {
             }
         })
         .detach();
+        let rot_text = format!("{}", (deg * 1000.0).round() / 1000.0);
+        let rotation = input(rot_text.clone(), window, cx);
+        // Not editable here (a parent or children): the field takes no typing (live vp136-cancel: typed 30, it reads 0).
+        cx.subscribe_in(&rotation, window, move |this, state, ev: &InputEvent, window, cx| {
+            let fixed = this.view_props.as_ref().is_some_and(|p| !this.view_rotation_editable(p));
+            if matches!(ev, InputEvent::Change) && fixed && state.read(cx).value().as_ref() != rot_text {
+                let t = rot_text.clone();
+                state.update(cx, |s, cx| s.set_value(t, window, cx));
+            }
+        })
+        .detach();
         self.view_props = Some(ViewProps {
             view: id,
             orientation: match &v.kind {
                 ViewKind::Base { orientation, .. } => Some(*orientation),
-                // Its parent on another sheet (Move to sheet): its orientation is a choice too (live workflows-1123 11 s13).
-                ViewKind::Projected { .. } if self.current_sheet().linked_parent(id).is_some() => views::standard_orientation(&self.drawing, self.current_sheet(), id),
+                // A projected view's: a pick turns its base so that it shows that one (live vp136-projected-orientation);
+                // its parent on another sheet (Move to sheet), it becomes a base view (live workflows-1123 11 s13).
+                ViewKind::Projected { .. } => views::standard_orientation(&self.drawing, self.current_sheet(), id),
                 _ => None,
             },
             named: v.named_view.clone(),
             scale: v.scale,
             sheet_scale: v.sheet_scale,
             scale_input,
-            rotation: input(format!("{}", (deg * 1000.0).round() / 1000.0), window, cx),
+            rotation,
             rot_reverse: false,
             unaligned: v.unaligned,
             parent_cut: v.cut_from_section,
@@ -795,7 +807,7 @@ impl DrawingEditor {
         // Child views: "(Sheet)" links to the sheet's scale, "(Parent)" to the parent's.
         let sheet_scale = if typed.ends_with("(Sheet)") { true } else if typed.ends_with("(Parent)") { false } else { p.sheet_scale && scale.is_none() };
         // Rotation angle: 0–360; the reverse button turns it clockwise.
-        let rotation = p.rotation.read(cx).value().trim().trim_end_matches('°').parse::<f64>().ok().filter(|a| (0.0..=360.0).contains(a)).map(|a| if p.rot_reverse { -a } else { a });
+        let rotation = p.rotation.read(cx).value().trim().trim_end_matches('°').parse::<f64>().ok().filter(|a| (0.0..=360.0).contains(a) && self.view_rotation_editable(p)).map(|a| if p.rot_reverse { -a } else { a });
         let simplification = p.simplification.map(|k| crate::drawing_insert::parse_simplification(k, &p.simp_value.read(cx).value(), self.drawing.units_mm).unwrap_or(k));
         noshape_ops::drawing::ViewPropValues {
             orientation: p.orientation,
@@ -1140,14 +1152,9 @@ impl DrawingEditor {
         }
         let can_rotate = self.view_rotation_editable(props);
         let rev = props.rot_reverse;
-        let angle = if can_rotate {
-            field(&props.rotation)
-        } else {
-            div().h(px(25.)).pl(px(3.)).pt(px(5.)).border_b_1().border_color(line).text_size(px(13.33)).text_color(field_ink).child(format!("{}", (v.rotation.to_degrees().rem_euclid(360.0) * 1000.0).round() / 1000.0)).into_any_element()
-        };
         let rotation = h_flex()
             .gap(px(6.))
-            .child(div().w(px(120.)).flex_none().when(!can_rotate, |d| d.opacity(0.5)).child(angle))
+            .child(crate::ui_script::mark(div().w(px(120.)).flex_none().when(!can_rotate, |d| d.opacity(0.5)), || "field:Rotation angle".into()).child(field(&props.rotation)))
             .child(
                 div()
                     .id("vp-rot-reverse")

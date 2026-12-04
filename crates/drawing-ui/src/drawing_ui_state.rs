@@ -187,7 +187,14 @@ impl DrawingEditor {
 
     /// A view's name as its properties show it: its orientation (a projected view's: what it looks along), a
     /// section's "Section" (live 2063), a detail's "Detail".
+    /// Its Name as typed in View properties (live vp136-name-duplicate: two views may share one), else its kind's.
     pub fn ui_view_name(&self, id: ViewId) -> String {
+        let drawing = self.display();
+        let named = drawing.sheets.get(self.sheet).and_then(|s| s.view(id)).and_then(|v| v.name.clone());
+        named.unwrap_or_else(|| self.ui_kind_name(id))
+    }
+
+    fn ui_kind_name(&self, id: ViewId) -> String {
         let drawing = self.display();
         let Some(sheet) = drawing.sheets.get(self.sheet) else { return String::new() };
         let Some(v) = sheet.view(id) else { return String::new() };
@@ -208,7 +215,7 @@ impl DrawingEditor {
         match &v.kind {
             ViewKind::Base { orientation: ViewOrientation::Isometric, .. } => "isometric",
             ViewKind::Base { .. } => "base",
-            ViewKind::Projected { .. } if self.ui_view_name(id) == "Isometric" => "isometric",
+            ViewKind::Projected { .. } if self.ui_kind_name(id) == "Isometric" => "isometric",
             ViewKind::Projected { .. } => "projected",
             ViewKind::Section { .. } | ViewKind::AlignedSection { .. } => "section",
             ViewKind::Detail { .. } => "detail",
@@ -331,7 +338,8 @@ impl DrawingEditor {
                 // (An aligned section's too: live names its parent, drw-aligned-section-edit.)
                 let parent = sheet.parent_of(v.id).filter(|p| !p.is_ghost()).map(|p| self.ui_view_name(p));
                 let pl = self.placement(v.id);
-                let scale = pl.map(|p| noshape_model::drawing::sheet::format_scale(p.scale));
+                // The data's, not Enter's preview in View properties (live vp136-scale-ratio: views change only at OK).
+                let scale = pl.map(|_| noshape_model::drawing::sheet::format_scale(views::view_scale(sheet, v.id)));
                 // Live2 16:46: the centre of the view's frame, sheet mm (the frame's margin is even all round).
                 let position = pl.map(|p| tenths([(p.min[0] + p.max[0]) / 2.0, (p.min[1] + p.max[1]) / 2.0])).map(mm);
                 json!({ "name": self.ui_view_name(v.id), "kind": self.ui_view_kind(v.id), "position": position, "parent": parent, "scale": scale, "brokenOut": v.broken_out.len() })

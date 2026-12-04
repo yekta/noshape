@@ -662,6 +662,16 @@ pub fn apply_view_props(doc: &Document, d: &mut Drawing, sheet: usize, id: ViewI
     if let Some(r) = p.rotation_deg {
         noshape_scene::drawing_tools::view_edit::set_view_rotation(&mut d.sheets[sheet], id, r.to_radians());
     }
+    // A projected view given another orientation: its base turns so that it shows that one, the family following
+    // (live vp136-projected-orientation).
+    if let (ViewKind::Projected { .. }, Some(n)) = (&old.kind, p.orientation)
+        && d.sheets[sheet].linked_parent(id).is_none()
+        && views::standard_orientation(d, &d.sheets[sheet], id) != Some(n)
+        && let Some(r) = views::reoriented_base(d, &d.sheets[sheet], id, n)
+        && let Some(b) = d.sheets[sheet].view_mut(r.base)
+    {
+        noshape_scene::drawing_tools::view_edit::set_base_frame(b, r.orientation, r.frame);
+    }
     // A view whose parent is on another sheet (Move to sheet) given another orientation: a base view of its own
     // (live workflows-1123 11 s13: its View orientation is a dropdown).
     let rebased_view = match (&old.kind, p.orientation) {

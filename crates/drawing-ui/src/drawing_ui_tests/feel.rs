@@ -4314,6 +4314,56 @@ fn a_view_moved_off_its_parents_sheet_is_apart_from_it(cx: &mut TestAppContext) 
     assert!(matches!(kind, Some(noshape_model::drawing::ViewKind::Base { orientation, .. }) if orientation == other), "{kind:?}");
 }
 
+/// Live vp136: a projected view's View properties has a View orientation dropdown (another pick turns its base, the
+/// family following, the view still projected); Name accepts another view's name; Rotation angle is a field that
+/// takes no typing on a view with children.
+#[gpui::test]
+fn view_properties_orientation_name_and_rotation_as_live(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{ViewKind, ViewOrientation};
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-vp136");
+    real_sheet(cx, window, &editor);
+    let (base, child) = cx.update(|cx| {
+        let s = editor.read(cx).current_sheet();
+        let base = s.views.iter().find(|v| matches!(v.kind, ViewKind::Base { .. })).map(|v| v.id).expect("a base view");
+        let child = s.views.iter().find(|v| matches!(v.kind, ViewKind::Projected { .. }) && noshape_model::drawing::views::standard_orientation(&editor.read(cx).drawing, s, v.id).is_some()).map(|v| v.id).expect("a projected view");
+        (base, child)
+    });
+    let shown = cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+        e.open_view_props(child, w, cx);
+        e.view_props.as_ref().and_then(|p| p.orientation)
+    })).unwrap();
+    let shown = shown.expect("a projected view's orientation is a choice");
+    let other = if shown == ViewOrientation::Top { ViewOrientation::Bottom } else { ViewOrientation::Top };
+    let base_name = cx.update(|cx| editor.read(cx).ui_view_name(base));
+    let after = cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+        if let Some(p) = e.view_props.as_mut() {
+            p.orientation = Some(other);
+            p.name.update(cx, |s, cx| s.set_value(base_name.clone(), w, cx));
+        }
+        e.apply_view_props(cx);
+        let s = e.current_sheet();
+        (s.view(child).map(|v| matches!(v.kind, ViewKind::Projected { .. })), noshape_model::drawing::views::standard_orientation(&e.drawing, s, child))
+    })).unwrap();
+    assert_eq!(after, (Some(true), Some(other)), "still projected, showing {other:?}");
+    let name = cx.update(|cx| editor.read(cx).ui_view_name(child));
+    assert_eq!(name, base_name, "the base's name taken by its child");
+    // The base, with children: typed 30 in Rotation angle, the field still reads its angle and OK keeps it.
+    let rot = cx.update(|cx| editor.read(cx).current_sheet().view(base).map(|v| v.rotation));
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_view_props(base, w, cx))).unwrap();
+    let field = cx.update(|cx| editor.read(cx).view_props.as_ref().map(|p| p.rotation.clone())).expect("open");
+    let before = cx.update(|cx| field.read(cx).value().to_string());
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| w.focus(&field.focus_handle(cx), cx)).unwrap();
+    let mut v = VisualTestContext::from_window(window, cx);
+    v.simulate_keystrokes("secondary-a");
+    v.simulate_input("30");
+    cx.run_until_parked();
+    assert_eq!(cx.update(|cx| field.read(cx).value().to_string()), before, "the field takes no typing");
+    cx.update(|cx| editor.update(cx, |e, cx| e.apply_view_props(cx)));
+    assert_eq!(cx.update(|cx| editor.read(cx).current_sheet().view(base).map(|v| v.rotation)), rot);
+}
+
 /// Live drw-drag-feel-1122 N and L: a hovered note with a leader keeps its text plain (no tan box); its leader's end
 /// dragged over another view edge lights that edge orange (no view frame, the old edge not lit blue), and released on
 /// the empty sheet leaves the note selected.
@@ -4449,6 +4499,9 @@ fn enter_in_view_properties_scale_previews_until_ok(cx: &mut TestAppContext) {
     let at = |x: (f64, bool), scale: f64, label: bool| (x.0 - scale).abs() < 1e-9 && x.1 == label;
     assert!(children.iter().all(|c| at(shown(cx, true, *c), sheet * 2.0, true)), "its projected children follow, labelled");
     assert_eq!(shown(cx, false, front).0, before, "the drawing unchanged until ✓");
+    let (states, name) = cx.update(|cx| (editor.read(cx).ui_drawing_state(cx)["views"].clone(), editor.read(cx).ui_view_name(front)));
+    let front_scale = states.as_array().and_then(|a| a.iter().find(|v| v["name"] == name.as_str())).map(|v| v["scale"].clone());
+    assert_eq!(front_scale, Some(json!(format_scale(before))), "live's recorder reads the data's scale till ✓ (vp136-scale-ratio)");
     cx.update(|cx| editor.update(cx, |e, cx| e.apply_view_props(cx)));
     draw(cx, window);
     assert!(at(shown(cx, false, front), sheet * 2.0, true), "✓ keeps it");
