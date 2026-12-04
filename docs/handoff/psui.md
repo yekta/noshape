@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-04 16:3x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-04 16:4x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-48 (12-04 16:3x)
+## RESUME HERE: NOW-48 (12-04 16:4x)
 - 5a32f90d LANDED (all of it). TICKETS: RUNNER-ROW fold 4cd8e1120c; UI-SCRIPT-UNLABELLED-DROPDOWN-AND-FLIP +
   SKETCH-USED-BOX-SELECT ticked ad967165cf (r84 du 20/20, 552/552). Composite owner: r84 co 8/8 (185/185) on main, the WIP
   patch DROPPED (not needed).
