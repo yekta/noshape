@@ -1,23 +1,23 @@
 {
  "scenario": "drw-dimension-dblclick-precision",
- "recorded": "2026-11-15T20:55:27.972Z",
+ "recorded": "2026-12-04T10:55:04.868Z",
  "app": {
   "name": "live",
-  "version": "web runtime 303901ce5388bd1d8370",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   1079
+   992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-15.4"
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "a1e7207bcd206771836609af",
-  "workspace": "6d6324b30f07aa9904363635",
-  "element": "97c53a7653ea0f505430f5ee",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "e03ba1dbcea5dbe5e8065221",
   "start": "block-drawing",
-  "startElement": "fec75b9b8f06f7e2fe8fa56f",
-  "runner": "live2 .nstate-uip-1.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -98,7 +98,20 @@
     }
    ],
    "annotations": [],
-   "selection": []
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
   }
  },
  "steps": [
@@ -111,7 +124,15 @@
     }
    },
    "ok": true,
+   "ti": 216319,
+   "tmove": 216430,
+   "moves": 1,
+   "tdown": 216739,
    "at": [
+    492,
+    60
+   ],
+   "atExact": [
     492,
     60
    ],
@@ -194,10 +215,24 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 229944
+   "t": 242713,
+   "te": 242714
   },
   {
    "step": 2,
@@ -215,9 +250,17 @@
     }
    },
    "ok": true,
+   "ti": 242714,
+   "tmove": 243926,
+   "moves": 1,
+   "tdown": 244235,
    "at": [
-    727,
-    672
+    749,
+    619
+   ],
+   "atExact": [
+    749.26,
+    618.60553357194
    ],
    "state": {
     "focus": {
@@ -303,10 +346,24 @@
        "kind": "EDGE",
        "owner": "Front"
       }
-     ]
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 257445
+   "t": 270976,
+   "te": 270976
   },
   {
    "step": 3,
@@ -324,9 +381,17 @@
     }
    },
    "ok": true,
+   "ti": 270976,
+   "tmove": 271966,
+   "moves": 1,
+   "tdown": 272262,
    "at": [
-    727,
-    637
+    749,
+    587
+   ],
+   "atExact": [
+    749.26,
+    587.2812672870439
    ],
    "state": {
     "focus": {
@@ -412,14 +477,28 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 283614
+   "t": 298524,
+   "te": 298524
   },
   {
    "step": 4,
@@ -428,6 +507,7 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 298524,
    "pointer": {
     "at": [
      830,
@@ -436,6 +516,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
+   "tdown": 298528,
    "state": {
     "focus": {
      "kind": "other",
@@ -520,14 +601,28 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 310348
+   "t": 325253,
+   "te": 325253
   },
   {
    "step": 5,
@@ -538,9 +633,17 @@
     }
    },
    "ok": true,
+   "ti": 325253,
+   "tmove": 338680,
+   "moves": 1,
+   "tdown": 338972,
    "at": [
-    727,
-    637
+    749,
+    587
+   ],
+   "atExact": [
+    749.26,
+    586.8245083299682
    ],
    "state": {
     "focus": {
@@ -666,158 +769,31 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 349706
+   "t": 365080,
+   "te": 365080
   },
   {
    "step": 6,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 800
-   },
-   "ok": true,
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "iframe"
-    },
-    "dialog": {
-     "kind": "palette",
-     "title": "Dimension palette",
-     "fields": [
-      {
-       "label": "Text above",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Prefix",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Quantity",
-       "kind": "combo",
-       "value": "1.575"
-      },
-      {
-       "label": "Value",
-       "kind": "text",
-       "value": null
-      },
-      {
-       "label": "Units",
-       "kind": "select",
-       "value": "(in)"
-      },
-      {
-       "label": "Suffix",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Text below",
-       "kind": "input",
-       "value": ""
-      }
-     ]
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [],
-     "rollbackAfter": null
-    },
-    "parts": [],
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": {
-     "tab": "Part 1 Drawing 1",
-     "sheet": "Sheet1",
-     "sheets": [
-      "Sheet1"
-     ],
-     "tool": null,
-     "views": [
-      {
-       "name": "Front",
-       "kind": "base",
-       "position": [
-        81,
-        81
-       ],
-       "parent": null,
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Isometric",
-       "kind": "isometric",
-       "position": [
-        198.4,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Right",
-       "kind": "projected",
-       "position": [
-        198.4,
-        81
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Top",
-       "kind": "projected",
-       "position": [
-        81,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      }
-     ],
-     "annotations": [
-      {
-       "kind": "dimension",
-       "text": "1.575",
-       "position": [
-        81,
-        94.2
-       ]
-      }
-     ],
-     "selection": []
-    }
-   },
-   "t": 376666
-  },
-  {
-   "step": 7,
    "do": {
     "do": "click",
     "on": {
@@ -825,9 +801,17 @@
     }
    },
    "ok": true,
+   "ti": 365080,
+   "tmove": 365202,
+   "moves": 1,
+   "tdown": 365508,
    "at": [
-    940,
-    651
+    961,
+    601
+   ],
+   "atExact": [
+    961,
+    601
    ],
    "state": {
     "focus": {
@@ -987,17 +971,31 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 402357
+   "t": 392227,
+   "te": 392227
   },
   {
-   "step": 8,
+   "step": 7,
    "do": {
     "do": "click",
     "on": {
@@ -1005,9 +1003,17 @@
     }
    },
    "ok": true,
+   "ti": 392227,
+   "tmove": 392363,
+   "moves": 2,
+   "tdown": 393504,
    "at": [
-    917,
-    707
+    938,
+    657
+   ],
+   "atExact": [
+    938.1953125,
+    657.2578125
    ],
    "state": {
     "focus": {
@@ -1133,77 +1139,59 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 428339
+   "t": 420194,
+   "te": 420194
   },
   {
-   "step": 9,
+   "step": 8,
    "do": {
     "do": "click",
     "on": {
      "sheet_point": [
-      150,
-      110
+      20,
+      200
      ]
     }
    },
    "ok": true,
+   "ti": 420194,
+   "tmove": 421561,
+   "moves": 1,
+   "tdown": 421931,
    "at": [
-    1023,
-    569
+    510,
+    172
+   ],
+   "atExact": [
+    510.3106657122405,
+    172.2569792412312
    ],
    "state": {
     "focus": {
      "kind": "other",
      "tag": "iframe"
     },
-    "dialog": {
-     "kind": "palette",
-     "title": "Dimension palette",
-     "fields": [
-      {
-       "label": "Text above",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Prefix",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Quantity",
-       "kind": "combo",
-       "value": "1.6"
-      },
-      {
-       "label": "Value",
-       "kind": "text",
-       "value": null
-      },
-      {
-       "label": "Units",
-       "kind": "select",
-       "value": "(in)"
-      },
-      {
-       "label": "Suffix",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Text below",
-       "kind": "input",
-       "value": ""
-      }
-     ]
-    },
+    "dialog": null,
     "dialogs": [],
     "panels": null,
     "list": null,
@@ -1279,17 +1267,187 @@
      "annotations": [
       {
        "kind": "dimension",
-       "text": "1.575",
+       "text": "1.6",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 454815
+   "t": 448494,
+   "te": 448494
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "shot",
+    "name": "away"
+   },
+   "ok": true,
+   "ti": 448495,
+   "shot": "/root/live-scratch/uipshots/drw-dimension-dblclick-precision-away.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "dimension",
+       "text": "1.6",
+       "position": [
+        81,
+        94.1
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 475167,
+   "te": 475167,
+   "liveRead": [
+    {
+     "read": "dimread",
+     "result": {
+      "t": 1796381989823,
+      "dimensions": [
+       {
+        "kind": "pointToPointDimension",
+        "displayedValue": "1.6",
+        "measurement": 1.5748031496062995,
+        "formatting": {
+         "dimdec": 1,
+         "dimlim": false,
+         "dimpost": "",
+         "dimtm": 0,
+         "dimtol": false,
+         "dimtp": 0,
+         "type": "Onshape::Formatting::Dimension"
+        },
+        "isPrecisionOverridden": true,
+        "precision": 1,
+        "tolerance": {
+         "type": "None"
+        },
+        "unit": {
+         "dualPrecision": 2,
+         "dualUnit": "Millimeter",
+         "isDualPrecisionOverridden": false,
+         "isDualUnitOverridden": false,
+         "isDualUnitVisible": false,
+         "isUnitOverridden": false,
+         "isVisible": false,
+         "unit": "Inches"
+        }
+       }
+      ]
+     }
+    }
+   ]
   }
- ]
+ ],
+ "t0_epoch_ms": 1796381503078
 }

@@ -1,23 +1,23 @@
 {
  "scenario": "drw-dimension-tolerance-symmetrical",
- "recorded": "2026-11-15T21:03:10.299Z",
+ "recorded": "2026-12-04T11:50:42.355Z",
  "app": {
   "name": "live",
-  "version": "web runtime 303901ce5388bd1d8370",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   1079
+   992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-15.4"
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "a1e7207bcd206771836609af",
-  "workspace": "6d6324b30f07aa9904363635",
-  "element": "b19737451e43e3b9ceb48b49",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "e0988c87977b57234ac1f9d2",
   "start": "block-drawing",
-  "startElement": "fec75b9b8f06f7e2fe8fa56f",
-  "runner": "live2 .nstate-uip-1.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -45,7 +45,7 @@
   "tooltip": null,
   "sketch": null,
   "drawing": {
-   "tab": "Part 1 Drawing 1",
+   "tab": "Part 1 Drawing 1 (2)",
    "sheet": "Sheet1",
    "sheets": [
     "Sheet1"
@@ -98,7 +98,20 @@
     }
    ],
    "annotations": [],
-   "selection": []
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
   }
  },
  "steps": [
@@ -111,7 +124,15 @@
     }
    },
    "ok": true,
+   "ti": 218229,
+   "tmove": 218322,
+   "moves": 1,
+   "tdown": 218632,
    "at": [
+    492,
+    60
+   ],
+   "atExact": [
     492,
     60
    ],
@@ -141,7 +162,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -194,10 +215,24 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 227742
+   "t": 244409,
+   "te": 244409
   },
   {
    "step": 2,
@@ -215,9 +250,17 @@
     }
    },
    "ok": true,
+   "ti": 244409,
+   "tmove": 245534,
+   "moves": 1,
+   "tdown": 245840,
    "at": [
-    727,
-    672
+    749,
+    619
+   ],
+   "atExact": [
+    749.26,
+    618.60553357194
    ],
    "state": {
     "focus": {
@@ -245,7 +288,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -303,10 +346,24 @@
        "kind": "EDGE",
        "owner": "Front"
       }
-     ]
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 254635
+   "t": 272173,
+   "te": 272173
   },
   {
    "step": 3,
@@ -324,9 +381,17 @@
     }
    },
    "ok": true,
+   "ti": 272173,
+   "tmove": 273169,
+   "moves": 1,
+   "tdown": 273463,
    "at": [
-    727,
-    637
+    749,
+    587
+   ],
+   "atExact": [
+    749.26,
+    587.2812672870439
    ],
    "state": {
     "focus": {
@@ -354,7 +419,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -412,14 +477,28 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 281157
+   "t": 300348,
+   "te": 300348
   },
   {
    "step": 4,
@@ -428,6 +507,7 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 300348,
    "pointer": {
     "at": [
      830,
@@ -436,6 +516,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
+   "tdown": 300354,
    "state": {
     "focus": {
      "kind": "other",
@@ -462,7 +543,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -520,14 +601,28 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 308031
+   "t": 327652,
+   "te": 327652
   },
   {
    "step": 5,
@@ -538,9 +633,17 @@
     }
    },
    "ok": true,
+   "ti": 327652,
+   "tmove": 341608,
+   "moves": 1,
+   "tdown": 341906,
    "at": [
-    727,
-    637
+    749,
+    587
+   ],
+   "atExact": [
+    749.26,
+    586.8245083299682
    ],
    "state": {
     "focus": {
@@ -608,7 +711,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -666,158 +769,31 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 347107
+   "t": 367529,
+   "te": 367529
   },
   {
    "step": 6,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 800
-   },
-   "ok": true,
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "iframe"
-    },
-    "dialog": {
-     "kind": "palette",
-     "title": "Dimension palette",
-     "fields": [
-      {
-       "label": "Text above",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Prefix",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Quantity",
-       "kind": "combo",
-       "value": "1.575"
-      },
-      {
-       "label": "Value",
-       "kind": "text",
-       "value": null
-      },
-      {
-       "label": "Units",
-       "kind": "select",
-       "value": "(in)"
-      },
-      {
-       "label": "Suffix",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Text below",
-       "kind": "input",
-       "value": ""
-      }
-     ]
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [],
-     "rollbackAfter": null
-    },
-    "parts": [],
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": {
-     "tab": "Part 1 Drawing 1",
-     "sheet": "Sheet1",
-     "sheets": [
-      "Sheet1"
-     ],
-     "tool": null,
-     "views": [
-      {
-       "name": "Front",
-       "kind": "base",
-       "position": [
-        81,
-        81
-       ],
-       "parent": null,
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Isometric",
-       "kind": "isometric",
-       "position": [
-        198.4,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Right",
-       "kind": "projected",
-       "position": [
-        198.4,
-        81
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Top",
-       "kind": "projected",
-       "position": [
-        81,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      }
-     ],
-     "annotations": [
-      {
-       "kind": "dimension",
-       "text": "1.575",
-       "position": [
-        81,
-        94.2
-       ]
-      }
-     ],
-     "selection": []
-    }
-   },
-   "t": 373454
-  },
-  {
-   "step": 7,
    "do": {
     "do": "click",
     "on": {
@@ -825,9 +801,17 @@
     }
    },
    "ok": true,
+   "ti": 367530,
+   "tmove": 367633,
+   "moves": 1,
+   "tdown": 367940,
    "at": [
-    940,
-    651
+    961,
+    601
+   ],
+   "atExact": [
+    961,
+    601
    ],
    "state": {
     "focus": {
@@ -929,7 +913,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -987,17 +971,31 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 398901
+   "t": 393251,
+   "te": 393251
   },
   {
-   "step": 8,
+   "step": 7,
    "do": {
     "do": "click",
     "on": {
@@ -1005,9 +1003,17 @@
     }
    },
    "ok": true,
+   "ti": 393251,
+   "tmove": 393324,
+   "moves": 2,
+   "tdown": 394453,
    "at": [
-    917,
-    733
+    938,
+    683
+   ],
+   "atExact": [
+    938.1953125,
+    683.4296875
    ],
    "state": {
     "focus": {
@@ -1075,7 +1081,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1133,17 +1139,31 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 424634
+   "t": 420381,
+   "te": 420381
   },
   {
-   "step": 9,
+   "step": 8,
    "do": {
     "do": "click",
     "on": {
@@ -1151,9 +1171,17 @@
     }
    },
    "ok": true,
+   "ti": 420381,
+   "tmove": 420483,
+   "moves": 1,
+   "tdown": 420826,
    "at": [
-    978,
-    651
+    999,
+    601
+   ],
+   "atExact": [
+    998.5,
+    601
    ],
    "state": {
     "focus": {
@@ -1261,7 +1289,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1319,17 +1347,31 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 450568
+   "t": 446886,
+   "te": 446886
   },
   {
-   "step": 10,
+   "step": 9,
    "do": {
     "do": "click",
     "on": {
@@ -1337,9 +1379,17 @@
     }
    },
    "ok": true,
+   "ti": 446886,
+   "tmove": 446956,
+   "moves": 2,
+   "tdown": 448066,
    "at": [
-    1038,
-    707
+    1059,
+    657
+   ],
+   "atExact": [
+    1059.1953125,
+    657.2578125
    ],
    "state": {
     "focus": {
@@ -1407,7 +1457,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1465,17 +1515,31 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 477089
+   "t": 473516,
+   "te": 473516
   },
   {
-   "step": 11,
+   "step": 10,
    "do": {
     "do": "click",
     "on": {
@@ -1483,9 +1547,17 @@
     }
    },
    "ok": true,
+   "ti": 473516,
+   "tmove": 473625,
+   "moves": 1,
+   "tdown": 473921,
    "at": [
-    1062,
-    651
+    1083,
+    601
+   ],
+   "atExact": [
+    1082.5,
+    601
    ],
    "state": {
     "focus": {
@@ -1553,7 +1625,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1611,22 +1683,37 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 503679
+   "t": 499879,
+   "te": 499879
   },
   {
-   "step": 12,
+   "step": 11,
    "do": {
     "do": "key",
     "key": "mod+a"
    },
    "ok": true,
+   "ti": 499879,
    "pointer": {
     "at": [
      830,
@@ -1701,7 +1788,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1759,22 +1846,38 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 529074
+   "t": 526691,
+   "te": 526691
   },
   {
-   "step": 13,
+   "step": 12,
    "do": {
     "do": "type",
     "text": ".01"
    },
    "ok": true,
+   "ti": 526691,
+   "tdown": 526691,
    "state": {
     "focus": {
      "kind": "other",
@@ -1841,7 +1944,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1899,22 +2002,37 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 553903
+   "t": 553018,
+   "te": 553018
   },
   {
-   "step": 14,
+   "step": 13,
    "do": {
     "do": "key",
     "key": "Enter"
    },
    "ok": true,
+   "ti": 553018,
    "pointer": {
     "at": [
      830,
@@ -1923,6 +2041,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
+   "tdown": 553022,
    "state": {
     "focus": {
      "kind": "other",
@@ -1989,7 +2108,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2047,77 +2166,59 @@
        "text": "1.575",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 579418
+   "t": 579659,
+   "te": 579659
   },
   {
-   "step": 15,
+   "step": 14,
    "do": {
     "do": "click",
     "on": {
      "sheet_point": [
-      150,
-      110
+      20,
+      200
      ]
     }
    },
    "ok": true,
+   "ti": 579659,
+   "tmove": 580709,
+   "moves": 1,
+   "tdown": 581014,
    "at": [
-    1023,
-    569
+    510,
+    172
+   ],
+   "atExact": [
+    510.3106657122405,
+    172.2569792412312
    ],
    "state": {
     "focus": {
      "kind": "other",
      "tag": "iframe"
     },
-    "dialog": {
-     "kind": "palette",
-     "title": "Dimension palette",
-     "fields": [
-      {
-       "label": "Text above",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Prefix",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Quantity",
-       "kind": "combo",
-       "value": "1.57"
-      },
-      {
-       "label": "Value",
-       "kind": "text",
-       "value": null
-      },
-      {
-       "label": "Units",
-       "kind": "select",
-       "value": "(in)"
-      },
-      {
-       "label": "Suffix",
-       "kind": "input",
-       "value": ""
-      },
-      {
-       "label": "Text below",
-       "kind": "input",
-       "value": ""
-      }
-     ]
-    },
+    "dialog": null,
     "dialogs": [],
     "panels": null,
     "list": null,
@@ -2138,7 +2239,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2193,17 +2294,192 @@
      "annotations": [
       {
        "kind": "dimension",
-       "text": "1.575",
+       "text": "1.57",
        "position": [
         81,
-        94.2
+        94.1
        ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 605500
+   "t": 607170,
+   "te": 607170
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "shot",
+    "name": "away"
+   },
+   "ok": true,
+   "ti": 607170,
+   "shot": "/root/live-scratch/uipshots/drw-dimension-tolerance-symmetrical-away.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (2)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "dimension",
+       "text": "1.57",
+       "position": [
+        81,
+        94.1
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 633913,
+   "te": 633913,
+   "liveRead": [
+    {
+     "read": "dimread",
+     "result": {
+      "t": 1796385484494,
+      "dimensions": [
+       {
+        "kind": "pointToPointDimension",
+        "displayedValue": "1.57",
+        "measurement": 1.5748031496062995,
+        "formatting": {
+         "dimdec": 2,
+         "dimlim": false,
+         "dimpost": "",
+         "dimtm": 0.01,
+         "dimtol": true,
+         "dimtp": 0.01,
+         "type": "Onshape::Formatting::Dimension"
+        },
+        "isPrecisionOverridden": true,
+        "precision": 2,
+        "tolerance": {
+         "dualPrecision": 2,
+         "isDualPrecisionOverridden": false,
+         "isPrecisionOverridden": false,
+         "precision": 3,
+         "type": "Symmetrical",
+         "upperValue": 0.01
+        },
+        "unit": {
+         "dualPrecision": 2,
+         "dualUnit": "Millimeter",
+         "isDualPrecisionOverridden": false,
+         "isDualUnitOverridden": false,
+         "isDualUnitVisible": false,
+         "isUnitOverridden": false,
+         "isVisible": false,
+         "unit": "Inches"
+        }
+       }
+      ]
+     }
+    }
+   ]
   }
- ]
+ ],
+ "t0_epoch_ms": 1796384837795
 }

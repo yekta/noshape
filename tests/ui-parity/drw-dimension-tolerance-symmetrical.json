@@ -1,8 +1,8 @@
 {
  "name": "drw-dimension-tolerance-symmetrical",
- "about": "1.575's palette: Precision 0.12, Tolerance Symmetrical, .01 typed in the tolerance field, closed by a click on the sheet",
+ "about": "1.575's palette: Precision 0.12, Tolerance Symmetrical, .01 typed in the tolerance field, closed by a click on the sheet. Live (re-recorded 12-04; the old (150,110) click never closed the palette): the far click commits: precision 2 (reads 1.57), tolerance Symmetrical, upper 0.01 (dimtp = dimtm = 0.01).",
  "area": "dx",
- "source": "studios 11-12 (drawing gap audit, behaviours L29910)",
+ "source": "live: re-recorded 2026-12-04 with a far click (sheet 20,200)",
  "start": "block-drawing",
  "steps": [
   {
@@ -46,11 +46,6 @@
    "on": {
     "annotation": "1.575"
    }
-  },
-  {
-   "do": "wait",
-   "until": "ms",
-   "ms": 800
   },
   {
    "do": "click",
@@ -98,10 +93,14 @@
    "do": "click",
    "on": {
     "sheet_point": [
-     150,
-     110
+     20,
+     200
     ]
    }
+  },
+  {
+   "do": "shot",
+   "name": "away"
   }
  ]
 }

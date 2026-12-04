@@ -1,8 +1,8 @@
 {
  "name": "drw-dimension-dblclick-precision",
- "about": "double-click the placed 1.575 dimension: the palette; Precision drop-down -> 0.1; a click on the empty sheet closes it: the dimension text follows the precision",
+ "about": "double-click the placed 1.575 dimension: the palette; Precision drop-down -> 0.1; a click far out on the sheet (20,200) closes it: the dimension text follows the precision. Live (re-recorded 12-04; the old (150,110) click never closed the palette): the far click closes the palette and commits: precision 1, the dimension reads 1.6.",
  "area": "dx",
- "source": "studios 11-12 (drawing gap audit, behaviours L19528-19534, L29907)",
+ "source": "live: re-recorded 2026-12-04 with a far click (sheet 20,200)",
  "start": "block-drawing",
  "steps": [
   {
@@ -48,11 +48,6 @@
    }
   },
   {
-   "do": "wait",
-   "until": "ms",
-   "ms": 800
-  },
-  {
    "do": "click",
    "on": {
     "button": "Precision: 0.123 (Drawing)"
@@ -68,10 +63,14 @@
    "do": "click",
    "on": {
     "sheet_point": [
-     150,
-     110
+     20,
+     200
     ]
    }
+  },
+  {
+   "do": "shot",
+   "name": "away"
   }
  ]
 }

@@ -1,8 +1,8 @@
 {
  "name": "drw-dimension-tolerance-min",
- "about": "Dimension palette: Tolerance MIN, click away",
+ "about": "Dimension palette: Tolerance MIN, click far away (sheet 20,200). Live (re-recorded 12-04; the old (150,110) click never closed the palette): the far click commits: tolerance type MIN with lower = the measurement (1.5748 in), value 1.575.",
  "area": "drawing",
- "source": "live depth batch 5 (11-27)",
+ "source": "live: re-recorded 2026-12-04 with a far click (sheet 20,200)",
  "start": "block-drawing",
  "steps": [
   {
@@ -48,11 +48,6 @@
    }
   },
   {
-   "do": "wait",
-   "until": "ms",
-   "ms": 800
-  },
-  {
    "do": "click",
    "on": {
     "button": "Tolerance: None"
@@ -65,23 +60,17 @@
    }
   },
   {
-   "do": "wait",
-   "until": "ms",
-   "ms": 1000
-  },
-  {
    "do": "click",
    "on": {
     "sheet_point": [
-     150,
-     110
+     20,
+     200
     ]
    }
   },
   {
-   "do": "wait",
-   "until": "ms",
-   "ms": 1000
+   "do": "shot",
+   "name": "away"
   }
  ]
 }

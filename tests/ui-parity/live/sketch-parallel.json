@@ -1,18 +1,23 @@
 {
  "scenario": "sketch-parallel",
- "recorded": "2026-11-04T02:38:43.667Z",
+ "recorded": "2026-12-04T12:02:41.882Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-05.0 backfilled"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "372245a4cbbdaa48cb0bdfdb",
-  "workspace": "4c74b00690b3ab194f1c78a9",
-  "element": "e7661653f2383d9c9072403f",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "97ecdb75fcb6076d8b7bf8d2",
   "start": "empty",
-  "startElement": "16c3ef729d456774c1da81b8"
+  "startElement": "2490137255f656eeab93562a",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -20,6 +25,7 @@
   },
   "dialog": null,
   "dialogs": [],
+  "panels": null,
   "list": null,
   "selection": {
    "count": 0,
@@ -37,7 +43,35 @@
   },
   "message": null,
   "tooltip": null,
-  "sketch": null
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
  },
  "steps": [
   {
@@ -49,8 +83,16 @@
     }
    },
    "ok": true,
+   "ti": 24459,
+   "tmove": 24533,
+   "moves": 2,
+   "tdown": 24839,
    "at": [
     155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
     58
    ],
    "state": {
@@ -105,6 +147,7 @@
       "ok": "disabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -130,7 +173,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane × Close",
+    "message": "Select a sketch plane \u00d7 Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -138,9 +181,38 @@
      "constraints": null,
      "dimensions": null,
      "error": "sketch model not reached"
-    }
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 46643
+   "t": 27753,
+   "te": 27753
   },
   {
    "step": 2,
@@ -151,9 +223,17 @@
     }
    },
    "ok": true,
+   "ti": 27753,
+   "tmove": 27799,
+   "moves": 2,
+   "tdown": 28517,
    "at": [
     1083,
-    667
+    568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
    ],
    "state": {
     "focus": {
@@ -211,6 +291,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -240,13 +321,42 @@
     "tooltip": null,
     "sketch": {
      "tool": null,
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
-    }
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 54574
+   "t": 30561,
+   "te": 30561
   },
   {
    "step": 3,
@@ -255,6 +365,16 @@
     "key": "l"
    },
    "ok": true,
+   "ti": 30561,
+   "pointer": {
+    "at": [
+     1082,
+     568
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 30569,
    "state": {
     "focus": {
      "kind": "none"
@@ -311,6 +431,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -340,13 +461,42 @@
     "tooltip": null,
     "sketch": {
      "tool": "Line",
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
-    }
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 57803
+   "t": 32551,
+   "te": 32551
   },
   {
    "step": 4,
@@ -360,11 +510,20 @@
     }
    },
    "ok": true,
+   "ti": 32551,
+   "tmove": 32598,
+   "moves": 2,
    "hover": [
     "IB"
    ],
+   "tdown": 35302,
+   "tup": 35429,
    "at": [
-    1082,
+    1083,
+    519
+   ],
+   "atExact": [
+    1083,
     519
    ],
    "state": {
@@ -423,6 +582,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -454,10 +614,40 @@
      "tool": "Line",
      "entities": [],
      "constraints": [],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 66497
+   "t": 37448,
+   "te": 37448
   },
   {
    "step": 5,
@@ -471,10 +661,19 @@
     }
    },
    "ok": true,
+   "ti": 37448,
+   "tmove": 37505,
+   "moves": 2,
    "hover": [],
+   "tdown": 42449,
+   "tup": 42557,
    "at": [
-    1172,
-    545
+    1177,
+    546
+   ],
+   "atExact": [
+    1177,
+    546
    ],
    "state": {
     "focus": {
@@ -532,6 +731,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -568,10 +768,105 @@
       "COINCIDENT",
       "HORIZONTAL"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         29.9521,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 75054
+   "t": 44860,
+   "te": 44860,
+   "liveRead": [
+    {
+     "read": "skcons",
+     "result": {
+      "sid": "F4FaFapB1yEqmkE_0",
+      "ents": [
+       {
+        "id": "x0N5p7pcmq0c",
+        "start": "x0N5p7pcmq0c.start",
+        "end": "x0N5p7pcmq0c.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          29.9521,
+          0
+         ]
+        ]
+       }
+      ],
+      "cons": [
+       {
+        "name": "COINCIDENT",
+        "id": "x0N5p7pcmq0c.startSnap0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "x0N5p7pcmq0c.startSnap0",
+         "entityId": "x0N5p7pcmq0c.startSnap0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
+        "id": "x0N5p7pcmq0c.endSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "x0N5p7pcmq0c.endSnap0",
+         "entityId": "x0N5p7pcmq0c.endSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "step": 6,
@@ -580,6 +875,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 46805,
+   "pointer": {
+    "at": [
+     1177,
+     546
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 46812,
    "state": {
     "focus": {
      "kind": "none"
@@ -636,6 +941,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -672,10 +978,54 @@
       "COINCIDENT",
       "HORIZONTAL"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         29.9521,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 78363
+   "t": 50239,
+   "te": 50239
   },
   {
    "step": 7,
@@ -684,6 +1034,16 @@
     "key": "l"
    },
    "ok": true,
+   "ti": 50239,
+   "pointer": {
+    "at": [
+     1177,
+     546
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 50247,
    "state": {
     "focus": {
      "kind": "none"
@@ -740,6 +1100,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -776,10 +1137,54 @@
       "COINCIDENT",
       "HORIZONTAL"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         29.9521,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 80354
+   "t": 52222,
+   "te": 52222
   },
   {
    "step": 8,
@@ -793,12 +1198,21 @@
     }
    },
    "ok": true,
+   "ti": 52222,
+   "tmove": 52278,
+   "moves": 2,
    "hover": [
     "IB"
    ],
+   "tdown": 54986,
+   "tup": 55104,
    "at": [
-    1100,
-    504
+    1101,
+    503
+   ],
+   "atExact": [
+    1101,
+    503
    ],
    "state": {
     "focus": {
@@ -856,6 +1270,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -892,10 +1307,54 @@
       "COINCIDENT",
       "HORIZONTAL"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         29.9521,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 85941
+   "t": 57147,
+   "te": 57147
   },
   {
    "step": 9,
@@ -909,10 +1368,19 @@
     }
    },
    "ok": true,
+   "ti": 57147,
+   "tmove": 57202,
+   "moves": 2,
    "hover": [],
+   "tdown": 61965,
+   "tup": 62070,
    "at": [
-    1197,
-    522
+    1204,
+    523
+   ],
+   "atExact": [
+    1204,
+    523
    ],
    "state": {
     "focus": {
@@ -970,6 +1438,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1008,10 +1477,145 @@
       "HORIZONTAL",
       "VERTICAL"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         29.9521,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         10.4856
+        ],
+        [
+         30.0575,
+         15.128
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 93587
+   "t": 64005,
+   "te": 64005,
+   "liveRead": [
+    {
+     "read": "skcons",
+     "result": {
+      "sid": "F4FaFapB1yEqmkE_0",
+      "ents": [
+       {
+        "id": "x0N5p7pcmq0c",
+        "start": "x0N5p7pcmq0c.start",
+        "end": "x0N5p7pcmq0c.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          29.9521,
+          0
+         ]
+        ]
+       },
+       {
+        "id": "X5owll0fJEKe",
+        "start": "X5owll0fJEKe.start",
+        "end": "X5owll0fJEKe.end",
+        "line": [
+         [
+          0,
+          10.4856
+         ],
+         [
+          30.0575,
+          15.128
+         ]
+        ]
+       }
+      ],
+      "cons": [
+       {
+        "name": "COINCIDENT",
+        "id": "x0N5p7pcmq0c.startSnap0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "x0N5p7pcmq0c.startSnap0",
+         "entityId": "x0N5p7pcmq0c.startSnap0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
+        "id": "x0N5p7pcmq0c.endSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "x0N5p7pcmq0c.endSnap0",
+         "entityId": "x0N5p7pcmq0c.endSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "VERTICAL",
+        "id": "X5owll0fJEKe.startSnap0",
+        "props": {
+         "constraintType": 3,
+         "direction": 0,
+         "id": "X5owll0fJEKe.startSnap0",
+         "entityId": "X5owll0fJEKe.startSnap0",
+         "name": "VERTICAL",
+         "value": null
+        }
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "step": 10,
@@ -1020,6 +1624,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 65892,
+   "pointer": {
+    "at": [
+     1204,
+     523
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 65896,
    "state": {
     "focus": {
      "kind": "none"
@@ -1076,6 +1690,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1114,10 +1729,145 @@
       "HORIZONTAL",
       "VERTICAL"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         29.9521,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         10.4856
+        ],
+        [
+         30.0575,
+         15.128
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 96925
+   "t": 69281,
+   "te": 69281,
+   "liveRead": [
+    {
+     "read": "skcons",
+     "result": {
+      "sid": "F4FaFapB1yEqmkE_0",
+      "ents": [
+       {
+        "id": "x0N5p7pcmq0c",
+        "start": "x0N5p7pcmq0c.start",
+        "end": "x0N5p7pcmq0c.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          29.9521,
+          0
+         ]
+        ]
+       },
+       {
+        "id": "X5owll0fJEKe",
+        "start": "X5owll0fJEKe.start",
+        "end": "X5owll0fJEKe.end",
+        "line": [
+         [
+          0,
+          10.4856
+         ],
+         [
+          30.0575,
+          15.128
+         ]
+        ]
+       }
+      ],
+      "cons": [
+       {
+        "name": "COINCIDENT",
+        "id": "x0N5p7pcmq0c.startSnap0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "x0N5p7pcmq0c.startSnap0",
+         "entityId": "x0N5p7pcmq0c.startSnap0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
+        "id": "x0N5p7pcmq0c.endSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "x0N5p7pcmq0c.endSnap0",
+         "entityId": "x0N5p7pcmq0c.endSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "VERTICAL",
+        "id": "X5owll0fJEKe.startSnap0",
+        "props": {
+         "constraintType": 3,
+         "direction": 0,
+         "id": "X5owll0fJEKe.startSnap0",
+         "entityId": "X5owll0fJEKe.startSnap0",
+         "name": "VERTICAL",
+         "value": null
+        }
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "step": 11,
@@ -1126,6 +1876,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 71092,
+   "pointer": {
+    "at": [
+     1204,
+     523
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 71097,
    "state": {
     "focus": {
      "kind": "none"
@@ -1182,6 +1942,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1220,10 +1981,67 @@
       "HORIZONTAL",
       "VERTICAL"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         29.9521,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         10.4856
+        ],
+        [
+         30.0575,
+         15.128
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 100217
+   "t": 74490,
+   "te": 74490
   },
   {
    "step": 12,
@@ -1237,12 +2055,21 @@
     }
    },
    "ok": true,
+   "ti": 74490,
+   "tmove": 74536,
+   "moves": 2,
    "hover": [
     "JFB"
    ],
+   "tdown": 76361,
+   "tup": 76463,
    "at": [
-    1127,
-    532
+    1130,
+    533
+   ],
+   "atExact": [
+    1130,
+    533
    ],
    "state": {
     "focus": {
@@ -1300,6 +2127,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 1,
@@ -1344,10 +2172,76 @@
       "HORIZONTAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         29.9521,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         10.4856
+        ],
+        [
+         30.0575,
+         15.128
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Length",
+       "value": "29.952",
+       "units": "mm"
+      }
+     ],
+     "panel": null
     }
    },
-   "t": 105287
+   "t": 78786,
+   "te": 78786
   },
   {
    "step": 13,
@@ -1361,11 +2255,20 @@
     }
    },
    "ok": true,
+   "ti": 78786,
+   "tmove": 78827,
+   "moves": 2,
    "hover": [
     "JFF"
    ],
+   "tdown": 80579,
+   "tup": 80677,
    "at": [
-    1148,
+    1152,
+    513
+   ],
+   "atExact": [
+    1152,
     513
    ],
    "state": {
@@ -1424,6 +2327,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 2,
@@ -1473,10 +2377,76 @@
       "HORIZONTAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         29.9521,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         10.4856
+        ],
+        [
+         30.0575,
+         15.128
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Angle",
+       "value": "8.780",
+       "units": "deg"
+      }
+     ],
+     "panel": null
     }
    },
-   "t": 110871
+   "t": 82843,
+   "te": 82843
   },
   {
    "step": 14,
@@ -1485,6 +2455,16 @@
     "key": "b"
    },
    "ok": true,
+   "ti": 82843,
+   "pointer": {
+    "at": [
+     1152,
+     513
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 82849,
    "state": {
     "focus": {
      "kind": "none"
@@ -1541,6 +2521,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1580,10 +2561,158 @@
       "PARALLEL",
       "VERTICAL"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         29.9521,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         10.4856
+        ],
+        [
+         30.4139,
+         10.4856
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 115112
+   "t": 84871,
+   "te": 84871,
+   "liveRead": [
+    {
+     "read": "skcons",
+     "result": {
+      "sid": "F4FaFapB1yEqmkE_0",
+      "ents": [
+       {
+        "id": "x0N5p7pcmq0c",
+        "start": "x0N5p7pcmq0c.start",
+        "end": "x0N5p7pcmq0c.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          29.9521,
+          0
+         ]
+        ]
+       },
+       {
+        "id": "X5owll0fJEKe",
+        "start": "X5owll0fJEKe.start",
+        "end": "X5owll0fJEKe.end",
+        "line": [
+         [
+          0,
+          10.4856
+         ],
+         [
+          30.4139,
+          10.4856
+         ]
+        ]
+       }
+      ],
+      "cons": [
+       {
+        "name": "COINCIDENT",
+        "id": "x0N5p7pcmq0c.startSnap0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "x0N5p7pcmq0c.startSnap0",
+         "entityId": "x0N5p7pcmq0c.startSnap0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
+        "id": "x0N5p7pcmq0c.endSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "x0N5p7pcmq0c.endSnap0",
+         "entityId": "x0N5p7pcmq0c.endSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "VERTICAL",
+        "id": "X5owll0fJEKe.startSnap0",
+        "props": {
+         "constraintType": 3,
+         "direction": 0,
+         "id": "X5owll0fJEKe.startSnap0",
+         "entityId": "X5owll0fJEKe.startSnap0",
+         "name": "VERTICAL",
+         "value": null
+        }
+       },
+       {
+        "name": "PARALLEL",
+        "id": "bdXxAbfay0E0",
+        "props": {
+         "constraintType": 2,
+         "direction": 0,
+         "id": "bdXxAbfay0E0",
+         "entityId": "bdXxAbfay0E0",
+         "name": "PARALLEL",
+         "value": null
+        }
+       }
+      ]
+     }
+    }
+   ]
   }
- ]
+ ],
+ "t0_epoch_ms": 1796385737524
 }

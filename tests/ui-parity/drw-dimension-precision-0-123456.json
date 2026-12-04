@@ -1,8 +1,8 @@
 {
  "name": "drw-dimension-precision-0-123456",
- "about": "Dimension palette: Precision 0.123456, click away",
+ "about": "Dimension palette: Precision 0.123456, click far away (sheet 20,200). Live (re-recorded 12-04; the old (150,110) click never closed the palette): the far click commits: precision 6, the dimension reads 1.574803.",
  "area": "drawing",
- "source": "live depth batch 5 (11-27)",
+ "source": "live: re-recorded 2026-12-04 with a far click (sheet 20,200)",
  "start": "block-drawing",
  "steps": [
   {
@@ -48,11 +48,6 @@
    }
   },
   {
-   "do": "wait",
-   "until": "ms",
-   "ms": 800
-  },
-  {
    "do": "click",
    "on": {
     "button": "Precision: 0.123 (Drawing)"
@@ -65,23 +60,17 @@
    }
   },
   {
-   "do": "wait",
-   "until": "ms",
-   "ms": 800
-  },
-  {
    "do": "click",
    "on": {
     "sheet_point": [
-     150,
-     110
+     20,
+     200
     ]
    }
   },
   {
-   "do": "wait",
-   "until": "ms",
-   "ms": 1000
+   "do": "shot",
+   "name": "away"
   }
  ]
 }

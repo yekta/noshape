@@ -1,8 +1,6 @@
 {
  "name": "sketch-parallel",
- "about": "two lines, select both, b (parallel)",
- "area": "psui",
- "source": "everyday",
+ "about": "two lines, select both, b (parallel). Live (12-04): s9 line 2 runs (0,10.49)-(30.06,15.13) with ONE VERTICAL, X\u2026startSnap0: line 2's start at x=0, over line 1's start / the Origin; nothing on line 2's end; after b line 2 is (0,10.49)-(30.41,10.49), constraints COINCIDENT, HORIZONTAL, PARALLEL, VERTICAL.",
  "start": "empty",
  "steps": [
   {
@@ -95,5 +93,7 @@
    "do": "key",
    "key": "b"
   }
- ]
+ ],
+ "area": "psui",
+ "source": "live: re-recorded 2026-12-04 with the constraints' entity ids"
 }
