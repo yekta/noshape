@@ -42,31 +42,40 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     r71b (16 sketch-used): 15/16, 1451/1454. Local copies of ours: /root/tmp/skasm/ours-h*.json; r71b states on vibex8
     ~/tmp/skasm/uip-r71b. Live states: tests/ui-parity/live/<name>.json. Our recorder records no hover: compare live's
     "hover" by hand.
-    In flight (12-04 00:34 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
-    - QUEUED, not yet landed: fdfcc798 planebehind; 7890deba neg; aacd2b54 live_defects; e03338fe circle-circle
-      reader_artefacts; 1788af3a qbubble; 685e5d7d + next (skasm-handoff: 14 ec123/ft63 seeds remembering
-      "Rectangular tube", glyph seed show_constraints, over-a s54 reader_artefacts sketch.tool); e3167a4f skasm-frames
-      (0118ba21 + f7928eb0: Frame tangent run -> CLOSED composite of unnamed segment bodies via
-      refgeom::make_composite; sweepable fails only PAST the centre of curvature and an arc whose profile just
-      reaches its axis is revolved (OCCT pipe gave volume 0); tests a_tangent_run_of_a_blocks_top_loop_is_a_closed_
-      composite + "arc r10" case (2261.9467 mm³, 3 cyl + 6 planes); Mac 36/36 incl. T2, clippy clean; replay rfr4:
-      fr121 family 12/12, 234/234). rframe3: ec123-perp + both ft63-groups-overlap match.
-    - Dims family: part 1 35/37, part 2 35/37. Left: skdim18-delete-horizontal-glyph s13 (glyph row 20.5 px off the
-      midpoint vs live ~17; needs a shot of ours), sketch-dim-arc-angle (live re-recorded it, QUEUED e64803af: p3
-      (10,4), arc centre (9.92,-9.69) r 13.87, d picks at (5,3.11) select then deselect, no dimension): replay it
-      when e64803af is on main. Lead 12-04: next after fr121 is dims part 2, then the next sketch family.
+    In flight (12-04 03:57 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
+    - QUEUED, not yet landed: e03338fe circle-circle; 1788af3a qbubble; e3167a4f skasm-frames (Frame tangent run ->
+      closed composite, arc-axis revolve; fr121 12/12); 951beada skasm-textmid (a text clicked within 9 px of its
+      middle line shows Construction: SketchEditor.text_middle_click, set in the Select release on a text, read by
+      construction_shown; test a_text_clicked_on_its_middle_line_shows_construction_a_stroke_doesnt; Mac 291/291 +
+      clippy; lead: landed on Mac tests, replay after, fix forward if it fails); b3c6a535 over-d s73 reader artefact
+      (in this skasm-handoff stack).
+    - skasm-glyphtgt (uncommitted): glyph elements marked glyph:<icon>:<cid> (sketch.rs ~6122, ui_script::mark) +
+      app ui_script target {"constraint_glyph": "horizontal"} (before "px"); local scenario edit of
+      skdim18-delete-horizontal-glyph step 9 adds "constraint_glyph": "horizontal" next to live's px. Why: our view
+      frames the sketch ~190 px left of live's (our line (1129,510)-(1229,541) window px vs live (1323,512)-(1417,540);
+      shot /root/skasm-scratch/glyph/09.png, window at screen (242,90)), so live's px click hits nothing. Replay on
+      vibex9 queued (log /root/tmp/skasm/glyphtgt.log), Mac clippy (mac-t146.out). If both pass: commit the code
+      (land from skasm-glyphtgt), the scenario edit lands alone from skasm-handoff.
+    - Replays (uipr2.sh; uipr3.sh = + NOSHAPE_UI_SHOTS, shots named by step so one scenario per run):
+      vibex9 task: textmid (sketch-hover-text-states + text23-hover-select from skasm-textmid, log textmid.log) then
+      famc (fam-c.list, log fam-c.log); vibex8: famd (fam-d.list, fam-d.log). vibex8's slot was jammed (qa compat
+      00:32, t2 nightly 01:12): runs timed out after 2 h queued; lead 03:2x: use vibex9's slot too, tickets <= 90 min.
+    - Family ranking (next sketch family by pass rate, lead 12-04): candidates sk28, sk38, sk39, sketch-key,
+      sketch-line (97 takes, lists /root/tmp/skasm/fam-{a,b}.list; rest after part A: fam-c/fam-d). sk28 so far 17/23
+      (752/826): fillet-four-corners s21 / offset-loop-drag s35 / offset-loop-typed s41 / transform-dimensioned s19
+      selection count, offset-box-ui s25 focus, offset-circle-typed-drag s16 OFFSET vs our COINCIDENT. Already done:
+      skdim18+sketch-dim (dims), sketch-hover/-used (r71), fr121.
     Open:
-    - over-d s100 + 107: live refuses the 3-pick Fix ("A constraint must involve something from the sketch", 8 FIX),
-      ours adds 3 FIX; 107 (Dimension on the line: live no edit box, ours "Sketch could not be solved" + box) follows
-      from it. Recheck once fdfcc798 planebehind is on main.
-    - over-b s74: live slides the Fixed construction line's start to 29.8 so it measures 30 in the over-defined
-      sketch; ours keeps 39.8 (solver on an unsolvable sketch). Open.
-    - text-states s35: live/skasm/construction-btn-1203: after clicking inside the first "HH" (about (38.1,4.8)) the
-      Construction button really is pressed (is-active), but text23-hover-select s24 (click mid "NOSHAPE") isn't.
-      REQUESTS 12-03 23:5x asks live for both texts' isConstruction + button class. Ours shows nothing for a text.
-    - sketch-hover-defined re-recorded by live (QUEUED 1399bad3: d pick (5,-10), placement (5,-16)); -face/-plane not
-      (Text box opens no dialog in live today). Replay -defined when 1399bad3 is on main; drop its live_defects.
-    - After all of these land: rerun r71a/b (vibex8, /root/skasm-scratch/bin/uipr2.sh, lists /root/tmp/skasm/r71?.list).
+    - over-d: 11-28 s65 shift-click added the third pick, live today clears it (live rerun rt/out/hover-d-jfu{,2});
+      s73 marked. Replay over-d once b3c6a535 is on main, then recheck s100 + 107.
+    - text-states s35 / construction-btn-1203: live's text = 5 construction lines round the laid-out text (bottom,
+      top, left, right, vertical mid-width "center"); the button follows the picked sub-entity. Live's HH click hit
+      (38.13,4.27) in the gap between the H's, 0.02 mm from the centre line, yet cbx-top-pt's runner click 0.05 mm off
+      selected nothing. Our 9 px rule may need tuning after the textmid replay.
+    - Dims: sketch-dim-arc-angle replay once live's e64803af is on main.
+    - over-b s74: live slides the Fixed construction line's start to 29.8 (solver on an unsolvable sketch). Open.
+    - sketch-hover-defined: replay once live's 1399bad3 is on main; drop its live_defects.
+    - After the lands: rerun r71a/b (/root/tmp/skasm/r71?.list).
   - qa 12-03: measure check 17/20 on green 38113fd84; mmq-14 is the spline reach (in 5cd1de87, not landed then).
   - live a5fcab8a: EXTRUDED-CIRCLE-FRAME rows. Drop circle#14's allowance in measure_matrix_tests.rs when core lands it.
   - Mac rounds: /root/tmp/skasm/mac-t1NN.sh (t130 End cap round, t132 model suite); run
