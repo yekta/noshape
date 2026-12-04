@@ -1885,9 +1885,10 @@ impl SketchEditor {
         self.offset_label_hovered = false;
         self.mirror_axis = None;
         self.split_first = None;
-        // Extend's pending pick goes with the tool (live: Esc, selection 0).
+        // Extend's pending pick goes with the tool (live: Esc, selection 0), and so does the line it extended (live
+        // te151-ext-reopen s37).
         self.extend_end = None;
-        if self.extend_from.take().is_some() {
+        if self.extend_from.take().is_some() || (previous == Tool::Extend && self.tool != Tool::Extend) {
             self.selection.clear();
         }
         self.otf = None;
@@ -12783,6 +12784,18 @@ mod tests {
         assert_eq!(ed.selection, vec![l]);
         assert!(ed.cancel());
         assert!(ed.selection.is_empty() && ed.extend_end.is_none(), "Esc drops the pending pick");
+    }
+
+    /// Live te151-ext-reopen s37: Esc after an Extend leaves the extended line unselected.
+    #[test]
+    fn esc_after_an_extend_leaves_the_line_unselected() {
+        let (mut ed, mut data) = editor(Tool::Extend);
+        let l = data.sketch.add_line(v(0.01, 0.06), v(0.03, 0.06));
+        click(&mut ed, &mut data, v(0.03 - 2.0 * PX, 0.06));
+        click(&mut ed, &mut data, v(0.04, 0.06));
+        assert_eq!((ed.extend_from, ed.selection.clone()), (None, vec![l]), "extended, still selected");
+        assert!(ed.cancel());
+        assert!(ed.selection.is_empty(), "Esc leaves it unselected");
     }
 
     #[test]
