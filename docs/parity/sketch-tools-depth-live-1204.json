@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 14:09-14:37 UTC, depth batch 149 (Sketch chamfer, Elliptical arc, Circumscribed polygon, Midpoint line on Top in an empty Part Studio; the open sketch's entities and constraints read from the sketch model after each step; chamfer takes re-recorded 14:31 with Sketch fillet › Chamfer, arcs 14:22 with four clicks)",
+ "takes": {
+  "sc149-chamfer-escape": "Sketch fillet › Chamfer, the corner (30, 20) clicked, then Escape: nothing is added (4 lines)",
+  "sc149-chamfer-two": "a 5 × 5 chamfer at each corner, whatever is typed (5, then 3): the typed value is ignored and the default 5 used. Each corner keeps a point, two lines to it and the chamfer line, with two LENGTH constraints: 12 entities, 4 LENGTH",
+  "sc149-chamfer-undo": "the corner clicked, 5, Enter: a 5 × 5 chamfer (8 entities: the corner point, the two lines to it, the chamfer line (25, 20.18)-(30, 15.18), 2 LENGTH); Escape then Ctrl+Z leaves the chamfer as it was",
+  "sc149-chamfer-big": "25 typed (longer than the 20 mm side) is ignored too: the same 5 × 5 chamfer",
+  "sc149-chamfer-inch": "typing '0.2 in' after the corner click leaves no chamfer (4 lines) and live shows 'A constraint must involve something from the sketch.'",
+  "sc149-ellarc": "Elliptical arc takes four clicks: after three there is nothing yet; centre (0, 0), major (20, 0), minor (0, 8), end (-20, 0) give one elliptical arc: major radius 19.84, minor 8.50, from 90° to 180°; COINCIDENT, 2 HORIZONTAL, VERTICAL",
+  "sc149-ellarc-below": "with the minor click at (0, -8) the arc runs from 180° to 270° (minor 7.89): still counter-clockwise, on the side of the minor click",
+  "sc149-ellarc-undo": "the four-click arc, Escape, Ctrl+Z: the sketch is empty",
+  "sc149-cpoly-eight": "Circumscribed polygon, centre (0, 0), corner (10, 0): nothing until Enter; 8 typed then Enter gives an octagon: a construction circle r 9.97 and 8 lines (vertices on the circle), 2 CIRCULAR_PATTERN, 4 COINCIDENT, HORIZONTAL",
+  "sc149-cpoly-undo": "Enter without a count gives a hexagon (the circle and 6 lines); Ctrl+Z removes all of it",
+  "sc149-midline": "Midpoint line: the first click is the midpoint: (0, 0) and (20, 5) give a line (-19.79, -5.38)-(19.79, 5.38), MIDPOINT on the origin point",
+  "sc149-midline-chain": "Midpoint line doesn't chain: the third click (20, 10) starts a new midpoint line and the fourth (0, 20) ends it: (0, 20.12)-(39.69, 1.03) with its midpoint at (19.84, 10.57)"
+ }
+}
