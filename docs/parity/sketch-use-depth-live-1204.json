@@ -1,0 +1,13 @@
+{
+ "source": "live 2026-12-04 19:20-19:50 UTC, depth batch 162 (sketch Use (u) on Top through the middle of a Top rectangle (-10, -5)-(30, 15) extruded Symmetric 20 mm, isometric view (shift+7); entities, constraints and construction flags read from the sketch model)",
+ "takes": {
+  "us162-top-face": "the top face's outline is projected as 4 solid lines (-10..30.07 by -4.82..15.14), each with PROJECTED, joined by 4 COINCIDENTs",
+  "us162-vertical-edge": "nothing is used; message 'Could not project the selected entities into the current sketch.'",
+  "us162-side-face": "two overlapping lines on x 30.07 (-4.82..15.14, one each way) with 6 PROJECTED, and the message 'Some of the face edges could not be used in the sketch.'",
+  "us162-trim": "the line (0, -15)-(0, 25) was not drawn in this iso view (its clicks made nothing); Trim on the used line at (20, -5) then does nothing: all 4 used lines stay",
+  "us162-top-edge": "one solid line at y -4.82 from x -10 to 30.07 with three PROJECTED (the line and its two ends)",
+  "us162-q-mode": "construction mode reaches Use: the used edge comes in as a construction line (PROJECTED x 3)",
+  "us162-preselect-two": "Use takes both preselected edges at once: two lines meeting at (30.07, -4.82) with PROJECTEDs and one COINCIDENT between them",
+  "us162-then-q": "q turns the used line construction (it stays selected)"
+ }
+}
