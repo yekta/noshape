@@ -908,14 +908,28 @@ fn a_shown_circles_centre_and_region_go_dark_with_the_move_away(cx: &mut TestApp
     }
     // (The view's re-pick waits for 60 ms of quiet, then the GPU answers.)
     pointer.hover_back(cx, &view);
+    // Away: the view put neither a point nor the rim within reach of the resting pointer (the rim can land there).
     let (away, at) = cx.update(|cx| {
         let v = view.read(cx);
         let s = v.display.sketches.iter().find(|s| s.feature == feature).unwrap();
         let vp = v.viewport.read(cx);
         let at = vp.pointer_position();
-        (s.points.iter().filter_map(|q| vp.project(glam::DVec3::new(q.position[0] as f64, q.position[1] as f64, q.position[2] as f64))).all(|q| q.distance(at) > 12.0), at)
+        let px = |q: &[f32; 3]| vp.project(glam::DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64));
+        let to_segment = |a: DVec2, b: DVec2| {
+            let t = ((at - a).dot(b - a) / (b - a).length_squared().max(1e-9)).clamp(0.0, 1.0);
+            at.distance(a + (b - a) * t)
+        };
+        let points_away = s.points.iter().filter_map(|q| px(&q.position)).all(|q| q.distance(at) > 12.0);
+        let rims_away = s.curves.iter().all(|c| c.points.windows(2).filter_map(|w| Some((px(&w[0])?, px(&w[1])?))).all(|(a, b)| to_segment(a, b) > 12.0));
+        (points_away && rims_away, at)
     });
-    let lit: Vec<String> = sketch_lit(cx, &view, feature).into_iter().filter(|l| !l.contains("SketchRegion")).collect();
+    let stale = |cx: &mut TestAppContext| sketch_lit(cx, &view, feature).into_iter().filter(|l| !l.contains("SketchRegion")).collect::<Vec<String>>();
+    // The re-pick lands after the settle; a loaded runner (Windows CI) answers late: frames until it has, up to 30 s.
+    let t = std::time::Instant::now();
+    while away && !stale(cx).is_empty() && t.elapsed() < std::time::Duration::from_secs(30) {
+        pointer.frames(cx, &view);
+    }
+    let lit = stale(cx);
     if away && !lit.is_empty() {
         wrong.push(format!("the view key moved the centre from under the resting pointer ({:.0}, {:.0}): lit {lit:?}", at.x, at.y));
     }
