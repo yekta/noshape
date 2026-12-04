@@ -42,41 +42,30 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     r71b (16 sketch-used): 15/16, 1451/1454. Local copies of ours: /root/tmp/skasm/ours-h*.json; r71b states on vibex8
     ~/tmp/skasm/uip-r71b. Live states: tests/ui-parity/live/<name>.json. Our recorder records no hover: compare live's
     "hover" by hand.
-    In flight (23:11 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
-    - LANDED 21:00-22:10: cs105, tab46, pointselect, notsolved (3d8bb4c0). QUEUED (not yet landed at 23:11):
-      fdfcc798 planebehind; 7890deba neg (fixes sketch-dim-typed-negative); aacd2b54 live_defects; e03338fe
-      circle-circle reader_artefacts; 1788af3a qbubble (rebased, notsolved dropped); 0118ba21 skasm-frames (End cap
-      on a member's Side face -> INVALID_CAP_FACE at faces; groups trim cut_lengthwise incl. Role::Generated faces ->
-      FRAME_LENGTHWISE_TRIM; tests an_end_cap_on_a_members_wall_fails_as_std, a_group_trim_of_members_side_by_side_
-      fails_as_std; Mac frames 35/35 incl. T2, clippy clean).
-    - Dims family DONE: part 1 35/37, part 2 35/37. Left: skdim18-delete-horizontal-glyph s13 (live had Show
-      constraints on: scenario seed config_files sketch-options.json show_constraints true is right but didn't fix it;
-      ours' glyph row 20.5 px off the midpoint vs live ~17; suspect the raw px click vs our window: needs a shot of
-      ours), sketch-dim-arc-angle s6 (3 point arc 3rd click 7.3 screen px inside the semicircle, on the snap's edge;
-      REQUESTS 23:04 asks live to re-record with (10, 4); no code change), circle-circle (e03338fe), typed-negative
-      (7890deba). sketch-delete-key-dimensioned matches: skasm-deldim dropped.
-    - Frame takes: replay showed all 3 stop at the Frame dialog: live's remembered profile "Rectangular tube", ours
-      "1001" (batch 123 never seeded it; fr121/gu126 do). Seeds for 14 ec123-*/ft63-* scenarios (+ the glyph
-      config_files) are set aside in /root/tmp/skasm/seeds/ (copy into tests/ui-parity/ of skasm-handoff, land alone).
-      Replay with fix + seeds: task bljdz21ao -> /root/tmp/skasm/rframe2.out (vibex8 uip-rframe2, run from
-      skasm-frames). Land the seeds when it shows the 3 past step 3.
-    - fr121 composite row (lead 23:1x, from psui; fr121-top-loop / -merge-off s18): live merges a tangent run into a
-      CLOSED composite of separate segment bodies (std frame.fs createComposites), Part 10 = the right member,
-      "Composite parts (1)"; ours fused the run into one body (Part 10 + 11). UNCOMMITTED in skasm-frames (on
-      0118ba21): frames.rs group loop pushes each segment unnamed (no part name/colour), then
-      refgeom::make_composite(closed, index = old fused id); FrameMember on the composite id. Next: Mac round
-      (/root/tmp/skasm/mac-fr2.sh: frames incl. T2 + clippy), check tests asserting fused bodies, replay
-      fr121-top-loop + -merge-off, then commit and land.sh from skasm-frames.
+    In flight (12-04 00:34 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
+    - QUEUED, not yet landed: fdfcc798 planebehind; 7890deba neg; aacd2b54 live_defects; e03338fe circle-circle
+      reader_artefacts; 1788af3a qbubble; 685e5d7d + next (skasm-handoff: 14 ec123/ft63 seeds remembering
+      "Rectangular tube", glyph seed show_constraints, over-a s54 reader_artefacts sketch.tool); e3167a4f skasm-frames
+      (0118ba21 + f7928eb0: Frame tangent run -> CLOSED composite of unnamed segment bodies via
+      refgeom::make_composite; sweepable fails only PAST the centre of curvature and an arc whose profile just
+      reaches its axis is revolved (OCCT pipe gave volume 0); tests a_tangent_run_of_a_blocks_top_loop_is_a_closed_
+      composite + "arc r10" case (2261.9467 mm³, 3 cyl + 6 planes); Mac 36/36 incl. T2, clippy clean; replay rfr4:
+      fr121 family 12/12, 234/234). rframe3: ec123-perp + both ft63-groups-overlap match.
+    - Dims family: part 1 35/37, part 2 35/37. Left: skdim18-delete-horizontal-glyph s13 (glyph row 20.5 px off the
+      midpoint vs live ~17; needs a shot of ours), sketch-dim-arc-angle (live re-recorded it, QUEUED e64803af: p3
+      (10,4), arc centre (9.92,-9.69) r 13.87, d picks at (5,3.11) select then deselect, no dimension): replay it
+      when e64803af is on main. Lead 12-04: next after fr121 is dims part 2, then the next sketch family.
     Open:
-    - over-d 107 (a dimension on a fully Fixed construction line): match live's capture.
-    - over-d s100: live shows "A constraint must involve som…" (Fix with 3 picks incl. the Front plane); ours shows
-      nothing. Recheck once planebehind is on main.
-    - over-b s74: live slides a Fixed construction line's start to make it 30 long in the over-defined sketch; ours
-      doesn't move it (the solver). Open.
-    - over-a s54, text-states s35 (live sketch.tool "Construction", ours null): recorder quirk; candidates for
-      "reader_artefacts" on key sketch.tool.
-    - REQUESTS 20:30 asks live to re-record sketch-hover-defined/-face/-plane with quarter-along Dimension picks; then
-      drop their live_defects.
+    - over-d s100 + 107: live refuses the 3-pick Fix ("A constraint must involve something from the sketch", 8 FIX),
+      ours adds 3 FIX; 107 (Dimension on the line: live no edit box, ours "Sketch could not be solved" + box) follows
+      from it. Recheck once fdfcc798 planebehind is on main.
+    - over-b s74: live slides the Fixed construction line's start to 29.8 so it measures 30 in the over-defined
+      sketch; ours keeps 39.8 (solver on an unsolvable sketch). Open.
+    - text-states s35: live/skasm/construction-btn-1203: after clicking inside the first "HH" (about (38.1,4.8)) the
+      Construction button really is pressed (is-active), but text23-hover-select s24 (click mid "NOSHAPE") isn't.
+      REQUESTS 12-03 23:5x asks live for both texts' isConstruction + button class. Ours shows nothing for a text.
+    - sketch-hover-defined re-recorded by live (QUEUED 1399bad3: d pick (5,-10), placement (5,-16)); -face/-plane not
+      (Text box opens no dialog in live today). Replay -defined when 1399bad3 is on main; drop its live_defects.
     - After all of these land: rerun r71a/b (vibex8, /root/skasm-scratch/bin/uipr2.sh, lists /root/tmp/skasm/r71?.list).
   - qa 12-03: measure check 17/20 on green 38113fd84; mmq-14 is the spline reach (in 5cd1de87, not landed then).
   - live a5fcab8a: EXTRUDED-CIRCLE-FRAME rows. Drop circle#14's allowance in measure_matrix_tests.rs when core lands it.
