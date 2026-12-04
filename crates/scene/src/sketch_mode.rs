@@ -2344,6 +2344,22 @@ impl SketchEditor {
                 _ => WOKEN_MIDS.iter().position(|x| *x == k).and_then(|i| self.woken_mids.get(i).copied()),
             };
             let Some(line) = line else { continue };
+            // (A Line drawn from that midpoint is aligned with it by itself: VERTICAL, no point, live sketch-line-on-line-mid-i.)
+            if self.tool == Tool::Line && self.clicks.last().is_some_and(|c| c.pos.distance(at) < 1e-9) {
+                let own = |c: AutoConstraint| match c {
+                    AutoConstraint::HorizontalWith(p) if p == k => AutoConstraint::HorizontalLine,
+                    AutoConstraint::VerticalWith(p) if p == k => AutoConstraint::VerticalLine,
+                    c => c,
+                };
+                let mut kept: Vec<AutoConstraint> = Vec::new();
+                for c in inf.constraints.iter().copied().map(own) {
+                    if !kept.contains(&c) {
+                        kept.push(c);
+                    }
+                }
+                inf.constraints = kept;
+                continue;
+            }
             let q = sk.add_point(at);
             let _ = sk.add_constraint(ConstraintKind::Midpoint { point: q, curve: line });
             for c in &mut inf.constraints {
@@ -17200,6 +17216,36 @@ mod tests {
             assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Midpoint { curve, .. } if *curve == base)), "start at x {x}: MIDPOINT: {kinds:?}");
             assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Coincident { .. } | ConstraintKind::Vertical { .. })), "start at x {x}: no COINCIDENT, no VERTICAL: {kinds:?}");
         }
+    }
+
+    /// Live sketch-line-on-line-mid-i: with a rectangle below, a Line started on a line's midpoint (which wakes it) and
+    /// ended straight above aligns with that midpoint: VERTICAL, no point made there, one MIDPOINT (the start's).
+    #[test]
+    fn a_line_from_a_woken_midpoint_aligned_with_it_is_vertical() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 0.275365e-3;
+        click(&mut ed, &mut d, mm(-19.8263, 10.0508));
+        click(&mut ed, &mut d, mm(20.1017, 10.0508));
+        ed.set_tool(Tool::CornerRect);
+        click(&mut ed, &mut d, mm(-19.8263, -29.8771));
+        click(&mut ed, &mut d, mm(20.1017, -9.7755));
+        ed.set_tool(Tool::Select);
+        let points = |d: &SketchData| d.sketch.entities().filter(|e| e.kind() == EntityKind::Point).count();
+        let (before, points_before) = (d.sketch.constraints().count(), points(&d));
+        ed.set_tool(Tool::Line);
+        click(&mut ed, &mut d, mm(0.1377, 10.0508));
+        for y in [12.0, 18.0, 25.1959] {
+            ed.pointer_move(&mut d, mm(0.1377, y), false, false);
+        }
+        let aligned = ed.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::VerticalWith(_))));
+        assert!(aligned, "the end aligned with the woken midpoint: {:?}", ed.inference);
+        click(&mut ed, &mut d, mm(0.1377, 25.1959));
+        let points = points(&d) - points_before;
+        let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+        let mids = kinds.iter().filter(|k| matches!(k, ConstraintKind::Midpoint { .. })).count();
+        assert!(points == 2 && mids == 1, "the line's ends only, no point at the midpoint, one MIDPOINT: {points} points, {kinds:?}");
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { b: None, .. })), "the line VERTICAL: {kinds:?}");
     }
 
     /// Live inference-1866 (d), 3.63 px a mm: a Line started on a held line (drawn with the Line tool, or a rectangle's
