@@ -11802,6 +11802,93 @@ bool fillet_rust_accepts(const OcShape& s, const OcShapeList& edges, rust::Slice
   }
 }
 
+// The circles re-seated for a blend (`before`'s i-th as `after`'s) put back on their own frames in its result `out`, found
+// by geometry (the result is a new shape): OCCT's later offsets are slower on them (bop-pairs-gpf-5267's Shell 3 failed
+// in 5.5 s, 3.7 s without). One edge for one, so the history stands.
+static void restore_circles(OpOut& out, const ShapeIMap& before, const std::vector<TopoDS_Shape>& after)
+{
+  if (!out.shape || out.shape->shape.IsNull())
+    return;
+  struct Seat
+  {
+    gp_Ax2 ax;
+    double r, a;
+  };
+  std::vector<Seat> seats;
+  for (int i = 1; i <= before.Extent() && i <= static_cast<int>(after.size()); ++i)
+  {
+    if (after[i - 1].IsSame(before(i)))
+      continue;
+    double                        f, l, f0, l0;
+    const occ::handle<Geom_Curve> c  = BRep_Tool::Curve(TopoDS::Edge(after[i - 1]), f, l);
+    const occ::handle<Geom_Curve> c0 = BRep_Tool::Curve(TopoDS::Edge(before(i)), f0, l0);
+    if (const auto circ = occ::down_cast<Geom_Circle>(c); !circ.IsNull() && !c0.IsNull())
+      seats.push_back({circ->Position(), circ->Radius(), f0});
+  }
+  if (seats.empty())
+    return;
+  ShapeAncMap faces_of;
+  TopExp::MapShapesAndAncestors(out.shape->shape, TopAbs_EDGE, TopAbs_FACE, faces_of);
+  occ::handle<BRepTools_ReShape> rs  = new BRepTools_ReShape;
+  bool                           any = false;
+  for (int k = 1; k <= faces_of.Extent(); ++k)
+  {
+    const TopoDS_Edge e = TopoDS::Edge(faces_of.FindKey(k).Oriented(TopAbs_FORWARD));
+    double            wf, wl;
+    const auto        world = occ::down_cast<Geom_Circle>(BRep_Tool::Curve(e, wf, wl));
+    if (world.IsNull() || std::abs(wf) > 1e-12 || std::abs(wl - 2 * M_PI) > 1e-9 || BRep_Tool::Degenerated(e))
+      continue;
+    const gp_Ax2 wa  = world->Position();
+    const double tol = BRep_Tool::Tolerance(e);
+    const Seat*  seat = nullptr;
+    for (const Seat& s : seats)
+      if (std::abs(s.r - world->Radius()) < tol * 1e-3 && s.ax.Location().Distance(wa.Location()) < tol * 1e-3
+          && s.ax.Direction().Dot(wa.Direction()) > 1 - 1e-12 && s.ax.XDirection().Dot(wa.XDirection()) > 1 - 1e-12)
+        seat = &s;
+    if (!seat)
+      continue;
+    const TopLoc_Location el = e.Location();
+    const TopoDS_Edge     e0 = TopoDS::Edge(e.Located(TopLoc_Location()));
+    TopoDS_Vertex         v0, v1;
+    TopExp::Vertices(e0, v0, v1);
+    TopLoc_Location               loc;
+    double                        f, l;
+    const auto                    circ = occ::down_cast<Geom_Circle>(BRep_Tool::Curve(e0, loc, f, l));
+    if (circ.IsNull() || v0.IsNull() || !v0.IsSame(v1))
+      continue;
+    gp_Ax2 ax = circ->Position();
+    ax.Rotate(ax.Axis(), -seat->a);
+    BRep_Builder bb;
+    TopoDS_Edge  ne;
+    bb.MakeEdge(ne, new Geom_Circle(ax, circ->Radius()), loc, tol);
+    bool ok = true;
+    for (ShapeList::Iterator it(faces_of.FindFromKey(e)); ok && it.More(); it.Next())
+    {
+      const TopoDS_Face&              face = TopoDS::Face(it.Value());
+      TopLoc_Location                 sl;
+      const occ::handle<Geom_Surface> surface = BRep_Tool::Surface(face, sl);
+      double                          pf, pl;
+      const occ::handle<Geom2d_Curve> p = BRep_Tool::IsClosed(e, face) ? nullptr : BRep_Tool::CurveOnSurface(e, face, pf, pl);
+      const occ::handle<Geom2d_Curve> q = p.IsNull() || std::abs(pf) > 1e-9 ? nullptr : shift_pcurve(p, -seat->a);
+      ok = !q.IsNull();
+      if (ok)
+        bb.UpdateEdge(ne, q, surface, sl.Predivided(el), tol);
+    }
+    if (!ok)
+      continue;
+    bb.Range(ne, seat->a, seat->a + 2 * M_PI);
+    bb.Add(ne, v0.Oriented(TopAbs_FORWARD));
+    bb.Add(ne, v0.Oriented(TopAbs_REVERSED));
+    bb.SameRange(ne, true);
+    bb.SameParameter(ne, true);
+    ne.Closed(true);
+    rs->Replace(e, ne.Located(el));
+    any = true;
+  }
+  if (any)
+    out.shape = wrap(rs->Apply(out.shape->shape));
+}
+
 // `run` on `s` and `edges` with all the shape's closed circles re-seated, not only the blended ones (reseat_closed_circles;
 // the history's indices are the input's): the circles next to f197's Fillet 1 left off their frame changed its result.
 template <class F>
@@ -11815,12 +11902,15 @@ static OpOut with_reseated_circles(const OcShape& s, const OcShapeList& edges, F
   const TopoDS_Shape re = reseat_closed_circles(s.shape, es);
   if (re.IsEqual(s.shape))
     return run(s, edges);
+  const std::vector<TopoDS_Shape> reseated(es.begin() + edges.items.size(), es.end());
   es.resize(edges.items.size());
   const OcShape s2(re);
   OcShapeList   e2;
   e2.items = es;
   e2.sources.assign(es.size(), nullptr);
-  return run(s2, e2);
+  OpOut out = run(s2, e2);
+  restore_circles(out, all, reseated);
+  return out;
 }
 
 // (as with_reseated_circles') `faces` too, each the re-seated shape's face at its index.
