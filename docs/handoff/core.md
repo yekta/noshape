@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-04 10:57 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-04 11:23 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
  LANDED: core-fr e93314d345; core-fs d7bbb29b96 + 8579ec0173; core-tc 98574c0154; ticket ticks 06ce6c6617, fd130e8539
    (Offset curve / Gusset rows). vibex9 core-fs/core-tc targets removed.
@@ -9,26 +9,26 @@
      Shell 3 (later features sat on our old step face), 15 statuses + 1 solid pinned. Lead chose a+b; (b) a new kernel
      T1 not added: a fresh block's self-touching cut is the non-manifold refusal already pinned (kernel_robustness
      2699/2716); told lead + bool. After land: rm vibex9 ~/agents/core-sh/target.
-   - 218bbfd6 (core-hs): is_thin takes k::area_estimate (new kernel props_area_estimate) before the exact area
+   - ebcb9b38 (core-hs, 11:2x; folds 218bbfd6): is_thin takes k::area_estimate (new kernel props_area_estimate) before the exact area
      (c2-helical-sweep Sweep 1 area 67 -> 17 ms). A/B ALL-SAME except hat15/hat15b/hat8 NOT run (vibex7 ssh timed out
      08:1x-10:xx): rerun with core-scratch/fr/hs-ab.sh's priv section when vibex7 is back.
- IN FLIGHT: core-hs 2e9c80a2fa (on 218bbfd6, NOT queued): boolean.cpp unify's reordered tries break at the first futile
-   one (a scan over saved parity + ticket docs with a probe: k=2/3 never merged; only valve-config and
-   c2-sm-rocker-enclosure-body reach the tries). c2-valve-config ~510 -> 470 ms (Extrude 2 100 -> 70). Kernel tests 661
-   ok, model kernel_robustness/features_a/b ok. First A/B INVALID (base cli-core-hs predates the rebase onto newer
-   main): its one diff, cli-chamfer-hang-pre Shell 4 message ('Could not shell part with selections.' -> 'Select faces
-   to remove.'), comes from main's newer commits (that doc reaches no reorder try). Running (task bbhy1fwh0):
-   core-scratch/fr/vc-base.sh (cli-vc-base from HEAD~1) then vc-ab.sh -> core-scratch/fr/vc-ab2.log. If ALL-SAME:
-   g++-13 build (core-scratch/g13-hs.sh), land.sh from core-hs, report. If Shell 4 still differs vs cli-vc-base, dig.
-   (Shell 4's message moved on main between ~07:00 and ~09:30: whose commit is unknown; worth a look later.)
+   + 2e9c80a2fa: unify's reordered tries break at the first futile one (k=2/3 never merged over saved parity + ticket
+     docs); c2-valve-config ~510 -> 470 ms. A/B vs cli-vc-base (same main) ALL-SAME, cli-chamfer-hang-pre SAME (its Shell 4
+     message change was main's); g++-13 kernel build clean. After land: rm vibex9 ~/agents/core-hs/target.
+ IN FLIGHT: SPEED-FILLET-SPLIT-1203 next part, worktree core-ff (TMPDBG_FF timing probe in detail.rs fillet_in, never
+   land it): c2-impeller-loft (qa-parity/saved copy) Fillet Bohrungssitz Ansaugflasch 8.8 s on loaded vibex9 (11 edges,
+   R2, overflow off): op_fillet 3.3 s all failed (retries 2.1, split_closed 1.5, scaled 1.4), then section blend (cliff
+   branch?) builds it with 4 op_booleans 4.4 s (bool). Probe build core-scratch/fr/ff-b9.sh -> vibex9 ~/tmp/core-ud/cli-ff;
+   then which branch builds it and whether a cliff check can go before OCCT. Saved copy also fails #38 Ansaugflansch
+   ("Unfilleted edge overlapped") and #43 Flansch zum Stroemungskanal; live OK (parity cascade after Fillet 3).
  c2-valve-config rest: Extrude 3 prism_until.split 137 ms (OCCT Splitter, 27-face prism vs the whole revolved face;
    footprint_patch refused, the face's rims cross the footprint) + Booleans (bool). learning-center-michael: Fillet 2
    blend.by_tools 167 ms (97 ms bool's Boolean; blend). c2-helical-sweep rest: Boolean 49, unify 27, split 18.
  Speed gaps >=100 ms & 2x (nightly 1204): impeller-loft, hunting-knife, snap-hook (blend), valve-config, helical-sweep,
    motor-mount-jack, learning-center-michael. No single core item >= 100 ms left in the last four.
- vibex9 ~/tmp/core-ud: cli-core-hs, cli-core-vc, cli-vc-base, cli-dbg (split probe), cli-core-tc, cli-hs-base: rm all but
+ vibex9 ~/tmp/core-ud: cli-core-hs, cli-core-vc, cli-vc-base, cli-dbg (split probe), cli-ff (fillet probe): rm after use;
    the ones in use after the land; sig.py/nscli.py recopied there (pruned): core-scratch/cp/sig.py, qa-scratch/bin/nscli.py.
- NEXT: land the unify change; then PARITY-SPEED (oldest core row) items or the next oldest core row (FILLET-OVERLAP-FAIL 11-03).
+ NEXT: the fillet probe above; FILLET-OVERLAP-FAIL is done (skasm 11-05; only bool's Boolean time left).
  motor-mount-jack rest (~205 vs 55 ms): Booleans ~90 ms (bool) + ~30 ms validity checks (Extrude 3 usd.check,
    Chamfer is_valid, Fillet 1 rim_cut); no single core gap >= 100 ms.
  PARITY-SPEED (11-03, oldest core row) is an umbrella; v0.4.83 nightly: 28/84 docs slower than live (worst
