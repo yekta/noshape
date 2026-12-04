@@ -1583,6 +1583,21 @@ fn rows() -> Vec<Row> {
             let left = l.order(cx).into_iter().filter(|f| f == "Sketch 1" || f == "Extrude 1").count();
             expect((selected, first, l.folders(cx).len(), left), ((true, Vec::new()), names(&["Rename"]), 0, 0), "((folder selected, features selected), menu's first row, folders, Sketch 1 + Extrude 1 left)")
         } },
+        Row { id: "folders / a drop on the just-named folder stays out", live: "Sketch 2 + Extrude 2, New folder, \"Block\" typed, Enter, the next feature dragged onto the collapsed Block row's centre: the list as it was, quick or held (live psui/folder-drop-1203); its row clicked off, the same drop puts it in at the folder's end (feel/featurelist.json)", gap: false, check: |l, cx| {
+            l.click(cx, "feature:Sketch 2", NONE);
+            l.click(cx, "feature:Extrude 2", SHIFT);
+            l.new_folder(cx, false);
+            gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("Block");
+            l.keys(cx, "enter");
+            let (from, to) = (l.at(cx, "feature:Plane 1"), l.at(cx, "folder:Block"));
+            l.drag(cx, from, to, true);
+            let held = l.folders(cx);
+            l.click(cx, "folder:Block", NONE);
+            let (from, to) = (l.at(cx, "feature:Plane 1"), l.at(cx, "folder:Block"));
+            l.drag(cx, from, to, true);
+            let block = |n: &[&str]| vec![("Block".to_string(), names(n), true)];
+            expect((held, l.folders(cx)), (block(&["Sketch 2", "Extrude 2"]), block(&["Sketch 2", "Extrude 2", "Plane 1"])), "(folders after the drop on the selected folder, after the same drop with it clicked off)")
+        } },
         Row { id: "folders / a right-click keeps the selection", live: "folder Block (Sketch 2, Extrude 2) suppressed from its menu (the selection cleared), then right-clicked: nothing selected, its menu offers Unsuppress (live fl-folder-suppress-folder 11-28 s13)", gap: false, check: |l, cx| {
             l.click(cx, "feature:Sketch 1", NONE);
             l.click(cx, "feature:Extrude 1", SHIFT);
@@ -1801,6 +1816,8 @@ fn folder_of_last_part(l: &List, cx: &mut TestAppContext) {
     cx.update(|cx| {
         l.view.update(cx, |v, cx| {
             v.selected_features.clear();
+            v.ui.selected_folder = None;
+            v.ui.fresh_folder = None;
             v.ui.anchor = None;
             cx.notify();
         })

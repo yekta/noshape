@@ -6337,6 +6337,9 @@ impl PartStudioView {
         let collapsed = self.folder_collapsed(fd);
         let selected = self.ui.selected_folder == Some(id);
         let fresh = self.ui.fresh_folder == Some(id) && !selected;
+        // Selected (a new one still holding its features too), it goes along with a dragged feature: nothing drops
+        // in it (live feel/featurelist.json invalid spots; psui/folder-drop-1203: Sketch 3 onto a just-named Block).
+        let dragged_along = selected || (self.ui.fresh_folder == Some(id) && !self.selected_features.is_empty());
         let suppressed = self.folder_suppressed(id, cx);
         let has_expr = self.folder_has_expr(id, cx);
         // Live (ui 10-25 b (4), 10-25 c): the hover tooltip is the plain name,
@@ -6418,6 +6421,7 @@ impl PartStudioView {
             .drag_over::<FeatureDrag>({
                 let drop = self.ui.folder_drop.clone();
                 move |s, d: &FeatureDrag, _, _| match drop.get() {
+                    _ if dragged_along && d.folder.is_none() => s,
                     // A folder that can't go in: a red line on the row's top edge, no box (live2 11-14).
                     Some((f, 1)) if f == id && d.refused.contains(&id) => s.border_t_2().border_color(gpui_kit::rgb(0xd32f2f)),
                     Some((f, 0)) if f == id => s.border_t_2().border_color(p().accent),
@@ -6429,6 +6433,9 @@ impl PartStudioView {
                 let zone = this.ui.folder_drop.take().filter(|(f, _)| *f == id).map(|(_, z)| z).unwrap_or(1);
                 if let Some(f) = d.folder {
                     return this.drop_folder_on_folder(f, id, zone, cx);
+                }
+                if dragged_along {
+                    return cx.notify();
                 }
                 match zone {
                     0 => this.drop_beside_folder(d.id, id, false, cx),
