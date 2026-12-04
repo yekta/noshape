@@ -7,34 +7,33 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-04 19:35 RESUME HERE (newest; replaces the 17:55/17:56 blocks).
-  - LANDED: eba52bec stack (no-op drag, mmq-07, Dimension Origin-pick Undo, Extend selection). qa told mmq-07;
-    TICKETS MEASURE-MC-PLUS-PART marked fixed, to verify (4daecd9d0f).
-  - QUEUED a60a7a30 from skasm-keyt (6 commits): arc3 semicircle reach at the pointer's pixel; cc153 placements
-    (replay 13/13); PERPENDICULAR first line / VERTICAL second (te150d-perp P1-P4 match; inference.rs square_near
-    `squared && !starts_on(w)`); Split by an arc's middle does nothing (split_point -> None); a split arc lists 2
-    COINCIDENTs (ui_script skips the centre two joined arcs share); Esc after an Extend deselects (set_tool).
-    Mac sketch 222 / scene 335 / psui 961 green at 1c5d44; scene 336 + psui split filter at the head.
-  - 19:41 HELD on branch skasm-trim-hold (aa5ed99c09 on 518bdc0615; in skasm-mac, detached there): a Trim click
-    < 21.2 px (TRIM_FREE_END_PX) from the curve's END, on the piece running from a crossing to that end, trims
-    nothing (by_a_trim_pieces_end, click path only; te150e retakes: 19.6 px nothing, 22.8 px trims). END only because
-    qa's psui test trim_takes_a_short_end_near_its_end_point (workflows-1122 s12: stub 7 px from the line's START is
-    trimmed) failed with both ends; te150e-t5 trims 16 px from a start. END-only passes psui trim (4) + scene trim
-    (8). Full Mac scene+psui at aa5ed99 in flight: /root/tmp/skasm/mac-trimfull.out.
-    Waiting on live R1/R2 (line drawn (40,0)->(0,0), crossing x 30, click (35,0)/(34,0)): trimmed = END-only rule
-    confirmed -> cherry-pick 518bdc0615 + aa5ed99c09 onto skasm-keyt (after a60a7a30 lands), replay trims, land.sh.
-    Not trimmed (dead zone at either end) -> decision to the lead (it conflicts with workflows-1122 s12).
-  - te150 replay (19/29 before the stack; split-arc, split-arc-plain, ext-reopen now match, te150d 3/3): left are the
-    5 trim takes (rule above) and te150-ext-twice (live never draws its x 40 line, nor T2/T3's x 20 line). Asked live
-    L1-L3 (sketch behaviour or capture artefact?).
-  - live queued te150e-t1/t4/t5/t6/t7 as tests (f7842a47 / a3a7e51e0d): replay them with the trim rule once landed
-    (t1 (35,0) and t7 (34,0) no trim; t4 (32,0), t6 (33,0), t5 (5,0) trim).
-  - Trim replay at 518bdc (both-ends rule; sk28-trim-* copied in) queued on vibex8 behind bool's gate:
-    /root/tmp/skasm/te150t.out (results for the both-ends rule only).
-  - Replays of takes outside the repo: /root/skasm-scratch/bin/uipr3.sh <out> <scenarios dir> [names]; vibex8
-    ~/tmp/skasm/{te150,sn152,cc153} (scenarios + live/, starts.json/files symlinked to ~/agents/skasm-keyt/src);
-    /root/skasm-scratch/bin/stepdiff.py <live> <ours> <from> <to> prints actions and sketch state.
-  - sk34-drag-edge-free-rect s27 (x 9.63 vs live 10.19) still open; drag16-sk-dimension-text s16 is live's import toast.
+- 12-04 21:12 RESUME HERE (newest; replaces the 19:35 block).
+  - QUEUED a60a7a30 (6 commits: arc3 reach, cc153, PERPENDICULAR first/VERTICAL second, Split on an arc's middle,
+    split-arc 2 COINCIDENTs, Esc after Extend). Lead reports the land; never poll.
+  - STACKED ON IT in /root/projects/noshape-wt/skasm-keyt, not queued yet (requeue all from skasm-keyt = folds a60a7a30):
+    9d02755ba6 Replicate dialog marked "dialog" + feature:X falls back to mate:X (qa REPLICATE-MATCH-DROPDOWN; Mac
+      assembly-ui 271 ok); 3967898134 perp rule counts only a Perpendicular constraint to w, not a rectangle's VERTICAL
+      sides (live sk28-trim-rect-side s15; sketch inference 15 ok); 698745cb0d assembly ui_state transform = exploded
+      drawn (exploded_move pub(crate)), restTransform = solved (qa EXPLODE-TRIAD-DRAG, ex135); 7111bb472e + 1df2780164
+      Trim dead zone (TRIM_FREE_END_PX 21.2, by_a_trim_pieces_end): only by a FREE end (no other user, no constraint)
+      of a piece longer than 21.2 px, either end (live R1b/R2b/C1b, te150g-p1/p1c not trimmed; t5, p2, p2b, p3 ends
+      attached -> trimmed; workflows-1122 stub assumed by the length clause, P4/P5 stub probes keep failing to draw);
+      93b4a9962a measure: two touching Center geos list Min before Max (sp154c s41; live survey: 53 non-touching states
+      Max first).
+  - Mac (skasm-mac at 1df2780164): psui 962, scene 337, sketch 222 ok, clippy only vendor warnings. Running: Mac
+    assembly-ui at 1df27 (/root/tmp/skasm/mac-asm2.out); vibex8 model-core measure tests (measure.out); vibex8 replays
+    rp133 (rp133.out, 12 takes) and ex135 (ex135.out: ex135 + np135 + asm-explode-* + asm43-explode-*), queued behind
+    the slot. Before land.sh: those green, then `git diff --name-only origin/main | xargs touch -c`, land.sh from keyt.
+  - sp154 baseline (before the measure fix): 4/9. Open: spline body click selects nothing in live (dim-body, picks-dbl,
+    picks-enter; asked live to verify it's not the runner, don't copy until it answers); equal-arcs: live gives both
+    arcs r 14.00 (arc1 ends kept, arc2 ends slide on y 0 via HORIZONTALs, COINCIDENT at origin); ours keeps arc1 and
+    shrinks arc2 to 11.25. Minimal-change fits (equal weights, centres light/heavy, dr^2) give 15.5-19 not 14: policy
+    unknown, next to look at.
+  - te150: trim takes left (replay at the a60 stack without the rule: te150-trim-twice / te151-trim-again trim a free
+    end piece 15.5 px out; rule now fixes them, replay after land). te150-ext-twice and L1-L4: live's runner drops a
+    line whose first click lands within ~25 px of an existing line (iso view), so those takes don't test sketch logic.
+  - qa rows still open: NAMED-POSITION-DRAG-ANGLE P3 (np135 0.3 deg) - baseline in the ex135 replay.
+  - Replay dirs on vibex8: ~/tmp/skasm/{te150,sp154,rp133,ex135} (scenarios + live/, files + starts.json symlinked).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
