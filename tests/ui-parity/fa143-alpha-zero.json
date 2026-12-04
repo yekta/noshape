@@ -1,0 +1,91 @@
+{
+ "name": "fa143-alpha-zero",
+ "about": "block: the top face \u203a Add appearance to face\u2026, A typed 0, Tab (the dialog: fully transparent), \u2713 (appearances). Live: A 0 is accepted (shown 0): \u2713 gives the face alpha 0 (fully transparent), colour 157,207,237.",
+ "area": "part-studio",
+ "source": "live: depth batch 143 (Face appearance), 2026-12-04",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Add appearance to face\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "A"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "0"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

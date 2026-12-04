@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 12:25-12:35 UTC, depth batch 143 (Face appearance on block's top face (20,15,10), opened by the face's context menu › Add appearance to face…; each value typed then Tab, read back from the dialog's A/#/R/G/B fields; after ✓ every face's appearance read by FeatureScript getProperty APPEARANCE, rgb 0-255, alpha 0-1); start block",
+ "takes": {
+  "fa143-hex-invalid": "GGGGGG in # is refused: Tab puts back 9DCFED (R 157 G 207 B 237), no red field; ✓ gives the face the default 157,207,237, alpha 1",
+  "fa143-hex-short": "F00 stays in # as typed but R/G/B keep 157/207/237 (no 3-digit expansion); ✓ gives the face 157,207,237",
+  "fa143-hex-lower": "ff00aa is accepted and shown upper case FF00AA (R 255 G 0 B 170); ✓ gives the face 255,0,170",
+  "fa143-hex-hash": "#00FF00 (its own #) is accepted: # 00FF00, R 0 G 255 B 0; ✓ gives the face 0,255,0",
+  "fa143-r-over": "R 300 is clamped to 255: # FFCFED; ✓ gives the face 255,207,237",
+  "fa143-r-neg": "R -5 reads 5 (the minus dropped): # 05CFED; ✓ gives the face 5,207,237",
+  "fa143-r-abc": "R abc is refused: R back to 157, # 9DCFED; ✓ gives the face 157,207,237",
+  "fa143-alpha-zero": "A 0 is accepted (shown 0): ✓ gives the face alpha 0 (fully transparent), colour 157,207,237",
+  "fa143-alpha-over": "A 2 is clamped to 1 (shown 1, not 1.00); ✓ gives the face alpha 1",
+  "fa143-undo": "✓ makes the top face 255,0,0; Ctrl+Z removes Face appearance 1: no face has its own appearance",
+  "fa143-reedit-escape": "the re-edit's # 00FF00 shows in the dialog (R 0 G 255 B 0); Escape keeps the face red 255,0,0",
+  "fa143-delete-undo": "the Appearance panel row's Delete removes the face's appearance (no face has its own); Ctrl+Z brings back the red 255,0,0"
+ }
+}
