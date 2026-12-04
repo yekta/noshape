@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-04 06:12 UTC. Read docs/DECISIONS.md
+Updated 2026-12-04 07:15 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -42,35 +42,30 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     r71b (16 sketch-used): 15/16, 1451/1454. Local copies of ours: /root/tmp/skasm/ours-h*.json; r71b states on vibex8
     ~/tmp/skasm/uip-r71b. Live states: tests/ui-parity/live/<name>.json. Our recorder records no hover: compare live's
     "hover" by hand.
-    In flight (12-04 06:12 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
-    - LANDED: aaa06b91 textmid (text middle-line Construction). Replay on main: text23-hover-select s24 selects (the
-      textmid-build empty selection was flaky); its readout 46.429 vs live 46.430 mm2 (glyph outline area) left open.
-    - QUEUED 604e25df skasm-glyphtgt: ui-script target {"constraint_glyph": "horizontal"} (glyph:<icon>:<cid> marks,
-      README row). QUEUED bdd3cec0 skasm-handoff (4 commits: over-d s73 mark, 03:57 handoff, text-states s35-51 marks
-      per live's 12-04 rerun (s35 selects nothing; 52/52 compare-only), skdim18 step 10 ours_on constraint_glyph).
-      Requeue from skasm-handoff with these in the stack if they haven't landed.
-    - Family ranking DONE (fam-c 34/37, fam-d 30/37 + sk28 partial): sketch-line 16/22, sk28 17/23 (11-30 numbers),
-      sketch-key 20/22, sk38 12/13, sk39 13/14. Next: sketch-line, then sk28.
-    - SKETCH-LINE MIDPOINT BUG (worktree skasm-linemid, uncommitted, = all 6 sketch-line fails: on-line-mid-i..v,
-      started-on-line-off-midpoint-1mm): whole-pixel clicks draw the line (-19.8263,10.0508)-(20.1017,10.0508), its
-      midpoint at x 0.1377, 0.50006 px (0.275365 mm/px) right of the Origin's vertical; the Origin-alignment x line
-      crossing (OnCurve + VerticalWith ORIGIN) survived sketch_mode.rs's on_mid filter (`> world_per_px * 0.5`) and beat
-      the midpoint: COINCIDENT + VERTICAL; live MIDPOINT (+ PERPENDICULAR / VERTICAL per the held-line rule), its line at
-      x 0.1377. Fix in the worktree: the filter is `> self.world_per_px` (a crossing within a pixel is that point) +
-      test a_midpoint_half_a_pixel_off_the_origins_vertical_stays_a_midpoint (starts at x 0, 0.07, -1). Running:
-      vibex8 sketch_mode:: tests + clippy (log /root/tmp/skasm/t148.out), vibex9 replay of the 9 midpoint takes
-      (linemid.log; incl. 3mm/12mm/from-midpoint as guards). Both green: commit, land from skasm-linemid.
-      (Model probe: exact clicks already gave Midpoint at any zoom; sk31_an_alignment_crossing_beats_a_midpoint is 1 mm.)
-    - sk28 replay of all 26 on main 06ce6c66 running on vibex8 (log /root/tmp/skasm/sk28.log, list sk28.list).
-    - sketch-key-a s7 (3pt arc, iso view, third click (10,6)): ours snaps to the semicircle (ARC3_SEMICIRCLE_PX 7.9,
-      screen gap ~7.4 px by the take's at px), live draws a free arc; reversed-sides (10,-6) ~7.8 px snapped. Asked
-      live to rerun key-a 2-3x; mark it if it varies.
-    - sketch-key-t-after-line: s10 live reads Length 19.962 for the Tangent tool's one pick, ours none
-      (readout_entities uses picks only for Dimension; make it Dimension | Constraint(_), check
-      sketch-constraint-refusals s50/s79 stay null). s11 click (30,10) keeps our pick, live drops it: likely our hover
-      is the Front plane (ortho ray through (30,10,0) along (-0.433,0.75,-0.5) meets y=0 at (35.8,0,6.7)); in a
-      constraint tool the plane becomes an external entity Tangent can't take, so tool_down returns before clearing the
-      picks. Verify (plane half-size?) then: an unfitting model reference clears the picks like an empty click.
+    In flight (12-04 07:15 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
+    - LANDED: aaa06b91 textmid. text23-hover-select s24 readout 46.429 vs live 46.430 mm2 left open.
+    - QUEUED 604e25df skasm-glyphtgt (ui-script {"constraint_glyph": ...}). QUEUED 97875d12 skasm-handoff (5 docs
+      commits incl. this file). Requeue from skasm-handoff with them in the stack if they haven't landed.
+    - QUEUED 12676515 skasm-linemid (2 commits, folds aa8295d2): on_mid filter `> self.world_per_px` (the line's midpoint
+      sits 0.50006 px off the Origin's vertical) + link_woken_mids: a Line from a woken midpoint aligned with it gets its
+      own Vertical/Horizontal, no point (mid-i, needs the rectangle drawn). Replay 9/9 midpoint takes + 5 guards
+      (linemid2.log). All 6 sketch-line fails fixed. After the land: rerun the sketch-line family.
+    - SKETCH-KEY-T + SK28 (skasm-keyt, uncommitted, off 06ce6c66), three commits planned:
+      1. key-t-after-line s10/s11: readout_entities uses a constraint tool's picks (as Dimension's); dimension_skips_plane
+         covers Tool::Constraint(_) (an empty click past a pick hits no plane, so it clears the picks).
+      2. sk28: Fillet: a click on a corner while the first fillet's radius box is open is swallowed; a later fillet of the
+         same radius gets EQUAL to the first and reopens its box (another radius: its own dim) (fillet_vertex_then_own_radius).
+         Export: an offset circle's shared centre isn't a COINCIDENT (live keeps it concentric by the OFFSET).
+         draft_undo keeps the Select tool's selection of entities that survive the undo (sk28-offset-loop-typed s41/s44).
+      3. Replay: a "key" step of Enter/Space also sends its KeyUp (GPUI clicks a focused button on release;
+         sk28-offset-box-ui Tab→Measure→Enter).
+      Mac round t150 had 4 borrow errors in the fillet test (fixed: `let at = p(&d, i)` before click); rerun it.
+      Replay of 66 scenarios on vibex8 (keyt-a.log, keyt-b.log). A TEMPORARY probe test
+      probe_transform_dimensioned_click sits at the end of sketch_ui_tests.rs: REMOVE before committing.
+    - sk28-transform-dimensioned s19 REGRESSION since 11-30 (then first fail s24/s33): after a dimension is placed and
+      Escape, a click 0.4 px from the line selects nothing (not even a plane). Suspects: 12-01..12-03 sketch commits
+      eb31531a6d (own plane pick-through), f8ce68bcf7, 5aebc391c5, aaa06b91bb. The probe prints tool/sel/hover.
+    - sketch-key-a s7: asked live for 2-3 reruns; mark it if it varies.
     Open:
     - over-d: replay once b3c6a535/bdd3cec0 is on main, then recheck s100 + 107.
     - Dims: sketch-dim-arc-angle replay once live's e64803af is on main.
