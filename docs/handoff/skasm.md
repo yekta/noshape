@@ -61,7 +61,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       not at the session fillet's label (live sk28-vbox 12-04 12:25, /root/live2-scratch/l24/rt/out/sk28-vbox.json).
       Mac scene 326, psui 933, ops e2e 326 green. Replay box1 (vibex8 uip-box1): 13/14 fillet scenarios match;
       four-corners now fails s30 at .focus.kind live "none" / ours "other" (after the 4th corner's click; live's
-      sk28-vbox read 38: no box then). NEXT: what holds our focus there (the Equal box kept focused?).
+      sk28-vbox read 38: no box then). FIXED in b2ca6370.
     - QUEUED aa5dfdd6 skasm-tangent (3 commits): Tangent arc tool's end aligns with its start (sk35 s23); a rect side
       dragged by its body moves only across itself (solver lives_line_body_drag `across`, sk34 edge-free-rect s27);
       Horizontal on a line from the Origin turns it about its middle first (level_lines on_fixed; live 30.83).
@@ -80,7 +80,16 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       box loses focus on Enter's release (possible real bug). sk28-offset-box-ui stays open.
     - sketch-key-a s7: live reran 3x, stable (end 19.8427, r 11.0693): no mark. Ours (rep13 11-28) ends at 20.1181
       (1 px, iso): rerun on the current tree; notes /root/tmp/skasm/next.txt. text23 s24 46.429 vs 46.430 open.
-    - NEXT: sketch-parallel from par1's log; then sk34-drag-corner-defined s60, sk36-trim (orphan point/MIDPOINT).
+    - 12-04 14:30 QUEUED b2ca6370 from skasm-keyt (folds 8771c064): + four-corners s30 (Equal box by its arc on screen,
+      equal_fillet_box_at; four-corners 41/41) + sketch-parallel s14 (Parallel turns line 2 about its end held only by
+      constraints). Live's 12-04 sketch-parallel re-take replays 15/15 (/root/tmp/skasm/par2live, js steps dropped; asked
+      the lead that live land it; the 11-04 take fails s9: rest pixel 4 px off ours).
+    - Committed after it, NOT queued: 66dcb05e94 (skasm-keyt) tool_up returns redraw when a drag moved nothing
+      (moved_nothing vs drag_origin). Mac scene 332, psui 948, ops e2e::sketch 19 ok. BUT replay drag1 (vibex8
+      uip-drag1, 30/34) still has sk34-drag-corner-defined s60 and sk34-origin-distance-then-width s25 undo true: psui's
+      release path (ui.drag_release, sketch.rs ~2976) or the drag start must push the undo step too. NEXT: find it, then
+      queue. Other drag1 fails: sk34-drag-edge-free-rect s27 (x 10.19 vs 9.63), drag16-sk-dimension-text s16 (a toast).
+    - Then: live batch 150 Trim/Extend/Split (queued 7a2a989d) once it lands; 152 snapping next. sk36-trim parked.
     Open:
     - over-d: replay once b3c6a535/bdd3cec0 is on main, then recheck s100 + 107.
     - Dims: sketch-dim-arc-angle replay once live's e64803af is on main.
