@@ -24,7 +24,7 @@ ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1).
 - [ ] P2 **TAG-PROFILE-VERTEX-CLICK (psui)** (tg110-align-point s9): with Sketch 1 in Sketch profile, a click on its vertex (60, 40, 0) empties the field in live (Tag 1 red); ours keeps Sketch 1 and Tag 1 is ok.
 - [ ] P2 **TAG-EDITED-ROW-RELATED (psui)** (tg110-form-add, -form-add-flat, -form-remove s10): with "Form origin mate connector is outside the bounding box…" shown, live marks the Tag 1 row related and its message has "× Close"; ours has neither.
 - [ ] P2 **TAG-FOCUS-AFTER-COLUMN-CLEAR (psui; with FIELD-FOCUS-AFTER-PICK-AND-TAB)** (tg110-col-clear s20): after an Additional column is cleared, live has no field focused; ours focuses Sketch profile.
-- [ ] P2 **TRIM-CURVE-UPTO-PART-VERTEX (core)** (tc66-extend-upto-vertex s27): with Up to entity "Vertex of Extrude 1" and Help point set, live fails with Curves to adjust red; ours is ok.
+- [x] fixed, to verify (core 1e572fdefe 12-03 21:00, after green 38113fd84: a vertex counts only when the extension runs through it; MOVE_CURVE_BOUNDARY_EXTENSION_NO_INTERSECTION as live) P2 **TRIM-CURVE-UPTO-PART-VERTEX (core)** (tc66-extend-upto-vertex s27): with Up to entity "Vertex of Extrude 1" and Help point set, live fails with Curves to adjust red; ours is ok.
 
 ## qa 12-03 12:5x: sketch pick matrix (lead 12:4x: reach and occlusion; 30 takes /root/qa-scratch/pm, green 3dabb3f07; live: live/qa/pick-matrix-1203/index.md, all 30 recorded (22 by 13:35; per-click hits: bin/pmhit.py)
 - [ ] P0 **FEEL-PS-SKETCH-MIDPOINT-REACH (psui)**: in the Part Studio (Sketch 10 shown, not edited), a click off a
