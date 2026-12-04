@@ -4494,6 +4494,7 @@ fn enter_in_view_properties_scale_previews_until_ok(cx: &mut TestAppContext) {
     let sheet = cx.update(|cx| editor.read(cx).current_sheet().scale);
     let (twice, own) = (format_scale(sheet * 2.0), format_scale(sheet));
     let before = shown(cx, false, front).0;
+    let notes_before = cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["annotations"].clone());
     assert_eq!(enter(cx, front, &twice), (twice.clone(), true, vec![Sel::View(front)]), "N:N, Scale label ticked, still selected");
     assert!((shown(cx, true, front).0 - sheet * 2.0).abs() < 1e-9, "redrawn at twice the scale at once");
     let at = |x: (f64, bool), scale: f64, label: bool| (x.0 - scale).abs() < 1e-9 && x.1 == label;
@@ -4502,6 +4503,8 @@ fn enter_in_view_properties_scale_previews_until_ok(cx: &mut TestAppContext) {
     let (states, name) = cx.update(|cx| (editor.read(cx).ui_drawing_state(cx)["views"].clone(), editor.read(cx).ui_view_name(front)));
     let front_scale = states.as_array().and_then(|a| a.iter().find(|v| v["name"] == name.as_str())).map(|v| v["scale"].clone());
     assert_eq!(front_scale, Some(json!(format_scale(before))), "live's recorder reads the data's scale till ✓ (vp136-scale-ratio)");
+    let notes = cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["annotations"].clone());
+    assert_eq!(notes, notes_before, "nor the preview's scale labels");
     cx.update(|cx| editor.update(cx, |e, cx| e.apply_view_props(cx)));
     draw(cx, window);
     assert!(at(shown(cx, false, front), sheet * 2.0, true), "✓ keeps it");

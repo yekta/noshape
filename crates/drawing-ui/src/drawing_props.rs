@@ -952,6 +952,12 @@ impl DrawingEditor {
                             if let Some(p) = &mut this.view_props {
                                 f(p);
                             }
+                            // A projected view picking its orientation (its family redrawn) drops the selection (live
+                            // vp136-projected-orientation s5).
+                            let projected = this.view_props.as_ref().and_then(|p| this.current_sheet().view(p.view)).is_some_and(|v| matches!(v.kind, ViewKind::Projected { .. }));
+                            if id == "vp-orient" && projected {
+                                this.selection.clear();
+                            }
                             cx.notify();
                         })
                     }));

@@ -376,7 +376,12 @@ impl DrawingEditor {
                 let parts: Vec<&str> = texts.iter().map(|x| x.text.as_str()).collect();
                 annotations.push(("table", parts.join(" ").split_whitespace().collect::<Vec<_>>().join(" "), self.ui_position("table", |p| matches!(p, PickTarget::Table(id) if *id == t.id))));
             }
+            // A scale label only View properties' preview shows isn't in live's state till ✓ (vp136-scale-ratio).
+            let props_preview = self.preview.as_ref().filter(|_| self.view_props.is_some()).and_then(|d| d.sheets.get(self.sheet));
             for v in &sheet.views {
+                if !v.scale_label_shown() && props_preview.and_then(|s| s.view(v.id)).is_some_and(|pv| pv.scale_label_shown()) {
+                    continue;
+                }
                 let parts: Vec<&str> = b.geometry.texts.iter().filter(|t| matches!(b.picks.get(t.pick as usize), Some(PickTarget::ViewLabel(x)) if *x == v.id)).map(|t| t.text.as_str()).collect();
                 let text = parts.join(" ").split_whitespace().collect::<Vec<_>>().join(" ");
                 if !text.is_empty() {
