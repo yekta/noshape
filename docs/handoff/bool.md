@@ -2,46 +2,33 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the speed of Booleans, Shell and Split. History: docs/handoff/archive/bool.md (the logs of
-11-19 .. 12-01 are at its end). Rulings: docs/DECISIONS.md. Updated 12-03 08:29 UTC.
+11-19 .. 12-01 are at its end). Rulings: docs/DECISIONS.md. Updated 12-04 06:58 UTC.
 
-## RESUME HERE (12-03 08:29 UTC, moved to a fresh thread)
-- IN FLIGHT: gate unit bool-gate-9764079c2640 (started 07:52, built 08:11, running; out
-  /root/bool-hat-scratch/chain-9764079c2640b6f10551e7c66b4a8742ba7deb00.out; clean = "VERDICT CHECK", rc 3). Commit
-  9764079c26 in worktree bool-snaprim (branch bool-snaprim off main 96bd52e651, crates/kernel/cpp/shell.cpp only):
-  "bool: Shell builds its walls directly where two flat rims meet at a round's corner". When clean, land from
-  bool-snaprim: diff --stat vs merge-base, `git diff --name-only origin/main HEAD | xargs touch -c`,
-  `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`; tell the lead. If it shows differences, read them before
-  anything else (the fix changes only by_quadrics vertices where every face is tangent to a removed plane and
-  normal_near's fallback).
-  - What it fixes: cf-snap-hook Shell 1, Mac release 205 -> 16 ms (live 6); model 214 ms vs live 278, parity 18/18.
-    (1) my fd10192dc5 regression: normal_near's local foot from a vertex's uv past a cone's 2 pi bound landed 38 mm
-    off (normal 7.9 deg wrong); now taken only if no farther than the start, else the whole projection. (2) new
-    vertex kind (rim_point / SplitCorner.at_vertex): a removed plane + cylinder + cone + torus all tangent, two flat
-    rims ending at the vertex; the bridge goes straight down to the offsets' corner, no skin pieces there. Both needed
-    (the "two flat rims meet" debug line fires at both such vertices).
-  - Evidence: kernel shell:: T1 38/38 (release, vibex8); the dump's quadrics wall 1.17750614e-4 m3 vs slabs
-    1.17750679e-4 (5.5e-7 rel: shell_corpus_time's 1e-9 bench check prints DIFFER; the input solid's volume itself
-    differs 2.7e-7 between the two measures). The full shell corpus run hit its 20 min timeout (no result); the gate
-    covers it. A null-piece guard (end_piece) was added after the Mac/T1 runs; it is in the gated commit.
-- QUEUED: nothing (12-02's f2082ec5, 9a110582, 2cff0c41, 1f17b0f4, 0660eafc are all on main).
-- NEXT: impeller Chamfer Stevenrohr Halterung (Mac 287 ms vs live 15; op_boolean 212, OCCT 92 of it on cut
-  4fc1f5b436e6ed7f): the tool's 12 um lens (edges 82/91): on_free_surface's grey band puts both on the part's face 2
-  ("two edges leave a vertex in one direction"); a probe fix moved the decline to the lens face's point 8.4 um from
-  face 3. Then Fillet Bohrungssitz Ansaugflasch (3.45 s vs 246 ms) once core's F29 46309fd3 is on main. Then knifehandle
-  Chamfer 1 273/34, impeller Shell Gehaeuse 159/29 (kprof2 ranking).
-- PARKED 12-03 (lead told): impeller Fillet 3 (3b980b9f, BOOL-IMPELLER-COINCIDENT-BSPLINE) and knifehandle Fillet 3's cut
-  73a134f8 (a tool B-spline edge 10-20 um off the Handle's B-spline face, past both bands; OCCT's result invalid): same class.
-- bool-btfix (worktree bool-khprobe, 4 commits 32a0089f31, 6864b6f9ec, 8ed78abfd5, 238fa471e6) HELD for core's
-  FILLET-CUTTER-RAILS-OFF-BODY (britatap Fillet 1's cut 5715b3485f2de3d7).
-- Units: bool-kall-nightly (standing, daily). bool-cpprof: stale since 12-02 18:51 (a perf report on vibex8,
-  ~/agents/bool-keep/cpprof.sh, hung in `perf report`): stop the unit; its vibex8 processes are mine, stop only by
-  their own unit / exact own pid. Failed units bool-i4fc1c, bool-p620fix, bool-s3rep4 are old (reset-failed).
-- Cleanup (all now due): vibex8 ~/tmp/bool/{s3,cli-pcyl,cli-spd2,i3,i3top,i3one,kh3,cfsh,snaprim}, agents/bool-s3probe;
-  Mac ~/noshape-host/tmp/bool-s3, tmp/bool-perfeat/{rec3,rec4,rec5,cfs,i3.tgz}, agents/bool-s3probe, bool-s3speed;
-  worktree bool-s3speed's target; after the land, bool-snaprim's target. Exact names only. Probe worktrees (never
-  commit): bool-shprobe, bool-qaexp, bool-khprobe, bool-s3probe, bool-imp3probe (only a PER probe in parity.rs).
-- Mac per-feature timing of one model: /root/bool-scratch/snaprim-mac.sh (release ops build of the tree,
-  NOSHAPE_PARITY_ONLY=<model> prints "  <feature>: N ms, live M ms"; Shell paths with NOSHAPE_SHELL_DEBUG=1).
+## RESUME HERE (12-04 06:58 UTC)
+- IN FLIGHT: gate unit bool-gate-738d6e04f6 (out /root/bool-hat-scratch/chain-738d6e04f60087800a64f31f6950f72f6f52304a.out;
+  clean = "VERDICT CHECK", rc 3), worktree bool-f3 (2 commits, crates/kernel/cpp boolean.cpp): 95de7a007d a split's cut
+  takes the sections its common made (knifehandle Fillet 3 547 -> 518 ms Mac release) and 738d6e04f6 a split's closed
+  edge keeps its whole range (BRep_Builder::UpdateVertex of a closed edge's end needs the vertex REVERSED, else the range
+  collapses to one point and BRepFeat falls back to the general fuse; mutualtrim Fillet 1 134 -> 88 ms, live 24). When
+  clean: land from bool-f3, tell the lead.
+- (A), lead 12-04 OK: a fast B-spline curve x surface intersection in IntTools_EdgeFace, OCCT's path kept for tangent and
+  near-tangent touches and double roots (small |f| without a sign change, or a near-zero derivative). Gate: every corpus
+  + parity56 at 0 OCCT differences, land in stages. Saves ~600 ms over knifehandle Chamfer 1, Fillet 3 and impeller
+  Ansaugflansch. Profile (Mac sample of knifehandle split 12, 107 ms): 77% in BOPAlgo PerformEF -> BeanFaceIntersector::
+  ComputeAroundExactIntersection -> IntCurveSurface_HInter -> ProcessSortedPoints (seeds from polygon x polyhedron
+  interference, IntCurveSurface_InterUtils.pxx) -> IntImp_IntCS::Perform (math_FunctionSetRoot, retried from the
+  curve's ends w0, w1 when the first run finds no root); most surface evaluations take Geom_BSplineSurface::LocalD1 (the
+  Newton at the face's parametric bound). Worktree bool-ics: TEMP probe patch patches/occt/0099-probe-intcs.patch and
+  tmp_split_probe in kernel tests/core.rs (never commit); private OCCT build on vibex8 ~/agents/bool-occt
+  (~/agents/bool-keep/ics-x8.sh split-N reps; dumps ~/tmp/bool/khsplit). Next: the probe's counts (Newton runs and
+  iterations that find no root), then the patch (new patches/occt/00NN; OCCT install order: the lib after its test update).
+- DROPPED 12-04: knifehandle Chamfer 1's chord feet from face edges (e73f27e346, branch bool-kh): the edge fallback
+  broke two features_c blade tests (conic round, offset chamfer: 7/15/10 vs 11/27/18); without it the A/B gain is noise.
+- PARKED: knifehandle Fillet 1 (core's FILLET-CUTTER-RAILS-OFF-BODY), Fillet 3's rest (tangent sections, ~170 ms),
+  impeller Shell Gehaeuse (80-130 ms over live).
+- Cleanup due: Mac ~/noshape-host bin-pr, bin-kh, bin-f3, bin-ef, bin-ss, khsplit/khbool dumps; vibex8 ~/tmp/bool/{khsplit,
+  khbool,p0,shg}, ~/agents/bool-occt after (A). Probe worktrees (never commit): bool-sbprobe, bool-ics's TEMP files.
+- Mac per-feature timing: NOSHAPE_PARITY_ONLY=<model> on a release ops build prints "  <feature>: N ms, live M ms".
 
 ## Parked (lead)
 - BOOL-COAXIAL-HOLE-CUT P3 (a04711 Extrude 4: OCCT leaves Part 3 whole and non-manifold; live 9/22/15).

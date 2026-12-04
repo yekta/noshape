@@ -7181,3 +7181,8 @@ STATE 51 (12-01 20:00): 620253d9 FIXED within the time box: commit 23713e1eed (w
   9f2625292f252147: OCCT's INTERNAL vertex 1.085 mm off z=0; volume exact; lead 12-01 13:1x).
 - OCCT 0038 05123e492c; ticket BOOL-COAXIAL-HOLE-CUT (P3, b3e73ea36d; skasm's 10 um fuzzy-retry patch at
   /root/bool-scratch/skasm-e4-retry.patch).
+
+## 12-03 .. 12-04
+- 130d695c99 (cf-snap-hook Shell 1, Mac release 205 -> 16 ms, live 6) landed 12-03.
+- knifehandle Chamfer 1: chord feet from the face's edges (e73f27e346) failed the gate (features_c blade conic round and
+  offset chamfer); a Gauss-Newton-only foot passes but its A/B gain is noise. Dropped 12-04.
