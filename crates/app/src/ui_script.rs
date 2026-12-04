@@ -489,6 +489,13 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
         }
         return Err(format!("{name} is not shown"));
     }
+    // A sketch constraint's glyph by its icon ("horizontal"), wherever ours draws it: live's runner clicked its pixel
+    // (skdim18-delete-horizontal-glyph), our view frames the sketch elsewhere.
+    if let Some(icon) = t.get("constraint_glyph").and_then(Value::as_str) {
+        let shown = noshape_app_core::ui_script::named(&format!("glyph:{icon}:"));
+        let [(_, b)] = shown.as_slice() else { return Err(format!("{} {icon} glyphs shown", shown.len())) };
+        return Ok(b.center());
+    }
     // A pixel of the page, where live2's runner clicks a drawing panel's list (drw-weld-panel-lists).
     if let Some(p) = t.get("px") {
         let (Some(x), Some(y)) = (p.get(0).and_then(Value::as_f64), p.get(1).and_then(Value::as_f64)) else { return Err("px: [x, y] window pixels".into()) };

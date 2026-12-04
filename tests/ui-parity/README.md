@@ -193,6 +193,8 @@ arrows: live's graphics area starts at x 627, ours at 246, so the same window pi
   Studio window pixel (1560, 960), as live's recorder).
 - `{"dimension": "25 mm"}`: a sketch dimension's label in the active sketch, by its shown text or its value (`"25"`;
   the first shown label with that number).
+- `{"constraint_glyph": "horizontal"}`: the one shown glyph of that constraint icon in the active sketch, as an
+  `ours_on` for a live `px` click on a glyph (ours frames the sketch elsewhere, skdim18-delete-horizontal-glyph).
 - `{"view_cube": "Top"}` (a face: Top, Bottom, Front, Back, Right, Left; the view menu's Isometric is `{"button": "Camera and render options"}`, then `{"menu": "Isometric"}`).
 - `{"flat_bend": 0, "frac": 0.4}`: the Sheet metal panel's flat view, inside bend line n's zone, `frac` of the way
   from its centre line to its edge (ours only, for one-off scenarios: live's recorder has no flat view target yet).

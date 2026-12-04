@@ -6131,7 +6131,8 @@ impl PartStudioView {
             let (bg, fg) = constraint_glyph_colors(conflict, g.external, selected, hovered);
             let (bg, fg) = (rgb(bg), rgb(fg));
             out.push(
-                div()
+                // (Named for the ui-script's `constraint_glyph` target.)
+                crate::ui_script::mark(div(), || format!("glyph:{}:{}", g.icon, cid.0))
                     .id(SharedString::from(format!("glyph-{}-{}", cid.0, g.entity.0)))
                     .debug_selector(move || format!("glyph-{}-{}", cid.0, gent.0))
                     // Lit to 14 px from the tile's centre, 4 px past its edge, and once lit held to 16 (live2 sktools-1118):
