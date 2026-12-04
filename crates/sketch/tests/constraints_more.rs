@@ -186,6 +186,98 @@ fn a_typed_major_radius_scales_a_free_minor() {
     assert!((held - minor).abs() < 1e-9, "{held} {minor}");
 }
 
+/// Live cc153-ellipse-dim-edge s37: the minor diameter dimensioned and typed 20 mm scales the free major radius with
+/// it, the ratio kept (15.1451 to 21.1538).
+#[test]
+fn a_typed_minor_radius_scales_a_free_major() {
+    let mut sk = Sketch::new();
+    let e = sk.add_ellipse(v(20.1017e-3, 15.0074e-3), v(15.1451e-3, 0.0), 7.1595e-3);
+    sk.add_constraint(ConstraintKind::Horizontal { a: e, b: None }).unwrap();
+    let d = sk.add_constraint(ConstraintKind::EllipseRadius { ellipse: e, major: false, value: 7.1595e-3 }).unwrap();
+    solved(&mut sk);
+    sk.set_dimension_value(d, 10e-3).unwrap();
+    solved(&mut sk);
+    let Geometry::Ellipse { major, minor, .. } = sk.entity(e).unwrap().geometry else { panic!() };
+    assert!((minor - 10e-3).abs() < 1e-9 && (major.length() - 21.1538e-3).abs() < 1e-7 && major.y.abs() < 1e-9, "{major} {minor}");
+}
+
+/// Live cc153-midpoint-arc s37: a free point made the midpoint of a free arc lands on it in its own direction from the
+/// centre; the arc keeps its centre, radius and nearer end, its far end turning in.
+#[test]
+fn a_points_midpoint_on_an_arc_shortens_the_arc_from_its_far_end() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let mut sk = Sketch::new();
+    let arc = sk.add_arc(mm(60.1673, 4.7438), mm(70.2181, 10.0508), mm(50.1165, 10.0508));
+    let m = sk.add_point(mm(45.1599, 25.1959));
+    sk.add_constraint(ConstraintKind::Midpoint { point: m, curve: arc }).unwrap();
+    solved(&mut sk);
+    let (s, e) = sk.endpoints(arc).unwrap();
+    let Some(Curve2::Arc { center, .. }) = sk.curve(arc) else { panic!() };
+    for (got, live) in [(center, mm(60.1673, 4.7438)), (sk.point(s).unwrap(), mm(58.1202, 15.9238)), (sk.point(e).unwrap(), mm(50.1165, 10.0508)), (sk.point(m).unwrap(), mm(53.4432, 13.9074))] {
+        assert!((got - live).length() < 2e-7, "{got} vs live {live}");
+    }
+}
+
+/// Live cc153-concentric-arc-circle s41 and cc153-equal-arc-circle s41 (the circle picked first): Concentric moves
+/// the arc whole onto the circle's centre; Equal keeps the arc's centre and end directions at the circle's radius.
+#[test]
+fn an_arc_picked_second_moves_for_concentric_and_keeps_its_centre_for_equal() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    for (equal, live) in [(false, [mm(15.1451, 15.0074), mm(25.1959, 20.3144), mm(5.0943, 20.3144)]), (true, [mm(60.1673, 4.7438), mm(64.5504, 7.0581), mm(55.7842, 7.0581)])] {
+        let mut sk = Sketch::new();
+        let circle = sk.add_circle(mm(15.1451, 15.0074), 4.9566e-3);
+        let arc = sk.add_arc(mm(60.1673, 4.7438), mm(70.2181, 10.0508), mm(50.1165, 10.0508));
+        sk.add_constraint(if equal { ConstraintKind::Equal { a: circle, b: arc } } else { ConstraintKind::Concentric { a: circle, b: arc } }).unwrap();
+        solved(&mut sk);
+        let Some(Curve2::Circle { center, .. }) = sk.curve(circle) else { panic!() };
+        assert!((center - mm(15.1451, 15.0074)).length() < 1e-9, "the circle stays: {center}");
+        let (s, e) = sk.endpoints(arc).unwrap();
+        let Some(Curve2::Arc { center, .. }) = sk.curve(arc) else { panic!() };
+        for (got, live) in [center, sk.point(s).unwrap(), sk.point(e).unwrap()].into_iter().zip(live) {
+            assert!((got - live).length() < 2e-7, "equal {equal}: {got} vs live {live}");
+        }
+    }
+}
+
+/// Live cc153: a point made coincident with an ellipse lands on its nearest point (coincident-point-ellipse s40); an
+/// ellipse made tangent to a line moves straight to it, the line staying (tangent-ellipse-line s44); Symmetric puts
+/// the second circle at the first's mirror image and radius (symmetric-circles s52).
+#[test]
+fn ellipse_and_circle_placements_as_live() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let near = |got: DVec2, live: DVec2| assert!((got - live).length() < 2e-7, "{got} vs live {live}");
+    let mut sk = Sketch::new();
+    let e = sk.add_ellipse(mm(20.1017, 15.0074), mm(15.1451, 0.0), 7.1595e-3);
+    let p = sk.add_point(mm(40.2033, 5.0943));
+    sk.add_constraint(ConstraintKind::Coincident { a: p, b: e }).unwrap();
+    solved(&mut sk);
+    near(sk.point(p).unwrap(), mm(33.6966, 11.8521));
+
+    let mut sk = Sketch::new();
+    let e = sk.add_ellipse(mm(20.1017, 15.0074), mm(15.1451, 0.0), 7.1595e-3);
+    sk.add_constraint(ConstraintKind::Horizontal { a: e, b: None }).unwrap();
+    let l = sk.add_line(mm(0.0, 30.1525), mm(40.2033, 30.1525));
+    sk.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Tangent { a: e, b: l }).unwrap();
+    solved(&mut sk);
+    let Some(Curve2::Ellipse { center, .. }) = sk.curve(e) else { panic!() };
+    near(center, mm(20.1017, 22.993));
+    let (s, _) = sk.endpoints(l).unwrap();
+    near(sk.point(s).unwrap(), mm(0.0, 30.1525));
+
+    let mut sk = Sketch::new();
+    let a = sk.add_circle(mm(15.1451, 15.0074), 4.9566e-3);
+    let b = sk.add_circle(mm(35.2467, 18.0364), 7.9856e-3);
+    let axis = sk.add_line(mm(25.0582, 0.0), mm(25.0582, 40.0656));
+    sk.add_constraint(ConstraintKind::Vertical { a: axis, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Symmetric { a, b, axis }).unwrap();
+    solved(&mut sk);
+    let (Some(Curve2::Circle { center: ca, .. }), Some(Curve2::Circle { center: cb, radius })) = (sk.curve(a), sk.curve(b)) else { panic!() };
+    near(ca, mm(15.1451, 15.0074));
+    near(cb, mm(34.9714, 15.0074));
+    assert!((radius - 4.9566e-3).abs() < 1e-9, "{radius}");
+}
+
 #[test]
 fn a_dimensioned_ellipse_rim_drag_moves_it_through_the_pointer() {
     // Live sk38-ellipse-rim-dim-then-drag s52: the major radius held at 5 mm, its rim (25.1, 15) dragged to (30, 15)

@@ -936,6 +936,11 @@ impl Sketch {
         if let ConstraintKind::Tangent { a, b } = kind {
             self.tangent_onto_arc_span(a, b);
         }
+        if let ConstraintKind::Midpoint { point, curve } = kind {
+            self.midpoint_onto_arc(point, curve);
+        }
+        self.second_arc_onto_first(&kind);
+        self.place_on_ellipse_or_mirror(&kind);
         let (hints, aux) = self.compute_hints(&kind);
         let driving = driving || !kind.is_dimension();
         let mut c = Constraint { id: ConstraintId(u32::MAX), kind, driving, hints, aux };
@@ -958,6 +963,86 @@ impl Sketch {
     /// the arc's quarter moves through its centre to touch the quarter from inside, its radius kept): when the nearer
     /// contact is off the span, a circle not yet constrained moves along its line through the arc's centre to the
     /// nearest distance whose contact is on it.
+    /// A free point made the midpoint of a free arc: the arc keeps its centre, radius and the end nearer the point, its
+    /// other end turning so its middle is the point's direction from the centre, where the point lands (live
+    /// cc153-midpoint-arc: the arc shortened from its far end).
+    fn midpoint_onto_arc(&mut self, point: EntityId, arc: EntityId) {
+        let Some(Curve2::Arc { center, radius, start_angle, end_angle }) = self.curve(arc) else { return };
+        let (Some(p), Some((s, e))) = (self.point(point), self.endpoints(arc)) else { return };
+        if [point, arc, s, e].iter().any(|id| !self.constraints_on(*id).is_empty()) {
+            return;
+        }
+        let d = p - center;
+        let span = end_angle - start_angle;
+        let at = (d.y.atan2(d.x) - start_angle).rem_euclid(std::f64::consts::TAU);
+        if d.length() < 1e-12 || at >= span {
+            return;
+        }
+        let on = |a: f64| center + DVec2::from_angle(start_angle + a) * radius;
+        let (moved, to) = if at < span * 0.5 { (e, on(2.0 * at)) } else { (s, on(2.0 * at - span)) };
+        let _ = self.set_point(moved, to);
+        let _ = self.set_point(point, on(at));
+    }
+
+    /// A free arc picked second for Concentric moves whole onto the first's centre; for Equal it keeps its centre and
+    /// end directions, taking the first's radius (live cc153-concentric-arc-circle, cc153-equal-arc-circle).
+    fn second_arc_onto_first(&mut self, kind: &ConstraintKind) {
+        let (a, b, equal) = match *kind {
+            ConstraintKind::Concentric { a, b } => (a, b, false),
+            ConstraintKind::Equal { a, b } => (a, b, true),
+            _ => return,
+        };
+        let (Some(Curve2::Circle { center: ac, radius: ar } | Curve2::Arc { center: ac, radius: ar, .. }), Some(Curve2::Arc { center, radius, start_angle, end_angle })) = (self.curve(a), self.curve(b)) else { return };
+        let (Some(c), Some((s, e))) = (self.entity(b).and_then(|x| x.center()), self.endpoints(b)) else { return };
+        if [b, c, s, e].iter().any(|id| !self.constraints_on(*id).is_empty()) {
+            return;
+        }
+        let (to, r) = if equal { (center, ar) } else { (ac, radius) };
+        for (id, p) in [(c, to), (s, to + DVec2::from_angle(start_angle) * r), (e, to + DVec2::from_angle(end_angle) * r)] {
+            let _ = self.set_point(id, p);
+        }
+    }
+
+    /// Live cc153 placements the solve alone misses: a point made coincident with an ellipse lands on its nearest
+    /// point (coincident-point-ellipse); Tangent to a line moves the ellipse straight to it (tangent-ellipse-line);
+    /// Symmetric circles put the second at the first's mirror image and radius (symmetric-circles).
+    fn place_on_ellipse_or_mirror(&mut self, kind: &ConstraintKind) {
+        let free = |sk: &Self, ids: &[EntityId]| ids.iter().all(|id| sk.constraints_on(*id).is_empty());
+        match *kind {
+            ConstraintKind::Coincident { a, b } => {
+                let (point, ellipse) = if self.point(a).is_some() { (a, b) } else { (b, a) };
+                let (Some(p), Some(curve @ Curve2::Ellipse { .. })) = (self.point(point), self.curve(ellipse)) else { return };
+                if free(self, &[point]) {
+                    let _ = self.set_point(point, curve.closest(p).1);
+                }
+            }
+            ConstraintKind::Tangent { a, b } => {
+                let (ellipse, line) = if matches!(self.curve(a), Some(Curve2::Ellipse { .. })) { (a, b) } else { (b, a) };
+                let (Some(Curve2::Ellipse { center, major, minor }), Some((s, e))) = (self.curve(ellipse), self.endpoints(line).filter(|_| matches!(self.curve(line), Some(Curve2::Line { .. })))) else { return };
+                let (Some(l0), Some(l1), Some(c)) = (self.point(s), self.point(e), self.entity(ellipse).and_then(|x| x.center())) else { return };
+                let (Some(u), Some(t)) = (major.try_normalize(), (l1 - l0).try_normalize()) else { return };
+                let side = (center - l0).dot(t.perp());
+                let n = t.perp() * if side < 0.0 { -1.0 } else { 1.0 };
+                let reach = ((major.length() * n.dot(u)).powi(2) + (minor * n.dot(u.perp())).powi(2)).sqrt();
+                let _ = self.set_point(c, center + n * (reach - side.abs()));
+            }
+            ConstraintKind::Symmetric { a, b, axis } => {
+                let (Some(Curve2::Circle { center: ca, radius }), Some(Curve2::Circle { .. }), Some((s, e))) = (self.curve(a), self.curve(b), self.endpoints(axis)) else { return };
+                let (Some(l0), Some(l1), Some(cb)) = (self.point(s), self.point(e), self.entity(b).and_then(|x| x.center())) else { return };
+                let Some(t) = (l1 - l0).try_normalize() else { return };
+                if !free(self, &[b, cb]) {
+                    return;
+                }
+                let foot = l0 + t * (ca - l0).dot(t);
+                let _ = self.set_point(cb, foot * 2.0 - ca);
+                if let Some(Geometry::Circle { radius: r, .. }) = self.entities.get_mut(&b).map(|x| &mut x.geometry) {
+                    *r = radius;
+                }
+            }
+            _ => {}
+        }
+    }
+
     fn tangent_onto_arc_span(&mut self, a: EntityId, b: EntityId) {
         let (arc, circle) = match (self.curve(a), self.curve(b)) {
             (Some(arc @ Curve2::Arc { .. }), Some(c @ Curve2::Circle { .. })) => ((arc, a), (c, b)),
@@ -1015,25 +1100,30 @@ impl Sketch {
         let (kind, driving) = (c.kind.clone(), c.driving);
         if driving {
             self.apply_rho(&kind);
-            self.scale_free_minor(&kind);
+            self.scale_free_other_radius(&kind);
         }
         self.touch();
         Ok(())
     }
 
-    /// A major radius typed on an ellipse whose minor radius no dimension holds scales the minor with it (live
-    /// sk38-ellipse-rim-dim-then-drag s34: 15.145 mm to 5 mm took the minor from 7.160 mm to 2.364 mm).
-    fn scale_free_minor(&mut self, kind: &ConstraintKind) {
-        let ConstraintKind::EllipseRadius { ellipse, major: true, value } = *kind else { return };
-        let held = self.constraints.values().any(|c| c.driving && matches!(c.kind, ConstraintKind::EllipseRadius { ellipse: e, major: false, .. } if e == ellipse));
+    /// A radius typed on an ellipse whose other radius no dimension holds scales that radius with it, the ratio kept
+    /// (live sk38-ellipse-rim-dim-then-drag s34: the major 15.145 mm to 5 mm took the minor from 7.160 mm to 2.364 mm;
+    /// cc153-ellipse-dim-edge: the minor diameter 14.319 mm to 20 mm took the major radius from 15.145 mm to 21.154 mm).
+    fn scale_free_other_radius(&mut self, kind: &ConstraintKind) {
+        let ConstraintKind::EllipseRadius { ellipse, major: on_major, value } = *kind else { return };
+        let held = self.constraints.values().any(|c| c.driving && matches!(c.kind, ConstraintKind::EllipseRadius { ellipse: e, major, .. } if e == ellipse && major != on_major));
         if held {
             return;
         }
-        if let Some(e) = self.entities.get_mut(&ellipse)
-            && let Geometry::Ellipse { major, minor, .. } = &mut e.geometry
-            && major.length() > 1e-12
-        {
-            *minor *= value / major.length();
+        let Some(Geometry::Ellipse { major, minor, .. }) = self.entities.get_mut(&ellipse).map(|e| &mut e.geometry) else { return };
+        let typed = if on_major { major.length() } else { *minor };
+        if typed <= 1e-12 {
+            return;
+        }
+        if on_major {
+            *minor *= value / typed;
+        } else {
+            *major *= value / typed;
         }
     }
 
