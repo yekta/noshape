@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 19:03-19:18 UTC, depth batch 161 (sketch Text 'NOSHAPE' in the box (0, 0)-(30, 10) on Top in an empty Part Studio, view n; construction, Mirror, Trim, Offset, copy and paste, undo, Fix, Coincident, Horizontal; entities and constraints read from the sketch model, where a text has no geometry)",
+ "takes": {
+  "tx161-read": "the text is one sketch entity (no geometry in the sketch model) with isConstruction false, a HORIZONTAL and a COINCIDENT of its first corner to the origin",
+  "tx161-click-q": "the click selects the text (1 item) and q leaves its isConstruction false; it stays selected",
+  "tx161-box-q": "the box selects 2 items (the text and its corner point); q leaves the text's isConstruction false",
+  "tx161-q-mode": "construction mode does not reach text: the text drawn after q has isConstruction false",
+  "tx161-mirror": "no copy: after Mirror on the line then the text there is still one text (and the line)",
+  "tx161-trim": "nothing happens: the text stays, no message",
+  "tx161-offset": "nothing happens: no offset copy, no message",
+  "tx161-copy-paste": "mod+c, mod+v and a click place a second text (5 items selected after the paste, a second HORIZONTAL)",
+  "tx161-undo": "one undo removes the whole text; mod+shift+z does not bring it back (the sketch stays empty)",
+  "tx161-fix-drag": "Fix adds two FIX (the text and its corner point); the drag's effect on the text isn't read (text has no geometry in the sketch model)",
+  "tx161-coincident-point": "the point moves onto the text's corner: Point at (0, 0), COINCIDENT added; the text stays",
+  "tx161-horizontal-mixed": "Horizontal on the text (2 items) plus the line adds two more HORIZONTALs and shows 'Sketch could not be solved.'"
+ }
+}
