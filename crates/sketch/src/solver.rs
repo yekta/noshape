@@ -2525,14 +2525,27 @@ impl Sketch {
 
     /// A line dragged by its body with an end shared with another line (live2 sketch-drags run4 c2): it keeps its
     /// direction and moves across itself through the pointer; a free end moves straight across, a shared end slides
-    /// along the other line, which keeps its direction and far end. Only where nothing else holds them; `None` (a line
-    /// free at both ends translates whole) otherwise.
+    /// along the other line, which keeps its direction and far end. Where more holds them, a line joined to others with
+    /// its direction held still moves only across itself (live sk34-drag-edge-free-rect s27: a free rectangle's side
+    /// dragged up and out moves out, the rectangle doesn't follow up). `None` (a line joined to nothing translates
+    /// whole) otherwise.
     fn lives_line_body_drag(&self, id: EntityId, grab: DVec2, t: DVec2) -> Option<Vec<(DragHandle, DVec2)>> {
         let Geometry::Line { start, end } = self.entity(id)?.geometry else { return None };
         let (a, b) = (self.point(start)?, self.point(end)?);
         let n = (b - a).try_normalize()?.perp();
         let shift = n * (t - grab).dot(n);
         let constrained = |ids: &[EntityId]| self.constraints().any(|c| c.kind.entities().iter().any(|e| ids.contains(e)));
+        let joined = |p: EntityId| {
+            self.entities().any(|e| e.id != id && e.point_refs().contains(&p))
+                || self.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { .. }) && c.kind.entities().contains(&p))
+        };
+        // (Its direction held: a line joined to free ones stretches them instead.)
+        let held = self.constraints().any(|c| match c.kind {
+            ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b } => a == id || b == id,
+            ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } => a == id,
+            _ => false,
+        });
+        let across = || (held && (joined(start) || joined(end))).then(|| vec![(DragHandle::Entity { id, grab }, grab + shift)]);
         let mut out = Vec::new();
         let mut shared = false;
         for (p, q) in [(start, a), (end, b)] {
@@ -2540,27 +2553,30 @@ impl Sketch {
             match others.as_slice() {
                 [] => out.push((DragHandle::Point(p), q + shift)),
                 [m] => {
-                    let Geometry::Line { start: ms, end: me } = m.geometry else { return None };
+                    let Geometry::Line { start: ms, end: me } = m.geometry else { return across() };
                     let far = if ms == p { me } else { ms };
                     if constrained(&[m.id, far]) || self.entities().any(|e| e.id != m.id && e.point_refs().contains(&far)) {
-                        return None;
+                        return across();
                     }
-                    let f = self.point(far)?;
-                    let u = (q - f).try_normalize()?;
+                    let Some(f) = self.point(far) else { return across() };
+                    let Some(u) = (q - f).try_normalize() else { return across() };
                     // Where the other line (kept) meets the moved one.
                     let den = u.dot(n);
                     if den.abs() < 1e-9 {
-                        return None;
+                        return across();
                     }
                     let k = (q + shift - f).dot(n) / den;
                     out.push((DragHandle::Point(p), f + u * k));
                     out.push((DragHandle::Point(far), f));
                     shared = true;
                 }
-                _ => return None,
+                _ => return across(),
             }
         }
-        (shared && !constrained(&[id, start, end])).then_some(out)
+        if shared && !constrained(&[id, start, end]) {
+            return Some(out);
+        }
+        across()
     }
 
     /// Whether a body drag of curve `id` (not a circle or an arc: those resize) can't translate it: one of its points is

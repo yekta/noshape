@@ -209,6 +209,30 @@ fn a_dimensioned_ellipse_rim_drag_moves_it_through_the_pointer() {
     assert!((c - v(25.0017e-3, 15.0074e-3)).length() < 1e-7 && (major.length() - 5e-3).abs() < 1e-9 && (minor - 2.3636e-3).abs() < 1e-9, "{c} {major} {minor}");
 }
 
+/// Live sk34-drag-edge-free-rect s27: a free rectangle's right side (10.19..40.2 × 10.05..30.15) dragged by its body
+/// from (40, 20) to (50, 25) moves out to x 50.39 (with the pointer's landing); the rectangle doesn't follow up and its
+/// left side stays.
+#[test]
+fn a_free_rectangles_side_dragged_moves_only_across_itself() {
+    let mut sk = Sketch::new();
+    let r = sk.corner_rectangle(v(10.19e-3, 10.05e-3), v(40.2e-3, 30.15e-3));
+    solved(&mut sk);
+    let right = r.curves[1];
+    let grab = v(40.2e-3, 20e-3);
+    let h = |t| [(DragHandle::Entity { id: right, grab }, t)];
+    let origin = sk.begin_drag(&h(grab)).then(|| sk.clone());
+    for k in 1..=16 {
+        if let Some(o) = &origin {
+            sk.restore_geometry(o);
+        }
+        assert!(sk.drag(&h(grab + v(10e-3, 5e-3) * (k as f64 / 16.0))).is_solved(), "step {k}");
+    }
+    let at = |i: usize| sk.point(r.points[i]).unwrap();
+    for (i, want) in [(0, v(10.19e-3, 10.05e-3)), (1, v(50.2e-3, 10.05e-3)), (2, v(50.2e-3, 30.15e-3)), (3, v(10.19e-3, 30.15e-3))] {
+        assert!((at(i) - want).length() < 1e-9, "corner {i}: {} want {want}", at(i));
+    }
+}
+
 /// Drags a held ellipse's rim from `grab` to each target in 16 steps, as the app's (each from the drag's start), and
 /// returns its centre and x, y radii after each target.
 fn ellipse_rim_drags(major_held: bool, radii: (f64, f64), grab: DVec2, targets: &[DVec2]) -> Vec<(DVec2, f64, f64)> {
