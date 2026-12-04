@@ -4180,8 +4180,8 @@ fn shell_walls_past_half_the_part_as_live() {
         let got = if st.status == FeatureStatus::Ok { Ok((volume(&r), r.context.bodies[0].shape.count(noshape_kernel::ShapeType::Face))) } else { Err(()) };
         let ok = match (&got, &want) {
             (Ok((v, f)), Ok((wv, wf))) => (v - wv).abs() <= tol && f == wf,
-            // Its Faces to remove field blamed (live mistake-shell-too-thick s6).
-            (Err(()), Err(())) => st.message.as_deref() == Some("Could not shell part with selections.") && st.faulty == ["entities"] && (volume(&r) - 64000.0).abs() < 1e-6,
+            // Walls meeting inside the part: only the title red, Faces to remove ok (live sh124-too-thick s14).
+            (Err(()), Err(())) => st.message.as_deref() == Some("Could not shell part with selections.") && st.faulty.is_empty() && (volume(&r) - 64000.0).abs() < 1e-6,
             _ => false,
         };
         if !ok {
@@ -4189,6 +4189,26 @@ fn shell_walls_past_half_the_part_as_live() {
         }
     }
     assert!(report.is_empty(), "{report}");
+}
+
+/// An inward wall at least as thick as the part below its removed face fails with Faces to remove blamed (live
+/// mistake-shell-too-thick s6: a 10 mm block's top at 16 mm; errors-1123 at 20 mm); thinner, the field stays ok.
+#[test]
+fn shell_through_the_part_blames_the_faces_to_remove() {
+    for (th, blamed) in [("16 mm", true), ("10 mm", true), ("20 mm", true), ("9.9 mm", false)] {
+        let mut t = T::new();
+        t.block(40.0, 30.0, 10.0);
+        let top = t.faces_where(|c| c.z > 9.999);
+        let s = t.shell(top, th);
+        let r = t.regen();
+        let st = r.display.features.iter().find(|x| x.id == s).unwrap();
+        if blamed {
+            assert_eq!(st.message.as_deref(), Some("Could not shell part with selections."), "{th}");
+            assert_eq!(st.faulty, ["entities"], "{th}");
+        } else {
+            assert!(st.faulty.is_empty(), "{th}: {:?}", st.message);
+        }
+    }
 }
 
 /// Incremental regeneration: two blocks, a fillet on each. Changing the fillet on A leaves B's fillet as it was

@@ -2161,18 +2161,18 @@ pub fn distance_one_faces(ev: &EvalCtx, body: &crate::regen::context::Body, edge
         .collect()
 }
 
-pub fn shell(ev: &mut EvalCtx) -> FResult<()> {
-    // Live errors-1123 too-thick: its face to remove listed red, and the field red (live mistake-shell-too-thick s6).
-    shell_in(ev).map_err(|mut e| {
-        if e.message == "Could not shell part with selections." {
-            ev.error_refs = ev.query("entities").to_vec();
-            e.faulty = vec!["entities"];
-        }
-        e
+/// Whether an inward wall of `t` reaches through the part from one of its removed planar faces: live then lists the
+/// faces to remove red and marks the field (mistake-shell-too-thick s6, errors-1123), but not for a too-thick wall
+/// elsewhere (qa sh124: a cylinder's top at its radius, its side, an outward ellipse).
+fn wall_reaches_through(part: &k::Shape, removed: &[k::Shape], t: f64) -> bool {
+    let points: Vec<DVec3> = part.vertices().iter().filter_map(|v| v.vertex_point().ok()).collect();
+    removed.iter().filter_map(|f| f.face_plane().ok().flatten()).any(|pl| {
+        let n = pl.unit_normal();
+        points.iter().map(|p| (pl.origin - *p).dot(n)).fold(0.0, f64::max) <= t * (1.0 + 1e-9)
     })
 }
 
-fn shell_in(ev: &mut EvalCtx) -> FResult<()> {
+pub fn shell(ev: &mut EvalCtx) -> FResult<()> {
     let t = ev.length("thickness")?;
     if t <= 0.0 {
         return crate::regen::eval::err_at(&["thickness"], "Error regenerating: a parameter is out of range.");
@@ -2199,8 +2199,12 @@ fn shell_in(ev: &mut EvalCtx) -> FResult<()> {
         // feedback-gaps item 5).
         let res = match shell_part(&body.shape, &shapes, t, side) {
             Ok(r) => r,
-            Err(e) => {
+            Err(mut e) => {
                 ev.error_bodies.push(body.id.clone());
+                if side == k::ShellSide::Inside && e.message == "Could not shell part with selections." && wall_reaches_through(&body.shape, &shapes, t) {
+                    ev.error_refs = ev.query("entities").to_vec();
+                    e.faulty = vec!["entities"];
+                }
                 return Err(e);
             }
         };
