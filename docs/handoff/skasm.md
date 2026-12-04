@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-04 09:25 UTC. Read docs/DECISIONS.md
+Updated 2026-12-04 08:56 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -42,7 +42,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     r71b (16 sketch-used): 15/16, 1451/1454. Local copies of ours: /root/tmp/skasm/ours-h*.json; r71b states on vibex8
     ~/tmp/skasm/uip-r71b. Live states: tests/ui-parity/live/<name>.json. Our recorder records no hover: compare live's
     "hover" by hand.
-    In flight (12-04 09:25 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
+    In flight (12-04 08:56 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
     - QUEUED 3be8f78b skasm-sweepfast (P0, holds v0.4.84): along_its_plane measures from a path end on the profile
       (one vertex distance) before the full extrema; qa helix-sweep Sweep 1 878 -> 58.5 ms (0.4.83 59.5), parts same.
       qa + lead told; qa re-checks on green. Release CLI vibex9 ~/tmp/skasm/hx/c-cli (delete after).
