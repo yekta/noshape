@@ -22,6 +22,9 @@ pub(super) fn row_tooltip(cx: &mut TestAppContext, window: AnyWindowHandle, row:
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     vcx.simulate_event(MouseMoveEvent { position: point(px(900.), px(600.)), pressed_button: None, modifiers: NONE });
     draw(cx, window);
+    // (Off a held row long enough to let it go.)
+    cx.executor().advance_clock(crate::part_studio::ROW_TIP_RELEASE + std::time::Duration::from_millis(10));
+    draw(cx, window);
     crate::ui_script::clear_tooltip();
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseMoveEvent { position: at, pressed_button: None, modifiers: NONE });
     for _ in 0..50 {
@@ -363,6 +366,17 @@ fn a_dropped_row_shows_no_tooltip_till_the_pointer_leaves(cx: &mut TestAppContex
         draw(cx, window);
     }
     assert_eq!(crate::ui_script::shown_tooltip(), None, "on the dropped row");
+    // Live s18: a pointer passing onto the next row and straight back keeps it (the runner's jump to live's resting pixel).
+    let s1 = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature:Sketch 1").expect("Sketch 1's row");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseMoveEvent { position: s1.center(), pressed_button: None, modifiers: NONE });
+    draw(cx, window);
+    cx.executor().advance_clock(std::time::Duration::from_millis(40));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseMoveEvent { position: on.center(), pressed_button: None, modifiers: NONE });
+    for _ in 0..80 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(10));
+        draw(cx, window);
+    }
+    assert_eq!(crate::ui_script::shown_tooltip(), None, "over the next row and straight back");
     assert_eq!(row_tooltip(cx, window, "Sketch 2").as_deref(), Some("Sketch 2 is not fully defined"), "left and back");
 }
 

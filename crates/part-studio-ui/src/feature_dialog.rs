@@ -267,6 +267,8 @@ pub struct FeatureDialog {
     completion: Option<crate::var_complete::VarCompletion>,
     /// The dialog takes the keyboard at its next render (see `set_value`).
     focus_dialog_pending: bool,
+    /// An entry's selection field to make active once the editing logic shows it (`activate_entry_query`).
+    entry_query_pending: Option<(&'static str, usize)>,
     /// Enter applied typed text: a dialog undo step even when the value is unchanged (live external-thread-new-edit-
     /// reedit, move-face-tool: "5" over "5 mm" turns Undo on).
     pub applied_typed: bool,
@@ -552,6 +554,7 @@ impl FeatureDialog {
             quiet_text: None,
             edit_focus: None,
             focus_dialog_pending: false,
+            entry_query_pending: None,
             applied_typed: false,
             enter_applied_at: None,
             auto_activated: None,
@@ -1524,18 +1527,21 @@ impl FeatureDialog {
         }
     }
 
-    /// The user made `path` the active field (a click, Tab): coming to it from another field re-arms a disarmed
-    /// field's auto-advance (live rule 6: ×, click elsewhere, click back, pick ⇒ advances).
     /// After an entry's ×: the selection field of the entry now at `k` (else the last) is the active field, the
-    /// keyboard with the dialog.
+    /// keyboard with the dialog. One the editing logic shows only once it has run (Cut list's Frames of the override
+    /// now first: live cl100-delete-row s20) becomes active when it shows.
     fn activate_entry_query(&mut self, arr: &'static str, k: usize, item: &[ParamSpec], window: &mut Window, cx: &mut Context<Self>) {
+        self.entry_query_pending = None;
         let n = self.feature.params.array(arr).len();
         if n == 0 {
             return;
         }
         let k = k.min(n - 1);
         let v = self.entry_values(arr, k);
-        let Some(q) = item.iter().find(|p| matches!(p.kind, ParamKind::Query { .. }) && p.is_visible(&v)) else { return };
+        let Some(q) = item.iter().find(|p| matches!(p.kind, ParamKind::Query { .. }) && p.is_visible(&v)) else {
+            self.entry_query_pending = Some((arr, k));
+            return;
+        };
         self.user_focus_query(&item_path(arr, k, q.id));
         self.keyboard_left = false;
         window.focus(&self.focus, cx);
@@ -1543,7 +1549,10 @@ impl FeatureDialog {
         cx.notify();
     }
 
+    /// The user made `path` the active field (a click, Tab): coming to it from another field re-arms a disarmed
+    /// field's auto-advance (live rule 6: ×, click elsewhere, click back, pick ⇒ advances).
     pub fn user_focus_query(&mut self, path: &str) {
+        self.entry_query_pending = None;
         if self.active_query.as_deref() != Some(path) {
             self.advance_disarmed = None;
         }
@@ -1981,8 +1990,9 @@ impl FeatureDialog {
                 // feature as it was while it is open (ui-parity extrude-depth-new-variable).
                 if this.create_var.as_ref().is_none_or(|c| c.path != path_s) {
                     // Tab / click-away commits: the value gets its unit (live). Retyped, it is an undo step as Enter's
-                    // (live ec73-side-face s9: Offset "0" over "0 mm").
-                    let retyped = this.baselines.get(&path_s).is_some_and(|b| *b != state.read(cx).value().as_ref());
+                    // (live ec73-side-face s9: Offset "0" over "0 mm"). Typing not applied yet counts too: the app can
+                    // draw the field unfocused, its baseline the typed text, before this Blur arrives.
+                    let retyped = this.typed_pending || this.baselines.get(&path_s).is_some_and(|b| *b != state.read(cx).value().as_ref());
                     this.commit_number(&path_s, state, window, cx);
                     this.applied_typed |= retyped && !this.parse_errors.contains_key(&path_s);
                     this.baselines.insert(path_s.clone(), state.read(cx).value().to_string());
@@ -5055,6 +5065,13 @@ impl Render for FeatureDialog {
         }
         if std::mem::take(&mut self.blur_pending) {
             window.blur(cx);
+        }
+        if let Some((arr, k)) = self.entry_query_pending
+            && let Some(ParamKind::Array { item, .. }) = self.ty.params.iter().find(|p| p.id == arr).map(|p| p.kind.clone())
+            && k < self.feature.params.array(arr).len()
+            && item.iter().any(|p| matches!(p.kind, ParamKind::Query { .. }) && p.is_visible(&self.entry_values(arr, k)))
+        {
+            cx.defer_in(window, move |this, window, cx| this.activate_entry_query(arr, k, &item, window, cx));
         }
         if std::mem::take(&mut self.focus_active_pending)
             && let Some(q) = self.active_query.clone()

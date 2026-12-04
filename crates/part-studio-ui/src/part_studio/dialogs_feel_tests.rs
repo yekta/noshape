@@ -1691,9 +1691,13 @@ fn cut_list_overrides_read_each_title_from_the_applied_text(cx: &mut TestAppCont
     assert_eq!(set(cx, 0, "overrideAllFrames", true), "text", "the first override on All frames");
     assert_eq!(set(cx, 1, "sameFramesAsPrevious", false), "query", "the second override's own Frames");
     assert_eq!(titles(cx), serde_json::json!(["qty = ?", "? = ?"]));
-    // Live cl100-delete-row s20: the first override's × leaves the one taking its place with its Frames active, focused.
+    // Live cl100-delete-row s20: the first override's × leaves the one taking its place with its Frames active, focused,
+    // though that one was "Same frames as previous" (its Frames shown once the editing logic makes it the first).
+    set(cx, 1, "sameFramesAsPrevious", true);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let x = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("rm-columnOverrides-0").expect("the first override's ×");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(x.center(), Modifiers::default());
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     draw(cx, window);
     let focus = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_focus(w, cx)).unwrap().map(|f| f["label"].clone());
     let active = cx.update(|cx| dialog.read(cx).active_query.clone());

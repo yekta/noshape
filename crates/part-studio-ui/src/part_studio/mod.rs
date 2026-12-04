@@ -228,6 +228,8 @@ pub fn feature_icon(type_id: &str) -> SharedString {
 /// A menu entry's action on the Part Studio view.
 /// Live's feature list hover debounce (feel/featurelist.json "geometry_highlight").
 const LIST_HOVER_DEBOUNCE: std::time::Duration = std::time::Duration::from_millis(100);
+/// How long the pointer stays off a held feature row (dropped, double-clicked) before its tooltip may show again.
+const ROW_TIP_RELEASE: std::time::Duration = std::time::Duration::from_millis(250);
 
 type ViewAction = Box<dyn Fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>)>;
 
@@ -7137,10 +7139,20 @@ impl PartStudioView {
                 if *h {
                     this.ui.row_hover_since = Some((id, cx.background_executor().now()));
                 }
-                if this.ui.row_tip_held.is_some_and(|r| (r == id) != *h) {
-                    this.ui.row_tip_held = None;
-                    this.ui.row_name_tip = None;
-                    cx.notify();
+                // Let go once the pointer has stayed off it a moment: one passing over a row boundary and back keeps it
+                // (live fl47-reorder-above-input s18: Sketch 2 dropped under the pointer, still no tooltip).
+                if this.ui.row_tip_held == Some(id) && *h {
+                    this.ui.row_tip_release = None;
+                } else if this.ui.row_tip_held.is_some_and(|r| (r == id) != *h) {
+                    this.ui.row_tip_release = Some(cx.spawn(async move |this, cx| {
+                        cx.background_executor().timer(ROW_TIP_RELEASE).await;
+                        let _ = this.update(cx, |this, cx| {
+                            this.ui.row_tip_held = None;
+                            this.ui.row_name_tip = None;
+                            this.ui.row_tip_release = None;
+                            cx.notify();
+                        });
+                    }));
                 }
                 let coming = this.ui.list_hover_next.as_ref().map(|(n, _)| *n).unwrap_or(this.ui.list_hover);
                 if coming == new || (!*h && coming != Some(id)) {
