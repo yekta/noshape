@@ -2072,12 +2072,13 @@ impl SketchEditor {
         let anchor = if self.tangent_mode || (self.tool == Tool::Spline && self.clicks.len() >= 2) { None } else { self.anchor_pos(sk) };
         let anchor_point = self.chain_end.or_else(|| self.line_start_point());
         // Live (behaviours "every other tool step", 11-13): only Line, Midpoint line and Inscribed polygon align with
-        // their own first click; a tangent arc's or a 3 point arc's end takes no H/V through its start.
+        // their own first click; a 3 point arc's end takes no H/V through its start. The Tangent arc tool's start (a
+        // curve's end, the pointer on it) does (snapwake-w-tangent-arc "L end"; sk35-tangent-arc-drag-* s23 VERTICAL).
         let first_snap = || match self.clicks.first()?.inference.as_ref()?.constraints.first() {
             Some(AutoConstraint::CoincidentPoint(p)) => Some(*p),
             _ => None,
         };
-        let own_start = if self.tangent_mode || !matches!(self.tool, Tool::Line | Tool::MidpointLine | Tool::Polygon) { self.chain_end.or_else(first_snap) } else { None };
+        let own_start = if self.tangent_mode || !matches!(self.tool, Tool::Line | Tool::MidpointLine | Tool::Polygon | Tool::TangentArc) { self.chain_end.or_else(first_snap) } else { None };
         let ctx = InferenceContext {
             // The Inscribed polygon's second click aligns with its centre (live sk39-polygon-default-after s18: Horizontal).
             tool: if self.tangent_mode {
@@ -15150,8 +15151,8 @@ mod tests {
     /// Live sketch-linear-pattern-click-commit: a circle's linear pattern adds no Equal; a construction line runs
     /// from the seed's centre to the first instance's (both ends Coincident), horizontal, its length the spacing.
     /// Live (behaviours "every other tool step", 11-13): only Line, Midpoint line and Inscribed polygon align with their
-    /// own first click. A 3 point arc or a tangent arc started on a line's end and ended level with it takes no
-    /// HORIZONTAL (ours levelled the end with the start).
+    /// own first click. A 3 point arc started on a line's end and ended level with it takes no HORIZONTAL (ours
+    /// levelled the end with the start); a tangent arc does (live sk35-tangent-arc-drag-* s23: VERTICAL).
     #[test]
     fn arcs_take_no_alignment_with_their_own_start() {
         for tool in [Tool::Arc3, Tool::TangentArc] {
@@ -15165,7 +15166,7 @@ mod tests {
             }
             assert_eq!(count(&d, EntityKind::Arc), 1, "{tool:?}");
             let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
-            assert!(!kinds.contains(&"Horizontal"), "{tool:?}: {kinds:?}");
+            assert_eq!(kinds.contains(&"Horizontal"), tool == Tool::TangentArc, "{tool:?}: {kinds:?}");
         }
         // Line still levels its end with its start.
         let (mut ed, mut d) = editor(Tool::Line);

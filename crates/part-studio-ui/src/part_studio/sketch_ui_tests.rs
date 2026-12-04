@@ -12243,11 +12243,12 @@ fn a_bracket_drawn_step_by_step_as_live(cx: &mut TestAppContext) {
     clicks(cx, &[mm(0., 0.), mm(40., 0.), mm(40., 20.)]);
     let k1 = kinds(cx);
     assert_eq!(added(&none, &k1), BTreeMap::from([("Coincident", 2), ("Horizontal", 1), ("Vertical", 1)]), "line chain");
-    // 2. Tangent arc from the chain's end over to (20, 20): COINCIDENT + TANGENT only.
+    // 2. Tangent arc from the chain's end over to (20, 20): COINCIDENT + TANGENT, the end level with its start
+    // (live sk35-tangent-arc-drag-* s23: a semicircle's end VERTICAL with its start).
     tool(cx, Tool::TangentArc);
     clicks(cx, &[mm(40., 20.), mm(20., 20.)]);
     let k2 = kinds(cx);
-    assert_eq!(added(&k1, &k2), BTreeMap::from([("Coincident", 1), ("Tangent", 1)]), "tangent arc");
+    assert_eq!(added(&k1, &k2), BTreeMap::from([("Coincident", 1), ("Horizontal", 1), ("Tangent", 1)]), "tangent arc");
     let (arc, top) = cx.update(|cx| {
         let d = view.read(cx).sketch_data(cx).unwrap();
         let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).map(|e| e.id).expect("the arc");
