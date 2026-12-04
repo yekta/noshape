@@ -3700,8 +3700,8 @@ impl SketchEditor {
             data.dimension_labels.remove(&own.0);
             let _ = data.sketch.add_constraint(ConstraintKind::Equal { a: first, b: arc });
             self.open_value_box(data, d);
-            // (At this fillet, where its own box would be: live sk28-vbox s28, the third corner's box by that corner.)
-            let at = self.fillet_box_at(&data.sketch, arc);
+            // (At this fillet: live sk28-vbox s28, the third corner's box by that corner, clear of the next.)
+            let at = self.equal_fillet_box_at(&data.sketch, arc);
             if let Some(e) = self.dim_edit.as_mut() {
                 e.at = at;
             }
@@ -3718,6 +3718,16 @@ impl SketchEditor {
     /// its centre 61 px left of and 30 px above an R5 top-right fillet's middle at 3.9 px/mm).
     fn fillet_box_at(&self, sk: &Sketch, arc: EntityId) -> Option<DVec2> {
         Some(arc_upper_end(sk, arc)? + DVec2::new(-47.0, 24.0) * self.world_per_px)
+    }
+
+    /// An Equal fillet's box: its field's top-left 77 px left of and 6 px above the arc's middle on screen (live sk28-vbox,
+    /// Top in the default view: the first and the third corner alike), so the label 6 px right of and 9 px below it.
+    fn equal_fillet_box_at(&self, sk: &Sketch, arc: EntityId) -> Option<DVec2> {
+        let Some(Curve2::Arc { center, radius, start_angle, end_angle }) = sk.curve(arc) else { return None };
+        let end = if end_angle < start_angle { end_angle + std::f64::consts::TAU } else { end_angle };
+        let mid = center + DVec2::from_angle((start_angle + end) * 0.5) * radius;
+        let Some((o, ex, ey)) = self.screen_map else { return Some(mid + DVec2::new(6.0, -9.0) * self.world_per_px) };
+        Some(o + glam::DMat2::from_cols(ex, ey) * (self.plane_to_screen(mid) + DVec2::new(6.0, 9.0)))
     }
 
     fn after_chamfer(&mut self, data: &mut SketchData, r: &noshape_sketch::EditResult) {
@@ -14038,6 +14048,20 @@ mod tests {
         assert!(ed.commit_corner(&mut d).changed);
         assert!(ed.dim_edit.as_ref().is_some_and(|e| e.constraint != first), "its own box");
         assert_eq!((count(&d, EntityKind::Arc), radius_dims(&d).len(), equals(&d)), (3, 2, 1));
+    }
+
+    /// Live sk28-vbox (Top in the default view, corners (0,0), (40,0), (0,30) at px (1083,519), (1208,555), (1137,472)):
+    /// the third corner's Equal box has its field at (1179,503), clear of the fourth corner.
+    #[test]
+    fn an_equal_fillets_box_opens_by_its_arc_on_screen() {
+        let (mut ed, mut d) = editor(Tool::Fillet);
+        let to_screen = glam::DMat2::from_cols(v(125.0 / 40.0, 36.0 / 40.0), v(54.0 / 30.0, -47.0 / 30.0)) * 1e3;
+        let m = to_screen.inverse();
+        ed.screen_map = Some((-(m * v(1083.0, 519.0)), m.x_axis, m.y_axis));
+        let arc = d.sketch.add_arc_angles(v(0.035, 0.025), 0.005, 0.0, std::f64::consts::FRAC_PI_2);
+        let at = ed.equal_fillet_box_at(&d.sketch, arc).expect("an arc");
+        let field = ed.plane_to_screen(at) - v(83.0, 15.0);
+        assert!((field - v(1179.0, 503.0)).length() < 2.0, "the field at {field:?}");
     }
 
     /// Live (sketch/110, 1933–1935; qa FEEL-SKFILLET-FLOW): a hovered corner shows no arc, the click previews it with
