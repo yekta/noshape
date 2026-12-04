@@ -8,9 +8,13 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
-**STATE 12-04 08:4x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-cutfix / qa-mmcheck3 / cut lines.
-(a) v0.4.84 on 45d06c15 (has bool e8f774e4): both P0s fixed (Draft 10 featroll no diff over 63 features; bop-pairs 15.55 -> 15.67 s;
-draft-pool 4.83 -> 4.64 s; user docs SAME). NO-GO sent 08:1x on one speed HOLD: corpus c2-loft-guide-curves-helix-sweep Sweep 1
+**STATE 12-04 15:5x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-sweepfix / qa-mmcheck3 / cut lines.
+(a) v0.4.84: GO 15:4x on 6e52fe552d (lead cut). bool's Shell P0 and skasm's Sweep P0 fixed (helix-sweep Sweep 1 72 -> 61 ms). Open P1 to
+core: bop-pairs-gpf-5267 Shell 3 (Error both sides) 3717 -> 5528 ms from 06ce6c66..fd130e85; re-check its green with ab-feat on vibex8.
+Accepted (compat/accepted.txt): cli-chamfer-hang-pre Shell 4 message (core EXTRUDED-CIRCLE-FRAME). (b) qa-mmcheck3 (bin/mmrun3.sh)
+waits for psui's a096039ce1 stack on main + /root/green: mm rerun 3 (target 20/20), then sh124 3-wide (suites/sh124-3w-1204) -> psui.
+(c) Depth 127-135 once on main + green: bin/uipdep125.sh with a new S= and regex (12[7-9]|13[0-5]). Worktrees qa, qa-uip, qa-bisect
+were pruned 12-04 ~09:30 and re-added; the lead's prune-worktrees.sh now keeps qa*.
 80.3 -> 877.6 ms (11x, ab-feat 7 runs, vibex9 ~/tmp/qa/hx), from 1e874805..e8274959; sent to skasm as P0 (suspect 2f8985e982); lead
 decides the cut. On skasm's fix: rerun ab-feat on its first checked green (compat/<sha>.txt helix-sweep line). qa-cutfix is done.
 (b) qa-mmcheck3 (bin/mmrun3.sh) waits for psui's a096039ce1 stack (subjects "the runner finds a Parts list row named as a feature",
@@ -50,7 +54,7 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
    GO/NO-GO ..." line to /tmp/lead/qa-alerts (log compat/cut-auto.log, table compat/cut-<date>-<hhmm>.txt). The waiter fires
    on it: read compat/<sha>.txt, then send the lead one line (GO/NO-GO, commit vs release, speed, anything non-blocking).
    Corpus differences don't block; check them against core/bool commits since the release (git log -- crates/brep crates/kernel
-   crates/model-core/src/regen patches). Last: 16:50 NO-GO afa0f47d vs 0.4.83 (compat/cut-1203-1650.txt; lead: no 17:00 cut, late cut if fixed tonight, else 05:00).
+   crates/model-core/src/regen patches). Last: v0.4.84 GO on 6e52fe552d (12-04 15:4x, compat/6e52fe55.txt + sweepfix.txt).
    Both blockers bisect to bool's 0d546991f3 (bool fixing forward, told 17:1x): bop-pairs-cli-segv-152 Shell 3 6.8 -> 30.2 s
    (P0 speed; vibex8 ~/tmp/qa/ab-bop.jsonl) and cli-suppress-segv Draft 10 Part 1 71803.6 -> 70955.9 mm3 (bin/bisect-draft.sh,
    bin/featroll.py). cli-shell-gpf 112 -> 91 faces is intended (992bd44165). NEXT: GO/NO-GO on the first 3-platform green
