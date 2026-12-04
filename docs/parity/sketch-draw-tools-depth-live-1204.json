@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 17:33-17:48 UTC, depth batch 157 (sketch draw tools reached from the toolbar's split menus: Center point arc, 3 point circle, Center point and Aligned rectangle, Midpoint line, Bezier, Spline control point; on Top in an empty Part Studio, view Normal to sketch (n); the open sketch's entities and constraints, dimension values included, read from the sketch model)",
+ "takes": {
+  "dt157-center-arc": "a quarter arc r 9.91 about (10.19, 10.05), from 0 to 90 degrees ((20.1, 10.05) to (10.19, 19.96)); no constraints",
+  "dt157-center-arc-below": "the same arc as with the end above: r 9.91, 0 to 90 degrees, the upper quarter; the end click at (10, 0) doesn't send it the short way below",
+  "dt157-center-arc-dim": "a RADIUS 15 (not a diameter); the arc grows about a centre that moves to (7.65, 7.51), still 0 to 90 degrees",
+  "dt157-3pt-circle": "a circle through the three clicks, centre (10.05, 0.0), r 10.05, with three points at the clicks, each COINCIDENT on it",
+  "dt157-3pt-circle-collinear": "nothing is created for three points in a line",
+  "dt157-center-rect": "four sides about (10.19, 10.05), from (-4.68, -0.14) to (25.06, 20.24), plus the centre point; two MIDPOINTs, PERPENDICULAR, two PARALLELs, one HORIZONTAL, four COINCIDENTs (no construction diagonals)",
+  "dt157-center-rect-dim": "LENGTH 40 on the bottom side; the rectangle stays centred on (10.19, 10.05) and scales in both directions (height 20.38 to 27.41)",
+  "dt157-aligned-rect": "four sides (0, 0), (20.10, 10.05), (13.05, 24.15), (-7.05, 14.10); PERPENDICULAR, two PARALLELs, four COINCIDENTs, no HORIZONTAL",
+  "dt157-aligned-rect-drag": "it stays a rectangle and turns: (0, 0) stays, the corner goes to (25.06, 5.09), the far corners to (22.03, 20.01) and (-3.03, 14.92)",
+  "dt157-midpoint-line": "a line from (-4.68, 5.09) to (25.06, 15.01) with its midpoint on the point at (10.19, 10.05); one MIDPOINT",
+  "dt157-bezier": "a degree 3 Bezier with 4 control points; one BEZIER_DEGREE 3",
+  "dt157-spline-cp": "nothing is created: after four clicks and Enter the sketch stays empty"
+ }
+}
