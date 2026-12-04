@@ -916,11 +916,18 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
             out.extend(max());
         }
         // (7) two circles / spheres.
+        // Two touching ones list Min before Max (live sp154c-tangent-arcs s41: arcs sharing an end).
         (Geo::Center(c1), Geo::Center(c2)) => {
             out.push(dist_row("Center dist", c1, c2));
-            out.extend(max());
-            out.extend(face_area());
-            out.extend(min());
+            if touching() {
+                out.extend(min());
+                out.extend(max());
+                out.extend(face_area());
+            } else {
+                out.extend(max());
+                out.extend(face_area());
+                out.extend(min());
+            }
             out.extend(edge_length());
         }
         // (8) a vertex and a circle.
@@ -1429,6 +1436,21 @@ mod tests {
         let gap = u.length() - 0.022;
         let u = u.normalize();
         assert!((dx - gap * u.x).abs() < 1e-7 && (dy - gap * u.y).abs() < 1e-7, "({dx}, {dy})");
+    }
+
+    /// Live sp154c-tangent-arcs s41: two arcs sharing an end list Center, Min, Max dist; apart, Center, Max, Min (cc153).
+    #[test]
+    fn touching_arcs_list_min_dist_before_max_dist() {
+        use std::f64::consts::PI;
+        let arc = |cx: f64, a0: f64| {
+            let seg = k::Segment2d::Arc { center: glam::DVec2::new(cx, 0.0), radius: 0.01, start_angle: a0, end_angle: a0 + PI };
+            k::make_edge_2d(&k::Plane::xy(), &seg).unwrap()
+        };
+        let order = |cx: f64| -> Vec<String> {
+            measure_shapes(&[vec![arc(0.0, 0.0)], vec![arc(cx, PI)]]).into_iter().map(|(l, _)| l).filter(|l| l.ends_with(" dist")).collect()
+        };
+        assert_eq!(order(0.02), ["Center dist", "Min dist", "Max dist"], "sharing (0.01, 0)");
+        assert_eq!(order(0.03), ["Center dist", "Max dist", "Min dist"], "apart");
     }
 
     /// Live measure-matrix top#2: the Top plane and a plane 10 above it read Parallel dist and Max dist (no Min dist).
