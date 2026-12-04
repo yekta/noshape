@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-04 13:22 UTC. Read docs/DECISIONS.md
+Updated 2026-12-04 13:32 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -49,17 +49,18 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       order. Sweep tests 21+3 green (Mac). qa + lead told; qa re-checks on green. Delete vibex9 ~/tmp/skasm/hx/c-cli
       after. Follow-up once psui's lands: its custom opSweep (ops.rs) calls along_its_plane without the end check.
     - QUEUED 12676515 skasm-linemid (2 commits, all 6 sketch-line fails + mid-i). After the land: rerun the family.
-    - QUEUED f5f32485 skasm-keyt (1 commit): key-t s10/s11 (a constraint tool's pick drives the readout,
+    - QUEUED 8771c064 skasm-keyt (3 commits; folds f5f32485, which FAILED 13:21 on ops e2e::sketch_fillet_chamfer_offset:
+      it asserted two R4 dims, now one + Equal as live four-corners). f5f32485's content: key-t s10/s11 (a constraint tool's pick drives the readout,
       dimension_skips_plane covers constraint tools); sk28 fillet (same radius -> EQUAL + the first box reopens; a click
       with the first box open only closes it, with the Equal box open it picks); label-over-line press with no hover;
       draft_undo keeps Select's selection; export skips an offset circle's centre; run.py sorts concentric circles by
       radius. Replays 59/66; the 6 others fail the same on main base 06ce6c66 (appearance-editor-rgb s5, sk36-offset-
       rect-then-width-edit s42, sketch-constraint-refusals s9, sketch-hover-over-d s73, sketch-offset-circle-inward s9,
       sketch-offset-too-large-inward s9: Offset's click selects the circle, live 0). Mac: scene 326, psui 943 green.
-    - STACKED on keyt (skasm-keyt, not queued; land it after f5f32485 lands, from skasm-keyt): 9192a106f5 an Equal
-      fillet's value box opens at that fillet (DimEdit.at, label_pos; fillet_box_at), not at the session fillet's label
-      (live sk28-vbox 12-04 12:25, /root/live2-scratch/l24/rt/out/sk28-vbox.json: Enter re-opens it by the third corner).
-      Mac scene 326, psui 933 green. Replay box1 (14 sketch fillet scenarios, vibex8 uip-box1, log /root/tmp/skasm/box1.log).
+    - In 8771c064: 9192a106f5 an Equal fillet's value box opens at that fillet (DimEdit.at, label_pos; fillet_box_at),
+      not at the session fillet's label (live sk28-vbox 12-04 12:25, /root/live2-scratch/l24/rt/out/sk28-vbox.json).
+      Mac scene 326, psui 933, ops e2e 326 green. Replay box1 (14 sketch fillet scenarios, vibex8 uip-box1, log
+      /root/tmp/skasm/box1.log) was still running at the requeue: read it; four-corners s30 should match now.
     - QUEUED aa5dfdd6 skasm-tangent (3 commits): Tangent arc tool's end aligns with its start (sk35 s23); a rect side
       dragged by its body moves only across itself (solver lives_line_body_drag `across`, sk34 edge-free-rect s27);
       Horizontal on a line from the Origin turns it about its middle first (level_lines on_fixed; live 30.83).
