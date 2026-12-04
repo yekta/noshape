@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-04 09:4x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-04 13:4x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,23 +32,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-45 (12-04 09:4x)
-- QUEUED 1ace55bf (27 commits, worktree psui, folds b89a2e4e which FAILED scene edge_looks: the region test expected
-  live's 34 % tint, an iso value; face-on from Top live preview-shade-1129 reads ~20 %: test updated, f3853c3036).
-- UNQUEUED on top (2 commits; requeue from worktree psui after r79):
-  a20ac0ada5 feature_dialog focus_first_field: an INITIAL_FOCUS array opened active (Edit curve's Control point indices)
-  stays active (ec67-override s17); ui_state script_entry_field_name counts same-label fields within an entry
-  (iso72-point s13: "Select point" #1 is the box under its checkbox); an array number's reported state reads its
-  applied text while typed (iso72-location-out s12: live keeps the pre-typing state, 1164/1164 typed states).
-  Mac part-studio-ui dialogs/history/fields_feel 76/76.
-  25dbb395f2 TICKETS (CHECKBOX-CLICK-TAKES-FOCUS closed, FILLET-VARIABLE-AND-CONIC verified, new SKETCH-CAP-FACE-FRAME-ORIGIN
-  for core) + fv51-asymmetric seeds remembered otherRadius "7 mm".
-- r79 IN FLIGHT (/root/psui-scratch/r79.log, `r65 10 ai`, vibex9 list-ai.txt = 8 ai takes + fv51-asymmetric): r78
-  showed the 3 ai diffs unchanged because the edits were older than r76's build (rb.sh keeps mtimes): touched, rebuilt
-  09:39. Expect 9/9; then requeue (git diff origin/main --name-only | xargs touch -c; land.sh).
-- Replays this session: x11 11/11 (328/328); fv51 12/12 with the seed; mt102 9/9 checkbox takes; bo128: wall-*/pin-* s12
-  = SKETCH-CAP-FACE-FRAME-ORIGIN (core), cross-/sphere-sub s26 = live's state lagging a tab click (262/271 update at once).
-- P0 63d42b12 (stale-centre hover test, 20/20 under load) LANDED.
-- vibex9 ~/tmp/psui lists get pruned (list-fv51 was): fv51 names = `ls tests/ui-parity/live | grep ^fv51-`.
-- NEXT: requeue; then ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS / EDIT-CURVE-POINT-OVERRIDE (TICKETS) by replay of their takes;
-  composite owner (~/tmp/psui/composite-owner-wip.patch on vibex9, never queue unproven).
+## RESUME HERE: NOW-46 (12-04 13:4x)
+- 1ace55bf LANDED (region tint test at live's face-on 20 %).
+- QUEUED 5a32f90d (5 commits, worktree psui): Edit curve keeps Control point indices active (ec67-override s17); an
+  entry's same-label field count (iso72-point s13); an array number's typed state; an array entry's number out of range
+  turns ✓ off and previews its last valid value (iso72-location-out s13: OK disabled, the curve stays); TICKETS
+  (CHECKBOX-CLICK-TAKES-FOCUS closed, FILLET-VARIABLE-AND-CONIC + EDIT-CURVE-POINT-OVERRIDE verified,
+  SKETCH-CAP-FACE-FRAME-ORIGIN for core, one RUNNER-ROW-SCROLL-SHELL row); fv51-asymmetric seeds otherRadius "7 mm".
+  Mac part-studio-ui dialogs/history/fields_feel 76/76; vibex9 r82 ai 9/9 (202/202).
+- r83 IN FLIGHT (/root/psui-scratch/r83.log, `r65 10 cl100`, 12 takes): the last open part of
+  ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS (cl100 s11: "? = ?" + Column/Value fields). All pass -> tick the row.
+- Disk: vibex9 ran out at 12:10 (psui target 31 GB): debug + release/incremental removed (12 GB). Mac targets were
+  cleared by the lead (348 GB): reuse worktree names psui (and psui-p0 only) on the Mac; next Mac build is cold.
+- vibex9 ~/tmp/psui lists get pruned: fv51 = `ls tests/ui-parity/live | grep ^fv51-`; ai = iso72-equal-off
+  -location-0 -location-out -two-curves -no-face -point ec67-override ft63-preselect fv51-asymmetric.
+- bo128 diffs: wall-*/pin-* s12 = SKETCH-CAP-FACE-FRAME-ORIGIN (core); cross-/sphere-sub s26 = live lagging a tab click.
+- NEXT: cl100 result; composite owner (~/tmp/psui/composite-owner-wip.patch on vibex9, never queue unproven); then the
+  next open psui rows in TICKETS (UI-SCRIPT-UNLABELLED-DROPDOWN-AND-FLIP, SKETCH-USED-BOX-SELECT).
