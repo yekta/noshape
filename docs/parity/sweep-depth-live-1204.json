@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 13:53-14:07 UTC, depth batch 148 (Sweep on block: the 40x30x10 block's front face (y 0) along the top right edge (x 40, z 10, y 0..30) unless noted; after ✓ the bodies by API)",
+ "takes": {
+  "sw148-escape": "Escape before ✓ adds nothing: Part 1 only",
+  "sw148-undo": "✓ with New gives Part 2, the same 40x30x10 box as Part 1 (12000 mm³); Ctrl+Z removes it",
+  "sw148-enter": "Enter commits like ✓: Part 2 (12000 mm³)",
+  "sw148-path-twice": "the second click on the top right edge takes it out of Sweep path (empty, in error)",
+  "sw148-presel": "a preselected front face fills Faces and sketch regions to sweep (Sweep path empty and in error); with the path and New, ✓ gives Part 2",
+  "sw148-suppress": "Suppress removes Part 2 and Unsuppress brings it back",
+  "sw148-reedit-escape": "on re-edit, Remove is only a preview (the API still reads 2 parts); Escape keeps Part 2",
+  "sw148-chain": "the L path (top right edge, then top back edge) is accepted in Sweep path, but the dialog is in error and ✓ fails with SWEEP_FAILED",
+  "sw148-disjoint": "the two unconnected edges are both listed in Sweep path; ✓ fails with SWEEP_INVALID_PATH",
+  "sw148-add": "the default operation is Add (Solid); sweeping the front face over the block adds nothing new: Sweep 1 shows INFO and Part 1 is unchanged (12000 mm³)",
+  "sw148-remove": "Remove sweeps the whole block away: no parts are left, and Sweep 1 shows no error",
+  "sw148-vertical-path": "a path in the profile's own plane (the front right vertical edge) fails with SWEEP_FAILED"
+ }
+}
