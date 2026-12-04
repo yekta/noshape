@@ -22,18 +22,25 @@
    again (was 5.5). features.cpp restore_circles: after a blend, the re-seated circles found BY GEOMETRY in its result
    (OCCT/scaling returns new edges, identity never matches) are put back on their own frames. Shell 4 now SUCCEEDS
    (Part 6 shelled, 25 faces; base errors), hence its +0.7 s. Tests ok, g++-13 ok, user-docs only that diff.
- HALTER FILLET (lead 19:2x, after the P1): impeller "Fillet Stevenrohr zum Halter" ~7 s vs live 55 ms. bool: its
-   round tools carry vertices of 0.56 mm (corner fuses) / 0.89 mm (main fuse) tolerance; OCCT fuse fails
-   BuilderFailed after 2.2 s. Fix in the blend: no loose vertices, or no fuses. Dumps vibex9
-   ~/agents/core-keep/halter-fuse. Probing: worktree core-ff branch core-hv (off main), TMPDBG_HV tolerance probes in
-   ball_tools (lofted/assigned/freeends/cornered/walls/wedged), core-scratch/fr/hv-run.sh -> hv-run.log.
- PARKED speed item (resume after P1): impeller Flansch zum Stroemungskanal: blend_section.rs frame_at's undecided
-   side falls back to faces[i].centroid() (~line 423): one call 1.07 s on a B-spline face. Idea: side from the
-   common edge's orientation in the face (N x oriented tangent), centroid only if ambiguous. Impeller fillets vs live
-   (ms): F3 6200/102, Halter 7000/55 (geometry PARKED, IMPELLER-HALTER-F29-MITRE), Ansaugflansch 2900/318,
-   Stroemungskanal 6900/69, Bohrungssitz 8500/249 (11 circles: OCCT fails ~4 s then the later cliff arm builds it).
-   Fillet 3 profile: bounding_box 192 calls 964 ms, min_distance 1.6 s, op_split 1.3 s.
- FILES: vibex9 ~/tmp/core-ud cli-ff, cli-ff2 (rm after 99c3fc32 lands), cli-hv (probe); vibex8 cli-ff, cli-ff2, cli-rc4,
+ NATIVE BLEND FACES (lead 12-04, DECISIONS 53e411cec8; stage 1, Halter first; gated: fillet suites + user-docs A/B + bool gate).
+   WIP worktree core-nb (branch core-nb, uncommitted): blend_section.rs native_add/native_add_in (before keep_by_face),
+   called in sections()' apply loop for Fuse adds before bool_named. Tool faces outside the part and the other tools
+   kept (rounds, caps), the rest dropped; touch curves = kept faces' edges shared with dropped ones, on the part, not
+   along its edges; part split along them; part faces outside every tool kept; sew + unify; one valid solid of both
+   volumes else None (Boolean fallback). TMPDBG lines + TMPDBG_NB_DUMP / TMPDBG_NB_IMPRINT env: remove before landing.
+   Impeller: Halter (4 tools) and a 9-ring-tool fillet reach it; both decline, sew not closed. Cause found: a touch
+   curve crossing several part faces (closed circle over 2 half-cylinders; B-spline patches) is split only on its
+   midpoint's face (op_split_on). TMPDBG_NB_IMPRINT=1 (OCCT imprint) run 21:56: still not closed, analyse next
+   (vibex8 ~/tmp/core-ud/hn-dbg.txt, nbd/). bool (lead's order) builds the multi-face split-by-curves in crates/brep
+   (worktree bool-nbsplit): agreed bool = split + its tests; core = curves, rounds, sew, unify, fallback.
+   Dumps kept vibex8 ~/agents/core-keep/nbd nb4-* (Halter) nb9-* (body/touch/part/round/tools, metres).
+   Harness vibex8 ~/tmp/core-ud/sewt (core-scratch/fr/sewt.cpp): sews at 1e-7..1e-4, free/multiple edges.
+   Scripts: core-scratch/fr/nb-b.sh (build cli-nb on vibex8), hn.sh (impeller run with debug + fillet times).
+   Also slow: classification 40-470 ms, split 0.4 s; part faces now box-filtered, near = 5e-5*scale.
+ QUEUED: 063413a6 frame_at boundary middle (Stroemungskanal 7.5 -> 5.8 s; A/B ALL-SAME 252); 7dd1c48b Revolve
+   perpendicular error (qa REVOLVE-AXIS-NORMAL). qa: MOVE-FACE-UP-TO-OFFSET is psui's (checkbox click; told qa);
+   MOVE-FACE-ROTATE-100-NO-ERROR parked (live's rule unknown); P3 REVOLVE-SURFACE-REMEMBERED, TAG-PURPOSE-REMEMBERED.
+ FILES: vibex9 ~/tmp/core-ud cli-ff, cli-ff2 (rm after 99c3fc32 lands); vibex8 cli-nb (native WIP), cli-rc4,
    gpf.noshape (rm cli-rc4 + core-rc target after ef37df8d lands). Host pruners delete ftimes/sig/nscli.py: recopy
    from core-scratch/fr/ftimes.py, core-scratch/cp/sig.py, qa-scratch/bin/nscli.py. core-ff worktree is on branch
    core-hv (probes); the queued 99c3fc32 is branch core-ff.
