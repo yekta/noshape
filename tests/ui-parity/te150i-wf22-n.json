@@ -1,0 +1,132 @@
+{
+ "name": "te150i-wf22-n",
+ "about": "workflows-1122 22 steps 1-14 exactly (Sketch on Top, Show constraints off, the vertical (0, -10)-(0, 30), then H (-5, 5)->(25, 5), Trim (m) clicked at (-3, 5) on the start side: an ~18 px piece clicked ~7.5 px from its free end), plain clicks without hovers or waits as recorded on 11-22; reads after the drawing and the trim, the view switched to top (n) after the plane pick: trimmed? hover list at the click?. Live: in top view the same: the vertical (0, -9.8)-(0, 30.2) and the line (-5.0, 5.1)-(25.1, 5.1); the Trim click at (-3, 5) (about 7 px from the crossing and from the free end) has 2 items in the hover list and trims the piece: the line becomes (0, 5.1)-(25.1, 5.1) with a COINCIDENT on the vertical",
+ "area": "sketch",
+ "source": "live: skasm Trim probe, 2026-12-04",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   },
+   "live_only": true,
+   "why": "live's account keeps Show constraints sticky (on in these takes); set:false unticks it only if ticked. Skip this step on Noshape."
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     -10
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     30
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -5,
+     5
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     5
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "drawn"
+  },
+  {
+   "do": "key",
+   "key": "m"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -3,
+     5
+    ]
+   },
+   "why": "sketch-trim-key: the short end beyond the crossing is removed"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "trim"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  }
+ ]
+}
