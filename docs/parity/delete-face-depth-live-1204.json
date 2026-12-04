@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 12:43-12:58 UTC, depth batch 144 (Delete face on maker-plate: the 60x40x10 plate with four r8 vertical corner fillets; Delete face remembers Type and Delete fillet faces, so each take sets them; after ✓ the bodies by API: faces, edges, volume or area; a last restore take put back Leave open with Delete fillet faces on, as before the batch); start maker-plate",
+ "takes": {
+  "df144-escape": "Escape before ✓ adds no feature: Part 1 unchanged, 10 faces, 24 edges, 23450.6193 mm³",
+  "df144-undo": "✓ heals the corner: Part 1 9 faces, 21 edges, 23587.9645 mm³; Ctrl+Z brings back 10 faces, 23450.6193 mm³",
+  "df144-enter": "Enter after the Type pick (no text field focused) does not commit: the dialog stays open with Delete faces Face of Fillet 1, Heal, Delete fillet faces on; Part 1 unchanged",
+  "df144-reedit-escape": "the re-edit shows both picks (Face of Fillet 1 twice) in Delete faces; Escape keeps the first result: 9 faces, 21 edges, 23587.9645 mm³",
+  "df144-pick-twice": "the second click on the same face takes it out: Delete faces empty and red, the title red",
+  "df144-presel": "a face selected before the tool fills Delete faces (Face of Fillet 1); Heal, ✓: 9 faces, 21 edges, 23587.9645 mm³",
+  "df144-fillet-top": "a fillet face with the top face: the preview turns the title red; ✓ commits Delete face 1 with ERROR DIRECT_EDIT_DELETE_FACE_FAILED, Part 1 unchanged",
+  "df144-four-fillets": "the fourth click (back left, hidden behind the part in this view) picks a Face of Extrude 1, not the fillet, and the title turns red; ✓ commits Delete face 1 with ERROR DIRECT_EDIT_DELETE_FACE_FAILED, Part 1 unchanged (three fillets alone heal: df88-three-fillets)",
+  "df144-types": "Delete fillet faces stays in the dialog (ticked) for Heal, Cap and Leave open alike",
+  "df144-suppress": "Delete face 1 › Suppress brings back Part 1 as it was: 10 faces, 24 edges, 23450.6193 mm³",
+  "df144-open-to-heal": "Leave open makes Surface 1 (9 faces, 6427.115 mm², Surfaces (1)); re-edited to Heal, ✓: Part 1 again, 9 faces, 21 edges, 23587.9645 mm³",
+  "df144-right-open": "the right face with Leave open and the remembered Delete fillet faces on also drops its two fillet faces: Surface 1, 7 faces, 22 edges, 6061.4513 mm²"
+ }
+}
