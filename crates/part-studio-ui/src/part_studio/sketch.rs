@@ -826,7 +826,15 @@ impl PartStudioView {
     /// shows lit (live speed-1125 S50: the rectangle's corner dragged under the width's label; sketch-delete-key-dimensioned
     /// s17: the line under its length's label selected).
     fn geometry_lit_over_label(&self, cx: &App) -> bool {
-        self.hovered_sketch_entity(cx).is_some_and(|e| self.under_pointer_over_label(e, cx))
+        if let Some(e) = self.hovered_sketch_entity(cx) {
+            return self.under_pointer_over_label(e, cx);
+        }
+        // (The label's box keeps the viewport's hover off a line under it: what lies there is taken, live
+        // sk28-transform-dimensioned s19 picks the line 0.4 px from the click.)
+        let Some(ed) = self.sketch.as_ref() else { return false };
+        let vp = self.viewport.read(cx);
+        let (o, d) = vp.ray(pointer_pixel_point(vp.pointer_position()));
+        ed.plane_point(o, d).and_then(|at| self.sketch_pick_at(at, cx)).is_some_and(|e| self.under_pointer_over_label(e, cx))
     }
 
     fn under_pointer_over_label(&self, e: noshape_sketch::EntityId, cx: &App) -> bool {
@@ -2413,13 +2421,14 @@ impl PartStudioView {
     /// picked lines lie in.
     /// Off the plane's outline at viewport point `at` too: a quick click's hover can still be the plane lit over its
     /// face before the first pick (qa SKETCH-DIM-PLACE-PICKS-PLANE: workflow 01's placement made a 90° angle to Front).
+    /// A constraint tool's picks too: an empty click past a pick hits no plane (live sketch-key-t-after-line s11).
     pub(super) fn dimension_skips_plane(&self, r: &Reference, at: DVec2, cx: &App) -> bool {
-        let Some(ed) = self.sketch.as_ref().filter(|s| s.tool == Tool::Dimension) else { return false };
+        let Some(ed) = self.sketch.as_ref().filter(|s| matches!(s.tool, Tool::Dimension | Tool::Constraint(_))) else { return false };
         let picks = ed.tool_picks();
         if picks.is_empty() || !matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }) {
             return false;
         }
-        let round_pick = self.sketch_data(cx).is_some_and(|d| picks.iter().any(|e| matches!(d.sketch.kind(*e), Some(noshape_sketch::EntityKind::Circle | noshape_sketch::EntityKind::Arc))));
+        let round_pick = ed.tool == Tool::Dimension && self.sketch_data(cx).is_some_and(|d| picks.iter().any(|e| matches!(d.sketch.kind(*e), Some(noshape_sketch::EntityKind::Circle | noshape_sketch::EntityKind::Arc))));
         let off_outline = || {
             let reach = self.dimension_plane_reach(cx).unwrap_or(DIM_PLANE_OUTLINE_PX);
             let vp = self.viewport.read(cx);

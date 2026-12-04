@@ -687,8 +687,16 @@ impl PartStudioView {
         entities.extend(std::iter::repeat_n("other".to_string(), data.texts.len() + data.images.len()));
         entities.sort();
         // A point the tools share between curves is a Coincident in live.
+        // (Not an offset circle's centre: live keeps it concentric by the OFFSET, sk28-offset-circle-typed-drag.)
+        let offset_circles: Vec<_> = sk
+            .constraints()
+            .filter_map(|c| match c.kind {
+                K::OffsetPair { copy, .. } if sk.kind(copy) == Some(EntityKind::Circle) => Some(copy),
+                _ => None,
+            })
+            .collect();
         let mut users: std::collections::HashMap<_, usize> = std::collections::HashMap::new();
-        for e in sk.entities().filter(|e| e.kind() != EntityKind::Point && !e.external && e.handle_of.is_none() && !text_box.contains(&e.id)) {
+        for e in sk.entities().filter(|e| e.kind() != EntityKind::Point && !e.external && e.handle_of.is_none() && !text_box.contains(&e.id) && !offset_circles.contains(&e.id)) {
             let mut pts = e.point_refs().to_vec();
             pts.sort();
             pts.dedup();

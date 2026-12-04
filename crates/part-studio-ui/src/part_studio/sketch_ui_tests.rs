@@ -11631,6 +11631,34 @@ fn the_arms_of_two_crossing_lines_fillet_in_the_app(cx: &mut TestAppContext) {
     assert_eq!(arcs, 1, "Enter fillets them");
 }
 
+/// Live sk28-fillet-four-corners s15-30: a corner filleted, a click on the next corner only closes its box, Enter;
+/// a third corner clicked is picked, filleted Equal; with its box open, a fourth corner clicked is picked.
+#[gpui::test]
+fn a_corner_after_a_fillets_box_closed_is_picked(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "fillet-four", Tool::Line);
+    for at in [(300., 300.), (500., 300.), (500., 450.), (300., 450.), (300., 300.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape", "escape"]);
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Fillet);
+    let picked = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().map_or(0, |s| s.selection.len()));
+    click(cx, window, &view, (300., 450.));
+    assert_eq!(picked(cx), 1, "the first corner");
+    keys(cx, window, &["4", "enter"]);
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_some()), "the fillet's box");
+    click(cx, window, &view, (500., 450.));
+    assert_eq!(picked(cx), 0, "a click with the box open picks nothing");
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "the click closes the box");
+    keys(cx, window, &["enter"]);
+    click(cx, window, &view, (500., 300.));
+    assert_eq!(picked(cx), 1, "the third corner");
+    keys(cx, window, &["enter"]);
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_some()), "the Equal fillet reopens the box");
+    click(cx, window, &view, (300., 300.));
+    assert_eq!(picked(cx), 1, "with that box open, the fourth corner is picked (s30)");
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "and the box closes");
+}
+
 /// Live sk28-chamfer-corner-typed-drag s23-24: Escape on a new chamfer's first distance box goes on to the second's,
 /// focused; the next Escape leaves it. The chamfer stays.
 #[gpui::test]
@@ -12663,6 +12691,32 @@ fn a_lit_point_under_a_dimension_label_drags(cx: &mut TestAppContext) {
     let moved = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.point(corner)).unwrap();
     assert!(dragging && !label, "the corner drags, not the label: dragging {dragging}, label pressed {label}");
     assert!(moved.distance(at) > 1e-4, "the corner followed: {at} -> {moved}");
+}
+
+/// Live sk28-transform-dimensioned s19: a click 0.4 px from a dimensioned line where the label's box lies over it selects
+/// the line. The box keeps the viewport's hover off the line (nothing lit): what lies under the pointer is taken.
+#[gpui::test]
+fn a_line_under_a_dimension_labels_box_with_no_hover_is_clicked(cx: &mut TestAppContext) {
+    let RectWithWidth { window, view, width: cid, .. } = rect_with_width(cx, "line-under-label");
+    let press = on_screen(cx, &view, DVec2::new(0.03, 0.008));
+    cx.update(|cx| view.update(cx, |v, _| v.hover = None));
+    let event = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(press));
+            v.on_viewport_event(&vp, &ev, w, cx);
+        })).unwrap();
+        draw(cx, window);
+    };
+    event(cx, ViewportEvent::LabelDown { id: super::dim_label_hit(cid), button: gpui_kit::MouseButton::Left, click_count: 1, modifiers: Modifiers::default() });
+    event(cx, ViewportEvent::ToolDown { position: press, modifiers: Modifiers::default(), click_count: 1 });
+    event(cx, ViewportEvent::ToolUp { position: press, modifiers: Modifiers::default() });
+    let picked = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        v.sketch.as_ref().unwrap().selection.iter().map(|e| d.sketch.kind(*e)).collect::<Vec<_>>()
+    });
+    assert_eq!(picked, vec![Some(noshape_sketch::EntityKind::Line)], "the bottom edge selected, not the label");
 }
 
 struct RectWithWidth {

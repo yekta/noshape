@@ -3530,6 +3530,17 @@ impl SketchEditor {
     fn corner_click(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>) -> EditOutcome {
         let chamfer = self.tool == Tool::Chamfer;
         let corner = hovered.filter(|e| is_point(&data.sketch, *e)).or_else(|| if hovered.is_none() { nearest_point(&data.sketch, p, self.world_per_px * 10.0) } else { None });
+        // A click with the last fillet's value box open closes the box; the session's first fillet's box takes the click
+        // (live sk28-fillet-four-corners s21: nothing picked), the box reopened by an Equal fillet doesn't (s30).
+        if self.tool == Tool::Fillet
+            && let Some(first) = self.fillet_session
+            && self.dim_edit.as_ref().is_some_and(|d| d.created)
+        {
+            self.dim_edit = None;
+            if !data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Equal { a, .. } if a == first)) {
+                return EditOutcome::none();
+            }
+        }
         // Live sketch-tools-1123: with a preview pending, another corner adds its own; the same corner again (a
         // double-click) keeps a fillet pending and makes a chamfer; anything else makes them.
         if self.pending_corner.is_some() {
@@ -3666,12 +3677,29 @@ impl SketchEditor {
         EditOutcome::changed()
     }
 
-    /// Every fillet keeps its own radius dimension, its value box open
-    /// (live, behaviours "qa (2026-10-28) SKETCH-FILLET-STUCK-RADIUS": no
-    /// Equal between the fillets of a session).
+    /// A fillet keeps its own radius dimension, its value box open (live, behaviours "qa (2026-10-28)
+    /// SKETCH-FILLET-STUCK-RADIUS": R5 then R89.344, no Equal); one at the session's radius is Equal to the session's
+    /// fillet instead, whose box opens (live sk28-fillet-four-corners: four R5 corners, one dimension, Equal 3).
     fn after_fillet(&mut self, data: &mut SketchData, r: &noshape_sketch::EditResult) {
         let Some(arc) = r.created.iter().copied().find(|e| data.sketch.kind(*e) == Some(EntityKind::Arc)) else { return };
         let rad_dim = r.constraints_added.iter().copied().find(|c| data.sketch.constraint(*c).is_some_and(|c| matches!(c.kind, ConstraintKind::Radius { .. })));
+        let radius = |e: EntityId| match data.sketch.curve(e) {
+            Some(Curve2::Arc { radius, .. }) => Some(radius),
+            _ => None,
+        };
+        let session_dim = self.fillet_session.and_then(|first| {
+            let (a, b) = (radius(first)?, radius(arc)?);
+            ((a - b).abs() <= 1e-9 * a.max(1e-3)).then_some(())?;
+            data.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Radius { curve, .. } if curve == first)).map(|c| (first, c.id))
+        });
+        if let (Some((first, d)), Some(own)) = (session_dim, rad_dim)
+            && data.sketch.remove_constraint(own).is_ok()
+        {
+            data.dimension_labels.remove(&own.0);
+            let _ = data.sketch.add_constraint(ConstraintKind::Equal { a: first, b: arc });
+            self.open_value_box(data, d);
+            return;
+        }
         if let (Some(d), Some(foot)) = (rad_dim, arc_upper_end(&data.sketch, arc)) {
             // The box where the preview's R label was, up-left of the arc's upper end (live sketch-tools-1123: its
             // centre 61 px left of and 30 px above an R5 top-right fillet's middle at 3.9 px/mm).
@@ -4857,9 +4885,10 @@ impl SketchEditor {
     }
 
     /// What the readout measures: the Dimension tool's picks while it has any (live cov2-dim-orient: "Point" after the
-    /// first, "Min dist" after the second, kept while the dimension is placed), else the selection.
+    /// first, "Min dist" after the second, kept while the dimension is placed), or a constraint tool's (live
+    /// sketch-key-t-after-line s10: Tangent's line reads "Length 19.962"), else the selection.
     pub fn readout_entities(&self) -> Vec<EntityId> {
-        if self.tool == Tool::Dimension && !self.picks.is_empty() { self.tool_picks() } else { self.selection.clone() }
+        if matches!(self.tool, Tool::Dimension | Tool::Constraint(_)) && !self.picks.is_empty() { self.tool_picks() } else { self.selection.clone() }
     }
 
     pub fn selection_readout(&self, data: &SketchData, units: &UnitPrefs) -> Vec<(String, String)> {
@@ -12277,6 +12306,19 @@ mod tests {
         let _ = &mut d;
     }
 
+    /// Live sketch-key-t-after-line s10: Tangent's one pick, the line, reads its Length as the selection would.
+    #[test]
+    fn a_constraint_tools_pick_drives_the_readout() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(0.02, 0.0));
+        ed.set_tool(Tool::Select);
+        ed.set_tool(Tool::Constraint(ConstraintTool::Tangent));
+        click(&mut ed, &mut d, v(0.01, 0.0));
+        assert_eq!(ed.tool_picks().len(), 1);
+        assert_eq!(ed.selection_readout(&d, &UnitPrefs::default()), vec![("Length".to_string(), "20.000 mm".to_string())]);
+    }
+
     #[test]
     fn pair_readouts_follow_lives_kinds_and_arcs() {
         // Live2 feel/sketch-readouts (11-17), mm: each pair either way round reads the same.
@@ -13934,26 +13976,38 @@ mod tests {
         assert!(dim_value_text(&k, 0.01, &u).contains("20"), "ellipse axes show diameters");
     }
 
-    /// Live (behaviours "qa (2026-10-28) SKETCH-FILLET-STUCK-RADIUS: two
-    /// corners in one fillet session"): every fillet keeps its own radius
-    /// dimension (no Equal), its value box open.
+    /// Live sk28-fillet-four-corners: a corner at the session's radius is Equal to its fillet, the one dimension's box
+    /// opening; a click with that box open only closes it. Live "qa (2026-10-28) SKETCH-FILLET-STUCK-RADIUS": a corner
+    /// at another radius keeps its own dimension (no Equal).
     #[test]
     fn fillet_vertex_then_own_radius() {
         let (mut ed, mut d) = editor(Tool::Fillet);
         let r = d.sketch.corner_rectangle(v(0.0, 0.0), v(0.04, 0.02));
-        let (p0, p1) = (d.sketch.point(r.points[0]).unwrap(), d.sketch.point(r.points[1]).unwrap());
-        click(&mut ed, &mut d, p0);
+        let p = |d: &SketchData, i: usize| d.sketch.point(r.points[i]).unwrap();
+        let radius_dims = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Radius { .. })).map(|c| c.id).collect::<Vec<_>>();
+        let equals = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Equal { .. })).count();
+        let at = p(&d, 0);
+        click(&mut ed, &mut d, at);
         assert_eq!(ed.selection, vec![r.points[0]], "the corner stays selected until confirmed (live ui-parity sketch-fillet-corner)");
         assert!(ed.commit_corner(&mut d).changed);
         assert!(ed.selection.is_empty(), "confirming clears it");
-        assert!(ed.dim_edit.is_some(), "radius box after the first fillet");
+        let first = ed.dim_edit.as_ref().expect("radius box after the first fillet").constraint;
+        let at = p(&d, 1);
+        click(&mut ed, &mut d, at);
+        assert!(!ed.corner_pending() && ed.selection.is_empty(), "the click with the box open picks nothing");
         ed.dim_edit = None;
-        click(&mut ed, &mut d, p1);
+        let at = p(&d, 1);
+        click(&mut ed, &mut d, at);
         assert!(ed.commit_corner(&mut d).changed);
-        assert!(ed.dim_edit.is_some(), "and after the second");
-        assert_eq!(count(&d, EntityKind::Arc), 2);
-        assert!(!d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Equal { .. })));
-        assert_eq!(d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Radius { .. })).count(), 2);
+        assert_eq!(ed.dim_edit.as_ref().map(|e| e.constraint), Some(first), "the first fillet's box again");
+        assert_eq!((count(&d, EntityKind::Arc), radius_dims(&d), equals(&d)), (2, vec![first], 1));
+        ed.dim_edit = None;
+        ed.fillet_radius = 0.003;
+        let at = p(&d, 2);
+        click(&mut ed, &mut d, at);
+        assert!(ed.commit_corner(&mut d).changed);
+        assert!(ed.dim_edit.as_ref().is_some_and(|e| e.constraint != first), "its own box");
+        assert_eq!((count(&d, EntityKind::Arc), radius_dims(&d).len(), equals(&d)), (3, 2, 1));
     }
 
     /// Live (sketch/110, 1933–1935; qa FEEL-SKFILLET-FLOW): a hovered corner shows no arc, the click previews it with

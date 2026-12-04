@@ -554,7 +554,10 @@ def same_geometry(path, k, a, b):
 
     def key(g):
         pts = g.get("points") if isinstance(g, dict) else None
-        return (str(g.get("kind")) if isinstance(g, dict) else "", [[round(c, 1) for c in p] for p in pts or []])
+        # (Concentric circles: by radius too, sk28-offset-circle-typed-drag s16.)
+        r = g.get("radius") if isinstance(g, dict) else None
+        return (str(g.get("kind")) if isinstance(g, dict) else "", [[round(c, 1) for c in p] for p in pts or []],
+                round(r, 1) if isinstance(r, (int, float)) else 0)
 
     a[k].sort(key=key)
     b[k].sort(key=key)

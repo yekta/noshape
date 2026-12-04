@@ -2830,13 +2830,16 @@ impl PartStudioView {
         let restored = if redo { e.history.redo() } else { e.history.undo(&dialog.read(cx).feature) };
         let Some(f) = restored else { return };
         dialog.update(cx, |d, cx| d.restore_draft(f, cx));
+        let restored = self.sketch_data(cx);
         if let Some(ed) = &mut self.sketch {
             use crate::sketch_mode::Tool;
+            // What is still there stays selected (live sk28-offset-loop-typed s41/s44: 3 selected, 2, then 1).
+            let kept: Vec<_> = ed.selection.iter().copied().filter(|e| ed.tool == Tool::Select && restored.as_ref().is_some_and(|d| d.sketch.entity(*e).is_some())).collect();
             // The tool ends, its in-progress clicks and picks with it (live sketch-undo-in-line-tool s7, mirror-undo-midway s21).
             ed.set_tool(Tool::Select);
             // A fillet's or chamfer's refusal, kept past the tool, goes (live sk28-fillet-line-circle s31).
             ed.message = ed.message.take().filter(|m| m != crate::sketch_mode::FILLET_REFUSED && m != crate::sketch_mode::CHAMFER_REFUSED);
-            ed.selection.clear();
+            ed.selection = kept;
             ed.selected_constraints.clear();
             ed.dim_edit = None;
             ed.hover = None;
