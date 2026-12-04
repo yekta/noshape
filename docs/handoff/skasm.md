@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-03 23:11 UTC. Read docs/DECISIONS.md
+Updated 2026-12-04 06:12 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -42,36 +42,37 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     r71b (16 sketch-used): 15/16, 1451/1454. Local copies of ours: /root/tmp/skasm/ours-h*.json; r71b states on vibex8
     ~/tmp/skasm/uip-r71b. Live states: tests/ui-parity/live/<name>.json. Our recorder records no hover: compare live's
     "hover" by hand.
-    In flight (12-04 03:57 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
-    - QUEUED, not yet landed: e03338fe circle-circle; 1788af3a qbubble; e3167a4f skasm-frames (Frame tangent run ->
-      closed composite, arc-axis revolve; fr121 12/12); 951beada skasm-textmid (a text clicked within 9 px of its
-      middle line shows Construction: SketchEditor.text_middle_click, set in the Select release on a text, read by
-      construction_shown; test a_text_clicked_on_its_middle_line_shows_construction_a_stroke_doesnt; Mac 291/291 +
-      clippy; lead: landed on Mac tests, replay after, fix forward if it fails); b3c6a535 over-d s73 reader artefact
-      (in this skasm-handoff stack).
-    - skasm-glyphtgt (uncommitted): glyph elements marked glyph:<icon>:<cid> (sketch.rs ~6122, ui_script::mark) +
-      app ui_script target {"constraint_glyph": "horizontal"} (before "px"); local scenario edit of
-      skdim18-delete-horizontal-glyph step 9 adds "constraint_glyph": "horizontal" next to live's px. Why: our view
-      frames the sketch ~190 px left of live's (our line (1129,510)-(1229,541) window px vs live (1323,512)-(1417,540);
-      shot /root/skasm-scratch/glyph/09.png, window at screen (242,90)), so live's px click hits nothing. Replay on
-      vibex9 queued (log /root/tmp/skasm/glyphtgt.log), Mac clippy (mac-t146.out). If both pass: commit the code
-      (land from skasm-glyphtgt), the scenario edit lands alone from skasm-handoff.
-    - Replays (uipr2.sh; uipr3.sh = + NOSHAPE_UI_SHOTS, shots named by step so one scenario per run):
-      vibex9 task: textmid (sketch-hover-text-states + text23-hover-select from skasm-textmid, log textmid.log) then
-      famc (fam-c.list, log fam-c.log); vibex8: famd (fam-d.list, fam-d.log). vibex8's slot was jammed (qa compat
-      00:32, t2 nightly 01:12): runs timed out after 2 h queued; lead 03:2x: use vibex9's slot too, tickets <= 90 min.
-    - Family ranking (next sketch family by pass rate, lead 12-04): candidates sk28, sk38, sk39, sketch-key,
-      sketch-line (97 takes, lists /root/tmp/skasm/fam-{a,b}.list; rest after part A: fam-c/fam-d). sk28 so far 17/23
-      (752/826): fillet-four-corners s21 / offset-loop-drag s35 / offset-loop-typed s41 / transform-dimensioned s19
-      selection count, offset-box-ui s25 focus, offset-circle-typed-drag s16 OFFSET vs our COINCIDENT. Already done:
-      skdim18+sketch-dim (dims), sketch-hover/-used (r71), fr121.
+    In flight (12-04 06:12 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
+    - LANDED: aaa06b91 textmid (text middle-line Construction). Replay on main: text23-hover-select s24 selects (the
+      textmid-build empty selection was flaky); its readout 46.429 vs live 46.430 mm2 (glyph outline area) left open.
+    - QUEUED 604e25df skasm-glyphtgt: ui-script target {"constraint_glyph": "horizontal"} (glyph:<icon>:<cid> marks,
+      README row). QUEUED bdd3cec0 skasm-handoff (4 commits: over-d s73 mark, 03:57 handoff, text-states s35-51 marks
+      per live's 12-04 rerun (s35 selects nothing; 52/52 compare-only), skdim18 step 10 ours_on constraint_glyph).
+      Requeue from skasm-handoff with these in the stack if they haven't landed.
+    - Family ranking DONE (fam-c 34/37, fam-d 30/37 + sk28 partial): sketch-line 16/22, sk28 17/23 (11-30 numbers),
+      sketch-key 20/22, sk38 12/13, sk39 13/14. Next: sketch-line, then sk28.
+    - SKETCH-LINE MIDPOINT BUG (worktree skasm-linemid, uncommitted, = all 6 sketch-line fails: on-line-mid-i..v,
+      started-on-line-off-midpoint-1mm): whole-pixel clicks draw the line (-19.8263,10.0508)-(20.1017,10.0508), its
+      midpoint at x 0.1377, 0.50006 px (0.275365 mm/px) right of the Origin's vertical; the Origin-alignment x line
+      crossing (OnCurve + VerticalWith ORIGIN) survived sketch_mode.rs's on_mid filter (`> world_per_px * 0.5`) and beat
+      the midpoint: COINCIDENT + VERTICAL; live MIDPOINT (+ PERPENDICULAR / VERTICAL per the held-line rule), its line at
+      x 0.1377. Fix in the worktree: the filter is `> self.world_per_px` (a crossing within a pixel is that point) +
+      test a_midpoint_half_a_pixel_off_the_origins_vertical_stays_a_midpoint (starts at x 0, 0.07, -1). Running:
+      vibex8 sketch_mode:: tests + clippy (log /root/tmp/skasm/t148.out), vibex9 replay of the 9 midpoint takes
+      (linemid.log; incl. 3mm/12mm/from-midpoint as guards). Both green: commit, land from skasm-linemid.
+      (Model probe: exact clicks already gave Midpoint at any zoom; sk31_an_alignment_crossing_beats_a_midpoint is 1 mm.)
+    - sk28 replay of all 26 on main 06ce6c66 running on vibex8 (log /root/tmp/skasm/sk28.log, list sk28.list).
+    - sketch-key-a s7 (3pt arc, iso view, third click (10,6)): ours snaps to the semicircle (ARC3_SEMICIRCLE_PX 7.9,
+      screen gap ~7.4 px by the take's at px), live draws a free arc; reversed-sides (10,-6) ~7.8 px snapped. Asked
+      live to rerun key-a 2-3x; mark it if it varies.
+    - sketch-key-t-after-line: s10 live reads Length 19.962 for the Tangent tool's one pick, ours none
+      (readout_entities uses picks only for Dimension; make it Dimension | Constraint(_), check
+      sketch-constraint-refusals s50/s79 stay null). s11 click (30,10) keeps our pick, live drops it: likely our hover
+      is the Front plane (ortho ray through (30,10,0) along (-0.433,0.75,-0.5) meets y=0 at (35.8,0,6.7)); in a
+      constraint tool the plane becomes an external entity Tangent can't take, so tool_down returns before clearing the
+      picks. Verify (plane half-size?) then: an unfitting model reference clears the picks like an empty click.
     Open:
-    - over-d: 11-28 s65 shift-click added the third pick, live today clears it (live rerun rt/out/hover-d-jfu{,2});
-      s73 marked. Replay over-d once b3c6a535 is on main, then recheck s100 + 107.
-    - text-states s35 / construction-btn-1203: live's text = 5 construction lines round the laid-out text (bottom,
-      top, left, right, vertical mid-width "center"); the button follows the picked sub-entity. Live's HH click hit
-      (38.13,4.27) in the gap between the H's, 0.02 mm from the centre line, yet cbx-top-pt's runner click 0.05 mm off
-      selected nothing. Our 9 px rule may need tuning after the textmid replay.
+    - over-d: replay once b3c6a535/bdd3cec0 is on main, then recheck s100 + 107.
     - Dims: sketch-dim-arc-angle replay once live's e64803af is on main.
     - over-b s74: live slides the Fixed construction line's start to 29.8 (solver on an unsolvable sketch). Open.
     - sketch-hover-defined: replay once live's 1399bad3 is on main; drop its live_defects.
