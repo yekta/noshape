@@ -4866,12 +4866,15 @@ impl SketchEditor {
     }
 
     /// A 3 point arc's third point snapped onto the semicircle over its ends (live2 arcmid: within 7.5 px of it, inside
-    /// or out, anywhere along it; the arc then gets a MIDPOINT: its centre at the ends' midpoint).
+    /// or out, anywhere along it; the arc then gets a MIDPOINT: its centre at the ends' midpoint). The reach is
+    /// measured at the pointer's pixel, half a pixel left and down of the point a click places (live te150b/te150c
+    /// arc probes: 7.98 px off, no snap; 7.11, a snap).
     fn arc3_semicircle(&self, a: DVec2, b: DVec2, p: DVec2) -> Option<DVec2> {
         let m = (a + b) * 0.5;
         let r = (b - a).length() * 0.5;
         let d = p - m;
-        (r > 1e-12 && self.screen_gap_to_circle(m, r, p) <= ARC3_SEMICIRCLE_PX).then(|| m + d.try_normalize().unwrap_or(DVec2::Y) * r)
+        let pixel = self.screen_map.map_or(p, |(_, ex, ey)| p - ex * 0.5 + ey * 0.5);
+        (r > 1e-12 && self.screen_gap_to_circle(m, r, pixel) <= ARC3_SEMICIRCLE_PX).then(|| m + d.try_normalize().unwrap_or(DVec2::Y) * r)
     }
 
     /// Screen pixels from `p` to the circle (`m`, `r`): to its nearest point on screen, where a foreshortened view
@@ -13674,6 +13677,25 @@ mod tests {
         };
         assert!(snapped(mm(10.0, -6.0)), "7.8 px on screen: the semicircle");
         assert!(!snapped(mm(10.0, -5.5)), "8.7 px on screen: through the click");
+    }
+
+    /// Live te150b/te150c (te150's iso view): the third click placed at (10.12, 6.16) above the chord doesn't take the
+    /// semicircle (its pixel 7.98 px off it), at (10.10, -5.93) below it does (7.11 px).
+    #[test]
+    fn a_three_point_arcs_semicircle_reach_is_measured_at_the_pointers_pixel() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let snapped = |third: DVec2| {
+            let (mut ed, mut d) = editor(Tool::Arc3);
+            let per_px = (glam::DMat2::from_cols(v(3.1450, 0.9079), v(1.8158, -1.5725)) * 1e3).inverse();
+            ed.screen_map = Some((DVec2::ZERO, per_px.x_axis, per_px.y_axis));
+            for p in [mm(0.0, 0.0), mm(19.8427, 0.0), third] {
+                click(&mut ed, &mut d, p);
+            }
+            d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::MidpointOf { .. }))
+        };
+        assert!(!snapped(mm(10.1167, 6.1588)), "above: 7.98 px from the pointer's pixel");
+        assert!(snapped(mm(10.1023, -5.9320)), "below: 7.11 px");
+        assert!(snapped(mm(10.0798, 6.7732)), "above, (10, 6.5): 6.80 px");
     }
 
     /// Live (feel/sketch.json "drag" A-first, mm): a free line's end follows the pointer, its body moves it whole; a
