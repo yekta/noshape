@@ -6909,8 +6909,10 @@ TopoDS_Shape unify_in(const TopoDS_Shape& s0, HHist& hist, const UnifyScope* sc,
       HHist              hk = copy(before);
       bool               ck = false;
       const TopoDS_Shape rk = unify_seams_in(sk, hk, sc, clean != nullptr ? &ck : nullptr);
+      // (A try that merges nothing ends them: no later order merged after one didn't, over the saved parity and
+      // ticket documents 12-04; c2-valve-config's Extrude 2 and Circular pattern 1, three futile tries each.)
       if (face_count(rk) >= face_count(r))
-        continue;
+        break;
       if (!v0)
         v0 = volume(r);
       if (std::abs(volume(rk) - *v0) <= 1e-9 * std::abs(*v0) && BRepCheck_Analyzer(rk).IsValid())
