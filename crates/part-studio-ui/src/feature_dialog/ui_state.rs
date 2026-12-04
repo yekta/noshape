@@ -483,13 +483,17 @@ impl FeatureDialog {
                     out.push(json!({ "label": "toggle", "kind": "toggle", "checked": values.bool(s.id), "state": "ok" }))
                 }
                 ParamKind::Bool { .. } => out.push(json!({ "label": label, "kind": "boolean", "checked": values.bool(s.id), "state": "ok" })),
-                ParamKind::Num(_) => {
+                ParamKind::Num(n) => {
                     let text = values.expr(s.id).map(|e| e.text.clone()).unwrap_or_default();
+                    let path = item_path(arr, k, s.id);
                     // Its box clicked has the keyboard (live bs101-magnitude s23: a U profile's Magnitude).
-                    let focused = self.input_of(&item_path(arr, k, s.id), window, cx).is_some_and(|i| i.0);
+                    let focused = self.input_of(&path, window, cx).is_some_and(|i| i.0);
                     // Out of its range it is red, and its box (live iso72-location-out s13: Location 1.5).
-                    let state = if self.out_of_range(&item_path(arr, k, s.id), &text) { "error" } else { "ok" };
-                    out.push(json!({ "label": label, "kind": "number", "text": text, "focused": focused, "state": state }));
+                    let state = if self.out_of_range(&path, &text) { "error" } else { "ok" };
+                    // Out of its box as drawn, in the document's units (live fv51-variable-two-vertices s13: the copied
+                    // "0.003*m" reads "3 mm").
+                    let shown = if focused { None } else { self.converted_text(&path, *n, &text) };
+                    out.push(json!({ "label": label, "kind": "number", "text": shown.unwrap_or(text), "focused": focused, "state": state }));
                 }
                 ParamKind::Query { .. } => {
                     let items: Vec<String> = values.query(s.id).iter().map(|r| self.chip_name(r)).collect();
