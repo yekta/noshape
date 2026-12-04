@@ -11,6 +11,8 @@
   "tr165-nothing-selected": "with nothing selected, Transform shows no message and nothing in the graphics; a click on the line (25, 10) then selects it (1) and its triad works: the Y arrow (10, 21) to (10, 31), sketch \u2713: the line at y 20.3 (+10.2)",
   "tr165-two-circles": "circles (20.1, 20.2) r 5 and (40.2, 30.2) r 3.9 both picked, Transform (the triad on the lower-left one), the square (29, 29) to (29, 39): after the sketch \u2713 both move +10.2 in y: (20.1, 30.4) and (40.2, 40.3), radii kept",
   "tr165-midpoint-point": "a line (10.2, 10.1)-(40.2, 10.1) and a Point snapped to its midpoint (25.2, 10.1) (MIDPOINT); only the line picked, Transform, the Y arrow (10, 21) to (10, 31): after the sketch \u2713 the line is at y 20.3, the Point stays at (25.2, 10.1) and the MIDPOINT is deleted",
-  "tr165-ellipse": "the ellipse centre (20.1, 15.0), major 15.1, picked on its rim (35, 15), Transform, the square (29, 24) to (39, 29): after the sketch \u2713 the centre is (30.2, 20.4) (+10.1, +5.4), radii kept"
+  "tr165-ellipse": "the ellipse centre (20.1, 15.0), major 15.1, picked on its rim (35, 15), Transform, the square (29, 24) to (39, 29): after the sketch \u2713 the centre is (30.2, 20.4) (+10.1, +5.4), radii kept",
+  "tr170-scale-drag": "holding the handle at (28, 28) (~(+18, +18) mm from the triad on the line's start (10.2, 10.1)) and dragging it out to (37, 37) opens a focused value box by it (screen px ~(1221, 424), 75 x 26) showing the scale factor 1.49613953 (the pointer's distance from the triad over the start distance); the line stays as drawn in the model until the sketch's check, then it is (10.2, 10.1)-(55.1, 10.1): scaled 1.496 about the triad",
+  "tr170-scale-type": "a short hold-drag of the scale handle (28, 28) to (29, 29) opens the value box at 1.05340444; select all, 2 typed, Enter sets it to 2; after the sketch's check the line is (10.2, 10.1)-(70.2, 10.1): doubled about the triad"
  }
 }
