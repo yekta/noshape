@@ -1635,6 +1635,14 @@ double props_volume_estimate(const OcShape& s)
   return out.Mass();
 }
 
+double props_area_estimate(const OcShape& s)
+{
+  require_non_null(s.shape, "shape");
+  GProp_GProps out;
+  BRepGProp::SurfaceProperties(s.shape, out);
+  return out.Mass();
+}
+
 // The faces `a` has that `b` hasn't (gone) and `b` has that `a` hasn't (added).
 static void unshared_faces(const OcShape& a, const OcShape& b, std::vector<TopoDS_Shape>& gone, std::vector<TopoDS_Shape>& added)
 {

@@ -46,6 +46,12 @@ pub fn volume_estimate(shape: &Shape) -> Result<f64> {
     ck(ffi::props_volume_estimate(shape.raw()))
 }
 
+/// The area of a shape's faces by plain Gauss integration (as [`volume_estimate`]): for telling a film from a part,
+/// never for the area shown.
+pub fn area_estimate(shape: &Shape) -> Result<f64> {
+    ck(ffi::props_area_estimate(shape.raw()))
+}
+
 /// The volume `b` has more than `a`, from the faces they don't share only (exact where a Boolean left most faces as
 /// they were, and fast there).
 pub fn volume_change(a: &Shape, b: &Shape) -> Result<f64> {

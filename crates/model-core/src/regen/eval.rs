@@ -2351,11 +2351,14 @@ fn is_thin(solid: &Shape) -> bool {
     if solid.count(ShapeType::Face) > 16 {
         return false;
     }
-    let Ok(a) = solid.area() else { return false };
-    // The exact volume only near the bound (31 ms on motor-mount-jack's slotted tube; the estimate a fraction of that).
-    if k::volume_estimate(solid).is_ok_and(|v| v.abs() > 1e-5 * a) {
+    // The exact area and volume only near the bound (70 ms on c2-helical-sweep's thread, 31 ms on motor-mount-jack's
+    // slotted tube; the estimates a fraction of that).
+    if let (Ok(a), Ok(v)) = (k::area_estimate(solid), k::volume_estimate(solid))
+        && v.abs() > 1e-5 * a
+    {
         return false;
     }
+    let Ok(a) = solid.area() else { return false };
     solid.volume().is_ok_and(|v| v.abs() < 1e-6 * a)
 }
 
