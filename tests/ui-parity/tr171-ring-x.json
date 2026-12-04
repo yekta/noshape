@@ -1,0 +1,354 @@
+{
+ "name": "tr171-ring-x",
+ "about": "Sketch on Top, n (Transform = Linear pattern menu > Transform; triad on the picked line's start); a short line (10, 10)-(20, 10) picked at (15, 10); Transform; hovers 700 ms at (39.9, 10.1) (~+29.7 mm on the triad's X axis, where Noshape's rotation ring sits) and at (38.9, 10.1), (40.9, 10.1), (39.9, 12), each shot; then (39.9, 10.1) held and dragged along a circle about the triad to (31.2, 31.1) (45 deg, 25 moves), box read, released, check: does the line turn 45 deg about (10.2, 10.1)?. Live: the rotation ring is on the triad's X axis about 29.7 mm out: hovering (39.9, 10.1), (38.9, 10.1), (40.9, 10.1) or (39.9, 12) lights the same ring piece (x 37.2..42.4, y 3.6..16.7 mm); the held drag to (31.2, 31.1) shows a value box reading 45 deg (focused input, still there after the release) while the in-sketch line stays put; after the empty click and the sketch check the line is (10.2, 10.1)-(17.2, 17.1): turned 45 deg about the triad origin (the line's start)",
+ "area": "sketch",
+ "source": "live probe for skasm, 2026-12-04",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Linear pattern",
+    "menu": "Transform"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "triad"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     39.9,
+     10.1
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "h0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     38.9,
+     10.1
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "h1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40.9,
+     10.1
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "h2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     39.9,
+     12
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "h3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     39.9,
+     10.1
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     39.9,
+     10.1
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     31.2,
+     31.1
+    ]
+   },
+   "hold": true,
+   "moves": 25,
+   "interval_ms": 40
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "rel"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -45,
+     -30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "click"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}
