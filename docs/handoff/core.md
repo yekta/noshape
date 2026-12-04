@@ -28,14 +28,13 @@
    kept (rounds, caps), the rest dropped; touch curves = kept faces' edges shared with dropped ones, on the part, not
    along its edges; part split along them; part faces outside every tool kept; sew + unify; one valid solid of both
    volumes else None (Boolean fallback). TMPDBG lines + TMPDBG_NB_DUMP / TMPDBG_NB_IMPRINT env: remove before landing.
-   Impeller: Halter (4 tools) and a 9-ring-tool fillet reach it; both decline, sew not closed. Cause found: a touch
-   curve crossing several part faces (closed circle over 2 half-cylinders; B-spline patches) is split only on its
-   midpoint's face (op_split_on). TMPDBG_NB_IMPRINT=1 (OCCT imprint) run 21:56: still not closed, analyse next
-   (vibex8 ~/tmp/core-ud/hn-dbg.txt, nbd/). bool (lead's order) builds the multi-face split-by-curves in crates/brep
-   (worktree bool-nbsplit): agreed bool = split + its tests; core = curves, rounds, sew, unify, fallback.
-   Dumps kept vibex8 ~/agents/core-keep/nbd nb4-* (Halter) nb9-* (body/touch/part/round/tools, metres).
-   Harness vibex8 ~/tmp/core-ud/sewt (core-scratch/fr/sewt.cpp): sews at 1e-7..1e-4, free/multiple edges.
-   Scripts: core-scratch/fr/nb-b.sh (build cli-nb on vibex8), hn.sh (impeller run with debug + fillet times).
+    Impeller analysed 12-04 22:41 (sewt2 free-edge harness, core-scratch/fr/sewt2.cpp): neither case is the simple one.
+    Halter (Fillet Stevenrohr zum Halter): 4 lofted tools, V-wedge mitres, run-on ends; round edges 0.03-0.58 mm off
+    the part -> needs the Boolean. 9-ring fillet: r2 rounds on 1 mm bosses run past the boss (edge 1 mm off the part).
+    Now native add declines early when a round's edge is on neither the part nor another round (Halter 0.49 s, ring
+    50 ms; was 1.7 / 1.1 s). Loaded vibex8: Halter tools 1.6 s + Fuse of 4 tools 4.1 s; Fillet 1 tools 4.6 s + Cut 1.8 s.
+    Survey of all user docs (core-scratch/fr/nbs.sh, vibex8 slot) for where native add builds: running.
+    bool told (22:2x): split still wanted (curves over several faces, ~5e-6 m off), not urgent.
    Also slow: classification 40-470 ms, split 0.4 s; part faces now box-filtered, near = 5e-5*scale.
  QUEUED: 063413a6 frame_at boundary middle (Stroemungskanal 7.5 -> 5.8 s; A/B ALL-SAME 252); 7dd1c48b Revolve
    perpendicular error (qa REVOLVE-AXIS-NORMAL). qa: MOVE-FACE-UP-TO-OFFSET is psui's (checkbox click; told qa);
