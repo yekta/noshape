@@ -1,0 +1,26 @@
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_TheExactHInter_0.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_TheExactHInter_0.cxx
+@@ -37,5 +37,6 @@
+ #define TheFunction IntCurveSurface_TheCSFunctionOfHInter
+ #define TheFunction_hxx <IntCurveSurface_TheCSFunctionOfHInter.hxx>
+ #define IntImp_IntCS IntCurveSurface_TheExactHInter
++#define IntImp_IntCS_NoRestartPastSurface
+ #define IntImp_IntCS_hxx <IntCurveSurface_TheExactHInter.hxx>
+ #include <IntImp_IntCS.gxx>
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntImp/IntImp_IntCS.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntImp/IntImp_IntCS.gxx
+@@ -148,6 +148,14 @@
+         empty = false;
+         done  = true;
+       }
++#ifdef IntImp_IntCS_NoRestartPastSurface
++      else if (autretentative == 1 && AbsmyFunctionRoot > 1.e4 * tol)
++      {
++        // The first run settled more than 100 times the tolerance off the surface: the curve passes the surface
++        // there. Restarts from the curve's ends only stall at its bounds; near touches keep them.
++        break;
++      }
++#endif
+     }
+   } while (done == false && autretentative < 3);
+ }
