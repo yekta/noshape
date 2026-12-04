@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 15:16-15:30 UTC, depth batch 152 (sketch snapping while drawing on Top in an empty Part Studio, default isometric view; each new point hovered, then clicked; the open sketch's entities and constraints read from the sketch model after each step)",
+ "takes": {
+  "sn152-endpoint": "the start, 1.5 mm off, snaps onto the line's end (24.98, 5.11): one COINCIDENT, and nothing else on the new line (to (34.92, 20.48))",
+  "sn152-midpoint": "the start snaps to the midpoint (14.99, 5.11) with a MIDPOINT constraint, and the line up from it gets PERPENDICULAR to the first line (not VERTICAL): HORIZONTAL, MIDPOINT, PERPENDICULAR",
+  "sn152-on-line": "the start, 0.7 mm off the line, lands on it at (9.88, 5.11) with a COINCIDENT (point on line); the line up from it gets PERPENDICULAR, not VERTICAL",
+  "sn152-circle-centre": "the start, 1 mm off the centre, snaps onto the centre (20.13, 20.21): one COINCIDENT",
+  "sn152-on-circle": "the start, 0.75 mm outside the circle, lands on it at (27.07, 27.22) (r 9.87 from the centre) with a COINCIDENT",
+  "sn152-quadrant": "near the top, the start lands on the circle at (20.31, 30.08) with a COINCIDENT, not on the quadrant point (x 20.13); the line comes out VERTICAL",
+  "sn152-perpendicular": "the second line from the first line's end, 2° off perpendicular, gets COINCIDENT and PERPENDICULAR; its end moves to (19.81, 25.16)",
+  "sn152-parallel": "a separate line about 1.5° off parallel gets no PARALLEL, and no constraint at all (its slope 0.514 against 0.513)",
+  "sn152-near-horizontal": "all three lines (rises of 0.8, 1.6 and 3.2 mm over 30 mm in the sketch) come out HORIZONTAL; the view is the default isometric one, so the on-screen angles are not the sketch angles",
+  "sn152-align": "a start 0.8 mm right of the line end's x is not aligned to it: (25.80, 20.30), the line HORIZONTAL only",
+  "sn152-rect-corner": "the rectangle's corner snaps onto the line's end (24.98, 5.11); its bottom edge runs on from the line: 5 COINCIDENT, 2 HORIZONTAL, 2 PARALLEL, 1 PERPENDICULAR",
+  "sn152-circle-on-end": "the circle's centre, 1 mm off, snaps onto the line's end (24.98, 5.11): one COINCIDENT; radius 6.92 from the edge click"
+ }
+}
