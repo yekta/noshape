@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-04 18:5x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-04 18:4x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-49 (12-04 18:5x)
+## RESUME HERE: NOW-49 (12-04 18:4x)
 - P0 FIRST (lead): Windows CI 47366099557 (release v0.4.84) fails feel_tests a_shown_sketch_curve_reaches_6_75_px_to_its_polyline_as_live:
   "arc side 1 5.89 px at [502, 384]: ours [Plane(Top)]". Log /tmp/lead/win-rel.log 11250-11870.
   - Pixel-snap theory (f32 origin giving 501.99997, floor in viewport.rs PickRules::pick / device_px) DISPROVED on the Mac:
