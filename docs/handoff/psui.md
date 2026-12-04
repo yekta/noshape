@@ -76,7 +76,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-42 (12-03 23:5x; NOW-41 below, NOW-39 / NOW-37 still hold)
+## RESUME HERE: NOW-43 (12-04 00:4x; NOW-42 below still holds)
+- QUEUED 8915522a (20 commits, folds a4891177): + 828fa3e6f8 FL-DROP-ON-FOLDER-ROW [x]: a feature dropped on a selected
+  folder (a just-named one still holding its features too) stays out (live psui/folder-drop-1203; mod.rs
+  render_folder_row `dragged_along`); list matrix row + folder_of_last_part clears the folder selection. Mac lib 955/955.
+- Replays as NOW-42 (b2kfav03i still waiting for vibex9's slot at 00:11). fl-folder-drag-feature-in is in list-x.
+
+## NOW-42 (12-03 23:5x; NOW-41 below, NOW-39 / NOW-37 still hold)
 - QUEUED a4891177 (19 commits, folds c17d054b): NOW-41's queued stack + its 3 unqueued commits. Mac: part-studio-ui
   lib 955/955 (t44, with the Cut list change), list tests 11/11 (with the folder change).
 - REPLAYS still in flight (b2kfav03i; dies at a session end: check vibex9 ps, rerun if gone): r65 10 fv51 BUILT 23:38,
