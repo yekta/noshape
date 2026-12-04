@@ -3189,8 +3189,8 @@ impl SketchEditor {
             Tool::Extend if self.extend_end.is_some() => {
                 let Some((q, on)) = self.extend_target(&data.sketch, p) else { return EditOutcome::none() };
                 let end = self.extend_end.take().unwrap_or(EntityId(0));
+                // The line stays selected (live te151-ext-reopen s32, te150-ext-twice s42: until Escape).
                 self.extend_from = None;
-                self.selection.clear();
                 if data.sketch.set_point(end, q).is_err() {
                     return EditOutcome::redraw();
                 }
@@ -12766,6 +12766,7 @@ mod tests {
         assert!((data.sketch.curve(l).unwrap().end_point() - v(0.05, 0.06)).length() < 1e-9, "stopped on the crossing line");
         assert!(data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a, b) == (end, x))));
         assert_eq!((ed.extend_from, ed.extend_end, ed.message.clone(), ed.tool), (None, None, None, Tool::Extend));
+        assert_eq!(ed.selection, vec![l], "the extended line stays selected (live te151-ext-reopen)");
         // With nothing in the way the end goes to the pointer, back over the line too: shorter.
         let l2 = data.sketch.add_line(v(0.01, 0.02), v(0.03, 0.02));
         click(&mut ed, &mut data, v(0.03 - 2.0 * PX, 0.02));
