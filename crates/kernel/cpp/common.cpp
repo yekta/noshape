@@ -2220,6 +2220,25 @@ double faces_volume_precise(const std::vector<TopoDS_Shape>& fs, const gp_XYZ& o
 
 GProp_GProps volume_props(const TopoDS_Shape& s)
 {
+  // A sheet's open shells and loose faces enclose nothing (OCCT's OnlyClosed), whichever integral is taken below:
+  // only solids and closed shells count.
+  bool open = false;
+  for (TopExp_Explorer e(s, TopAbs_SHELL, TopAbs_SOLID); e.More() && !open; e.Next())
+    open = !BRep_Tool::IsClosed(e.Current());
+  open = open || TopExp_Explorer(s, TopAbs_FACE, TopAbs_SHELL).More();
+  // (A mesh body's open pieces, its tessellation's gaps, still count: an imported PVZ's volume.)
+  if (open && !has_mesh_faces(s))
+  {
+    BRep_Builder    b;
+    TopoDS_Compound kept;
+    b.MakeCompound(kept);
+    for (TopExp_Explorer e(s, TopAbs_SOLID); e.More(); e.Next())
+      b.Add(kept, e.Current());
+    for (TopExp_Explorer e(s, TopAbs_SHELL, TopAbs_SOLID); e.More(); e.Next())
+      if (BRep_Tool::IsClosed(e.Current()))
+        b.Add(kept, e.Current());
+    return TopoDS_Iterator(kept).More() ? volume_props(kept) : GProp_GProps();
+  }
   TopoDS_Compound          rest;
   std::vector<TopoDS_Face> wrapping;
   // Faces OCCT doesn't integrate (wrapping, with gaps) or integrates loosely

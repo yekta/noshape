@@ -34,6 +34,25 @@ fn primitives() {
 }
 
 #[test]
+fn an_open_sheet_encloses_no_volume() {
+    // (Free-form faces take the faces' own integral, which also counted an open sheet's.)
+    let pts = [DVec3::new(0.0, 10.0, 0.0), DVec3::new(10.0, 13.0, 0.0), DVec3::new(20.0, 8.0, 0.0), DVec3::new(30.0, 11.0, 0.0)];
+    let spline = make_interpolated_spline(&pts, &[], false).unwrap();
+    let sheet = extrude(&spline, DVec3::new(0.0, 0.0, 10.0)).unwrap().shape;
+    assert_eq!(sheet.volume().unwrap(), 0.0);
+    let wire = make_wire(&[
+        spline,
+        make_line(pts[3], DVec3::new(30.0, 0.0, 0.0)).unwrap(),
+        make_line(DVec3::new(30.0, 0.0, 0.0), DVec3::ZERO).unwrap(),
+        make_line(DVec3::ZERO, pts[0]).unwrap(),
+    ])
+    .unwrap();
+    let face = make_face_from_wire(&wire, true).unwrap();
+    let solid = extrude(&face, DVec3::new(0.0, 0.0, 10.0)).unwrap().shape;
+    assert!(close(solid.volume().unwrap(), 10.0 * face.area().unwrap(), 1e-6));
+}
+
+#[test]
 fn topology_queries() {
     let b = make_box(&Plane::xy(), 1.0, 1.0, 1.0).unwrap();
     let ef = b.edge_faces().unwrap();
