@@ -1,0 +1,88 @@
+{
+ "name": "dp142-delete-key",
+ "about": "Dimension palette open (just double-clicked), Delete pressed: the dimension or a character?. Live: Delete pressed right after the double-click leaves the dimension and the palette open (1.575 unchanged); the far click closes the palette; the dimension is not deleted.",
+ "area": "drawing",
+ "source": "live: depth batch 142 (Dimension palette), 2026-12-04",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      18
+     ]
+    }
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "annotation": "1.575"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "palette"
+  },
+  {
+   "do": "key",
+   "key": "Delete"
+  },
+  {
+   "do": "shot",
+   "name": "del"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     20,
+     200
+    ]
+   }
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

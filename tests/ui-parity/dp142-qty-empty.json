@@ -1,0 +1,102 @@
+{
+ "name": "dp142-qty-empty",
+ "about": "Dimension palette: the value (Quantity) emptied, Enter, click away. Live: an emptied value with Enter shows an empty field; the far click closes the palette and the dimension stays 1.575 with textOverride '' (no override).",
+ "area": "drawing",
+ "source": "live: depth batch 142 (Dimension palette), 2026-12-04",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      18
+     ]
+    }
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "annotation": "1.575"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "palette"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Quantity"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "key",
+   "key": "Backspace"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     20,
+     200
+    ]
+   }
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

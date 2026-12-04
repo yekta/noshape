@@ -1,0 +1,100 @@
+{
+ "name": "dp142-precision-undo",
+ "about": "Dimension palette: Precision 0.1, click away, then Ctrl+Z. Live: Precision 0.1 commits when the palette closes (1.6, precision 1, isPrecisionOverridden true); Ctrl+Z goes back to 1.575, precision 3, not overridden.",
+ "area": "drawing",
+ "source": "live: depth batch 142 (Dimension palette), 2026-12-04",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      18
+     ]
+    }
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "annotation": "1.575"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "palette"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Precision: 0.123 (Drawing)"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "0.1"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     20,
+     200
+    ]
+   }
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

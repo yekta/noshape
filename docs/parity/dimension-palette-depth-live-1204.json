@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 09:32-10:51 UTC, depth batch 142 (Dimension palette on the 1.575 in linear dimension of block-drawing's Front view, opened by a double-click; every 'click away' is at sheet (20, 200) mm, far from the palette: a click near the dimension, e.g. (150, 110), leaves the palette open and commits nothing; palette edits commit when it closes, by Escape or that far click; Enter does not close it; each read is a fresh drawing export); start block-drawing",
+ "takes": {
+  "dp142-qty-abc": "abc typed in the value (Quantity) is kept as a text override: after the far click closes the palette the dimension reads displayedValue 'abc', textOverride 'abc' (no red state, nothing refused).",
+  "dp142-qty-empty": "an emptied value with Enter shows an empty field; the far click closes the palette and the dimension stays 1.575 with textOverride '' (no override).",
+  "dp142-qty-expr": "1+1 is not evaluated: the dimension reads '1+1' (textOverride '1+1').",
+  "dp142-qty-undo": "the override 2 is committed when the palette closes (displayedValue '2'); Ctrl+Z gives back 1.575 with no override.",
+  "dp142-prefix-escape": "Escape with '2X ' typed in Prefix (no Enter) closes the palette AND keeps the prefix: prefix '2X ', dimpost '2X <>', value 1.575.",
+  "dp142-prefix-blur": "'2X ' typed in Prefix without Enter, then the far click: the palette closes and the prefix is kept (dimpost '2X <>').",
+  "dp142-sym-negative": "Symmetrical with -.01 drops the sign: tolerance Symmetrical upperValue 0.01, dimtol true, dimtp = dimtm = 0.01.",
+  "dp142-sym-abc": "Symmetrical with abc is accepted as 0: tolerance Symmetrical upperValue 0, dimtol true, dimtp = dimtm = 0; no red state.",
+  "dp142-precision-undo": "Precision 0.1 commits when the palette closes (1.6, precision 1, isPrecisionOverridden true); Ctrl+Z goes back to 1.575, precision 3, not overridden.",
+  "dp142-reopen": "after Precision 0.1 and the far click the dimension reads 1.6; a double-click on it opens the palette again with the value 1.6 (precision 1 kept).",
+  "dp142-tol-back-none": "Symmetrical .01, then the Tolerance menu back to None: tolerance None, dimtol false, but formatting keeps dimtp = dimtm = 0.01.",
+  "dp142-delete-key": "Delete pressed right after the double-click leaves the dimension and the palette open (1.575 unchanged); the far click closes the palette; the dimension is not deleted."
+ }
+}
