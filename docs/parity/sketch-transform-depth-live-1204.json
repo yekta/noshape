@@ -1,0 +1,16 @@
+{
+ "source": "live Onshape, depth batch 165 (12-04 22:19 UTC): sketch Transform (Linear pattern menu > Transform) on circles, arcs, points, ellipses, constrained lines, two picks, nothing picked; the triad's parts",
+ "takes": {
+  "tr165-triad-map": "the line (10.2, 10.1)-(40.2, 10.1) picked, Transform: the triad appears at its start (10.2, 10.1) (the shot changes over x 6.7-42.4, y 3.6-37.8 mm); hovering shows which part is where: the planar square at (19, 19) (hover changes x 14.9-22.9, y 15.3-23.3), the Y arrow (10, 21) and its tip (10, 31) (both light the same part, x 6.7-13.3, y 12.5-37.8), a part near (28, 28) (hover at (31, 31) changes x 22.9-32.8, y 23.3-33.3: the rotation ring); away (-40, -30) changes nothing",
+  "tr165-circle-x": "the circle centre (20.1, 20.2) r 5 picked, Transform; the X arrow at (31, 20) dragged to (41, 20): the preview follows (held and released); the in-sketch model stays at (20.1, 20.2) after the empty click; after the sketch \u2713 the circle is at (30.1, 20.2) (+10 x), r 5, no constraints added",
+  "tr165-circle-square": "the circle centre (20.1, 20.2) r 5, Transform, the square (29, 29) dragged to (39, 34): after the sketch \u2713 the centre is (30.0, 25.2) (+9.9, +5.0), r 5",
+  "tr165-connected-line": "an L (10.2, 10.1)-(40.2, 10.1) + (40.2, 10.1)-(40.2, 30.2) with COINCIDENT, HORIZONTAL, VERTICAL; only the horizontal picked, Transform, the Y arrow (10, 21) to (10, 31): after the sketch \u2713 the horizontal is at y 20.3 (+10.2), the vertical stays (40.2, 10.1)-(40.2, 30.2): the corner COINCIDENT is deleted (HORIZONTAL and VERTICAL stay); the lines come apart",
+  "tr165-fixed": "a line (10.2, 10.1)-(40.2, 10.1) with FIX, picked, Transform, the Y arrow (10, 21) to (10, 31): after the sketch \u2713 the line is at y 20.3 (+10.2) and the FIX is still there (Transform moves a fixed line)",
+  "tr165-arc": "the 3 point arc (10, 10), (30, 10), (20, 15) (centre (20.1, 2.6), r 12.4) picked at its top, Transform, the square (19, 19) to (29, 24): after the sketch \u2713 the centre is (30.0, 7.6) (+9.9, +5.0), r 12.4",
+  "tr165-point": "a Point (20.1, 20.2) picked, Transform, the square (29, 29) to (39, 34): after the sketch \u2713 the point is (30.0, 25.2) (+9.9, +5.0)",
+  "tr165-nothing-selected": "with nothing selected, Transform shows no message and nothing in the graphics; a click on the line (25, 10) then selects it (1) and its triad works: the Y arrow (10, 21) to (10, 31), sketch \u2713: the line at y 20.3 (+10.2)",
+  "tr165-two-circles": "circles (20.1, 20.2) r 5 and (40.2, 30.2) r 3.9 both picked, Transform (the triad on the lower-left one), the square (29, 29) to (29, 39): after the sketch \u2713 both move +10.2 in y: (20.1, 30.4) and (40.2, 40.3), radii kept",
+  "tr165-midpoint-point": "a line (10.2, 10.1)-(40.2, 10.1) and a Point snapped to its midpoint (25.2, 10.1) (MIDPOINT); only the line picked, Transform, the Y arrow (10, 21) to (10, 31): after the sketch \u2713 the line is at y 20.3, the Point stays at (25.2, 10.1) and the MIDPOINT is deleted",
+  "tr165-ellipse": "the ellipse centre (20.1, 15.0), major 15.1, picked on its rim (35, 15), Transform, the square (29, 24) to (39, 29): after the sketch \u2713 the centre is (30.2, 20.4) (+10.1, +5.4), radii kept"
+ }
+}
