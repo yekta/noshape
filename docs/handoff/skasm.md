@@ -7,32 +7,43 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-04 21:12 RESUME HERE (newest; replaces the 19:35 block).
+- 12-04 22:26 RESUME HERE (newest; replaces the 21:12 block).
   - QUEUED a60a7a30 (6 commits: arc3 reach, cc153, PERPENDICULAR first/VERTICAL second, Split on an arc's middle,
     split-arc 2 COINCIDENTs, Esc after Extend). Lead reports the land; never poll.
-  - STACKED ON IT in /root/projects/noshape-wt/skasm-keyt, not queued yet (requeue all from skasm-keyt = folds a60a7a30):
-    9d02755ba6 Replicate dialog marked "dialog" + feature:X falls back to mate:X (qa REPLICATE-MATCH-DROPDOWN; Mac
-      assembly-ui 271 ok); 3967898134 perp rule counts only a Perpendicular constraint to w, not a rectangle's VERTICAL
-      sides (live sk28-trim-rect-side s15; sketch inference 15 ok); 698745cb0d assembly ui_state transform = exploded
-      drawn (exploded_move pub(crate)), restTransform = solved (qa EXPLODE-TRIAD-DRAG, ex135); 7111bb472e + 1df2780164
-      Trim dead zone (TRIM_FREE_END_PX 21.2, by_a_trim_pieces_end): only by a FREE end (no other user, no constraint)
-      of a piece longer than 21.2 px, either end (live R1b/R2b/C1b, te150g-p1/p1c not trimmed; t5, p2, p2b, p3 ends
-      attached -> trimmed; workflows-1122 stub assumed by the length clause, P4/P5 stub probes keep failing to draw);
-      93b4a9962a measure: two touching Center geos list Min before Max (sp154c s41; live survey: 53 non-touching states
-      Max first).
-  - Mac (skasm-mac at 1df2780164): psui 962, scene 337, sketch 222 ok, clippy only vendor warnings. Running: Mac
-    assembly-ui at 1df27 (/root/tmp/skasm/mac-asm2.out); vibex8 model-core measure tests (measure.out); vibex8 replays
-    rp133 (rp133.out, 12 takes) and ex135 (ex135.out: ex135 + np135 + asm-explode-* + asm43-explode-*), queued behind
-    the slot. Before land.sh: those green, then `git diff --name-only origin/main | xargs touch -c`, land.sh from keyt.
-  - sp154 baseline (before the measure fix): 4/9. Open: spline body click selects nothing in live (dim-body, picks-dbl,
-    picks-enter; asked live to verify it's not the runner, don't copy until it answers); equal-arcs: live gives both
-    arcs r 14.00 (arc1 ends kept, arc2 ends slide on y 0 via HORIZONTALs, COINCIDENT at origin); ours keeps arc1 and
-    shrinks arc2 to 11.25. Minimal-change fits (equal weights, centres light/heavy, dr^2) give 15.5-19 not 14: policy
-    unknown, next to look at.
-  - te150: trim takes left (replay at the a60 stack without the rule: te150-trim-twice / te151-trim-again trim a free
-    end piece 15.5 px out; rule now fixes them, replay after land). te150-ext-twice and L1-L4: live's runner drops a
-    line whose first click lands within ~25 px of an existing line (iso view), so those takes don't test sketch logic.
-  - qa rows still open: NAMED-POSITION-DRAG-ANGLE P3 (np135 0.3 deg) - baseline in the ex135 replay.
+  - STACKED ON IT in /root/projects/noshape-wt/skasm-keyt (head 3587d884ff), not queued yet; requeue all from skasm-keyt
+    (folds a60a7a30): 9d02755ba6 Replicate dialog marked "dialog" + feature:X -> mate:X; 3967898134 perp rule counts only
+    a Perpendicular to w (sk28-trim-rect-side); 698745cb0d assembly ui_state transform = exploded drawn; 7111bb472e +
+    1df2780164 Trim dead zone (TRIM_FREE_END_PX 21.2, by_a_trim_pieces_end: a FREE end, piece longer than 21.2 px);
+    93b4a9962a measure Min before Max for touching Center geos; 79d0fc7619 Replicate pending row marked mate:<name> +
+    tooltip "has error" for Replicate, match dropdown open/same pick = unlabelled input focus, scope faces owned by the
+    part (rp133); d8fad200c5 runner: an assembly drag waits 300 ms + ui_hover_settling before the press (ex135: our
+    press came 20 ms after arriving, the triad arrow not picked yet; live presses ~360 ms after); 0aa03b0738 "Cannot
+    delete spline tangent handles." (sp154r-handle-delete); 3587d884ff doc note on the stub size.
+  - Tests at the stack (Mac skasm-mac): assembly-ui 271, scene 337, app 57+5, sketch 49+222, clippy clean (vendor
+    cocoa warnings only); psui 962 ok at 1df27 (the dropped c8399 failed trim_takes_a_short_end_near_its_end_point).
+    model-core measure 19 ok (vibex8).
+  - IN FLIGHT: vibex8 replays at d8fad (bg in this session, may be gone after compaction): rp133 -> /root/tmp/skasm/rp133b.out,
+    ex135 -> ex135b.out (our states ~/tmp/skasm/uip-{rp133,ex135} on vibex8). Before them: rp133 1/12 (182/263; the
+    gaps fixed by 79d0fc), ex135 8/21 (explode s9 transform[11] 0 vs 6: fixed by d8fad if the replay agrees). If the
+    outputs are missing, rerun: rb.sh uipr3.sh <out> /home/ngyekta/tmp/skasm/<rp133|ex135> <names> (ex135 names in
+    /root/tmp/skasm/ex135.names). Green -> `git diff --name-only origin/main | xargs touch -c`, land.sh from keyt,
+    report QUEUED.
+  - qa NAMED-POSITION-DRAG-ANGLE (np135): ours 54.02 vs live 53.72 deg, the drag plane depth fits within 0.044 mm;
+    0.19 deg/px, so < 2 px of pointer placement (ours whole px, 15 moves; live fractional start). Tell qa: runner
+    rounding band, no model change.
+  - TRIM CONFLICT (open): wf22 s13 (iso, 18.2 px piece at 3.63 px/mm, click 7.3 px from the free START, 10.9 px from
+    the crossing) TRIMMED (psui test trim_takes_a_short_end_near_its_end_point, qa-verified P0). Top view: te150g-p4e/p5e
+    (8e145d40; 18.2 / 25 px pieces, 8 px from the free END) and te150h-c7..c10 (9168ecc1; 15 px piece, clicks 6.2-9.2 px
+    from the crossing) trim NOTHING, hover list empty. No length/distance rule fits both; the stack keeps the length
+    clause (wf22 passes, p4e/c7-c10 fail). Live retakes wf22 exactly (iso) + its top-view twin (~00:10 UTC): if the iso
+    retake trims and the top twin doesn't, look at the view (iso pick reach?); if neither trims, wf22 was luck.
+  - sp154: the "spline body click selects nothing" takes hit the start handle's TIP (dim-body/picks) or a constraint
+    glyph (sp154r-click-c): unproven; live's slow-press + plain clicks at body points (11, 9.9), (35, 1.11) ~23:40 UTC.
+    Our tips match live's (start + derivative/9: ours (5.00,5.56)/(40.00,4.44) vs live (5.07,5.60)/(40.09,4.46)).
+    Gap to fix: live's click at (7.6,7.55), 11 px from the tip, picks the tip (a SKETCH_ENTITY, orange dot), ours the
+    curve. Tip drag (sp154r-handle-drag): to (10,2) snaps (10.19,0), HORIZONTAL, start derivative (91.5,0): check
+    ours. R-to-L boxes over the spline select 0 (sp154q-box-cross, -wide): copy only after the body-click answer.
+    equal-arcs: live r 14.00 both (arc2 ends slide on y 0); ours keeps arc1, arc2 11.25; policy unknown.
   - Replay dirs on vibex8: ~/tmp/skasm/{te150,sp154,rp133,ex135} (scenarios + live/, files + starts.json symlinked).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
