@@ -49,6 +49,21 @@ fn hover_tooltip(cx: &mut TestAppContext, window: AnyWindowHandle, selector: &'s
     crate::ui_script::shown_tooltip()
 }
 
+/// Live tg130-header-empty s14: hovering a dialog's empty text field shows "<label>:" (Tag's Header), as a number's
+/// "Depth: 32.1 mm".
+#[gpui::test]
+fn an_empty_text_field_shows_its_label_on_hover(cx: &mut TestAppContext) {
+    let (window, view) = start(cx, "fb-text-field-tip", starts()["block"].clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Tag dialog").dialog.clone());
+    draw(cx, window);
+    let add = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("add-additionalColumns").expect("Add Column");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(add.center(), NONE);
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("additionalColumns.0.value", w, cx))).unwrap();
+    assert_eq!(hover_tooltip(cx, window, "numf-additionalColumns.0.header").as_deref(), Some("Header:"));
+}
+
 fn feature_id(cx: &mut TestAppContext, view: &Entity<PartStudioView>, name: &str) -> noshape_model::FeatureId {
     cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == name).unwrap().id)
 }
