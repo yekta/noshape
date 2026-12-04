@@ -290,8 +290,9 @@ fn chain_from(shape: &Shape, edges: &[usize], own_ends: bool, seed: Option<usize
     // The free end of the first edge's run behind its start (a closed run: its start): a later chain starts there,
     // through its first edge as that edge runs (asm-scissor-lift's Fillet 13: a wall's outline began at a corner,
     // its edges before it a run of their own).
-    // (Apart from the last run, from its free end nearer the last run's end, however its edges are oriented:
-    // rust-zero-solid-f197's Fillet 1 ran on into a slot once its second line came reversed.)
+    // (Apart from the last run, from its free end nearer where the last run started, however its edges are oriented:
+    // side by side, runs go the same way (asm-scissor-lift's Fillet 13 outlines); rust-zero-solid-f197's Fillet 1 ran
+    // on into a slot once its second line came reversed.)
     let behind = |left: &[(usize, Shape, DVec3, DVec3, f64)], last: Option<DVec3>| {
         let walk = |from: DVec3| {
             let (mut p, mut used) = (from, vec![0]);
@@ -314,20 +315,24 @@ fn chain_from(shape: &Shape, edges: &[usize], own_ends: bool, seed: Option<usize
         _ => None,
     });
     let mut start = seeded.or_else(|| first_free(&items));
-    let mut out = Vec::new();
+    let mut out: Vec<ChainEdge> = Vec::new();
+    let mut run_start = None;
     let mut left = items;
     while !left.is_empty() {
         let at = match start.filter(|s| left.iter().any(|it| near(it.2, *s) || near(it.3, *s))) {
             Some(s) => s,
             None if own_ends => first_free(&left).unwrap_or(left[0].2),
             None if out.is_empty() => start.unwrap_or(left[0].2),
-            None => behind(&left, start),
+            None => behind(&left, run_start),
         };
         let pos = left.iter().position(|it| near(it.2, at) || near(it.3, at)).unwrap_or(0);
         let (index, shape, a, b, length) = left.remove(pos);
         let forward = near(a, at) || !near(b, at);
         let (s, e) = if forward { (a, b) } else { (b, a) };
         start = Some(e);
+        if out.last().is_none_or(|l| !near(l.end, s)) {
+            run_start = Some(s);
+        }
         out.push(ChainEdge { index, shape, start: s, end: e, length, forward });
     }
     Ok(out)
@@ -6641,6 +6646,19 @@ mod tests {
         assert!(out.iter().all(|c| c.forward));
         let gaps = out.windows(2).filter(|w| (w[0].end - w[1].start).length() > 1e-9).count();
         assert_eq!(gaps, 1, "the second outline split into runs");
+    }
+
+    /// rust-zero-solid-f197's Fillet 1 (mm): the second line, apart from the first, runs from its end nearer where the
+    /// first started, against its own direction.
+    #[test]
+    fn a_later_run_starts_at_its_end_nearer_the_last_runs_start() {
+        let p = DVec3::new;
+        let lines = [k::make_line(p(59.0, 39.0, -1.0), p(1.0, 39.0, -1.0)).unwrap(), k::make_line(p(59.0, 1.0, -20.0), p(59.0, 1.0, -1.0)).unwrap()];
+        let body = Shape::compound(&lines);
+        let first = (0..2).find(|&i| (body.sub_shape(ShapeType::Edge, i).unwrap().edge_info().unwrap().start - p(59.0, 39.0, -1.0)).length() < 1e-9).unwrap();
+        let out = chain(&body, &[first, 1 - first]).unwrap();
+        assert!(!out[1].forward);
+        assert!((out[1].start - p(59.0, 1.0, -1.0)).length() < 1e-9);
     }
 
     /// Live c2-hunting-knife's Fillet 3 (mm): the 0.5 ball between the bottom plane and the R3 cove, and its contacts'
