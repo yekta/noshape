@@ -169,7 +169,7 @@ impl PartStudioView {
             sk.curves.iter().filter(|c| !c.construction && !c.external && !c.handle).map(|c| Reference::SketchEntity { sketch: *f, entity: c.entity }).collect()
         };
         let picked = in_sketch.or(cs_seeds).or_else(|| dialog.map(|d| d.active_refs().iter().flat_map(curves_of).collect()));
-        let items: Vec<Value> = picked
+        let mut items: Vec<Value> = picked
             .as_ref()
             .unwrap_or(&self.selection)
             .iter()
@@ -191,10 +191,15 @@ impl PartStudioView {
                     _ => json!({ "kind": kind, "owner": if own { Value::Null } else { owner.into() } }),
                 }
             })
-            .chain(self.selected_features.iter().filter(|f| picked.is_none() && !self.selection.contains(&Reference::Feature(**f))).map(|f| json!({ "kind": "FEATURE", "owner": feature_name(*f) })))
-            // A selected folder row is one item with no kind or owner (live fl-folder-menu s6).
-            .chain(self.ui.selected_folder.filter(|_| picked.is_none()).map(|f| json!({ "kind": null, "owner": null, "id": format!("folder-{f}"), "name": null })))
             .collect();
+        // Feature rows in pick order among the picks (live mmq-07: Mate connector 1's row, then Part 1).
+        if picked.is_none() {
+            let rows: Vec<Value> = self.selected_features.iter().filter(|f| !self.selection.contains(&Reference::Feature(**f))).map(|f| json!({ "kind": "FEATURE", "owner": feature_name(*f) })).collect();
+            let at = self.ui.feature_pick_at.min(items.len());
+            items.splice(at..at, rows);
+        }
+        // A selected folder row is one item with no kind or owner (live fl-folder-menu s6).
+        items.extend(self.ui.selected_folder.filter(|_| picked.is_none()).map(|f| json!({ "kind": null, "owner": null, "id": format!("folder-{f}"), "name": null })));
         // The edited row is drawn selected (live marks it selected and editing).
         let (rows, rollback_after) = match self.studio(cx) {
             Some(s) => {

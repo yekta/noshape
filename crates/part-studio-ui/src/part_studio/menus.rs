@@ -1319,7 +1319,14 @@ impl PartStudioView {
     pub(super) fn model_picks(&self) -> Vec<noshape_model::reference::Reference> {
         use noshape_model::reference::Reference;
         let mut out = self.selection.clone();
-        let Some(ed) = &self.sketch else { return out };
+        let Some(ed) = &self.sketch else {
+            // A mate connector's row measures as the connector, in pick order (live mmq-07: with Part 1, its "Point").
+            let rows = self.selected_features.iter().filter_map(|f| self.display.connectors.iter().find(|c| matches!(c.reference, Reference::MateConnector { feature, .. } if feature == *f)));
+            let rows: Vec<Reference> = rows.map(|c| c.reference.clone()).filter(|r| !out.contains(r)).collect();
+            let at = self.ui.feature_pick_at.min(out.len());
+            out.splice(at..at, rows);
+            return out;
+        };
         out.extend(ed.model_selection.iter().filter(|r| !self.selection.contains(r)).cloned());
         // Its regions measure as faces (live measure-matrix s-region#2: a region alone reads its Area), in pick order
         // (s-region#4: a region, then a model vertex, measures from the region).
@@ -1946,7 +1953,7 @@ impl PartStudioView {
             if !self.ui.measure_pinned {
                 return Vec::new();
             }
-            let sel = self.selection.clone();
+            let sel = if self.sketch.is_some() { self.selection.clone() } else { self.model_picks() };
             let ctx = self.measure_context(&sel, cx).unwrap_or(ctx);
             // The rows fill in when the measurement arrives.
             let results = if in_sketch { self.sketch_panel_measurement(cx) } else { self.selection_measurement(&sel, ctx, cx).unwrap_or_default() };

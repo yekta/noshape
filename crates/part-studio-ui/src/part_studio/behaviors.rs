@@ -273,6 +273,9 @@ pub struct UiState {
     pub anchor: Option<FeatureId>,
     /// Last clicked part row (anchor of the Parts list's Shift+click ranges).
     pub part_anchor: Option<BodyId>,
+    /// Where the selected feature rows stand among the selection's picks (how many came before the first row): live
+    /// keeps the pick order (measure-matrix mmq-07: Mate connector 1's row, then Part 1).
+    pub feature_pick_at: usize,
     /// A face's feature and its sketch, lit in the list after a double-click on the face, while the selection
     /// stays as that left it (live 1957 (4): the related highlight stays after a face double-click).
     pub dblclick_related: Option<(HashSet<FeatureId>, Vec<Reference>)>,
@@ -948,6 +951,7 @@ impl UiState {
             list_hover_next: None,
             anchor: None,
             part_anchor: None,
+            feature_pick_at: 0,
             last_click: None,
             list_focus: cx.focus_handle(),
             list_scroll: ScrollHandle::new(),
@@ -4677,6 +4681,9 @@ impl PartStudioView {
         }
         let order: Vec<FeatureId> = self.studio(cx).map(|s| s.features.iter().map(|f| f.id).collect()).unwrap_or_default();
         let from_top = shift && (self.ui.anchor.is_none() || (self.selected_features.is_empty() && self.selection.is_empty()));
+        if self.selected_features.is_empty() {
+            self.ui.feature_pick_at = self.selection.len();
+        }
         self.selected_features = if !shift {
             interaction::list_click(&order, &self.selected_features, None, &id, false)
         } else if from_top {

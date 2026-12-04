@@ -376,6 +376,30 @@ fn a_click_just_off_a_sketch_spline_selects_it_in_its_sketch(cx: &mut TestAppCon
     assert_eq!(m.sketch_click(cx, DVec3::new(116.0, -60.13, 0.0)), vec![spline]);
 }
 
+/// Mate connector 1's row, then Part 1 (live mmq-07, qa MEASURE-MC-PLUS-PART): the selection keeps the pick order and
+/// the readout and panel read the connector's origin, "Point" (80, -15, 20) mm.
+#[gpui::test]
+fn a_mate_connectors_row_and_a_part_read_the_connectors_point(cx: &mut TestAppContext) {
+    let m = measure_matrix(cx);
+    cx.update(|cx| m.view.update(cx, |v, cx| {
+        let mc = v.studio(cx).unwrap().features.iter().find(|f| f.name == "Mate connector 1").unwrap().id;
+        v.click_feature(mc, false, cx);
+        let part = v.display.bodies.iter().find(|b| b.name == "Part 1").unwrap().id.clone();
+        v.selection.push(Reference::Body(part));
+    }));
+    m.settle(cx);
+    let kinds = cx.update_window(m.window, |_, w, cx| m.view.read(cx).ui_state(w, cx)["selection"]["items"].clone()).unwrap();
+    let kinds: Vec<&str> = kinds.as_array().unwrap().iter().filter_map(|i| i["kind"].as_str()).collect();
+    assert_eq!(kinds, ["FEATURE", "BODY"], "in pick order");
+    let point = |v: &Value| ["80.000", "-15.000", "20.000"].iter().all(|n| v.to_string().contains(n)) && v.to_string().contains("Point");
+    let quick = m.measure_state(cx)["readout"].clone();
+    assert!(point(&quick), "quick readout: {quick}");
+    m.panel(cx, true);
+    m.settle(cx);
+    let panel = cx.update(|cx| m.view.read(cx).ui.measure_panel_state.as_ref().map(|s| s.1["panel"]["items"].clone())).unwrap_or(Value::Null);
+    assert!(point(&panel), "panel: {panel}");
+}
+
 /// Sketch 10 open in the default view, clicks 3, 5 and 7 px out from the top of its circle (90, -67) r 6 take the circle at fit
 /// (0.357 mm/px) and 20 notches in (0.112), and from its arc (65, -70) r 12 at 25 deg 20 notches in, 3 and 5 px but
 /// not 7 (live/qa/pick-matrix-1203 pk-sk-circle-z0, -z20, pk-sk-arc-z20; qa FEEL-SKETCH-CIRCLE-REACH-7PX).
