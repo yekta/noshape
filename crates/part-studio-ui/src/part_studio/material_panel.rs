@@ -435,6 +435,9 @@ impl PartStudioView {
                                     this.pick_material_row(e, window, cx);
                                 }
                             }
+                            // A search that lists nothing: Esc does nothing, the text and the keyboard stay (live
+                            // ma127-nomatch, -density-text).
+                            "escape" if rows.is_empty() => {}
                             // The list only, its search cleared; the keyboard stays in the search field, whose next Esc
                             // cancels the dialog (live material-search-steel).
                             "escape" => {

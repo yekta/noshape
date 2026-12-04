@@ -957,6 +957,24 @@ fn rows() -> Vec<Row> {
             let after_two = cx.update(|cx| view.read(cx).ui.material_panel.is_some());
             expect((rows, active, after_one, after_two), (38, Some(0), Some(false), false), "rows for 'steel', the active row, the list after one Esc (panel open), the panel after two")
         } },
+        Row { id: "Material / Esc on a search that lists nothing", live: "ma127-nomatch, -density-text: 'zzz' lists nothing; Esc, and a second Esc, change nothing: the text, the keyboard and the dialog stay", gap: false, check: |cx| {
+            let (window, view) = block(cx, "dlg-material-nomatch");
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                let b = v.display.bodies.first().map(|b| b.id.clone()).unwrap();
+                v.open_material_panel(vec![b], w, cx);
+            }))
+            .unwrap();
+            draw(cx, window);
+            let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("mat-picker").ok_or("no picker")?.center();
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+            draw(cx, window);
+            keys(cx, window, &["z", "z", "z"]);
+            let text = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.material_panel.as_ref().map(|m| m.search.read(cx).value().to_string()));
+            keys(cx, window, &["escape"]);
+            let one = text(cx);
+            keys(cx, window, &["escape"]);
+            expect((one, text(cx)), (Some("zzz".into()), Some("zzz".into())), "the search after one Esc, after two (the dialog open)")
+        } },
         Row { id: "Material / a pick keeps the keyboard in the search", live: "material-search-acetal-ok, material-library-pick-abs-cancel: after Enter (or a click) on a row the list closes, the search input keeps the keyboard, its text empty; typing opens the list again", gap: false, check: |cx| {
             let (window, view) = block(cx, "dlg-material-pick");
             cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
