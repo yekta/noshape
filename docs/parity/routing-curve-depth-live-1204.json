@@ -1,0 +1,2447 @@
+{
+ "source": "live batch 138 (thin row: Routing curve)",
+ "start": "curves: the block (40 x 30 x 10) and two sketch lines outside it: Sketch 2 on Top, y -20 from x -10 to 50; Sketch 3 on Front, z 20 from x -10 to 50; tests/ui-parity/starts.json",
+ "note": "Routing curve depth on curves (block 40 x 30 x 10 and two sketch lines), mostly through three top corners of the block: (40, 30, 10), (0, 30, 10), (40, 0, 10). Wire reads (length, end points, degree, poles, knots, pole z range) come from live's FeatureScript endpoint and parameters from /features. Edge cases batch 68 did not take: Closed on a spline, two points, the same corner twice, an impossible and a negative Bend radius, typed expressions and inches, abc in Target length, Escape before ✓ and on re-edit, two curve samples, a zero derivative magnitude.",
+ "takes": {
+  "rc138-spline-closed": {
+   "about": "Routing curve, three corners, Interpolated spline, Closed ticked (the state), ✓. Live: Closed on an Interpolated spline through the three corners reads 'Routing curve (134.227 mm)'. ✓ gives a closed spline that starts and ends at (40, 30, 10): 134.2274 mm, degree 3, 6 poles, 10 knots, z 10. isPeriodic is true.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "featureRows": [
+      [
+       "Routing curve (134.227 mm)",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 134.2274,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         30,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 6,
+        "knots": 10,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Routing curve (#curveLength)": {
+       "preselectedEntities": "#0",
+       "curveType": "INTERPOLATED_SPLINE",
+       "bendRadius": "0 mm",
+       "hasTargetLength": false,
+       "targetLength": "25 mm",
+       "step": "POINTS",
+       "inputType": "VERTEX",
+       "inputVertices": "#0",
+       "inputCurve": "#0",
+       "samples": "5",
+       "inputData": null,
+       "startColumn": "0",
+       "csvUnit": "Meter",
+       "overwritePoints": true,
+       "processInputs": null,
+       "isPeriodic": true,
+       "curveBaseCSys": "#0",
+       "pointsEditType": "SINGLE",
+       "multiEditReference": "#0",
+       "selectedIndices": null,
+       "multiDx": "0 mm",
+       "multiDy": "0 mm",
+       "multiDz": "0 mm",
+       "multiRotationMatrix": "0",
+       "pointIndex": "2",
+       "points": null,
+       "resetTriad": null,
+       "addPointOnAxisDrag": false,
+       "showCSys": true,
+       "keepPoints": false,
+       "segmentIndex": "-1",
+       "segmentEditType": "ADD",
+       "numPointsToAdd": "1",
+       "orthoCsys": "WORLD",
+       "orthoCsysMate": "#0",
+       "solutionIndex": "0",
+       "orthoPrevious": null,
+       "orthoNext": null,
+       "confirmOrthoPath": null,
+       "hiddenReferences": "#0",
+       "curveLength": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rc138-two-corners": {
+   "about": "Routing curve through two corners only, (40, 30, 10) and (0, 30, 10), ✓. Live: two corners give 'Routing curve (40 mm)', and ✓ makes a 40 mm line from (40, 30, 10) to (0, 30, 10), not a B-spline.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "featureRows": [
+      [
+       "Routing curve (40 mm)",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         0,
+         30,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Routing curve (#curveLength)": {
+       "preselectedEntities": "#0",
+       "curveType": "INTERPOLATED_SPLINE",
+       "bendRadius": "0 mm",
+       "hasTargetLength": false,
+       "targetLength": "25 mm",
+       "step": "POINTS",
+       "inputType": "VERTEX",
+       "inputVertices": "#0",
+       "inputCurve": "#0",
+       "samples": "5",
+       "inputData": null,
+       "startColumn": "0",
+       "csvUnit": "Meter",
+       "overwritePoints": true,
+       "processInputs": null,
+       "isPeriodic": false,
+       "curveBaseCSys": "#0",
+       "pointsEditType": "SINGLE",
+       "multiEditReference": "#0",
+       "selectedIndices": null,
+       "multiDx": "0 mm",
+       "multiDy": "0 mm",
+       "multiDz": "0 mm",
+       "multiRotationMatrix": "0",
+       "pointIndex": "1",
+       "points": null,
+       "resetTriad": null,
+       "addPointOnAxisDrag": false,
+       "showCSys": true,
+       "keepPoints": false,
+       "segmentIndex": "-1",
+       "segmentEditType": "ADD",
+       "numPointsToAdd": "1",
+       "orthoCsys": "WORLD",
+       "orthoCsysMate": "#0",
+       "solutionIndex": "0",
+       "orthoPrevious": null,
+       "orthoNext": null,
+       "confirmOrthoPath": null,
+       "hiddenReferences": "#0",
+       "curveLength": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rc138-same-corner": {
+   "about": "Routing curve, (40, 30, 10) picked twice, then (0, 30, 10) (the state), ✓. Live: a second pick on the same corner adds no point. Point 0 stays open ('Vertex of Extrude 1'), its row is red and the title reads 'Routing curve (0 mm)' in red. The next corner opens Point 1 and the title reads 40 mm. ✓ gives the 40 mm line from (40, 30, 10) to (0, 30, 10).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 16,
+     "featureRows": [
+      [
+       "Routing curve (40 mm)",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 40,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         0,
+         30,
+         10
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Routing curve (#curveLength)": {
+       "preselectedEntities": "#0",
+       "curveType": "INTERPOLATED_SPLINE",
+       "bendRadius": "0 mm",
+       "hasTargetLength": false,
+       "targetLength": "25 mm",
+       "step": "POINTS",
+       "inputType": "VERTEX",
+       "inputVertices": "#0",
+       "inputCurve": "#0",
+       "samples": "5",
+       "inputData": null,
+       "startColumn": "0",
+       "csvUnit": "Meter",
+       "overwritePoints": true,
+       "processInputs": null,
+       "isPeriodic": false,
+       "curveBaseCSys": "#0",
+       "pointsEditType": "SINGLE",
+       "multiEditReference": "#0",
+       "selectedIndices": null,
+       "multiDx": "0 mm",
+       "multiDy": "0 mm",
+       "multiDz": "0 mm",
+       "multiRotationMatrix": "0",
+       "pointIndex": "1",
+       "points": null,
+       "resetTriad": null,
+       "addPointOnAxisDrag": false,
+       "showCSys": true,
+       "keepPoints": false,
+       "segmentIndex": "-1",
+       "segmentEditType": "ADD",
+       "numPointsToAdd": "1",
+       "orthoCsys": "WORLD",
+       "orthoCsysMate": "#0",
+       "solutionIndex": "0",
+       "orthoPrevious": null,
+       "orthoNext": null,
+       "confirmOrthoPath": null,
+       "hiddenReferences": "#0",
+       "curveLength": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rc138-bend-big": {
+   "about": "Routing curve, three corners, Polyline, Bend radius 30 mm (more than the corners allow), ✓. Live: Bend radius 30 mm on the Polyline is not red, but the title turns red and reads 'Routing curve (0 mm)'. ✓ stays enabled, and the feature is in ERROR with POLYLINE_INVALID_BEND and makes no curve.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 22,
+     "featureRows": [
+      [
+       "Routing curve (0 mm)",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {
+      "Routing curve (#curveLength)": {
+       "preselectedEntities": "#0",
+       "curveType": "POLYLINE",
+       "bendRadius": "30 mm",
+       "hasTargetLength": false,
+       "targetLength": "25 mm",
+       "step": "POINTS",
+       "inputType": "VERTEX",
+       "inputVertices": "#0",
+       "inputCurve": "#0",
+       "samples": "5",
+       "inputData": null,
+       "startColumn": "0",
+       "csvUnit": "Meter",
+       "overwritePoints": true,
+       "processInputs": null,
+       "isPeriodic": false,
+       "curveBaseCSys": "#0",
+       "pointsEditType": "SINGLE",
+       "multiEditReference": "#0",
+       "selectedIndices": null,
+       "multiDx": "0 mm",
+       "multiDy": "0 mm",
+       "multiDz": "0 mm",
+       "multiRotationMatrix": "0",
+       "pointIndex": "2",
+       "points": null,
+       "resetTriad": null,
+       "addPointOnAxisDrag": false,
+       "showCSys": true,
+       "keepPoints": false,
+       "segmentIndex": "-1",
+       "segmentEditType": "ADD",
+       "numPointsToAdd": "1",
+       "orthoCsys": "WORLD",
+       "orthoCsysMate": "#0",
+       "solutionIndex": "0",
+       "orthoPrevious": null,
+       "orthoNext": null,
+       "confirmOrthoPath": null,
+       "hiddenReferences": "#0",
+       "curveLength": "0 mm",
+       "status": "ERROR"
+      }
+     },
+     "errors": {
+      "Routing curve (#curveLength)": [
+       "POLYLINE_INVALID_BEND"
+      ]
+     }
+    }
+   ]
+  },
+  "rc138-bend-negative": {
+   "about": "Routing curve, three corners, Polyline, Bend radius -3 mm (the state), ✓. Live: Bend radius -3 mm is red, the title is red but still reads 'Routing curve (90 mm)', and ✓ is disabled: a click on it leaves the dialog open, and no curve is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      "Bend radius"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      "Bend radius"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      "Bend radius"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 22,
+     "featureRows": [
+      [
+       "Routing curve (90 mm)",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      "Bend radius"
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "rc138-offset-expr": {
+   "about": "Routing curve, three corners; Point 2's X offset typed 5+5, ✓. Live: Point 2's X offset typed 5+5 reads 10 mm. The title reads 'Routing curve (99.795 mm)', and ✓ gives a 99.7948 mm spline ending at (50, 0, 10), 5 poles, as with 10 mm typed.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Routing curve (99.795 mm)",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 99.7948,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         50,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Routing curve (#curveLength)": {
+       "preselectedEntities": "#0",
+       "curveType": "INTERPOLATED_SPLINE",
+       "bendRadius": "0 mm",
+       "hasTargetLength": false,
+       "targetLength": "25 mm",
+       "step": "POINTS",
+       "inputType": "VERTEX",
+       "inputVertices": "#0",
+       "inputCurve": "#0",
+       "samples": "5",
+       "inputData": null,
+       "startColumn": "0",
+       "csvUnit": "Meter",
+       "overwritePoints": true,
+       "processInputs": null,
+       "isPeriodic": false,
+       "curveBaseCSys": "#0",
+       "pointsEditType": "SINGLE",
+       "multiEditReference": "#0",
+       "selectedIndices": null,
+       "multiDx": "0 mm",
+       "multiDy": "0 mm",
+       "multiDz": "0 mm",
+       "multiRotationMatrix": "0",
+       "pointIndex": "2",
+       "points": null,
+       "resetTriad": null,
+       "addPointOnAxisDrag": false,
+       "showCSys": true,
+       "keepPoints": false,
+       "segmentIndex": "-1",
+       "segmentEditType": "ADD",
+       "numPointsToAdd": "1",
+       "orthoCsys": "WORLD",
+       "orthoCsysMate": "#0",
+       "solutionIndex": "0",
+       "orthoPrevious": null,
+       "orthoNext": null,
+       "confirmOrthoPath": null,
+       "hiddenReferences": "#0",
+       "curveLength": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rc138-offset-inch": {
+   "about": "Routing curve, three corners; Point 2's X offset typed 1 in, ✓. Live: Point 2's X offset typed 1 in reads 25.4 mm. The title reads 'Routing curve (113.173 mm)', and ✓ gives a 113.1733 mm spline ending at (65.4, 0, 10).",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 20,
+     "featureRows": [
+      [
+       "Routing curve (113.173 mm)",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 113.1733,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         65.4,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Routing curve (#curveLength)": {
+       "preselectedEntities": "#0",
+       "curveType": "INTERPOLATED_SPLINE",
+       "bendRadius": "0 mm",
+       "hasTargetLength": false,
+       "targetLength": "25 mm",
+       "step": "POINTS",
+       "inputType": "VERTEX",
+       "inputVertices": "#0",
+       "inputCurve": "#0",
+       "samples": "5",
+       "inputData": null,
+       "startColumn": "0",
+       "csvUnit": "Meter",
+       "overwritePoints": true,
+       "processInputs": null,
+       "isPeriodic": false,
+       "curveBaseCSys": "#0",
+       "pointsEditType": "SINGLE",
+       "multiEditReference": "#0",
+       "selectedIndices": null,
+       "multiDx": "0 mm",
+       "multiDy": "0 mm",
+       "multiDz": "0 mm",
+       "multiRotationMatrix": "0",
+       "pointIndex": "2",
+       "points": null,
+       "resetTriad": null,
+       "addPointOnAxisDrag": false,
+       "showCSys": true,
+       "keepPoints": false,
+       "segmentIndex": "-1",
+       "segmentEditType": "ADD",
+       "numPointsToAdd": "1",
+       "orthoCsys": "WORLD",
+       "orthoCsysMate": "#0",
+       "solutionIndex": "0",
+       "orthoPrevious": null,
+       "orthoNext": null,
+       "confirmOrthoPath": null,
+       "hiddenReferences": "#0",
+       "curveLength": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rc138-target-abc": {
+   "about": "Routing curve, three corners, Target length ticked, length typed abc (the state), ✓. Live: Target length typed abc is red, the title is red and keeps the length, 'Routing curve (91.693 mm)', and ✓ is disabled: the click leaves the dialog open, and no curve is made.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "dialogError": [
+      null
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 18,
+     "dialogError": [
+      null
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 20,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "dialogError": [
+      null
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 22,
+     "featureRows": [
+      [
+       "Routing curve (91.693 mm)",
+       "error"
+      ]
+     ],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    },
+    {
+     "afterStep": 22,
+     "dialogError": [
+      null
+     ],
+     "ok": "disabled"
+    }
+   ]
+  },
+  "rc138-escape": {
+   "about": "Routing curve, three corners (the preview), Escape: no feature. Live: three corners show 'Routing curve (91.693 mm)' in the open dialog. Escape closes it, and no feature or curve is left.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "featureRows": [],
+     "wires": [],
+     "params": {},
+     "errors": {}
+    }
+   ]
+  },
+  "rc138-reedit-escape": {
+   "about": "Routing curve spline ✓; re-edit, Curve type Polyline (the preview), Escape: the spline stays. Live: on re-edit of the 91.693 mm spline, Polyline turns the title to 'Routing curve (90 mm)' and adds Bend radius (0 mm). Escape keeps the spline: 91.6926 mm, 5 poles, Interpolated spline.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "featureRows": [
+      [
+       "Routing curve (91.693 mm)",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 91.6926,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Routing curve (#curveLength)": {
+       "preselectedEntities": "#0",
+       "curveType": "INTERPOLATED_SPLINE",
+       "bendRadius": "0 mm",
+       "hasTargetLength": false,
+       "targetLength": "25 mm",
+       "step": "POINTS",
+       "inputType": "VERTEX",
+       "inputVertices": "#0",
+       "inputCurve": "#0",
+       "samples": "5",
+       "inputData": null,
+       "startColumn": "0",
+       "csvUnit": "Meter",
+       "overwritePoints": true,
+       "processInputs": null,
+       "isPeriodic": false,
+       "curveBaseCSys": "#0",
+       "pointsEditType": "SINGLE",
+       "multiEditReference": "#0",
+       "selectedIndices": null,
+       "multiDx": "0 mm",
+       "multiDy": "0 mm",
+       "multiDz": "0 mm",
+       "multiRotationMatrix": "0",
+       "pointIndex": "2",
+       "points": null,
+       "resetTriad": null,
+       "addPointOnAxisDrag": false,
+       "showCSys": true,
+       "keepPoints": false,
+       "segmentIndex": "-1",
+       "segmentEditType": "ADD",
+       "numPointsToAdd": "1",
+       "orthoCsys": "WORLD",
+       "orthoCsysMate": "#0",
+       "solutionIndex": "0",
+       "orthoPrevious": null,
+       "orthoNext": null,
+       "confirmOrthoPath": null,
+       "hiddenReferences": "#0",
+       "curveLength": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    },
+    {
+     "afterStep": 19,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "featureRows": [
+      [
+       "Routing curve (91.693 mm)",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 91.6926,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Routing curve (#curveLength)": {
+       "preselectedEntities": "#0",
+       "curveType": "INTERPOLATED_SPLINE",
+       "bendRadius": "0 mm",
+       "hasTargetLength": false,
+       "targetLength": "25 mm",
+       "step": "POINTS",
+       "inputType": "VERTEX",
+       "inputVertices": "#0",
+       "inputCurve": "#0",
+       "samples": "5",
+       "inputData": null,
+       "startColumn": "0",
+       "csvUnit": "Meter",
+       "overwritePoints": true,
+       "processInputs": null,
+       "isPeriodic": false,
+       "curveBaseCSys": "#0",
+       "pointsEditType": "SINGLE",
+       "multiEditReference": "#0",
+       "selectedIndices": null,
+       "multiDx": "0 mm",
+       "multiDy": "0 mm",
+       "multiDz": "0 mm",
+       "multiRotationMatrix": "0",
+       "pointIndex": "2",
+       "points": null,
+       "resetTriad": null,
+       "addPointOnAxisDrag": false,
+       "showCSys": true,
+       "keepPoints": false,
+       "segmentIndex": "-1",
+       "segmentEditType": "ADD",
+       "numPointsToAdd": "1",
+       "orthoCsys": "WORLD",
+       "orthoCsysMate": "#0",
+       "solutionIndex": "0",
+       "orthoPrevious": null,
+       "orthoNext": null,
+       "confirmOrthoPath": null,
+       "hiddenReferences": "#0",
+       "curveLength": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rc138-samples-2": {
+   "about": "Routing curve, Inputs Curve, Sketch 2's line picked, Number of samples 2, Process (the points), ✓. Live: on Inputs Curve, before Process, the title reads 'Routing curve (0 mm)' in red. Number of samples 2 and Process add Points 0 and 1, the line's ends, and the title reads 'Routing curve (60 mm)'. ✓ gives a 60 mm line from (-10, -20, 0) to (50, -20, 0), not a B-spline.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 9,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 11,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 11,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 13,
+     "chips": [
+      [
+       "Edge of Sketch 2"
+      ],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 16,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Edge of Sketch 2"
+      ],
+      [
+       "Edge of Sketch 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 21,
+     "featureRows": [
+      [
+       "Routing curve (60 mm)",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 60,
+        "from": [
+         -10,
+         -20,
+         0
+        ],
+        "to": [
+         50,
+         -20,
+         0
+        ],
+        "curve": "not a B-spline"
+       }
+      ]
+     ],
+     "params": {
+      "Routing curve (#curveLength)": {
+       "preselectedEntities": "#0",
+       "curveType": "INTERPOLATED_SPLINE",
+       "bendRadius": "0 mm",
+       "hasTargetLength": false,
+       "targetLength": "25 mm",
+       "step": "POINTS",
+       "inputType": "CURVE",
+       "inputVertices": "#0",
+       "inputCurve": "#0",
+       "samples": "2",
+       "inputData": null,
+       "startColumn": "0",
+       "csvUnit": "Meter",
+       "overwritePoints": true,
+       "processInputs": null,
+       "isPeriodic": false,
+       "curveBaseCSys": "#0",
+       "pointsEditType": "SINGLE",
+       "multiEditReference": "#0",
+       "selectedIndices": null,
+       "multiDx": "0 mm",
+       "multiDy": "0 mm",
+       "multiDz": "0 mm",
+       "multiRotationMatrix": "0",
+       "pointIndex": "1",
+       "points": null,
+       "resetTriad": null,
+       "addPointOnAxisDrag": false,
+       "showCSys": true,
+       "keepPoints": false,
+       "segmentIndex": "-1",
+       "segmentEditType": "ADD",
+       "numPointsToAdd": "1",
+       "orthoCsys": "WORLD",
+       "orthoCsysMate": "#0",
+       "solutionIndex": "0",
+       "orthoPrevious": null,
+       "orthoNext": null,
+       "confirmOrthoPath": null,
+       "hiddenReferences": "#0",
+       "curveLength": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  },
+  "rc138-magnitude-0": {
+   "about": "Routing curve, three corners; Point 2 Derivative ticked, Magnitude 0 (the state), ✓. Live: Derivative with Magnitude 0 on Point 2 is accepted (not red). The title reads 'Routing curve (91.693 mm)', and ✓ gives the same 91.6926 mm spline as without Derivative, 5 poles.",
+   "states": [
+    {
+     "afterStep": 3,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 3,
+     "chips": [
+      [],
+      []
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 4,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "disabled"
+    },
+    {
+     "afterStep": 6,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 0",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1"
+     ]
+    },
+    {
+     "afterStep": 7,
+     "dialogError": [
+      "Points"
+     ],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 8,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 1",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 10,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 12,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 14,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 15,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 17,
+     "chips": [
+      [],
+      [],
+      [
+       "Point 2",
+       "Vertex of Extrude 1"
+      ],
+      [
+       "Vertex of Extrude 1"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Curves (1)"
+     ]
+    },
+    {
+     "afterStep": 22,
+     "featureRows": [
+      [
+       "Routing curve (91.693 mm)",
+       "ok"
+      ]
+     ],
+     "wires": [
+      [
+       {
+        "length": 91.6926,
+        "from": [
+         40,
+         30,
+         10
+        ],
+        "to": [
+         40,
+         0,
+         10
+        ],
+        "degree": 3,
+        "controlPoints": 5,
+        "knots": 9,
+        "rational": false,
+        "poleZ": [
+         10.0,
+         10.0
+        ]
+       }
+      ]
+     ],
+     "params": {
+      "Routing curve (#curveLength)": {
+       "preselectedEntities": "#0",
+       "curveType": "INTERPOLATED_SPLINE",
+       "bendRadius": "0 mm",
+       "hasTargetLength": false,
+       "targetLength": "25 mm",
+       "step": "POINTS",
+       "inputType": "VERTEX",
+       "inputVertices": "#0",
+       "inputCurve": "#0",
+       "samples": "5",
+       "inputData": null,
+       "startColumn": "0",
+       "csvUnit": "Meter",
+       "overwritePoints": true,
+       "processInputs": null,
+       "isPeriodic": false,
+       "curveBaseCSys": "#0",
+       "pointsEditType": "SINGLE",
+       "multiEditReference": "#0",
+       "selectedIndices": null,
+       "multiDx": "0 mm",
+       "multiDy": "0 mm",
+       "multiDz": "0 mm",
+       "multiRotationMatrix": "0",
+       "pointIndex": "2",
+       "points": null,
+       "resetTriad": null,
+       "addPointOnAxisDrag": false,
+       "showCSys": true,
+       "keepPoints": false,
+       "segmentIndex": "-1",
+       "segmentEditType": "ADD",
+       "numPointsToAdd": "1",
+       "orthoCsys": "WORLD",
+       "orthoCsysMate": "#0",
+       "solutionIndex": "0",
+       "orthoPrevious": null,
+       "orthoNext": null,
+       "confirmOrthoPath": null,
+       "hiddenReferences": "#0",
+       "curveLength": "0 mm",
+       "status": "OK"
+      }
+     },
+     "errors": {}
+    }
+   ]
+  }
+ }
+}
