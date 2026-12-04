@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-04 21:11 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-04 23:12 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,28 +32,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-50 (12-04 21:11)
-- P0 Windows arc reach: QUEUED e39bb5a1 (4df7dc264b, worktree psui-p0): lines with an exact distance are looked for over
-  ceil(LINE_EXACT*scale) px (render pick_reaching_exact 5th reach `line_scan`). Pixel-snap theory disproved (lead told).
-  vibex8: render 1/1, feel:: 29/29. The lead dispatched ci.yml on queue/psui-p0-e39bb5a1, run 47412973932: WATCH its
-  "Windows x86_64 (MSVC) / Test" job for feel::a_shown_sketch_curve_reaches_6_75 and REPORT to the lead
-  (`gh run view 47412973932 --json jobs`). (Linux full lib in psui, without the fix, also failed it: "ours []".)
-- psui worktree stack (not landed) = 40d6283b1a + b037e1491d + c34c180a81 + UNCOMMITTED crates/app/src/ui_script.rs:
-  - c34c180a81: cl100 (× activation waits in `entry_query_pending` till std's editing logic shows the entry's Frames:
-    isFirst is set by cutlist.fs), ec73 (Blur: retyped also when `typed_pending`; the app draws the field unfocused and
-    resets its baseline before Blur), fl47 (held row released only after ROW_TIP_RELEASE 250 ms off it: the runner jumps
-    to live's resting pixel over another row). Diagnosis by PSDIAG eprintln replay r87 (removed). vibex8 lib 958 ok, 1
-    fail = the arc test (fixed by e39bb5a1).
-  - uncommitted: ui_script.rs `field:X` falls back to `checkbox:X` (MOVE-FACE-UP-TO-OFFSET-CHECKBOX, mf132 s17). Commit
-    it on its own ("psui: …"), replay mf132-up-to-face-offset.
-  - r88 (vibex9, `r65 10 r86`, 15 takes: cl100 x12, ec73-side-face, fl47 x2) was running at 21:1x: log
-    /root/psui-scratch/r88.log, results ~/tmp/psui/r63-r86 on vibex9. If the 3 targets match: rebase on origin/main
-    (after e39bb5a1 lands), land the stack; else read the replay's .stderr.
-- Queue after that (TICKETS): DRW-VIEW-PROPS-FIELDS P2 (vp136: Rotation angle field, a projected view's orientation
-  dropdown, duplicate Name accepted), MOVE-FACE-UP-TO-OFFSET-CHECKBOX P2 (above), DRW-VIEW-SCALE-ON-OK P3, then qa's P3s
-  TAG-FORM-RELATED-ROW, TAG-HEADER-TOOLTIP, MATERIAL-SEARCH-ESCAPE, LIMIT-RED-WHILE-TYPING (depth 127-136, 1581d16147).
-- TAG-* rows: replay list ~/tmp/psui/list-tg.txt on vibex9 (11 takes): `r65 10 tg` (script /root/psui-scratch/resp/r65.sh;
-  run from worktree psui with NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c "$(cat …)" r65 10 tg).
-- Mac slot was queued 30+ min 12-04 19:xx: crate tests went to vibex8 (~/agents/psui, psui-p0 targets there: rm psui-p0's
-  after the land; keep <20 GB).
+## RESUME HERE: NOW-51 (12-04 23:12)
+- P0 e39bb5a1 landed (47c6dd0ffe); Windows CI run 47412973932 green incl. feel::a_shown_sketch_curve_reaches_6_75 (lead told).
+  vibex8 psui-p0 target can go (rm ~/agents/psui-p0/target).
+- QUEUED f3b2ac43 (cl100/ec73/fl47 + ui_script field->checkbox), r88 15/15. Not on main at 23:12: the lead reports failures.
+- psui worktree stack on top (not landed): a9f92615c3 MATERIAL-SEARCH-ESCAPE, 971ade58cd + fixup 0e91a5157d
+  LIMIT-RED-WHILE-TYPING (autosquash: `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash origin/main`), f2c3c6a767
+  TAG-HEADER-TOOLTIP, 0d000b0a5f DRW-VIEW-PROPS-FIELDS + DRW-VIEW-SCALE-ON-OK (ops full e2e 534 ok), 6854ae2461
+  TAG-FORM-RELATED-ROW (live answered: tg166-*, on main; Tag row lit while Part to add holds a part; in-session pick
+  lights the Tag not Extrude 1; reopened lights both till changed: EditSession.tag_part_at_open).
+- UNCOMMITTED (tests fx1 on vibex8: /root/psui-scratch/fx1.log, script fx1.sh; commit on their own when green):
+  assembly ui_fields crossed limits "state":"error" (pl134/sl134 s22) + test; feature_dialog/ui_state.rs ui_focus null
+  label for a companion value (mf132-up-to-face-offset s21); drawing_ui_state.rs leaves preview-only scale labels out
+  of annotations (vp136-scale-ratio s8, -suppress-alignment s18) + test; drawing_props.rs vp-orient pick on a
+  projected view clears the selection (vp136-projected-orientation s5).
+- Then: rebase on origin/main, replay `r65 10 fx` on vibex9 (list ~/tmp/psui/list-fx.txt there: the 7 dp diffs,
+  tg130-form-parts, tg166 x6, tg110-align-point/-suppress/-form-add-flat), land, TICKETS (mark DRW-VIEW-PROPS-FIELDS,
+  DRW-VIEW-SCALE-ON-OK, MOVE-FACE-UP-TO-OFFSET-CHECKBOX, MATERIAL-SEARCH-ESCAPE, LIMIT-RED-WHILE-TYPING,
+  TAG-HEADER-TOOLTIP, TAG-FORM-RELATED-ROW), report to the lead.
+- r89 (vibex9 23:07, before the fixes above): ma127 x12 + tg130-header-empty + tg list all match but: tg110-align-point
+  s9 (vertex click (60,40,0) no longer empties Sketch profile: ours ok, live error; was fixed 12-03, maybe a regression
+  from main or the P0 line reach), tg110-suppress s17 (context menu row 2: live "Add selection to folder…", ours "Edit
+  Sketch 1…"), tg110-form-add-flat s16 (focus: live Sketch for flat view, ours Form origin mate connector). Check
+  them in the fx replay; diagnose if they persist. vp136-orientation-iso s5 EDGE: left (lead).
+- Lead: leave the scale-on-OK dropdown click-through as is.
+- Mac slot was queued 30+ min 12-04 19:xx: crate tests went to vibex8 (~/agents/psui; keep <20 GB).
 - bo128 diffs: wall-*/pin-* s12 = SKETCH-CAP-FACE-FRAME-ORIGIN (core); cross-/sphere-sub s26 = live lagging a tab click.
