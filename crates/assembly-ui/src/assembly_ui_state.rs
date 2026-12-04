@@ -180,7 +180,9 @@ impl AssemblyView {
         for i in &asm.instances {
             if let Some(p) = asm.generated_by(i.id) {
                 if placed_groups.insert(p.id) {
-                    rows.push(row(&p.name, pattern_state(p.id), pattern_edited(p.id), pattern_edited(p.id), false, false));
+                    // (Related while a copy's entity is picked: live rp133-delete-copy s21, a face of Part 2 <2>.)
+                    let copy_picked = self.ui.entity_sel.iter().any(|(path, _)| path.first().and_then(|t| asm.generated_by(*t)).is_some_and(|g| g.id == p.id));
+                    rows.push(row(&p.name, if p.suppressed { "suppressed" } else { pattern_state(p.id) }, pattern_edited(p.id), pattern_edited(p.id), copy_picked, false));
                 }
                 continue;
             }

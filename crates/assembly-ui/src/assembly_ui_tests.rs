@@ -1263,6 +1263,43 @@ fn an_edited_patterns_row_is_selected_and_its_seed_not_related(cx: &mut TestAppC
     assert_eq!(flags("Part 2 <1>").map(|f| f.2), Some(json!(false)), "{rows}");
 }
 
+/// Live rp133: a pattern's row is related while a face of one of its copies is picked (delete-copy s21), its seed not
+/// while the row's dialog is reopened from it (reedit-individual s21), and reads suppressed once suppressed (suppress s23).
+#[gpui::test]
+fn a_patterns_row_relates_to_its_picked_copies_and_reads_suppressed(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "pattern-row-flags");
+    let flags = |cx: &mut TestAppContext, name: &str| {
+        let rows = cx.update(|cx| view.read(cx).ui_state(cx)["features"]["rows"].clone());
+        rows.as_array().unwrap().iter().find(|r| r["name"] == name).map(|r| (r["state"].clone(), r["related"].clone()))
+    };
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let asm = v.assembly(cx).unwrap();
+            let copy = asm.instances.iter().find(|i| asm.generated_by(i.id).is_some()).unwrap().id;
+            let occ = v.result.occurrences.iter().find(|o| o.top() == copy).unwrap();
+            v.ui.entity_sel = vec![(vec![copy], occ.face_refs[0].clone())];
+        })
+    });
+    assert_eq!(flags(cx, "Linear pattern 1"), Some((json!("ok"), json!(true))));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.entity_sel.clear();
+            let pat = v.assembly(cx).unwrap().patterns[0].clone();
+            v.selected_mate = Some(pat.id);
+            v.open_pattern_edit(pat, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    assert_eq!(flags(cx, "Part 2 <1>").map(|f| f.1), Some(json!(false)));
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.pattern = None;
+        v.edit("Suppress pattern", cx, |a| a.patterns[0].suppressed = true);
+    }));
+    draw(cx, window);
+    assert_eq!(flags(cx, "Linear pattern 1").map(|f| f.0), Some(json!("suppressed")));
+}
+
 /// An open Replicate dialog settles: its preview is evaluated again only while its matches change (every result asked
 /// for another evaluation: 10 a second for as long as a pattern dialog stayed open).
 #[gpui::test]

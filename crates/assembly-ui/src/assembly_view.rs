@@ -1399,8 +1399,9 @@ impl AssemblyView {
         if self.chip_mc_owner().is_some() {
             return Vec::new();
         }
-        let mut tops = self.selected_mate.map(|id| self.mate_instances(id, cx)).unwrap_or_default();
-        // (Not while a pattern's dialog is open: its seed's row is selected alone, live asm42-linear-pattern-edit-later s28.)
+        // (Not while a pattern's dialog is open: its seed's row is selected alone, live asm42-linear-pattern-edit-later s28,
+        // rp133-reedit-individual s21.)
+        let mut tops = self.selected_mate.filter(|id| self.pattern.as_ref().is_none_or(|p| p.editing != Some(*id))).map(|id| self.mate_instances(id, cx)).unwrap_or_default();
         tops.extend(self.selected.iter().copied().filter(|t| self.pattern.is_none() && self.picked_inside(*t)));
         tops.extend(self.mate_dialog_connectors(cx).into_iter().map(|(_, owner)| owner));
         tops
