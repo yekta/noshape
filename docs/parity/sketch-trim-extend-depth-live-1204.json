@@ -40,6 +40,10 @@
   "te150e-t7": "not trimmed: the line stays 0..39.82 (the click is 19.6 px from the free end)",
   "te150e-r1b": "not trimmed: with the crossing drawn first and the line drawn reversed (39.8, 0)->(0, 0), a click at (35, 0) (about 15.5 px from the free end, the line's start) leaves the line 39.8..0; no constraints",
   "te150e-r2b": "not trimmed: same reversed line, a click at (34, 0) (about 19.6 px from the free end) leaves it 39.8..0; no constraints",
-  "te150e-c1b": "not trimmed: the crossing drawn first, then the line (0, 0)->(39.8, 0); a click at (35, 0) (about 15.5 px from the free end) leaves it 0..39.8; no constraints"
+  "te150e-c1b": "not trimmed: the crossing drawn first, then the line (0, 0)->(39.8, 0); a click at (35, 0) (about 15.5 px from the free end) leaves it 0..39.8; no constraints",
+  "te150g-p1": "not trimmed: the crossing (30, -10)-(30, 10) first, then the line drawn reversed (39.8, 0)->(0, 0); a click at (38, 0), about 6 px from the free end, leaves the line 39.8..0; no constraints",
+  "te150g-p2": "the line's start snapped to (0, 0.2) rather than (2, 0); a click at (6, 0) trims the end piece: the line becomes (12.1, 0.2)-(39.8, 0.2) with a COINCIDENT on the x 12 line, and a Point stays at (0, 0.2) with a second COINCIDENT",
+  "te150g-p3": "trimmed: the crossing at x 10 first, then (0, 0)->(39.8, 0); a click at (4, 0), about 13 px from the end on the origin, leaves 10.1..39.8 with a COINCIDENT on the x 10 line",
+  "te150g-p2b": "trimmed: the crossing at x 15 first, then (5.1, 0)->(39.8, 0); a click at (9, 0), 4 mm (about 13 px) from the free end at x 5.1, leaves (15.0, 0)-(39.8, 0) with a COINCIDENT on the x 15 line, and a Point stays at the old end (5.1, 0) with a second COINCIDENT"
  }
 }
