@@ -1,8 +1,8 @@
 {
- "source": "live 2026-12-04 17:33-17:48 UTC, depth batch 157 (sketch draw tools reached from the toolbar's split menus: Center point arc, 3 point circle, Center point and Aligned rectangle, Midpoint line, Bezier, Spline control point; on Top in an empty Part Studio, view Normal to sketch (n); the open sketch's entities and constraints, dimension values included, read from the sketch model)",
+ "source": "live 2026-12-04 17:33-17:48 UTC, depth batch 157 (sketch draw tools reached from the toolbar's split menus: Center point arc, 3 point circle, Center point and Aligned rectangle, Midpoint line, Bezier, Spline control point; on Top in an empty Part Studio, view Normal to sketch (n); the open sketch's entities and constraints, dimension values included, read from the sketch model); depth batch 158 17:55-18:00 UTC (dt158-*): Spline control point ended by a double-click or with five points; Center point arc with the pointer moved round below or above; arc direction read from the arc's start and end points",
  "takes": {
   "dt157-center-arc": "a quarter arc r 9.91 about (10.19, 10.05), from 0 to 90 degrees ((20.1, 10.05) to (10.19, 19.96)); no constraints",
-  "dt157-center-arc-below": "the same arc as with the end above: r 9.91, 0 to 90 degrees, the upper quarter; the end click at (10, 0) doesn't send it the short way below",
+  "dt157-center-arc-below": "the short quarter below, clockwise from (20.10, 10.05) to (10.19, 0.14), r 9.91 (its params read 0 to 90 degrees about a flipped normal)",
   "dt157-center-arc-dim": "a RADIUS 15 (not a diameter); the arc grows about a centre that moves to (7.65, 7.51), still 0 to 90 degrees",
   "dt157-3pt-circle": "a circle through the three clicks, centre (10.05, 0.0), r 10.05, with three points at the clicks, each COINCIDENT on it",
   "dt157-3pt-circle-collinear": "nothing is created for three points in a line",
@@ -12,6 +12,10 @@
   "dt157-aligned-rect-drag": "it stays a rectangle and turns: (0, 0) stays, the corner goes to (25.06, 5.09), the far corners to (22.03, 20.01) and (-3.03, 14.92)",
   "dt157-midpoint-line": "a line from (-4.68, 5.09) to (25.06, 15.01) with its midpoint on the point at (10.19, 10.05); one MIDPOINT",
   "dt157-bezier": "a degree 3 Bezier with 4 control points; one BEZIER_DEGREE 3",
-  "dt157-spline-cp": "nothing is created: after four clicks and Enter the sketch stays empty"
+  "dt157-spline-cp": "nothing is created: after four clicks and Enter the sketch stays empty",
+  "dt158-spline-cp-dbl": "nothing is created: after three clicks and a double-click the sketch stays empty (the tool stays Spline control point)",
+  "dt158-spline-cp-five": "nothing is created with five clicks and Enter either",
+  "dt158-center-arc-path-below": "the short quarter below: from (20.10, 10.05) clockwise to (10.19, 0.14), r 9.91 (the same arc as with a straight move to the end)",
+  "dt158-center-arc-path-long": "the pointer going round above makes the long way: three quarters (270 degrees) counter-clockwise from (20.10, 10.05) over the top to (10.19, 0.14)"
  }
 }
