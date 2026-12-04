@@ -191,18 +191,35 @@ fn an_out_of_range_value_entered_is_no_undo_step(cx: &mut TestAppContext) {
     assert_eq!(steps(cx), before, "no undo step");
 }
 
-/// Live fv51-asymmetric s6: Measurement Width → Radius brings up "› ☑ Allow edge overflow", folded: its Edges to keep
-/// isn't drawn, so it doesn't become the active field.
+/// Live fv51-focus-g, -h (s17, s20): Measurement Width → Radius brings up "› ☑ Allow edge overflow", folded: its empty
+/// Edges to keep becomes the active field unseen, so none reads active and the keyboard stays put; Radius → Width hides
+/// it and Entities to fillet takes the activation and the keyboard.
 #[gpui::test]
-fn a_field_in_a_folded_group_does_not_take_the_focus(cx: &mut TestAppContext) {
+fn a_field_in_a_folded_group_is_active_unseen(cx: &mut TestAppContext) {
     use noshape_model::params::ParamValue;
     let (window, view, d) = fillet_on_an_edge(cx, "hist-folded-no-focus");
-    for v in ["WIDTH", "RADIUS"] {
+    let pick = |cx: &mut TestAppContext, v: &str| {
+        // The Measurement dropdown clicked takes the keyboard from the field.
+        let select = cx.update(|cx| d.read(cx).select("blendControlType")).expect("Measurement");
+        cx.update_window(window, |_, w, cx| {
+            let h = select.update(cx, |s, cx| s.focus_handle(cx));
+            w.focus(&h, cx);
+        })
+        .unwrap();
         cx.update(|cx| d.update(cx, |d, cx| d.set_value("blendControlType", ParamValue::Enum(v.into()), cx)));
         wait_until(cx, window, |cx| !view.read(cx).ui_busy());
-    }
-    let active = cx.update(|cx| d.read(cx).active_query.clone());
-    assert_ne!(active.as_deref(), Some("keepEdges"), "Edges to keep is folded");
+        draw(cx, window);
+        let state = cx.update_window(window, |_, w, cx| d.read(cx).ui_state(w, cx)).unwrap();
+        let active: Vec<String> = state["fields"].as_array().into_iter().flatten().filter(|f| f["active"] == true).filter_map(|f| f["label"].as_str().map(str::to_string)).collect();
+        let focus = cx.update_window(window, |_, w, cx| d.read(cx).ui_focus(w, cx)).unwrap().and_then(|f| f["label"].as_str().map(str::to_string));
+        (cx.update(|cx| d.read(cx).active_query.clone()), active, focus)
+    };
+    pick(cx, "WIDTH");
+    let (query, active, focus) = pick(cx, "RADIUS");
+    assert_eq!((query.as_deref(), active.len()), (Some("keepEdges"), 0), "Width -> Radius");
+    assert_ne!(focus.as_deref(), Some("Edges to keep"), "Width -> Radius");
+    let (query, active, focus) = pick(cx, "WIDTH");
+    assert_eq!((query.as_deref(), active, focus.as_deref()), (Some("entities"), vec!["Entities to fillet".to_string()], Some("Entities to fillet")), "Radius -> Width");
 }
 
 /// Live fv51-variable-point-on-edge s17: Add point on edge makes the new point's Edge active and gives it the keyboard.

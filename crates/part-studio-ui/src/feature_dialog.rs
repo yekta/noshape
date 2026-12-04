@@ -742,7 +742,11 @@ impl FeatureDialog {
         let twin = tab && active.is_some() && label(&active) == label(&self.active_query);
         // (A field shown before takes it too when the active one went away: live routing-curve-multiple-csv, CSV file
         // hides Vertices and Curve reference gets the keyboard.)
-        if !twin && self.active_query != active && self.active_query.as_ref().is_some_and(|q| !shown.contains(&q.as_str()) || before_gone) {
+        // A folded group's field takes the activation, not the keyboard: Fillet's Width -> Radius brings up the empty
+        // Edges to keep under "› ☑ Allow edge overflow", so no field reads active and the dropdown keeps the keyboard;
+        // Radius -> Width hides it again and Entities to fillet takes both (live fv51-focus-g, -h s17 / s20).
+        let folded = self.active_query.as_deref().is_some_and(|q| self.folded_away(q));
+        if !twin && !folded && self.active_query != active && self.active_query.as_ref().is_some_and(|q| !shown.contains(&q.as_str()) || before_gone) {
             self.focus_dialog_pending = true;
             // (A tab that brings the field up doesn't leave the keyboard outside: live extrude-surface-tab.)
             self.keyboard_left = false;
@@ -753,23 +757,26 @@ impl FeatureDialog {
     /// dialog order.
     fn visible_selection_fields(&self) -> Vec<&'static str> {
         let params = &self.feature.params;
-        // A field in a folded group (Fillet's Edges to keep under "› ☑ Allow edge overflow") isn't drawn, so it never
-        // takes the focus (live fv51-asymmetric s6): it is the one hidden with the folded headers off.
-        let unfolded = (!self.collapsed_groups.is_empty()).then(|| {
-            let mut off = params.clone();
-            for h in &self.collapsed_groups {
-                off.set(h, ParamValue::Bool(false));
-            }
-            off
-        });
         self.ty
             .params
             .iter()
             .filter(|s| s.is_visible(params) && !s.hints.has(Hints::ALWAYS_HIDDEN))
             .filter(|s| matches!(s.kind, ParamKind::Query { .. }) || s.hints.has(Hints::DRIVEN_QUERY) || s.hints.has(Hints::ALLOW_ARRAY_FOCUS))
-            .filter(|s| unfolded.as_ref().is_none_or(|off| s.is_visible(off)))
             .map(|s| s.id)
             .collect()
+    }
+
+    /// A field in a folded group (Fillet's Edges to keep under "› ☑ Allow edge overflow"): it is the one hidden with
+    /// the folded headers off. It can be the active field, unseen, but isn't drawn to take the keyboard.
+    fn folded_away(&self, id: &str) -> bool {
+        if self.collapsed_groups.is_empty() {
+            return false;
+        }
+        let mut off = self.feature.params.clone();
+        for h in &self.collapsed_groups {
+            off.set(h, ParamValue::Bool(false));
+        }
+        self.ty.params.iter().any(|s| s.id == id && !s.is_visible(&off))
     }
 
     /// The visible selection fields of the array item holding `path` ("edges.0.continuity"), as paths; none outside one.
@@ -1606,7 +1613,8 @@ impl FeatureDialog {
                     // Nothing picked reads "No selections" (live fv51-variable-point-on-edge "[3 mm] No selections").
                     (ParamKind::Query { filter, .. }, _) => Some(self.picks_label(item, name, *filter)).filter(|l| !l.is_empty()).unwrap_or_else(|| "No selections".into()),
                     (ParamKind::Enum { options, default }, _) => options.iter().find(|(id, _)| item.is(name, id)).or_else(|| options.iter().find(|(id, _)| id == default)).map(|(_, l)| l.to_string()).unwrap_or_default(),
-                    (_, Some(ParamValue::Expr(e))) => e.text.clone(),
+                    // The applied value too (live fv51-variable-point-on-edge s26: "[3 mm]" while 6 is typed, "[6 mm]" on Enter).
+                    (_, Some(ParamValue::Expr(e))) => self.applied_text(&format!("{arr}.{index}.{name}"), &e.text),
                     // Nothing typed reads "?" (live cl100-empty-column "? = ?", tg110-pcb-plated "[?] Face of …").
                     // The applied text, not the one being typed (live cl100-col-frame s23: "? = ?" until Tab).
                     (ParamKind::Text { .. }, v) => match v.map(|v| match v { ParamValue::Text(t) => self.applied_text(&format!("{arr}.{index}.{name}"), t), _ => String::new() }) {

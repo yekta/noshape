@@ -1751,6 +1751,18 @@ fn add_item_button_keeps_the_keyboard_and_an_empty_override_reads_question_marks
     let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
     let points = state["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Points on edges").cloned().expect("Points on edges");
     assert!(points["items"][0].as_str().is_some_and(|i| i.starts_with('[') && i.ends_with("] No selections")), "{points}");
+    // Live s24-s27: 6 typed in its Radius leaves the row on the applied value until Enter, then "[6 mm]".
+    let row = |cx: &mut TestAppContext| {
+        let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
+        state["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Points on edges").and_then(|f| f["items"][0].as_str().map(str::to_string)).unwrap_or_default()
+    };
+    let applied = row(cx);
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("pointOnEdgeSettings.0.pointOnEdgeRadius", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["6"]);
+    assert_eq!(row(cx), applied, "while 6 is typed");
+    keys(cx, window, &["enter"]);
+    assert_eq!(row(cx), "[6 mm] No selections");
 }
 
 /// A vertex the preview rounded away still picks (live fillet-variable-two-vertices-ok s7): the block's front top edge
