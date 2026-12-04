@@ -1691,6 +1691,13 @@ fn cut_list_overrides_read_each_title_from_the_applied_text(cx: &mut TestAppCont
     assert_eq!(set(cx, 0, "overrideAllFrames", true), "text", "the first override on All frames");
     assert_eq!(set(cx, 1, "sameFramesAsPrevious", false), "query", "the second override's own Frames");
     assert_eq!(titles(cx), serde_json::json!(["qty = ?", "? = ?"]));
+    // Live cl100-delete-row s20: the first override's × leaves the one taking its place with its Frames active, focused.
+    let x = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("rm-columnOverrides-0").expect("the first override's ×");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(x.center(), Modifiers::default());
+    draw(cx, window);
+    let focus = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_focus(w, cx)).unwrap().map(|f| f["label"].clone());
+    let active = cx.update(|cx| dialog.read(cx).active_query.clone());
+    assert_eq!((active.as_deref(), focus), (Some("columnOverrides.0.overrideFrames"), Some(serde_json::json!("Frames"))));
 }
 
 /// Live cl69-reedit-pick s15 (qa CUT-LIST-SELECT-ALL-FOCUS): with Cut list's Overrides the active field, unticking
@@ -3578,4 +3585,23 @@ fn a_holes_focused_depth_box_has_no_label(cx: &mut TestAppContext) {
     draw(cx, window);
     let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_eq!((st["focus"]["kind"].as_str(), st["focus"]["label"].clone()), (Some("field"), serde_json::Value::Null), "{}", st["focus"]);
+}
+
+/// Live ec73-side-face s9: End cap's Offset retyped "0" over "0 mm" and Tab, with no face picked: Undo turns on, as
+/// Enter's apply does.
+#[gpui::test]
+fn tab_after_retyping_a_value_is_an_undo_step(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-endcap-retype-tab");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("endcap", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the End cap dialog").dialog.clone());
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (false, false), "as it opens");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("offsetDistance", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["0"]);
+    draw(cx, window);
+    assert_eq!(dialog.update(cx, |d, cx| d.field_text("offsetDistance", cx)).as_deref(), Some("0"));
+    keys(cx, window, &["tab"]);
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (true, false), "after Tab");
 }

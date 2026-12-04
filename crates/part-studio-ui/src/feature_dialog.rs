@@ -1526,6 +1526,23 @@ impl FeatureDialog {
 
     /// The user made `path` the active field (a click, Tab): coming to it from another field re-arms a disarmed
     /// field's auto-advance (live rule 6: ×, click elsewhere, click back, pick ⇒ advances).
+    /// After an entry's ×: the selection field of the entry now at `k` (else the last) is the active field, the
+    /// keyboard with the dialog.
+    fn activate_entry_query(&mut self, arr: &'static str, k: usize, item: &[ParamSpec], window: &mut Window, cx: &mut Context<Self>) {
+        let n = self.feature.params.array(arr).len();
+        if n == 0 {
+            return;
+        }
+        let k = k.min(n - 1);
+        let v = self.entry_values(arr, k);
+        let Some(q) = item.iter().find(|p| matches!(p.kind, ParamKind::Query { .. }) && p.is_visible(&v)) else { return };
+        self.user_focus_query(&item_path(arr, k, q.id));
+        self.keyboard_left = false;
+        window.focus(&self.focus, cx);
+        cx.emit(DialogEvent::QueryFocused);
+        cx.notify();
+    }
+
     pub fn user_focus_query(&mut self, path: &str) {
         if self.active_query.as_deref() != Some(path) {
             self.advance_disarmed = None;
@@ -1963,8 +1980,11 @@ impl FeatureDialog {
                 // The Create variable popup taking the keyboard from this field commits nothing: live keeps the
                 // feature as it was while it is open (ui-parity extrude-depth-new-variable).
                 if this.create_var.as_ref().is_none_or(|c| c.path != path_s) {
-                    // Tab / click-away commits: the value gets its unit (live).
+                    // Tab / click-away commits: the value gets its unit (live). Retyped, it is an undo step as Enter's
+                    // (live ec73-side-face s9: Offset "0" over "0 mm").
+                    let retyped = this.baselines.get(&path_s).is_some_and(|b| *b != state.read(cx).value().as_ref());
                     this.commit_number(&path_s, state, window, cx);
+                    this.applied_typed |= retyped && !this.parse_errors.contains_key(&path_s);
                     this.baselines.insert(path_s.clone(), state.read(cx).value().to_string());
                     this.flush_typed(cx);
                 }
@@ -4412,13 +4432,21 @@ impl FeatureDialog {
                                     .child(
                                         div()
                                             .id(SharedString::from(format!("rm-{path}-{k}")))
+                                            .debug_selector(|| format!("rm-{path}-{k}"))
                                             // `{"button": "x", "field": <the array>, "index": k}` (live cl100-delete-row: Overrides).
                                             .map(|d| crate::ui_script::mark(d, || format!("button:x:{}:{k}", crate::i18n::spec(s.label))))
                                             .cursor_pointer()
                                             .group("field-x")
                                             // Live (dialogs/extrude-03): Onshape's × glyph, 7 px ink, #666.
                                             .child(crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary).group_hover("field-x", |s| s.text_color(pal.error)))
-                                            .on_click(cx.listener(remove(k))),
+                                            // The entry taking its place has its selection field active (live cl100-delete-row s20: Frames).
+                                            .on_click({
+                                                let rm = remove(k);
+                                                cx.listener(move |this, ev: &ClickEvent, window, cx| {
+                                                    rm(this, ev, window, cx);
+                                                    this.activate_entry_query(arr_id, k, item_specs, window, cx);
+                                                })
+                                            }),
                                     ),
                             )
                             .children(inner),
