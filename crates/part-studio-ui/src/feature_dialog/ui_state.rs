@@ -130,12 +130,24 @@ impl FeatureDialog {
         }
     }
 
-    /// `s`'s name for scripts inside array entry `prefix`: after the open entries above that show it, its order among
-    /// them (the runner's `{"field": "Adjacent faces", "index": 1}`: Fill's second edge, live fl91-tangent-two s28).
+    /// `s`'s name for scripts inside array entry `prefix`: its order among the fields with its label in the open
+    /// entries above and before it in its own (the runner's `{"field": "Adjacent faces", "index": 1}`: Fill's second
+    /// edge, live fl91-tangent-two s28; `{"field": "Select point", "index": 1}`: Isoparametric's point box under its
+    /// checkbox, iso72-point s13).
     pub(crate) fn script_entry_field_name(&self, s: &ParamSpec, prefix: Option<(&str, usize)>) -> String {
         let Some((arr, k)) = prefix else { return self.script_field_name(s) };
-        let n = (0..k).filter(|j| !self.closed_items.contains(&format!("{arr}.{j}")) && s.is_visible(&self.entry_values(arr, *j))).count();
+        let Some(ParamKind::Array { item, .. }) = self.ty.params.iter().find(|p| p.id == arr).map(|p| &p.kind) else { return self.script_field_name(s) };
         let label = crate::i18n::spec(s.label);
+        let same = |p: &ParamSpec, v: &ParamValues| crate::i18n::spec(p.label) == label && p.is_visible(v) && !p.hints.has(Hints::ALWAYS_HIDDEN);
+        let above: usize = (0..k)
+            .filter(|j| !self.closed_items.contains(&format!("{arr}.{j}")))
+            .map(|j| {
+                let v = self.entry_values(arr, j);
+                item.iter().filter(|p| same(p, &v)).count()
+            })
+            .sum();
+        let v = self.entry_values(arr, k);
+        let n = above + item.iter().take_while(|p| p.id != s.id).filter(|p| same(p, &v)).count();
         if n == 0 { format!("field:{label}") } else { format!("field:{label}#{n}") }
     }
 
@@ -488,8 +500,9 @@ impl FeatureDialog {
                     let path = item_path(arr, k, s.id);
                     // Its box clicked has the keyboard (live bs101-magnitude s23: a U profile's Magnitude).
                     let focused = self.input_of(&path, window, cx).is_some_and(|i| i.0);
-                    // Out of its range it is red, and its box (live iso72-location-out s13: Location 1.5).
-                    let state = if self.out_of_range(&path, &text) { "error" } else { "ok" };
+                    // Out of its range it is red, and its box (live iso72-location-out s13: Location 1.5); while typed, the
+                    // state of the value it had (s12).
+                    let state = if self.out_of_range(&path, &self.applied_text(&path, &text)) { "error" } else { "ok" };
                     // Out of its box as drawn, in the document's units (live fv51-variable-two-vertices s13: the copied
                     // "0.003*m" reads "3 mm").
                     let shown = if focused { None } else { self.converted_text(&path, *n, &text) };

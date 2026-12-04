@@ -920,6 +920,13 @@ impl FeatureDialog {
             window.focus(&h, cx);
             return true;
         }
+        // An array of picks it opened active (`opening_query`) stays the active field, the first list not focused
+        // (live ec67-override s17: Edit curve reopened on Control point indices, Curves inactive).
+        if let Some(id) = self.active_query.as_deref()
+            && self.ty.params.iter().any(|s| s.id == id && matches!(s.kind, ParamKind::Array { .. }) && s.hints.has(Hints::INITIAL_FOCUS))
+        {
+            return false;
+        }
         let params = &self.feature.params;
         let mut first: Option<(&'static str, String)> = None;
         for s in self.ty.params.iter().filter(|s| s.is_visible(params) && !s.hints.has(Hints::ALWAYS_HIDDEN)) {

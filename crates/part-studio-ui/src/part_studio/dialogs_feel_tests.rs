@@ -1739,6 +1739,16 @@ fn add_item_button_keeps_the_keyboard_and_an_empty_override_reads_question_marks
     let active = cx.update(|cx| dialog.read(cx).active_query.clone());
     assert_eq!((row["text"].clone(), active.is_some_and(|a| a.starts_with("controlPointEdits"))), (serde_json::json!("Points overrides CLEAR 0: 0 mm;0 mm;0 mm × Add point override"), false), "{row}");
     assert_eq!(focus_label(cx, &dialog), Some(serde_json::json!("Points overrides")), "the Add button keeps the keyboard");
+    // Live ec67-override s17: reopened with its control points on, Control point indices is active, not Curves.
+    cx.update(|cx| dialog.update(cx, |d, _| d.active_query = Some("selectedIndices".into())));
+    let focused = cx.update_window(window, |_, w, cx| {
+        w.blur(cx);
+        dialog.update(cx, |d, cx| d.focus_first_field(w, cx))
+    })
+    .unwrap();
+    draw(cx, window);
+    assert_eq!((focused, cx.update(|cx| dialog.read(cx).active_query.clone())), (false, Some("selectedIndices".into())));
+    assert_eq!(focus_label(cx, &dialog), Some(serde_json::json!("Control point indices")));
     // Live fv51-variable-point-on-edge s17: Fillet's new point on an edge reads "[3 mm] No selections".
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
