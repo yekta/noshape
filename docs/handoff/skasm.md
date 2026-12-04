@@ -1,12 +1,40 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-04 13:32 UTC. Read docs/DECISIONS.md
+Updated 2026-12-04 16:42 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
+- 12-04 16:42 RESUME HERE (newest; supersedes the 14:45 notes below where they differ).
+  - Worktree skasm-keyt (branch on b2ca6370, queued earlier), commits NOT yet queued:
+    - 3d0f8440a8 no-op drag: scene tool_up restores the drag-start sketch when nothing moved (drag_origin);
+      psui test a_held_corner_dragged_and_let_go_leaves_undo_off (fails without the fix). Mac scene 332, psui 959 green.
+      Replay: sk34-drag-corner-defined matches (67/67).
+    - 6650e42fb2 qa MEASURE-MC-PLUS-PART (mmq-07): a mate connector's feature row measures as its connector
+      (model_picks outside a sketch splices connector refs at ui.feature_pick_at, set in click_feature); ui_script's
+      selection lists feature rows at that index (pick order). Test a_mate_connectors_row_and_a_part_read_the_connectors_point.
+      Mac measure 41 + selection/ui_script 44 green; full psui run was in flight (/root/tmp/skasm/mac-full2.out).
+      After the land: tell qa, close the TICKETS row.
+    - UNCOMMITTED in skasm-keyt (tests in flight on vibex8, /root/tmp/skasm/x8-dim.out):
+      a) mod.rs only_hidden_added ignores external_refs of newly added reference-only stand-ins (sk34-origin-distance-
+         then-width s24/25: the Dimension tool's Origin pick made a step); test
+         a_dimensions_picks_of_the_origin_and_a_corner_leave_undo_off (sketch_ui_tests).
+      b) inference.rs PERPENDICULAR_BESIDE_REACH_PX 24.1 (start beside the segment, not past an end): live te150-trim-*
+         second line (10,-10)-(10,10) is 24.0 px off line 1 in the trimetric view -> PERPENDICULAR (5 takes); test case
+         "beside 24.0/55.5" in square_to_a_held_line_from_near_it_is_perpendicular.
+      c) scene Extend placement keeps the line selected (te151-ext-reopen s32, te150-ext-twice s42); test assert added.
+      NEXT: tests green -> commit, Mac full psui+scene+sketch, replay te150 + sk34 (uipr3.sh below), land.sh from skasm-keyt.
+  - Batch 150 replay (vibex8 uip-te150a, before a-c): 13/25. Open after a-c: 4 arc takes (te150-split-arc, -trim-arc,
+    te151-split-arc-plain, -trim-arc-plain): ours snaps the 3 point arc to the semicircle (ARC3_SEMICIRCLE_PX 7.9,
+    screen gap 7.65) where live doesn't; sketch-3pt-arc-reversed-sides snaps at 7.8 px, same geometry: asked live
+    for a reach probe in te150's view. te150-ext-twice: live's take never drew its third line: asked live to re-take.
+  - Replays of takes outside the repo: /root/skasm-scratch/bin/uipr3.sh <out> <scenarios dir> [names]; vibex8
+    ~/tmp/skasm/te150 holds batch 150 (scenarios + live/, starts.json/files symlinked to ~/agents/skasm-keyt/src).
+  - Queue after this: batch 152 (sn152-*, snapping while drawing) then 153 (cc153-*: ellipse dim measures the other
+    axis, circle-circle dim near side to far side, Midpoint point+arc moves both, Equal refuses ellipses), both on main.
+  - sk34-drag-edge-free-rect s27 (x 9.63 vs live 10.19) still open; drag16-sk-dimension-text s16 is live's import toast.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
