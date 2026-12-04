@@ -382,7 +382,7 @@ impl PickBuffer {
     /// none) an edge reaches `radius`: its depth-biased end drawn into a part in front of it took the click on that
     /// part's face (live split-face-ok: the face, the edge's end 6.3 px off).
     pub fn pick_reaching(&self, x: i32, y: i32, reach: (i32, f64), class: impl Fn(u32) -> PickClass, body: impl Fn(u32) -> u32, priority: impl Fn(u32) -> i32) -> Option<u32> {
-        self.pick_reaching_exact((x, y), (reach.0, reach.1, f64::INFINITY, f64::INFINITY), class, body, priority, |_| None)
+        self.pick_reaching_exact((x, y), (reach.0, reach.1, f64::INFINITY, f64::INFINITY, 0), class, body, priority, |_| None)
     }
 
     /// [`Self::pick_reaching`] where edges meeting under the pointer go to the one `exact` (its projected line's distance
@@ -391,8 +391,10 @@ impl PickBuffer {
     /// at the corner's own pixel live's two lines are 0.06-0.08 px apart (the top edge lit); clicked at (1061, 523) s7's
     /// upright is 0.34 px off and the top edge 0.59. Past `radius`, an edge reaches over its face only while `exact` puts
     /// it within `far_exact` (live pk-occ-ps-ellipse-back: the face, the top ellipse's line 6.31 px off); a line with an
-    /// `exact` distance reaches as far as `line_exact` (live arc-reach-1203).
-    pub fn pick_reaching_exact(&self, (x, y): (i32, i32), (radius, far_radius, far_exact, line_exact): (i32, f64, f64, f64), class: impl Fn(u32) -> PickClass, body: impl Fn(u32) -> u32, priority: impl Fn(u32) -> i32, exact: impl Fn(u32) -> Option<f64>) -> Option<u32> {
+    /// `exact` distance reaches as far as `line_exact` (live arc-reach-1203), its pixels looked for `line_scan` device px
+    /// round the pointer: that reach is its polyline's, whatever width a GPU draws it (Windows CI 12-04: an arc 5.89 px
+    /// off over a plane was missed, its pixels past the 5 px square).
+    pub fn pick_reaching_exact(&self, (x, y): (i32, i32), (radius, far_radius, far_exact, line_exact, line_scan): (i32, f64, f64, f64, i32), class: impl Fn(u32) -> PickClass, body: impl Fn(u32) -> u32, priority: impl Fn(u32) -> i32, exact: impl Fn(u32) -> Option<f64>) -> Option<u32> {
         let far = |id: u32| class(id) == PickClass::Edge;
         let under = self.id_at(x, y).filter(|&c| c != 0 && class(c) == PickClass::Face);
         let edge_reach = if under.is_some() { far_radius.max(f64::from(radius)) } else { f64::from(radius) };
@@ -403,7 +405,7 @@ impl PickBuffer {
             let b = body(id);
             if under_body != 0 && b != 0 && b != under_body { f64::from(radius * radius) } else { edge_reach2 }
         };
-        let reach = (edge_reach.floor() as i32).max(radius);
+        let reach = (edge_reach.floor() as i32).max(radius).max(if line_exact.is_finite() { line_scan } else { 0 });
         let exacts: std::cell::RefCell<Vec<(u32, Option<f64>)>> = Default::default();
         let exact_of = |id: u32| {
             if let Some(&(_, d)) = exacts.borrow().iter().find(|e| e.0 == id) {
@@ -4830,12 +4832,12 @@ mod tests {
         let buf = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
         let class = |id: u32| if id == 3 { PickClass::Face } else { PickClass::Edge };
         let prio = |id: u32| if id == 3 { i32::MIN } else { 1 };
-        let pick = |d154: Option<f64>, d225: Option<f64>| buf.pick_reaching_exact((7, 7), (5, 7.0, f64::INFINITY, f64::INFINITY), class, |_| 1, prio, |id| if id == 154 { d154 } else { d225 });
+        let pick = |d154: Option<f64>, d225: Option<f64>| buf.pick_reaching_exact((7, 7), (5, 7.0, f64::INFINITY, f64::INFINITY, 0), class, |_| 1, prio, |id| if id == 154 { d154 } else { d225 });
         assert_eq!(pick(None, None), Some(225), "pixels alone");
         assert_eq!(pick(Some(0.3), Some(1.0)), Some(154), "1 px down the upright");
         assert_eq!(pick(Some(0.1), Some(0.2)), Some(225), "at the corner");
         assert_eq!(pick(Some(0.34), Some(0.59)), Some(154), "s7 clicked a pixel right");
-        let on_upright = buf.pick_reaching_exact((6, 8), (5, 7.0, f64::INFINITY, f64::INFINITY), class, |_| 1, prio, |id| Some(if id == 154 { 0.66 } else { 0.11 }));
+        let on_upright = buf.pick_reaching_exact((6, 8), (5, 7.0, f64::INFINITY, f64::INFINITY, 0), class, |_| 1, prio, |id| Some(if id == 154 { 0.66 } else { 0.11 }));
         assert_eq!(on_upright, Some(154), "gu78-rect s7: the upright's pixel under the pointer, the other line nearer");
     }
 
@@ -4849,10 +4851,18 @@ mod tests {
             ids[(15 * w + x) as usize] = 9;
         }
         let buf = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
-        let pick = |d: Option<f64>| buf.pick_reaching_exact((10, 10), (5, 7.0, f64::INFINITY, 6.75), |_| PickClass::Line, |_| 0, |_| 1, |_| d);
+        let pick = |d: Option<f64>| buf.pick_reaching_exact((10, 10), (5, 7.0, f64::INFINITY, 6.75, 7), |_| PickClass::Line, |_| 0, |_| 1, |_| d);
         assert_eq!(pick(Some(6.62)), Some(9), "6.62 px off");
         assert_eq!(pick(Some(6.85)), None, "6.85 px off");
         assert_eq!(pick(None), Some(9), "its band's pixels 5 px off");
+        // A thin line, its one row 6 px off (a GPU drawing it narrower): still within its polyline's reach.
+        let mut ids = vec![0u32; (w * h) as usize];
+        for x in 0..w {
+            ids[(16 * w + x) as usize] = 9;
+        }
+        let thin = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
+        assert_eq!(thin.pick_reaching_exact((10, 10), (5, 7.0, f64::INFINITY, 6.75, 7), |_| PickClass::Line, |_| 0, |_| 1, |_| Some(6.1)), Some(9), "a 1 px line 6 px off");
+        assert_eq!(thin.pick_reaching_exact((10, 10), (5, 7.0, f64::INFINITY, 6.75, 7), |_| PickClass::Line, |_| 0, |_| 1, |_| None), None, "without its polyline");
     }
 
     /// Live's ranking (webgl gatherPicksFromPickPass): priority first, then (1 + distance)·(1 − coverage). An 11 × 11

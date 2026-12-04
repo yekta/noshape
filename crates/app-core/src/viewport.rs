@@ -78,7 +78,7 @@ struct PickRules {
     size: DVec2,
     radius: f64,
     scale: f64,
-    reach: (i32, f64, f64, f64),
+    reach: (i32, f64, f64, f64, i32),
 }
 
 impl PickRules {
@@ -1571,7 +1571,7 @@ impl Viewport {
             size: self.size(),
             radius: self.scene_radius(),
             scale: f64::from(self.scale),
-            reach: (pick_radius_px(self.scale), edge_reach_px(self.scale), EDGE_OVER_FACE_EXACT, LINE_EXACT),
+            reach: (pick_radius_px(self.scale), edge_reach_px(self.scale), EDGE_OVER_FACE_EXACT, LINE_EXACT, (LINE_EXACT * f64::from(self.scale)).ceil() as i32),
         }
     }
 
