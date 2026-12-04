@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-04 15:1x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-04 16:56 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
  LANDED: core-fr e93314d345; core-fs d7bbb29b96 + 8579ec0173; core-tc 98574c0154; ticket ticks 06ce6c6617, fd130e8539
    (Offset curve / Gusset rows). vibex9 core-fs/core-tc targets removed.
@@ -18,8 +18,26 @@
    motor-mount-jack, learning-center-michael. No single core item >= 100 ms left in the last four.
  vibex9 ~/tmp/core-ud: cli-ff (base), cli-ff2 (fix); vibex8 ~/tmp/core-ud: same two (A/B copies): rm after the land.
    the ones in use after the land; sig.py/nscli.py recopied there (pruned): core-scratch/cp/sig.py, qa-scratch/bin/nscli.py.
- NEXT: impeller Fillet Stevenrohr zum Halter (~7 s, fails in ours; ticket: live 1.65 s), Bohrungssitz (OCCT 4 s wasted),
-   then SPEED-FILLET-SPLIT-1203 rest; impeller #38/#43 fail where live OK.
+ P1 IN FLIGHT (qa 12-04 15:3x, tell qa cb27c2f6 + lead when landed): bop-pairs-gpf-5267 (vibex8 ~/qa/tickets, copy
+   vibex8 ~/tmp/core-ud/gpf.noshape) Shell 3 (Error both) 3.7 -> 5.5 s vs 0.4.83 (~/qa-rel/0.4.83/noshape-cli).
+   BISECTED: cdef4a502d fast, 513ce132a1 fast, cf17f27620 SLOW (blends re-seat located copies' circles too). Probe:
+   re-seated copies exact (dev 1e-17), valid in/out; parts before Shell 3 identical (pre3.py); FF intersections
+   1.18 -> 2.77 s, same count. Re-seating inside Shell did NOT help (reverted). FIX TRYING: worktree core-rc (off
+   b113eab1eb, uncommitted, features.cpp): restore_circles() after with_reseated_circles' run puts back circles the
+   blend left with all their faces as they were (live keeps the sketch frame anyway). Building cli-rc on vibex9
+   (core-scratch/fr/rc-run.sh -> rc-run.log: times 0.4.83 / cli-rc / cli-sh(=main-ish) x2 on vibex8). If fast: run
+   core-scratch/fr/rc-t.sh via rb.sh on vibex8 (kernel + model tests), user-docs A/B (ff-ab.sh style), g++-13 kernel
+   build on vibex9 (core-scratch/g13-hs.sh pattern), commit "core: ...", land.sh, tell qa + lead. If not fast: decision
+   needed to lead (cf17 fixed f197 Fillet 1 + cli-suppress-stall Chamfer 5).
+ PARKED speed item (resume after P1): impeller Flansch zum Stroemungskanal: blend_section.rs frame_at's undecided
+   side falls back to faces[i].centroid() (~line 423): one call 1.07 s on a B-spline face. Idea: side from the
+   common edge's orientation in the face (N x oriented tangent), centroid only if ambiguous. Impeller fillets vs live
+   (ms): F3 6200/102, Halter 7000/55 (geometry PARKED, IMPELLER-HALTER-F29-MITRE), Ansaugflansch 2900/318,
+   Stroemungskanal 6900/69, Bohrungssitz 8500/249 (11 circles: OCCT fails ~4 s then the later cliff arm builds it).
+   Fillet 3 profile: bounding_box 192 calls 964 ms, min_distance 1.6 s, op_split 1.3 s.
+ FILES: vibex9 ~/tmp/core-ud cli-ff, cli-ff2 (rm after 99c3fc32 lands), cli-rc; vibex8 ~/tmp/core-ud cli-ff, cli-ff2,
+   cli-sh, cli-bs2 (rm all after the P1), gpf.noshape, gpf-*-prof.txt. Host pruners delete ftimes/sig/nscli.py: recopy
+   from core-scratch/fr/ftimes.py, core-scratch/cp/sig.py, qa-scratch/bin/nscli.py. core-ff has no edits (probes reverted).
  motor-mount-jack rest (~205 vs 55 ms): Booleans ~90 ms (bool) + ~30 ms validity checks (Extrude 3 usd.check,
    Chamfer is_valid, Fillet 1 rim_cut); no single core gap >= 100 ms.
  PARITY-SPEED (11-03, oldest core row) is an umbrella; v0.4.83 nightly: 28/84 docs slower than live (worst
