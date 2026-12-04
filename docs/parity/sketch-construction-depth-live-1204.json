@@ -1,0 +1,16 @@
+{
+ "source": "live 2026-12-04 18:03-18:55 UTC, depth batch 159 (sketch Construction: q and the toolbar button, on Top in an empty Part Studio; each entity's isConstruction read from the sketch model)",
+ "takes": {
+  "cq159-line-q": "q turns the selected line construction (isConstruction true) and the line stays selected",
+  "cq159-line-q-twice": "the second q turns it back to a solid line (q toggles); it stays selected throughout",
+  "cq159-line-button": "the Construction toolbar button does the same as q: the line turns construction and stays selected",
+  "cq159-q-then-line": "q with nothing selected turns construction mode on: the next line (0, 0)-(40, 0) is drawn construction (the second line's clicks after the single Escape drew nothing)",
+  "cq159-q-mid-line": "q pressed after the first click: the line being drawn is construction, and the next line chained from its end is construction too",
+  "cq159-q-esc-line": "Escape does not turn construction mode off: the line drawn after q, Escape is construction",
+  "cq159-q-then-rect": "after q the Corner rectangle's four lines are all construction (its constraints are the usual PERPENDICULAR, 2 PARALLEL, HORIZONTAL, 4 COINCIDENT)",
+  "cq159-center-rect-flags": "a Center point rectangle has no diagonals: four solid lines and a construction centre point at (0, 0), held by two MIDPOINTs",
+  "cq159-point-q": "a selected Point stays a point: q leaves isConstruction false (it stays selected)",
+  "cq159-q-undo": "undo after q makes the line solid again (still selected)",
+  "cq159-box-rect-q": "the box (n view) selects the four lines (count 4, no points); q turns all four construction and they stay selected"
+ }
+}

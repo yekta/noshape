@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 18:16-18:55 UTC, depth batch 160 (sketch Pierce and Use > Intersection; a Top rectangle (-10, -5)-(30, 15) extruded Symmetric 20 mm, then a sketch on Front (Intersection) or Top (Pierce) in the isometric view (shift+7); entities and constraints read from the sketch model)",
+ "takes": {
+  "pi160-int-top": "Intersection on the top face makes one solid line at z 10 from x 30.07 to -10 with an INTERSECTED and two PIERCE constraints",
+  "pi160-int-side": "the side face gives the line x 30.07 from z 10 to -10, INTERSECTED + two PIERCE",
+  "pi160-int-two": "two lines (top and side) meeting at (30.07, 10), each with INTERSECTED + two PIERCE; no COINCIDENT between them",
+  "pi160-int-preselect": "the preselected top face is taken at once: the line appears when the tool is clicked (INTERSECTED + two PIERCE), selection then empty",
+  "pi160-int-parallel": "the front face (parallel to the plane) gives nothing and the message 'Could not intersect the selected face.'",
+  "pi160-int-drag": "the intersection line does not move when dragged (stays z 10, -10..30.07)",
+  "pi160-pierce-point": "the point jumps to where the edge crosses Top: (30.07, -4.82), with a PIERCE constraint; selection cleared",
+  "pi160-pierce-edge-first": "the same with the edge picked first: point at (30.07, -4.82), PIERCE",
+  "pi160-pierce-line-end": "the line's end moves to (30.07, -4.82) and its start stays at (0, 0); PIERCE added",
+  "pi160-pierce-key": "shift+g applies Pierce like the button: point at (30.07, -4.82), PIERCE",
+  "pi160-pierce-parallel": "refused: 'Some of the entities could not be used.'; the point stays at (9.86, 10.2), no constraint",
+  "pi160-pierce-drag": "a pierced point stays at (30.07, -4.82) when dragged"
+ }
+}
