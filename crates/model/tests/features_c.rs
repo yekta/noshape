@@ -2733,6 +2733,18 @@ fn up_to_next_revolve_and_loft_failures_read_onshape_text() {
     });
     assert_eq!(t.last_status(), (FeatureStatus::Error, "Revolve would create self-intersecting part.".to_string()));
 
+    // (An axis normal to the profile: live's REVOLVE_PERPENDICULAR, rv131-axis-normal.)
+    let mut sk = noshape_sketch::Sketch::new();
+    let up = sk.add_line(DVec2::new(mm(65.0), mm(0.0)), DVec2::new(mm(65.0), mm(30.0))).0;
+    let ups = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+    let mut t = Studio { ps: s.ps.clone(), ..Studio::new() };
+    let sq = square.clone();
+    t.add("revolve", move |p| {
+        p.set("entities", q(sq));
+        p.set("axis", q(Reference::SketchEntity { sketch: ups, entity: up }));
+    });
+    assert_eq!(t.last_status(), (FeatureStatus::Error, "Revolved face is perpendicular to axis.".to_string()));
+
     s.add("loft", move |p| {
         p.set("sheetProfilesArray", ParamValue::Array([circle, square].into_iter().map(|r| {
             let mut v = ParamValues::default();
