@@ -30,6 +30,13 @@ ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1).
 - [ ] P2 **SHELL-FAIL-FIELD-NOT-RED (bool)** (sh124-cyl-side s6, -ellipse-out s6, -too-thick s14): when Shell 1 fails (a cylinder's or an ellipse's side face removed, or a thickness of 10 mm), live marks only the title red and Faces to remove stays ok; ours also marks Faces to remove red.
 - sh124-block-top s15 ("feature:Shell 1 is not shown") is the runner's row scroll, fixed by psui fce4b28c6b (not yet in d6d196485); it gets rerun with the next batch.
 
+## qa 12-04 15:5x: measure check rerun 3 (green b62cac9d2, mm/cmp.txt: 19/20)
+
+- [ ] P2 **MEASURE-MC-PLUS-PART (skasm)** (mmq-07, measure-matrix mate-connector#1): with Mate connector 1 and the whole Part 1
+  selected (in that order), live's quick measure and Measure panel show "Point: 80.000 mm, -15.000 mm, 20.000 mm" (the connector's
+  origin); ours shows nothing in either. Our selection also lists BODY before FEATURE where live keeps the pick order. psui's
+  Parts list row scroll (RUNNER-ROW-SCROLL-SHELL's mmq-07 half) is fixed: the runner now picks Part 1.
+
 ## qa 12-03 18:0x: core-fixes rerun (qa-rrcore: tg110, lf115, tc114, tc66, 48 takes on green 38113fd84; suites/uiprrcore-1203)
 38/48 takes, 1539/1608 states. Against the first runs, 21 takes are up and lf115-surface-normal is down 1 state (still FIELD-FOCUS-AFTER-PICK-AND-TAB s7). The rows fixed in the 107-115 and tc66 sections are marked [x]. New first diffs:
 - [ ] P2 **TAG-SKETCH-STAYS-SHOWN (psui)** (tg110-reedit-standard s13, -suppress s13, -two-columns s33): after OK on a Frame Tag, live keeps Sketch 1 (its Sketch profile) shown; ours hides it as a consumed sketch (ops studio.rs hide_used_sketches / used_sketches).
