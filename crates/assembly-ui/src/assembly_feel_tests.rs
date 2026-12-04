@@ -2456,6 +2456,7 @@ fn an_explode_drag_opens_its_step_dialog_with_the_arrow_on_the_moved_part(cx: &m
         assert!(v.step_edit.is_some(), "the step's dialog open");
         let dialogs = v.ui_state(cx)["dialogs"].clone();
         assert!(dialogs.as_array().is_some_and(|d| d.iter().any(|d| d["title"] == "Explode step" && d["fields"].as_array().is_some_and(|f| f.iter().any(|f| f["label"] == "Distance")))), "the runner sees it: {dialogs}");
+        assert!(!v.history_state(cx).0, "Undo off until a value is committed (live ex135-negative s11)");
         let moved = glam::DVec3::from(v.assembly(cx).unwrap().exploded_views[0].steps[0].translation);
         let arrow = v.manipulator(cx).expect("the step's arrow").origin;
         assert!(moved.z > 1e-3 && (arrow - (f.origin + moved)).length() < 1e-9, "the arrow on the moved part: {arrow:?}, moved {moved:?} from {:?}", f.origin);
@@ -2475,6 +2476,7 @@ fn an_explode_drag_opens_its_step_dialog_with_the_arrow_on_the_moved_part(cx: &m
         let v = view.read(cx);
         assert!(v.step_edit.is_some(), "Enter on a new value keeps the dialog");
         assert_eq!(v.step_edit_title(cx), "Explode step 1", "named once a value is in");
+        assert!(v.history_state(cx).0, "Undo on again (live ex135-negative s18)");
     });
 }
 

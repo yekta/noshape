@@ -2902,6 +2902,8 @@ impl AssemblyView {
             None if self.ui.std.editing.is_some() => (false, false),
             // The Insert dialog opens with Undo off, on again from its first pick (live asm26-flow-insert-parts s12).
             None if self.insert_open && self.inserted_count(cx) == 0 && self.placing.as_ref().is_none_or(|p| p.is_empty()) => (false, self.doc.read(cx).can_redo()),
+            // Nor a dragged step's dialog until a value is committed in it (live ex135-negative s11-s18: "Explode step").
+            None if self.step_edit.as_ref().is_some_and(|s| s.created && !s.named) => (false, self.doc.read(cx).can_redo()),
             // Undo greys out while an instance is dragged, until the release (live asm/drag-feel-1122); a fixed one
             // moves nothing and keeps it.
             None if self.drag.as_ref().is_some_and(|d| d.started && d.handle.is_none() && !d.explode) && self.ui.fixed_drag.is_none() => (false, self.doc.read(cx).can_redo()),
