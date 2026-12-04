@@ -1,46 +1,31 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-04 16:42 UTC. Read docs/DECISIONS.md
+Updated 2026-12-04 19:35 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-04 17:56 RESUME HERE (newest; adds to the 17:55 block below).
-  - Arc snap: DONE in d24458301f (skasm-keyt, not queued): reach measured at the pointer's pixel. Mac psui run at
-    that commit: /root/tmp/skasm/mac-arc.out. cc153 replay with c3a9eecd45: /root/tmp/skasm/cc153b.out.
-  - PERPENDICULAR (live te150d-perp P1-P4): the first line square to a held line takes Perpendicular (beside reach
-    24.1 px is right: P1), a second one Vertical whatever came between, unless started on the line (live
-    sketch-line-on-line-mid keeps Perpendicular). UNCOMMITTED in skasm-mac (on c3a9eecd45): e26d63ffce re-applied
-    + `squared && !starts_on(w)` rule in square_near + test a_second_line_square_to_a_held_line_is_vertical. Sketch
-    run in flight from skasm-mac on vibex8. NEXT: green -> commit in skasm-mac, cherry-pick to skasm-keyt, Mac psui+
-    scene, replay te150 (expect the 5 trim takes past s29), land.sh from skasm-keyt (stack d244583 + c3a9eec + this).
-- 12-04 17:55 RESUME HERE (newest; supersedes the 14:45 notes below where they differ).
-  - QUEUED eba52bec from skasm-keyt (6 commits, folds ac09f278): no-op drag (sk34 s60), mmq-07 measure (qa
-    MEASURE-MC-PLUS-PART), Dimension's Origin pick no Undo step (sk34 s25), Extend keeps the line selected, and the
-    PERPENDICULAR 24 px beside reach + its revert (net nothing). Mac psui 961/scene 332/sketch 217 green.
-    After the land: tell qa mmq-07 fixed, close TICKETS MEASURE-MC-PLUS-PART (docs-only).
-  - In skasm-keyt on top, NOT queued yet (also in skasm-mac):
-    - d24458301f arc3_semicircle measures its reach at the pointer's pixel (p - 0.5 ex + 0.5 ey; the app places
-      clicks at pixel + (0.5, -0.5), pointer_pixel_point): live te150b/te150c probes (iso view) 7.98 px no snap,
-      7.11 snap. Scene 334 green; repo arc takes 5/5; the 4 te150 arc takes now pass step 11. Mac psui run in
-      flight (/root/tmp/skasm/mac-arc.out).
-    - c3a9eecd45 cc153 placements in Sketch::add_constraint_ext (sketch.rs): typed ellipse minor scales a free major
-      (scale_free_other_radius), midpoint_onto_arc, second_arc_onto_first (Concentric/Equal), place_on_ellipse_or_mirror
-      (Coincident point-ellipse nearest point, Tangent ellipse-line moves the ellipse, Symmetric circles mirror the
-      first). Sketch 222 green (5 new tests in constraints_more.rs). Replay cc153b in flight (/root/tmp/skasm/cc153b.out);
-      before: 6/13. NEXT: replay green -> Mac psui+scene at c3a9eecd45 (skasm-mac) -> land.sh from skasm-keyt.
-  - Replays: sn152 12/12 match. te150+sk34 14/25. Open in batch 150:
-    - PERPENDICULAR: live gives line 2 (10,-10)-(10,10) PERPENDICULAR to line (0,0)-(40,0) but line 3 (30,-10)-(30,10)
-      VERTICAL though nearer on both px measures; asked live for probes P1-P4 ("which line is held").
-    - Trim: live trims no end piece with one free end (te150-trim-twice, te151-trim-again/-end-*, te150-trim-arc,
-      te151-trim-arc-plain: docs/parity/sketch-trim-extend-depth-live-1204.json); ours trims it. Check older trim
-      takes (sk28-trim-*, mutual-trim-*) before changing trim_near.
-    - Split clicked on an arc's midpoint does nothing (te150-split-arc: the midpoint takes the pick); te151-split-arc-
-      plain differs at constraints[3] (HORIZONTAL vs COINCIDENT order?).
-    - te150-ext-twice: live never draws the third line (re-taken b211: live behaviour). te151-ext-reopen renumbered by
-      live (95f2bb57, batch 154).
+- 12-04 19:35 RESUME HERE (newest; replaces the 17:55/17:56 blocks).
+  - LANDED: eba52bec stack (no-op drag, mmq-07, Dimension Origin-pick Undo, Extend selection). qa told mmq-07;
+    TICKETS MEASURE-MC-PLUS-PART marked fixed, to verify (4daecd9d0f).
+  - QUEUED a60a7a30 from skasm-keyt (6 commits): arc3 semicircle reach at the pointer's pixel; cc153 placements
+    (replay 13/13); PERPENDICULAR first line / VERTICAL second (te150d-perp P1-P4 match; inference.rs square_near
+    `squared && !starts_on(w)`); Split by an arc's middle does nothing (split_point -> None); a split arc lists 2
+    COINCIDENTs (ui_script skips the centre two joined arcs share); Esc after an Extend deselects (set_tool).
+    Mac sketch 222 / scene 335 / psui 961 green at 1c5d44; scene 336 + psui split filter at the head.
+  - HELD on branch skasm-trim-hold (518bdc0615): a Trim click < 21.2 px from an end piece's own end trims nothing
+    (te150e retakes: 19.6 px nothing, 22.8 px trims). It FAILS psui sketchtools trim_takes_a_short_end_near_its_end_point
+    (qa workflows-1122 s12-13: a stub clicked 7 px from the line's START is trimmed; te150e-t5 trims 16 px from a start).
+    Guess: the dead zone is only at the curve's END param (te151 lines drawn 0->40; te150-trim-arc's (0,0) is the arc's
+    end). Asked live R1/R2 (line drawn (40,0)->(0,0), click (35,0)/(34,0)). If confirmed: restrict
+    by_a_trim_pieces_end to `hi >= b` (end side), keep the psui test, then land. If not: decision to the lead.
+  - te150 replay (19/29 before the stack; split-arc, split-arc-plain, ext-reopen now match): left are the 5 trim
+    takes (trim rule above) and te150-ext-twice (live never draws its x 40 line; T2/T3's x 20 line too). Asked live
+    L1-L3: sketch behaviour or capture artefact.
+  - live landing te150e-t1/t4/t5/t6/t7 as tests (f7842a47); replay them with the trim rule once landed.
+  - Trim replay at 518bdc (with the rule) queued on vibex8: /root/tmp/skasm/te150t.out.
   - Replays of takes outside the repo: /root/skasm-scratch/bin/uipr3.sh <out> <scenarios dir> [names]; vibex8
     ~/tmp/skasm/{te150,sn152,cc153} (scenarios + live/, starts.json/files symlinked to ~/agents/skasm-keyt/src);
     /root/skasm-scratch/bin/stepdiff.py <live> <ours> <from> <to> prints actions and sketch state.
