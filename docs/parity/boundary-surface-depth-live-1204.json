@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 13:23-13:36 UTC, depth batch 146 (Boundary surface on curves: the 40x30x10 block, Sketch 2's line on Top at y -20 and Sketch 3's line on Front at z 20, both x -10..50; after ✓ the bodies by API)",
+ "takes": {
+  "bs146-escape": "Escape before ✓ adds nothing: only Part 1",
+  "bs146-undo": "✓ gives Surface 1 (one face, 1697.0563 mm²); Ctrl+Z removes it",
+  "bs146-enter": "Enter commits like ✓: Surface 1, 1697.0563 mm²",
+  "bs146-pick-twice": "the second click on Sketch 2's line takes it out of U profiles (empty); Sketch 3's line then becomes the one U profile",
+  "bs146-three-u": "the third pick goes to V profiles: U profiles reads Edge of Sketch 2, Edge of Extrude 1 and V profiles Edge of Sketch 3; ✓ fails with BSURF_PROFILE_MISMATCH and no surface is made",
+  "bs146-reverse": "picked in reverse order, the result is the same: Surface 1, 1697.0563 mm²",
+  "bs146-v-only": "two V profiles with no U profiles work: Surface 1, 1697.0563 mm²",
+  "bs146-u-v-one-each": "one U profile and one V profile that don't meet: BSURF_PROFILE_MISMATCH, no surface",
+  "bs146-presel": "preselected lines are not taken: U profiles stays empty, and ✓ leaves the dialog open with no surface",
+  "bs146-suppress": "Suppress removes Surface 1 and Unsuppress brings it back (1697.0563 mm²)",
+  "bs146-edge-line": "the block's top front edge and Sketch 3's line give a plane trapezoid: 500 mm², x -10..50, z 10..20",
+  "bs146-reedit-escape": "on re-edit, the click on the top back edge leaves U profiles reading Edge of Sketch 3, Edge of Extrude 1 (Sketch 2's line is no longer listed); Escape keeps the first surface (1697.0563 mm²)"
+ }
+}
