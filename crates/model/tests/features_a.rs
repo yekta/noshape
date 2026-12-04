@@ -1712,6 +1712,13 @@ fn variable_fillet_messages_and_fillets_over_two_parts_as_live() {
     point.set("pointOnEdgeRadius", e("0 mm"));
     let (st, msg, ..) = run(vec![edge_near(&b0, front_top)], vec![], vec![point], t);
     assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("Failed to fillet selections.")));
+    // (2b) a point added with no Edge yet: an error with no message (live fv51-variable-point-on-edge s17).
+    let (t, b0) = block();
+    let mut point = ParamValues::default();
+    point.set("edgeParameter", e("0.5"));
+    point.set("pointOnEdgeRadius", e("2 mm"));
+    let (st, msg, ..) = run(vec![edge_near(&b0, front_top)], vec![], vec![point], t);
+    assert_eq!((st, msg.as_deref().unwrap_or_default()), (FeatureStatus::Error, ""));
     // (3) the closed top loop with one vertex setting.
     let (t, b0) = block();
     let top: Vec<Reference> = [DVec3::new(0.02, 0.0, 0.01), DVec3::new(0.04, 0.01, 0.01), DVec3::new(0.02, 0.02, 0.01), DVec3::new(0.0, 0.01, 0.01)].into_iter().map(|p| edge_near(&b0, p)).collect();

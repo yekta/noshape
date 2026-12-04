@@ -1530,6 +1530,10 @@ fn variable_fillet(ev: &mut EvalCtx, radius: f64) -> FResult<bool> {
     }
     let mut on_edge: Vec<(Name, f64, f64)> = Vec::new();
     for item in ev.params.array("pointOnEdgeSettings") {
+        // Live (fv51-variable-point-on-edge s17): a point added with no Edge yet fails the fillet, with no message.
+        if item.query("edge").is_empty() {
+            return crate::regen::eval::err_at(&[], "");
+        }
         let Some(&(bi, ei)) = ev.resolve_edges(item.query("edge")).first() else { continue };
         let name = ev.ctx.bodies[bi].edges[ei].clone();
         on_edge.push((name, ev.eval_num_in(item, "edgeParameter", NumKind::Real)?, ev.eval_num_in(item, "pointOnEdgeRadius", NumKind::Length)?));
