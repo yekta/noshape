@@ -464,6 +464,35 @@ fn sketch_drags_hide_the_fills_and_undo_one_at_a_time_as_live(cx: &mut TestAppCo
     assert_eq!(state(cx), Some(start), "after ✓ one Ctrl+Z reverts the whole edit");
 }
 
+/// Live sk34-drag-corner-defined s60: a re-edited sketch's defined corner (here every corner fixed), dragged and let go,
+/// is no step: Undo stays off.
+#[gpui::test]
+fn a_held_corner_dragged_and_let_go_leaves_undo_off(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-drag-held", Tool::CornerRect);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (600., 340.));
+    keys(cx, window, &["escape"]);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let dialog = v.edit.as_ref().unwrap().dialog.clone();
+        dialog.update(cx, |d, _| {
+            let data = d.sketch_data_mut().unwrap();
+            let corners: Vec<_> = data.sketch.entities().filter(|e| data.sketch.point(e.id).is_some()).map(|e| e.id).collect();
+            for c in corners {
+                data.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: c }).unwrap();
+            }
+        });
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_none());
+    let sketch = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_some());
+    assert!(!cx.update(|cx| view.read(cx).draft_history_state().0), "Undo off as the sketch opens");
+    drag(cx, window, &view, (600., 340.), (640., 300.), 6);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(!cx.update(|cx| view.read(cx).draft_history_state().0), "the held corner's drag is no step");
+}
+
 /// Live sketch-gaps2 / 3: a linear pattern's "3x" and spacing labels are 16 px text on opaque boxes about 30 × 28 and
 /// 30 × 26 px; as a dimension's label (live 11-04), a click picks one (orange, no box), a double-click opens its box.
 #[gpui::test]

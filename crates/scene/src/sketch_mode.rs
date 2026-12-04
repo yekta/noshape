@@ -5957,6 +5957,13 @@ impl SketchEditor {
                 for (s, (a, b)) in spline_ends {
                     let _ = data.sketch.set_fit_spline_end_derivatives(s, a, b);
                 }
+                // A drag that moved and added nothing is no change (live sk34-drag-corner-defined s60: a defined
+                // rectangle's corner dragged and let go, Undo stays off).
+                // The draft goes back to the drag's start exactly, so psui's Undo sees no step (a solve's last digits).
+                if let Some(o) = drag_origin.filter(|o| moved_nothing(o, &data.sketch)) {
+                    data.sketch = Sketch::clone(&o);
+                    return EditOutcome::redraw();
+                }
                 EditOutcome::changed()
             }
             Some(DragState::Box { start }) => {
@@ -9586,6 +9593,21 @@ fn prune_exprs(data: &mut SketchData) {
 }
 
 /// An arc's upper end (the left one when level): where a fillet's R label hangs (live sketch/1934).
+/// `after` is `before` with every point where it was (within a nanometre) and the same curves and constraints.
+fn moved_nothing(before: &Sketch, after: &Sketch) -> bool {
+    let same_entity = |e: &noshape_sketch::Entity| {
+        before.entity(e.id).is_some_and(|b| match (before.point(e.id), after.point(e.id)) {
+            (Some(p), Some(q)) => p.distance(q) < 1e-12,
+            _ => b.geometry == e.geometry,
+        })
+    };
+    let same_constraint = |c: &noshape_sketch::Constraint| before.constraint(c.id).is_some_and(|b| b.kind == c.kind && b.driving == c.driving);
+    before.entities().count() == after.entities().count()
+        && before.constraints().count() == after.constraints().count()
+        && after.entities().all(same_entity)
+        && after.constraints().all(same_constraint)
+}
+
 fn arc_upper_end(sk: &Sketch, arc: EntityId) -> Option<DVec2> {
     let Some(Curve2::Arc { center, radius, start_angle, end_angle }) = sk.curve(arc) else { return None };
     let (a, b) = (center + DVec2::from_angle(start_angle) * radius, center + DVec2::from_angle(end_angle) * radius);
@@ -12087,6 +12109,30 @@ mod tests {
         assert!(near(ed.xf_offset / px, v(50., 0.)), "the X arrow moves along X only: {}", ed.xf_offset / px);
         ed.drag_handle(&d.sketch.clone(), PatternHandle::Center, mm(5., 5.));
         assert!(near(ed.xf_offset / px, v(50., 0.)) && near((ed.pattern_center + ed.xf_offset) / 1e-3, v(5., 5.)), "the ring moves the triad only");
+    }
+
+    /// Live sk34-drag-corner-defined s60: a corner that can't move, dragged and let go, changes nothing (no Undo); a
+    /// free one's drag does.
+    #[test]
+    fn a_drag_that_moves_nothing_is_no_change() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(mm(0.0, 0.0), mm(30.0, 20.0));
+        let (s, e) = d.sketch.endpoints(l).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Fix { entity: e }).unwrap();
+        let release = |ed: &mut SketchEditor, d: &mut SketchData, a: DVec2, b: DVec2| {
+            ed.pointer_move(d, a, false, false);
+            ed.hover = Some(d.sketch.pick(a, PX * 4.0).expect("the end"));
+            ed.tool_down(d, a, ed.hover, false, false);
+            for k in 1..=4 {
+                ed.tool_drag(d, a.lerp(b, k as f64 / 4.0));
+            }
+            ed.tool_up(d, b).changed
+        };
+        assert!(!release(&mut ed, &mut d, mm(30.0, 20.0), mm(40.0, 30.0)), "the fixed end stays");
+        assert!(d.sketch.point(e).is_some_and(|p| p.distance(mm(30.0, 20.0)) < 1e-12));
+        assert!(release(&mut ed, &mut d, mm(0.0, 0.0), mm(-10.0, 5.0)), "the free end moves");
+        assert!(d.sketch.point(s).is_some_and(|p| p.distance(mm(0.0, 0.0)) > 1e-3));
     }
 
     /// Live sk2-1121 transform: an arrow's drag shows the distance moved in a box up and right of the pointer, which
