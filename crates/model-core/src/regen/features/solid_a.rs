@@ -45,7 +45,7 @@ fn tight_bend_message(profile: &Shape, path: &Shape) -> &'static str {
 
 /// Whether the path runs along the profile's plane where it comes nearest the profile (its tangent there square to
 /// the profile's normal): live's sweep then meets itself.
-fn along_its_plane(profile: &Shape, normal: DVec3, path: &Shape) -> bool {
+pub fn along_its_plane(profile: &Shape, normal: DVec3, path: &Shape) -> bool {
     let near = path.edges().into_iter().filter_map(|e| Some((k::distance(profile, &e).ok()?, e))).min_by(|x, y| x.0.distance.total_cmp(&y.0.distance));
     let Some((d, e)) = near else { return false };
     let Ok(i) = e.edge_info() else { return false };

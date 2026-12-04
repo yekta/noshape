@@ -1725,6 +1725,7 @@ fn op_sweep(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     // The profile's own orientation kept, or kept square to a direction (sweep.fs sets these from Profile control).
     let keep = def_bool(&def, "keepProfileOrientation", false) || def_enum(&def, "profileControl").is_some_and(|c| &*c == "KEEP_ORIENTATION");
     let lock_dir = vec3_of(def.get("lockDirection")).filter(|d| d.length() > 1e-12).map(|d| d.normalize());
+    let locked = def_enum(&def, "profileControl").is_some_and(|c| &*c == "LOCK_FACES");
     let recipe = run_op(i, &cx, &id, "SWEEP_FAILED", |ev| {
         // Onshape's opSweep on empty selections, path first (as the Sweep feature).
         if path.is_empty() {
@@ -1741,6 +1742,11 @@ fn op_sweep(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         let mitred = k::SweepOptions { transition: k::SweepTransition::RightCorner, ..opts.clone() };
         let mut recipes = Vec::new();
         for p in ev.profiles(&profiles)? {
+            // As the Sweep feature: a path leaving the profile along its own plane sweeps it into itself (live
+            // sw93-path-apart s18: std's boolean heuristic finds no tool and the operation stays New).
+            if !locked && crate::regen::features::solid_a::along_its_plane(&p.shape, p.frame.normal, &wire) {
+                return Err(super::code_error("SWEEP_SELF_INT"));
+            }
             let mode = if keep { Some(k::SweepMode::Fixed { z: p.frame.normal, x: p.frame.x }) } else { lock_dir.map(k::SweepMode::Binormal) };
             let run = |o: &k::SweepOptions| match mode {
                 Some(m) => k::sweep(&p.shape, &wire, &k::SweepOptions { mode: m, ..o.clone() }).map(|r| (r, m)),

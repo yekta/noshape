@@ -4614,6 +4614,27 @@ fn a_sweep_rebuilding_the_part_adds_to_it() {
     assert_eq!(changed.query("booleanScope"), [Reference::Body(b.id.clone())]);
 }
 
+/// Along its top back edge, in the front face's plane, the sweep meets itself (SWEEP_SELF_INT): std's heuristic finds
+/// no tool and the operation stays New (live sw93-path-apart s18).
+#[test]
+fn a_sweep_along_its_own_plane_stays_new() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.04, 0.03, "10 mm");
+    let res = t.ok();
+    let b = res.context.bodies[0].clone();
+    let front = face_with_normal(&b, DVec3::NEG_Y);
+    let path = edge_near(&b, DVec3::new(0.02, 0.03, 0.01));
+    let sw = t.add("sweep", &[("profiles", q(vec![front.clone()]))]);
+    let at = t.ps.features.iter().position(|f| f.id == sw).unwrap();
+    let ctx = t.reg.regenerate(&t.ps, &ConfigValues::default(), &t.units, &RegenOptions { upto: Some(at), ..Default::default() }).context;
+    let f = t.ps.features[at].clone();
+    let old = f.params.clone();
+    let mut new = old.clone();
+    new.set("path", q(vec![path]));
+    let changed = noshape_model::custom::std_feature::editing_logic_in((*ctx).clone(), "sweep", f.id, &f.name, &t.units, &old, &new, &["profiles".to_string(), "path".to_string()], true).expect("std's editing logic ran");
+    assert!(changed.get("operationType").is_none_or(|v| *v == ParamValue::Enum("NEW".into())), "{changed:?}");
+}
+
 /// A Part mirror of a centred block about Right picks Add, as live, with or without a boss off the plane (psui's
 /// mirror-part-entities-mate-connector step 11): the copy's block lies on the part's from the same side, an overlap.
 #[test]
