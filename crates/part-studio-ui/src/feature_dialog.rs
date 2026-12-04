@@ -4412,6 +4412,8 @@ impl FeatureDialog {
                                     .child(
                                         div()
                                             .id(SharedString::from(format!("rm-{path}-{k}")))
+                                            // `{"button": "x", "field": <the array>, "index": k}` (live cl100-delete-row: Overrides).
+                                            .map(|d| crate::ui_script::mark(d, || format!("button:x:{}:{k}", crate::i18n::spec(s.label))))
                                             .cursor_pointer()
                                             .group("field-x")
                                             // Live (dialogs/extrude-03): Onshape's × glyph, 7 px ink, #666.

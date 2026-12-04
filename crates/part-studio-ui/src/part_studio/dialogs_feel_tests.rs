@@ -1674,6 +1674,23 @@ fn cut_list_overrides_read_each_title_from_the_applied_text(cx: &mut TestAppCont
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("tab");
     draw(cx, window);
     assert_eq!(titles(cx)[0], "qty = ?", "after Tab");
+    // Live cl100-same-off: the first override on All frames reads as its Column (s35); the second override's own
+    // Frames shown, the box reads as a selection of both titles (s37).
+    let set = |cx: &mut TestAppContext, k: usize, id: &str, on: bool| {
+        cx.update(|cx| dialog.update(cx, |d, cx| {
+            use noshape_model::params::ParamValue;
+            if let Some(ParamValue::Array(a)) = d.feature.params.0.get_mut("columnOverrides") {
+                a[k].0.insert(id.into(), ParamValue::Bool(on));
+            }
+            cx.notify();
+        }));
+        draw(cx, window);
+        let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
+        state["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Overrides").map(|f| f["kind"].clone()).expect("Overrides")
+    };
+    assert_eq!(set(cx, 0, "overrideAllFrames", true), "text", "the first override on All frames");
+    assert_eq!(set(cx, 1, "sameFramesAsPrevious", false), "query", "the second override's own Frames");
+    assert_eq!(titles(cx), serde_json::json!(["qty = ?", "? = ?"]));
 }
 
 /// Live cl69-reedit-pick s15 (qa CUT-LIST-SELECT-ALL-FOCUS): with Cut list's Overrides the active field, unticking

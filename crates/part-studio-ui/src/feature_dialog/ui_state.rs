@@ -351,9 +351,11 @@ impl FeatureDialog {
                     if boxed && unfolded {
                         let inner: Vec<Value> = shown.iter().filter(|k| !self.closed_items.contains(&format!("{}.{k}", s.id))).flat_map(|k| self.item_fields(s.id, *k, specs, window, cx)).collect();
                         let state = if self.field_error(s.id).is_some() || inner.iter().any(|f| f["kind"] == "number" && f["state"] == "error") { "error" } else { "ok" };
-                        // Its first field a selection (a point on a vertex, live routing-curve-new-edit-reedit): a
-                        // selection of the shown item's title and that field's chips.
-                        match inner.iter().find(|f| f["kind"] == "number" || f["kind"] == "text" || f["kind"] == "query") {
+                        // A selection among its fields (a point on a vertex, live routing-curve-new-edit-reedit; a
+                        // later entry's Frames, live cl100-same-off s37): a selection of the shown items' titles and
+                        // their selections' chips.
+                        let first = inner.iter().find(|f| f["kind"] == "query").or_else(|| inner.iter().find(|f| f["kind"] == "number" || f["kind"] == "text"));
+                        match first {
                             Some(f) if f["kind"] == "query" => {
                                 // Each open item's title, then its first selection's chips (live cl100-clear s15: two
                                 // "? = ?"; cl100-col-frame: "Finish = ?", "Part 1").
