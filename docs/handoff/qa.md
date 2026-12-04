@@ -8,12 +8,16 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
-**STATE 12-03 21:3x (before compaction)**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-cutfix /
-qa-mmcheck2 / cut lines. (a) qa-cutfix waits for bool's 9bed2cb07a in a checked 3-platform green -> compat/cutfix.txt CUTFIX-DONE
--> v0.4.84 GO/NO-GO to lead (Draft 10 Part 1 must be 71803.6; Shell 3 back near 6.8 s; speedtab on compat/<sha>.txt). (b) mmq-07:
-rerun bin/mmrun2.sh when psui fixes RUNNER-ROW-SCROLL-SHELL (Parts list rows). (c) Depth 127-135 once on main + green: bin/uipdep125.sh
-with a new S= and regex (12[7-9]|13[0-5]). (d) psui asked (via lead) for a 3-wide rerun of sh124: run the 13 sh124 takes with
-bin/uipparts.sh (3 apps per slot) on the newest green, compare with suites/uipdep123-1203, tell psui.
+**STATE 12-04 08:4x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-cutfix / qa-mmcheck3 / cut lines.
+(a) v0.4.84 on 45d06c15 (has bool e8f774e4): both P0s fixed (Draft 10 featroll no diff over 63 features; bop-pairs 15.55 -> 15.67 s;
+draft-pool 4.83 -> 4.64 s; user docs SAME). NO-GO sent 08:1x on one speed HOLD: corpus c2-loft-guide-curves-helix-sweep Sweep 1
+80.3 -> 877.6 ms (11x, ab-feat 7 runs, vibex9 ~/tmp/qa/hx), from 1e874805..e8274959; sent to skasm as P0 (suspect 2f8985e982); lead
+decides the cut. On skasm's fix: rerun ab-feat on its first checked green (compat/<sha>.txt helix-sweep line). qa-cutfix is done.
+(b) qa-mmcheck3 (bin/mmrun3.sh) waits for psui's a096039ce1 stack (subjects "the runner finds a Parts list row named as a feature",
+"an array item's number noted as drawn") on main + green: mm rerun 3 (target 20/20; run 2 in mm/cmp-run2.txt), then sh124 3-wide
+(suites/sh124-3w-1204, diff.txt vs uipdep123-1203) -> tell psui. (c) Depth 127-135 once on main + green: bin/uipdep125.sh with a new
+S= and regex (12[7-9]|13[0-5]). compat-loop3.sh now records an already-checked green instead of re-running it (a gh error at 01:17
+made it re-check a4ed0725).
 
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
