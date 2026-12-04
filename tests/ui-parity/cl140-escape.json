@@ -1,0 +1,74 @@
+{
+ "name": "cl140-escape",
+ "about": "Cut list: Select all frames, then Escape before \u2713 (no feature, the parts list). Live: Select all frames enables \u2713; Escape before \u2713 makes no Cut list (no feature, no cutlist attribute, Parts (2)).",
+ "area": "part-studio",
+ "source": "live batch 140 (thin row: Cutlist)",
+ "start": "frame-l",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Cut list"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Select all frames"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc-all"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

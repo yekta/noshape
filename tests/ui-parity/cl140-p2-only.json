@@ -1,0 +1,84 @@
+{
+ "name": "cl140-p2-only",
+ "about": "Cut list: Frames Part 2 only (its top face at (0, -30, 12.7)), \u2713 (a composite with one member?). Live: Frames Part 2 only (a click on its top face) gives a table with one row: Item 1, Qty 1, Length 72.7 mm.",
+ "area": "part-studio",
+ "source": "live batch 140 (thin row: Cutlist)",
+ "start": "frame-l",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Cut list"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "p2-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     0,
+     -30,
+     12.7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "p2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "p2"
+  }
+ ]
+}

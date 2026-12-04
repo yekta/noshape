@@ -1,0 +1,8341 @@
+{
+ "scenario": "cl140-p2-only",
+ "recorded": "2026-12-04T05:39:42.266Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "8ef9d66d433a522400605559",
+  "start": "frame-l",
+  "startElement": "6372b21cde990e0b065dcf11",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Frame 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Frame 1"
+  },
+  "parts": [
+   "Part 1",
+   "Part 2"
+  ],
+  "partsHeading": "Parts (2)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    10.156,
+    4.059,
+    -2.706
+   ],
+   "eye_mm": [
+    83.947,
+    -123.75,
+    82.5
+   ],
+   "width_mm": 473.078,
+   "height_mm": 250.536,
+   "mmPerPixel": 0.282772,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "key",
+    "key": "f"
+   },
+   "ok": true,
+   "ti": 25506,
+   "pointer": {
+    "at": [
+     1000,
+     20
+    ],
+    "hover": [],
+    "element": "div.navbar-document-and-workspace-names.os-row"
+   },
+   "tdown": 25513,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Frame 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 27655,
+   "te": 27655
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 27655,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Frame 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 30999,
+   "te": 30999
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Cut list"
+    }
+   },
+   "ok": true,
+   "ti": 30999,
+   "tmove": 31049,
+   "moves": 1,
+   "tdown": 31380,
+   "at": [
+    1543,
+    58
+   ],
+   "atExact": [
+    1542.515625,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frames",
+     "dialog": "Cut list 1"
+    },
+    "dialog": {
+     "title": "Cut list 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Select all frames",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Frames",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Overrides",
+       "kind": "other",
+       "text": "Overrides Add Column Override",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Cut list 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Select all frames",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Frames",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Overrides",
+        "kind": "other",
+        "text": "Overrides Add Column Override",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Cut list 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 34524,
+   "te": 34524
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "dialog"
+   },
+   "ok": true,
+   "ti": 34524,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frames",
+     "dialog": "Cut list 1"
+    },
+    "dialog": {
+     "title": "Cut list 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Select all frames",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Frames",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Overrides",
+       "kind": "other",
+       "text": "Overrides Add Column Override",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Cut list 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Select all frames",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Frames",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Overrides",
+        "kind": "other",
+        "text": "Overrides Add Column Override",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Cut list 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 38926,
+   "te": 38926
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 38926,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frames",
+     "dialog": "Cut list 1"
+    },
+    "dialog": {
+     "title": "Cut list 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Select all frames",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Frames",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Overrides",
+       "kind": "other",
+       "text": "Overrides Add Column Override",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Cut list 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Select all frames",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Frames",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Overrides",
+        "kind": "other",
+        "text": "Overrides Add Column Override",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Cut list 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 41684,
+   "te": 41685,
+   "liveRead": [
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "div",
+       "os-list-item edited selected ns-list-item-error ns-user-feature",
+       "Cut list 1",
+       "",
+       40,
+       326
+      ],
+      [
+       "div",
+       "ns-dialog-title-container has-regen-error",
+       "Cut list 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "span",
+       "ns-dialog-title has-regen-error",
+       "Cut list 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "div",
+       "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
+       "Frames",
+       "",
+       249,
+       140
+      ]
+     ]
+    },
+    {
+     "read": "dlgdom",
+     "result": {
+      "text": "Cut list 1 Select all frames Frames Overrides Add Column Override",
+      "arr": [
+       [
+        "os-param-array os-param-container os-param-query-list-resize os-param-selection-list ng-star-inserte",
+        "Overrides Add Column Override"
+       ],
+       [
+        "os-param-query-list-scroll-box os-param-array-list ng-star-inserted",
+        "Overrides Add Column Override"
+       ],
+       [
+        "btn btn-secondary os-param-button os-param-array-add-button os-no-shrink ng-star-inserted",
+        "Add Column Override"
+       ]
+      ],
+      "items": [
+       [
+        "div",
+        "ns-dialog-title-container has-regen-error",
+        "Cut list 1"
+       ],
+       [
+        "span",
+        "ns-dialog-title has-regen-error",
+        "Cut list 1"
+       ],
+       [
+        "ul",
+        "ns-parameter-list",
+        "Select all frames Frames Overrides Add Column Override"
+       ],
+       [
+        "osx-parameter-list-view",
+        "",
+        "Select all frames Frames Overrides Add Column Override"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Select all frames"
+       ],
+       [
+        "osx-boolean-parameter",
+        "ng-star-inserted",
+        "Select all frames"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Select all frames"
+       ],
+       [
+        "span",
+        "os-param-checkbox-label ng-star-inserted",
+        "Select all frames"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Frames"
+       ],
+       [
+        "osx-query-list-parameter",
+        "ng-star-inserted",
+        "Frames"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
+        "Frames"
+       ],
+       [
+        "div",
+        "os-row os-grow ng-star-inserted",
+        "Frames"
+       ],
+       [
+        "div",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
+        "Frames"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Frames"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow",
+        "Frames"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Overrides Add Column Override"
+       ],
+       [
+        "div",
+        "os-param-array os-param-container os-param-query-list-resize os-param-selection-",
+        "Overrides Add Column Override"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Overrides"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow",
+        "Overrides"
+       ],
+       [
+        "button",
+        "btn btn-secondary os-param-button os-param-array-add-button os-no-shrink ng-star",
+        "Add Column Override"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "shot",
+    "name": "p2-open"
+   },
+   "ok": true,
+   "ti": 45441,
+   "shot": "/root/live-scratch/uipshots/cl140-p2-only-p2-open.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Frames",
+     "dialog": "Cut list 1"
+    },
+    "dialog": {
+     "title": "Cut list 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Select all frames",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Frames",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Overrides",
+       "kind": "other",
+       "text": "Overrides Add Column Override",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Cut list 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Select all frames",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Frames",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Overrides",
+        "kind": "other",
+        "text": "Overrides Add Column Override",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Cut list 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 47573,
+   "te": 47573
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      0,
+      -30,
+      12.7
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 47573,
+   "tmove": 47625,
+   "moves": 1,
+   "hover": [
+    "JWD"
+   ],
+   "tdown": 49216,
+   "at": [
+    991,
+    515
+   ],
+   "atExact": [
+    991.1708906747317,
+    514.9927350705829
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Cut list 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Select all frames",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Frames",
+       "kind": "query",
+       "items": [
+        "Part 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Overrides",
+       "kind": "other",
+       "text": "Overrides Add Column Override",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Cut list 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Select all frames",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Frames",
+        "kind": "query",
+        "items": [
+         "Part 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Overrides",
+        "kind": "other",
+        "text": "Overrides Add Column Override",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JWD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Cut list 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Composite parts (1)"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 51480,
+   "te": 51480
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 51480,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Cut list 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Select all frames",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Frames",
+       "kind": "query",
+       "items": [
+        "Part 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Overrides",
+       "kind": "other",
+       "text": "Overrides Add Column Override",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Cut list 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Select all frames",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Frames",
+        "kind": "query",
+        "items": [
+         "Part 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Overrides",
+        "kind": "other",
+        "text": "Overrides Add Column Override",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JWD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Cut list 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Composite parts (1)"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 54250,
+   "te": 54250
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 54250,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Cut list 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Select all frames",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Frames",
+       "kind": "query",
+       "items": [
+        "Part 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Overrides",
+       "kind": "other",
+       "text": "Overrides Add Column Override",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Cut list 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Select all frames",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Frames",
+        "kind": "query",
+        "items": [
+         "Part 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Overrides",
+        "kind": "other",
+        "text": "Overrides Add Column Override",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JWD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Cut list 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Composite parts (1)"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 58652,
+   "te": 58652
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 58652,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Cut list 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Select all frames",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Frames",
+       "kind": "query",
+       "items": [
+        "Part 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Overrides",
+       "kind": "other",
+       "text": "Overrides Add Column Override",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Cut list 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Select all frames",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Frames",
+        "kind": "query",
+        "items": [
+         "Part 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Overrides",
+        "kind": "other",
+        "text": "Overrides Add Column Override",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JWD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Cut list 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Composite parts (1)"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 61665,
+   "te": 61665,
+   "liveRead": [
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ]
+     ]
+    },
+    {
+     "read": "dlgdom",
+     "result": {
+      "text": "Cut list 1 Select all frames Frames Part 2 \u00d7 Overrides Add Column Override",
+      "arr": [
+       [
+        "os-param-array os-param-container os-param-query-list-resize os-param-selection-list ng-star-inserte",
+        "Overrides Add Column Override"
+       ],
+       [
+        "os-param-query-list-scroll-box os-param-array-list ng-star-inserted",
+        "Overrides Add Column Override"
+       ],
+       [
+        "btn btn-secondary os-param-button os-param-array-add-button os-no-shrink ng-star-inserted",
+        "Add Column Override"
+       ]
+      ],
+      "items": [
+       [
+        "div",
+        "ns-dialog-title-container",
+        "Cut list 1"
+       ],
+       [
+        "span",
+        "ns-dialog-title",
+        "Cut list 1"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Select all frames"
+       ],
+       [
+        "osx-boolean-parameter",
+        "ng-star-inserted",
+        "Select all frames"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Select all frames"
+       ],
+       [
+        "span",
+        "os-param-checkbox-label ng-star-inserted",
+        "Select all frames"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Frames Part 2 \u00d7"
+       ],
+       [
+        "osx-query-list-parameter",
+        "ng-star-inserted",
+        "Frames Part 2 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
+        "Frames Part 2 \u00d7"
+       ],
+       [
+        "div",
+        "os-row os-grow ng-star-inserted",
+        "Frames Part 2 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
+        "Frames Part 2 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Frames"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow os-param-query-list-small-label",
+        "Frames"
+       ],
+       [
+        "ul",
+        "os-param-list-container",
+        "Part 2 \u00d7"
+       ],
+       [
+        "li",
+        "os-param-selection-list-entry ng-star-inserted",
+        "Part 2 \u00d7"
+       ],
+       [
+        "span",
+        "os-selection-item-line",
+        "Part 2"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text",
+        "Part 2"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Overrides Add Column Override"
+       ],
+       [
+        "div",
+        "os-param-array os-param-container os-param-query-list-resize os-param-selection-",
+        "Overrides Add Column Override"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Overrides"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow",
+        "Overrides"
+       ],
+       [
+        "button",
+        "btn btn-secondary os-param-button os-param-array-add-button os-no-shrink ng-star",
+        "Add Column Override"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "shot",
+    "name": "p2"
+   },
+   "ok": true,
+   "ti": 65305,
+   "shot": "/root/live-scratch/uipshots/cl140-p2-only-p2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Cut list 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Select all frames",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Frames",
+       "kind": "query",
+       "items": [
+        "Part 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Overrides",
+       "kind": "other",
+       "text": "Overrides Add Column Override",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Cut list 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Select all frames",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Frames",
+        "kind": "query",
+        "items": [
+         "Part 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Overrides",
+        "kind": "other",
+        "text": "Overrides Add Column Override",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JWD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Cut list 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Composite parts (1)"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 67360,
+   "te": 67360
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 67360,
+   "tmove": 67405,
+   "moves": 1,
+   "tdown": 67691,
+   "at": [
+    424,
+    93
+   ],
+   "atExact": [
+    424,
+    93
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Cut list 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Composite parts (1)"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 69717,
+   "te": 69717
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 69717,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Cut list 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Composite parts (1)"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 74057,
+   "te": 74057
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2000
+   },
+   "ok": true,
+   "ti": 74057,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Cut list 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Composite parts (1)"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 77923,
+   "te": 77923,
+   "liveRead": [
+    {
+     "read": "attrs",
+     "result": {
+      "attributes": [
+       {
+        "attributes": [
+         {
+          "name": "frameProfile",
+          "value": {
+           "Description": "1001",
+           "Standard": "8020"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -12.7,
+         -12.7,
+         100,
+         12.7,
+         12.7
+        ],
+        "sketch": false,
+        "type": "BODY"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameProfile",
+          "value": {
+           "Description": "1001",
+           "Standard": "8020"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -12.7,
+         12.7,
+         12.7,
+         12.7
+        ],
+        "sketch": false,
+        "type": "BODY"
+       },
+       {
+        "attributes": [
+         {
+          "name": "cutlist",
+          "value": {
+           "featureId": [
+            "FMe5wq6vH1w5iBc_1"
+           ],
+           "table": {
+            "columnDefinitions": [
+             {
+              "id": "Item",
+              "name": "Item"
+             },
+             {
+              "id": "Qty",
+              "name": "Qty"
+             },
+             {
+              "id": "Standard",
+              "name": "Standard"
+             },
+             {
+              "id": "Description",
+              "name": "Description"
+             },
+             {
+              "id": "Length",
+              "name": "Length"
+             },
+             {
+              "id": "Angle 1",
+              "name": "Angle 1"
+             },
+             {
+              "id": "Angle 2",
+              "name": "Angle 2"
+             }
+            ],
+            "entities": {
+             "compositePartType": "OPEN",
+             "queryType": "COMPOSITE_PART_TYPE_FITLER",
+             "subquery": {
+              "entityType": "BODY",
+              "featureId": [
+               "FMe5wq6vH1w5iBc_1"
+              ],
+              "queryType": "CREATED_BY"
+             }
+            },
+            "rows": [
+             {
+              "columnIdToCell": {
+               "Angle 1": 0,
+               "Angle 2": 0.7853981633974483,
+               "Description": "1001",
+               "Item": 1,
+               "Length": 0.07270000000000001,
+               "Qty": 1,
+               "Standard": "8020"
+              },
+              "entities": {
+               "queryType": "UNION",
+               "subqueries": [
+                {
+                 "lastOperationId": [
+                  "FopDy7w5SZPYbDF_0",
+                  "cleanup",
+                  "opDelete"
+                 ],
+                 "queryType": "TRACKING",
+                 "subquery1": [
+                  {
+                   "queryType": "TRANSIENT",
+                   "transientId": "JWD"
+                  }
+                 ]
+                },
+                {
+                 "queryType": "UNION",
+                 "subqueries": [
+                  {
+                   "queryType": "TRANSIENT",
+                   "transientId": "JWD"
+                  }
+                 ]
+                }
+               ]
+              }
+             }
+            ],
+            "title": "Cutlist"
+           }
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -12.7,
+         12.7,
+         12.7,
+         12.7
+        ],
+        "sketch": false,
+        "type": "BODY"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "isCompositeTerminus": false,
+           "isFrameTerminus": true,
+           "isStart": false,
+           "topologyType": "CAP_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         100,
+         -12.7,
+         -12.7,
+         100,
+         12.7,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -2.6035,
+         -2.6035,
+         -2.6035,
+         100,
+         2.6035,
+         2.6035
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.3561,
+         -5.334,
+         12.7,
+         100,
+         -4.3561,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.3561,
+         -6.4748,
+         10.4902,
+         100,
+         -4.3561,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.0156,
+         -7.1932,
+         5.5781,
+         100,
+         -4.0156,
+         8.7558
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         3.2512,
+         -4.3561,
+         10.4902,
+         100,
+         -3.2512,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -1.7705,
+         -1.7705,
+         4.6482,
+         100,
+         1.7705,
+         4.6482
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         5.5781,
+         -8.7558,
+         4.0156,
+         100,
+         -5.5781,
+         7.1932
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.6482,
+         -4.6482,
+         -1.7705,
+         100,
+         -4.6482,
+         1.7705
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         10.4902,
+         -10.4902,
+         -6.4748,
+         100,
+         -10.4902,
+         6.4748
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         10.5918,
+         -12.7,
+         10.5918,
+         100,
+         -10.5918,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         9.5758,
+         -10.5918,
+         12.192,
+         100,
+         -9.5758,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         5.334,
+         -6.35,
+         12.192,
+         100,
+         -5.334,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.192,
+         -12.7,
+         9.5758,
+         100,
+         -12.192,
+         10.5918
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.192,
+         -12.7,
+         5.334,
+         100,
+         -12.192,
+         6.35
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         5.5781,
+         -8.7558,
+         -7.1932,
+         100,
+         -5.5781,
+         -4.0156
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.192,
+         -12.7,
+         -6.35,
+         100,
+         -12.192,
+         -5.334
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.192,
+         -12.7,
+         -10.5918,
+         100,
+         -12.192,
+         -9.5758
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         10.5918,
+         -12.7,
+         -12.7,
+         100,
+         -10.5918,
+         -10.5918
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -1.7705,
+         -1.7705,
+         -4.6482,
+         100,
+         1.7705,
+         -4.6482
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.0156,
+         -7.1932,
+         -8.7558,
+         100,
+         -4.0156,
+         -5.5781
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.334,
+         4.3561,
+         12.7,
+         100,
+         5.334,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.5918,
+         9.5758,
+         12.192,
+         100,
+         10.5918,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         10.5918,
+         10.5918,
+         100,
+         12.7,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -8.7558,
+         5.5781,
+         4.0156,
+         100,
+         8.7558,
+         7.1932
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.192,
+         5.334,
+         100,
+         12.7,
+         6.35
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.192,
+         9.5758,
+         100,
+         12.7,
+         10.5918
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.1932,
+         4.0156,
+         5.5781,
+         100,
+         7.1932,
+         8.7558
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.35,
+         5.334,
+         12.192,
+         100,
+         6.35,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.4748,
+         4.3561,
+         10.4902,
+         100,
+         6.4748,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.3561,
+         3.2512,
+         10.4902,
+         100,
+         4.3561,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.192,
+         -10.5918,
+         100,
+         12.7,
+         -9.5758
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.192,
+         -6.35,
+         100,
+         12.7,
+         -5.334
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.4902,
+         10.4902,
+         -6.4748,
+         100,
+         10.4902,
+         6.4748
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.6482,
+         4.6482,
+         -1.7705,
+         100,
+         4.6482,
+         1.7705
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -8.7558,
+         5.5781,
+         -7.1932,
+         100,
+         8.7558,
+         -4.0156
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.1932,
+         4.0156,
+         -8.7558,
+         100,
+         7.1932,
+         -5.5781
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         10.5918,
+         -12.7,
+         100,
+         12.7,
+         -10.5918
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.4748,
+         -6.4748,
+         -10.4902,
+         100,
+         6.4748,
+         -10.4902
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         6.35,
+         -9.5758,
+         -12.7,
+         100,
+         -6.35,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         9.5758,
+         -10.5918,
+         -12.7,
+         100,
+         -9.5758,
+         -12.192
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         5.334,
+         -6.35,
+         -12.7,
+         100,
+         -5.334,
+         -12.192
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.35,
+         5.334,
+         -12.7,
+         100,
+         6.35,
+         -12.192
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         6.35,
+         -9.5758,
+         12.7,
+         100,
+         -6.35,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -12.7,
+         6.35,
+         100,
+         -12.7,
+         9.5758
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -12.7,
+         -9.5758,
+         100,
+         -12.7,
+         -6.35
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.334,
+         -5.334,
+         -12.7,
+         100,
+         5.334,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -9.5758,
+         6.35,
+         -12.7,
+         100,
+         9.5758,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.7,
+         -9.5758,
+         100,
+         12.7,
+         -6.35
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.7,
+         6.35,
+         100,
+         12.7,
+         9.5758
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -9.5758,
+         6.35,
+         12.7,
+         100,
+         9.5758,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         8.7558,
+         -10.4902,
+         6.4748,
+         100,
+         -8.7558,
+         7.4908
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         6.4748,
+         -7.4908,
+         8.7558,
+         100,
+         -6.4748,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.4908,
+         6.4748,
+         8.7558,
+         100,
+         7.4908,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.4902,
+         8.7558,
+         6.4748,
+         100,
+         10.4902,
+         7.4908
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.4902,
+         8.7558,
+         -7.4908,
+         100,
+         10.4902,
+         -6.4748
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.4908,
+         6.4748,
+         -10.4902,
+         100,
+         7.4908,
+         -8.7558
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         6.4748,
+         -7.4908,
+         -10.4902,
+         100,
+         -6.4748,
+         -8.7558
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         8.7558,
+         -10.4902,
+         -7.4908,
+         100,
+         -8.7558,
+         -6.4748
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.6482,
+         -5.5781,
+         1.7705,
+         100,
+         -4.6482,
+         4.0156
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         1.7705,
+         -4.0156,
+         4.6482,
+         100,
+         -1.7705,
+         5.5781
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.0156,
+         1.7705,
+         4.6482,
+         100,
+         4.0156,
+         5.5781
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.5781,
+         4.6482,
+         1.7705,
+         100,
+         5.5781,
+         4.0156
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.5781,
+         4.6482,
+         -4.0156,
+         100,
+         5.5781,
+         -1.7705
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.6482,
+         -5.5781,
+         -4.0156,
+         100,
+         -4.6482,
+         -1.7705
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         1.7705,
+         -4.0156,
+         -5.5781,
+         100,
+         -1.7705,
+         -4.6482
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.0156,
+         1.7705,
+         -5.5781,
+         100,
+         4.0156,
+         -4.6482
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.5918,
+         9.5758,
+         -12.7,
+         100,
+         10.5918,
+         -12.192
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -12.7,
+         -5.334,
+         100,
+         -12.7,
+         5.334
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.7,
+         -5.334,
+         100,
+         12.7,
+         5.334
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "isCompositeTerminus": false,
+           "isFrameTerminus": true,
+           "isStart": true,
+           "topologyType": "CAP_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -12.7,
+         12.7,
+         -60,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -2.6035,
+         -60,
+         -2.6035,
+         2.6035,
+         2.6035,
+         2.6035
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.3561,
+         -60,
+         12.7,
+         5.334,
+         -4.3561,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.3561,
+         -60,
+         10.4902,
+         6.4748,
+         -4.3561,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.0156,
+         -60,
+         5.5781,
+         7.1932,
+         -4.0156,
+         8.7558
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         3.2512,
+         -60,
+         10.4902,
+         4.3561,
+         -3.2512,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -1.7705,
+         -60,
+         4.6482,
+         1.7705,
+         1.7705,
+         4.6482
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         5.5781,
+         -60,
+         4.0156,
+         8.7558,
+         -5.5781,
+         7.1932
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.6482,
+         -60,
+         -1.7705,
+         4.6482,
+         -4.6482,
+         1.7705
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         10.4902,
+         -60,
+         -6.4748,
+         10.4902,
+         -10.4902,
+         6.4748
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         10.5918,
+         -60,
+         10.5918,
+         12.7,
+         -10.5918,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         9.5758,
+         -60,
+         12.192,
+         10.5918,
+         -9.5758,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         5.334,
+         -60,
+         12.192,
+         6.35,
+         -5.334,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.192,
+         -60,
+         9.5758,
+         12.7,
+         -12.192,
+         10.5918
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.192,
+         -60,
+         5.334,
+         12.7,
+         -12.192,
+         6.35
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         5.5781,
+         -60,
+         -7.1932,
+         8.7558,
+         -5.5781,
+         -4.0156
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.192,
+         -60,
+         -6.35,
+         12.7,
+         -12.192,
+         -5.334
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.192,
+         -60,
+         -10.5918,
+         12.7,
+         -12.192,
+         -9.5758
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         10.5918,
+         -60,
+         -12.7,
+         12.7,
+         -10.5918,
+         -10.5918
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -1.7705,
+         -60,
+         -4.6482,
+         1.7705,
+         1.7705,
+         -4.6482
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.0156,
+         -60,
+         -8.7558,
+         7.1932,
+         -4.0156,
+         -5.5781
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.334,
+         -60,
+         12.7,
+         -4.3561,
+         5.334,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.5918,
+         -60,
+         12.192,
+         -9.5758,
+         10.5918,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         10.5918,
+         -10.5918,
+         12.7,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -8.7558,
+         -60,
+         4.0156,
+         -5.5781,
+         8.7558,
+         7.1932
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         5.334,
+         -12.192,
+         12.7,
+         6.35
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         9.5758,
+         -12.192,
+         12.7,
+         10.5918
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.1932,
+         -60,
+         5.5781,
+         -4.0156,
+         7.1932,
+         8.7558
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.35,
+         -60,
+         12.192,
+         -5.334,
+         6.35,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.4748,
+         -60,
+         10.4902,
+         -4.3561,
+         6.4748,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.3561,
+         -60,
+         10.4902,
+         -3.2512,
+         4.3561,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -10.5918,
+         -12.192,
+         12.7,
+         -9.5758
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -6.35,
+         -12.192,
+         12.7,
+         -5.334
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.4902,
+         -60,
+         -6.4748,
+         -10.4902,
+         10.4902,
+         6.4748
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.6482,
+         -60,
+         -1.7705,
+         -4.6482,
+         4.6482,
+         1.7705
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -8.7558,
+         -60,
+         -7.1932,
+         -5.5781,
+         8.7558,
+         -4.0156
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.1932,
+         -60,
+         -8.7558,
+         -4.0156,
+         7.1932,
+         -5.5781
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -12.7,
+         -10.5918,
+         12.7,
+         -10.5918
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.4748,
+         -60,
+         -10.4902,
+         6.4748,
+         6.4748,
+         -10.4902
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         6.35,
+         -60,
+         -12.7,
+         9.5758,
+         -6.35,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         9.5758,
+         -60,
+         -12.7,
+         10.5918,
+         -9.5758,
+         -12.192
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         5.334,
+         -60,
+         -12.7,
+         6.35,
+         -5.334,
+         -12.192
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.35,
+         -60,
+         -12.7,
+         -5.334,
+         6.35,
+         -12.192
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         6.35,
+         -60,
+         12.7,
+         9.5758,
+         -6.35,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -60,
+         6.35,
+         12.7,
+         -12.7,
+         9.5758
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -60,
+         -9.5758,
+         12.7,
+         -12.7,
+         -6.35
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.334,
+         -60,
+         -12.7,
+         5.334,
+         5.334,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -9.5758,
+         -60,
+         -12.7,
+         -6.35,
+         9.5758,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -9.5758,
+         -12.7,
+         12.7,
+         -6.35
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         6.35,
+         -12.7,
+         12.7,
+         9.5758
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -9.5758,
+         -60,
+         12.7,
+         -6.35,
+         9.5758,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         8.7558,
+         -60,
+         6.4748,
+         10.4902,
+         -8.7558,
+         7.4908
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         6.4748,
+         -60,
+         8.7558,
+         7.4908,
+         -6.4748,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.4908,
+         -60,
+         8.7558,
+         -6.4748,
+         7.4908,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.4902,
+         -60,
+         6.4748,
+         -8.7558,
+         10.4902,
+         7.4908
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.4902,
+         -60,
+         -7.4908,
+         -8.7558,
+         10.4902,
+         -6.4748
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.4908,
+         -60,
+         -10.4902,
+         -6.4748,
+         7.4908,
+         -8.7558
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         6.4748,
+         -60,
+         -10.4902,
+         7.4908,
+         -6.4748,
+         -8.7558
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         8.7558,
+         -60,
+         -7.4908,
+         10.4902,
+         -8.7558,
+         -6.4748
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.6482,
+         -60,
+         1.7705,
+         5.5781,
+         -4.6482,
+         4.0156
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         1.7705,
+         -60,
+         4.6482,
+         4.0156,
+         -1.7705,
+         5.5781
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.0156,
+         -60,
+         4.6482,
+         -1.7705,
+         4.0156,
+         5.5781
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.5781,
+         -60,
+         1.7705,
+         -4.6482,
+         5.5781,
+         4.0156
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.5781,
+         -60,
+         -4.0156,
+         -4.6482,
+         5.5781,
+         -1.7705
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         4.6482,
+         -60,
+         -4.0156,
+         5.5781,
+         -4.6482,
+         -1.7705
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         1.7705,
+         -60,
+         -5.5781,
+         4.0156,
+         -1.7705,
+         -4.6482
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.0156,
+         -60,
+         -5.5781,
+         -1.7705,
+         4.0156,
+         -4.6482
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.5918,
+         -60,
+         -12.7,
+         -9.5758,
+         10.5918,
+         -12.192
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -60,
+         -5.334,
+         12.7,
+         -12.7,
+         5.334
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -5.334,
+         -12.7,
+         12.7,
+         5.334
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "isCompositeTerminus": false,
+           "isFrameTerminus": false,
+           "isStart": true,
+           "topologyType": "CAP_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -12.7,
+         -12.7,
+         12.7,
+         12.7,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "isCompositeTerminus": false,
+           "isFrameTerminus": false,
+           "isStart": false,
+           "topologyType": "CAP_FACE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -12.7,
+         -12.7,
+         12.7,
+         12.7,
+         12.7
+        ],
+        "sketch": false,
+        "type": "FACE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.3561,
+         -4.3561,
+         12.7,
+         100,
+         -4.3561,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         5.334,
+         -5.334,
+         12.7,
+         100,
+         -5.334,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.3561,
+         -4.3561,
+         10.4902,
+         100,
+         -4.3561,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         6.4748,
+         -6.4748,
+         10.4902,
+         100,
+         -6.4748,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         7.1932,
+         -7.1932,
+         8.7558,
+         100,
+         -7.1932,
+         8.7558
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.0156,
+         -4.0156,
+         5.5781,
+         100,
+         -4.0156,
+         5.5781
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         1.7705,
+         -1.7705,
+         4.6482,
+         100,
+         -1.7705,
+         4.6482
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -1.7705,
+         1.7705,
+         4.6482,
+         100,
+         1.7705,
+         4.6482
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         8.7558,
+         -8.7558,
+         7.1932,
+         100,
+         -8.7558,
+         7.1932
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         5.5781,
+         -5.5781,
+         4.0156,
+         100,
+         -5.5781,
+         4.0156
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.6482,
+         -4.6482,
+         1.7705,
+         100,
+         -4.6482,
+         1.7705
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.6482,
+         -4.6482,
+         -1.7705,
+         100,
+         -4.6482,
+         -1.7705
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         10.4902,
+         -10.4902,
+         6.4748,
+         100,
+         -10.4902,
+         6.4748
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         10.4902,
+         -10.4902,
+         -6.4748,
+         100,
+         -10.4902,
+         -6.4748
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -12.7,
+         5.334,
+         100,
+         -12.7,
+         5.334
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         10.5918,
+         -10.5918,
+         12.7,
+         100,
+         -10.5918,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -12.7,
+         10.5918,
+         100,
+         -12.7,
+         10.5918
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         9.5758,
+         -9.5758,
+         12.7,
+         100,
+         -9.5758,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         6.35,
+         -6.35,
+         12.7,
+         100,
+         -6.35,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -12.7,
+         9.5758,
+         100,
+         -12.7,
+         9.5758
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -12.7,
+         6.35,
+         100,
+         -12.7,
+         6.35
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         8.7558,
+         -8.7558,
+         -7.1932,
+         100,
+         -8.7558,
+         -7.1932
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         5.5781,
+         -5.5781,
+         -4.0156,
+         100,
+         -5.5781,
+         -4.0156
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -12.7,
+         -5.334,
+         100,
+         -12.7,
+         -5.334
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -12.7,
+         -6.35,
+         100,
+         -12.7,
+         -6.35
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -12.7,
+         -10.5918,
+         100,
+         -12.7,
+         -10.5918
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -12.7,
+         -9.5758,
+         100,
+         -12.7,
+         -9.5758
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         10.5918,
+         -10.5918,
+         -12.7,
+         100,
+         -10.5918,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         1.7705,
+         -1.7705,
+         -4.6482,
+         100,
+         -1.7705,
+         -4.6482
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -1.7705,
+         1.7705,
+         -4.6482,
+         100,
+         1.7705,
+         -4.6482
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         7.1932,
+         -7.1932,
+         -8.7558,
+         100,
+         -7.1932,
+         -8.7558
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.0156,
+         -4.0156,
+         -5.5781,
+         100,
+         -4.0156,
+         -5.5781
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.3561,
+         4.3561,
+         12.7,
+         100,
+         4.3561,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.334,
+         5.334,
+         12.7,
+         100,
+         5.334,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.5918,
+         10.5918,
+         12.7,
+         100,
+         10.5918,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -9.5758,
+         9.5758,
+         12.7,
+         100,
+         9.5758,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.7,
+         10.5918,
+         100,
+         12.7,
+         10.5918
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -8.7558,
+         8.7558,
+         7.1932,
+         100,
+         8.7558,
+         7.1932
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.5781,
+         5.5781,
+         4.0156,
+         100,
+         5.5781,
+         4.0156
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.7,
+         6.35,
+         100,
+         12.7,
+         6.35
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.7,
+         5.334,
+         100,
+         12.7,
+         5.334
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.7,
+         9.5758,
+         100,
+         12.7,
+         9.5758
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.1932,
+         7.1932,
+         8.7558,
+         100,
+         7.1932,
+         8.7558
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.0156,
+         4.0156,
+         5.5781,
+         100,
+         4.0156,
+         5.5781
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.35,
+         6.35,
+         12.7,
+         100,
+         6.35,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.3561,
+         4.3561,
+         10.4902,
+         100,
+         4.3561,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.4748,
+         6.4748,
+         10.4902,
+         100,
+         6.4748,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.7,
+         -10.5918,
+         100,
+         12.7,
+         -10.5918
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.7,
+         -9.5758,
+         100,
+         12.7,
+         -9.5758
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.7,
+         -6.35,
+         100,
+         12.7,
+         -6.35
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         12.7,
+         -5.334,
+         100,
+         12.7,
+         -5.334
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.4902,
+         10.4902,
+         6.4748,
+         100,
+         10.4902,
+         6.4748
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.4902,
+         10.4902,
+         -6.4748,
+         100,
+         10.4902,
+         -6.4748
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.6482,
+         4.6482,
+         1.7705,
+         100,
+         4.6482,
+         1.7705
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.6482,
+         4.6482,
+         -1.7705,
+         100,
+         4.6482,
+         -1.7705
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -8.7558,
+         8.7558,
+         -7.1932,
+         100,
+         8.7558,
+         -7.1932
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.5781,
+         5.5781,
+         -4.0156,
+         100,
+         5.5781,
+         -4.0156
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.1932,
+         7.1932,
+         -8.7558,
+         100,
+         7.1932,
+         -8.7558
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.0156,
+         4.0156,
+         -5.5781,
+         100,
+         4.0156,
+         -5.5781
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.5918,
+         10.5918,
+         -12.7,
+         100,
+         10.5918,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         6.4748,
+         -6.4748,
+         -10.4902,
+         100,
+         -6.4748,
+         -10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.4748,
+         6.4748,
+         -10.4902,
+         100,
+         6.4748,
+         -10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         9.5758,
+         -9.5758,
+         -12.7,
+         100,
+         -9.5758,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         6.35,
+         -6.35,
+         -12.7,
+         100,
+         -6.35,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         5.334,
+         -5.334,
+         -12.7,
+         100,
+         -5.334,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.35,
+         6.35,
+         -12.7,
+         100,
+         6.35,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.334,
+         5.334,
+         -12.7,
+         100,
+         5.334,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -9.5758,
+         9.5758,
+         -12.7,
+         100,
+         9.5758,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.3561,
+         -60,
+         12.7,
+         4.3561,
+         -4.3561,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         5.334,
+         -60,
+         12.7,
+         5.334,
+         -5.334,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.3561,
+         -60,
+         10.4902,
+         4.3561,
+         -4.3561,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         6.4748,
+         -60,
+         10.4902,
+         6.4748,
+         -6.4748,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         7.1932,
+         -60,
+         8.7558,
+         7.1932,
+         -7.1932,
+         8.7558
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.0156,
+         -60,
+         5.5781,
+         4.0156,
+         -4.0156,
+         5.5781
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         1.7705,
+         -60,
+         4.6482,
+         1.7705,
+         -1.7705,
+         4.6482
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -1.7705,
+         -60,
+         4.6482,
+         -1.7705,
+         1.7705,
+         4.6482
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         8.7558,
+         -60,
+         7.1932,
+         8.7558,
+         -8.7558,
+         7.1932
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         5.5781,
+         -60,
+         4.0156,
+         5.5781,
+         -5.5781,
+         4.0156
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.6482,
+         -60,
+         1.7705,
+         4.6482,
+         -4.6482,
+         1.7705
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.6482,
+         -60,
+         -1.7705,
+         4.6482,
+         -4.6482,
+         -1.7705
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         10.4902,
+         -60,
+         6.4748,
+         10.4902,
+         -10.4902,
+         6.4748
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         10.4902,
+         -60,
+         -6.4748,
+         10.4902,
+         -10.4902,
+         -6.4748
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -60,
+         5.334,
+         12.7,
+         -12.7,
+         5.334
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         10.5918,
+         -60,
+         12.7,
+         10.5918,
+         -10.5918,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -60,
+         10.5918,
+         12.7,
+         -12.7,
+         10.5918
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         9.5758,
+         -60,
+         12.7,
+         9.5758,
+         -9.5758,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         6.35,
+         -60,
+         12.7,
+         6.35,
+         -6.35,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -60,
+         9.5758,
+         12.7,
+         -12.7,
+         9.5758
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -60,
+         6.35,
+         12.7,
+         -12.7,
+         6.35
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         8.7558,
+         -60,
+         -7.1932,
+         8.7558,
+         -8.7558,
+         -7.1932
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         5.5781,
+         -60,
+         -4.0156,
+         5.5781,
+         -5.5781,
+         -4.0156
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -60,
+         -5.334,
+         12.7,
+         -12.7,
+         -5.334
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -60,
+         -6.35,
+         12.7,
+         -12.7,
+         -6.35
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -60,
+         -10.5918,
+         12.7,
+         -12.7,
+         -10.5918
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         12.7,
+         -60,
+         -9.5758,
+         12.7,
+         -12.7,
+         -9.5758
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         10.5918,
+         -60,
+         -12.7,
+         10.5918,
+         -10.5918,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         1.7705,
+         -60,
+         -4.6482,
+         1.7705,
+         -1.7705,
+         -4.6482
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -1.7705,
+         -60,
+         -4.6482,
+         -1.7705,
+         1.7705,
+         -4.6482
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         7.1932,
+         -60,
+         -8.7558,
+         7.1932,
+         -7.1932,
+         -8.7558
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         4.0156,
+         -60,
+         -5.5781,
+         4.0156,
+         -4.0156,
+         -5.5781
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.3561,
+         -60,
+         12.7,
+         -4.3561,
+         4.3561,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.334,
+         -60,
+         12.7,
+         -5.334,
+         5.334,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.5918,
+         -60,
+         12.7,
+         -10.5918,
+         10.5918,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -9.5758,
+         -60,
+         12.7,
+         -9.5758,
+         9.5758,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         10.5918,
+         -12.7,
+         12.7,
+         10.5918
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -8.7558,
+         -60,
+         7.1932,
+         -8.7558,
+         8.7558,
+         7.1932
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.5781,
+         -60,
+         4.0156,
+         -5.5781,
+         5.5781,
+         4.0156
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         6.35,
+         -12.7,
+         12.7,
+         6.35
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         5.334,
+         -12.7,
+         12.7,
+         5.334
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         9.5758,
+         -12.7,
+         12.7,
+         9.5758
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.1932,
+         -60,
+         8.7558,
+         -7.1932,
+         7.1932,
+         8.7558
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.0156,
+         -60,
+         5.5781,
+         -4.0156,
+         4.0156,
+         5.5781
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.35,
+         -60,
+         12.7,
+         -6.35,
+         6.35,
+         12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.3561,
+         -60,
+         10.4902,
+         -4.3561,
+         4.3561,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.4748,
+         -60,
+         10.4902,
+         -6.4748,
+         6.4748,
+         10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -10.5918,
+         -12.7,
+         12.7,
+         -10.5918
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -9.5758,
+         -12.7,
+         12.7,
+         -9.5758
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -6.35,
+         -12.7,
+         12.7,
+         -6.35
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -12.7,
+         -60,
+         -5.334,
+         -12.7,
+         12.7,
+         -5.334
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.4902,
+         -60,
+         6.4748,
+         -10.4902,
+         10.4902,
+         6.4748
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.4902,
+         -60,
+         -6.4748,
+         -10.4902,
+         10.4902,
+         -6.4748
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.6482,
+         -60,
+         1.7705,
+         -4.6482,
+         4.6482,
+         1.7705
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.6482,
+         -60,
+         -1.7705,
+         -4.6482,
+         4.6482,
+         -1.7705
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -8.7558,
+         -60,
+         -7.1932,
+         -8.7558,
+         8.7558,
+         -7.1932
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.5781,
+         -60,
+         -4.0156,
+         -5.5781,
+         5.5781,
+         -4.0156
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -7.1932,
+         -60,
+         -8.7558,
+         -7.1932,
+         7.1932,
+         -8.7558
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -4.0156,
+         -60,
+         -5.5781,
+         -4.0156,
+         4.0156,
+         -5.5781
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -10.5918,
+         -60,
+         -12.7,
+         -10.5918,
+         10.5918,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         6.4748,
+         -60,
+         -10.4902,
+         6.4748,
+         -6.4748,
+         -10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.4748,
+         -60,
+         -10.4902,
+         -6.4748,
+         6.4748,
+         -10.4902
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         9.5758,
+         -60,
+         -12.7,
+         9.5758,
+         -9.5758,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         6.35,
+         -60,
+         -12.7,
+         6.35,
+         -6.35,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         5.334,
+         -60,
+         -12.7,
+         5.334,
+         -5.334,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -6.35,
+         -60,
+         -12.7,
+         -6.35,
+         6.35,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -5.334,
+         -60,
+         -12.7,
+         -5.334,
+         5.334,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       },
+       {
+        "attributes": [
+         {
+          "name": "frameTopology",
+          "value": {
+           "topologyType": "SWEPT_EDGE"
+          }
+         }
+        ],
+        "bbox": [
+         -9.5758,
+         -60,
+         -12.7,
+         -9.5758,
+         9.5758,
+         -12.7
+        ],
+        "sketch": false,
+        "type": "EDGE"
+       }
+      ]
+     }
+    },
+    {
+     "read": "topo",
+     "result": {
+      "bodies": [
+       {
+        "bbox": [
+         -12.7,
+         -12.7,
+         -12.7,
+         100,
+         12.7,
+         12.7
+        ],
+        "edges": 206,
+        "faceTypes": {
+         "CYLINDER": 39,
+         "PLANE": 32
+        },
+        "faces": 71,
+        "name": "Part 1",
+        "solid": true,
+        "volume": 32936.1503
+       },
+       {
+        "bbox": [
+         -12.7,
+         -60,
+         -12.7,
+         12.7,
+         12.7,
+         12.7
+        ],
+        "edges": 206,
+        "faceTypes": {
+         "CYLINDER": 39,
+         "PLANE": 32
+        },
+        "faces": 71,
+        "name": "Part 2",
+        "solid": true,
+        "volume": 19761.7092
+       }
+      ]
+     }
+    },
+    {
+     "read": "fep",
+     "result": {
+      "features": [
+       {
+        "name": "Frame 1",
+        "type": "frame",
+        "status": "OK",
+        "params": {
+         "profileSketch": null,
+         "selections": "#2",
+         "lockProfile": false,
+         "profileLockFaces": "#0",
+         "mergeTangentSegments": true,
+         "angle": "0 deg",
+         "mirrorProfile": false,
+         "angleReference": "#0",
+         "defaultCornerType": "MITER",
+         "defaultButtFlip": false,
+         "cornerOverrides": null,
+         "trim": false,
+         "trimPlanes": "#0",
+         "trimBodies": "#0",
+         "index": "4"
+        }
+       },
+       {
+        "name": "Cut list 1",
+        "type": "cutlist",
+        "status": "OK",
+        "params": {
+         "selectAllFrames": false,
+         "frames": "#1",
+         "columnOverrides": null
+        }
+       }
+      ]
+     }
+    },
+    {
+     "read": "ferr",
+     "result": {
+      "notOk": []
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "shot",
+    "name": "p2"
+   },
+   "ok": true,
+   "ti": 88440,
+   "shot": "/root/live-scratch/uipshots/cl140-p2-only-p2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Frame 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Cut list 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Cut list 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Composite parts (1)"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      10.156,
+      4.059,
+      -2.706
+     ],
+     "eye_mm": [
+      83.947,
+      -123.75,
+      82.5
+     ],
+     "width_mm": 473.078,
+     "height_mm": 250.536,
+     "mmPerPixel": 0.282772,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 90503,
+   "te": 90503
+  }
+ ],
+ "t0_epoch_ms": 1796362756879
+}
