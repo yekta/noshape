@@ -1,0 +1,3663 @@
+{
+ "scenario": "tg166-frame-pick",
+ "recorded": "2026-12-04T22:32:00.980Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "b295c3f2bf08bc91572ac6ca",
+  "start": "block",
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Tag"
+    }
+   },
+   "ok": true,
+   "ti": 24231,
+   "tmove": 24276,
+   "moves": 1,
+   "tdown": 24578,
+   "at": [
+    1369,
+    58
+   ],
+   "atExact": [
+    1368.515625,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Sketch profile",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 27325,
+   "te": 27325
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "dialog"
+   },
+   "ok": true,
+   "ti": 27325,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Sketch profile",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 31706,
+   "te": 31706
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 31706,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Sketch profile",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 34459,
+   "te": 34459
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "*",
+     "pick": "Frame"
+    }
+   },
+   "ok": true,
+   "ti": 34459,
+   "tmove": 34544,
+   "moves": 2,
+   "tdown": 34914,
+   "at": [
+    343,
+    121
+   ],
+   "atExact": [
+    343,
+    121
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 38403,
+   "te": 38403
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 38403,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 41149,
+   "te": 41149,
+   "liveRead": [
+    {
+     "read": "dlgdom",
+     "result": {
+      "text": "Tag 1 Frame Sketch profile Additional alignment points Standard Description Additional columns Add Column Show default points",
+      "arr": [
+       [
+        "os-param-array os-param-container os-param-query-list-resize os-param-selection-list ng-star-inserte",
+        "Additional columns Add Column"
+       ],
+       [
+        "os-param-query-list-scroll-box os-param-array-list ng-star-inserted",
+        "Additional columns Add Column"
+       ],
+       [
+        "btn btn-secondary os-param-button os-param-array-add-button os-no-shrink ng-star-inserted",
+        "Add Column"
+       ]
+      ],
+      "items": [
+       [
+        "div",
+        "ns-dialog-title-container has-regen-error",
+        "Tag 1"
+       ],
+       [
+        "span",
+        "ns-dialog-title has-regen-error",
+        "Tag 1"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Frame Sketch profile"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-select ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "div",
+        "select-container-wrapper",
+        "Frame"
+       ],
+       [
+        "osx-select",
+        "select-input",
+        "Frame"
+       ],
+       [
+        "div",
+        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+        "Frame"
+       ],
+       [
+        "div",
+        "osx-select-match os-select-match btn-default-focus",
+        "Frame"
+       ],
+       [
+        "span",
+        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+        "Frame"
+       ],
+       [
+        "span",
+        "os-select-match-text float-start ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "span",
+        "",
+        "Frame"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Sketch profile"
+       ],
+       [
+        "osx-query-list-parameter",
+        "ng-star-inserted",
+        "Sketch profile"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
+        "Sketch profile"
+       ],
+       [
+        "div",
+        "os-row os-grow ng-star-inserted",
+        "Sketch profile"
+       ],
+       [
+        "div",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
+        "Sketch profile"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Sketch profile"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow",
+        "Sketch profile"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Additional alignment points"
+       ],
+       [
+        "div",
+        "os-param-group-collapsible-container ng-star-inserted",
+        "Additional alignment points"
+       ],
+       [
+        "div",
+        "os-param-group-header",
+        "Additional alignment points"
+       ],
+       [
+        "span",
+        "os-param-group-name ng-star-inserted",
+        "Additional alignment points"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "osx-string-parameter",
+        "ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Description"
+       ],
+       [
+        "osx-string-parameter",
+        "ng-star-inserted",
+        "Description"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Description"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "Description"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Additional columns Add Column"
+       ],
+       [
+        "div",
+        "os-param-array os-param-container os-param-query-list-resize os-param-selection-",
+        "Additional columns Add Column"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Additional columns"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow",
+        "Additional columns"
+       ],
+       [
+        "button",
+        "btn btn-secondary os-param-button os-param-array-add-button os-no-shrink ng-star",
+        "Add Column"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "osx-boolean-parameter",
+        "ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "span",
+        "os-param-checkbox-label ng-star-inserted",
+        "Show default points"
+       ]
+      ]
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "div",
+       "os-list-item edited selected ns-list-item-error ns-user-feature",
+       "Tag 1",
+       "",
+       40,
+       326
+      ],
+      [
+       "div",
+       "ns-dialog-title-container has-regen-error",
+       "Tag 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "span",
+       "ns-dialog-title has-regen-error",
+       "Tag 1",
+       "",
+       246,
+       79
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "shot",
+    "name": "frame"
+   },
+   "ok": true,
+   "ti": 44899,
+   "shot": "/root/live-scratch/uipshots/tg166-frame-pick-frame.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 46942,
+   "te": 46942
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "feature": "Sketch 1"
+    }
+   },
+   "ok": true,
+   "ti": 46942,
+   "tmove": 47281,
+   "moves": 1,
+   "tdown": 47692,
+   "at": [
+    70,
+    287
+   ],
+   "atExact": [
+    70,
+    287
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Sketch profile",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [
+        "Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [
+         "Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Sketch 1",
+       "id": "FAgvuZAayZRza3J_0"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": true,
+       "cls": "related-highlight  ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 49863,
+   "te": 49863
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 49863,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Sketch profile",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [
+        "Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [
+         "Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Sketch 1",
+       "id": "FAgvuZAayZRza3J_0"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": true,
+       "cls": "related-highlight  ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 52616,
+   "te": 52616,
+   "liveRead": [
+    {
+     "read": "dlgdom",
+     "result": {
+      "text": "Tag 1 Frame Sketch profile Sketch 1 \u00d7 Additional alignment points Standard Description Additional columns Add Column Show default points",
+      "arr": [
+       [
+        "os-param-array os-param-container os-param-query-list-resize os-param-selection-list ng-star-inserte",
+        "Additional columns Add Column"
+       ],
+       [
+        "os-param-query-list-scroll-box os-param-array-list ng-star-inserted",
+        "Additional columns Add Column"
+       ],
+       [
+        "btn btn-secondary os-param-button os-param-array-add-button os-no-shrink ng-star-inserted",
+        "Add Column"
+       ]
+      ],
+      "items": [
+       [
+        "div",
+        "ns-dialog-title-container",
+        "Tag 1"
+       ],
+       [
+        "span",
+        "ns-dialog-title",
+        "Tag 1"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Frame Sketch profile Sketch 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-select ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "div",
+        "select-container-wrapper",
+        "Frame"
+       ],
+       [
+        "osx-select",
+        "select-input",
+        "Frame"
+       ],
+       [
+        "div",
+        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+        "Frame"
+       ],
+       [
+        "div",
+        "osx-select-match os-select-match",
+        "Frame"
+       ],
+       [
+        "span",
+        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+        "Frame"
+       ],
+       [
+        "span",
+        "os-select-match-text float-start ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "span",
+        "",
+        "Frame"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Sketch profile Sketch 1 \u00d7"
+       ],
+       [
+        "osx-query-list-parameter",
+        "ng-star-inserted",
+        "Sketch profile Sketch 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
+        "Sketch profile Sketch 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-row os-grow ng-star-inserted",
+        "Sketch profile Sketch 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
+        "Sketch profile Sketch 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Sketch profile"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow os-param-query-list-small-label",
+        "Sketch profile"
+       ],
+       [
+        "ul",
+        "os-param-list-container",
+        "Sketch 1 \u00d7"
+       ],
+       [
+        "li",
+        "os-param-selection-list-entry ng-star-inserted",
+        "Sketch 1 \u00d7"
+       ],
+       [
+        "span",
+        "os-selection-item-line",
+        "Sketch 1"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text",
+        "Sketch 1"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Additional alignment points"
+       ],
+       [
+        "div",
+        "os-param-group-collapsible-container ng-star-inserted",
+        "Additional alignment points"
+       ],
+       [
+        "div",
+        "os-param-group-header",
+        "Additional alignment points"
+       ],
+       [
+        "span",
+        "os-param-group-name ng-star-inserted",
+        "Additional alignment points"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "osx-string-parameter",
+        "ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Description"
+       ],
+       [
+        "osx-string-parameter",
+        "ng-star-inserted",
+        "Description"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Description"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "Description"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Additional columns Add Column"
+       ],
+       [
+        "div",
+        "os-param-array os-param-container os-param-query-list-resize os-param-selection-",
+        "Additional columns Add Column"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Additional columns"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow",
+        "Additional columns"
+       ],
+       [
+        "button",
+        "btn btn-secondary os-param-button os-param-array-add-button os-no-shrink ng-star",
+        "Add Column"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "osx-boolean-parameter",
+        "ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "span",
+        "os-param-checkbox-label ng-star-inserted",
+        "Show default points"
+       ]
+      ]
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "shot",
+    "name": "sketch"
+   },
+   "ok": true,
+   "ti": 56277,
+   "shot": "/root/live-scratch/uipshots/tg166-frame-pick-sketch.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Sketch profile",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [
+        "Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [
+         "Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Sketch 1",
+       "id": "FAgvuZAayZRza3J_0"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": true,
+       "cls": "related-highlight  ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 58346,
+   "te": 58346
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      20,
+      15,
+      10
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 58346,
+   "tmove": 58385,
+   "moves": 1,
+   "hover": [
+    "JHK"
+   ],
+   "tdown": 59818,
+   "at": [
+    1173,
+    482
+   ],
+   "atExact": [
+    1172.6367136732551,
+    482.12007918094974
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [
+        "Sketch 1",
+        "Extrude 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [
+         "Sketch 1",
+         "Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Sketch 1",
+       "id": "FAgvuZAayZRza3J_0"
+      },
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 1",
+       "id": "FOH5BjIXS9aThFr_0"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": true,
+       "cls": "related-highlight  ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 61885,
+   "te": 61885
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 61885,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [
+        "Sketch 1",
+        "Extrude 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [
+         "Sketch 1",
+         "Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Sketch 1",
+       "id": "FAgvuZAayZRza3J_0"
+      },
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 1",
+       "id": "FOH5BjIXS9aThFr_0"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": true,
+       "cls": "related-highlight  ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 64793,
+   "te": 64793,
+   "liveRead": [
+    {
+     "read": "dlgdom",
+     "result": {
+      "text": "Tag 1 Frame Sketch profile Sketch 1 \u00d7 Extrude 1 \u00d7 Additional alignment points Standard Description Additional columns Add Column Show default points",
+      "arr": [
+       [
+        "os-param-array os-param-container os-param-query-list-resize os-param-selection-list ng-star-inserte",
+        "Additional columns Add Column"
+       ],
+       [
+        "os-param-query-list-scroll-box os-param-array-list ng-star-inserted",
+        "Additional columns Add Column"
+       ],
+       [
+        "btn btn-secondary os-param-button os-param-array-add-button os-no-shrink ng-star-inserted",
+        "Add Column"
+       ]
+      ],
+      "items": [
+       [
+        "div",
+        "ns-dialog-title-container has-regen-error",
+        "Tag 1"
+       ],
+       [
+        "span",
+        "ns-dialog-title has-regen-error",
+        "Tag 1"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Frame Sketch profile Sketch 1 \u00d7 Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-select ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "div",
+        "select-container-wrapper",
+        "Frame"
+       ],
+       [
+        "osx-select",
+        "select-input",
+        "Frame"
+       ],
+       [
+        "div",
+        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+        "Frame"
+       ],
+       [
+        "div",
+        "osx-select-match os-select-match",
+        "Frame"
+       ],
+       [
+        "span",
+        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+        "Frame"
+       ],
+       [
+        "span",
+        "os-select-match-text float-start ng-star-inserted",
+        "Frame"
+       ],
+       [
+        "span",
+        "",
+        "Frame"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Sketch profile Sketch 1 \u00d7 Extrude 1 \u00d7"
+       ],
+       [
+        "osx-query-list-parameter",
+        "ng-star-inserted",
+        "Sketch profile Sketch 1 \u00d7 Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
+        "Sketch profile Sketch 1 \u00d7 Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-row os-grow ng-star-inserted",
+        "Sketch profile Sketch 1 \u00d7 Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
+        "Sketch profile Sketch 1 \u00d7 Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Sketch profile"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow os-param-query-list-small-label",
+        "Sketch profile"
+       ],
+       [
+        "li",
+        "os-param-selection-list-entry ng-star-inserted",
+        "Sketch 1 \u00d7"
+       ],
+       [
+        "span",
+        "os-selection-item-line",
+        "Sketch 1"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text",
+        "Sketch 1"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
+       ],
+       [
+        "li",
+        "os-param-selection-list-entry ng-star-inserted",
+        "Extrude 1 \u00d7"
+       ],
+       [
+        "span",
+        "os-selection-item-line",
+        "Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text",
+        "Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Additional alignment points"
+       ],
+       [
+        "div",
+        "os-param-group-collapsible-container ng-star-inserted",
+        "Additional alignment points"
+       ],
+       [
+        "div",
+        "os-param-group-header",
+        "Additional alignment points"
+       ],
+       [
+        "span",
+        "os-param-group-name ng-star-inserted",
+        "Additional alignment points"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "osx-string-parameter",
+        "ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "Standard"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Description"
+       ],
+       [
+        "osx-string-parameter",
+        "ng-star-inserted",
+        "Description"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Description"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "Description"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Additional columns Add Column"
+       ],
+       [
+        "div",
+        "os-param-array os-param-container os-param-query-list-resize os-param-selection-",
+        "Additional columns Add Column"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Additional columns"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow",
+        "Additional columns"
+       ],
+       [
+        "button",
+        "btn btn-secondary os-param-button os-param-array-add-button os-no-shrink ng-star",
+        "Add Column"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "osx-boolean-parameter",
+        "ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Show default points"
+       ],
+       [
+        "span",
+        "os-param-checkbox-label ng-star-inserted",
+        "Show default points"
+       ]
+      ]
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "div",
+       "os-list-item edited selected ns-list-item-error ns-user-feature",
+       "Tag 1",
+       "",
+       40,
+       326
+      ],
+      [
+       "div",
+       "ns-dialog-title-container has-regen-error",
+       "Tag 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "span",
+       "ns-dialog-title has-regen-error",
+       "Tag 1",
+       "",
+       246,
+       79
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "shot",
+    "name": "face"
+   },
+   "ok": true,
+   "ti": 68581,
+   "shot": "/root/live-scratch/uipshots/tg166-frame-pick-face.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [
+        "Sketch 1",
+        "Extrude 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [
+         "Sketch 1",
+         "Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Sketch 1",
+       "id": "FAgvuZAayZRza3J_0"
+      },
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 1",
+       "id": "FOH5BjIXS9aThFr_0"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": true,
+       "cls": "related-highlight  ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 70643,
+   "te": 70643
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 70643,
+   "pointer": {
+    "at": [
+     1172,
+     482
+    ],
+    "hover": [
+     "JHK"
+    ],
+    "element": "canvas#canvas"
+   },
+   "tdown": 70652,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 74176,
+   "te": 74176
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 74176,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 76948,
+   "te": 76948
+  }
+ ],
+ "t0_epoch_ms": 1796423496830
+}

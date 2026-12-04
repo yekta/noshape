@@ -1,0 +1,75 @@
+{
+ "name": "tg166-form-part",
+ "about": "block (Sketch 1, Extrude 1 makes Part 1); each step's state has the feature rows' related flags; Tag, purpose Form (first dropdown), Part to add clicked, Part 1 picked: which rows are related (Tag 1 being edited, Extrude 1 the creator)?. Live: the new Tag dialog opens as Tag 1 with purpose Form and no row related; Part 1 picked into Part to add (the field shows Part 1 x, the selection stays 0) relates only the Tag 1 row (the dialog's own feature); Extrude 1 (Part 1's creator) is not related",
+ "area": "part-studio",
+ "source": "live: psui TAG-FORM-RELATED-ROW, 2026-12-04",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Form"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "form"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Part to add"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "part"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

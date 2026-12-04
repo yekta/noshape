@@ -1,0 +1,83 @@
+{
+ "name": "tg166-frame-pick",
+ "about": "block (Sketch 1, Extrude 1 makes Part 1); each step's state has the feature rows' related flags; Tag, purpose Frame (first dropdown) (dialog read), the Sketch 1 row clicked (read), then a face of Part 1 at (20, 15, 10) clicked (read): which rows are related?. Live: purpose Frame shows a Sketch profile field; the Sketch 1 row clicked goes into it (Sketch 1 x, selection 1) and relates Sketch 1; the face of Part 1 at (20, 15, 10) is added as Extrude 1 x (selection 2) and relates Sketch 1 and Extrude 1",
+ "area": "part-studio",
+ "source": "live: psui TAG-FORM-RELATED-ROW, 2026-12-04",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Frame"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "frame"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "sketch"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "face"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

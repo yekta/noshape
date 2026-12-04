@@ -1,0 +1,11 @@
+{
+ "source": "live: Onshape, psui TAG-FORM-RELATED-ROW request (which feature row is related for a part in a dialog field), 2026-12-04",
+ "takes": {
+  "tg166-form-part": "the new Tag dialog opens as Tag 1 with purpose Form and no row related; Part 1 picked into Part to add (the field shows Part 1 x, the selection stays 0) relates only the Tag 1 row (the dialog's own feature); Extrude 1 (Part 1's creator) is not related",
+  "tg166-frame-pick": "purpose Frame shows a Sketch profile field; the Sketch 1 row clicked goes into it (Sketch 1 x, selection 1) and relates Sketch 1; the face of Part 1 at (20, 15, 10) is added as Extrude 1 x (selection 2) and relates Sketch 1 and Extrude 1",
+  "tg166-transform-plain": "Transform 1 opens with no row related; Part 1 picked into Entities to transform or copy (Part 1 x, selection 1) relates Extrude 1, its creator",
+  "tg166-transform-after-tag": "with Tag 1 (Form, Part 1) after Extrude 1, Transform 1 with Part 1 picked into its first field (Part 1 x, selection 1) relates Extrude 1 only, not Tag 1 (the last feature to touch the part)",
+  "tg166-transform-rolled-back": "with the rollback bar dragged above Tag 1, Transform 1 with Part 1 picked into its first field (Part 1 x, selection 1) relates Extrude 1 only, as without the rollback",
+  "tg166-tag-reedit": "editing Tag 1 (Part to add Part 1 x, Sketch for flat view Sketch 1 x) relates Extrude 1 and Tag 1 (selection 1), and still after Part to add is clicked; clicking Part 1 removes it from the field (Part to add empty, the title turns to the error style) and no row is related; clicking Part 1 again puts it back (Part 1 x) and relates Tag 1 only, not Extrude 1"
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "name": "tg166-transform-plain",
+ "about": "block (Sketch 1, Extrude 1 makes Part 1); each step's state has the feature rows' related flags; control without a Tag: Transform, Part 1 picked into its first field: related rows (Extrude 1?). Live: Transform 1 opens with no row related; Part 1 picked into Entities to transform or copy (Part 1 x, selection 1) relates Extrude 1, its creator",
+ "area": "part-studio",
+ "source": "live: psui TAG-FORM-RELATED-ROW, 2026-12-04",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Transform"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "tr"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "trpart"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
