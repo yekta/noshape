@@ -70,6 +70,9 @@ pub enum OsSelectEvent {
     Picked(SharedString),
 }
 
+/// The open list closed by Esc, nothing picked.
+pub struct OsSelectDismissed;
+
 pub struct OsSelect {
     id: SharedString,
     /// (id, label) in display order.
@@ -108,6 +111,7 @@ pub struct OsSelect {
 }
 
 impl EventEmitter<OsSelectEvent> for OsSelect {}
+impl EventEmitter<OsSelectDismissed> for OsSelect {}
 
 impl OsSelect {
     /// Mark the labels as already in the UI language (not looked up again).
@@ -209,6 +213,11 @@ impl OsSelect {
         self.highlight = self.items.iter().position(|(id, _)| *id == self.current).unwrap_or(0);
         self.scroll.scroll_to_item(self.highlight + 1);
         cx.notify();
+    }
+
+    fn dismiss(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.close(window, cx);
+        cx.emit(OsSelectDismissed);
     }
 
     pub fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -471,7 +480,7 @@ impl Render for OsSelect {
             // Esc with the list closed goes on to the dialog (cancel; qa5 SM9).
             .on_action(cx.listener(|this, _: &SelectDismiss, window, cx| {
                 if this.search.is_some() {
-                    this.close(window, cx);
+                    this.dismiss(window, cx);
                 } else {
                     cx.propagate();
                 }
@@ -482,12 +491,12 @@ impl Render for OsSelect {
             .capture_action(cx.listener(|this, _: &crate::actions::Cancel, window, cx| {
                 if this.search.is_some() {
                     cx.stop_propagation();
-                    this.close(window, cx);
+                    this.dismiss(window, cx);
                 }
             }))
             .on_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| {
                 if this.search.is_some() {
-                    this.close(window, cx);
+                    this.dismiss(window, cx);
                 }
             }))
             .on_action(cx.listener(|this, _: &SelectDown, _, cx| {

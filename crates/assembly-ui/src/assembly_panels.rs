@@ -2229,8 +2229,10 @@ impl AssemblyView {
                         if let Some(p) = &mut this.pattern {
                             p.active = Some(2);
                         }
-                        // The click brings the keyboard back (live asm-replicate-parts-block-ok s5).
+                        // The click brings the keyboard back to the field (live asm-replicate-parts-block-ok s5,
+                        // rp133-delete-copy s11: from the scope box).
                         this.ui.keyboard_away = false;
+                        this.ui.checkbox_focus = None;
                         this.update_capture(cx);
                         this.refresh_scene(false, cx);
                         cx.notify();

@@ -1357,6 +1357,21 @@ fn a_replicate_scope_change_after_the_seed_focuses_the_scope_field(cx: &mut Test
     assert_eq!(pick(cx), json!("Features to find match in"));
 }
 
+/// Live rp133-peek1 s7: Esc on Replicate's open match list leaves the keyboard in the scope box (unlabelled), not on
+/// the Instances field.
+#[gpui::test]
+fn esc_on_the_replicate_match_list_keeps_the_keyboard_in_its_box(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "replicate-scope-esc", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_pattern(super::panels::PatternDialogKind::Replicate, w, cx))).unwrap();
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["focus"]["label"].clone());
+    assert_eq!(focus(cx), json!("Instances"));
+    cx.update(|cx| view.update(cx, |v, cx| v.replicate_select.update(cx, |_, cx| cx.emit(crate::os_select::OsSelectDismissed))));
+    draw(cx, window);
+    assert_eq!(focus(cx), Value::Null);
+}
+
 /// Live mistake-asm-replicate-no-other-hole s6: a target scope with no match turns the dialog's title red (its tooltip
 /// "Replicate 1 did not regenerate properly: Selected target did not contain identical geometry."), not the field.
 #[gpui::test]

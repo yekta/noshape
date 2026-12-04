@@ -763,6 +763,11 @@ impl AssemblyView {
             this.update_pattern_preview(cx);
             cx.notify();
         }));
+        // Esc on the open match list leaves the keyboard in the scope box (live rp133-peek1 s7: its unlabelled input).
+        subs.push(cx.subscribe_in(&replicate_select, window, |this: &mut Self, _, _: &crate::os_select::OsSelectDismissed, _, cx| {
+            this.ui.checkbox_focus = Some("");
+            cx.notify();
+        }));
         // Theming › Dark mode re-sets the graphics preferences: rebuild in the new colors.
         subs.push(cx.observe_global::<crate::graphics_prefs::GraphicsGlobal>(|this, cx| {
             // The perspective field of view follows the preference, as in
