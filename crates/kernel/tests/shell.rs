@@ -1902,3 +1902,18 @@ fn a_shell_by_slabs_has_the_same_faces_with_our_booleans_as_with_occts() {
     }
     assert!(report.is_empty(), "{report}");
 }
+
+/// A part whose top, bottom and sides are each two coplanar faces (cli-chamfer-hang-pre's y 40 split at x ±0.1): its
+/// planes' cavity is still one box, so the shell is built directly, as live's (106127.199 mm3 there, slabs' 104327.2).
+#[test]
+fn coplanar_faces_keep_the_direct_shell() {
+    let mm = 1e-3;
+    let halves = [bx([0.0; 3], [10.0 * mm, 20.0 * mm, 10.0 * mm]), bx([10.0 * mm, 0.0, 0.0], [20.0 * mm, 20.0 * mm, 10.0 * mm])];
+    let s = fuse_all(&halves, &BooleanOptions { unify: false, ..Default::default() }).unwrap().shape;
+    assert_eq!(s.count(ShapeType::Face), 10);
+    let end = faces_where(&s, |c| (c.x - 20.0 * mm).abs() < 1e-9);
+    let (r, v) = shelled(&s, &end, mm, ShellSide::Inside, ShellMethod::Auto).expect("the shell");
+    assert_eq!(last_shell_path(), "regions");
+    assert!(r.is_valid());
+    assert!(close(v * 1e9, 4000.0 - 19.0 * 18.0 * 8.0), "{}", v * 1e9);
+}

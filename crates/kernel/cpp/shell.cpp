@@ -842,21 +842,30 @@ double offsets_touch_gap(const TopoDS_Shape& solid, const std::vector<TopoDS_Sha
 // The convex polytope {x : (x - o_i).n_i <= 0 for all i} as a solid, built
 // without booleans (SHELL-SLOW: a cut per plane cost ~18 ms each): each
 // plane's square of half-size `big` clipped by the other half-spaces, the
-// faces sewn. `faces[i]` gets plane i's face (null when it bounds nothing).
+// faces sewn. `faces[i]` gets plane i's face (null when it bounds nothing, or plane i is an earlier one's again: two
+// coplanar faces of the part, cli-chamfer-hang-pre's y 40 split at x ±0.1, sewed into an inside-out solid).
 TopoDS_Shape polytope(const std::vector<std::pair<gp_Pnt, gp_Dir>>& hs, double big, std::vector<TopoDS_Shape>& faces)
 {
   const double            eps = 1e-12 * big;
   BRepBuilderAPI_Sewing   sew(1e-9 * big);
   std::vector<TopoDS_Face> made(hs.size());
+  auto same = [&](size_t i, size_t j) {
+    return hs[i].second.IsEqual(hs[j].second, 1e-12) && std::abs(gp_Vec(hs[j].first, hs[i].first).Dot(gp_Vec(hs[j].second))) <= 1e-9 * big;
+  };
   for (size_t i = 0; i < hs.size(); ++i)
   {
+    bool again = false;
+    for (size_t j = 0; j < i && !again; ++j)
+      again = same(i, j);
+    if (again)
+      continue;
     const gp_Ax3        ax(hs[i].first, hs[i].second);
     const gp_Vec        x(ax.XDirection()), y(ax.YDirection());
     std::vector<gp_Pnt> poly{hs[i].first.Translated(x * -big + y * -big), hs[i].first.Translated(x * big + y * -big),
                              hs[i].first.Translated(x * big + y * big), hs[i].first.Translated(x * -big + y * big)};
     for (size_t j = 0; j < hs.size() && poly.size() >= 3; ++j)
     {
-      if (j == i)
+      if (j == i || same(i, j))
         continue;
       const gp_Vec        n(hs[j].second);
       auto                side = [&](const gp_Pnt& p) { return gp_Vec(hs[j].first, p).Dot(n); };
