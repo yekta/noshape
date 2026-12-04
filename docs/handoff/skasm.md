@@ -7,33 +7,34 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-04 16:42 RESUME HERE (newest; supersedes the 14:45 notes below where they differ).
-  - Worktree skasm-keyt (branch on b2ca6370, queued earlier), commits NOT yet queued:
-    - 3d0f8440a8 no-op drag: scene tool_up restores the drag-start sketch when nothing moved (drag_origin);
-      psui test a_held_corner_dragged_and_let_go_leaves_undo_off (fails without the fix). Mac scene 332, psui 959 green.
-      Replay: sk34-drag-corner-defined matches (67/67).
-    - 6650e42fb2 qa MEASURE-MC-PLUS-PART (mmq-07): a mate connector's feature row measures as its connector
-      (model_picks outside a sketch splices connector refs at ui.feature_pick_at, set in click_feature); ui_script's
-      selection lists feature rows at that index (pick order). Test a_mate_connectors_row_and_a_part_read_the_connectors_point.
-      Mac measure 41 + selection/ui_script 44 green; full psui run was in flight (/root/tmp/skasm/mac-full2.out).
-      After the land: tell qa, close the TICKETS row.
-    - UNCOMMITTED in skasm-keyt (tests in flight on vibex8, /root/tmp/skasm/x8-dim.out):
-      a) mod.rs only_hidden_added ignores external_refs of newly added reference-only stand-ins (sk34-origin-distance-
-         then-width s24/25: the Dimension tool's Origin pick made a step); test
-         a_dimensions_picks_of_the_origin_and_a_corner_leave_undo_off (sketch_ui_tests).
-      b) inference.rs PERPENDICULAR_BESIDE_REACH_PX 24.1 (start beside the segment, not past an end): live te150-trim-*
-         second line (10,-10)-(10,10) is 24.0 px off line 1 in the trimetric view -> PERPENDICULAR (5 takes); test case
-         "beside 24.0/55.5" in square_to_a_held_line_from_near_it_is_perpendicular.
-      c) scene Extend placement keeps the line selected (te151-ext-reopen s32, te150-ext-twice s42); test assert added.
-      NEXT: tests green -> commit, Mac full psui+scene+sketch, replay te150 + sk34 (uipr3.sh below), land.sh from skasm-keyt.
-  - Batch 150 replay (vibex8 uip-te150a, before a-c): 13/25. Open after a-c: 4 arc takes (te150-split-arc, -trim-arc,
-    te151-split-arc-plain, -trim-arc-plain): ours snaps the 3 point arc to the semicircle (ARC3_SEMICIRCLE_PX 7.9,
-    screen gap 7.65) where live doesn't; sketch-3pt-arc-reversed-sides snaps at 7.8 px, same geometry: asked live
-    for a reach probe in te150's view. te150-ext-twice: live's take never drew its third line: asked live to re-take.
+- 12-04 17:55 RESUME HERE (newest; supersedes the 14:45 notes below where they differ).
+  - QUEUED eba52bec from skasm-keyt (6 commits, folds ac09f278): no-op drag (sk34 s60), mmq-07 measure (qa
+    MEASURE-MC-PLUS-PART), Dimension's Origin pick no Undo step (sk34 s25), Extend keeps the line selected, and the
+    PERPENDICULAR 24 px beside reach + its revert (net nothing). Mac psui 961/scene 332/sketch 217 green.
+    After the land: tell qa mmq-07 fixed, close TICKETS MEASURE-MC-PLUS-PART (docs-only).
+  - In skasm-keyt on top, NOT queued yet (also in skasm-mac):
+    - d24458301f arc3_semicircle measures its reach at the pointer's pixel (p - 0.5 ex + 0.5 ey; the app places
+      clicks at pixel + (0.5, -0.5), pointer_pixel_point): live te150b/te150c probes (iso view) 7.98 px no snap,
+      7.11 snap. Scene 334 green; repo arc takes 5/5; the 4 te150 arc takes now pass step 11. Mac psui run in
+      flight (/root/tmp/skasm/mac-arc.out).
+    - c3a9eecd45 cc153 placements in Sketch::add_constraint_ext (sketch.rs): typed ellipse minor scales a free major
+      (scale_free_other_radius), midpoint_onto_arc, second_arc_onto_first (Concentric/Equal), place_on_ellipse_or_mirror
+      (Coincident point-ellipse nearest point, Tangent ellipse-line moves the ellipse, Symmetric circles mirror the
+      first). Sketch 222 green (5 new tests in constraints_more.rs). Replay cc153b in flight (/root/tmp/skasm/cc153b.out);
+      before: 6/13. NEXT: replay green -> Mac psui+scene at c3a9eecd45 (skasm-mac) -> land.sh from skasm-keyt.
+  - Replays: sn152 12/12 match. te150+sk34 14/25. Open in batch 150:
+    - PERPENDICULAR: live gives line 2 (10,-10)-(10,10) PERPENDICULAR to line (0,0)-(40,0) but line 3 (30,-10)-(30,10)
+      VERTICAL though nearer on both px measures; asked live for probes P1-P4 ("which line is held").
+    - Trim: live trims no end piece with one free end (te150-trim-twice, te151-trim-again/-end-*, te150-trim-arc,
+      te151-trim-arc-plain: docs/parity/sketch-trim-extend-depth-live-1204.json); ours trims it. Check older trim
+      takes (sk28-trim-*, mutual-trim-*) before changing trim_near.
+    - Split clicked on an arc's midpoint does nothing (te150-split-arc: the midpoint takes the pick); te151-split-arc-
+      plain differs at constraints[3] (HORIZONTAL vs COINCIDENT order?).
+    - te150-ext-twice: live never draws the third line (re-taken b211: live behaviour). te151-ext-reopen renumbered by
+      live (95f2bb57, batch 154).
   - Replays of takes outside the repo: /root/skasm-scratch/bin/uipr3.sh <out> <scenarios dir> [names]; vibex8
-    ~/tmp/skasm/te150 holds batch 150 (scenarios + live/, starts.json/files symlinked to ~/agents/skasm-keyt/src).
-  - Queue after this: batch 152 (sn152-*, snapping while drawing) then 153 (cc153-*: ellipse dim measures the other
-    axis, circle-circle dim near side to far side, Midpoint point+arc moves both, Equal refuses ellipses), both on main.
+    ~/tmp/skasm/{te150,sn152,cc153} (scenarios + live/, starts.json/files symlinked to ~/agents/skasm-keyt/src);
+    /root/skasm-scratch/bin/stepdiff.py <live> <ours> <from> <to> prints actions and sketch state.
   - sk34-drag-edge-free-rect s27 (x 9.63 vs live 10.19) still open; drag16-sk-dimension-text s16 is live's import toast.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
