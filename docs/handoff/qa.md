@@ -8,13 +8,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
-**STATE 12-04 18:2x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-dep127 / qa-mmcheck4 / qa-rel-0484,
-cut lines and suites/uipdepq-1204/run.log. (a) v0.4.84 cut GO on 6e52fe552d. Open P1 to core: bop-pairs-gpf-5267 Shell 3 (Error both
-sides) 3717 -> 5528 ms; re-check its green with ab-feat on vibex8. qa-rel-0484: rel-baseline.sh 0.4.84 (SHA256 + compat baseline) then
-mac-smoke.sh 0.4.84 (compat/macsmoke-0.4.84.log, RELSMOKE-DONE) -> tell lead. (b) qa-mmcheck4 (bin/mmrun4.sh): mm rerun 4 once skasm's
-5c53623552..eba52bec71 (MEASURE-MC-PLUS-PART) is on main + green, target 20/20 (run 3 in mm/cmp-run3.txt). (c) qa-dep127
-(bin/uipdep127.sh): depth 127-136 first run (116 takes, suites/uipdep127-1204) -> score, TICKETS, owners. (d) qa-depq (bin/uipdepq.sh):
-batches 137-158 as they reach green, after qa-dep127, into suites/uipdepq-1204/run-<hhmm> -> score, TICKETS, owners each run.
+**STATE 12-04 20:0x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq / qa-mmcheck4 / qa-gpffix,
+cut lines and suites/uipdepq-1204/run.log. Done: v0.4.84 cut (GO on 6e52fe552d), baseline 0.4.84, Mac smoke OK (STEP colours = live);
+depth 127-136 first run 65/116 filed (TICKETS 1581d16147, vp136 rows to psui per lead). (a) qa-gpffix (bin/gpffix.sh): core's P1 fix
+ef37df8d (bop-pairs-gpf-5267 Shell 3, 5.5 s -> ~3.7 s; Shell 4 now Ok = live 11-03) on its first checked green: ab-feat 5 runs vs 0.4.83
+and 0.4.84 on vibex8 -> compat/gpffix.txt GPFFIX-DONE -> core + lead. (b) qa-mmcheck4 (bin/mmrun4.sh): mm rerun 4 on green with skasm's
+7b602a6cc6 + 1c341101d8 (MEASURE-MC-PLUS-PART, b113eab1e), target 20/20 (run 3 in mm/cmp-run3.txt) -> mm/cmp.txt -> skasm + lead.
+(c) qa-depq (bin/uipdepq.sh): batches 137-160 as they reach green into suites/uipdepq-1204/run-<hhmm> (first run-1957: 203 takes on
+b113eab1e) -> score (bin/uipwhy.py, bin/uipat.py), TICKETS, owners each run.
 
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
