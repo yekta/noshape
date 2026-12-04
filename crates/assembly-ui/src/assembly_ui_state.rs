@@ -325,8 +325,14 @@ impl AssemblyView {
             .iter()
             .filter(|i| !i.suppressed)
             .map(|i| {
-                let drawn = transform(on_pointer(i).or_else(|| placed.get(&i.id)).unwrap_or(&i.placement));
-                let rest = hidden.map(|h| transform(on_pointer(i).or_else(|| h.get(&i.id)).unwrap_or(&i.placement))).filter(|r| *r != drawn);
+                let at = on_pointer(i).or_else(|| placed.get(&i.id)).unwrap_or(&i.placement);
+                // Where an exploded view shows it (live ex135: a held explode drag, the step after it).
+                let exploded = self.exploded_move(i.id).map(|m| frame_to_placement(&m.mul(&placement_to_frame(at))));
+                let drawn = transform(exploded.as_ref().unwrap_or(at));
+                let rest = hidden
+                    .map(|h| transform(on_pointer(i).or_else(|| h.get(&i.id)).unwrap_or(&i.placement)))
+                    .or_else(|| exploded.is_some().then(|| transform(at)))
+                    .filter(|r| *r != drawn);
                 let mut v = json!({ "name": i.name, "fixed": i.fixed, "transform": drawn });
                 if let Some(r) = rest {
                     v["restTransform"] = json!(r);

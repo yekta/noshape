@@ -2095,7 +2095,7 @@ impl AssemblyView {
     }
 
     /// The move an exploded view shows an instance with: its displayed frame over its mated one.
-    fn exploded_move(&self, id: InstanceId) -> Option<Frame> {
+    pub(crate) fn exploded_move(&self, id: InstanceId) -> Option<Frame> {
         self.explode?;
         let o = self.result.occurrences.iter().find(|o| o.top() == id && o.flex.is_none())?;
         let p = self.result.solved.placement(id)?;
