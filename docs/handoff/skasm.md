@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-04 07:15 UTC. Read docs/DECISIONS.md
+Updated 2026-12-04 09:25 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -42,30 +42,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     r71b (16 sketch-used): 15/16, 1451/1454. Local copies of ours: /root/tmp/skasm/ours-h*.json; r71b states on vibex8
     ~/tmp/skasm/uip-r71b. Live states: tests/ui-parity/live/<name>.json. Our recorder records no hover: compare live's
     "hover" by hand.
-    In flight (12-04 07:15 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
-    - LANDED: aaa06b91 textmid. text23-hover-select s24 readout 46.429 vs live 46.430 mm2 left open.
-    - QUEUED 604e25df skasm-glyphtgt (ui-script {"constraint_glyph": ...}). QUEUED 97875d12 skasm-handoff (5 docs
-      commits incl. this file). Requeue from skasm-handoff with them in the stack if they haven't landed.
-    - QUEUED 12676515 skasm-linemid (2 commits, folds aa8295d2): on_mid filter `> self.world_per_px` (the line's midpoint
-      sits 0.50006 px off the Origin's vertical) + link_woken_mids: a Line from a woken midpoint aligned with it gets its
-      own Vertical/Horizontal, no point (mid-i, needs the rectangle drawn). Replay 9/9 midpoint takes + 5 guards
-      (linemid2.log). All 6 sketch-line fails fixed. After the land: rerun the sketch-line family.
-    - SKETCH-KEY-T + SK28 (skasm-keyt, uncommitted, off 06ce6c66), three commits planned:
-      1. key-t-after-line s10/s11: readout_entities uses a constraint tool's picks (as Dimension's); dimension_skips_plane
-         covers Tool::Constraint(_) (an empty click past a pick hits no plane, so it clears the picks).
-      2. sk28: Fillet: a click on a corner while the first fillet's radius box is open is swallowed; a later fillet of the
-         same radius gets EQUAL to the first and reopens its box (another radius: its own dim) (fillet_vertex_then_own_radius).
-         Export: an offset circle's shared centre isn't a COINCIDENT (live keeps it concentric by the OFFSET).
-         draft_undo keeps the Select tool's selection of entities that survive the undo (sk28-offset-loop-typed s41/s44).
-      3. Replay: a "key" step of Enter/Space also sends its KeyUp (GPUI clicks a focused button on release;
-         sk28-offset-box-ui Tab→Measure→Enter).
-      Mac round t150 had 4 borrow errors in the fillet test (fixed: `let at = p(&d, i)` before click); rerun it.
-      Replay of 66 scenarios on vibex8 (keyt-a.log, keyt-b.log). A TEMPORARY probe test
-      probe_transform_dimensioned_click sits at the end of sketch_ui_tests.rs: REMOVE before committing.
-    - sk28-transform-dimensioned s19 REGRESSION since 11-30 (then first fail s24/s33): after a dimension is placed and
-      Escape, a click 0.4 px from the line selects nothing (not even a plane). Suspects: 12-01..12-03 sketch commits
-      eb31531a6d (own plane pick-through), f8ce68bcf7, 5aebc391c5, aaa06b91bb. The probe prints tool/sel/hover.
-    - sketch-key-a s7: asked live for 2-3 reruns; mark it if it varies.
+    In flight (12-04 09:25 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
+    - QUEUED 3be8f78b skasm-sweepfast (P0, holds v0.4.84): along_its_plane measures from a path end on the profile
+      (one vertex distance) before the full extrema; qa helix-sweep Sweep 1 878 -> 58.5 ms (0.4.83 59.5), parts same.
+      qa + lead told; qa re-checks on green. Release CLI vibex9 ~/tmp/skasm/hx/c-cli (delete after).
+    - QUEUED 12676515 skasm-linemid (2 commits, all 6 sketch-line fails + mid-i). After the land: rerun the family.
+    - SKASM-KEYT (uncommitted, off 06ce6c66), commits planned: (1) key-t s10/s11: readout_entities uses a constraint
+      tool's picks; dimension_skips_plane covers Tool::Constraint(_). (2) sk28: Fillet click swallowed while the first
+      box is open, same-radius fillet gets EQUAL + reopens the first box; export skips an offset circle's shared centre;
+      draft_undo keeps Select's surviving selection; geometry_lit_over_label falls back to a geometric pick when the
+      hover is None (a label's box keeps the hover off a line: sk28-transform-dimensioned s19; UI test
+      a_line_under_a_dimension_labels_box_with_no_hover_is_clicked). Tests: scene 292, psui 941 + label 24, clippy clean.
+      Replay running: part a vibex8 (keyt2-a.log), part b vibex9 (keyt2-b.log), lists /root/tmp/skasm/keyt-{a,b}.list.
+      Compare vs main's sk28 (sk28c/) before land; check sk36-offset-rect-then-width-edit s42 ("30 mm" vs null) and
+      appearance-editor-rgb s5 (were they failing on main?).
+    - DROPPED from keyt: replay Enter/Space KeyUp (/root/tmp/skasm/keyup.patch): it broke ~15 value-box takes (Enter
+      opens the box, the KeyUp leaves focus none; live "other"). Real Enter also sends KeyUp: check whether the app's
+      box loses focus on Enter's release (possible real bug). sk28-offset-box-ui stays open.
+    - sketch-key-a s7: asked live for 2-3 reruns; mark it if it varies. text23 s24 46.429 vs 46.430 open.
     Open:
     - over-d: replay once b3c6a535/bdd3cec0 is on main, then recheck s100 + 107.
     - Dims: sketch-dim-arc-angle replay once live's e64803af is on main.
