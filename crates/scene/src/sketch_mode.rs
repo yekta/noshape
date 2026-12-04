@@ -7327,12 +7327,12 @@ impl SketchEditor {
         self.hover_constraint = None;
         if !self.selection.is_empty() {
             let mut ids = std::mem::take(&mut self.selection);
-            // Spline tangent handles can't be deleted (Onshape).
+            // Spline tangent handles can't be deleted (live sp154r-handle-delete).
             let handles: Vec<EntityId> = data.sketch.entities().filter_map(|e| e.spline_handles()).flat_map(|(a, b)| [a, b]).collect();
             let n = ids.len();
             ids.retain(|e| !handles.contains(e));
             if ids.len() != n {
-                self.message = Some("Spline handles cannot be deleted".into());
+                self.message = Some("Cannot delete spline tangent handles.".into());
             }
             // A line's or arc's end point goes with its curve, never alone (live sketch-mistake-delete-rect-corner: a
             // rectangle's corner selected + Delete keeps all 4 lines).
