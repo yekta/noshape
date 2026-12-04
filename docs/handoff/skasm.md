@@ -59,8 +59,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       sketch-offset-too-large-inward s9: Offset's click selects the circle, live 0). Mac: scene 326, psui 943 green.
     - In 8771c064: 9192a106f5 an Equal fillet's value box opens at that fillet (DimEdit.at, label_pos; fillet_box_at),
       not at the session fillet's label (live sk28-vbox 12-04 12:25, /root/live2-scratch/l24/rt/out/sk28-vbox.json).
-      Mac scene 326, psui 933, ops e2e 326 green. Replay box1 (14 sketch fillet scenarios, vibex8 uip-box1, log
-      /root/tmp/skasm/box1.log) was still running at the requeue: read it; four-corners s30 should match now.
+      Mac scene 326, psui 933, ops e2e 326 green. Replay box1 (vibex8 uip-box1): 13/14 fillet scenarios match;
+      four-corners now fails s30 at .focus.kind live "none" / ours "other" (after the 4th corner's click; live's
+      sk28-vbox read 38: no box then). NEXT: what holds our focus there (the Equal box kept focused?).
     - QUEUED aa5dfdd6 skasm-tangent (3 commits): Tangent arc tool's end aligns with its start (sk35 s23); a rect side
       dragged by its body moves only across itself (solver lives_line_body_drag `across`, sk34 edge-free-rect s27);
       Horizontal on a line from the Origin turns it about its middle first (level_lines on_fixed; live 30.83).
