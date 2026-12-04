@@ -4,6 +4,24 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-04 19:5x: depth 127-136 first run (qa-dep127, 116 takes: 75 on green b62cac9d2, 41 on f30205eec; suites/uipdep127-1204): 65/116 scenarios, 2438/2987 states
+ma127 Material 10/12, bo128 Boolean 3/12, lp129 Linear pattern 12/13, tg130 Tag 6/11, rv131 Revolve 10/12, mf132 Move face 10/12, rp133 Replicate 1/12, pl134 Planar 5/6, sl134 Slider 4/5, ex135 Exploded view 0/6, np135 Named positions 0/5, vp136 View properties 4/10. bo128-wall-* and bo128-pin-* (7 takes, s12) are SKETCH-CAP-FACE-FRAME-ORIGIN (core), still open.
+- [ ] P2 **REPLICATE-MATCH-DROPDOWN (skasm)** (rp133-delete-copy, -features-hole, -indiv-mated-hole, -indiv-one, -indiv-two, -reedit-individual, -suppress, -tooltips s8, -peek1, -peek2 s5: 10 takes stop there): Replicate's unlabelled match dropdown reads "Match faces in parts" in live; ours has no value, and the runner finds no dropdown to pick "Match individual faces". rp133-ok-empty s8: after ✓ with nothing picked (title red on both), a hover on the Replicate 1 row: the row is in our list, but the runner finds it not shown.
+- [ ] P2 **EXPLODE-TRIAD-DRAG (skasm)** (all 6 ex135 takes, s7/s9): in an Explode step, a drag from the part's triad (world z +4 above the picked face) 80 px up moves live's part 6 mm along z; ours stays at 0.
+- [ ] P2 **REVOLVE-AXIS-NORMAL-NO-ERROR (core)** (rv131-axis-normal s8): Revolve axis = edge (0, 0, 3), normal to the face (20, 15, 10): live stays red, REVOLVE_PERPENDICULAR "Revolve 1 did not regenerate properly: Revolved face is perpendicular to axis."; ours ok.
+- [ ] P2 **MOVE-FACE-ROTATE-100-NO-ERROR (core)** (mf132-rotate-100 s21): Rotate 100 deg about an edge of the moved face: live's title turns red and ✓ gives DIRECT_EDIT_MOVE_FACE_FAILED "… Could not transform selected faces as requested."; ours ok.
+- [ ] P2 **MOVE-FACE-UP-TO-OFFSET (core)** (mf132-up-to-face-offset s18): Up to entity (Part 2's top up to Part 1's top at (20, 20, 20)): live has the Offset distance checkbox (ticked: a 0 mm field and a flip); ours shows none.
+- [ ] P2 **DRW-VIEW-PROPS-FIELDS (dx, parked: lead to route)** (vp136-cancel s5, -projected-orientation s5, -name-duplicate s12): View properties from a view's context menu: ours has no Rotation angle field; a projected view's (Right) dialog has no orientation dropdown (live: Right -> Top turns the whole family); Name "Front" on Right + OK: live accepts it (two views named Front), ours keeps Right.
+- [ ] P3 **DRW-VIEW-SCALE-ON-OK (dx, parked)** (vp136-scale-ratio s8, -projected-suppress-alignment s18; -orientation-iso s5): Enter in Scale (1:2, 2) changes our views at once, live's data only on OK (both end the same). After picking Isometric, live's selection is an EDGE, ours the VIEW.
+- [ ] P3 **REVOLVE-SURFACE-REMEMBERED (core)** (rv131-peek3 s1): after a Surface revolve, live's next Revolve opens on Surface / New, focus "Edges and sketch curves to revolve"; ours on Solid (behaviours "Revolve depth: batch 131").
+- [ ] P3 **TAG-PURPOSE-REMEMBERED (core; live: the takes)** (tg130-pcb-types, -peek2 s1 "Part to add", -r-form s1 "Base plane"): live remembers Tag's purpose per user across tabs; ours opens on Frame ("Sketch profile"). Live: these takes inherited the other lane's ✓, so their start depends on take order; make it explicit in the takes.
+- [ ] P3 **NAMED-POSITION-DRAG-ANGLE (skasm)** (all 5 np135 takes, s1-s7): Part 2 (the pin on Revolute 1) dragged 80 px right from (63.54, -3.54, 28): live's transform[0] 0.59180, ours 0.58754 (0.3 deg further).
+- [ ] P3 **TAG-FORM-RELATED-ROW (psui)** (tg130-form-parts s8): Form, Part to add = Part 1: live marks Tag 1's row related, ours doesn't.
+- [ ] P3 **TAG-HEADER-TOOLTIP (psui)** (tg130-header-empty s14): a 1.5 s hover on the empty Header field: live's tooltip "Header:", ours none.
+- [ ] P3 **MATERIAL-SEARCH-ESCAPE (psui)** (ma127-nomatch, -density-text s11): with filter text that lists nothing ('zzz', '2.8'), Escape: live keeps the text and focus (also after a second Escape); ours clears the field, and the second Escape leaves it.
+- [ ] P3 **LIMIT-RED-WHILE-TYPING (psui)** (pl134-limits-inverted, sl134-limits-inverted s21): typing an inverted limit (-5 / -10): ours turns the title red as the text is typed; live on Enter.
+- [ ] P3 **TAKES-127-136 (live)**: bo128-cross-sub, -sphere-sub s26: live's state was read before the New tab dropped Merge with all / Merge scope (11 fields, 9 at s27 as ours): add a wait. lp129-second-centered s54: the click on Centered index 1 ticked live's first Centered (field 6), ours the second (field 12): check and re-take.
+
 
 ## qa 12-03 19:5x: depth 125-126 first run (qa-dep125, 29 takes on green e806557a2; suites/uipdep125-1203)
 oc125 Offset curve 5/13, gu126 Gusset 13/15 (1129/1270 states).
