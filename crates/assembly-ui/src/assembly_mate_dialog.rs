@@ -699,7 +699,7 @@ impl MateDialog {
     }
 
     /// Limit keys whose minimum is above the maximum (live E11: both inputs pink).
-    fn crossed_limits(&self, cx: &App) -> Vec<&'static str> {
+    fn crossed_limits(&self) -> Vec<&'static str> {
         if !self.use_limits || !self.limits_typed {
             return Vec::new();
         }
@@ -709,7 +709,11 @@ impl MateDialog {
             .filter(|key| {
                 let dim = if matches!(*key, "rz" | "cone") { noshape_units::Dim::ANGLE } else { noshape_units::Dim::LENGTH };
                 let (lo, hi) = &self.limits[key];
-                let v = |st: &Entity<InputState>| Self::expr(st, cx).and_then(|e| noshape_units::evaluate_as(&e.text, dim, &self.units, &self.variables).ok()).map(|q| q.value);
+                // As applied (Enter or leaving the box), not as typed (live pl134-limits-inverted s21).
+                let v = |st: &Entity<InputState>| {
+                    let t = self.limit_applied.get(&st.entity_id()).map(|t| t.trim()).filter(|t| !t.is_empty() && !NO_LIMIT.contains(t))?;
+                    noshape_units::evaluate_as(t, dim, &self.units, &self.variables).ok().map(|q| q.value)
+                };
                 matches!((v(lo), v(hi)), (Some(a), Some(b)) if a > b)
             })
             .collect()
@@ -756,7 +760,7 @@ impl MateDialog {
             _ if self.same_instance() => Some(SAME_INSTANCE),
             _ => None,
         };
-        let msg = incomplete.map(str::to_string).or_else(|| (!self.crossed_limits(cx).is_empty()).then(|| format!("{CROSSED_LIMITS} A parameter value is not valid."))).or_else(|| self.cone_out_of_range(cx).map(|_| "Error regenerating. A parameter value is not valid.".to_string())).or_else(|| self.status.clone())?;
+        let msg = incomplete.map(str::to_string).or_else(|| (!self.crossed_limits().is_empty()).then(|| format!("{CROSSED_LIMITS} A parameter value is not valid."))).or_else(|| self.cone_out_of_range(cx).map(|_| "Error regenerating. A parameter value is not valid.".to_string())).or_else(|| self.status.clone())?;
         Some(format!("{} did not regenerate properly: {msg}", self.name))
     }
 
@@ -767,7 +771,7 @@ impl MateDialog {
     /// creating, pale reopened); a Tangent with one entity keeps it green.
     pub fn accept_pale(&self, cx: &App) -> bool {
         let invalid = self.to_mate(cx).is_none();
-        let crossed = !self.crossed_limits(cx).is_empty();
+        let crossed = !self.crossed_limits().is_empty();
         let unsolvable = self.instance_lost
             || self.inactive.is_some()
             || self.cone_out_of_range(cx).is_some()
@@ -777,7 +781,7 @@ impl MateDialog {
     }
 
     pub fn can_accept(&self, cx: &App) -> bool {
-        !self.instance_lost && self.to_committed_mate(cx).is_some() && self.crossed_limits(cx).is_empty() && self.cone_out_of_range(cx).is_none()
+        !self.instance_lost && self.to_committed_mate(cx).is_some() && self.crossed_limits().is_empty() && self.cone_out_of_range(cx).is_none()
     }
 
     /// The mate ✓ makes: [`Self::to_mate`], or a Tangent with one entity picked, made in error (live
@@ -1231,7 +1235,7 @@ impl Render for MateDialog {
             // icon (axis letter + min / max glyph in the axis colour: X red,
             // Y green, Z blue), the right-aligned field ("No minimum" /
             // "No maximum") right after it.
-            let crossed = self.crossed_limits(cx);
+            let crossed = self.crossed_limits();
             let cone = self.cone_out_of_range(cx);
             let limit_field = |key: &'static str, max: bool, st: &Entity<InputState>, cx: &App| {
                 let pink = crossed.contains(&key) || (key == "cone" && cone.is_some());
