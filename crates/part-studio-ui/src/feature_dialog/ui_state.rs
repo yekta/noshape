@@ -61,6 +61,15 @@ impl FeatureDialog {
         if spec.is_some_and(|s| param_icon(self.ty.id, s.id).is_some()) {
             f["label"] = Value::Null;
         }
+        // Nor does a value drawn beside the row before it (live mf132-up-to-face-offset s21: Move face's Offset after
+        // its Offset distance box).
+        if let Some(s) = spec {
+            let shown = self.shown_params();
+            let prev = shown.iter().position(|x| std::ptr::eq(*x, s)).and_then(|i| i.checked_sub(1)).map(|i| shown[i]);
+            if Self::companion(prev, s) {
+                f["label"] = Value::Null;
+            }
+        }
         Some(f)
     }
 
