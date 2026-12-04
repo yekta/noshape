@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-04 08:56 UTC. Read docs/DECISIONS.md
+Updated 2026-12-04 11:27 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -42,24 +42,29 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     r71b (16 sketch-used): 15/16, 1451/1454. Local copies of ours: /root/tmp/skasm/ours-h*.json; r71b states on vibex8
     ~/tmp/skasm/uip-r71b. Live states: tests/ui-parity/live/<name>.json. Our recorder records no hover: compare live's
     "hover" by hand.
-    In flight (12-04 08:56 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
-    - QUEUED 3be8f78b skasm-sweepfast (P0, holds v0.4.84): along_its_plane measures from a path end on the profile
-      (one vertex distance) before the full extrema; qa helix-sweep Sweep 1 878 -> 58.5 ms (0.4.83 59.5), parts same.
-      qa + lead told; qa re-checks on green. Release CLI vibex9 ~/tmp/skasm/hx/c-cli (delete after).
+    In flight (12-04 11:27 UTC), worktrees under /root/projects/noshape-wt/ (lead told of every QUEUED):
+    - QUEUED ebe548e8 skasm-sweepfast (P0, holds v0.4.84; replaces 3be8f78b, which failed 11:17 on a rebase conflict
+      with psui 101688ad2d (in psui:1ace55bf): it makes along_its_plane pub on the line next to my insert). Now
+      along_its_plane_at_an_end is its own fn, called first at Sweep's call site; clean with psui's commit in either
+      order. Sweep tests 21+3 green (Mac). qa + lead told; qa re-checks on green. Delete vibex9 ~/tmp/skasm/hx/c-cli
+      after. Follow-up once psui's lands: its custom opSweep (ops.rs) calls along_its_plane without the end check.
     - QUEUED 12676515 skasm-linemid (2 commits, all 6 sketch-line fails + mid-i). After the land: rerun the family.
-    - SKASM-KEYT (uncommitted, off 06ce6c66), commits planned: (1) key-t s10/s11: readout_entities uses a constraint
-      tool's picks; dimension_skips_plane covers Tool::Constraint(_). (2) sk28: Fillet click swallowed while the first
-      box is open, same-radius fillet gets EQUAL + reopens the first box; export skips an offset circle's shared centre;
-      draft_undo keeps Select's surviving selection; geometry_lit_over_label falls back to a geometric pick when the
-      hover is None (a label's box keeps the hover off a line: sk28-transform-dimensioned s19; UI test
-      a_line_under_a_dimension_labels_box_with_no_hover_is_clicked). Tests: scene 292, psui 941 + label 24, clippy clean.
-      Replay running: part a vibex8 (keyt2-a.log), part b vibex9 (keyt2-b.log), lists /root/tmp/skasm/keyt-{a,b}.list.
-      Compare vs main's sk28 (sk28c/) before land; check sk36-offset-rect-then-width-edit s42 ("30 mm" vs null) and
-      appearance-editor-rgb s5 (were they failing on main?).
+    - QUEUED f5f32485 skasm-keyt (1 commit): key-t s10/s11 (a constraint tool's pick drives the readout,
+      dimension_skips_plane covers constraint tools); sk28 fillet (same radius -> EQUAL + the first box reopens; a click
+      with the first box open only closes it, with the Equal box open it picks); label-over-line press with no hover;
+      draft_undo keeps Select's selection; export skips an offset circle's centre; run.py sorts concentric circles by
+      radius. Replays 59/66; the 6 others fail the same on main base 06ce6c66 (appearance-editor-rgb s5, sk36-offset-
+      rect-then-width-edit s42, sketch-constraint-refusals s9, sketch-hover-over-d s73, sketch-offset-circle-inward s9,
+      sketch-offset-too-large-inward s9: Offset's click selects the circle, live 0). Mac: scene 326, psui 943 green.
+    - sk28-fillet-four-corners s30 (main s21): the click never reaches ToolDown (probe, vibex8 uip-keyt5): our Equal box
+      opens at the FIRST fillet's label (after_fillet -> open_value_box(first's dim)) and covers corner (0,30). Asked
+      live (11:2x) for the box rect at s18 and s28. Fix where live puts it, UI test a_corner_after_a_fillets_box_closed_is_picked.
     - DROPPED from keyt: replay Enter/Space KeyUp (/root/tmp/skasm/keyup.patch): it broke ~15 value-box takes (Enter
       opens the box, the KeyUp leaves focus none; live "other"). Real Enter also sends KeyUp: check whether the app's
       box loses focus on Enter's release (possible real bug). sk28-offset-box-ui stays open.
-    - sketch-key-a s7: asked live for 2-3 reruns; mark it if it varies. text23 s24 46.429 vs 46.430 open.
+    - sketch-key-a s7: live reran 3x, stable (end 19.8427, r 11.0693): no mark. Ours (rep13 11-28) ends at 20.1181
+      (1 px, iso): rerun on the current tree; notes /root/tmp/skasm/next.txt. text23 s24 46.429 vs 46.430 open.
+    - NEXT (lead): the next sketch family while s30 waits for live.
     Open:
     - over-d: replay once b3c6a535/bdd3cec0 is on main, then recheck s100 + 107.
     - Dims: sketch-dim-arc-angle replay once live's e64803af is on main.
