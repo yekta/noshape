@@ -1,0 +1,28 @@
+{
+ "source": "live 2026-12-04 14:40-15:13 UTC, depth batch 150 (sketch Trim, Extend, Split on Top in an empty Part Studio; Trim is the m key, Extend and Split the Trim split button's menu) and probe batch 151 for its misses; the open sketch's entities and constraints read from the sketch model after each step",
+ "takes": {
+  "te150-trim-middle": "Trim (m) with one click at (20, 0) takes out the middle piece only: the line becomes (0, 0)-(10.09, 0) and (30.07, 0)-(39.82, 0), each end on the crossing line with a new COINCIDENT (drawn: COINCIDENT, HORIZONTAL, PERPENDICULAR, VERTICAL; after: 4 COINCIDENT, HORIZONTAL, PERPENDICULAR, VERTICAL). The tool stays on",
+  "te150-trim-twice": "the first click (20, 0) takes out the middle piece; the second click on the end piece (35, 0) changes nothing: an end piece with one free end is not trimmed (te151-trim-end-plain/-hover agree)",
+  "te150-trim-arc": "a click on the arc's left part (3, 3.58), between its free end (0, 0) and the line's crossing at the top, trims nothing (arc params 0.459..2.682 unchanged); the line snapped its start to the arc's centre (9.92, -4.91)",
+  "te150-ext-line": "one Extend click on the line at (18, 0) does nothing: the line stays (0, 0)-(19.84, 0). A second click places the end (te150-ext-twice, te151-ext-reopen)",
+  "te150-ext-near-start": "one Extend click near the start (2, 0) does nothing (as every single Extend click)",
+  "te150-ext-undo": "Extend click at (18, 0) and Escape: nothing changes; Ctrl+Z then undoes the last drawn line (the line at x 30 goes), so Extend left no undo step",
+  "te150-ext-circle": "one Extend click at (8, 0) toward the circle (centre (29.95, 0), r 5.2) does nothing; the line stays (0, 0)-(9.97, 0)",
+  "te150-ext-twice": "the first click at (18, 0) does nothing; the second, off the line at (28, 0), moves the line's end to (30.07, 0) on the line at x 30 (one more COINCIDENT): the first click picks the end, the second places it, snapping to the nearby line",
+  "te150-ext-miss": "one Extend click at (18, 0) with the line at x 30 only from y 5: nothing changes (as every single Extend click)",
+  "te150-split-twice": "Split at (10, 0) gives (0, 0)-(9.97, 0) and (9.97, 0)-(39.82, 0) with their shared end COINCIDENT; at (30, 0) a third line (29.95, 0)-(39.82, 0): 3 lines, 5 COINCIDENT, 1 HORIZONTAL. The split point is where the click lands, not a midpoint",
+  "te150-split-arc": "Split at the arc's top (10, 6) does nothing: the click is on the arc's midpoint (9.92, 6.16), which takes the pick; at (2.55, 3.35) the arc splits (te151-split-arc-plain)",
+  "te150-split-undo": "Split at (10, 0) and Escape: two lines (0, 0)-(9.97, 0), (9.97, 0)-(39.82, 0); Ctrl+Z brings back the one line (0, 0)-(39.82, 0)",
+  "te151-trim-end-plain": "a plain click (no hover) on the end piece at (37, 0), past the crossing at x 30: nothing is trimmed, the line stays (0, 0)-(39.82, 0)",
+  "te151-trim-end-hover": "hover then click the end piece at (38.5, 0): nothing is trimmed, the line stays (0, 0)-(39.82, 0)",
+  "te151-trim-free": "Trim on a line that nothing crosses deletes the whole line (0 entities, no constraints left)",
+  "te151-trim-again": "Trim at (20, 0) takes out the middle piece; after Escape and m again, a click on the end piece (35, 0) still trims nothing",
+  "te151-trim-arc-plain": "a plain click on the arc's left part (2.55, 3.35), between its free end and the line's crossing: nothing is trimmed (params 0.459..2.682)",
+  "te151-split-arc-plain": "Split at (2.55, 3.35) splits the arc at (2.79, 3.55), the nearest arc point: two arcs, params 0.459..2.271 and 2.271..2.682, the shared end COINCIDENT (3 COINCIDENT, 1 HORIZONTAL)",
+  "te151-ext-plain": "one plain Extend click at (19, 0): nothing changes",
+  "te151-ext-mid": "one Extend click at the line's middle (10, 0): nothing changes",
+  "te151-ext-hover": "a 1.5 s hover at (18, 0) changes nothing in the model and the click after it does nothing either",
+  "te151-ext-beyond": "one Extend click just past the end at (23, 0), off the line: nothing changes",
+  "te151-ext-reopen": "the first click at (18, 0) does nothing; the second at (18, 0) moves the line's end to (17.86, 0), shorter than before: the first click picks the end, the second places it where it lands"
+ }
+}
