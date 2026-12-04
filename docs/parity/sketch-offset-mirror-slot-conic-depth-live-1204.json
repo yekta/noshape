@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 17:03-17:19 UTC, depth batch 155 (sketch Offset (o), Mirror, Slot (Offset menu) and Conic (3 point arc menu) on Top in an empty Part Studio, view Normal to sketch (n); values typed after the entity pick, then Enter; the open sketch's entities and constraints, dimension values included, read from the sketch model)",
+ "takes": {
+  "om155-offset-circle-in": "the copy is a concentric circle outside, r 14.91 (9.91 + 5): the typed 3 and the pointer inside don't change it; DISTANCE 5 and OFFSET added",
+  "om155-offset-arc": "the copy is a concentric arc outside, r 16.25 (11.25 + 5), spanning the same 2.21 rad: the typed 4 isn't used; DISTANCE 5 and OFFSET added",
+  "om155-offset-chain": "only the clicked line is offset: one line (0, -5)-(20.1, -5) below it, the second line not copied, no corner; DISTANCE 5 and OFFSET added",
+  "om155-offset-default": "Enter keeps the default 5 mm; the copy goes below the line ((1.59, -4.74)-(31.60, 5.31)), not toward the pointer; DISTANCE 5 and OFFSET added",
+  "om155-offset-negative": "the typed -5 isn't used: the same copy 5 mm below as with no value; DISTANCE 5 and OFFSET added",
+  "om155-mirror-circle": "the copy is at (-15.15, 10.05), r 4.96 (mirrored about x 0); one MIRROR",
+  "om155-mirror-preselect": "the preselection is used, the first pick as the mirror line: the same copy at (-15.15, 10.05) and one MIRROR",
+  "om155-mirror-arc-twice": "the first pick on the arc makes a copy about x 0 (centre (-15.15, -4.83), r 11.03) with three MIRRORs (the arc and its two ends); the second pick on the same arc changes nothing",
+  "om155-slot-arc": "Enter keeps the default width 20: four new arcs, offset arcs r 1.25 and r 21.25 about the arc's centre and two r 10 end caps at its ends (0, 0) and (20.1, 0); DIAMETER 20, three OFFSETs, four TANGENTs, six COINCIDENTs",
+  "om155-slot-circle": "the circle is selected, but Enter makes nothing: no slot around a closed circle",
+  "om155-conic-default": "one conic from (0, 0) to (30, 0); Enter keeps Rho 0.5 (a RHO dimension 0.5), plus COINCIDENT and HORIZONTAL",
+  "om155-conic-rho": "the RHO dimension takes 0.8, while the conic's geometry still reads rho 0.5 after 1.2 s"
+ }
+}
