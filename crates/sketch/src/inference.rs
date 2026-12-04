@@ -523,12 +523,12 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if ctx.anchor_point.is_some() && to_segment.length() > on {
                         return false;
                     }
-                    // A second line square to it gets Vertical, whatever came between, unless started on it (live te150d-perp P2, P4: after
-                    // (10, -10)-(10, 10) took Perpendicular to (0, 0)-(40, 0), (30, -10)-(30, 10) is Vertical; P3: an
-                    // unrelated line between changes nothing).
-                    let squared = sk.entities().any(|e| {
-                        let Some(Curve2::Line { a: ea, b: eb }) = sk.curve(e.id) else { return false };
-                        e.id != w && !excluded(sk, ctx, e.id) && (eb - ea).length() > 0.0 && (eb - ea).normalize_or_zero().dot(t).abs() <= 1e-9 && direction_held(sk, e.id)
+                    // A second line Perpendicular to it gets Vertical, whatever came between, unless started on it (live te150d-perp P2,
+                    // P4: after (10, -10)-(10, 10) took Perpendicular to (0, 0)-(40, 0), (30, -10)-(30, 10) is Vertical; P3: an
+                    // unrelated line between changes nothing). A rectangle's Vertical sides don't count (live sk28-trim-rect-side s15).
+                    let squared = sk.constraints().any(|c| match c.kind {
+                        ConstraintKind::Perpendicular { a: p, b: q } => (p == w || q == w) && !excluded(sk, ctx, if p == w { q } else { p }),
+                        _ => false,
                     });
                     if squared && !starts_on(w) {
                         return false;
@@ -787,7 +787,7 @@ mod tests {
     }
 
     /// Live te150d-perp (P1-P4): the first line square to a held line takes Perpendicular, a second one Vertical
-    /// whatever came between; an unrelated line between changes nothing. 1 px = 1 unit here.
+    /// whatever came between (a Vertical line square to it is no first one); an unrelated line between changes nothing. 1 px = 1 unit here.
     #[test]
     fn a_second_line_square_to_a_held_line_is_vertical() {
         let mut sk = Sketch::new();
@@ -800,6 +800,10 @@ mod tests {
         assert_eq!(up(&sk), InferenceKind::Perpendicular, "the first");
         sk.add_line(v(150.0, 60.0), v(180.0, 90.0));
         assert_eq!(up(&sk), InferenceKind::Perpendicular, "after an unrelated line");
+        // A rectangle's side, Vertical on its end, is no Perpendicular one (live sk28-trim-rect-side s15).
+        let side = sk.add_line(v(120.0, 0.0), v(120.0, 90.0));
+        sk.add_constraint(ConstraintKind::Vertical { a: side, b: None }).unwrap();
+        assert_eq!(up(&sk), InferenceKind::Perpendicular, "after a Vertical side");
         let first = sk.add_line(v(30.0, -20.0), v(30.0, 70.0));
         sk.add_constraint(ConstraintKind::Perpendicular { a: first, b: held }).unwrap();
         assert_eq!(up(&sk), InferenceKind::Vertical, "the second");
