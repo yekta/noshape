@@ -282,8 +282,10 @@ pub const DIRECTION_REACH_PX2: f64 = 360.0;
 const SNAP_RADIUS_PX: f64 = 7.5;
 /// A line started this near a held line square to it (px), or this near its midpoint, is Perpendicular to it (live
 /// behaviours "Reach brackets", 11-21: Perpendicular at 20.1 px from the line, Vertical at 24.2 px; at 28.8 px from
-/// the midpoint, Vertical at 31.2 px).
+/// the midpoint, Vertical at 31.2 px). Beside the segment, not past an end, the line's reach is 24.1 px (live
+/// te150-trim-middle: Perpendicular at 24.0 px).
 const PERPENDICULAR_LINE_REACH_PX: f64 = 22.5;
+const PERPENDICULAR_BESIDE_REACH_PX: f64 = 24.1;
 const PERPENDICULAR_MID_REACH_PX: f64 = 30.0;
 
 /// Computes inference candidates, best first.
@@ -521,7 +523,21 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if ctx.anchor_point.is_some() && to_segment.length() > on {
                         return false;
                     }
-                    seen(to_segment) / px <= PERPENDICULAR_LINE_REACH_PX || seen(mid) / px <= PERPENDICULAR_MID_REACH_PX
+                    // A second line square to it gets Vertical, whatever came between, unless started on it (live te150d-perp P2, P4: after
+                    // (10, -10)-(10, 10) took Perpendicular to (0, 0)-(40, 0), (30, -10)-(30, 10) is Vertical; P3: an
+                    // unrelated line between changes nothing).
+                    let squared = sk.entities().any(|e| {
+                        let Some(Curve2::Line { a: ea, b: eb }) = sk.curve(e.id) else { return false };
+                        e.id != w && !excluded(sk, ctx, e.id) && (eb - ea).length() > 0.0 && (eb - ea).normalize_or_zero().dot(t).abs() <= 1e-9 && direction_held(sk, e.id)
+                    });
+                    if squared && !starts_on(w) {
+                        return false;
+                    }
+                    // Beside the segment (not past an end) the reach is a little longer (live te150-trim-middle: 24.0 px
+                    // off it, Perpendicular; "Reach brackets" x3-s12: 24.2 px, Vertical).
+                    let along = (a - la).dot(t);
+                    let reach = if (0.0..=(lb - la).length()).contains(&along) { PERPENDICULAR_BESIDE_REACH_PX } else { PERPENDICULAR_LINE_REACH_PX };
+                    seen(to_segment) / px <= reach || seen(mid) / px <= PERPENDICULAR_MID_REACH_PX
                 })
             };
             let line_kind = |horizontal: bool| match square_near(horizontal) {
@@ -770,6 +786,25 @@ mod tests {
         assert_eq!(up(&sk, top, 0.0, -1.0).constraints, vec![AutoConstraint::PerpendicularTo(top)]);
     }
 
+    /// Live te150d-perp (P1-P4): the first line square to a held line takes Perpendicular, a second one Vertical
+    /// whatever came between; an unrelated line between changes nothing. 1 px = 1 unit here.
+    #[test]
+    fn a_second_line_square_to_a_held_line_is_vertical() {
+        let mut sk = Sketch::new();
+        let held = sk.add_line(v(0.0, 0.0), v(120.0, 0.0));
+        sk.add_constraint(ConstraintKind::Horizontal { a: held, b: None }).unwrap();
+        let up = |sk: &Sketch| {
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(90.0, -20.0)), snap_radius: 7.5, woken: vec![held], ..Default::default() };
+            infer(sk, v(90.01, 70.0), &ctx).into_iter().next().unwrap().kind
+        };
+        assert_eq!(up(&sk), InferenceKind::Perpendicular, "the first");
+        sk.add_line(v(150.0, 60.0), v(180.0, 90.0));
+        assert_eq!(up(&sk), InferenceKind::Perpendicular, "after an unrelated line");
+        let first = sk.add_line(v(30.0, -20.0), v(30.0, 70.0));
+        sk.add_constraint(ConstraintKind::Perpendicular { a: first, b: held }).unwrap();
+        assert_eq!(up(&sk), InferenceKind::Vertical, "the second");
+    }
+
     /// Live's "Reach brackets" (11-21): started within 22.5 px of a held line, or within 30 px of its midpoint, a line
     /// square to it is Perpendicular to it, wherever it ends; else Vertical. 1 px = 1 unit here.
     #[test]
@@ -793,6 +828,8 @@ mod tests {
             // Live sketch-coincident-constraint: 12 px off the line but 25 px past its end.
             ("past-end 12/23.3", 140.0, -12.0, InferenceKind::Vertical),
             ("past-end 12/19.2", 135.0, -12.0, InferenceKind::Perpendicular),
+            // Live te150-trim-middle: beside it, 24.0 px off.
+            ("beside 24.0/55.5", 10.0, -24.0, InferenceKind::Perpendicular),
         ] {
             assert_eq!(up(x, y), kind, "{take}");
         }
