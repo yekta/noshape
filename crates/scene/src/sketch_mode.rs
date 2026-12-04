@@ -10688,12 +10688,22 @@ fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let (Some(Curve2::Line { a: a1, b: b1 }), Some(Curve2::Line { a, b })) = (sk.curve(*first), sk.curve(*second)) else { return };
     let Some((s, e)) = sk.endpoints(*second) else { return };
     // Nothing else holds it: no other constraint on it or its ends, no other curve through its ends (stretched along
-    // itself, its own Horizontal or Vertical keeps).
-    let held = sk.constraints().any(|k| {
-        let on = k.kind.entities();
-        on.iter().any(|x| [*second, s, e].contains(x)) && !on.contains(first) && !(equal && on.as_slice() == [*second])
-    }) || sk.entities().any(|x| x.id != *second && x.point_refs().iter().any(|p| *p == s || *p == e));
-    if held {
+    // itself, its own Horizontal or Vertical keeps). Parallel on a line one of whose ends only constraints hold turns it
+    // about that end (live sketch-parallel 12-04: the start Vertical with the Origin stays at (0, 10.49)).
+    let holds = |of: &[EntityId]| {
+        sk.constraints().any(|k| {
+            let on = k.kind.entities();
+            on.iter().any(|x| of.contains(x)) && !on.contains(first) && !(equal && on.as_slice() == [*second])
+        })
+    };
+    let shared = sk.entities().any(|x| x.id != *second && x.point_refs().iter().any(|p| *p == s || *p == e));
+    let held_end = match (holds(&[s]), holds(&[e])) {
+        (true, false) => Some(a),
+        (false, true) => Some(b),
+        _ => None,
+    };
+    let pivot_end = held_end.filter(|_| c == ConstraintTool::Parallel && !shared && !holds(&[*second]));
+    if pivot_end.is_none() && (shared || holds(&[*second, s, e])) {
         return;
     }
     let (d1, d) = ((b1 - a1).normalize_or_zero(), b - a);
@@ -10709,7 +10719,7 @@ fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     };
     let mid = (a + b) * 0.5;
     let (na, nb) = match c {
-        ConstraintTool::Parallel => turned(mid, toward(d1)),
+        ConstraintTool::Parallel => turned(pivot_end.unwrap_or(mid), toward(d1)),
         ConstraintTool::Perpendicular => {
             let dir = toward(d1.perp());
             let den = d1.perp_dot(d);
@@ -15568,6 +15578,26 @@ mod tests {
             assert!(((b - a).length() - mm(45.05, 20.89).length()).abs() < 1e-9 || c == ConstraintTool::Equal, "{c:?}: length kept");
             assert!(off < tol, "{c:?}: L2 {:?} → {:?}, live ({}, {}) → ({}, {}): {:.4} mm off", a * 1e3, b * 1e3, want[0], want[1], want[2], want[3], off * 1e3);
         }
+    }
+
+    /// Live sketch-parallel (12-04): a line on the Origin, a second whose start is Vertical with the Origin, Parallel:
+    /// the second turns about that start, its length kept: (0, 10.49)-(30.06, 15.13) to (0, 10.49)-(30.41, 10.49).
+    #[test]
+    fn parallel_turns_a_line_about_its_end_held_vertical_with_the_origin() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let mut sk = Sketch::new();
+        let o = origin_point(&mut sk);
+        let l1 = sk.add_line(mm(0.0, 0.0), mm(29.9521, 0.0));
+        let (s1, _) = sk.endpoints(l1).unwrap();
+        sk.add_constraint(ConstraintKind::Coincident { a: o, b: s1 }).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: l1, b: None }).unwrap();
+        let l2 = sk.add_line(mm(0.0, 10.4856), mm(30.0575, 15.128));
+        let (s2, _) = sk.endpoints(l2).unwrap();
+        sk.add_constraint(ConstraintKind::Vertical { a: s2, b: Some(o) }).unwrap();
+        assert!(apply_constraint(&mut sk, ConstraintTool::Parallel, &[l1, l2]).is_ok_and(|n| n == 1));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Parallel, &[l1, l2]));
+        let Some(Curve2::Line { a, b }) = sk.curve(l2) else { panic!() };
+        assert!((a - mm(0.0, 10.4856)).length() < 0.01e-3 && (b - mm(30.4139, 10.4856)).length() < 0.01e-3, "{a:?} {b:?}");
     }
 
     /// Live 2270 (hover-p0 constraint buttons): a selection a constraint can't take is refused with live's words in the
