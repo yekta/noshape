@@ -1094,6 +1094,17 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
             ev.replace_body(bi, r2.shape, names2);
             continue;
         }
+        // Curved edges whose ball is wider than a face, overflow off: the fallbacks below before OCCT, which never
+        // makes that round (c2-impeller-loft's Fillet 4: OCCT's failed try 0.4 of its 1.5 s).
+        let cliff_first = !width && !ev.bool("allowEdgeOverflow") && (propagate || edges.len() > 1) && super::blend_section::cliff_ahead(&body.shape, &edges, radius);
+        if cliff_first {
+            if !overflow && rims.as_ref().is_some_and(|r| ring_blend(ev, bi, r, &edges, &radii, RimBlend::Round).is_ok()) {
+                continue;
+            }
+            if super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { cliff: true, ..unpropagated(radius) }).is_ok() {
+                continue;
+            }
+        }
         // Straight edges with overflow on have sections to fall back on: OCCT tried once without its slower retries
         // first (c2-hunting-knife's Fillet 2: the scaled retry 105 of OCCT's 118 ms, building a bad solid again).
         let lines_overflow = !width && ev.bool("allowEdgeOverflow") && all_lines(&shapes);
@@ -1157,10 +1168,10 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
             // Without propagation a single straight edge whose ball fits its faces
             // can still be filleted by booleans (F3: R4 after R2/R3 stopped at their edges).
             Err(_) if !propagate && edges.len() == 1 && super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok() => continue,
-            Err(_) if !overflow && rims.as_ref().is_some_and(|r| ring_blend(ev, bi, r, &edges, &radii, RimBlend::Round).is_ok()) => continue,
+            Err(_) if !cliff_first && !overflow && rims.as_ref().is_some_and(|r| ring_blend(ev, bi, r, &edges, &radii, RimBlend::Round).is_ok()) => continue,
             // Overflow off: a ball wider than a face along a curved edge rests on the face's far edge, as sections (live
             // c2-impeller-loft's Fillet 4: r 5 on a 4 mm flange's curved rim, OCCT's fillet fails).
-            Err(_) if !width && !ev.bool("allowEdgeOverflow") && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { cliff: true, ..unpropagated(radius) }).is_ok() => continue,
+            Err(_) if !cliff_first && !width && !ev.bool("allowEdgeOverflow") && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { cliff: true, ..unpropagated(radius) }).is_ok() => continue,
             // Concave lines whose round runs off their ends over other faces, overflow on: run on, trimmed by those
             // faces extended (c2-hunting-knife's Fillet 2, where OCCT's patch over the grind face leaves a bad solid).
             Err(_) if !width && ev.bool("allowEdgeOverflow") && all_lines(&shapes) && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) }).is_ok() => continue,
