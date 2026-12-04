@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 13:01-13:20 UTC, depth batch 145 (Insert Variable Studio on vs-two: Part Studio 1 with Extrude 1 at 10 mm on a 40x30 rectangle; Variable Studio 1 width 40 mm, height 30 mm, count 4; Variable Studio 2 depth 5 mm, width 60 mm; the part's height read by API after ✓)",
+ "takes": {
+  "vi145-ps-width": "Depth reads #width and the part is 40 mm tall (Variable Studio 1's width)",
+  "vi145-ps-shadow-moveup": "with Variable Studio 2 moved above Variable Studio 1, #width gives 40 mm: the studio lower in the Variable table wins",
+  "vi145-ps-insert-undo": "Ctrl+Z undoes the insert: #depth is unknown, so live opens its new-variable box (Name depth, Value 10 mm, Feature/Length) and the part stays 10 mm",
+  "vi145-source-edit": "the part follows the source: 30 mm, then 50 mm after Variable Studio 1's height is set to 50 mm",
+  "vi145-tab-delete": "Delete on Variable Studio 1's tab opens a 'Delete tabs' modal (Delete, Cancel) warning 'Deleting this tab will result in failed or missing features in 2 tabs' and naming Part Studio 1 and Assembly 1; the take leaves it unconfirmed, so the part stays 30 mm",
+  "vi145-vs-insert-twice": "Variable Studio 2's Insert Variable Studio lists only Variable Studio 1 (never itself), and still offers Variable Studio 1 after it is inserted",
+  "vi145-ps-shadow": "Variable Studio 2, inserted below Variable Studio 1, wins: #width gives 60 mm",
+  "vi145-ps-depth-then-remove": "#depth gives 5 mm; Remove reference on Variable Studio 2 fails Extrude 1 (REGEN_ERROR) and the part is gone",
+  "vi145-ps-cancel-depth": "✕ inserts nothing: #depth opens the new-variable box (Name depth, Value 10 mm) and the part stays 10 mm",
+  "vi145-source-bad": "Variable Studio 1's height 0 mm fails Extrude 1 (EXTRUDE_FAILED) and the part is gone",
+  "vi145-ps-count": "#count * 5 mm gives 20 mm; a bare #count is rewritten to '(#count) mm' and gives 4 mm (no error)",
+  "vi145-vs-chain": "Variable Studio 2's depth = #height / 2 through its own insert of Variable Studio 1; the Part Studio's #depth gives 15 mm"
+ }
+}
