@@ -700,9 +700,23 @@ impl PartStudioView {
                 _ => None,
             })
             .collect();
+        // Nor the centre two pieces of a split arc share: live's arcs each hold their own, kept together by the arcs'
+        // COINCIDENT (te151-split-arc-plain: 2 COINCIDENT added).
+        let is_arc = |id| matches!(sk.kind(id), Some(EntityKind::Arc | EntityKind::Circle));
+        let joined_arcs: Vec<_> = sk
+            .constraints()
+            .filter_map(|c| match c.kind {
+                K::Coincident { a, b } if is_arc(a) && is_arc(b) => Some([a, b]),
+                _ => None,
+            })
+            .flatten()
+            .collect();
         let mut users: std::collections::HashMap<_, usize> = std::collections::HashMap::new();
         for e in sk.entities().filter(|e| e.kind() != EntityKind::Point && !e.external && e.handle_of.is_none() && !text_box.contains(&e.id) && !offset_circles.contains(&e.id)) {
             let mut pts = e.point_refs().to_vec();
+            if joined_arcs.contains(&e.id) {
+                pts.retain(|p| Some(*p) != e.center());
+            }
             pts.sort();
             pts.dedup();
             for p in pts {

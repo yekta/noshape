@@ -464,6 +464,25 @@ fn sketch_drags_hide_the_fills_and_undo_one_at_a_time_as_live(cx: &mut TestAppCo
     assert_eq!(state(cx), Some(start), "after ✓ one Ctrl+Z reverts the whole edit");
 }
 
+/// Live te151-split-arc-plain: a split arc's two pieces list the shared end and the arcs' COINCIDENT, not the centre
+/// they share in our model.
+#[gpui::test]
+fn a_split_arc_lists_two_coincidents(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-split-arc", Tool::Select);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let dialog = v.edit.as_ref().unwrap().dialog.clone();
+        dialog.update(cx, |d, _| {
+            let sk = &mut d.sketch_data_mut().unwrap().sketch;
+            let arc = sk.add_arc_angles(DVec2::new(0.01, -0.005), 0.011, 0.5, 2.6);
+            sk.split(arc, DVec2::new(0.003, 0.004)).unwrap();
+        });
+    }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let constraints: Vec<&str> = st["sketch"]["constraints"].as_array().map(|c| c.iter().filter_map(|c| c.as_str()).collect()).unwrap_or_default();
+    assert_eq!(constraints, vec!["COINCIDENT", "COINCIDENT"], "{}", st["sketch"]);
+}
+
 /// Live sk34-drag-corner-defined s60: a re-edited sketch's defined corner (here every corner fixed), dragged and let go,
 /// is no step: Undo stays off.
 #[gpui::test]
