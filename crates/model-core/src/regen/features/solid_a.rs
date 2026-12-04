@@ -43,6 +43,22 @@ fn tight_bend_message(profile: &Shape, path: &Shape) -> &'static str {
     if across { SELF_INTERSECTS } else { SWEEP_FAILED }
 }
 
+/// `along_its_plane` read at an end of the path on the profile, where it comes nearest: a vertex's distance, not a
+/// whole helix's (qa c2-loft-guide-curves-helix-sweep Sweep 1 80 ms, 878 ms with the edges' extrema). None when no end
+/// is on the profile.
+fn along_its_plane_at_an_end(profile: &Shape, normal: DVec3, path: &Shape) -> Option<bool> {
+    for e in path.edges() {
+        let Ok(i) = e.edge_info() else { continue };
+        for t in [i.first_param, i.last_param] {
+            let Ok(v) = e.point_at(t).and_then(k::make_vertex) else { continue };
+            if k::distance(profile, &v).is_ok_and(|d| d.distance < 1e-7) {
+                return Some(e.tangent_at(t).is_ok_and(|t| t.normalize_or_zero().dot(normal.normalize_or_zero()).abs() < 1e-6));
+            }
+        }
+    }
+    None
+}
+
 /// Whether the path runs along the profile's plane where it comes nearest the profile (its tangent there square to
 /// the profile's normal): live's sweep then meets itself.
 pub fn along_its_plane(profile: &Shape, normal: DVec3, path: &Shape) -> bool {
@@ -784,7 +800,7 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
         // both are the same.)
         // A path leaving the profile along its own plane sweeps it flat into itself (live sw93-path-apart: the front face
         // along the top back edge, SWEEP_SELF_INT).
-        if lock_faces.is_none() && along_its_plane(&p.shape, p.frame.normal, &path) {
+        if lock_faces.is_none() && along_its_plane_at_an_end(&p.shape, p.frame.normal, &path).unwrap_or_else(|| along_its_plane(&p.shape, p.frame.normal, &path)) {
             return err("Result of sweep intersects itself, adjust path or profile selections.");
         }
         let mitred = k::SweepOptions { transition: k::SweepTransition::RightCorner, ..opts.clone() };
