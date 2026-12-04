@@ -2186,11 +2186,12 @@ impl SketchEditor {
                     }
                 }
             }
-            // (A crossing on the midpoint or quadrant itself is that point: an ellipse's quadrant under its centre
-            // stays a Quadrant.)
+            // (A crossing within a pixel of the midpoint or quadrant is that point: an ellipse's quadrant under its
+            // centre stays a Quadrant; a line's midpoint half a pixel off the Origin's vertical stays a Midpoint, live
+            // sketch-line-on-line-mid-iv.)
             if on_mid {
                 let at = best.as_ref().map(|b| b.position);
-                crossings.retain(|x| aligned(x) && x.constraints.len() >= 2 && at.is_none_or(|p| x.position.distance(p) > self.world_per_px * 0.5));
+                crossings.retain(|x| aligned(x) && x.constraints.len() >= 2 && at.is_none_or(|p| x.position.distance(p) > self.world_per_px));
             }
             // (A tangent line's touching point never beats a circle's top: live sk31-busy-mid-end-tan.)
             let tangent = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if i.constraints.contains(&AutoConstraint::OnCurve(*e))));
@@ -17175,6 +17176,30 @@ mod tests {
         }
         let (m, p, vert, kinds) = up_from(None);
         assert!(m && vert && !p, "a free line: MIDPOINT + VERTICAL: {kinds:?}");
+    }
+
+    /// Live sketch-line-on-line-mid-iv (0.275365 mm a px): whole-pixel clicks drew the line (-19.8263, 10.0508) to
+    /// (20.1017, 10.0508), its midpoint half a pixel right of the Origin's vertical; a Line started between the two (or
+    /// 1 mm left, nearer the vertical) starts on the midpoint, MIDPOINT + PERPENDICULAR, not on the vertical's crossing.
+    #[test]
+    fn a_midpoint_half_a_pixel_off_the_origins_vertical_stays_a_midpoint() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for x in [0.0, 0.07, -1.0] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = 0.275365e-3;
+            click(&mut ed, &mut d, mm(-19.8263, 10.0508));
+            click(&mut ed, &mut d, mm(20.1017, 10.0508));
+            ed.set_tool(Tool::Select);
+            let base = d.sketch.entities().find(|e| e.kind() == EntityKind::Line).unwrap().id;
+            let before = d.sketch.constraints().count();
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, mm(x, 10.0508));
+            ed.pointer_move(&mut d, mm(0.1377, 25.1959), false, false);
+            click(&mut ed, &mut d, mm(0.1377, 25.1959));
+            let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+            assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Midpoint { curve, .. } if *curve == base)), "start at x {x}: MIDPOINT: {kinds:?}");
+            assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Coincident { .. } | ConstraintKind::Vertical { .. })), "start at x {x}: no COINCIDENT, no VERTICAL: {kinds:?}");
+        }
     }
 
     /// Live inference-1866 (d), 3.63 px a mm: a Line started on a held line (drawn with the Line tool, or a rectangle's
