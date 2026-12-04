@@ -190,6 +190,7 @@ of our medians (live 41.1 s), and the user documents' cold open (median of 3; th
 | 2026-12-01 | v0.4.78 (v0.4.77 alternating: 74.5 -> 74.4 s, 0 docs > 1.25x slower); live: 84 of 84 fresh-copy | 4.5–17.7 | **43** | 74.4 s | 6.14 s | 6.29 s | 6.21 s | 8.19 s | 0.90 s |
 | 2026-12-02 | v0.4.80 (v0.4.79 alternating: 74.6 -> 77.7 s, 5 docs > 1.25x slower); live: 84 of 84 fresh-copy | 4.3–19.7 | **40** | 77.7 s | 5.91 s | 6.02 s | 6.06 s | 9.20 s | 1.02 s |
 | 2026-12-03 | v0.4.82 (v0.4.81 alternating: 75.1 -> 75.7 s, 0 docs > 1.25x slower); live: 84 of 84 fresh-copy | 5.7–10.7 | **44** | 75.7 s | 5.89 s | 5.99 s | 6.01 s | 8.20 s | 0.86 s |
+| 2026-12-04 | v0.4.83 (v0.4.82 alternating: 54.8 -> 55.3 s, 1 docs > 1.25x slower); live: 84 of 84 fresh-copy | 1.8–9.4 | **56** | 55.3 s | 4.58 s | 5.04 s | 8.29 s | 8.45 s | 0.73 s |
 
 2026-11-13, vibe7 load 0.1–1.9, nothing else running; v0.4.46 (e06b09c83) and main's head (91a90caf) built there, run back to back.
 
