@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-04 11:27 UTC. Read docs/DECISIONS.md
+Updated 2026-12-04 13:22 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -56,15 +56,29 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       radius. Replays 59/66; the 6 others fail the same on main base 06ce6c66 (appearance-editor-rgb s5, sk36-offset-
       rect-then-width-edit s42, sketch-constraint-refusals s9, sketch-hover-over-d s73, sketch-offset-circle-inward s9,
       sketch-offset-too-large-inward s9: Offset's click selects the circle, live 0). Mac: scene 326, psui 943 green.
-    - sk28-fillet-four-corners s30 (main s21): the click never reaches ToolDown (probe, vibex8 uip-keyt5): our Equal box
-      opens at the FIRST fillet's label (after_fillet -> open_value_box(first's dim)) and covers corner (0,30). Asked
-      live (11:2x) for the box rect at s18 and s28. Fix where live puts it, UI test a_corner_after_a_fillets_box_closed_is_picked.
+    - STACKED on keyt (skasm-keyt, not queued; land it after f5f32485 lands, from skasm-keyt): 9192a106f5 an Equal
+      fillet's value box opens at that fillet (DimEdit.at, label_pos; fillet_box_at), not at the session fillet's label
+      (live sk28-vbox 12-04 12:25, /root/live2-scratch/l24/rt/out/sk28-vbox.json: Enter re-opens it by the third corner).
+      Mac scene 326, psui 933 green. Replay box1 (14 sketch fillet scenarios, vibex8 uip-box1, log /root/tmp/skasm/box1.log).
+    - QUEUED aa5dfdd6 skasm-tangent (3 commits): Tangent arc tool's end aligns with its start (sk35 s23); a rect side
+      dragged by its body moves only across itself (solver lives_line_body_drag `across`, sk34 edge-free-rect s27);
+      Horizontal on a line from the Origin turns it about its middle first (level_lines on_fixed; live 30.83).
+      Family replay tan1 (main) 8/15 380/453 -> tan2 25/30 911/933 (+drag16/sk34 drags, no regressions), tan3 2/2.
+      Mac scene 329, psui 946. After the land: rm vibex8 ~/agents/skasm-tangent/target.
+    - Family fails left: sk34-drag-corner-defined s60 (undo.undo live false / ours true); sk35-coincident-points-ba s15
+      = live recorder lag (the -ab take reads 2 lines there), needs a re-take; sketch-parallel(-key) s9: live (12:25)
+      has ONE VERTICAL on line 2's start (with the Origin); ours adds a second. A scene probe (3 approach moves + 8 on
+      the point) gives live's one: the extra comes from the app replay's pointer path. Replay par1 with
+      NOSHAPE_UIP_LOGS=1 (/root/skasm-scratch/bin/uipr2l.sh) for the UI-SCRIPT pixels.
+    - Hosts (lead 12-04): targets on vibex8 only (vibex9 disk full 12:10; vibex9 linemid/textmid targets deleted,
+      skasm-main/skasm-keyt there go once keyt lands). Mac: one reused worktree, /root/projects/noshape-wt/skasm-mac
+      (git checkout --detach <sha>, then rb.sh from it); mac-prune caps ~/noshape-host at 120 GB.
     - DROPPED from keyt: replay Enter/Space KeyUp (/root/tmp/skasm/keyup.patch): it broke ~15 value-box takes (Enter
       opens the box, the KeyUp leaves focus none; live "other"). Real Enter also sends KeyUp: check whether the app's
       box loses focus on Enter's release (possible real bug). sk28-offset-box-ui stays open.
     - sketch-key-a s7: live reran 3x, stable (end 19.8427, r 11.0693): no mark. Ours (rep13 11-28) ends at 20.1181
       (1 px, iso): rerun on the current tree; notes /root/tmp/skasm/next.txt. text23 s24 46.429 vs 46.430 open.
-    - NEXT (lead): the next sketch family while s30 waits for live.
+    - NEXT: sketch-parallel from par1's log; then sk34-drag-corner-defined s60, sk36-trim (orphan point/MIDPOINT).
     Open:
     - over-d: replay once b3c6a535/bdd3cec0 is on main, then recheck s100 + 107.
     - Dims: sketch-dim-arc-angle replay once live's e64803af is on main.
