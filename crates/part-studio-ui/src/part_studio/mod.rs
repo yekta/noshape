@@ -381,10 +381,16 @@ fn only_hidden_added(a: &Feature, b: &Feature) -> bool {
         g.params.set("sketch", ParamValue::Bool(false));
         g
     };
+    // (A stand-in's model reference comes with it: live sk34-origin-distance-then-width s24, the Dimension tool's pick of
+    // the Origin.)
+    let hidden: Vec<u32> = y.sketch.entities().filter(|e| e.reference_only && x.sketch.entity(e.id).is_none()).map(|e| e.id.0).collect();
     let data = |d: &noshape_model::sketch_feature::SketchData| {
         let mut v = serde_json::to_value(d).unwrap_or_default();
         if let Some(o) = v.as_object_mut() {
             o.remove("sketch");
+            if let Some(refs) = o.get_mut("external_refs").and_then(|r| r.as_object_mut()) {
+                refs.retain(|k, _| !hidden.iter().any(|h| h.to_string() == *k));
+            }
         }
         v
     };

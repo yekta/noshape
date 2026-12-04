@@ -493,6 +493,51 @@ fn a_held_corner_dragged_and_let_go_leaves_undo_off(cx: &mut TestAppContext) {
     assert!(!cx.update(|cx| view.read(cx).draft_history_state().0), "the held corner's drag is no step");
 }
 
+/// Live sk34-origin-distance-then-width s25: in a re-edited sketch the Dimension tool's picks, the Origin and then a
+/// rectangle's corner, are no step: Undo stays off until the dimension is placed.
+#[gpui::test]
+fn a_dimensions_picks_of_the_origin_and_a_corner_leave_undo_off(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-dim-origin-undo", Tool::CornerRect);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x, y)); (p.x, p.y) };
+    let (a, b) = (at(cx, 0.01, 0.02), at(cx, 0.04, 0.03));
+    click(cx, window, &view, a);
+    click(cx, window, &view, b);
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_none());
+    let sketch = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_some());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    // (what changed in the draft since the last step: its sketch's keys that differ)
+    let changed = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        let e = v.edit.as_ref().unwrap();
+        let (x, y) = (serde_json::to_value(&e.history.undo.last().unwrap_or(&e.history.last).params).unwrap(), serde_json::to_value(&e.dialog.read(cx).feature.params).unwrap());
+        let (x, y) = (x.to_string(), y.to_string());
+        let n = x.chars().zip(y.chars()).take_while(|(a, b)| a == b).count();
+        (v.draft_history_state().0, y.chars().skip(n.saturating_sub(80)).take(200).collect::<String>())
+    });
+    let origin = at(cx, 0.0, 0.0);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let (vp, at) = (v.viewport.clone(), DVec2::new(origin.0, origin.1));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+            v.hover = Some(Reference::Origin);
+            v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() }, w, cx);
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    let one = changed(cx);
+    assert!(!one.0, "Undo on after the Origin's pick: {}", one.1);
+    click(cx, window, &view, a);
+    let two = changed(cx);
+    assert!(!two.0, "Undo on after the corner's pick: {}", two.1);
+}
+
 /// Live sketch-gaps2 / 3: a linear pattern's "3x" and spacing labels are 16 px text on opaque boxes about 30 × 28 and
 /// 30 × 26 px; as a dimension's label (live 11-04), a click picks one (orange, no box), a double-click opens its box.
 #[gpui::test]
