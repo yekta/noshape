@@ -1076,6 +1076,17 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                                 let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: None, modifiers: mods }), cx));
                                 sleep(cx, 20).await;
                             }
+                            // An assembly's press waits for the pick under the pointer, the triad's arrow lit (live's runner
+                            // pressed ~360 ms after arriving: ex135-rotation s9).
+                            if let Some(asm) = &asm {
+                                sleep(cx, 300).await;
+                                for _ in 0..40 {
+                                    if !cx.update(|_, cx| asm.read(cx).ui_hover_settling(cx)).unwrap_or(false) {
+                                        break;
+                                    }
+                                    sleep(cx, 50).await;
+                                }
+                            }
                             let plan = drag_plan(&step);
                             let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseDown(MouseDownEvent { button: plan.button, position: a, modifiers: mods, click_count: 1, first_mouse: false }), cx));
                             pointer = Some(b);

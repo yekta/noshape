@@ -133,6 +133,12 @@ impl AssemblyView {
         Ok(vp.origin() + point(px(at.x as f32), px(at.y as f32)))
     }
 
+    /// The pick under the resting pointer hasn't come back yet (the runner's press waits for it, as a hand does).
+    pub fn ui_hover_settling(&self, cx: &App) -> bool {
+        let vp = self.viewport.read(cx);
+        vp.hover_pending() || !vp.hover_settled()
+    }
+
     /// The state the ui-parity runner records after each step.
     pub fn ui_state(&self, cx: &App) -> Value {
         let Some(asm) = self.assembly(cx) else { return json!({ "error": "no assembly" }) };
