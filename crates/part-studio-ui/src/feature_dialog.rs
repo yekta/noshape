@@ -1753,6 +1753,11 @@ impl FeatureDialog {
         out
     }
 
+    /// The query field that takes picks: the active one, else the one picks go to while none is.
+    pub fn active_field(&self) -> Option<&str> {
+        self.active_query.as_deref().or(self.idle_query.as_deref())
+    }
+
     /// Refs of the active field: the only picks the dialog highlights
     /// (live psui/m-03, m-04: Part 1 in Entities to mirror isn't outlined
     /// while Mirror plane is active). A selection-driven array (Loft's
@@ -1761,7 +1766,7 @@ impl FeatureDialog {
         if self.read_only {
             return Vec::new();
         }
-        match self.active_query.as_deref().or(self.idle_query.as_deref()).and_then(|p| self.get_value(p)) {
+        match self.active_field().and_then(|p| self.get_value(p)) {
             Some(ParamValue::Query(q)) => q.clone(),
             Some(ParamValue::Array(items)) => items.iter().flat_map(|it| it.0.values()).filter_map(|v| if let ParamValue::Query(q) = v { Some(q.iter().cloned()) } else { None }).flatten().collect(),
             _ => Vec::new(),

@@ -1612,7 +1612,15 @@ impl PartStudioView {
         // psui/m-03: not while another field is active). An open Create selection panel's picks instead (live
         // mirror-face-create-selection: the boss's face lights up Extrude 2).
         let cs_picks = self.ui.create_selection.as_ref().map(|c| c.seeds.clone());
-        let picked = cs_picks.or_else(|| self.edit.as_ref().map(|e| e.dialog.read(cx).active_refs()));
+        // A part picked into a Tag's own Part to add lights the Tag, not its creator; one it opened with lights both
+        // (live tg166-form-part, tg166-tag-reedit).
+        let tag_pick = |e: &super::EditSession| e.tag_part_at_open.is_none() && e.dialog.read(cx).active_field() == Some(super::TAG_PART);
+        let picked = cs_picks.or_else(|| self.edit.as_ref().map(|e| if tag_pick(e) { Vec::new() } else { e.dialog.read(cx).active_refs() }));
+        if let Some(e) = &self.edit
+            && matches!(e.dialog.read(cx).feature.params.0.get(super::TAG_PART), Some(ParamValue::Query(q)) if !q.is_empty())
+        {
+            out.insert(e.dialog.read(cx).feature.id);
+        }
         // A part's creators as before the edited feature (live ui-parity boolean-subtract: Part 1 in Targets lights up
         // Extrude 1 only, not Extrude 2 whose cut the preview shows on it).
         let display = self.edit.as_ref().and(self.ui.preview_before.as_deref()).unwrap_or(&self.display);

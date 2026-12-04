@@ -656,7 +656,7 @@ fn a_tags_sketch_profile_toggles_its_sketch_off_on_a_corner_click(cx: &mut TestA
 
 /// Live tg110-form-add s10 (qa TAG-EDITED-ROW-RELATED): a Form Tag whose part lies away from the origin warns "Form
 /// origin mate connector is outside…" with that field empty, and the Tag 1 row is lit as related; a Form Tag around the
-/// origin (no warning) leaves it plain.
+/// origin (no warning) lights it too, by its Part to add (live tg166-form-part).
 #[gpui::test]
 fn a_form_tags_origin_warning_lights_its_own_row(cx: &mut TestAppContext) {
     let mut got = Vec::new();
@@ -677,7 +677,40 @@ fn a_form_tags_origin_warning_lights_its_own_row(cx: &mut TestAppContext) {
         let id = cx.update(|cx| d.read(cx).feature.id);
         got.push(cx.update(|cx| (d.read(cx).status.as_ref().map(|s| s.0), view.read(cx).related_features(cx).contains(&id))));
     }
-    assert_eq!(got, vec![(Some(noshape_model::display::FeatureStatus::Warning), true), (None, false)], "(the Tag's status, its row related) for a part away from the origin, one round it");
+    assert_eq!(got, vec![(Some(noshape_model::display::FeatureStatus::Warning), true), (None, true)], "(the Tag's status, its row related) for a part away from the origin, one round it");
+}
+
+/// Live tg166-tag-reedit (TAG-FORM-RELATED-ROW): Tag 1 reopened with Part 1 in Part to add relates Extrude 1 and Tag 1;
+/// Part 1 taken out relates nothing; picked again it relates Tag 1 only.
+#[gpui::test]
+fn a_reopened_form_tag_relates_its_parts_creator_till_the_part_is_repicked(cx: &mut TestAppContext) {
+    let (window, view) = part_studio_from(cx, "audit-tag-reedit", Some(serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] })));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let part = cx.update(|cx| Reference::Body(view.read(cx).display.bodies[0].id.clone()));
+    let extrude = cx.update(|cx| view.read(cx).display.bodies[0].id.feature);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let tag = cx.update(|cx| d.read(cx).feature.id);
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("tagPurpose", noshape_model::ParamValue::Enum("FORM".into()), cx)));
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("positivePart", noshape_model::ParamValue::Query(vec![part.clone()]), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(tag, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| { let r = view.read(cx).related_features(cx); (r.contains(&extrude), r.contains(&tag)) });
+    let mut got = vec![lit(cx)];
+    for q in [vec![], vec![part.clone()]] {
+        cx.update(|cx| d.update(cx, |d, cx| d.set_value("positivePart", noshape_model::ParamValue::Query(q), cx)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        got.push(lit(cx));
+    }
+    assert_eq!(got, vec![(true, true), (false, false), (false, true)], "(Extrude 1, Tag 1) related: on open, Part 1 taken out, picked again");
 }
 
 /// Live tg110-frame-face / tg110-align-point (qa TAG-FRAME-PROFILE-FACE): with Tag's Sketch profile active, a sketch's

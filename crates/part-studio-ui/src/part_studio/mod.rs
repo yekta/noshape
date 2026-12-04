@@ -262,6 +262,9 @@ pub fn committed_context(doc: &Entity<DocModel>, tab: TabId, config: &noshape_mo
     view.read(cx).committed_context(studio, &noshape_model::variables::element_variables(d, tab), config)
 }
 
+/// Tag's Part to add (Form).
+const TAG_PART: &str = "positivePart";
+
 struct EditSession {
     dialog: Entity<FeatureDialog>,
     /// Index the feature occupies (new features are inserted at the rollback bar).
@@ -274,6 +277,9 @@ struct EditSession {
     /// The document's newest undo step when the dialog opened: a document edit made since (a field's Configure)
     /// is in the dialog's Undo too (live ui-parity config-depth-configure).
     doc_undo_at_open: Option<noshape_store::MicroversionId>,
+    /// An edited Tag's Part to add as opened, till it changes: only then does that part light its creator
+    /// (live tg166-tag-reedit).
+    tag_part_at_open: Option<ParamValue>,
 }
 
 /// Snapshots of the draft feature while its dialog is open.
@@ -2752,6 +2758,9 @@ impl PartStudioView {
     /// Record the open dialog's draft for dialog-local undo.
     fn draft_checkpoint(&mut self, cx: &mut Context<Self>) {
         let Some(e) = &mut self.edit else { return };
+        if e.tag_part_at_open.is_some() && e.dialog.read(cx).feature.params.0.get(TAG_PART) != e.tag_part_at_open.as_ref() {
+            e.tag_part_at_open = None;
+        }
         if e.history.dragging {
             return;
         }
@@ -3636,7 +3645,8 @@ impl PartStudioView {
         self.ui.std_edit_old = (!is_new).then(|| dialog.read(cx).feature.params.clone());
         self.ui.std_logic_first = (is_new && noshape_model::custom::std_feature::has_editing_logic(&dialog.read(cx).feature.type_id)).then_some(false);
         let doc_undo_at_open = self.doc.read(cx).session.undo_tops().0;
-        self.edit = Some(EditSession { dialog, index, is_new, _sub: sub, history, doc_undo_at_open });
+        let tag_part_at_open = (!is_new).then(|| dialog.read(cx).feature.params.0.get(TAG_PART).cloned()).flatten();
+        self.edit = Some(EditSession { dialog, index, is_new, _sub: sub, history, doc_undo_at_open, tag_part_at_open });
         // Live ("Panels vs feature dialogs"): opening a feature dialog closes
         // the tool panels (Mass and section properties, Named views) for good;
         // Isolate stays, under the dialog.
