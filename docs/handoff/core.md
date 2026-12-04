@@ -1,32 +1,30 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-04 01:12 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+RESUME HERE (12-04 06:56 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
- QUEUED 155a999b (core-fs): OFFSET-CURVE (+ loop P2 + gusset swept edge) and FILLET SKIP. After it lands: rm vibex9
-   ~/agents/core-fs/target. (No other open core Offset curve / Gusset rows: GUSSET-FRAME-CORNER-ERRORS is psui's.)
- FIRST ACTION 1, core-fr (head 83990eb754): EXTRUDED-CIRCLE-FRAME + f197 987150d23d + TICKETS 77255fb01f + 83990eb754
-   (the first gate FAILed only on crate test blend_section a_later_run_listed_from_its_middle_starts_at_its_free_end:
-   987150d23d reversed asm-scissor-lift's 2nd outline; now a later run starts at its free end nearer where the LAST RUN
-   STARTED; blend_section tests 8/8 incl. new f197 test). LEAD: land when the gate is CHECK and the A/B is ALL-SAME
-   (cli-chamfer-hang-pre's Shell 3 diff accepted). GATE: unit core-gate-8399 (`bash tools/bool/gate.sh 83990eb754
-   --host vibex8` from core-fr) -> /root/core-scratch/fr/gate-8399.out; at 00:44 it was "waiting for another gate on
-   vibex8". A/B: /root/core-scratch/fr/ud-fr8.sh -> ud-fr8b.log (user docs + f197 ALL-SAME; ticket/qa/parity running
-   at 01:10). On CHECK + ALL-SAME: cd core-fr && tools/tiers/land.sh; report (<=5 lines). Then rm vibex8
-   ~/agents/core-fr-gate, ~/tmp/core-ud/cli-core-hod (keep cli-core-fr: core-sh's A/B base).
- FIRST ACTION 2, core-sh (stacked on core-fr): a7b355c9bc Shell's planes' polytope takes a coplanar faces' half-space
-   once (y 40 split at x ±0.1 sewed it inside out -> regions "invalid result" -> slabs: the +20 R11 bands AND the
-   opening/step). Now regions: 31 faces, 106127.199 mm3 = live exactly, 101 ms (slabs ~1 s). Kernel test
-   coplanar_faces_keep_the_direct_shell; kernel shell tests 49/49 ok. 284c63256b ticks SHELL-MIRRORED-WALL-BANDS and
-   SHELL-OPEN-END-STEP "fixed, to verify". LEAD 01:0x: live's no-opening is Parasolid's rule (offsets meet), withdrew
-   "keep the opening"; close both with this fix once A/B + bool's gate are clean; live's native rebuild request
-   (REQUESTS 12-04 00:18) is confirmation only. Running at 01:10: sh-b9g.log = release cli-core-sh on vibex9, g++-13
-   kernel (g13-sh.sh), scp to vibex8. Then (AFTER ud-fr8 is done: both use/rm ~/tmp/core-ud/{compat,priv}):
-   bash /root/core-scratch/fr/ud-sh8.sh (sh vs cli-core-fr, user/ticket/qa/parity Shell+Fillet+Chamfer sets), then
-   the gate on core-sh's head after core-fr's gate (one gate per host at a time), then land.sh from core-sh.
-   Targets: vibex9 ~/agents/core-sh/target (moved from core-fr's); vibex8 ~/agents/core-fr/target. rm both after.
-   Debug tools (not in repo): core-scratch/fr/chk.cpp, cut1.cpp (built on vibex9 ~/tmp/core-f197), s3dbg.sh,
-   s3faces.py, fedges.py, s3step.py, cylstep.py.
- GUSSET-OFFSET-5-FAILS: matches 58/58 twice on green 22:30 (core-scratch/gu/run1.sh <names>: run.py with
-   /root/green/noshape on a private Xvfb :137). Row ticked "to verify" in core-fr.
+ LANDED: core-fr e93314d345 (blend chain run_start rule, EXTRUDED-CIRCLE-FRAME, f197). Ticket tick 06ce6c6617
+   (TRIM-CURVE-UPTO-PART-VERTEX fixed by 1e572fdefe, after qa's green). All reported to the lead.
+ QUEUED (lead tells lands; fix forward on a fail):
+   - 155a999b (core-fs): OFFSET-CURVE rows + loop P2 + gusset swept edge + FILLET SKIP. After: rm vibex9 ~/agents/core-fs/target.
+   - 2d4b7ec5 (core-sh, rebased --onto main after core-fr landed): Shell planes' polytope takes a coplanar half-space
+     once; closes SHELL-MIRRORED-WALL-BANDS + SHELL-OPEN-END-STEP (gate 284c63256b CHECK; A/B only cli-chamfer-hang-pre:
+     Shell 3 = live, its Sketch 7 sat on the old 3x30 step face so 11 later features lose refs, told the lead).
+     After: rm vibex9 ~/agents/core-sh/target, vibex8+vibex9 ~/tmp/core-ud/cli-core-sh.
+   - eaef2c21 (core-tc 23f0a8c875): eval.rs is_thin tries k::volume_estimate before the exact volume (motor-mount-jack
+     Extrude 2 83 -> 45 ms; A/B 255 docs ALL-SAME via core-scratch/fr/tc-ab.sh; model tests 332 ok).
+ NOW (lead 06:5x): c2-helical-sweep 266 ms vs live 40 (PARITY-SPEED family; no core row yet). Sweep 1 252 ms
+   (NOSHAPE_KERNEL_PROFILE, vibex9 ~/tmp/core-ud/hs-prof.txt): area_fast 68 ms x1, op_boolean 66 (bool's rust Boolean),
+   op_unify 29, op_split 21, op_pipe_shell 18, min_distance 16 x1, props_volume_estimate 15 x1. Running at 06:55
+   (task bqcpoyvbl, log core-scratch/fr/dbg-b9.log): release cli-dbg on vibex9 with TMPDBG traces (backtrace on
+   area/volume_estimate/min_distance calls >3 ms, env TMPDBG_VOL=1); traces ALREADY REVERTED in core-tc (clean).
+   Read: ssh vibex9 'grep TMPDBG ~/tmp/core-ud/hs-dbg.txt' (if empty, rerun: cd ~/tmp/core-ud && TMPDBG_VOL=1
+   NSCLI_ERR=$HOME/tmp/core-ud/hs-dbg.txt python3 ftimes.py ./cli-dbg hs.noshape 1). Then cut the callers' cost,
+   A/B (tc-ab.sh pattern: base from the same main), land, rm cli-dbg. Timing: ftimes.py <cli> <doc> 3 (per-feature
+   regen_ms medians; vibex9 ~/tmp/core-ud, cli-rel = v0.4.83 release; hs.noshape / mmj.noshape copied with -wal/-shm
+   from vibex8 ~/qa-parity/saved). Slow list: qa-scratch/nightly/models-1204.jsonl vs qa-scratch/mac/live-regen.json.
+ motor-mount-jack rest (~205 vs 55 ms): Booleans ~90 ms (bool) + ~30 ms validity checks (Extrude 3 usd.check,
+   Chamfer is_valid, Fillet 1 rim_cut); no single core gap >= 100 ms.
+ PARITY-SPEED (11-03, oldest core row) is an umbrella; v0.4.83 nightly: 28/84 docs slower than live (worst
+   c2-impeller-loft 22.4 s vs 2.6, own rows; hunting-knife, rings-loft, snap-hook (blend), part-draft (no row)).
  - SPEED-CHAMFER-TANGENT-ARC stays OPEN (lead 17:5x): 8c1fb739cc gave 182 vs 197 ms (interleaved 15x A/B, vibex9);
    live 7. Remainder ~8 run-on Booleans in arc_chamfer_run_on (ticket row says so: candidate for bool's fast path).
    Revolving the ring cells directly saved nothing (reverted). (vibex9 cli-a|b removed.)
