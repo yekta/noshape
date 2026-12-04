@@ -1561,33 +1561,40 @@ pub fn mutual_trim(ev: &mut EvalCtx) -> FResult<()> {
 
 /// Whether the faces `group` of `faces` lie behind `tool`'s faces: against the normal at the foot of the sample point of
 /// theirs nearest the tool whose foot is inside a tool face (a foot on a tool face's border says nothing of the side;
-/// knifehandle's long Handle piece far past Surface 2). None when no such point is clearly off the tool.
+/// knifehandle's long Handle piece far past Surface 2). None when no such point is clearly off the tool. Only the samples
+/// nearest a grid of points on the tool are projected (a projection on a B-spline face takes ~1 ms), the rest only when
+/// none of those says.
 fn behind_of(faces: &[Shape], group: &[usize], tool: &Shape) -> Option<bool> {
-    const N: usize = 6;
+    const NEAREST: usize = 8;
     let tool_faces = tool.faces();
-    let samples = group.iter().flat_map(|&i| {
-        let f = &faces[i];
-        let [u0, u1, v0, v1] = f.uv_bounds().unwrap_or([0.0; 4]);
-        (0..N * N).filter_map(move |k| {
+    let grid: Vec<DVec3> = tool_faces.iter().flat_map(face_samples).collect();
+    let coarse = |p: DVec3| grid.iter().map(|q| q.distance_squared(p)).fold(f64::INFINITY, f64::min);
+    let mut samples: Vec<(f64, DVec3)> = group.iter().flat_map(|&i| face_samples(&faces[i])).map(|p| (coarse(p), p)).collect();
+    samples.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let side = |p: DVec3| -> Option<(f64, bool)> {
+        let (f, q) = tool_faces.iter().filter_map(|f| f.project_point(p).ok().map(|q| (f, q))).min_by(|a, b| a.1.distance.total_cmp(&b.1.distance))?;
+        let n = f.normal_at_uv(q.u, q.v).ok()?;
+        let d = p - q.point;
+        let along = d.dot(n);
+        (d.length() >= 1e-9 && along.abs() >= 0.99 * d.length()).then_some((d.length(), along < 0.0))
+    };
+    let nearest = |s: &[(f64, DVec3)]| s.iter().filter_map(|&(_, p)| side(p)).min_by(|a, b| a.0.total_cmp(&b.0));
+    let (near, far) = samples.split_at(samples.len().min(NEAREST));
+    nearest(near).or_else(|| nearest(far)).map(|b| b.1)
+}
+
+/// A 6 x 6 grid of points on a face (only those on the face itself: a trimmed face's box reaches past its boundary).
+fn face_samples(f: &Shape) -> Vec<DVec3> {
+    const N: usize = 6;
+    let [u0, u1, v0, v1] = f.uv_bounds().unwrap_or([0.0; 4]);
+    (0..N * N)
+        .filter_map(|k| {
             let (a, b) = ((k / N) as f64 + 0.5, (k % N) as f64 + 0.5);
             let (u, v) = (u0 + (u1 - u0) * a / N as f64, v0 + (v1 - v0) * b / N as f64);
-            // Only points on the face itself (a trimmed face's box reaches past its boundary).
             if !f.contains_uv(u, v, 1e-7).ok()? { return None; }
             f.point_at_uv(u, v).ok()
         })
-    });
-    let mut best: Option<(f64, bool)> = None;
-    for p in samples {
-        let Some((f, q)) = tool_faces.iter().filter_map(|f| f.project_point(p).ok().map(|q| (f, q))).min_by(|a, b| a.1.distance.total_cmp(&b.1.distance)) else { continue };
-        let Ok(n) = f.normal_at_uv(q.u, q.v) else { continue };
-        let d = p - q.point;
-        let along = d.dot(n);
-        if d.length() < 1e-9 || along.abs() < 0.99 * d.length() || best.is_some_and(|(l, _)| l <= d.length()) {
-            continue;
-        }
-        best = Some((d.length(), along < 0.0));
-    }
-    best.map(|b| b.1)
+        .collect()
 }
 
 /// Connected groups of faces (sharing an edge that does not lie on `cut`).
