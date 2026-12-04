@@ -10687,7 +10687,8 @@ fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
 }
 
 /// Horizontal or Vertical on lines (live2 11-17 part 2b: one constraint each): each line free of anything else turns
-/// level or plumb about its midpoint, its length kept.
+/// level or plumb about its midpoint, its length kept. One whose end is on a fixed point (the Origin) turns too and
+/// the solve takes that end back (live sk35-horizontal-line-from-origin: (0,0)-(30.01,10.05) lies down to x 30.83).
 fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let want = match c {
         ConstraintTool::Horizontal => DVec2::X,
@@ -10697,7 +10698,11 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     for &l in ids {
         let (Some(Curve2::Line { a, b }), Some((s, e))) = (sk.curve(l), sk.endpoints(l)) else { continue };
         let own = |k: &ConstraintKind| matches!(k, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }) && k.entities().as_slice() == [l];
-        let held = sk.constraints().any(|k| !own(&k.kind) && k.kind.entities().iter().any(|x| [l, s, e].contains(x)))
+        let on_fixed = |k: &ConstraintKind| match *k {
+            ConstraintKind::Coincident { a, b } => [(a, b), (b, a)].iter().any(|&(p, q)| [s, e].contains(&p) && sk.entity(q).is_some_and(|x| x.external)),
+            _ => false,
+        };
+        let held = sk.constraints().any(|k| !own(&k.kind) && !on_fixed(&k.kind) && k.kind.entities().iter().any(|x| [l, s, e].contains(x)))
             || sk.entities().any(|x| x.id != l && x.point_refs().iter().any(|p| *p == s || *p == e));
         let d = b - a;
         if held || d.length() < 1e-12 {
@@ -15773,6 +15778,22 @@ mod tests {
                 assert!(off < 0.02e-3, "{c:?} {l:?}: {a:?} {b:?}");
             }
         }
+    }
+
+    /// Live sk35-horizontal-line-from-origin: Horizontal on (0,0)-(30.01,10.05) drawn from the Origin keeps that end
+    /// and lies the line down to (30.83,0): turned about its middle, then pulled back onto the Origin.
+    #[test]
+    fn horizontal_on_a_line_from_the_origin_turns_it_about_its_middle_first() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let mut sk = Sketch::new();
+        let o = origin_point(&mut sk);
+        let l = sk.add_line(mm(0.0, 0.0), mm(30.01, 10.05));
+        let (s, _) = sk.endpoints(l).unwrap();
+        sk.add_constraint(ConstraintKind::Coincident { a: o, b: s }).unwrap();
+        assert!(apply_constraint(&mut sk, ConstraintTool::Horizontal, &[l]).is_ok_and(|n| n == 1));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Horizontal, &[l]));
+        let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!() };
+        assert!(a.length() < 1e-9 && (b - mm(30.83, 0.0)).length() < 0.01e-3, "{a:?} {b:?}");
     }
 
     /// Live sketch-tool-conic: a conic from the Origin to a point level with it, then its shoulder: Coincident at the
