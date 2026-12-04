@@ -50,7 +50,7 @@ ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1).
 
 ## qa 12-04 15:5x: measure check rerun 3 (green b62cac9d2, mm/cmp.txt: 19/20)
 
-- [x] fixed, to verify (skasm 7b602a6cc6 12-04: the row measures the connector's point, selection in pick order) P2 **MEASURE-MC-PLUS-PART (skasm)** (mmq-07, measure-matrix mate-connector#1): with Mate connector 1 and the whole Part 1
+- [x] verified (qa 12-04 23:02: mm rerun 4 20/20 on green f7842a47b, mm/cmp.txt) fixed (skasm 7b602a6cc6 12-04: the row measures the connector's point, selection in pick order) P2 **MEASURE-MC-PLUS-PART (skasm)** (mmq-07, measure-matrix mate-connector#1): with Mate connector 1 and the whole Part 1
   selected (in that order), live's quick measure and Measure panel show "Point: 80.000 mm, -15.000 mm, 20.000 mm" (the connector's
   origin); ours shows nothing in either. Our selection also lists BODY before FEATURE where live keeps the pick order. psui's
   Parts list row scroll (RUNNER-ROW-SCROLL-SHELL's mmq-07 half) is fixed: the runner now picks Part 1.
