@@ -1,26 +1,22 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-04 06:56 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-04 09:08 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
- LANDED: core-fr e93314d345 (blend chain run_start rule, EXTRUDED-CIRCLE-FRAME, f197). Ticket tick 06ce6c6617
-   (TRIM-CURVE-UPTO-PART-VERTEX fixed by 1e572fdefe, after qa's green). All reported to the lead.
+ LANDED: core-fr e93314d345; ticket tick 06ce6c6617; core-fs as d7bbb29b96 (Offset curve + Gusset rows); core-tc as
+   98574c0154 (is_thin volume estimate first). vibex9 core-fs/core-tc targets removed.
  QUEUED (lead tells lands; fix forward on a fail):
-   - 155a999b (core-fs): OFFSET-CURVE rows + loop P2 + gusset swept edge + FILLET SKIP. After: rm vibex9 ~/agents/core-fs/target.
-   - 2d4b7ec5 (core-sh, rebased --onto main after core-fr landed): Shell planes' polytope takes a coplanar half-space
-     once; closes SHELL-MIRRORED-WALL-BANDS + SHELL-OPEN-END-STEP (gate 284c63256b CHECK; A/B only cli-chamfer-hang-pre:
-     Shell 3 = live, its Sketch 7 sat on the old 3x30 step face so 11 later features lose refs, told the lead).
+   - 2d4b7ec5 (core-sh): Shell planes' polytope takes a coplanar half-space once; closes SHELL-MIRRORED-WALL-BANDS +
+     SHELL-OPEN-END-STEP (gate 284c63256b CHECK; A/B only cli-chamfer-hang-pre, told the lead).
      After: rm vibex9 ~/agents/core-sh/target, vibex8+vibex9 ~/tmp/core-ud/cli-core-sh.
-   - eaef2c21 (core-tc 23f0a8c875): eval.rs is_thin tries k::volume_estimate before the exact volume (motor-mount-jack
-     Extrude 2 83 -> 45 ms; A/B 255 docs ALL-SAME via core-scratch/fr/tc-ab.sh; model tests 332 ok).
- NOW (lead 06:5x): c2-helical-sweep 266 ms vs live 40 (PARITY-SPEED family; no core row yet). Sweep 1 252 ms
-   (NOSHAPE_KERNEL_PROFILE, vibex9 ~/tmp/core-ud/hs-prof.txt): area_fast 68 ms x1, op_boolean 66 (bool's rust Boolean),
-   op_unify 29, op_split 21, op_pipe_shell 18, min_distance 16 x1, props_volume_estimate 15 x1. Running at 06:55
-   (task bqcpoyvbl, log core-scratch/fr/dbg-b9.log): release cli-dbg on vibex9 with TMPDBG traces (backtrace on
-   area/volume_estimate/min_distance calls >3 ms, env TMPDBG_VOL=1); traces ALREADY REVERTED in core-tc (clean).
-   Read: ssh vibex9 'grep TMPDBG ~/tmp/core-ud/hs-dbg.txt' (if empty, rerun: cd ~/tmp/core-ud && TMPDBG_VOL=1
-   NSCLI_ERR=$HOME/tmp/core-ud/hs-dbg.txt python3 ftimes.py ./cli-dbg hs.noshape 1). Then cut the callers' cost,
-   A/B (tc-ab.sh pattern: base from the same main), land, rm cli-dbg. Timing: ftimes.py <cli> <doc> 3 (per-feature
-   regen_ms medians; vibex9 ~/tmp/core-ud, cli-rel = v0.4.83 release; hs.noshape / mmj.noshape copied with -wal/-shm
-   from vibex8 ~/qa-parity/saved). Slow list: qa-scratch/nightly/models-1204.jsonl vs qa-scratch/mac/live-regen.json.
+   - 218bbfd6 (core-hs): is_thin takes k::area_estimate (new kernel props_area_estimate, plain Gauss) before the exact
+     area: c2-helical-sweep Sweep 1 area 67 -> 17 ms. A/B ALL-SAME (tickets, compat, saved parity; core-scratch/fr/
+     hs-ab.sh); hat15/hat15b/hat8 NOT run (vibex7 ssh timed out 08:1x): rerun when it is back. Model+kernel tests ok,
+     g++-13 kernel ok. Reported. After: rm vibex9 ~/agents/core-hs/target, ~/tmp/core-ud/cli-dbg cli-hs-base
+     cli-core-hs (vibex9 and vibex8).
+ c2-helical-sweep rest (Sweep 1 ~200 ms vs live 40): op_boolean 49 (bool), op_unify 27, op_split 18, volume+area
+   estimates 15+17 (is_thin), op_pipe_shell 11, min_distance 6-11 (the 290 ms in the first TMPDBG trace did not recur).
+   No single core item over 30 ms. Timing: vibex9 ~/tmp/core-ud ftimes.py <cli> <doc> 3; NOSHAPE_KERNEL_PROFILE=1
+   NSCLI_ERR=<file> for the kernel profile. Slow list: qa-scratch/nightly/models-MMDD.jsonl vs qa-scratch/mac/live-regen.json.
+ NEXT: the oldest open core row in TICKETS (told the lead).
  motor-mount-jack rest (~205 vs 55 ms): Booleans ~90 ms (bool) + ~30 ms validity checks (Extrude 3 usd.check,
    Chamfer is_valid, Fillet 1 rim_cut); no single core gap >= 100 ms.
  PARITY-SPEED (11-03, oldest core row) is an umbrella; v0.4.83 nightly: 28/84 docs slower than live (worst
