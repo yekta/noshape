@@ -415,6 +415,13 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
         {
             name = format!("feature:{rest}");
         }
+        // An assembly's feature list rows (its patterns, Replicate) are marked as mates (live rp133-ok-empty s8).
+        if let Some(rest) = name.strip_prefix("feature:")
+            && noshape_app_core::ui_script::bounds_of(&name).is_none()
+            && noshape_app_core::ui_script::bounds_of(&format!("mate:{rest}")).is_some()
+        {
+            name = format!("mate:{rest}");
+        }
         if let Some(b) = noshape_app_core::ui_script::bounds_of(&name) {
             // A row's top or bottom edge (where a dragged row drops above or below it).
             return Ok(match t.get("edge").and_then(Value::as_str) {

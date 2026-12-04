@@ -2254,6 +2254,7 @@ impl AssemblyView {
         };
         v_flex()
             .id("pattern-dialog")
+            .map(|d| crate::ui_script::mark(d, || "dialog".into()))
             // Feature-dialog keys (qa4): Esc on a field cancels the dialog, also
             // an unedited one; Enter ✓; Tab walks the fields.
             .key_context("FeatureDialog")
