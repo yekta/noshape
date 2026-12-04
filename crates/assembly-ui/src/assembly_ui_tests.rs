@@ -3963,8 +3963,8 @@ fn crossed_limits_keep_the_mate_dialog_open(cx: &mut TestAppContext) {
     .unwrap();
 }
 
-/// Live pl134 / sl134-limits-inverted s21: a maximum under the minimum turns the title red on Enter, not as it is
-/// typed.
+/// Live pl134 / sl134-limits-inverted s21-22: a maximum under the minimum turns the title and both limits red on Enter,
+/// not as it is typed.
 #[gpui::test]
 fn crossed_limits_turn_the_title_red_on_enter(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "crossed-limits-enter");
@@ -3976,17 +3976,21 @@ fn crossed_limits_turn_the_title_red_on_enter(cx: &mut TestAppContext) {
         v.mate.as_ref().unwrap().dialog.clone()
     }))
     .unwrap();
-    let title = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["dialog"]["titleState"].clone());
+    let title = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).ui_state(cx)["dialog"].clone();
+        let limits: Vec<Value> = d["fields"].as_array().into_iter().flatten().filter(|f| f["label"] == "" && f["kind"] == "number").map(|f| f["state"].clone()).collect();
+        json!([d["titleState"], limits])
+    });
     cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| {
         d.type_limit("z", false, "5", true, w, cx);
         d.type_limit("z", true, "-5", false, w, cx);
     }))
     .unwrap();
     cx.run_until_parked();
-    assert_eq!(title(cx), json!("ok"), "typed, not applied");
+    assert_eq!(title(cx), json!(["ok", ["ok", "ok"]]), "typed, not applied");
     cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.type_limit("z", true, "-5", true, w, cx))).unwrap();
     cx.run_until_parked();
-    assert_eq!(title(cx), json!("error"), "on Enter");
+    assert_eq!(title(cx), json!(["error", ["error", "error"]]), "on Enter, both limits pink (live pl134-limits-inverted s22)");
 }
 
 /// Live2 errors-1119 q3: the Insert dialog leaves out a Part Studio with no parts, its name searched for too, and a

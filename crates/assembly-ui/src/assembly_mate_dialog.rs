@@ -535,16 +535,19 @@ impl MateDialog {
         }
         // Its limit boxes, unlabelled, an empty one reading its placeholder (live asm-slider-limits).
         if self.use_limits {
-            let number = |st: &Entity<InputState>, unset: &str| {
+            // Crossed limits are both pink (live pl134-limits-inverted s22).
+            let crossed = self.crossed_limits();
+            let number = |st: &Entity<InputState>, unset: &str, pink: bool| {
                 let t = st.read(cx).value().to_string();
-                json!({ "label": "", "kind": "number", "text": if t.trim().is_empty() { unset.to_string() } else { t }, "focused": self.limit_focus.as_ref() == Some(st), "state": "ok" })
+                json!({ "label": "", "kind": "number", "text": if t.trim().is_empty() { unset.to_string() } else { t }, "focused": self.limit_focus.as_ref() == Some(st), "state": if pink { "error" } else { "ok" } })
             };
             for key in limit_keys(t) {
                 let (lo, hi) = &self.limits[key];
+                let pink = crossed.contains(key);
                 if *key != "cone" {
-                    fields.push(number(lo, NO_LIMIT[0]));
+                    fields.push(number(lo, NO_LIMIT[0], pink));
                 }
-                fields.push(number(hi, NO_LIMIT[1]));
+                fields.push(number(hi, NO_LIMIT[1], pink));
             }
         }
         // Live: the flip is read by its icon (README "toggle"); the help row after it.
