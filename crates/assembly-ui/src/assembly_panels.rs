@@ -1171,7 +1171,8 @@ impl AssemblyView {
         // Live: the row tooltip is the dialog title's, "<name> did not
         // regenerate properly: <message>".
         // (A scope with no match too: live mistake-asm-replicate-no-other-hole s6.)
-        let titled = |m: String| format!("{} did not regenerate properly: {m}", s.name);
+        // (A Replicate's "has error", open or not: live rp133-ok-empty s7.)
+        let titled = |m: String| format!("{} {}: {m}", s.name, if s.kind == PatternDialogKind::Replicate { "has error" } else { "did not regenerate properly" });
         let err = match self.pattern_from_session(s, cx) {
             Err(e) => Some(self.pattern_regen_error(s, cx).map(titled).unwrap_or_else(|| e.to_string())),
             Ok(_) if s.kind.matched() && matches!(s.preview, Some(Err(_))) => self.pattern_regen_error(s, cx).map(titled),
@@ -1203,7 +1204,10 @@ impl AssemblyView {
                 .child(pattern_icon(icon, failing, cx))
                 .child(div().flex_1().truncate().child(crate::ui::user_text(s.name.clone())))
                 .when_some(err, crate::assembly_flyout::with_row_tip)
-                .into_any_element(),
+                .map(|row| {
+                    let name = s.name.clone();
+                    crate::ui_script::wrap(row.into_any_element(), move || format!("mate:{name}"))
+                }),
         )
     }
 

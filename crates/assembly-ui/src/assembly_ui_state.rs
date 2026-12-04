@@ -417,7 +417,12 @@ impl AssemblyView {
                     Some(Reference::Vertex(_)) => "VERTEX",
                     Some(_) => "FACE",
                 };
-                json!({ "kind": kind, "owner": asm.instance(r.instance).map(|i| i.name.clone()) })
+                // (A face or edge is owned by its part, as a clicked one: live rp133-indiv-one s13 "Part 1".)
+                let owner = match &r.entity {
+                    None => asm.instance(r.instance).map(|i| i.name.clone()),
+                    Some(_) => self.result.occurrences.iter().find(|o| o.path.len() == 1 && o.top() == r.instance).map(|o| o.body_name.clone()),
+                };
+                json!({ "kind": kind, "owner": owner })
             }));
         } else if pattern_field == Some(true) {
             items.push(json!({ "kind": null, "owner": null }));
@@ -550,7 +555,9 @@ impl AssemblyView {
             })
         });
         // (The flip icon has no label: live's recorder reads an osc-svg-icon, label null.)
-        let focus = focus.or_else(|| self.ui.checkbox_focus.zip(dialog.as_ref()).map(|(label, d)| json!({ "kind": "field", "label": if label.is_empty() { Value::Null } else { json!(label) }, "dialog": d["title"] })));
+        // (Replicate's open match list: its unlabelled search input, live rp133-peek1 s5.)
+        let checkbox_focus = self.ui.checkbox_focus.or_else(|| (self.pattern.is_some() && self.replicate_select.read(cx).is_open()).then_some(""));
+        let focus = focus.or_else(|| checkbox_focus.zip(dialog.as_ref()).map(|(label, d)| json!({ "kind": "field", "label": if label.is_empty() { Value::Null } else { json!(label) }, "dialog": d["title"] })));
         // A pattern's number field with the keyboard, by its label (live asm-linear-pattern-commit: "Distance",
         // "Instance count", as typed).
         let focus = focus.or_else(|| {

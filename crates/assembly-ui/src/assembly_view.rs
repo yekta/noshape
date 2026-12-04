@@ -741,8 +741,10 @@ impl AssemblyView {
             use noshape_model::assembly::ReplicateScope;
             let crate::os_select::OsSelectEvent::Picked(id) = ev;
             let Some(o) = ReplicateScope::FACE.iter().chain(ReplicateScope::EDGE.iter()).copied().find(|o| o.label() == id.as_ref()) else { return };
+            // (The value already shown changes nothing, the keyboard staying in the box: live rp133-tooltips s8.)
+            let changed = this.pattern.as_ref().is_some_and(|p| this.replicate_scope(p, cx) != o);
             if let Some(p) = &mut this.pattern {
-                if p.scope != Some(o) {
+                if changed {
                     // Live (asm-replicate-match-features): an Undo step of the dialog, ✓ on, its field takes the next picks.
                     p.note_toggle();
                     p.scope_refs.clear();
@@ -752,7 +754,7 @@ impl AssemblyView {
             }
             // The scope box keeps the keyboard (its unlabelled input, live asm-replicate-match-features); with the
             // instances picked, the scope's field takes it (live mistake-asm-replicate-features-nothing s5).
-            if this.pattern.as_ref().is_some_and(|p| !p.seeds.is_empty() && p.active == Some(2)) {
+            if changed && this.pattern.as_ref().is_some_and(|p| !p.seeds.is_empty() && p.active == Some(2)) {
                 this.ui.checkbox_focus = None;
                 this.ui.keyboard_away = false;
             } else {
