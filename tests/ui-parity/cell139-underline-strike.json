@@ -1,0 +1,75 @@
+{
+ "name": "cell139-underline-strike",
+ "about": "one cell: Underline, then Strikethrough",
+ "area": "drawing",
+ "source": "live: depth batch 139 (Cell), 2026-12-04",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Table"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     150,
+     150
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     139.8,
+     146.3
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "toggle": "Underline"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "toggle": "Strikethrough"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "both"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

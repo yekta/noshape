@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 04:29-05:27 UTC, depth batch 139 (drawing Cell panel on a 2 x 2 table placed with the Table tool at (150, 150) mm; cells picked at their centres, the top right one at (139.8, 146.3)); start block-drawing",
+ "takes": {
+  "cell139-italic": "a click at the centre of a table cell selects it and opens the Cell panel (Font, Text height 0.1200, Bold/Italic/Underline/Strikethrough off). Italic turns on and the cell reads isItalic true, content '{\\fNoto Sans|b0|i1|c0|p0;}', textHeight 0.12, alignment kMiddleCenter.",
+  "cell139-underline-strike": "Underline, then Strikethrough, both stay on. The cell reads isUnderlined and isStrikeThrough true, content '{\\L\\K}'.",
+  "cell139-bold-twice": "Bold on, then Bold again turns it off. The cell reads isBold false, content '{}'.",
+  "cell139-two-cells-bold": "a click on one cell, then a shift-click on the cell to its left, keeps the Cell panel open with both selected. Bold makes both cells bold (row 0, columns 0 and 1: isBold true, '{\\fNoto Sans|b1|i0|c0|p0;}').",
+  "cell139-height-02": "Text height 0.2 and Enter reads back 0.2000 in the field. The cell's textHeight is 0.2, content '{\\H0.2;}'.",
+  "cell139-height-0": "Text height 0 and Enter is not accepted: the field reads back 0.1200, with no red state. The cell keeps textHeight 0.12 (content '{\\H0.12;}').",
+  "cell139-height-abc": "Text height abc and Enter reads back 0.1200, with no red state. The cell keeps textHeight 0.12 (content '{\\H0.12;}').",
+  "cell139-height-neg": "Text height -1 and Enter reads back 0.1200, with no red state. The cell keeps textHeight 0.12 (content '{\\H0.12;}').",
+  "cell139-halign-right": "the Cell panel's Horizontal alignment menu lists Left, Center, Right, with Left checked, although the cell's alignment is kMiddleCenter. Escape closes the menu, and the Cell panel stays open.",
+  "cell139-bold-undo": "Bold on, then Ctrl+Z with the Cell panel open: Bold stays on in the panel and the cell stays bold (isBold true).",
+  "cell139-type-bold": "a double-click on a cell opens its text editor (the Note toolbar). After AB is typed and the click goes away, a click on the cell opens the Cell panel, and Bold makes the cell bold: content '{\\pxql;\\fNoto Sans|b1|i0|c0|p0;AB}', alignment kMiddleLeft.",
+  "cell139-escape-keeps": "Italic on, then Escape at once closes the Cell panel, and the cell stays italic (isItalic true)."
+ }
+}
