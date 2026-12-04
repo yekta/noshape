@@ -282,8 +282,10 @@ pub const DIRECTION_REACH_PX2: f64 = 360.0;
 const SNAP_RADIUS_PX: f64 = 7.5;
 /// A line started this near a held line square to it (px), or this near its midpoint, is Perpendicular to it (live
 /// behaviours "Reach brackets", 11-21: Perpendicular at 20.1 px from the line, Vertical at 24.2 px; at 28.8 px from
-/// the midpoint, Vertical at 31.2 px).
+/// the midpoint, Vertical at 31.2 px). Beside the segment, not past an end, the line's reach is 24.1 px (live
+/// te150-trim-middle: Perpendicular at 24.0 px).
 const PERPENDICULAR_LINE_REACH_PX: f64 = 22.5;
+const PERPENDICULAR_BESIDE_REACH_PX: f64 = 24.1;
 const PERPENDICULAR_MID_REACH_PX: f64 = 30.0;
 
 /// Computes inference candidates, best first.
@@ -521,7 +523,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if ctx.anchor_point.is_some() && to_segment.length() > on {
                         return false;
                     }
-                    seen(to_segment) / px <= PERPENDICULAR_LINE_REACH_PX || seen(mid) / px <= PERPENDICULAR_MID_REACH_PX
+                    // Beside the segment (not past an end) the reach is a little longer (live te150-trim-middle: 24.0 px
+                    // off it, Perpendicular; "Reach brackets" x3-s12: 24.2 px, Vertical).
+                    let along = (a - la).dot(t);
+                    let reach = if (0.0..=(lb - la).length()).contains(&along) { PERPENDICULAR_BESIDE_REACH_PX } else { PERPENDICULAR_LINE_REACH_PX };
+                    seen(to_segment) / px <= reach || seen(mid) / px <= PERPENDICULAR_MID_REACH_PX
                 })
             };
             let line_kind = |horizontal: bool| match square_near(horizontal) {
@@ -793,6 +799,8 @@ mod tests {
             // Live sketch-coincident-constraint: 12 px off the line but 25 px past its end.
             ("past-end 12/23.3", 140.0, -12.0, InferenceKind::Vertical),
             ("past-end 12/19.2", 135.0, -12.0, InferenceKind::Perpendicular),
+            // Live te150-trim-middle: beside it, 24.0 px off.
+            ("beside 24.0/55.5", 10.0, -24.0, InferenceKind::Perpendicular),
         ] {
             assert_eq!(up(x, y), kind, "{take}");
         }
