@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-04 13:4x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-04 14:2x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-46 (12-04 13:4x)
+## RESUME HERE: NOW-47 (12-04 14:2x)
 - 1ace55bf LANDED (region tint test at live's face-on 20 %).
 - QUEUED 5a32f90d (5 commits, worktree psui): Edit curve keeps Control point indices active (ec67-override s17); an
   entry's same-label field count (iso72-point s13); an array number's typed state; an array entry's number out of range
@@ -40,12 +40,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
   (CHECKBOX-CLICK-TAKES-FOCUS closed, FILLET-VARIABLE-AND-CONIC + EDIT-CURVE-POINT-OVERRIDE verified,
   SKETCH-CAP-FACE-FRAME-ORIGIN for core, one RUNNER-ROW-SCROLL-SHELL row); fv51-asymmetric seeds otherRadius "7 mm".
   Mac part-studio-ui dialogs/history/fields_feel 76/76; vibex9 r82 ai 9/9 (202/202).
-- r83 IN FLIGHT (/root/psui-scratch/r83.log, `r65 10 cl100`, 12 takes): the last open part of
-  ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS (cl100 s11: "? = ?" + Column/Value fields). All pass -> tick the row.
+- r83 IN FLIGHT (/root/psui-scratch/r83.log, background task; `r65 10 cl100`, 12 takes, built 14:07, waiting for
+  vibex9's slot behind qa's uishards parts): the last open part of ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS (cl100 s11:
+  "? = ?" + Column/Value fields). All pass -> tick the row (next requeue). If the task died: `ls ~/tmp/psui/r63-cl100`
+  on vibex9, else rerun `r65 10 cl100`.
+- THEN composite owner: vibex9 ~/tmp/psui/list-co.txt (fr121-top-loop, -merge-off, rc56-cp-* x6; copy in
+  /root/psui-scratch/list-co.txt) -> `r65 10 co`. b1f052d343 (psui, closed composite fillet) and a53ab8d2bd (skasm,
+  Frame closed composite) landed since; the WIP patch (/root/psui-scratch/composite-owner-wip.patch, 51 lines: ui_script
+  owner + measure_matrix test) only if fr121-top-loop s18 "Composite parts (1)" still differs; never queue unproven.
 - Disk: vibex9 ran out at 12:10 (psui target 31 GB): debug + release/incremental removed (12 GB). Mac targets were
   cleared by the lead (348 GB): reuse worktree names psui (and psui-p0 only) on the Mac; next Mac build is cold.
 - vibex9 ~/tmp/psui lists get pruned: fv51 = `ls tests/ui-parity/live | grep ^fv51-`; ai = iso72-equal-off
   -location-0 -location-out -two-curves -no-face -point ec67-override ft63-preselect fv51-asymmetric.
 - bo128 diffs: wall-*/pin-* s12 = SKETCH-CAP-FACE-FRAME-ORIGIN (core); cross-/sphere-sub s26 = live lagging a tab click.
-- NEXT: cl100 result; composite owner (~/tmp/psui/composite-owner-wip.patch on vibex9, never queue unproven); then the
-  next open psui rows in TICKETS (UI-SCRIPT-UNLABELLED-DROPDOWN-AND-FLIP, SKETCH-USED-BOX-SELECT).
+- NEXT: cl100, composite owner (above); then the next open psui rows in TICKETS (UI-SCRIPT-UNLABELLED-DROPDOWN-AND-FLIP, SKETCH-USED-BOX-SELECT).
