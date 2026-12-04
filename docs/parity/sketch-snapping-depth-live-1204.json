@@ -1,5 +1,5 @@
 {
- "source": "live 2026-12-04 15:16-15:30 UTC, depth batch 152 (sketch snapping while drawing on Top in an empty Part Studio, default isometric view; each new point hovered, then clicked; the open sketch's entities and constraints read from the sketch model after each step)",
+ "source": "live 2026-12-04 15:16-15:30 UTC, depth batch 152 (sketch snapping while drawing on Top in an empty Part Studio, default isometric view; each new point hovered, then clicked; the open sketch's entities and constraints read from the sketch model after each step); PERPENDICULAR probes for skasm 17:48-17:54 UTC (te150d-*, te150's view: Top, not Normal; each line by Esc Esc l, click, click)",
  "takes": {
   "sn152-endpoint": "the start, 1.5 mm off, snaps onto the line's end (24.98, 5.11): one COINCIDENT, and nothing else on the new line (to (34.92, 20.48))",
   "sn152-midpoint": "the start snaps to the midpoint (14.99, 5.11) with a MIDPOINT constraint, and the line up from it gets PERPENDICULAR to the first line (not VERTICAL): HORIZONTAL, MIDPOINT, PERPENDICULAR",
@@ -12,6 +12,10 @@
   "sn152-near-horizontal": "all three lines (rises of 0.8, 1.6 and 3.2 mm over 30 mm in the sketch) come out HORIZONTAL; the view is the default isometric one, so the on-screen angles are not the sketch angles",
   "sn152-align": "a start 0.8 mm right of the line end's x is not aligned to it: (25.80, 20.30), the line HORIZONTAL only",
   "sn152-rect-corner": "the rectangle's corner snaps onto the line's end (24.98, 5.11); its bottom edge runs on from the line: 5 COINCIDENT, 2 HORIZONTAL, 2 PARALLEL, 1 PERPENDICULAR",
-  "sn152-circle-on-end": "the circle's centre, 1 mm off, snaps onto the line's end (24.98, 5.11): one COINCIDENT; radius 6.92 from the edge click"
+  "sn152-circle-on-end": "the circle's centre, 1 mm off, snaps onto the line's end (24.98, 5.11): one COINCIDENT; radius 6.92 from the edge click",
+  "te150d-perp-p1": "the only vertical line gets PERPENDICULAR (to the horizontal line)",
+  "te150d-perp-p2": "the first vertical line (x 10) gets PERPENDICULAR; the second (x 30) gets VERTICAL, the hover on (30, -25) before it changing nothing",
+  "te150d-perp-p3": "the unrelated line gets no constraint; the vertical line (x 10) drawn after it gets PERPENDICULAR",
+  "te150d-perp-p4": "the first vertical line gets PERPENDICULAR; after the click on the horizontal line and Esc, the second gets VERTICAL"
  }
 }
