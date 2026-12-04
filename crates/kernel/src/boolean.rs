@@ -566,8 +566,8 @@ pub fn imprint(shape: &Shape, curves: &[Shape]) -> Result<OpResult> {
     split(std::slice::from_ref(shape), curves, &BooleanOptions::default())
 }
 
-/// `shape`'s faces split along `edges`, each lying on one of its faces within `tol` and ending on that face's boundary:
-/// in 2D, [`imprint`] without checking every curve against every face.
+/// `shape`'s faces split along `edges`, each lying on its faces within `tol` (across several: cut at their edges, parts
+/// over none dropped) and ending on their boundaries: in 2D, [`imprint`] without checking every curve against every face.
 pub fn split_on(shape: &Shape, edges: &[Shape], tol: f64) -> Result<OpResult> {
     let l = vec_to_list(edges);
     Ok(OpResult::from_ffi(ck(ffi::op_split_on(shape.raw(), &l, tol))?))

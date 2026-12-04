@@ -1656,6 +1656,32 @@ fn an_edge_through_points_on_a_cylinder_stays_on_it_and_splits_it() {
     assert!(areas.iter().any(|a| close(*a, band, 1e-6)), "{areas:?} vs {band}");
 }
 
+/// A curve over several faces is split where it crosses their edges, each piece on its own face, and its pieces over
+/// nothing (a hole it passes) dropped: core's native blends' touch circle round a hole's two half-cylinders, a touch
+/// line over a plate's holes.
+#[test]
+fn a_curve_over_several_faces_splits_each() {
+    let (r, h) = (0.01, 0.02);
+    let halves = [make_arc(DVec3::ZERO, DVec3::Z, DVec3::X, r, 0.0, PI).unwrap(), make_arc(DVec3::ZERO, DVec3::Z, DVec3::X, r, PI, 2.0 * PI).unwrap()];
+    let tube = extrude(&make_wire(&halves).unwrap(), DVec3::new(0.0, 0.0, h)).unwrap().shape;
+    assert_eq!(tube.faces().len(), 2);
+    let s = split_on(&tube, &[make_circle(DVec3::new(0.0, 0.0, h / 2.0), DVec3::Z, r).unwrap()], 1e-7).unwrap().shape;
+    assert!(s.is_valid());
+    let areas: Vec<f64> = s.faces().iter().map(|f| f.area().unwrap()).collect();
+    assert_eq!(areas.len(), 4, "{areas:?}");
+    assert!(areas.iter().all(|a| close(*a, PI * r * h / 2.0, 1e-9)), "{areas:?}");
+    let pl = Plane::xy();
+    let outer = make_wire(&make_edges_2d(&pl, &rect(0.06, 0.04)).unwrap()).unwrap();
+    let hole = |x: f64| make_wire(&[make_circle(DVec3::new(x, 0.02, 0.0), DVec3::Z, 0.005).unwrap()]).unwrap();
+    let plate = make_face(&pl, &outer, &[hole(0.015), hole(0.045)]).unwrap();
+    let line = make_line(DVec3::new(0.0, 0.02, 0.0), DVec3::new(0.06, 0.02, 0.0)).unwrap();
+    let s = split_on(&plate, &[line], 1e-7).unwrap().shape;
+    assert!(s.is_valid());
+    let areas: Vec<f64> = s.faces().iter().map(|f| f.area().unwrap()).collect();
+    let half = (0.06 * 0.04 - 2.0 * PI * 0.005 * 0.005) / 2.0;
+    assert!(areas.len() == 2 && areas.iter().all(|a| close(*a, half, 1e-9)), "{areas:?} vs {half}");
+}
+
 /// A closed loft's band (a round's half circles round a ring) cut across twice away from where its sections close: three
 /// pieces, the two either side of the closure joined on its surface made periodic, the band's area kept
 /// (c2-surf-workshop-britatap's Fillet 1 round).

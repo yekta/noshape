@@ -82,6 +82,7 @@
 #include <BRepOffsetAPI_NormalProjection.hxx>
 #include <BRepProj_Projection.hxx>
 #include <Bnd_Box.hxx>
+#include <BndLib_Add3dCurve.hxx>
 #include <GeomLib_IsPlanarSurface.hxx>
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_BezierCurve.hxx>
@@ -12614,9 +12615,9 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
 }
 } // namespace
 
-// `shape`'s faces split along `edges`, each lying on one of them within `tol` (its curve on that face projected) and
-// ending on its boundary: in 2D, no curve checked against another face (a blend's touch curves on its walls:
-// c2-impeller-loft's Fillet 1, its general split ~270 ms of 9 edge-face intersections).
+// `shape`'s faces split along `edges`, each lying on its faces within `tol` (cut where it crosses their edges, each piece's
+// curve on its face projected) and ending on their boundaries: in 2D, no curve checked against another face (a blend's
+// touch curves on its walls: c2-impeller-loft's Fillet 1, its general split ~270 ms of 9 edge-face intersections).
 OpOut op_split_on(const OcShape& shape, const OcShapeList& edges, double tol)
 {
   require_non_null(shape.shape, "shape");
@@ -12628,19 +12629,67 @@ OpOut op_split_on(const OcShape& shape, const OcShapeList& edges, double tol)
   BRepFeat_SplitShape        sp(shape.shape);
   BRep_Builder               b;
   std::vector<TopoDS_Vertex> ends;
-  for (const TopoDS_Shape& x : edges.items)
-  {
-    const TopoDS_Edge e = TopoDS::Edge(x);
-    double            f, l;
-    const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(e, f, l);
-    if (c3.IsNull())
-      fail_invalid("an edge without a curve");
-    // The face it lies on: its middle on it.
-    const TopoDS_Vertex mid = BRepBuilderAPI_MakeVertex(c3->Value(0.5 * (f + l)));
-    int                 on  = 0;
+  // Boxes of the part's faces and edges, widened by `tol`: a piece's host and a curve's crossings only among those near.
+  auto boxes = [&](const ShapeIMap& m) {
+    std::vector<Bnd_Box> bs(m.Extent() + 1);
+    for (int j = 1; j <= m.Extent(); ++j)
+    {
+      BRepBndLib::Add(m(j), bs[j]);
+      bs[j].Enlarge(tol);
+    }
+    return bs;
+  };
+  ShapeIMap pedges;
+  TopExp::MapShapes(shape.shape, TopAbs_EDGE, pedges);
+  const std::vector<Bnd_Box> fbox = boxes(faces), ebox = boxes(pedges);
+  // Where a curve crosses the part's edges, beyond its ends: each piece between lies on one face (a touch circle round a
+  // hole over its two half-cylinders, a contact line over B-spline patches: core's native blends).
+  auto crossings = [&](const occ::handle<Geom_Curve>& c3, double f, double l, double etol) {
+    std::vector<double> ts;
+    Bnd_Box             cb;
+    BndLib_Add3dCurve::Add(GeomAdaptor_Curve(c3, f, l), tol, cb);
+    const gp_Pnt pf = c3->Value(f), pl = c3->Value(l);
+    for (int j = 1; j <= pedges.Extent(); ++j)
+    {
+      const TopoDS_Edge& pe = TopoDS::Edge(pedges(j));
+      if (ebox[j].IsOut(cb) || BRep_Tool::Degenerated(pe))
+        continue;
+      double                        ef, el;
+      const occ::handle<Geom_Curve> ec = BRep_Tool::Curve(pe, ef, el);
+      if (ec.IsNull())
+        continue;
+      GeomAPI_ExtremaCurveCurve x(c3, ec, f, l, ef, el);
+      if (x.NbExtrema() == 0 || x.Extrema().IsParallel())
+        continue;
+      const double thr = std::max({tol, etol, BRep_Tool::Tolerance(pe)});
+      for (int k = 1; k <= x.NbExtrema(); ++k)
+      {
+        if (x.Distance(k) > thr)
+          continue;
+        double t, u;
+        x.Parameters(k, t, u);
+        const gp_Pnt p = c3->Value(t);
+        if (p.Distance(pf) > thr && p.Distance(pl) > thr)
+          ts.push_back(t);
+      }
+    }
+    std::sort(ts.begin(), ts.end());
+    std::vector<double> kept{f};
+    for (double t : ts)
+      if (t > f && t < l && c3->Value(t).Distance(c3->Value(kept.back())) > std::max(tol, etol))
+        kept.push_back(t);
+    kept.push_back(l);
+    return kept;
+  };
+  // The face a point lies on within `tol`, the nearest: 0 when none.
+  auto host = [&](const gp_Pnt& p) {
+    const TopoDS_Vertex mid  = BRepBuilderAPI_MakeVertex(p);
+    int                 on   = 0;
     double              best = tol;
     for (int j = 1; j <= faces.Extent(); ++j)
     {
+      if (fbox[j].IsOut(p))
+        continue;
       BRepExtrema_DistShapeShape d(mid, faces(j));
       if (d.IsDone() && d.Value() <= best)
       {
@@ -12648,102 +12697,122 @@ OpOut op_split_on(const OcShape& shape, const OcShapeList& edges, double tol)
         on   = j;
       }
     }
-    if (on == 0)
-      fail_op("an edge on none of the faces");
-    const TopoDS_Face               face = TopoDS::Face(faces(on));
-    double                          reached = 0;
-    occ::handle<Geom2d_Curve> c2 = GeomProjLib::Curve2d(c3, f, l, BRep_Tool::Surface(face), reached);
-    // (Else its points' feet, each from the last, interpolated at its own parameters: a loft's touch curve on the
-    // sheet c2-surf-workshop-mutualtrim's Fillet 1 rounds, where the projection failed.)
-    if (c2.IsNull())
+    return on;
+  };
+  for (const TopoDS_Shape& x : edges.items)
+  {
+    const TopoDS_Edge e = TopoDS::Edge(x);
+    double            ef, el;
+    const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(e, ef, el);
+    if (c3.IsNull())
+      fail_invalid("an edge without a curve");
+    const std::vector<double> xs = crossings(c3, ef, el, BRep_Tool::Tolerance(e));
+    bool                      hosted = false;
+    for (size_t xi = 0; xi + 1 < xs.size(); ++xi)
     {
-      ShapeAnalysis_Surface sas(BRep_Tool::Surface(face));
-      constexpr int         N = 32;
-      occ::handle<NCollection_HArray1<gp_Pnt2d>> uv = new NCollection_HArray1<gp_Pnt2d>(1, N + 1);
-      occ::handle<NCollection_HArray1<double>>   ts = new NCollection_HArray1<double>(1, N + 1);
-      gp_Pnt2d                                   last;
-      bool                                       on = true;
-      for (int k = 0; k <= N && on; ++k)
-      {
-        const double t = f + (l - f) * k / N;
-        last           = k == 0 ? sas.ValueOfUV(c3->Value(t), 1e-9) : sas.NextValueOfUV(last, c3->Value(t), 1e-9);
-        on             = sas.Gap() <= tol;
-        reached        = std::max(reached, sas.Gap());
-        uv->SetValue(k + 1, last);
-        ts->SetValue(k + 1, t);
-      }
-      if (on)
-      {
-        Geom2dAPI_Interpolate ip(uv, ts, false, 1e-9);
-        ip.Perform();
-        if (ip.IsDone())
-          c2 = occ::handle<Geom2d_Curve>(ip.Curve());
-      }
-    }
-    if (c2.IsNull())
-      fail_op("an edge with no curve on its face");
-    // A vertex at `p`: the one already there (two lofts' touch curves meeting mid-face chain into one cut).
-    auto vertex_at = [&](const gp_Pnt& p, double vtol) {
-      for (const TopoDS_Vertex& w : ends)
-        if (BRep_Tool::Pnt(w).Distance(p) <= tol)
-          return w;
-      TopoDS_Vertex v;
-      b.MakeVertex(v, p, std::max(vtol, tol));
-      ends.push_back(v);
-      return v;
-    };
-    // Where its curve on a periodic face crosses the face's seam: cut there, the piece past it a period over.
-    std::vector<double>             cuts{f, l};
-    const occ::handle<Geom_Surface> surf = BRep_Tool::Surface(face);
-    double                          u0, u1, v0, v1;
-    BRepTools::UVBounds(face, u0, u1, v0, v1);
-    if (surf->IsUPeriodic())
-    {
-      const double per = surf->UPeriod();
-      auto         out = [&](double t) { return c2->Value(t).X() < u0 - 1e-9 * per || c2->Value(t).X() > u1 + 1e-9 * per; };
-      constexpr int N = 64;
-      for (int k = 0; k < N; ++k)
-      {
-        double ta = f + (l - f) * k / N, tb = f + (l - f) * (k + 1) / N;
-        if (out(ta) == out(tb))
-          continue;
-        const bool oa = out(ta);
-        for (int it = 0; it < 60; ++it)
-        {
-          const double tm = 0.5 * (ta + tb);
-          (out(tm) == oa ? ta : tb) = tm;
-        }
-        cuts.push_back(0.5 * (ta + tb));
-      }
-    }
-    std::sort(cuts.begin(), cuts.end());
-    const double etol = std::max({BRep_Tool::Tolerance(e), reached, tol * 0.1});
-    for (size_t k = 0; k + 1 < cuts.size(); ++k)
-    {
-      const double t0 = cuts[k], t1 = cuts[k + 1];
-      if (t1 - t0 <= 1e-12 * (l - f))
+      const double f = xs[xi], l = xs[xi + 1];
+      // (A piece off every face, over a hole the curve passes or past the part's end, splits nothing.)
+      const int on = host(c3->Value(0.5 * (f + l)));
+      if (on == 0 || host(c3->Value(0.75 * f + 0.25 * l)) != on || host(c3->Value(0.25 * f + 0.75 * l)) != on)
         continue;
-      occ::handle<Geom2d_Curve> pc = c2;
+      hosted = true;
+      const TopoDS_Face               face = TopoDS::Face(faces(on));
+      double                          reached = 0;
+      occ::handle<Geom2d_Curve> c2 = GeomProjLib::Curve2d(c3, f, l, BRep_Tool::Surface(face), reached);
+      // (Else its points' feet, each from the last, interpolated at its own parameters: a loft's touch curve on the
+      // sheet c2-surf-workshop-mutualtrim's Fillet 1 rounds, where the projection failed.)
+      if (c2.IsNull())
+      {
+        ShapeAnalysis_Surface sas(BRep_Tool::Surface(face));
+        constexpr int         N = 32;
+        occ::handle<NCollection_HArray1<gp_Pnt2d>> uv = new NCollection_HArray1<gp_Pnt2d>(1, N + 1);
+        occ::handle<NCollection_HArray1<double>>   ts = new NCollection_HArray1<double>(1, N + 1);
+        gp_Pnt2d                                   last;
+        bool                                       on = true;
+        for (int k = 0; k <= N && on; ++k)
+        {
+          const double t = f + (l - f) * k / N;
+          last           = k == 0 ? sas.ValueOfUV(c3->Value(t), 1e-9) : sas.NextValueOfUV(last, c3->Value(t), 1e-9);
+          on             = sas.Gap() <= tol;
+          reached        = std::max(reached, sas.Gap());
+          uv->SetValue(k + 1, last);
+          ts->SetValue(k + 1, t);
+        }
+        if (on)
+        {
+          Geom2dAPI_Interpolate ip(uv, ts, false, 1e-9);
+          ip.Perform();
+          if (ip.IsDone())
+            c2 = occ::handle<Geom2d_Curve>(ip.Curve());
+        }
+      }
+      if (c2.IsNull())
+        fail_op("an edge with no curve on its face");
+      // A vertex at `p`: the one already there (two lofts' touch curves meeting mid-face chain into one cut).
+      auto vertex_at = [&](const gp_Pnt& p, double vtol) {
+        for (const TopoDS_Vertex& w : ends)
+          if (BRep_Tool::Pnt(w).Distance(p) <= tol)
+            return w;
+        TopoDS_Vertex v;
+        b.MakeVertex(v, p, std::max(vtol, tol));
+        ends.push_back(v);
+        return v;
+      };
+      // Where its curve on a periodic face crosses the face's seam: cut there, the piece past it a period over.
+      std::vector<double>             cuts{f, l};
+      const occ::handle<Geom_Surface> surf = BRep_Tool::Surface(face);
+      double                          u0, u1, v0, v1;
+      BRepTools::UVBounds(face, u0, u1, v0, v1);
       if (surf->IsUPeriodic())
       {
-        const double per = surf->UPeriod(), um = c2->Value(0.5 * (t0 + t1)).X();
-        const double sh  = um < u0 ? per * std::ceil((u0 - um) / per) : um > u1 ? -per * std::ceil((um - u1) / per) : 0.0;
-        if (sh != 0)
-          pc = occ::down_cast<Geom2d_Curve>(c2->Translated(gp_Vec2d(sh, 0)));
+        const double per = surf->UPeriod();
+        auto         out = [&](double t) { return c2->Value(t).X() < u0 - 1e-9 * per || c2->Value(t).X() > u1 + 1e-9 * per; };
+        constexpr int N = 64;
+        for (int k = 0; k < N; ++k)
+        {
+          double ta = f + (l - f) * k / N, tb = f + (l - f) * (k + 1) / N;
+          if (out(ta) == out(tb))
+            continue;
+          const bool oa = out(ta);
+          for (int it = 0; it < 60; ++it)
+          {
+            const double tm = 0.5 * (ta + tb);
+            (out(tm) == oa ? ta : tb) = tm;
+          }
+          cuts.push_back(0.5 * (ta + tb));
+        }
       }
-      TopoDS_Edge piece;
-      b.MakeEdge(piece, c3, etol);
-      const TopoDS_Vertex a  = vertex_at(c3->Value(t0), etol), z = vertex_at(c3->Value(t1), etol);
-      b.Add(piece, a.Oriented(TopAbs_FORWARD));
-      b.Add(piece, z.Oriented(TopAbs_REVERSED));
-      b.Range(piece, t0, t1);
-      b.UpdateEdge(piece, pc, face, etol);
-      b.Range(piece, face, t0, t1);
-      b.UpdateVertex(a, t0, piece, etol);
-      // (Its end as the reversed vertex: a closed piece's one vertex as given would set its start twice, a range of no length.)
-      b.UpdateVertex(TopoDS::Vertex(z.Oriented(TopAbs_REVERSED)), t1, piece, etol);
-      sp.Add(piece, face);
+      std::sort(cuts.begin(), cuts.end());
+      const double etol = std::max({BRep_Tool::Tolerance(e), reached, tol * 0.1});
+      for (size_t k = 0; k + 1 < cuts.size(); ++k)
+      {
+        const double t0 = cuts[k], t1 = cuts[k + 1];
+        if (t1 - t0 <= 1e-12 * (l - f))
+          continue;
+        occ::handle<Geom2d_Curve> pc = c2;
+        if (surf->IsUPeriodic())
+        {
+          const double per = surf->UPeriod(), um = c2->Value(0.5 * (t0 + t1)).X();
+          const double sh  = um < u0 ? per * std::ceil((u0 - um) / per) : um > u1 ? -per * std::ceil((um - u1) / per) : 0.0;
+          if (sh != 0)
+            pc = occ::down_cast<Geom2d_Curve>(c2->Translated(gp_Vec2d(sh, 0)));
+        }
+        TopoDS_Edge piece;
+        b.MakeEdge(piece, c3, etol);
+        const TopoDS_Vertex a  = vertex_at(c3->Value(t0), etol), z = vertex_at(c3->Value(t1), etol);
+        b.Add(piece, a.Oriented(TopAbs_FORWARD));
+        b.Add(piece, z.Oriented(TopAbs_REVERSED));
+        b.Range(piece, t0, t1);
+        b.UpdateEdge(piece, pc, face, etol);
+        b.Range(piece, face, t0, t1);
+        b.UpdateVertex(a, t0, piece, etol);
+        // (Its end as the reversed vertex: a closed piece's one vertex as given would set its start twice, a range of no length.)
+        b.UpdateVertex(TopoDS::Vertex(z.Oriented(TopAbs_REVERSED)), t1, piece, etol);
+        sp.Add(piece, face);
+      }
     }
+    if (!hosted)
+      fail_op("an edge on none of the faces");
   }
   sp.Build();
   if (!sp.IsDone())
