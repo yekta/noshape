@@ -1,0 +1,11289 @@
+{
+ "scenario": "pg164-ipoly-dim-flats",
+ "recorded": "2026-12-04T21:10:35.216Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "9a88b8e364a022db9372dc5c",
+  "start": "empty",
+  "startElement": "2490137255f656eeab93562a",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": "Default geometry"
+  },
+  "parts": [],
+  "partsHeading": "Parts (0)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Sketch"
+    }
+   },
+   "ok": true,
+   "ti": 25526,
+   "tmove": 25589,
+   "moves": 2,
+   "tdown": 25909,
+   "at": [
+    155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 28953,
+   "te": 28953
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 28954,
+   "tmove": 32330,
+   "moves": 1,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 32838,
+   "te": 32838
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "plane": "Top"
+    }
+   },
+   "ok": true,
+   "ti": 32838,
+   "tmove": 32886,
+   "moves": 2,
+   "tdown": 33733,
+   "at": [
+    1083,
+    568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 35813,
+   "te": 35813
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 35813,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 39167,
+   "te": 39167
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "key",
+    "key": "n"
+   },
+   "ok": true,
+   "ti": 39167,
+   "pointer": {
+    "at": [
+     1082,
+     568
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 39175,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 41158,
+   "te": 41158
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 41158,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 43735,
+   "te": 43735
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Inscribed polygon"
+    }
+   },
+   "ok": true,
+   "ti": 43735,
+   "tmove": 43775,
+   "moves": 1,
+   "tdown": 44077,
+   "at": [
+    410,
+    58
+   ],
+   "atExact": [
+    410,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 46033,
+   "te": 46033
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 46033,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 48897,
+   "te": 48898
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      0,
+      0
+     ]
+    },
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 48898,
+   "tmove": 48947,
+   "moves": 1,
+   "hover": [
+    "IB"
+   ],
+   "at": [
+    1083,
+    519
+   ],
+   "atExact": [
+    1083,
+    519
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 52938,
+   "te": 52938
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      0,
+      0
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 52938,
+   "tmove": 53048,
+   "moves": 2,
+   "hover": [
+    "IB"
+   ],
+   "tdown": 56339,
+   "tup": 56672,
+   "at": [
+    1083,
+    519
+   ],
+   "atExact": [
+    1083,
+    519
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 58879,
+   "te": 58879
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 58880,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 61359,
+   "te": 61359
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      40,
+      0
+     ]
+    },
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 61359,
+   "tmove": 61403,
+   "moves": 1,
+   "hover": [],
+   "at": [
+    1228,
+    519
+   ],
+   "atExact": [
+    1228,
+    519
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 66963,
+   "te": 66963
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      40,
+      0
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 66963,
+   "tmove": 67007,
+   "moves": 2,
+   "hover": [],
+   "tdown": 71544,
+   "tup": 71641,
+   "at": [
+    1228,
+    519
+   ],
+   "atExact": [
+    1228,
+    519
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 73604,
+   "te": 73604
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 73604,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 75996,
+   "te": 75996
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "type",
+    "text": "6"
+   },
+   "ok": true,
+   "ti": 75996,
+   "tdown": 75996,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 77924,
+   "te": 77924
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 77924,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 80240,
+   "te": 80240
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "key",
+    "key": "Enter"
+   },
+   "ok": true,
+   "ti": 80240,
+   "pointer": {
+    "at": [
+     1228,
+     519
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 80250,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 82134,
+   "te": 82134
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 82134,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Inscribed polygon",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 84677,
+   "te": 84677
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 84677,
+   "pointer": {
+    "at": [
+     1228,
+     519
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 84682,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 88030,
+   "te": 88030
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 88030,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 90556,
+   "te": 90556
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 90556,
+   "pointer": {
+    "at": [
+     1228,
+     519
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 90560,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 93893,
+   "te": 93893
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 93893,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96403,
+   "te": 96403
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 96403,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 99457,
+   "te": 99457,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FE4AkMBFj3gIisn_0",
+      "ents": [
+       {
+        "id": "xKniGJZxEsbq.cCircle",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.0402033,
+         "xCenter": 0,
+         "yCenter": 0,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "XE",
+        "c_isConstruction": true
+       },
+       {
+        "id": "xKniGJZxEsbq.seed",
+        "start": "xKniGJZxEsbq.seed.start",
+        "end": "xKniGJZxEsbq.seed.end",
+        "line": [
+         [
+          40.2033,
+          -23.2114
+         ],
+         [
+          40.2033,
+          23.2114
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.pattern.0.1.0",
+        "start": "xKniGJZxEsbq.pattern.0.1.0.start",
+        "end": "xKniGJZxEsbq.pattern.0.1.0.end",
+        "line": [
+         [
+          40.2033,
+          23.2114
+         ],
+         [
+          0,
+          46.4228
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.pattern.0.2.0",
+        "start": "xKniGJZxEsbq.pattern.0.2.0.start",
+        "end": "xKniGJZxEsbq.pattern.0.2.0.end",
+        "line": [
+         [
+          0,
+          46.4228
+         ],
+         [
+          -40.2033,
+          23.2114
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.pattern.0.3.0",
+        "start": "xKniGJZxEsbq.pattern.0.3.0.start",
+        "end": "xKniGJZxEsbq.pattern.0.3.0.end",
+        "line": [
+         [
+          -40.2033,
+          23.2114
+         ],
+         [
+          -40.2033,
+          -23.2114
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.pattern.0.4.0",
+        "start": "xKniGJZxEsbq.pattern.0.4.0.start",
+        "end": "xKniGJZxEsbq.pattern.0.4.0.end",
+        "line": [
+         [
+          -40.2033,
+          -23.2114
+         ],
+         [
+          0,
+          -46.4228
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.pattern.0.5.0",
+        "start": "xKniGJZxEsbq.pattern.0.5.0.start",
+        "end": "xKniGJZxEsbq.pattern.0.5.0.end",
+        "line": [
+         [
+          0,
+          -46.4228
+         ],
+         [
+          40.2033,
+          -23.2114
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.midPoint",
+        "start": null,
+        "end": null,
+        "xy": [
+         40.2033,
+         0
+        ],
+        "c_isConstruction": true
+       }
+      ],
+      "cons": [
+       {
+        "name": "COINCIDENT",
+        "id": "xKniGJZxEsbq.cCircle.centerSnap0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.cCircle.centerSnap0",
+         "entityId": "xKniGJZxEsbq.cCircle.centerSnap0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
+        "id": "xKniGJZxEsbq.snapInference",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.snapInference",
+         "entityId": "xKniGJZxEsbq.snapInference",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "CIRCULAR_PATTERN",
+        "id": "xKniGJZxEsbq.pattern.pattern/patternc1",
+        "props": {
+         "constraintType": 19,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.pattern.pattern/patternc1",
+         "entityId": "xKniGJZxEsbq.pattern.pattern",
+         "name": "CIRCULAR_PATTERN",
+         "value": {
+          "_serializedByteLength": 0,
+          "nodeId": "M8wiECjJt+LxDXy1k",
+          "sourceParseTreeNodes": {},
+          "hasUserCode": false,
+          "parameterId": "patternc1",
+          "libraryRelationType": 0,
+          "parameterName": "",
+          "units": "",
+          "value": 6,
+          "expression": "",
+          "isInteger": true
+         },
+         "parameterId": "patternc1"
+        }
+       },
+       {
+        "name": "CIRCULAR_PATTERN",
+        "id": "xKniGJZxEsbq.pattern.pattern/openPattern",
+        "props": {
+         "constraintType": 19,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.pattern.pattern/openPattern",
+         "entityId": "xKniGJZxEsbq.pattern.pattern",
+         "name": "CIRCULAR_PATTERN",
+         "value": {
+          "_serializedByteLength": 0,
+          "nodeId": "MVglgJwEZqEP0EPeA",
+          "sourceParseTreeNodes": {},
+          "hasUserCode": false,
+          "parameterId": "openPattern",
+          "libraryRelationType": 0,
+          "parameterName": "",
+          "value": false
+         },
+         "parameterId": "openPattern"
+        }
+       },
+       {
+        "name": "TANGENT",
+        "id": "xKniGJZxEsbq.tangent",
+        "props": {
+         "constraintType": 9,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.tangent",
+         "entityId": "xKniGJZxEsbq.tangent",
+         "name": "TANGENT",
+         "value": null
+        }
+       },
+       {
+        "name": "MIDPOINT",
+        "id": "xKniGJZxEsbq.midPointConstraint",
+        "props": {
+         "constraintType": 8,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.midPointConstraint",
+         "entityId": "xKniGJZxEsbq.midPointConstraint",
+         "name": "MIDPOINT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "xKniGJZxEsbq.snap1",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.snap1",
+         "entityId": "xKniGJZxEsbq.snap1",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "xKniGJZxEsbq.snap2",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.snap2",
+         "entityId": "xKniGJZxEsbq.snap2",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       }
+      ]
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "shot",
+    "name": "hex"
+   },
+   "ok": true,
+   "ti": 103126,
+   "shot": "/root/live-scratch/uipshots/pg164-ipoly-dim-flats-hex.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 105130,
+   "te": 105130
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 105130,
+   "pointer": {
+    "at": [
+     1228,
+     519
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 105135,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 108522,
+   "te": 108522
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 108522,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 111070,
+   "te": 111070
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 111070,
+   "pointer": {
+    "at": [
+     1228,
+     519
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 111075,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 114457,
+   "te": 114457
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 114457,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 116961,
+   "te": 116961
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "key",
+    "key": "d"
+   },
+   "ok": true,
+   "ti": 116961,
+   "pointer": {
+    "at": [
+     1228,
+     519
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 116965,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 118883,
+   "te": 118883
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 118883,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 121403,
+   "te": 121403
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      40.8,
+      16
+     ]
+    },
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 121403,
+   "tmove": 121442,
+   "moves": 1,
+   "hover": [
+    "JFF"
+   ],
+   "at": [
+    1231,
+    461
+   ],
+   "atExact": [
+    1231,
+    461
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 124673,
+   "te": 124673
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      40.8,
+      16
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 124673,
+   "tmove": 124705,
+   "moves": 2,
+   "hover": [
+    "JFF"
+   ],
+   "tdown": 126305,
+   "tup": 126404,
+   "at": [
+    1231,
+    461
+   ],
+   "atExact": [
+    1231,
+    461
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFF"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Length",
+       "value": "46.423",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 128807,
+   "te": 128807
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 128807,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFF"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Length",
+       "value": "46.423",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 131430,
+   "te": 131430
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      -40.8,
+      16
+     ]
+    },
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 131430,
+   "tmove": 131468,
+   "moves": 1,
+   "hover": [
+    "JFR"
+   ],
+   "at": [
+    934,
+    461
+   ],
+   "atExact": [
+    934,
+    461
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFF"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Length",
+       "value": "46.423",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 134881,
+   "te": 134881
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      -40.8,
+      16
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 134881,
+   "tmove": 134917,
+   "moves": 2,
+   "hover": [
+    "JFR"
+   ],
+   "tdown": 137168,
+   "tup": 137268,
+   "at": [
+    934,
+    461
+   ],
+   "atExact": [
+    934,
+    461
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFF"
+      },
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFR"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Parallel dist",
+       "value": "80.407",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 139363,
+   "te": 139363
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 139363,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFF"
+      },
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFR"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Parallel dist",
+       "value": "80.407",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 142009,
+   "te": 142009
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      0,
+      -60
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 142009,
+   "tmove": 142046,
+   "moves": 2,
+   "hover": [],
+   "tdown": 146676,
+   "tup": 146782,
+   "at": [
+    1083,
+    737
+   ],
+   "atExact": [
+    1083,
+    737
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "80.40662 mm",
+     "selection": [
+      0,
+      11
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 80.406621,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 148775,
+   "te": 148776
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 148776,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "80.40662 mm",
+     "selection": [
+      0,
+      11
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 80.406621,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 151234,
+   "te": 151234
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "type",
+    "text": "100"
+   },
+   "ok": true,
+   "ti": 151234,
+   "tdown": 151235,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "100",
+     "selection": [
+      3,
+      3
+     ],
+     "all": false
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 80.406621,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 153433,
+   "te": 153433
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 153433,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "100",
+     "selection": [
+      3,
+      3
+     ],
+     "all": false
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 80.406621,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 40.2033
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         -23.2114
+        ],
+        [
+         40.2033,
+         23.2114
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         40.2033,
+         23.2114
+        ],
+        [
+         0,
+         46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         46.4228
+        ],
+        [
+         -40.2033,
+         23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         23.2114
+        ],
+        [
+         -40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -40.2033,
+         -23.2114
+        ],
+        [
+         0,
+         -46.4228
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -46.4228
+        ],
+        [
+         40.2033,
+         -23.2114
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 155679,
+   "te": 155679
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "key",
+    "key": "Enter"
+   },
+   "ok": true,
+   "ti": 155679,
+   "pointer": {
+    "at": [
+     1083,
+     737
+    ],
+    "hover": [],
+    "element": "input.os-param-number.dropdown-source"
+   },
+   "tdown": 155684,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 100,
+       "expression": "100 mm"
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 50
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         -28.8675
+        ],
+        [
+         50,
+         28.8675
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         28.8675
+        ],
+        [
+         0,
+         57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         57.735
+        ],
+        [
+         -50,
+         28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         28.8675
+        ],
+        [
+         -50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         -28.8675
+        ],
+        [
+         0,
+         -57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -57.735
+        ],
+        [
+         50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         50,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 157582,
+   "te": 157582
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 157582,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Dimension",
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 100,
+       "expression": "100 mm"
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 50
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         -28.8675
+        ],
+        [
+         50,
+         28.8675
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         28.8675
+        ],
+        [
+         0,
+         57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         57.735
+        ],
+        [
+         -50,
+         28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         28.8675
+        ],
+        [
+         -50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         -28.8675
+        ],
+        [
+         0,
+         -57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -57.735
+        ],
+        [
+         50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         50,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 160103,
+   "te": 160103
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 160103,
+   "pointer": {
+    "at": [
+     1083,
+     737
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 160107,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 100,
+       "expression": "100 mm"
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 50
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         -28.8675
+        ],
+        [
+         50,
+         28.8675
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         28.8675
+        ],
+        [
+         0,
+         57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         57.735
+        ],
+        [
+         -50,
+         28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         28.8675
+        ],
+        [
+         -50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         -28.8675
+        ],
+        [
+         0,
+         -57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -57.735
+        ],
+        [
+         50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         50,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 163428,
+   "te": 163428
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 163428,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 100,
+       "expression": "100 mm"
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 50
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         -28.8675
+        ],
+        [
+         50,
+         28.8675
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         28.8675
+        ],
+        [
+         0,
+         57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         57.735
+        ],
+        [
+         -50,
+         28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         28.8675
+        ],
+        [
+         -50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         -28.8675
+        ],
+        [
+         0,
+         -57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -57.735
+        ],
+        [
+         50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         50,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 165968,
+   "te": 165968
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 165968,
+   "pointer": {
+    "at": [
+     1083,
+     737
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 165973,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 100,
+       "expression": "100 mm"
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 50
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         -28.8675
+        ],
+        [
+         50,
+         28.8675
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         28.8675
+        ],
+        [
+         0,
+         57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         57.735
+        ],
+        [
+         -50,
+         28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         28.8675
+        ],
+        [
+         -50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         -28.8675
+        ],
+        [
+         0,
+         -57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -57.735
+        ],
+        [
+         50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         50,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 169313,
+   "te": 169313
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 169313,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 100,
+       "expression": "100 mm"
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 50
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         -28.8675
+        ],
+        [
+         50,
+         28.8675
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         28.8675
+        ],
+        [
+         0,
+         57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         57.735
+        ],
+        [
+         -50,
+         28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         28.8675
+        ],
+        [
+         -50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         -28.8675
+        ],
+        [
+         0,
+         -57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -57.735
+        ],
+        [
+         50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         50,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 171835,
+   "te": 171835
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 171835,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 100,
+       "expression": "100 mm"
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 50
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         -28.8675
+        ],
+        [
+         50,
+         28.8675
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         28.8675
+        ],
+        [
+         0,
+         57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         57.735
+        ],
+        [
+         -50,
+         28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         28.8675
+        ],
+        [
+         -50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         -28.8675
+        ],
+        [
+         0,
+         -57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -57.735
+        ],
+        [
+         50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         50,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 174867,
+   "te": 174867,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FE4AkMBFj3gIisn_0",
+      "ents": [
+       {
+        "id": "xKniGJZxEsbq.cCircle",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.05,
+         "xCenter": 0,
+         "yCenter": 0,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "XE",
+        "c_isConstruction": true
+       },
+       {
+        "id": "xKniGJZxEsbq.seed",
+        "start": "xKniGJZxEsbq.seed.start",
+        "end": "xKniGJZxEsbq.seed.end",
+        "line": [
+         [
+          50,
+          -28.8675
+         ],
+         [
+          50,
+          28.8675
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.pattern.0.1.0",
+        "start": "xKniGJZxEsbq.pattern.0.1.0.start",
+        "end": "xKniGJZxEsbq.pattern.0.1.0.end",
+        "line": [
+         [
+          50,
+          28.8675
+         ],
+         [
+          0,
+          57.735
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.pattern.0.2.0",
+        "start": "xKniGJZxEsbq.pattern.0.2.0.start",
+        "end": "xKniGJZxEsbq.pattern.0.2.0.end",
+        "line": [
+         [
+          0,
+          57.735
+         ],
+         [
+          -50,
+          28.8675
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.pattern.0.3.0",
+        "start": "xKniGJZxEsbq.pattern.0.3.0.start",
+        "end": "xKniGJZxEsbq.pattern.0.3.0.end",
+        "line": [
+         [
+          -50,
+          28.8675
+         ],
+         [
+          -50,
+          -28.8675
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.pattern.0.4.0",
+        "start": "xKniGJZxEsbq.pattern.0.4.0.start",
+        "end": "xKniGJZxEsbq.pattern.0.4.0.end",
+        "line": [
+         [
+          -50,
+          -28.8675
+         ],
+         [
+          0,
+          -57.735
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.pattern.0.5.0",
+        "start": "xKniGJZxEsbq.pattern.0.5.0.start",
+        "end": "xKniGJZxEsbq.pattern.0.5.0.end",
+        "line": [
+         [
+          0,
+          -57.735
+         ],
+         [
+          50,
+          -28.8675
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "xKniGJZxEsbq.midPoint",
+        "start": null,
+        "end": null,
+        "xy": [
+         50,
+         0
+        ],
+        "c_isConstruction": true
+       }
+      ],
+      "cons": [
+       {
+        "name": "COINCIDENT",
+        "id": "xKniGJZxEsbq.cCircle.centerSnap0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.cCircle.centerSnap0",
+         "entityId": "xKniGJZxEsbq.cCircle.centerSnap0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
+        "id": "xKniGJZxEsbq.snapInference",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.snapInference",
+         "entityId": "xKniGJZxEsbq.snapInference",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "CIRCULAR_PATTERN",
+        "id": "xKniGJZxEsbq.pattern.pattern/patternc1",
+        "props": {
+         "constraintType": 19,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.pattern.pattern/patternc1",
+         "entityId": "xKniGJZxEsbq.pattern.pattern",
+         "name": "CIRCULAR_PATTERN",
+         "value": {
+          "_serializedByteLength": 0,
+          "nodeId": "M8wiECjJt+LxDXy1k",
+          "sourceParseTreeNodes": {},
+          "hasUserCode": false,
+          "parameterId": "patternc1",
+          "libraryRelationType": 0,
+          "parameterName": "",
+          "units": "",
+          "value": 6,
+          "expression": "",
+          "isInteger": true
+         },
+         "parameterId": "patternc1"
+        }
+       },
+       {
+        "name": "CIRCULAR_PATTERN",
+        "id": "xKniGJZxEsbq.pattern.pattern/openPattern",
+        "props": {
+         "constraintType": 19,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.pattern.pattern/openPattern",
+         "entityId": "xKniGJZxEsbq.pattern.pattern",
+         "name": "CIRCULAR_PATTERN",
+         "value": {
+          "_serializedByteLength": 0,
+          "nodeId": "MVglgJwEZqEP0EPeA",
+          "sourceParseTreeNodes": {},
+          "hasUserCode": false,
+          "parameterId": "openPattern",
+          "libraryRelationType": 0,
+          "parameterName": "",
+          "value": false
+         },
+         "parameterId": "openPattern"
+        }
+       },
+       {
+        "name": "TANGENT",
+        "id": "xKniGJZxEsbq.tangent",
+        "props": {
+         "constraintType": 9,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.tangent",
+         "entityId": "xKniGJZxEsbq.tangent",
+         "name": "TANGENT",
+         "value": null
+        }
+       },
+       {
+        "name": "MIDPOINT",
+        "id": "xKniGJZxEsbq.midPointConstraint",
+        "props": {
+         "constraintType": 8,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.midPointConstraint",
+         "entityId": "xKniGJZxEsbq.midPointConstraint",
+         "name": "MIDPOINT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "xKniGJZxEsbq.snap1",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.snap1",
+         "entityId": "xKniGJZxEsbq.snap1",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "xKniGJZxEsbq.snap2",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "xKniGJZxEsbq.snap2",
+         "entityId": "xKniGJZxEsbq.snap2",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "DISTANCE",
+        "id": "VzUfQaRNs6k9",
+        "props": {
+         "constraintType": 12,
+         "direction": 0,
+         "id": "VzUfQaRNs6k9",
+         "entityId": "VzUfQaRNs6k9",
+         "name": "DISTANCE",
+         "value": {
+          "_serializedByteLength": 0,
+          "nodeId": "MjSUcsV27YJ0qkGMx",
+          "sourceParseTreeNodes": {},
+          "hasUserCode": false,
+          "parameterId": "length",
+          "libraryRelationType": 0,
+          "parameterName": "",
+          "units": "millimeter",
+          "value": 100,
+          "expression": "100 mm",
+          "isInteger": false
+         },
+         "parameterId": "length"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "read": "errdump",
+     "result": []
+    }
+   ]
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "shot",
+    "name": "dim"
+   },
+   "ok": true,
+   "ti": 178580,
+   "shot": "/root/live-scratch/uipshots/pg164-ipoly-dim-flats-dim.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "construction circle",
+      "construction point",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "CIRCULAR_PATTERN",
+      "CIRCULAR_PATTERN",
+      "COINCIDENT",
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "MIDPOINT",
+      "TANGENT"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 100,
+       "expression": "100 mm"
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "construction circle",
+       "points": [
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 50
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         -28.8675
+        ],
+        [
+         50,
+         28.8675
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         50,
+         28.8675
+        ],
+        [
+         0,
+         57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         57.735
+        ],
+        [
+         -50,
+         28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         28.8675
+        ],
+        [
+         -50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -50,
+         -28.8675
+        ],
+        [
+         0,
+         -57.735
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -57.735
+        ],
+        [
+         50,
+         -28.8675
+        ]
+       ],
+       "used": true
+      },
+      {
+       "kind": "construction point",
+       "points": [
+        [
+         50,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 180559,
+   "te": 180560
+  }
+ ],
+ "t0_epoch_ms": 1796418609848
+}

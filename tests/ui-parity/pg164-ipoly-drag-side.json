@@ -1,0 +1,183 @@
+{
+ "name": "pg164-ipoly-drag-side",
+ "about": "Sketch on Top, n: Inscribed polygon centre (0, 0), click (40, 0), 6 typed, Enter (a hexagon around a construction circle; picks at x 40.8 land on its right side); the right side dragged at (40.8, 16) to (50, 16). Live: The hexagon comes out with its construction circle r 40.2 (sides at x +-40.2, vertices at y +-46.4 on x 0), a construction Point (40.2, 0) at the right side's midpoint; HORIZONTAL, 2 CIRCULAR_PATTERN, TANGENT, MIDPOINT, 2 COINCIDENT. Dragging the right side at (40.8, 16) to (50, 16) scales the hexagon about its centre without turning it: circle r 49.3, the side at x 49.3 from y -28.5 to 28.5, the top vertex at (0, 56.9); the same 7 constraints; nothing selected after.",
+ "area": "sketch",
+ "source": "live depth batch 164, 2026-12-04",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Inscribed polygon"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40,
+     0
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "type",
+   "text": "6"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hex"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40.8,
+     16
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     40.8,
+     16
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     50,
+     16
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "drag"
+  }
+ ]
+}
