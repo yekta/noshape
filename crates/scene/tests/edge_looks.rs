@@ -486,8 +486,9 @@ fn a_rebuild_keeps_the_pick_ids_and_follows_renamed_faces() {
     assert_eq!(swapped.picks.get(swapped.picks.ids_for(&top)[0]).map(|t| &t.reference), Some(&top));
 }
 
-/// Live sel-feel (P0): a selected sketch region (outside sketch mode) is a pale fill, #CD9D3C at 34 % over what's
-/// under it, inside a #FFA90A outline; hovered, only the outline (#FFC685), no fill.
+/// Live sel-feel (P0): a selected sketch region (outside sketch mode) is a pale fill of #CD9D3C over what's under it
+/// (34 % in iso; face-on about 20 %, live preview-shade-1129), inside a #FFA90A outline; hovered, only the outline
+/// (#FFC685), no fill.
 #[test]
 fn a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline() {
     const HOVER: [u8; 3] = [0xFF, 0xC6, 0x85];
@@ -538,8 +539,8 @@ fn a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline() {
     let (rest, rest_edge) = column(&[], None);
     let (sel, sel_edge) = column(std::slice::from_ref(&region), None);
     let (hov, hov_edge) = column(&[], Some(&region));
-    let want = mix([0xCD, 0x9D, 0x3C], rest, 0.34);
-    assert!(close(sel, want, 6), "selected fill {} (#CD9D3C at 34 % over {}: {})", hex(sel), hex(rest), hex(want));
+    let want = mix([0xCD, 0x9D, 0x3C], rest, 0.2);
+    assert!(close(sel, want, 6), "selected fill {} (#CD9D3C face-on at 20 % over {}: {})", hex(sel), hex(rest), hex(want));
     assert!(sel.iter().all(|&c| c >= 0xB0), "a pale fill: {}", hex(sel));
     assert!(sel_edge.contains(&SELECT), "the orange outline: {:?}", sel_edge.iter().map(|&c| hex(c)).collect::<Vec<_>>());
     assert!(hov == rest && hov_edge.contains(&HOVER), "hovered: no fill ({} vs {}), the light outline: {:?} (rest {:?})", hex(hov), hex(rest), hov_edge.iter().map(|&c| hex(c)).collect::<Vec<_>>(), rest_edge.iter().map(|&c| hex(c)).collect::<Vec<_>>());
