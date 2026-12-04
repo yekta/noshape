@@ -12738,7 +12738,8 @@ OpOut op_split_on(const OcShape& shape, const OcShapeList& edges, double tol)
       b.UpdateEdge(piece, pc, face, etol);
       b.Range(piece, face, t0, t1);
       b.UpdateVertex(a, t0, piece, etol);
-      b.UpdateVertex(z, t1, piece, etol);
+      // (Its end as the reversed vertex: a closed piece's one vertex as given would set its start twice, a range of no length.)
+      b.UpdateVertex(TopoDS::Vertex(z.Oriented(TopAbs_REVERSED)), t1, piece, etol);
       sp.Add(piece, face);
     }
   }
