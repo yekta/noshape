@@ -1,6 +1,6 @@
 {
  "name": "sp154r-click-c",
- "about": "Sketch on Top, n: Spline (0, 0), (15, 10), (30, 0), (45, 10) (double-click ends it); Escape twice, hover 1 s then click on the body at (22.58, 5.03) (the hover there lit the whole curve; a click at (7.6, 7.55) had picked a small item JFE, probably the start's tangent handle): which item is selected, does the whole curve turn orange?. Live: hovering the body at (22.58, 5.03) for 1 s lights the whole curve (a yellow halo (242, 255, 128) along it; the hover list stays empty); the click there selects nothing (0) and nothing turns orange; moving away clears the halo",
+ "about": "Sketch on Top, n: Spline (0, 0), (15, 10), (30, 0), (45, 10) (double-click ends it); Escape twice, hover 1 s then click at (22.58, 5.03) (the hover there lit the whole curve; a click at (7.6, 7.55) had picked a small item JFE, probably the start's tangent handle): which item is selected, does the whole curve turn orange?. Live: (22.58, 5.03) lies inside a light-blue constraint glyph box drawn over the curve (x 22.4-27.6, y 2.2-7.5), so this is a glyph click, not a body click: hovering it for 1 s lights the whole curve (a yellow halo (242, 255, 128) along it; the hover list stays empty); the click selects nothing (0) and nothing turns orange; moving away clears the halo",
  "area": "sketch",
  "source": "live: skasm spline-pick probe, 2026-12-04",
  "start": "empty",

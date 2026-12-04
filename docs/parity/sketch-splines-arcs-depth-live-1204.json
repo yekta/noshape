@@ -11,9 +11,11 @@
   "sp154p-picks-enter": "same with the Enter-ended spline: body clicks select nothing, the fit point (15, 10) selects one entity",
   "sp154c-tangent-arcs": "the first arc moves: it takes the second's radius (11.49), its centre goes to (10.05, -5.57) (the second's mirror), its ends stay; the second is unchanged; one TANGENT",
   "sp154q-box-cross": "the spline is drawn with handles at both ends (startHandle (5.07, 5.6), endHandle (40.09, 4.46), start/end derivative (45.5, 50.3)); the right-to-left box (25, 8)->(20, 2) over the body only selects nothing (0); the pointer at its end (20, 2) lights the whole curve with the hover halo",
-  "sp154r-click-c": "hovering the body at (22.58, 5.03) for 1 s lights the whole curve (a yellow halo (242, 255, 128) along it; the hover list stays empty); the click there selects nothing (0) and nothing turns orange; moving away clears the halo",
+  "sp154r-click-c": "(22.58, 5.03) lies inside a light-blue constraint glyph box drawn over the curve (x 22.4-27.6, y 2.2-7.5), so this is a glyph click, not a body click: hovering it for 1 s lights the whole curve (a yellow halo (242, 255, 128) along it; the hover list stays empty); the click selects nothing (0) and nothing turns orange; moving away clears the halo",
   "sp154r-box-cross-wide": "the right-to-left box (40, 12)->(5, -3), crossing most of the body but holding neither end, selects nothing (0)",
   "sp154r-handle-drag": "hover on the start handle's tip (5.07, 5.6) lists it (1 item, not the spline); dragging it to (10, 2) snaps the tip to (10.19, 0) and adds a HORIZONTAL (5 constraints): the start derivative becomes (91.5, 0) (9 x the handle vector, as before), the end handle and derivative stay; nothing is selected after",
-  "sp154r-handle-delete": "a click on the start handle's tip (5.07, 5.6) selects 1 SKETCH_ENTITY (the tip turns orange, the curve stays blue); Delete removes nothing and shows the message \"Cannot delete spline tangent handles.\" (with a Close x); the selection is cleared"
+  "sp154r-handle-delete": "a click on the start handle's tip (5.07, 5.6) selects 1 SKETCH_ENTITY (the tip turns orange, the curve stays blue); Delete removes nothing and shows the message \"Cannot delete spline tangent handles.\" (with a Close x); the selection is cleared",
+  "sp154s-click-a": "hovering the body at (11, 9.9) for 1 s lists the spline (JFJ); the click there selects it (1 item, JFJ) and the whole curve turns orange, end to end; moving the pointer away keeps it selected",
+  "sp154s-click-b": "hovering the body at (35, 1.11) for 1 s lists the spline (JFJ); the click there selects it (1 item, JFJ) and the whole curve turns orange, end to end; moving the pointer away keeps it selected"
  }
 }
