@@ -7,6 +7,15 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
+- 12-04 17:56 RESUME HERE (newest; adds to the 17:55 block below).
+  - Arc snap: DONE in d24458301f (skasm-keyt, not queued): reach measured at the pointer's pixel. Mac psui run at
+    that commit: /root/tmp/skasm/mac-arc.out. cc153 replay with c3a9eecd45: /root/tmp/skasm/cc153b.out.
+  - PERPENDICULAR (live te150d-perp P1-P4): the first line square to a held line takes Perpendicular (beside reach
+    24.1 px is right: P1), a second one Vertical whatever came between, unless started on the line (live
+    sketch-line-on-line-mid keeps Perpendicular). UNCOMMITTED in skasm-mac (on c3a9eecd45): e26d63ffce re-applied
+    + `squared && !starts_on(w)` rule in square_near + test a_second_line_square_to_a_held_line_is_vertical. Sketch
+    run in flight from skasm-mac on vibex8. NEXT: green -> commit in skasm-mac, cherry-pick to skasm-keyt, Mac psui+
+    scene, replay te150 (expect the 5 trim takes past s29), land.sh from skasm-keyt (stack d244583 + c3a9eec + this).
 - 12-04 17:55 RESUME HERE (newest; supersedes the 14:45 notes below where they differ).
   - QUEUED eba52bec from skasm-keyt (6 commits, folds ac09f278): no-op drag (sk34 s60), mmq-07 measure (qa
     MEASURE-MC-PLUS-PART), Dimension's Origin pick no Undo step (sk34 s25), Extend keeps the line selected, and the
