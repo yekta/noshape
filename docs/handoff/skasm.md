@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-04 19:35 UTC. Read docs/DECISIONS.md
+Updated 2026-12-04 19:41 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -15,17 +15,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     `squared && !starts_on(w)`); Split by an arc's middle does nothing (split_point -> None); a split arc lists 2
     COINCIDENTs (ui_script skips the centre two joined arcs share); Esc after an Extend deselects (set_tool).
     Mac sketch 222 / scene 335 / psui 961 green at 1c5d44; scene 336 + psui split filter at the head.
-  - HELD on branch skasm-trim-hold (518bdc0615): a Trim click < 21.2 px from an end piece's own end trims nothing
-    (te150e retakes: 19.6 px nothing, 22.8 px trims). It FAILS psui sketchtools trim_takes_a_short_end_near_its_end_point
-    (qa workflows-1122 s12-13: a stub clicked 7 px from the line's START is trimmed; te150e-t5 trims 16 px from a start).
-    Guess: the dead zone is only at the curve's END param (te151 lines drawn 0->40; te150-trim-arc's (0,0) is the arc's
-    end). Asked live R1/R2 (line drawn (40,0)->(0,0), click (35,0)/(34,0)). If confirmed: restrict
-    by_a_trim_pieces_end to `hi >= b` (end side), keep the psui test, then land. If not: decision to the lead.
-  - te150 replay (19/29 before the stack; split-arc, split-arc-plain, ext-reopen now match): left are the 5 trim
-    takes (trim rule above) and te150-ext-twice (live never draws its x 40 line; T2/T3's x 20 line too). Asked live
-    L1-L3: sketch behaviour or capture artefact.
-  - live landing te150e-t1/t4/t5/t6/t7 as tests (f7842a47); replay them with the trim rule once landed.
-  - Trim replay at 518bdc (with the rule) queued on vibex8: /root/tmp/skasm/te150t.out.
+  - 19:41 HELD on branch skasm-trim-hold (aa5ed99c09 on 518bdc0615; in skasm-mac, detached there): a Trim click
+    < 21.2 px (TRIM_FREE_END_PX) from the curve's END, on the piece running from a crossing to that end, trims
+    nothing (by_a_trim_pieces_end, click path only; te150e retakes: 19.6 px nothing, 22.8 px trims). END only because
+    qa's psui test trim_takes_a_short_end_near_its_end_point (workflows-1122 s12: stub 7 px from the line's START is
+    trimmed) failed with both ends; te150e-t5 trims 16 px from a start. END-only passes psui trim (4) + scene trim
+    (8). Full Mac scene+psui at aa5ed99 in flight: /root/tmp/skasm/mac-trimfull.out.
+    Waiting on live R1/R2 (line drawn (40,0)->(0,0), crossing x 30, click (35,0)/(34,0)): trimmed = END-only rule
+    confirmed -> cherry-pick 518bdc0615 + aa5ed99c09 onto skasm-keyt (after a60a7a30 lands), replay trims, land.sh.
+    Not trimmed (dead zone at either end) -> decision to the lead (it conflicts with workflows-1122 s12).
+  - te150 replay (19/29 before the stack; split-arc, split-arc-plain, ext-reopen now match, te150d 3/3): left are the
+    5 trim takes (rule above) and te150-ext-twice (live never draws its x 40 line, nor T2/T3's x 20 line). Asked live
+    L1-L3 (sketch behaviour or capture artefact?).
+  - live queued te150e-t1/t4/t5/t6/t7 as tests (f7842a47 / a3a7e51e0d): replay them with the trim rule once landed
+    (t1 (35,0) and t7 (34,0) no trim; t4 (32,0), t6 (33,0), t5 (5,0) trim).
+  - Trim replay at 518bdc (both-ends rule; sk28-trim-* copied in) queued on vibex8 behind bool's gate:
+    /root/tmp/skasm/te150t.out (results for the both-ends rule only).
   - Replays of takes outside the repo: /root/skasm-scratch/bin/uipr3.sh <out> <scenarios dir> [names]; vibex8
     ~/tmp/skasm/{te150,sn152,cc153} (scenarios + live/, starts.json/files symlinked to ~/agents/skasm-keyt/src);
     /root/skasm-scratch/bin/stepdiff.py <live> <ours> <from> <to> prints actions and sketch state.
