@@ -1,0 +1,17 @@
+{
+ "source": "live 2026-12-04 13:37-13:52 UTC, depth batch 147 (Split on overlap: Part 1 a 40x30x10 block, Part 2 a 20x10x15 block at x 30..50, y 10..20; the tool is Part 2's front face at y 10; after ✓ the bodies by API)",
+ "takes": {
+  "sp147-escape": "Escape before ✓ leaves the 2 parts as they were; with Part 2's face as the tool, Keep tools reads on",
+  "sp147-undo": "✓ splits Part 1 at y 10 into two parts, and the names are reassigned: Part 1 is now the old Part 2 (3000 mm³), Part 2 the y 0..10 piece (4000), Part 3 the y 10..30 piece (8000); Ctrl+Z gives back the 2 parts with their old names",
+  "sp147-enter": "Enter commits like ✓: 3 parts (Part 1 the old Part 2, Part 2 y 0..10, Part 3 y 10..30)",
+  "sp147-pick-twice": "the second click on Part 1's top face takes Part 1 out of Parts, surfaces, or curves to split (empty, in error); Keep tools stays off while no tool is picked",
+  "sp147-presel": "a preselected face of Part 1 fills Parts, surfaces, or curves to split with Part 1 (Entity to split with is empty and in error; Keep tools off); with the tool, ✓ gives 3 parts",
+  "sp147-suppress": "Suppress brings back the 2 parts with their old names; Unsuppress gives the 3 parts again",
+  "sp147-reedit-escape": "on re-edit, Keep both sides off is only a preview (the API still reads 3 parts); Escape keeps the 3 parts",
+  "sp147-tool-replace": "Entity to split with holds one face: the second click replaces the first (one Face of Extrude 2 chip); ✓ leaves Part 1 whole and Split 1 shows INFO, as in sp147-left-face",
+  "sp147-both-parts": "Part 1 and Part 2 both in the parts field, with Part 2's own front face as the tool: only Part 1 is split (3 parts, Part 2 unchanged)",
+  "sp147-left-face": "the click at (30, 15, 12), on the x 30 face that this view hides, gives a Face of Extrude 2 that doesn't cut Part 1: Split 1 shows INFO and the 2 parts stay whole (probably the z 15 top face, which misses)",
+  "sp147-keep-tools": "Keep tools is already on after the tool pick; ✓ gives 3 parts with Part 2 kept (now named Part 1)",
+  "sp147-face-undo": "Face split of Part 1's right face by Part 2's front face: Part 1 has 7 faces and 15 edges; Ctrl+Z gives back 6 and 12"
+ }
+}
