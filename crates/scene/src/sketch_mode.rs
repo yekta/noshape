@@ -764,6 +764,9 @@ pub struct SketchEditor {
     /// `construction` came from `q` on a selection: the button follows the selection, and the next drawing tool keeps
     /// the mode only while the selection is still there.
     construction_from_selection: bool,
+    /// The text whose glyphs were last clicked within reach of its middle line: live picks that construction line, so the
+    /// Construction button shows (live construction-btn-1203: HH's crossbar, not a NOSHAPE stroke).
+    text_middle_click: Option<u32>,
     /// Show every constraint glyph (toolbar toggle).
     pub show_constraints: bool,
     /// Show dimension expressions.
@@ -1692,6 +1695,7 @@ impl SketchEditor {
             value_box_next: None,
             construction: false,
             construction_from_selection: false,
+            text_middle_click: None,
             show_constraints: opened_options.show_constraints,
             show_expressions: opened_options.show_expressions,
             show_errors: opened_options.show_errors,
@@ -5991,6 +5995,7 @@ impl SketchEditor {
                     EditOutcome::none()
                 } else {
                     self.toggle_text_selection(data, entity);
+                    self.text_middle_click = self.text_middle_near(data, entity, start);
                     EditOutcome::redraw()
                 }
             }
@@ -6748,6 +6753,17 @@ impl SketchEditor {
         if h < self.world_per_px * 4.0 { (a, self.text_height) } else { (lo, h) }
     }
 
+    /// The text of `e` when `p` is within pick reach of its middle line.
+    fn text_middle_near(&self, data: &SketchData, e: EntityId, p: DVec2) -> Option<u32> {
+        let t = data.text_of_entity(e).and_then(|id| data.texts.iter().find(|t| t.id == id))?;
+        let middle = EntityId(*t.box_lines.get(4)?);
+        let d = match self.screen_metric() {
+            Some(m) => data.sketch.screen_distance_to(middle, p, &m),
+            None => data.sketch.distance_to(middle, p),
+        }?;
+        (d <= self.world_per_px * 9.0).then_some(t.id)
+    }
+
     fn toggle_text_selection(&mut self, data: &SketchData, e: EntityId) {
         let box_lines = match data.text_of_entity(e).and_then(|id| data.texts.iter().find(|t| t.id == id)) {
             Some(t) => t.box_lines.clone(),
@@ -7341,6 +7357,13 @@ impl SketchEditor {
         // (Construction mode shows with Select or a drawing tool, not with Dimension: live
         // mistake-sketch-dimension-construction, a line made construction with q, Escape, d: Dimension.)
         if self.construction && !self.construction_from_selection && (self.tool == Tool::Select || self.tool.draws()) {
+            return true;
+        }
+        let middle_text = self.text_middle_click.and_then(|id| data.texts.iter().find(|t| t.id == id));
+        if let Some(t) = middle_text
+            && self.selection.len() == t.box_lines.len()
+            && t.box_lines.iter().all(|l| self.selection.contains(&EntityId(*l)))
+        {
             return true;
         }
         // (A lone sketch point counts as a solid entity: live sketch-constraint-refusals, a point and a circle's centre
@@ -13810,6 +13833,44 @@ mod tests {
         let mut want = vec![bottom, top];
         want.sort();
         assert_eq!(got, want, "the crossing box: the bottom and the top");
+    }
+
+    /// Live construction-btn-1203: a click on a text's glyphs selects the text; the Construction button shows when the
+    /// click is on its middle line (an H's crossbar, the construction line picked), not on a stroke away from it (NOSHAPE).
+    #[test]
+    fn a_text_clicked_on_its_middle_line_shows_construction_a_stroke_doesnt() {
+        // The glyph nearest to (or farthest from) the middle line's midpoint, and its point there.
+        let glyph = |d: &SketchData, id: u32, far: bool| {
+            let t = d.texts.iter().find(|t| t.id == id).unwrap();
+            let (a, b) = d.sketch.endpoints(EntityId(t.box_lines[4])).unwrap();
+            let mid = (d.sketch.point(a).unwrap() + d.sketch.point(b).unwrap()) / 2.0;
+            let mut sk = d.sketch.clone();
+            d.add_text_outlines(&mut sk);
+            let mut at: Vec<(EntityId, DVec2)> = sk.entities().filter(|e| !is_point(&sk, e.id) && noshape_sketch::text::glyph_text_id(e.id).is_some() && d.text_of_entity(e.id) == Some(id)).filter_map(|e| Some((e.id, sk.curve(e.id)?.closest(mid).1))).collect();
+            at.sort_by(|a, b| (a.1 - mid).length().total_cmp(&(b.1 - mid).length()));
+            if far { *at.last().unwrap() } else { at[0] }
+        };
+        let press = |ed: &mut SketchEditor, d: &mut SketchData, (g, at): (EntityId, DVec2)| {
+            ed.pointer_move(d, at, false, false);
+            ed.hover = Some(g);
+            ed.tool_down(d, at, Some(g), false, false);
+            ed.tool_up(d, at);
+        };
+        let (mut ed, mut d) = editor(Tool::Select);
+        let hh = d.add_text("H", noshape_sketch::text::SKETCH_DEFAULT_FONT, false, false, v(0.030, 0.0), 0.008).unwrap();
+        let g = glyph(&d, hh, false);
+        press(&mut ed, &mut d, g);
+        assert_eq!(d.whole_texts(&ed.selection), vec![hh], "the text selected");
+        assert!(ed.construction_shown(&d), "H's crossbar at {:?}, on the middle line: Construction shows", g.1);
+        click(&mut ed, &mut d, v(-0.05, -0.05));
+        assert!(!ed.construction_shown(&d), "deselected: off");
+
+        let (mut ed, mut d) = editor(Tool::Select);
+        let no = d.add_text("NOSHAPE", noshape_sketch::text::SKETCH_DEFAULT_FONT, false, false, v(0.005, 0.010), 0.010).unwrap();
+        let g = glyph(&d, no, true);
+        press(&mut ed, &mut d, g);
+        assert_eq!(d.whole_texts(&ed.selection), vec![no], "the text selected");
+        assert!(!ed.construction_shown(&d), "a stroke at {:?}, away from the middle line: nothing shown (text23-hover-select s24)", g.1);
     }
 
     /// Live (sk28-offset-loop-drag s29-s32): a drag from a corner held on the Origin moves nothing and box-selects
