@@ -1,19 +1,16 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-04 12:5x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-04 15:2x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
  LANDED: core-fr e93314d345; core-fs d7bbb29b96 + 8579ec0173; core-tc 98574c0154; ticket ticks 06ce6c6617, fd130e8539
    (Offset curve / Gusset rows). vibex9 core-fs/core-tc targets removed.
  LANDED 12:26: ec78e44d (core-sh, Shell planes' cavity + bool's ops test) and ebcb9b38 (core-hs: area estimate +
-   unify reorder break). vibex9 core-sh target removed; rm vibex9 ~/agents/core-hs/target next. hat15/hat15b/hat8 A/B
+   unify reorder break). vibex9 core-sh and core-hs targets removed. hat15/hat15b/hat8 A/B
    for the area estimate still not run (vibex7 down).
- IN FLIGHT: core-ff a90c3c3f9d (off main 09e0092977, committed, NOT queued): detail.rs fillet_in tries the cliff
-   fallbacks (ring_blend if rims, then section_blend cliff) BEFORE OCCT when blend_section::cliff_ahead (cliff_faces
-   factored out of sections) says a ball is wider than a face along a curved edge, overflow off, propagate or >1 edge.
-   Probe (TMPDBG_FF, removed): impeller (qa-parity/saved) Fillet Bohrungssitz Ansaugflasch: OCCT fails after 4.0 s, then
-   the cliff section blend builds it (~5.3 s, bool's Booleans). Model tests (features_a/b/c, oracles, qa_regressions,
-   kernel_robustness...) 517 ok on vibex8; user-docs A/B (base vibex9 ~/tmp/core-ud/cli-ff = same main + probe) ALL-SAME
-   x3 (core-scratch/fr/ff-ab.log). LEFT: time the impeller with cli-ff2 vs cli-ff (ftimes.py ... 1, Fillet Bohrungssitz),
-   then land.sh from core-ff and report; rm cli-ff/cli-ff2 after. No kernel C++ in it (no g++-13 needed).
+ QUEUED 15:1x: core-ff 99c3fc32 (amended a90c3c3f9d): detail.rs fillet_in tries the cliff fallbacks (ring_blend if
+   rims, then section_blend cliff) BEFORE OCCT when blend_section::cliff_ahead says a ball is wider than a face along
+   curved edges (ALL edges non-line/non-circle; "any" made mixed chains slower: Stroemungskanal +2 s), overflow off.
+   Probe: the impeller win is Fillet 4 (1 BSpline edge): 1.1-1.2 s -> 0.9-1.0 s; Bohrungssitz is 11 circles, untouched
+   (OCCT fails ~4 s there, then the later cliff arm builds it: a next candidate). 517 model tests ok, user-docs ALL-SAME.
  c2-valve-config rest: Extrude 3 prism_until.split 137 ms (OCCT Splitter, 27-face prism vs the whole revolved face;
    footprint_patch refused, the face's rims cross the footprint) + Booleans (bool). learning-center-michael: Fillet 2
    blend.by_tools 167 ms (97 ms bool's Boolean; blend). c2-helical-sweep rest: Boolean 49, unify 27, split 18.
@@ -21,7 +18,8 @@
    motor-mount-jack, learning-center-michael. No single core item >= 100 ms left in the last four.
  vibex9 ~/tmp/core-ud: cli-ff (base), cli-ff2 (fix); vibex8 ~/tmp/core-ud: same two (A/B copies): rm after the land.
    the ones in use after the land; sig.py/nscli.py recopied there (pruned): core-scratch/cp/sig.py, qa-scratch/bin/nscli.py.
- NEXT: land core-ff; then the next speed/parity item (impeller #38/#43 fail where live OK; SPEED-FILLET-SPLIT rest).
+ NEXT: impeller Fillet Stevenrohr zum Halter (~7 s, fails in ours; ticket: live 1.65 s), Bohrungssitz (OCCT 4 s wasted),
+   then SPEED-FILLET-SPLIT-1203 rest; impeller #38/#43 fail where live OK.
  motor-mount-jack rest (~205 vs 55 ms): Booleans ~90 ms (bool) + ~30 ms validity checks (Extrude 3 usd.check,
    Chamfer is_valid, Fillet 1 rim_cut); no single core gap >= 100 ms.
  PARITY-SPEED (11-03, oldest core row) is an umbrella; v0.4.83 nightly: 28/84 docs slower than live (worst
