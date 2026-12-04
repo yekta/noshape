@@ -6492,12 +6492,16 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                 let tv = cx.pool.t[key.0 as usize].max(cx.pool.t[key.1 as usize]);
                 reach = reach.max(stol(&o.g) + stol(&s.g) + tv);
             }
+            let mut force_ee = false;
             if s.v[0] != s.v[1] && !sedges[i].origins.is_empty() {
                 let tv = cx.pool.t[key.0 as usize].max(cx.pool.t[key.1 as usize]);
                 let dir = |g: &Seg, t: f64| (cx.seg_at(g, (t + 1e-3).min(1.0)) - cx.seg_at(g, (t - 1e-3).max(0.0))).normalize_or_zero();
                 let parallel = || dir(&s, 0.5).dot(dir(o, cx.seg_param(o, mid).0)).abs() >= 0.9063;
                 match arg {
-                    Some(a) if sedges[i].origins.iter().any(|&e| cx.edges[e].arg != a) && parallel() => reach += 2.0 * tv,
+                    Some(a) if sedges[i].origins.iter().any(|&e| cx.edges[e].arg != a) && parallel() => {
+                        reach += 2.0 * tv;
+                        force_ee = true;
+                    }
                     None if stol(&s.g) > 0.0 => {
                         let tc = stol(&s.g) + cx.pool.fuzzy;
                         if sedges[i].origins.len() > 1 {
@@ -6509,6 +6513,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                     _ => {}
                 }
             }
+            // (Most of one's 24 points on the other, OCCT's quick coincidence check of ForceInterfEE: a line and an
+            // arc 0.63 um apart at their middles, two tools' ends of 0.33 mm, genesis-trunk-hanger.)
+            let mostly_within = |a: &Seg, b: &Seg| (0..24).filter(|&k| cx.seg_param(b, cx.seg_at(a, k as f64 / 23.0)).1 <= reach).count() > 12;
             // (Two input edges: by their two arguments' band, not either's widest (two precise parts' arcs 5 um apart,
             // a tolerant part's box meeting theirs: c2-gamma-imported's clips and pin).)
             let jb = match arg {
@@ -6519,8 +6526,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                 || (s.v[0] != s.v[1]
                     && !matches!(o.g, Geo::Apex { .. })
                     && !matches!(s.g, Geo::Apex { .. })
-                    && [0.25, 0.5, 0.75].iter().all(|&t| cx.seg_param(o, cx.seg_at(&s, t)).1 <= reach)
-                    && [0.25, 0.5, 0.75].iter().all(|&t| cx.seg_param(&s, cx.seg_at(o, t)).1 <= reach));
+                    && ([0.25, 0.5, 0.75].iter().all(|&t| cx.seg_param(o, cx.seg_at(&s, t)).1 <= reach)
+                        && [0.25, 0.5, 0.75].iter().all(|&t| cx.seg_param(&s, cx.seg_at(o, t)).1 <= reach)
+                        || force_ee && mostly_within(&s, o) && mostly_within(o, &s)));
             // (Two of one kind: their middles together; two sections (OCCT's curves, parametrized each its own way):
             // each one's points on the other within the curves' own error, as a sharp tooth's land between two of
             // them is narrower than 100 tol.)
@@ -7086,8 +7094,18 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                 // flank is 1e-13 long).)
                 // (Not where another of its curves joins the same two vertices (a Shell slab's sections 30 to 100 um
                 // apart between two vertices 0.39 mm apart): straight, they would be one.)
+                // (Nor where it bows off its chord by more than the tolerance (a tool cap's 1 mm B-spline bowing 0.1 mm,
+                // straightened under a 10 um band: the cap's piece fell outside it, genesis-trunk-hanger).)
                 let alone = joining.get(&(s.v[0].min(s.v[1]), s.v[0].max(s.v[1]))).is_none_or(|&k| k < 2);
-                let c = if ends[0] != ends[1] && alone && cx.seg_within(&s, 100.0 * tol) { C2::Seg { a: pts[ends[0] as usize], b: pts[ends[1] as usize] } } else { c };
+                let flat = || {
+                    let (a, b) = (cx.seg_at(&s, 0.0), cx.seg_at(&s, 1.0));
+                    let d = (b - a).normalize_or_zero();
+                    [0.25, 0.5, 0.75].iter().all(|&t| {
+                        let q = cx.seg_at(&s, t) - a;
+                        (q - d * q.dot(d)).length() <= tol
+                    })
+                };
+                let c = if ends[0] != ends[1] && alone && cx.seg_within(&s, 100.0 * tol) && flat() { C2::Seg { a: pts[ends[0] as usize], b: pts[ends[1] as usize] } } else { c };
                 lsegs.push((ends, c));
                 lsrc.push(si);
             }

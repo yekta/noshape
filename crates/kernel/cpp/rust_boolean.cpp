@@ -5713,6 +5713,17 @@ static bool quadric_across(const Extruded& e, bool e_first, const TopoDS_Face& o
     {
       if (b - a <= 1e-12 * (e.u1 - e.u0))
         continue;
+      // (Shorter than the confusion tolerance: a touch, no curve (genesis-trunk-hanger's fillet cuts: a ruling grazing a
+      // cylinder for 0.1 nm, whose fit through points closer than its own tolerance threw).)
+      {
+        double wa = 0, wm = 0, wb = 0;
+        if (branch(k, a, wa) && branch(k, 0.5 * (a + b), wm) && branch(k, b, wb))
+        {
+          const gp_Pnt pa = e.c->Value(a).Translated(gp_Vec(e.d) * wa), pm = e.c->Value(0.5 * (a + b)).Translated(gp_Vec(e.d) * wm), pb = e.c->Value(b).Translated(gp_Vec(e.d) * wb);
+          if (pa.Distance(pm) + pm.Distance(pb) < Precision::Confusion())
+            continue;
+        }
+      }
       if (meeting(a) || meeting(b))
         return false;
       // (Not across a knot of the profile: one interpolated curve follows its kinks too slowly.)
@@ -6351,8 +6362,16 @@ static bool apart_from_round(const TopoDS_Face& fa, const TopoDS_Face& fb)
 // their hulls (not OCCT's hook: its pave filler takes those cases' curves untried).
 static bool boolean_sections(const TopoDS_Face& fa, const TopoDS_Face& fb, std::vector<IntTools_Curve>& out, ExactBoxes& exact)
 {
-  if (own_sections(fa, fb, out))
-    return true;
+  // (One of our own that can't be built is OCCT's section, not a decline: genesis-trunk-hanger's fillet cuts, a construction
+  // error in a cylinder's section with an extrusion, 4 cuts to OCCT, 5.5 s.)
+  try
+  {
+    if (own_sections(fa, fb, out))
+      return true;
+  }
+  catch (const Standard_Failure&)
+  {
+  }
   out.clear();
   if (analytic_freeform_sections(fa, fb, out))
     return true;
