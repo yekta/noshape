@@ -1,5 +1,5 @@
 {
- "source": "live 2026-12-04 17:03-17:19 UTC, depth batch 155 (sketch Offset (o), Mirror, Slot (Offset menu) and Conic (3 point arc menu) on Top in an empty Part Studio, view Normal to sketch (n); values typed after the entity pick, then Enter; the open sketch's entities and constraints, dimension values included, read from the sketch model)",
+ "source": "live 2026-12-04 17:03-17:19 UTC, depth batch 155 (sketch Offset (o), Mirror, Slot (Offset menu) and Conic (3 point arc menu) on Top in an empty Part Studio, view Normal to sketch (n); values typed after the entity pick, then Enter; the open sketch's entities and constraints, dimension values included, read from the sketch model); depth batch 156 17:20-17:32 UTC (of156-*): Offset placed by a click, typed after a wait, preselected and followed; Fix with a drag and a dimension; Slot width typed; Mirror followed by a drag",
  "takes": {
   "om155-offset-circle-in": "the copy is a concentric circle outside, r 14.91 (9.91 + 5): the typed 3 and the pointer inside don't change it; DISTANCE 5 and OFFSET added",
   "om155-offset-arc": "the copy is a concentric arc outside, r 16.25 (11.25 + 5), spanning the same 2.21 rad: the typed 4 isn't used; DISTANCE 5 and OFFSET added",
@@ -12,6 +12,14 @@
   "om155-slot-arc": "Enter keeps the default width 20: four new arcs, offset arcs r 1.25 and r 21.25 about the arc's centre and two r 10 end caps at its ends (0, 0) and (20.1, 0); DIAMETER 20, three OFFSETs, four TANGENTs, six COINCIDENTs",
   "om155-slot-circle": "the circle is selected, but Enter makes nothing: no slot around a closed circle",
   "om155-conic-default": "one conic from (0, 0) to (30, 0); Enter keeps Rho 0.5 (a RHO dimension 0.5), plus COINCIDENT and HORIZONTAL",
-  "om155-conic-rho": "the RHO dimension takes 0.8, while the conic's geometry still reads rho 0.5 after 1.2 s"
+  "om155-conic-rho": "the RHO dimension takes 0.8, while the conic's geometry still reads rho 0.5 after 1.2 s",
+  "of156-offset-click-place": "the click above doesn't place it: the copy is the same 5 mm below the line ((1.59, -4.74)-(31.60, 5.31)); DISTANCE 5 and OFFSET",
+  "of156-offset-type-wait": "after a 1.5 s wait the typed 3 is still not used: the copy is 5 mm below; DISTANCE 5 and OFFSET",
+  "of156-offset-preselect": "the preselected line is offset: the same 5 mm copy below it; DISTANCE 5 and OFFSET",
+  "of156-offset-follow": "the copy follows, still parallel at 5 mm: (1.81, -5.01)-(24.37, 13.93) for the original (0, 0)-(30.01, 25.20); the copy is shorter (29.5 against the original's 39.2)",
+  "of156-fix-drag": "the fixed line still lengthens along its own direction: the end goes to (37.79, 12.65), not to (35, 20); FIX kept",
+  "of156-fix-dim": "the DIAMETER 30 is added but the fixed circle keeps r 9.91 (the dimension doesn't drive it); FIX and DIAMETER 30",
+  "of156-slot-width-type": "the typed 8 isn't used: a straight slot of the default width 20, two lines at y 20.05 and 0.05 and r 10 caps at the line's ends; DIAMETER 20, three OFFSETs, four TANGENTs, six COINCIDENTs",
+  "of156-mirror-follow": "the copy follows: dragging the original's edge to (25, 10) makes it r 9.91 and the mirrored copy r 9.91 too; one MIRROR"
  }
 }
