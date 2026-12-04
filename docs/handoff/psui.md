@@ -76,7 +76,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
   px (1895, 470..520) and records our tooltips: which rail button is at y 485 (live: Exploded views; page 1919x992).
   Our strip: 5 buttons, pitch 33, centred on the canvas with pb 33, so Exploded views is about y 485..519; live's
   covers 485 (hobbyist-1125: centre 495).
-## RESUME HERE: NOW-43 (12-04 00:4x; NOW-42 below still holds)
+## RESUME HERE: NOW-44 (12-04 03:0x; NOW-43 / NOW-42 below still hold)
+- QUEUED head b89a2e4ed6 (21 commits, folds 8915522a): + 009b9650f2 an array item's number noted as drawn (ui_state.rs
+  converted_text), fv51-conic-rho seed nonCircularRadius "0.005*m" (live's remembered value). Mac dialogs 66/66.
+- mmq-07 DONE: r69 all 11 steps ok (step 5 Parts-list mod+click); told lead and qa (qa: RUNNER-ROW-SCROLL-SHELL 3-wide).
+- fv51 r71 (02:00): 8/12, 370/400. Left: asymmetric s6 (Width->Radius drops Entities' active state; live asked
+  REQUESTS 12-04 00:49). too-big / two-vertices s17: focus.text live "3 mm" / ours "0.003*m": the vertex Radius copied by
+  filletEditLogic (definition.radius) reads "3 mm" even focused, so run.rs editing_value's "{m}*m" is wrong for it.
+  corner-new-edit-reedit s9's "0.005*m" is a saved default read back on re-edit, not editing logic. Likely rule: an
+  editing-logic length equal to a source param's value takes that param's text (else "{m}*m"); check live takes first.
+  point-on-edge s17: titleState live "error" / ours "ok".
+- r72 `r65 10 x` scored nothing: vibex9 ~/tmp/psui/list-x.txt is EMPTY. Rewrite it with the 11 names (NOW-41 list) and
+  rerun when vibex9's slot frees (qa's 1203 run holds it).
+
+## NOW-43 (12-04 00:4x; NOW-42 below still holds)
 - QUEUED 8915522a (20 commits, folds a4891177): + 828fa3e6f8 FL-DROP-ON-FOLDER-ROW [x]: a feature dropped on a selected
   folder (a just-named one still holding its features too) stays out (live psui/folder-drop-1203; mod.rs
   render_folder_row `dragged_along`); list matrix row + folder_of_last_part clears the folder selection. Mac lib 955/955.
