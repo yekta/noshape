@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-04 15:2x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-04 15:1x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
  LANDED: core-fr e93314d345; core-fs d7bbb29b96 + 8579ec0173; core-tc 98574c0154; ticket ticks 06ce6c6617, fd130e8539
    (Offset curve / Gusset rows). vibex9 core-fs/core-tc targets removed.
