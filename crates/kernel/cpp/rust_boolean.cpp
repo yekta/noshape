@@ -1544,6 +1544,8 @@ static occ::handle<Geom2d_Curve> revolution_line_pcurve(const TopoDS_Edge& e, co
 
 thread_local FreeSections* t_free = nullptr;
 NOSHAPE_THREAD_SCOPE(t_free);
+// The sections a RustSectionsShared keeps (by the arguments they were made of), or none.
+thread_local RustSectionsShared* t_shared_sections = nullptr;
 
 // A section's tolerance as the pave filler gives it: its own, at least the faces' (ToleranceFF), at least 5e-6
 // unless both faces are planes, cylinders, cones, spheres or tori.
@@ -7474,6 +7476,14 @@ bool shells_valid(const TopoDS_Shape& s)
 RustTargetChecked::RustTargetChecked() { t_target_checked = true; }
 RustTargetChecked::~RustTargetChecked() { t_target_checked = false; }
 
+struct RustSectionsShared::Kept
+{
+  std::vector<TopoDS_Shape>                                       args;
+  std::map<std::array<uint32_t, 4>, std::vector<IntTools_Curve>> ahead;
+};
+RustSectionsShared::RustSectionsShared() : kept(std::make_unique<Kept>()) { t_shared_sections = this; }
+RustSectionsShared::~RustSectionsShared() { t_shared_sections = nullptr; }
+
 // The result's check where its target was checked before: the faces `fs` (the result's, in `r`'s order) other than
 // the target's left as they were, then the shells.
 // The faces of `s` the analyzer `an` flags: their own status, or a wire's, edge's or vertex's of theirs, alone or in
@@ -8328,10 +8338,24 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
   free.srcs       = &srcs;
   free.exact.srcs = &srcs;
   t_free          = &free;
+  RustSectionsShared::Kept* const kept = t_shared_sections != nullptr ? t_shared_sections->kept.get() : nullptr;
+  const bool same_args = kept != nullptr && kept->args.size() == args.size() && std::equal(args.begin(), args.end(), kept->args.begin(), [](const TopoDS_Shape& x, const TopoDS_Shape& y) { return x.IsEqual(y); });
+  if (same_args)
+    free.ahead = std::move(kept->ahead);
   struct Reset
   {
-    ~Reset() { t_free = nullptr; }
-  } reset;
+    FreeSections&                   free;
+    RustSectionsShared::Kept* const kept;
+    const std::vector<TopoDS_Shape>& args;
+    ~Reset()
+    {
+      t_free = nullptr;
+      if (kept == nullptr)
+        return;
+      kept->args  = args;
+      kept->ahead = std::move(free.ahead);
+    }
+  } reset{free, kept, args};
   {
     const KernelTimer     timer("boolean.rust.brep");
     const RustMemoryWatch watch;

@@ -12426,10 +12426,12 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
   }
   TopoDS_Shape                          parts[2];
   HHist                                 hs[2];
+  // (The cut takes the common's sections: the same faces' (c2-surf-workshop-knifehandle's Fillet 3, B-spline faces').)
+  const RustSectionsShared              sections;
+  std::vector<const OcShape*>           srcs;
+  std::vector<std::unique_ptr<OcShape>> own;
   for (int k = 0; k < 2; ++k)
   {
-    std::vector<const OcShape*>           srcs;
-    std::vector<std::unique_ptr<OcShape>> own;
     if (!rust_boolean(k == 0 ? 2 : 1, {a, h}, srcs, own, parts[k], hs[k], 0.0, false))
       return false;
     if (!TopExp_Explorer(parts[k], TopAbs_SOLID).More())

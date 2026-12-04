@@ -272,6 +272,17 @@ struct RustTargetChecked
   RustTargetChecked(const RustTargetChecked&)            = delete;
   RustTargetChecked& operator=(const RustTargetChecked&) = delete;
 };
+// While one lives, this thread's noshape Booleans of the same arguments share OCCT's sections of their faces (a split's
+// common and cut).
+struct RustSectionsShared
+{
+  RustSectionsShared();
+  ~RustSectionsShared();
+  RustSectionsShared(const RustSectionsShared&)            = delete;
+  RustSectionsShared& operator=(const RustSectionsShared&) = delete;
+  struct Kept;
+  std::unique_ptr<Kept> kept;
+};
 // Whether `s`'s shells and solids check clean (BRepCheck_Shell's, BRepCheck_Solid's), its faces taken as they are.
 bool shells_valid(const TopoDS_Shape& s);
 // `s` as a flat body (its maps' indices the body's), from its cache; why not, or null.
