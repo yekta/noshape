@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-04 14:2x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-04 14:4x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-47 (12-04 14:2x)
+## RESUME HERE: NOW-47 (12-04 14:4x)
 - 1ace55bf LANDED (region tint test at live's face-on 20 %).
 - QUEUED 5a32f90d (5 commits, worktree psui): Edit curve keeps Control point indices active (ec67-override s17); an
   entry's same-label field count (iso72-point s13); an array number's typed state; an array entry's number out of range
