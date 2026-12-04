@@ -3232,7 +3232,9 @@ impl SketchEditor {
                     },
                     _ => {
                         let ends = data.sketch.endpoints(id);
-                        let (at, mid) = self.split_point(&data.sketch, id, p);
+                        let Some((at, mid)) = self.split_point(&data.sketch, id, p) else {
+                            return EditOutcome::none();
+                        };
                         // A closed curve takes two points (live sketch-split-circle s8).
                         let first = self.split_first.take().filter(|(c, _)| *c == id);
                         if first.is_none() && data.sketch.curve(id).is_some_and(|c| c.is_periodic()) {
@@ -6626,14 +6628,16 @@ impl SketchEditor {
     }
 
     /// Where a Split click at `p` cuts curve `id`, and whether that is a line's midpoint: by a line's middle the split
-    /// takes it, MIDPOINT of the line's ends (live sk2-1121 split-at-crossing, geo-list3 / geo-list6).
-    fn split_point(&self, sk: &Sketch, id: EntityId, p: DVec2) -> (DVec2, bool) {
+    /// takes it, MIDPOINT of the line's ends (live sk2-1121 split-at-crossing, geo-list3 / geo-list6). By an arc's
+    /// middle there is no cut: the midpoint takes the pick (live te150-split-arc).
+    fn split_point(&self, sk: &Sketch, id: EntityId, p: DVec2) -> Option<(DVec2, bool)> {
         let reach = self.world_per_px * INFERENCE_PX;
         let near = |v: DVec2| self.screen_metric().map_or(v.length() <= reach * noshape_sketch::inference::MIDPOINT_REACH, |m| m.box_len(v) < reach);
         match sk.curve(id) {
-            Some(Curve2::Line { a, b }) if near((a + b) * 0.5 - p) => ((a + b) * 0.5, true),
-            Some(c) => (c.closest(p).1, false),
-            None => (p, false),
+            Some(Curve2::Line { a, b }) if near((a + b) * 0.5 - p) => Some(((a + b) * 0.5, true)),
+            Some(Curve2::Arc { center, radius, start_angle, end_angle }) if near(center + DVec2::from_angle((start_angle + end_angle) * 0.5) * radius - p) => None,
+            Some(c) => Some((c.closest(p).1, false)),
+            None => Some((p, false)),
         }
     }
 
@@ -8229,8 +8233,8 @@ impl SketchEditor {
         if self.tool == Tool::Split
             && let (Some(h), Some(c)) = (self.hover, self.cursor)
             && data.sketch.curve(h).is_some()
+            && let Some((q, _)) = self.split_point(&data.sketch, h, c)
         {
-            let q = self.split_point(&data.sketch, h, c).0;
             points.points.push(PointSprite { position: w(q), color: guide_color, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
         }
         // Pattern / transform previews.
@@ -17323,6 +17327,18 @@ mod tests {
             assert!(ends.iter().any(|q| (*q - cut).length() < 1e-9), "cut at {cut}: {ends:?}");
             assert_eq!(midpoints(&d), mids, "MIDPOINT of the ends at the middle only");
             assert!(matches!(d.sketch.solve().status, noshape_sketch::SolveStatus::Solved), "consistent");
+        }
+    }
+
+    /// Live te150-split-arc: a split by an arc's middle does nothing (its midpoint takes the pick); te151-split-arc-plain:
+    /// elsewhere the arc splits where clicked.
+    #[test]
+    fn a_split_by_an_arcs_middle_does_nothing() {
+        for (click_at, arcs) in [(v(0.01, 0.006), 1), (v(0.00255, 0.00335), 2)] {
+            let (mut ed, mut d) = editor(Tool::Split);
+            d.sketch.add_arc_angles(v(0.01, -0.016 / 3.0), 0.034 / 3.0, 0.4900, 2.6516);
+            click(&mut ed, &mut d, click_at);
+            assert_eq!(count(&d, EntityKind::Arc), arcs, "arcs after a split at {click_at}");
         }
     }
 
