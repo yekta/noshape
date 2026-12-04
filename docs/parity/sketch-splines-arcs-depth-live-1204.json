@@ -1,0 +1,14 @@
+{
+ "source": "live 2026-12-04 16:15-16:57 UTC, depth batch 154 (sketch splines and 3 point arcs on Top in an empty Part Studio, view Normal to sketch (n) unless said; constraints by click, shift-click, then the toolbar constraint; the open sketch's entities and constraints, dimension values included, read from the sketch model; spline body clicks probed 16:27 (sp154p-*), tangent-arcs retaken 16:43 with a pick off the arc's top). Not captured: Curvature, Normal, Tangent and Coincident with a spline, because neither a click nor a right-to-left box on the drawn curve selected the spline",
+ "takes": {
+  "sp154-dim-ends": "a DISTANCE of 50 between the spline's ends; the whole spline scales about its start (both end derivatives and handles x1.107), no fit point stays put but the start",
+  "sp154-dim-body": "the click on the spline body selects nothing, so nothing is dimensioned: no constraint added, the spline unchanged",
+  "sp154-handle-select": "one sketch entity is selected (the fit point at (30, 20); a click on the spline body selects nothing, see sp154p-picks-dbl)",
+  "sp154-handle-arm-dim": "a LENGTH of 20 on the start handle; the whole spline scales x1.41 about its start (end moves from (60, 0) to (84.1, 0)), both handles grow (start arm 14.2 to 20)",
+  "sp154-tangent-arc-tool": "a tangent arc from (20, 0) to (35.2, 10.1), radius 9.15, centre (28.28, 4.11); TANGENT and COINCIDENT added",
+  "sp154-equal-arcs": "both arcs change to one radius 14.00 (neither 11.25 nor 24.65); each keeps its end points, its centre moves down (y -5.05 to -9.75, -19.56 to -8.80); one EQUAL",
+  "sp154p-picks-dbl": "clicks on the spline body at (22.5, 5), (22.5, 5.4), (22.5, 4.6), (22.9, 5), each after a 1 s hover, select nothing; the fit point (15, 10) selects one entity",
+  "sp154p-picks-enter": "same with the Enter-ended spline: body clicks select nothing, the fit point (15, 10) selects one entity",
+  "sp154c-tangent-arcs": "the first arc moves: it takes the second's radius (11.49), its centre goes to (10.05, -5.57) (the second's mirror), its ends stay; the second is unchanged; one TANGENT"
+ }
+}

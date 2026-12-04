@@ -1,5 +1,5 @@
 {
- "source": "live 2026-12-04 14:40-15:13 UTC, depth batch 150 (sketch Trim, Extend, Split on Top in an empty Part Studio; Trim is the m key, Extend and Split the Trim split button's menu) and probe batch 151 for its misses; the open sketch's entities and constraints read from the sketch model after each step",
+ "source": "live 2026-12-04 14:40-15:13 UTC, depth batch 150 (sketch Trim, Extend, Split on Top in an empty Part Studio; Trim is the m key, Extend and Split the Trim split button's menu) and probe batch 151 for its misses; the open sketch's entities and constraints read from the sketch model after each step; retakes for skasm 16:35-17:01 UTC: te150b-ext-twice (hovered clicks), te150b-arc-reach-* and te150c-arc-below-* (3 point arc third click at (10, y) above and below the 19.84 chord, te150's view, no n)",
  "takes": {
   "te150-trim-middle": "Trim (m) with one click at (20, 0) takes out the middle piece only: the line becomes (0, 0)-(10.09, 0) and (30.07, 0)-(39.82, 0), each end on the crossing line with a new COINCIDENT (drawn: COINCIDENT, HORIZONTAL, PERPENDICULAR, VERTICAL; after: 4 COINCIDENT, HORIZONTAL, PERPENDICULAR, VERTICAL). The tool stays on",
   "te150-trim-twice": "the first click (20, 0) takes out the middle piece; the second click on the end piece (35, 0) changes nothing: an end piece with one free end is not trimmed (te151-trim-end-plain/-hover agree)",
@@ -23,6 +23,15 @@
   "te151-ext-mid": "one Extend click at the line's middle (10, 0): nothing changes",
   "te151-ext-hover": "a 1.5 s hover at (18, 0) changes nothing in the model and the click after it does nothing either",
   "te151-ext-beyond": "one Extend click just past the end at (23, 0), off the line: nothing changes",
-  "te151-ext-reopen": "the first click at (18, 0) does nothing; the second at (18, 0) moves the line's end to (17.86, 0), shorter than before: the first click picks the end, the second places it where it lands"
+  "te151-ext-reopen": "the first click at (18, 0) does nothing; the second at (18, 0) moves the line's end to (17.86, 0), shorter than before: the first click picks the end, the second places it where it lands",
+  "te150b-ext-twice": "the third line (40, -10)-(40, 10) is not created in this view (clicks with the Line tool active, geometry stays 2; same in te150-ext-twice); Extend at (18, 0) changes nothing, at (28, 0) the line extends to the x 30 line (end 30.07, one COINCIDENT added)",
+  "te150b-arc-reach-6": "no snap: the arc goes through the click, radius 11.07, centre (9.92, -4.91); no MIDPOINT",
+  "te150b-arc-reach-6p5": "snaps to the semicircle: radius 9.92 (half the 19.84 chord), centre (9.92, 0), MIDPOINT added",
+  "te150b-arc-reach-7": "snaps to the semicircle: radius 9.92, centre (9.92, 0), MIDPOINT added",
+  "te150b-arc-reach-7p5": "snaps to the semicircle: radius 9.92, centre (9.92, 0), MIDPOINT added",
+  "te150b-arc-reach-8": "snaps to the semicircle: radius 9.92, centre (9.92, 0), MIDPOINT added",
+  "te150c-arc-below-6": "snaps to the semicircle below: radius 9.92, centre (9.92, 0), MIDPOINT added (above, (10, 6) does not snap: te150b-arc-reach-6)",
+  "te150c-arc-below-6p5": "snaps to the semicircle below: radius 9.92, centre (9.92, 0), MIDPOINT added",
+  "te150c-arc-below-7": "snaps to the semicircle below: radius 9.92, centre (9.92, 0), MIDPOINT added"
  }
 }
