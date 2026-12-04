@@ -4180,8 +4180,9 @@ fn shell_walls_past_half_the_part_as_live() {
         let got = if st.status == FeatureStatus::Ok { Ok((volume(&r), r.context.bodies[0].shape.count(noshape_kernel::ShapeType::Face))) } else { Err(()) };
         let ok = match (&got, &want) {
             (Ok((v, f)), Ok((wv, wf))) => (v - wv).abs() <= tol && f == wf,
-            // Walls meeting inside the part: only the title red, Faces to remove ok (live sh124-too-thick s14).
-            (Err(()), Err(())) => st.message.as_deref() == Some("Could not shell part with selections.") && st.faulty.is_empty() && (volume(&r) - 64000.0).abs() < 1e-6,
+            // Side walls meeting exactly at the middle: only the title red (live sh124-too-thick s14, a cylinder's top at
+            // its radius); overlapping, Faces to remove blamed too (live mistakes-1125).
+            (Err(()), Err(())) => st.message.as_deref() == Some("Could not shell part with selections.") && st.faulty.is_empty() == (th == "20 mm") && (volume(&r) - 64000.0).abs() < 1e-6,
             _ => false,
         };
         if !ok {
@@ -4191,14 +4192,15 @@ fn shell_walls_past_half_the_part_as_live() {
     assert!(report.is_empty(), "{report}");
 }
 
-/// An inward wall at least as thick as the part below its removed face fails with Faces to remove blamed (live
-/// mistake-shell-too-thick s6: a 10 mm block's top at 16 mm; errors-1123 at 20 mm); thinner, the field stays ok.
+/// An inward wall overlapping another fails with Faces to remove blamed: at least as thick as the part below its
+/// removed face (live mistake-shell-too-thick s6: a 10 mm block's top at 16 mm; errors-1123 at 20 mm) or side walls
+/// over half the part's width (live mistakes-1125: a 40 x 30 x 20 block's bottom at 16 mm); thinner, the field stays ok.
 #[test]
-fn shell_through_the_part_blames_the_faces_to_remove() {
-    for (th, blamed) in [("16 mm", true), ("10 mm", true), ("20 mm", true), ("9.9 mm", false)] {
+fn shell_walls_overlapping_blame_the_faces_to_remove() {
+    for (h, th, blamed) in [(10.0, "16 mm", true), (10.0, "10 mm", true), (10.0, "20 mm", true), (10.0, "9.9 mm", false), (20.0, "16 mm", true)] {
         let mut t = T::new();
-        t.block(40.0, 30.0, 10.0);
-        let top = t.faces_where(|c| c.z > 9.999);
+        t.block(40.0, 30.0, h);
+        let top = t.faces_where(|c| c.z > h - 1e-3);
         let s = t.shell(top, th);
         let r = t.regen();
         let st = r.display.features.iter().find(|x| x.id == s).unwrap();

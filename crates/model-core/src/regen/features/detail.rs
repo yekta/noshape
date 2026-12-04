@@ -2161,14 +2161,18 @@ pub fn distance_one_faces(ev: &EvalCtx, body: &crate::regen::context::Body, edge
         .collect()
 }
 
-/// Whether an inward wall of `t` reaches through the part from one of its removed planar faces: live then lists the
-/// faces to remove red and marks the field (mistake-shell-too-thick s6, errors-1123), but not for a too-thick wall
-/// elsewhere (qa sh124: a cylinder's top at its radius, its side, an outward ellipse).
-fn wall_reaches_through(part: &k::Shape, removed: &[k::Shape], t: f64) -> bool {
+/// Whether an inward wall of `t` from a removed planar face overlaps another: the wall below it (the part no deeper than
+/// `t`) or two side walls (the part narrower than `2 t` across). Live then lists the faces to remove red and marks the
+/// field (mistake-shell-too-thick s6: a 10 mm block's top at 16 mm; mistakes-1125: a 30 mm wide block's bottom at
+/// 16 mm; errors-1123), but not for a cylinder's top at its radius, its side or an outward ellipse (qa sh124).
+fn walls_overlap(part: &k::Shape, removed: &[k::Shape], t: f64) -> bool {
     let points: Vec<DVec3> = part.vertices().iter().filter_map(|v| v.vertex_point().ok()).collect();
+    let Ok(bb) = part.bounding_box(true) else { return false };
+    let across = bb.max - bb.min;
     removed.iter().filter_map(|f| f.face_plane().ok().flatten()).any(|pl| {
         let n = pl.unit_normal();
-        points.iter().map(|p| (pl.origin - *p).dot(n)).fold(0.0, f64::max) <= t * (1.0 + 1e-9)
+        let depth = points.iter().map(|p| (pl.origin - *p).dot(n)).fold(0.0, f64::max);
+        depth <= t * (1.0 + 1e-9) || (0..3).any(|i| n[i].abs() < 0.5 && 2.0 * t > across[i] * (1.0 + 1e-6))
     })
 }
 
@@ -2201,7 +2205,7 @@ pub fn shell(ev: &mut EvalCtx) -> FResult<()> {
             Ok(r) => r,
             Err(mut e) => {
                 ev.error_bodies.push(body.id.clone());
-                if side == k::ShellSide::Inside && e.message == "Could not shell part with selections." && wall_reaches_through(&body.shape, &shapes, t) {
+                if side == k::ShellSide::Inside && e.message == "Could not shell part with selections." && walls_overlap(&body.shape, &shapes, t) {
                     ev.error_refs = ev.query("entities").to_vec();
                     e.faulty = vec!["entities"];
                 }
