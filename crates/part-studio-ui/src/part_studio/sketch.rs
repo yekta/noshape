@@ -284,8 +284,8 @@ fn constraint_glyph_colors(conflict: bool, external: bool, selected: bool, hover
 }
 
 /// The clear margin round a constraint glyph's 20 px tile that still hovers it (live2 sktools-1118: lit to 14 px from
-/// its centre, off at 15–16).
-const GLYPH_MARGIN: f32 = 4.0;
+/// its centre, off at 15–16; te150e-t7: lit 4.3 px above the tile; te150-trim-middle: off 4.8 px right of it).
+const GLYPH_MARGIN: f32 = 4.5;
 /// The margin while it is hovered: a slide holds it to 16 px (a jump there lights nothing).
 const GLYPH_HOLD_MARGIN: f32 = 6.0;
 
@@ -812,6 +812,15 @@ impl PartStudioView {
 
     /// The constraint glyph drawn under a viewport point, and whether the point is on a glyph row at all (its glyphs'
     /// span, the 2 px gaps between them included).
+    /// The glyph whose clear margin (not its tile) the pointer is on: [`GLYPH_MARGIN`] round the tile, once lit
+    /// [`GLYPH_HOLD_MARGIN`], its edges half-open as the wrapper's.
+    fn glyph_margin_under(&self, at: DVec2, lit: Option<noshape_sketch::ConstraintId>) -> Option<noshape_sketch::ConstraintId> {
+        let (x, y) = (at.x as f32, at.y as f32);
+        let within = |b: f32, v: f32, m: f32| b - m <= v && v < b + 20.0 + m;
+        let margin = |c| if Some(c) == lit { GLYPH_HOLD_MARGIN } else { GLYPH_MARGIN };
+        self.ui.glyph_boxes.iter().find(|(c, _, bx, by)| within(*bx, x, margin(*c)) && within(*by, y, margin(*c))).map(|(c, ..)| *c)
+    }
+
     fn glyph_under(&self, at: DVec2) -> (Option<noshape_sketch::ConstraintId>, bool) {
         let (x, y) = (at.x as f32, at.y as f32);
         let boxes = &self.ui.glyph_boxes;
@@ -1394,6 +1403,34 @@ impl PartStudioView {
         matches!(id.and_then(|i| self.built.as_ref()?.picks.get(i)).map(|t| &t.reference), Some(Reference::SketchEntity { sketch, .. }) if self.sketch.as_ref().is_some_and(|s| s.feature == *sketch))
     }
 
+    /// A glyph's clear margin gives way to the point its tile by the pointer stands for, a curve through that point or
+    /// one coincident with it, or the ends of its line (live te152-glyph-rim: a circle's rim 1 px below its centre's
+    /// glyph lights the circle), not to its own line or another curve, even one the constraint ties (live
+    /// te152-glyph-dim: 3 px past the upright line's Vertical tile the tile lights; te150h-c7-glyphs, te150e-t7: on the
+    /// level line too).
+    fn glyph_yields_to(&self, glyph: noshape_sketch::ConstraintId, id: Option<u32>, cx: &App) -> bool {
+        if !self.picks_own_sketch_entity(id) {
+            return false;
+        }
+        let Some(Reference::SketchEntity { entity, .. }) = id.and_then(|i| self.built.as_ref()?.picks.get(i)).map(|t| &t.reference) else { return false };
+        let picked = noshape_sketch::EntityId(*entity);
+        let at = self.viewport.read(cx).pointer_position();
+        let off = |b: &(noshape_sketch::ConstraintId, noshape_sketch::EntityId, f32, f32)| {
+            let (x, y) = (at.x as f32, at.y as f32);
+            (b.2 - x).max(x - b.2 - 20.0).max(0.0).hypot((b.3 - y).max(y - b.3 - 20.0).max(0.0))
+        };
+        let Some(owner) = self.ui.glyph_boxes.iter().filter(|b| b.0 == glyph).min_by(|a, b| off(a).total_cmp(&off(b))).map(|b| b.1) else { return true };
+        let Some(data) = self.sketch_data(cx) else { return true };
+        let refs = |e: noshape_sketch::EntityId| data.sketch.entity(e).map(|e| e.point_refs()).unwrap_or_default();
+        let mut tied: Vec<_> = data.sketch.constraints().filter_map(|c| match c.kind {
+            noshape_sketch::ConstraintKind::Coincident { a, b } if a == owner => Some(b),
+            noshape_sketch::ConstraintKind::Coincident { a, b } if b == owner => Some(a),
+            _ => None,
+        }).collect();
+        tied.push(owner);
+        tied.iter().any(|t| (picked == *t && (*t != owner || refs(owner).is_empty())) || refs(picked).contains(t) || refs(*t).contains(&picked))
+    }
+
     /// The sketch's own geometry (a point or a curve) picked under the pointer, close enough to take it from a label.
     fn picked_sketch_geometry(&self, id: Option<u32>, cx: &App) -> bool {
         let Some(Reference::SketchEntity { entity, .. }) = id.and_then(|i| self.built.as_ref()?.picks.get(i)).map(|t| &t.reference) else { return false };
@@ -1425,12 +1462,25 @@ impl PartStudioView {
         self.ui.sketch_gpu_hover = Some((gpu_id, *id));
         // A glyph's clear margin (not its tile) gives way to the open sketch's entity under the pointer (live sk2-1121
         // dim-circle-rims: a 5 mm circle's rim 1 px below its glyph's tile lights the circle).
-        let row = self.glyph_under(vp.read(cx).pointer_position()).1;
+        let at = vp.read(cx).pointer_position();
+        let row = self.glyph_under(at).1;
         let tile = self.ui.glyph_tile;
         let own = self.picks_own_sketch_entity(*id);
+        let lit = self.sketch.as_ref().and_then(|ed| ed.hover_constraint);
+        let yields = lit.is_some_and(|c| self.glyph_yields_to(c, *id, cx));
+        // A margin given way on the move to a pick that has gone stale is taken back by this pick.
+        let on_label = self.ui_ref().is_some_and(|u| u.label_hover.is_some());
+        let regained = (tile.is_none() && !row && lit.is_none() && !on_label)
+            .then(|| self.glyph_margin_under(at, None))
+            .flatten()
+            .filter(|c| !self.glyph_yields_to(*c, *id, cx));
         if let Some(ed) = &mut self.sketch {
             match tile {
-                None if own => {
+                None if regained.is_some() => {
+                    ed.hover_constraint = regained;
+                    self.ui.glyph_yielded = None;
+                }
+                None if yields => {
                     if let Some(c) = ed.hover_constraint.take() {
                         self.ui.glyph_yielded = Some(c);
                     }
@@ -1714,8 +1764,17 @@ impl PartStudioView {
                     // there), whatever the pick under the pointer says; between a row's glyphs neither.
                     let (on_glyph, on_row) = self.glyph_under(*position);
                     // glyph_boxes can lag the drawn tiles: off the tile itself, the sketch's entity under it keeps the hover.
-                    let margin_yields = self.ui.glyph_tile.is_none() && self.picks_own_sketch_entity(self.ui.sketch_gpu_hover.and_then(|(_, id)| id));
-                    let mut hov = if on_row { None } else { self.hovered_sketch_entity(cx) };
+                    let margin_yields = self.ui.glyph_tile.is_none() && on_glyph.is_some_and(|c| self.glyph_yields_to(c, self.ui.sketch_gpu_hover.and_then(|(_, id)| id), cx));
+                    // On a glyph's clear margin it is decided on every move, not only as the pointer enters the
+                    // margin's wrapper: the tile can move under a still pointer (its row placed as the hover starts).
+                    let lit = self.sketch.as_ref().and_then(|ed| ed.hover_constraint);
+                    let on_margin = (on_glyph.is_none() && !on_row)
+                        .then(|| self.glyph_margin_under(*position, lit))
+                        .flatten()
+                        .filter(|c| !self.glyph_yields_to(*c, self.ui.sketch_gpu_hover.and_then(|(_, id)| id), cx));
+                    // (Off its tile and margin, or on a margin that gives way, a lit glyph goes out.)
+                    let glyph_left = lit.filter(|c| on_glyph.is_none() && on_margin.is_none() && self.ui.glyph_boxes.iter().any(|b| b.0 == *c));
+                    let mut hov = if on_row || on_margin.is_some() { None } else { self.hovered_sketch_entity(cx) };
                     // A dimension's own lines hover it, with no tool on, unless the sketch's geometry is under the
                     // pointer (live sk-hover-matrix-1123 DL / DE).
                     let pressing = self.sketch.as_ref().is_some_and(|ed| ed.pressing());
@@ -1735,9 +1794,12 @@ impl PartStudioView {
                         // D1's text lit D1).
                         if on_glyph.is_some() && !margin_yields && !on_label {
                             ed.hover_constraint = on_glyph;
+                        } else if on_margin.is_some() && !on_label {
+                            ed.hover_constraint = on_margin;
+                            self.ui.glyph_yielded = None;
                         } else if on_dim.is_some() {
                             ed.hover_constraint = on_dim;
-                        } else if was_dim.is_some() && ed.hover_constraint == was_dim {
+                        } else if (was_dim.is_some() && ed.hover_constraint == was_dim) || (glyph_left.is_some() && !on_row) {
                             ed.hover_constraint = None;
                         }
                         // (The row is placed where the hover starts and stays: live2 feel-1417 follow-up.)
@@ -6098,7 +6160,9 @@ impl PartStudioView {
                         // on the other side, above a horizontal line (live 1938).
                         // (A row shown for its hovered line keeps its place when one of its glyphs is selected.)
                         let hover_only = !show_all && !ed.selection.contains(&g.entity) && (ed.hover == Some(g.entity) || recent.contains(&g.entity) || !ed.selected_constraints.contains(&g.constraint));
-                        let off = if hover_only { -39.0 } else { 20.5 };
+                        // A 10 px gap from the line to the tile's nearest corner: 20 px across a level or upright line,
+                        // 24 off a slanted one (live te150h-c7-glyphs still, te151-trim-end-hover trim).
+                        let off = if hover_only { -39.0 } else { 10.0 + 10.0 * (nx.abs() + ny.abs()) };
                         (x + nx * off, y + ny * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -10.0)
                     } else if g.icon == "flow" {
                         // Live 1716: below the curve on a short grey leader.
@@ -6167,7 +6231,7 @@ impl PartStudioView {
                 crate::ui_script::mark(div(), || format!("glyph:{}:{}", g.icon, cid.0))
                     .id(SharedString::from(format!("glyph-{}-{}", cid.0, g.entity.0)))
                     .debug_selector(move || format!("glyph-{}-{}", cid.0, gent.0))
-                    // Lit to 14 px from the tile's centre, 4 px past its edge, and once lit held to 16 (live2 sktools-1118):
+                    // Lit to 14.5 px from the tile's centre, 4.5 px past its edge, and once lit held to 16 (live2 sktools-1118):
                     // a clear margin round the tile takes the hover and the clicks.
                     .absolute()
                     .left(px(x + dx - margin))
@@ -6216,7 +6280,7 @@ impl PartStudioView {
                             this.linger_glyphs(gent, cx);
                         }
                         // Entered on its clear margin over the open sketch's entity (picked on this move): that keeps the hover.
-                        if *h && this.ui.glyph_tile != Some(cid) && this.picks_own_sketch_entity(this.ui.sketch_gpu_hover.and_then(|(_, id)| id)) {
+                        if *h && this.ui.glyph_tile != Some(cid) && this.glyph_yields_to(cid, this.ui.sketch_gpu_hover.and_then(|(_, id)| id), cx) {
                             this.ui.glyph_yielded = Some(cid);
                             return;
                         }

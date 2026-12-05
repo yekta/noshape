@@ -126,11 +126,11 @@ fn a_hovered_lines_glyphs_wait_by_the_pointer(cx: &mut TestAppContext) {
     assert_eq!(hovered, Some(first), "the pointer reached the row's first glyph, by its spot on the line");
     assert!(lit, "the line stays lit as the hovered glyph's partner");
     // Live2 sktools-1118: lit to 14 px from the tile's centre (4 px past its 20 px edge), off at 15–16 when jumped to; a
-    // slide holds it to 16. Straight out from the line, away from the row's other glyphs: a slide 13, 15, 16, 17, then
-    // away and a jump back to 15.
+    // slide holds it to 16. Straight out from the line, away from the row's other glyphs, at these distances past the
+    // tile's centre along the tile's axes: a slide 13, 15, 15.75, 17, then away and a jump back to 15.
     let (ox, oy) = (f32::from(glyph.x - spot.x), f32::from(glyph.y - spot.y));
-    let n = (ox * ox + oy * oy).sqrt();
-    let reach: Vec<(f32, Option<noshape_sketch::ConstraintId>)> = [13.0f32, 15.0, 16.0, 17.0, 60.0, 15.0]
+    let n = ox.abs().max(oy.abs());
+    let reach: Vec<(f32, Option<noshape_sketch::ConstraintId>)> = [13.0f32, 15.0, 15.75, 17.0, 60.0, 15.0]
         .into_iter()
         .map(|d| {
             let at = gpui_kit::point(glyph.x + px(ox / n * d), glyph.y + px(oy / n * d));
@@ -140,13 +140,14 @@ fn a_hovered_lines_glyphs_wait_by_the_pointer(cx: &mut TestAppContext) {
             (d, cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint))
         })
         .collect();
-    assert_eq!(reach, vec![(13.0, Some(first)), (15.0, Some(first)), (16.0, Some(first)), (17.0, None), (60.0, None), (15.0, None)], "lit at 13 px, held by the slide to 16, not jumped to at 15");
+    assert_eq!(reach, vec![(13.0, Some(first)), (15.0, Some(first)), (15.75, Some(first)), (17.0, None), (60.0, None), (15.0, None)], "lit at 13 px, held by the slide to 16, not jumped to at 15");
 }
 
 /// Feel row "Constraint glyphs" (live sketch/28): with Show constraints on, a line's glyphs are 20 px boxes on a 22 px
-/// pitch in one row, the row centred 20.5 px off the line's middle, square to the line.
+/// pitch in one row, centred square off the line's middle with a 10 px gap to the tile's nearest corner: 20 px off a
+/// level or upright line, 24 off one slanted 40° on screen (live te150h-c7-glyphs, te151-trim-end-hover).
 #[gpui::test]
-fn a_lines_glyph_row_is_20_px_boxes_22_px_apart_20_5_px_off_its_middle(cx: &mut TestAppContext) {
+fn a_lines_glyph_row_is_20_px_boxes_22_px_apart_10_px_clear_of_the_line(cx: &mut TestAppContext) {
     RENDERING.set(true);
     let (window, view) = sketch_with(cx, "glyph-row-layout", Tool::CornerRect);
     click(cx, window, &view, (450., 300.));
@@ -214,8 +215,9 @@ fn a_lines_glyph_row_is_20_px_boxes_22_px_apart_20_5_px_off_its_middle(cx: &mut 
             wrong.push(format!("line {line:?}: centres {centres:?}, want one row 22 px apart"));
         }
         let off = centres.iter().sum::<DVec2>() / centres.len() as f64 - *mid;
-        if (off.length() - 20.5).abs() > 1.0 || off.normalize().dot(*dir).abs() > 0.05 {
-            wrong.push(format!("line {line:?}: the row's centre {off:?} from its middle, want 20.5 px square to it"));
+        let want = 10.0 + 10.0 * (dir.x.abs() + dir.y.abs());
+        if (off.length() - want).abs() > 0.5 || off.normalize().dot(*dir).abs() > 0.05 {
+            wrong.push(format!("line {line:?}: the row's centre {off:?} from its middle, want {want:.1} px square to it"));
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
@@ -533,4 +535,67 @@ fn a_constraint_glyphs_box_takes_lives_colour_in_each_state() {
     assert_eq!(over, [(0xd66e74, 0xffffff), (0xaa252d, 0xffffff), (0xbd3039, 0xffffff), (0xbd3039, 0xffffff)], "over-defined");
     let used: Vec<_> = states.iter().map(|(h, s)| c(false, true, *s, *h).0).collect();
     assert_eq!(used, [0xdef1fb, 0xb2ddf6, 0x90cef1, 0x90cef1], "a used curve's glyph");
+}
+
+/// Live te150h-c7-glyphs / te151-trim-end-hover (Show constraints on): on a level line 2 px past the tile of the upright
+/// line crossing it, the upright line's glyph lights, not the level line, and Trim's click there trims nothing;
+/// 8 px past the tile the level line lights and the click trims it back to the crossing.
+#[gpui::test]
+fn a_glyph_tile_lights_2_px_past_its_edge_over_another_line_and_takes_trims_click(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-margin-over-line", Tool::Line);
+    let screen = |cx: &mut TestAppContext, x: f64, y: f64| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().unwrap();
+            v.viewport.read(cx).project(ed.frame.to_world(DVec2::new(x, y) * 1e-3)).unwrap()
+        })
+    };
+    let pointer = Pointer::new(cx, window, &view);
+    for (a, b) in [((0., 0.), (50., 0.)), ((30., -10.), (30., 10.))] {
+        for (x, y) in [a, b] {
+            let at = screen(cx, x, y);
+            pointer.move_to(cx, &view, at);
+            pointer.click(cx, &view, at);
+        }
+        keys(cx, window, &["escape"]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Trim, w, cx))).unwrap();
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let (level, level_y, upright, crossing) = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        let line = |e: noshape_sketch::EntityId| match data.sketch.curve(e) { Some(noshape_sketch::Curve2::Line { a, b }) => Some((a, b)), _ => None };
+        let upright = data.sketch.entities().find(|e| line(e.id).is_some_and(|(a, b)| (a.x - b.x).abs() < 1e-9)).expect("the upright line").id;
+        let level = data.sketch.entities().find(|e| e.id != upright && line(e.id).is_some()).expect("the level line").id;
+        (level, line(level).unwrap().0.y * 1e3, upright, line(upright).unwrap().0.x * 1e3)
+    });
+    pointer.settle(cx, &view);
+    // The upright line's glyph (Perpendicular to the level line, as drawn in live te150e-t7).
+    let (glyph, tile) = cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().find(|b| b.1 == upright).map(|b| (b.0, (f64::from(b.2), f64::from(b.3))))).expect("the upright line's glyph shown");
+    let past = |p: DVec2| DVec2::new((tile.0 - p.x).max(p.x - tile.0 - 20.0).max(0.0), (tile.1 - p.y).max(p.y - tile.1 - 20.0).max(0.0)).length();
+    // The level line's last points (towards its free end) this far past the tile.
+    let on_level = |cx: &mut TestAppContext, gap: f64| {
+        (0..=400).rev().map(|i| 30.0 + 20.0 * f64::from(i) / 400.0).map(|x| screen(cx, x, level_y)).find(|p| (past(*p) - gap).abs() < 0.3).unwrap_or_else(|| panic!("no point on the level line {gap} px past the tile {tile:?}"))
+    };
+    let level_end = |cx: &mut TestAppContext| cx.update(|cx| match view.read(cx).sketch_data(cx).unwrap().sketch.curve(level) { Some(noshape_sketch::Curve2::Line { a, b }) => a.x.max(b.x) * 1e3, _ => f64::NAN });
+    let end = level_end(cx);
+    let near = on_level(cx, 2.0);
+    pointer.move_to(cx, &view, near);
+    let lit = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.hover_constraint, ed.hover)));
+    assert_eq!(lit, Some((Some(glyph), None)), "2 px past the tile, on the level line: the tile lights");
+    pointer.click(cx, &view, near);
+    assert!((level_end(cx) - end).abs() < 1e-6, "the click on the lit tile trims nothing (level line ends at {} mm, was {end})", level_end(cx));
+    let far = on_level(cx, 8.0);
+    pointer.move_to(cx, &view, far);
+    let lit = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.hover_constraint));
+    assert_eq!(lit, Some(None), "8 px past the tile: no tile lit");
+    pointer.click(cx, &view, far);
+    assert!((level_end(cx) - crossing).abs() < 1e-3, "the click trims the level line back to the crossing at {crossing} mm (ends at {} mm)", level_end(cx));
 }
