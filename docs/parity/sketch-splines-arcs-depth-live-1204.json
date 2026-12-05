@@ -16,6 +16,18 @@
   "sp154r-handle-drag": "hover on the start handle's tip (5.07, 5.6) lists it (1 item, not the spline); dragging it to (10, 2) snaps the tip to (10.19, 0) and adds a HORIZONTAL (5 constraints): the start derivative becomes (91.5, 0) (9 x the handle vector, as before), the end handle and derivative stay; nothing is selected after",
   "sp154r-handle-delete": "a click on the start handle's tip (5.07, 5.6) selects 1 SKETCH_ENTITY (the tip turns orange, the curve stays blue); Delete removes nothing and shows the message \"Cannot delete spline tangent handles.\" (with a Close x); the selection is cleared",
   "sp154s-click-a": "hovering the body at (11, 9.9) for 1 s lists the spline (JFJ); the click there selects it (1 item, JFJ) and the whole curve turns orange, end to end; moving the pointer away keeps it selected",
-  "sp154s-click-b": "hovering the body at (35, 1.11) for 1 s lists the spline (JFJ); the click there selects it (1 item, JFJ) and the whole curve turns orange, end to end; moving the pointer away keeps it selected"
+  "sp154s-click-b": "hovering the body at (35, 1.11) for 1 s lists the spline (JFJ); the click there selects it (1 item, JFJ) and the whole curve turns orange, end to end; moving the pointer away keeps it selected",
+  "sp188-fit-drag": "dragging the middle fit point from (25, 20) to (25, 30) moves only that point (fit points (10.2, 10.1), (25.1, 30.2), (40.2, 10.1)); the end derivatives stay; no constraint added.",
+  "sp188-end-drag": "dragging the end from (40, 10) to (50, 0) moves only the end, to (50.1, 0); the other fit points and the derivatives stay; a HORIZONTAL is inferred (the end lands level with the origin).",
+  "sp188-fit-delete": "the middle fit point clicked selects 1 entity; Delete removes that fit point: the spline remains through its two ends (10.2, 10.1)-(40.2, 10.1) with the same end derivatives and its 2 COINCIDENTs.",
+  "sp188-undo": "one mod+z removes the whole 3-point spline (the sketch is empty).",
+  "sp188-closed": "the click back on the start (10, 10) closes the spline: 3 fit points, end derivatives 0, no COINCIDENT snaps; the Spline tool stays active; Escape leaves it unchanged.",
+  "sp188-escape-mid": "while drawing nothing is committed; Escape after the third click keeps the 3-point spline (same as Enter: 2 COINCIDENTs, derivatives (29.7, 30.6)/(30.3, -30.5)); a second Escape changes nothing.",
+  "sp188-two-points": "two clicks and Enter make a 2-point spline (10.2, 10.1)-(40.2, 20.2), both derivatives along the chord (30.0, 10.1): straight; 2 COINCIDENTs.",
+  "sp188-horizontal-ends": "both ends selected (2 items); Horizontal moves the second end, (40.2, 14.1) -> (40.4, 10.1); the start and the middle point stay.",
+  "sp188-arc-end-drag": "dragging the arc's end from (30, 10) to (35, 15): the end goes to (35.2, 15.0), the start stays, the centre moves to (22.7, 12.5), r 11.14 -> 12.77 (the old through point is not kept); no constraint.",
+  "sp188-arc-centre-drag": "dragging the centre from (20.1, 5.0) to (20, 0): the centre goes to (20.1, 0), both ends stay, r 11.14 -> 14.12; a HORIZONTAL is inferred (centre level with the origin).",
+  "sp188-arc-body-drag": "dragging the arc body from (20, 16) to (20, 20): the centre stays (20.1, 5.0), the radius grows 11.14 -> 15.27, both ends slide out radially ((33.6, 11.9), (6.5, 11.9)).",
+  "sp188-arc-delete-undo": "the click at (20, 16) selects the arc (1 item); Delete removes it (empty sketch); one mod+z brings it back unchanged."
  }
 }
