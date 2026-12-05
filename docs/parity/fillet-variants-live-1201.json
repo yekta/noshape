@@ -1,5 +1,5 @@
 {
- "source": "live batch 51 (lead 12-01: fillet variants, chosen as the thinnest of Hole, Fillet variants, Chamfer types in ps-coverage-audit)",
+ "source": "live batch 51 (lead 12-01: fillet variants, chosen as the thinnest of Hole, Fillet variants, Chamfer types in ps-coverage-audit); live 12-05 18:33-18:47 UTC, depth batch 221 (Fillet interaction: radius manipulator drags held and released, edge and face picks, preselect, conic), starts block, lanes 2 and 4; Measurement and Radius are remembered per account (tests carry remembered where the first dialog showed them)",
  "start": "block (tests/ui-parity/starts.json): 40 x 30 x 10 mm, the fillets on its top front edge (20, 0, 10)",
  "note": "volumes (mm³), faces, edges from FS qOwnedByBody reads; dialogError lists the fields live drew red (an empty list: only the title)",
  "takes": {
@@ -744,6 +744,18 @@
      ]
     }
    ]
-  }
+  },
+  "fl221-drag-out": "Measurement Radius, Radius 2 mm. Dragging from the edge point 3 mm outward along the bisector (away from the block) shrinks Radius to 0.02414 mm, both held and released. The manipulator's positive direction points into the block. On ✓ Part 1 is 11999.995 mm³ with 7 faces.",
+  "fl221-drag-too-far": "Radius 2 mm. Dragging 20 mm along the bisector into the block (past it) sets Radius 50.45706 mm, both held and released, with no dialog error. On ✓ Allow edge overflow is on and the fillet eats most of the block: Part 1 is 1192.71 mm³ with 5 faces, bounds y 20.31..30, z 0..5.67.",
+  "fl221-two-edges-drag": "Front top and right top edges with Radius 2 mm. A drag starting at the front edge's midpoint changes nothing: Radius stays 2 mm, both held and released. On ✓ both edges are filleted: Part 1 is 11940.75 mm³ with 8 faces.",
+  "fl221-edge-twice": "The dialog opened at Measurement Radius, Radius 2 mm (remembered). Clicking the front top edge a second time does not take it out: the field still holds one 'Edge of Extrude 1'. Escape leaves Part 1 at 12000 mm³.",
+  "fl221-corner-three": "The three edges at the corner (40, 0, 10) with Radius 2 mm give a corner blend. On ✓ Part 1 is 11932.67 mm³ with 10 faces.",
+  "fl221-face-then-edge": "The top face fills the field as 'Face of Extrude 1'. Clicking its front edge adds nothing: the field still holds only the face. On ✓ with Radius 2 mm, all four top edges are filleted: Part 1 is 11883.19 mm³ with 10 faces.",
+  "fl221-preselect-two": "Two edges clicked before Fillet are dropped. The dialog opens with Entities to fillet empty (red) and Measurement Width, Width 0.034 mm (remembered from an earlier take). On ✓ Fillet 1 has status ERROR, FILLET_SELECT_EDGES, and Part 1 stays 12000 mm³.",
+  "fl221-drag-then-type": "After the drag shrinks Radius to 0.02414 mm, typing 1.5 sets Radius 1.5 mm. On ✓ Part 1 is 11980.69 mm³.",
+  "fl221-drag-escape": "After the drag shrinks Radius to 0.02414 mm, Escape closes the dialog without creating a feature. Part 1 stays 12000 mm³.",
+  "fl221-drag-undo": "After the drag shrinks Radius to 0.02414 mm, Ctrl+Z in the dialog does not bring back 2 mm: Radius stays 0.02414 mm. On ✓ Part 1 is 11999.995 mm³.",
+  "fl221-conic-drag": "Control Conic shows the conic's own Radius at 5 mm (not the 2 mm typed for Distance) and Rho 0.5. The outward drag shrinks it to 0.024 mm, both held and released. On ✓ Part 1 is 11999.996 mm³.",
+  "fl221-reedit-drag": "Fillet 1 at 2 mm (11965.66 mm³) re-edited opens at Radius 2 mm. The outward drag shrinks it to 0.02414 mm, both held and released. On ✓ Part 1 is 11999.995 mm³."
  }
 }

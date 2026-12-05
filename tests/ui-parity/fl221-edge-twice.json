@@ -1,0 +1,104 @@
+{
+ "name": "fl221-edge-twice",
+ "about": "block (40 x 30 x 10, Part 1): Fillet, the front top edge clicked twice (the field, the preview), Escape. Live: The dialog opened at Measurement Radius, Radius 2 mm (remembered). Clicking the front top edge a second time does not take it out: the field still holds one 'Edge of Extrude 1'. Escape leaves Part 1 at 12000 mm³.",
+ "area": "part-studio",
+ "source": "live: depth batch 221 (Fillet interaction), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "once"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "twice"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ],
+ "remembered": {
+  "fillet": {
+   "": {
+    "blendControlType": "RADIUS"
+   },
+   "length:Millimeter": {
+    "radius": "2 mm"
+   }
+  }
+ }
+}
