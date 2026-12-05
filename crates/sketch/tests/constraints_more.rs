@@ -841,3 +841,34 @@ fn tangent_slides_the_second_round_to_touch_keeping_its_radius() {
     assert!((c1 - v(10.0508, -5.0529)).length() < 1e-9, "the first stays: {c1}");
     assert!((center - v(31.4129, -0.3034)).length() < 2e-3 && (radius - 10.6342).abs() < 1e-3, "moved in to touch: {center} {radius}");
 }
+
+/// Live cn180-coincident-point-line: a lone point made coincident with a line drops onto it by its perpendicular foot,
+/// the line staying.
+#[test]
+fn a_lone_point_coincident_with_a_line_drops_onto_it() {
+    let mut sk = Sketch::new();
+    let pt = sk.add_point(v(15.1451, 12.2538));
+    let l = sk.add_line(v(0.0, -9.7755), v(40.2033, 0.0));
+    sk.add_constraint(ConstraintKind::Coincident { a: pt, b: l }).unwrap();
+    assert!((sk.point(pt).unwrap() - v(19.3571, -5.0688)).length() < 1e-3, "{}", sk.point(pt).unwrap());
+    let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!("line") };
+    assert!((a - v(0.0, -9.7755)).length() < 1e-9 && (b - v(40.2033, 0.0)).length() < 1e-9, "the line stays: {a} {b}");
+}
+
+/// Live cn180-tangent-circle-line / -line-circle: a circle whose centre sits on the Origin takes the radius that
+/// reaches the line, in either pick order; the line stays.
+#[test]
+fn tangent_grows_a_circle_held_at_its_centre_to_the_line() {
+    for circle_first in [true, false] {
+        let mut sk = Sketch::new();
+        let origin = sk.use_external_point(v(0.0, 0.0));
+        let c = sk.add_circle(v(0.0, 0.0), 10.1894);
+        let centre = sk.entity(c).unwrap().center().unwrap();
+        sk.add_constraint(ConstraintKind::Coincident { a: centre, b: origin }).unwrap();
+        let l = sk.add_line(v(20.1017, -9.7755), v(30.0148, 20.2393));
+        let (a, b) = if circle_first { (c, l) } else { (l, c) };
+        sk.add_constraint(ConstraintKind::Tangent { a, b }).unwrap();
+        let Some(Curve2::Circle { center, radius }) = sk.curve(c) else { panic!("circle") };
+        assert!(center.length() < 1e-9 && (radius - 22.1533).abs() < 1e-3, "circle first {circle_first}: {center} {radius}");
+    }
+}

@@ -1007,14 +1007,38 @@ impl Sketch {
     /// Live cc153 placements the solve alone misses: a point made coincident with an ellipse lands on its nearest
     /// point (coincident-point-ellipse); Tangent to a line moves the ellipse straight to it (tangent-ellipse-line);
     /// Symmetric circles put the second at the first's mirror image and radius (symmetric-circles).
+    fn held_circle_to_line(&self, circle: EntityId, line: EntityId) -> bool {
+        matches!(self.curve(line), Some(Curve2::Line { .. }))
+            && matches!(self.curve(circle), Some(Curve2::Circle { .. }))
+            && self.constraints_on(circle).is_empty()
+            && self.entity(circle).and_then(|e| e.center()).is_some_and(|c| !self.constraints_on(c).is_empty())
+    }
+
     fn place_on_ellipse_or_mirror(&mut self, kind: &ConstraintKind) {
         let free = |sk: &Self, ids: &[EntityId]| ids.iter().all(|id| sk.constraints_on(*id).is_empty());
         match *kind {
             ConstraintKind::Coincident { a, b } => {
                 let (point, ellipse) = if self.point(a).is_some() { (a, b) } else { (b, a) };
-                let (Some(p), Some(curve @ Curve2::Ellipse { .. })) = (self.point(point), self.curve(ellipse)) else { return };
-                if free(self, &[point]) {
+                let (Some(p), Some(curve)) = (self.point(point), self.curve(ellipse)) else { return };
+                // An ellipse takes any free point; another curve a lone Point (live cn180-coincident-point-line: the
+                // point drops onto the line by its perpendicular foot, the line stays).
+                let lone = self.kind(point) == Some(EntityKind::Point) && !self.entities().any(|e| e.id != point && e.point_refs().contains(&point));
+                if free(self, &[point]) && (matches!(curve, Curve2::Ellipse { .. }) || lone) {
                     let _ = self.set_point(point, curve.closest(p).1);
+                }
+            }
+            // A circle held at its centre (on the Origin) takes the radius that reaches the line, the line staying,
+            // whichever is picked first (live cn180-tangent-circle-line / -line-circle: r 10.19 -> 22.15).
+            ConstraintKind::Tangent { a, b } if [(a, b), (b, a)].iter().any(|&(c, l)| self.held_circle_to_line(c, l)) => {
+                let (c, l) = if self.held_circle_to_line(a, b) { (a, b) } else { (b, a) };
+                let (Some(Curve2::Circle { center, .. }), Some((s, e))) = (self.curve(c), self.endpoints(l)) else { return };
+                let (Some(l0), Some(l1)) = (self.point(s), self.point(e)) else { return };
+                let Some(t) = (l1 - l0).try_normalize() else { return };
+                let r = (center - l0).perp_dot(t).abs();
+                if r > 1e-12
+                    && let Some(Geometry::Circle { radius, .. }) = self.entities.get_mut(&c).map(|x| &mut x.geometry)
+                {
+                    *radius = r;
                 }
             }
             ConstraintKind::Tangent { a, b } => {
