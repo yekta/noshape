@@ -21,6 +21,9 @@
   "tx177-drag": "the drag from (15, 5) to (25, 15) moves nothing (the before and after shots are identical); HORIZONTAL and COINCIDENT stay, nothing selected",
   "tx178-rclick": "right-clicking the text (hovered, nothing selected) opens a menu: Confirm Sketch 1, Edit text, Extrude\u2026, Revolve\u2026, Section view\u2026, Clear selection, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, View normal to, View normal to sketch plane, Delete sketch entity",
   "tx178-dblclick-read": "double-clicking the text opens nothing: no Text dialog (the sketch dialog stays), no menu, nothing selected",
-  "tx179-edit-menu": "Edit text (right-click menu) opens the Text dialog with Text 'NOSHAPE' and Bold unticked; 'XY' typed and OK changes the text (the text area's pixels change: 947 dark px against 1704); one mod+z restores NOSHAPE (the pixels match the first shot exactly) and Edit text then shows Text 'NOSHAPE'; HORIZONTAL and COINCIDENT stay throughout"
+  "tx179-edit-menu": "Edit text (right-click menu) opens the Text dialog with Text 'NOSHAPE' and Bold unticked; 'XY' typed and OK changes the text (the text area's pixels change: 947 dark px against 1704); one mod+z restores NOSHAPE (the pixels match the first shot exactly) and Edit text then shows Text 'NOSHAPE'; HORIZONTAL and COINCIDENT stay throughout",
+  "tx186-edit-bold": "the Edit text dialog shows Font Open Sans, Bold and Italic off; clicking Bold turns it on; after OK, Edit text again shows Bold still on.",
+  "tx186-edit-bold-undo": "Bold on and OK, then one Ctrl+Z: Edit text again shows Bold off (the style change undone).",
+  "tx186-new-italic": "the new text's dialog opened with Bold already ON: this take ran right after tx186-edit-bold (another document), so the Text dialog keeps the last-used style; Italic clicked turns it on too; after OK, Edit text shows Bold and Italic on."
  }
 }

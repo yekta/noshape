@@ -16,6 +16,15 @@
   "dt158-spline-cp-dbl": "nothing is created: after three clicks and a double-click the sketch stays empty (the tool stays Spline control point)",
   "dt158-spline-cp-five": "nothing is created with five clicks and Enter either",
   "dt158-center-arc-path-below": "the short quarter below: from (20.10, 10.05) clockwise to (10.19, 0.14), r 9.91 (the same arc as with a straight move to the end)",
-  "dt158-center-arc-path-long": "the pointer going round above makes the long way: three quarters (270 degrees) counter-clockwise from (20.10, 10.05) over the top to (10.19, 0.14)"
+  "dt158-center-arc-path-long": "the pointer going round above makes the long way: three quarters (270 degrees) counter-clockwise from (20.10, 10.05) over the top to (10.19, 0.14)",
+  "dt186-tangent-arc-line": "Tangent arc from the line's end (20.1, 0) to (30, 10) gives a quarter arc centre (20.10, 9.91) r 9.91, with one TANGENT and a COINCIDENT at the shared end; the tool closes after Escape twice.",
+  "dt186-tangent-arc-arc": "from the arc's end (20.1, 0) to (35, -5): an arc centre (30.03, 4.99) r 11.11 tangent to the first (TANGENT + COINCIDENT), curving the other way.",
+  "dt186-tangent-arc-free": "started on empty space, Tangent arc adds nothing for either click; the tool stays active until Escape.",
+  "dt186-tangent-arc-chain": "Tangent arc doesn't chain: after the first arc to (30, 10), a click at (20, 20) adds nothing (still the line and one arc).",
+  "dt186-3pt-arc-collinear": "the third click (10, 0) on the chord isn't refused: a very flat arc of r 366.84 (centre (10.05, -366.70)) through the three points, with a HORIZONTAL and a COINCIDENT.",
+  "dt186-line-zero": "two clicks on (10, 10) add nothing, and the third click (30, 10) adds nothing either: the line in progress is dropped.",
+  "dt186-circle-zero": "two clicks on (10, 10) add no circle.",
+  "dt186-line-close-loop": "the click back on (0, 0) closes the triangle (3 lines, 4 COINCIDENT) and ends the chain: a further click at (-10, 10) adds nothing while Line stays active.",
+  "dt186-rect-undo": "one Ctrl+Z removes the whole rectangle (4 lines and their constraints)."
  }
 }
