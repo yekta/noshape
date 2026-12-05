@@ -44,8 +44,9 @@ In flight (worktree /root/projects/noshape-wt/psui, not landed):
   Test a_face_clicked_with_the_appearance_dialog_open_changes_its_faces passes, fails without the change.
 - UNCOMMITTED crates/assembly/src/assembly/eval.rs mate_limits skips a crossed min > max pair (pl134/sl134-limits-
   inverted s22: live keeps the pose; ours moved -45 -> -50) + test crossed_limits_leave_the_part_where_it_was in
-  assembly_ui_tests.rs. Run b38chtaeh on vibex8 (cargo test -p noshape-assembly-ui --lib -- limit) pending: check it,
-  confirm the test fails without the change, commit "psui: crossed mate limits hold nothing ...".
+  assembly_ui_tests.rs. The test FAILS with it (08:43): Revolute min 30 Enter -> 30 deg, max 10 Enter -> 0 deg (the
+  dropped limits send it home), live keeps the pose. Needs "crossed limits keep the last pose" instead (not skipping);
+  rework before committing.
 - UNCOMMITTED tools/ui-parity/run.py live_pointer_from: a key step's pointer.at is ignored when focus tag is "iframe"
   (drawings: the recorder's top-window mousemove never sees moves inside the iframe; dp142-tol-back-none s14 jumped to
   live's stale (830,33) navbar point and our palette closed on the >100 px check, backtrace r96: close_palette from
