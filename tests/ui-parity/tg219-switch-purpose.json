@@ -1,0 +1,116 @@
+{
+ "name": "tg219-switch-purpose",
+ "about": "block (Sketch 1, Extrude 1 makes Part 1): Tag, Form, Part to add Part 1; purpose Frame, then back to Form (is Part 1 kept?). Live: Form with Part to add Part 1: Tag 1 is OK. Switching to Frame shows Sketch profile, Standard, Description, Add Column and Show default points on, with Tag 1 in error. Back on Form, Part to add still holds Part 1 and Tag 1 is OK again.",
+ "area": "part-studio",
+ "source": "live: depth batch 219 (Tag, 2), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Form"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Part to add"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "form"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Form",
+    "pick": "Frame"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "frame"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Frame",
+    "pick": "Form"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "back"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ],
+ "remembered": {
+  "tag": {
+   "": {
+    "tagPurpose": "FRAME"
+   }
+  }
+ }
+}

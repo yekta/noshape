@@ -1,5 +1,5 @@
 {
- "source": "live: Onshape, psui TAG-FORM-RELATED-ROW request (which feature row is related for a part in a dialog field), 2026-12-04; live 2026-12-05 15:12-15:22 UTC, depth batch 216 (purpose list, \u2713 empty, Form with and without a flat sketch, the same part added and removed, origin mate connector, Frame with texts, Add Column, default points off, Escape, Delete; the purpose is remembered per account from the last \u2713, so each test gives remembered tag.tagPurpose)",
+ "source": "live: Onshape, psui TAG-FORM-RELATED-ROW request (which feature row is related for a part in a dialog field), 2026-12-04; live 2026-12-05 15:12-15:22 UTC, depth batch 216 (purpose list, \u2713 empty, Form with and without a flat sketch, the same part added and removed, origin mate connector, Frame with texts, Add Column, default points off, Escape, Delete; the purpose is remembered per account from the last \u2713, so each test gives remembered tag.tagPurpose); live 2026-12-05 16:58-17:14 UTC, depth batch 219 (preselected part, purpose switched and back, sketch only, undo, suppress, a second tag, Frame on a face, two columns, re-edit Escape, sketch removed on re-edit, rollback, rename)",
  "takes": {
   "tg166-form-part": "the new Tag dialog opens as Tag 1 with purpose Form and no row related; Part 1 picked into Part to add (the field shows Part 1 x, the selection stays 0) relates only the Tag 1 row (the dialog's own feature); Extrude 1 (Part 1's creator) is not related",
   "tg166-frame-pick": "purpose Frame shows a Sketch profile field; the Sketch 1 row clicked goes into it (Sketch 1 x, selection 1) and relates Sketch 1; the face of Part 1 at (20, 15, 10) is added as Extrude 1 x (selection 2) and relates Sketch 1 and Extrude 1",
@@ -18,6 +18,18 @@
   "tg216-frame-add-column": "Add Column adds a row '? = ?' with Header and Value fields (and a CLEAR); the dialog turns red and \u2713 gives Tag 1 ERROR FRAME_TAG_PROFILE_HEADER_EMPTY",
   "tg216-frame-points-off": "Show default points unticked; \u2713 gives Tag 1 OK",
   "tg216-escape": "Form with Part 1 picked, then Escape: no Tag feature, Part 1 unchanged",
-  "tg216-delete": "Tag 1 deleted from its context menu: the list is back to Sketch 1 and Extrude 1, Part 1 unchanged"
+  "tg216-delete": "Tag 1 deleted from its context menu: the list is back to Sketch 1 and Extrude 1, Part 1 unchanged",
+  "tg219-presel-part": "Part 1 clicked before Tag: the selection is cleared when the dialog opens on Form, and Part to add stays empty. Tag 1 shows in the list in error.",
+  "tg219-switch-purpose": "Form with Part to add Part 1: Tag 1 is OK. Switching to Frame shows Sketch profile, Standard, Description, Add Column and Show default points on, with Tag 1 in error. Back on Form, Part to add still holds Part 1 and Tag 1 is OK again.",
+  "tg219-sketch-only": "Form with only Sketch for flat view = Sketch 1 and no part: \u2713 commits Tag 1 in error with FORMED_TAG_FORM_SELECT_SOMETHING.",
+  "tg219-undo": "Tag 1 (Form, Part 1, Sketch 1) commits OK. Ctrl+Z removes it from the list, and Part 1 is unchanged.",
+  "tg219-suppress": "Suppress from Tag 1's context menu shows it suppressed in the list. Part 1 is unchanged (6 faces, 12000 mm\u00b3).",
+  "tg219-two-tags": "A second Tag (Form, Part 1, Sketch 1) on the already tagged part commits Tag 2 in error with FORMED_TAG_FORM_BODIES_ALREADY_TAGGED. Tag 1 stays OK.",
+  "tg219-frame-face-only": "Frame: a click on the face (20, 15, 10) fills Sketch profile with Extrude 1 (the face's feature). \u2713 commits Tag 1 in error with FRAME_TAG_PROFILE_SELECT_SKETCH.",
+  "tg219-frame-two-columns": "Frame with Sketch 1: Add Column twice adds two rows of '? = ?' (Header, Value) under Additional columns, with CLEAR. \u2713 with the headers empty commits Tag 1 in error with FRAME_TAG_PROFILE_HEADER_EMPTY.",
+  "tg219-frame-reedit-escape": "Frame with Sketch 1 and Description Rail commits OK. On re-edit, Beam is typed and Escape cancels it. Re-editing again shows Description Rail.",
+  "tg219-reedit-sketch-off": "On re-edit of Tag 1, Sketch 1 is removed from Sketch for flat view: the dialog stays OK with Part 1 only. \u2713 keeps Tag 1 OK.",
+  "tg219-rollback": "Dragging the rollback bar above Tag 1 shows Tag 1 rolled back. Part 1 is unchanged.",
+  "tg219-rename": "Rename from Tag 1's context menu, then Bracket form and Enter, renames the row to Bracket form. It stays OK."
  }
 }
