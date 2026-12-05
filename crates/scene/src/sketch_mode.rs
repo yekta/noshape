@@ -1849,9 +1849,10 @@ impl SketchEditor {
         // skasm/hm-sk-1122 c5a: D too, no dimension started).
         // Leaving a pattern tool leaves its seed unselected, drawn normal blue (live sketch-tools-1123 mp2: Esc, the
         // tool's button, the menu's Escape).
-        // Insert spline points too (live sketch-spline-insert-points s14: the right-clicked spline unselected).
+        // Insert spline points too (live sketch-spline-insert-points s14: the right-clicked spline unselected), and
+        // Fillet / Chamfer, a selected corner point not taken (live sc181-fillet-preselect, -chamfer-preselect).
         let left_pattern = self.tool != previous && matches!(previous, Tool::LinearPattern | Tool::CircularPattern);
-        if self.tool.draws() || matches!(self.tool, Tool::Dimension | Tool::SplinePoint) || left_pattern {
+        if self.tool.draws() || matches!(self.tool, Tool::Dimension | Tool::SplinePoint | Tool::Fillet | Tool::Chamfer) || left_pattern {
             if std::mem::take(&mut self.construction_from_selection) && self.selection.is_empty() {
                 self.construction = false;
             }
@@ -12046,6 +12047,18 @@ mod tests {
             click(&mut ed, &mut d, v(0.2, 0.2));
             assert_eq!((ed.tool, ed.selection.len()), (Tool::Transform, 1), "moved {moved}");
             assert_eq!((d.sketch.curve(line), ed.xf_offset), (before, if moved { v(0.005, 0.0) } else { DVec2::ZERO }), "moved {moved}");
+        }
+    }
+
+    /// Live sc181-fillet-preselect / -chamfer-preselect: a selected corner point is dropped as Fillet or Chamfer opens.
+    #[test]
+    fn fillet_and_chamfer_open_with_nothing_selected() {
+        for tool in [Tool::Fillet, Tool::Chamfer] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            let p = d.sketch.add_point(v(0.03, 0.02));
+            ed.selection.push(p);
+            ed.set_tool(tool);
+            assert_eq!((ed.tool, ed.selection.len()), (tool, 0), "{tool:?}");
         }
     }
 
