@@ -32,14 +32,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-58 (12-05 07:40)
+## RESUME HERE: NOW-58 (12-05 07:32)
 QUEUED e3014be8 (12 commits, worktree /root/projects/noshape-wt/psui): qa's six rows (TICKETS 48d1f00473): cell139
 names/height/Ctrl+Z, dp142 fields + recorded text (main value only), fa143 key refusal, vi145 Insert VS unticked +
 Undo held (undo_held in open()), Delete tabs modal overlay_closable(false), df144 reclick + checkbox tooltips,
 cf137 Backspace opens a framed config cell empty / Unconfigure + Mass properties take the keyboard, ui_script: an
 already-set checkbox step hovers the box (live's runner: df144 tooltip at exactly that step in 9/12 takes).
 Suites: drawing-ui 218 + the tol test (it failed only for its missing selector, committed in 8f87cee993),
-variable-studio-ui 16, app bin 59, part-studio-ui 974 at 06:45 + new tests. Lead told (07:3x).
+variable-studio-ui 16, app bin 59, part-studio-ui 974 at 06:45 + new tests. Lead told (07:31).
 If it fails: fix forward from that worktree, land.sh again.
 
 Open:
