@@ -16,6 +16,26 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   Debug recipe: an eprintln in part_studio/sketch.rs sketch_hover + skasm-scratch/bin/uipr4.sh (NOSHAPE_UIP_LOGS=1)
   writes the app's stderr beside each recording (host ~/tmp/skasm/uip-<out>/<name>.json.stderr). Ours ignores shot steps.
   App tests: a GPU hover is ViewportEvent::Hover(pick id) after vp.place_pointer(at) (snap_matrix_tests).
+  12-05 ~11:4x (lead: past 200k, compacting): skasm-keyt has an UNTESTED, unqueued commit on top of 0afcdd95:
+  "Extend stops on a crossing just ahead of the pointer" (extend_target: a crossing within INFERENCE_PX (7.5) on
+  screen ahead of the pointer takes the end; live te150-ext-twice/te150b snapped 6.6 px short, t4-ext didn't at
+  10.6 px; test lines added in extend_picks_the_nearer_end_...). Next: Mac scene lib + clippy (macps4.sh), replay
+  te150-ext-twice + te150b-ext-twice (glyph2 dir on vibex8), then land.sh from skasm-keyt (folds 0afcdd95 if pending).
+  Those two takes: live never drew the 3rd line (x=40), ours did; that's a live-take glitch, not ours, and it remains a
+  diff after the fix (tell live / mark allowance).
+  LEAD 12-05: glyph placement is P0 interaction feel. After te150, MEASURE the vertical line glyph row offset in
+  live's look takes (ours: row centred 20.5 px right of a vertical line's middle, sketch.rs ~6080 line_side/off). If
+  ours is ~2 px off live, move it and recheck the look takes it changes; if ours matches live, list te151 as a
+  0.1 px allowance and say so. FIVE reds share this cause (Show constraints on, Trim click past the last crossing,
+  live hover [] = glyph): te151-trim-end-hover, te150e-r2b, te150e-t7, te150h-c7-glyphs, te150-trim-arc (likely).
+  te150e data fits a centre ~22.5 px (33 mm trims, 34/35 don't, crossing at 30.07, 0.275 mm/px).
+  te150g-p2 (iso view, Line start click at (2, 0), 6.5 px from the Origin on screen): live hover ['IB'], start lands at
+  (0, 0.2484) with a VERTICAL to the Origin, no COINCIDENT; ours snaps onto the Origin. Live's inference table
+  (behaviours ~39885) gives vertical-to-start 6 px etc.; the Origin snap reach in ours is likely bigger than live's
+  in iso. Open: measure / ask live.
+  sc183-fillet-drag-arc: asked live (12-05 ~11:2x) for 4 takes (repeat, single move, to (85,45), to (60,25)). Ours'
+  arc drag (solver.rs drag_targets Geometry::Arc) aims the ends at the pointer's distance from the centre; live is
+  ~70% of the minimum-change rim-through-pointer fit. Model it once the takes come.
   OPEN:
   - te151-trim-end-hover red (Show constraints on, Trim click at (38.5, 0), 4.8 px from the free end, crossing at
     x 30.07): live's hover list is empty (a glyph) and nothing trims; ours' GPU hover is the line and it trims. Ours'
