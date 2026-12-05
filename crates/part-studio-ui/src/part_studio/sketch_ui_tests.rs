@@ -11940,6 +11940,23 @@ fn a_click_at_a_chamfers_middle_selects_it_in_the_app(cx: &mut TestAppContext) {
         (mid, chamfer.0, ed.tool)
     });
     assert_eq!(tool, Tool::Select, "the tool ended");
+    // Hovered first (sc183p: 400 ms on its middle before the click), its glyphs showing.
+    for _ in 0..3 {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                let feature = v.sketch.as_ref().unwrap().feature;
+                let id = v.built.as_ref().and_then(|b| b.picks.ids_for(&Reference::SketchEntity { sketch: feature, entity: chamfer.0 }).first().copied());
+                vp.update(cx, |vp, _| vp.place_pointer(mid));
+                v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: mid, modifiers: Modifiers::default() }, w, cx);
+                v.on_viewport_event(&vp, &ViewportEvent::Hover(id), w, cx);
+            });
+        })
+        .unwrap();
+        frames_for(cx, window, 200);
+    }
+    let lit = cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| (s.hover, s.hover_constraint)));
+    assert_eq!(lit, Some((Some(chamfer), None)), "the chamfer lights, not a glyph, at {mid:?}");
     click(cx, window, &view, (mid.x, mid.y));
     let sel = cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| s.selection.clone()));
     assert_eq!(sel, Some(vec![chamfer]), "the click at {mid:?} selects the chamfer");

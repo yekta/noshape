@@ -341,6 +341,13 @@ impl PartStudioView {
             "configurations": self.ui_configurations(cx),
             "panels": self.ui_panels(),
             "sketch": self.ui_sketch_state(cx),
+            // The Sketch dialog's option checkboxes, for a step's `set` (not compared: live's recording has none; sc183p
+            // unticks Show constraints, already off in ours).
+            "sketchOptions": self.sketch.as_ref().map(|ed| json!([
+                { "label": "Show constraints", "checked": ed.show_constraints },
+                { "label": "Show expressions", "checked": ed.show_expressions },
+                { "label": "Show errors", "checked": ed.show_errors },
+            ])),
             "camera": self.viewport.read(cx).ui_camera_state(),
             // (No readout while a feature dialog is open: the readout isn't rebuilt then.)
             "measure": match self.ui_sketch_measure(cx).or_else(|| self.ui.measure_panel_state.as_ref().map(|s| s.1.clone())) {
