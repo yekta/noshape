@@ -625,6 +625,29 @@
    "do": {
     "do": "click",
     "on": {
+     "checkbox": "Show constraints",
+     "set": true
+    },
+    "why": "live's account had Show constraints on when this take was recorded; set:true ticks it on both sides, only if unticked."
+   },
+   "ok": true,
+   "inserted": "added after recording: live had Show constraints on already, so this step is a no-op there"
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "inserted": "added after recording"
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
      "tool": "Inscribed polygon",
      "menu": "Circumscribed polygon"
     }
@@ -766,7 +789,7 @@
    "te": 45675
   },
   {
-   "step": 6,
+   "step": 8,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -898,7 +921,7 @@
    "te": 48473
   },
   {
-   "step": 7,
+   "step": 9,
    "do": {
     "do": "click",
     "on": {
@@ -1049,7 +1072,7 @@
    "te": 53085
   },
   {
-   "step": 8,
+   "step": 10,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -1181,7 +1204,7 @@
    "te": 55517
   },
   {
-   "step": 9,
+   "step": 11,
    "do": {
     "do": "click",
     "on": {
@@ -1332,7 +1355,7 @@
    "te": 60188
   },
   {
-   "step": 10,
+   "step": 12,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -1464,7 +1487,7 @@
    "te": 62718
   },
   {
-   "step": 11,
+   "step": 13,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -1610,7 +1633,7 @@
    ]
   },
   {
-   "step": 12,
+   "step": 14,
    "do": {
     "do": "shot",
     "name": "pending"
@@ -1742,7 +1765,7 @@
    "te": 71915
   },
   {
-   "step": 13,
+   "step": 15,
    "do": {
     "do": "type",
     "text": "8"
@@ -1874,7 +1897,7 @@
    "te": 73949
   },
   {
-   "step": 14,
+   "step": 16,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2006,7 +2029,7 @@
    "te": 76384
   },
   {
-   "step": 15,
+   "step": 17,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2152,7 +2175,7 @@
    ]
   },
   {
-   "step": 16,
+   "step": 18,
    "do": {
     "do": "shot",
     "name": "typed"
@@ -2284,7 +2307,7 @@
    "te": 85355
   },
   {
-   "step": 17,
+   "step": 19,
    "do": {
     "do": "key",
     "key": "Enter"
@@ -2566,7 +2589,7 @@
    "te": 87346
   },
   {
-   "step": 18,
+   "step": 20,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2838,7 +2861,7 @@
    "te": 89918
   },
   {
-   "step": 19,
+   "step": 21,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -3376,7 +3399,7 @@
    ]
   },
   {
-   "step": 20,
+   "step": 22,
    "do": {
     "do": "shot",
     "name": "enter"

@@ -39,6 +39,19 @@
   {
    "do": "click",
    "on": {
+    "checkbox": "Show constraints",
+    "set": true
+   },
+   "why": "live's account had Show constraints on when this take was recorded; set:true ticks it on both sides, only if unticked."
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
     "tool": "Inscribed polygon",
     "menu": "Circumscribed polygon"
    }

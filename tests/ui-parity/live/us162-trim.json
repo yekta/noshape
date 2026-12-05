@@ -625,6 +625,29 @@
    "do": {
     "do": "click",
     "on": {
+     "checkbox": "Show constraints",
+     "set": true
+    },
+    "why": "live's account had Show constraints on when this take was recorded; set:true ticks it on both sides, only if unticked."
+   },
+   "ok": true,
+   "inserted": "added after recording: live had Show constraints on already, so this step is a no-op there"
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "inserted": "added after recording"
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
      "tool": "Corner rectangle"
     }
    },
@@ -765,7 +788,7 @@
    "te": 43736
   },
   {
-   "step": 6,
+   "step": 8,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -897,7 +920,7 @@
    "te": 46585
   },
   {
-   "step": 7,
+   "step": 9,
    "do": {
     "do": "click",
     "on": {
@@ -1046,7 +1069,7 @@
    "te": 52817
   },
   {
-   "step": 8,
+   "step": 10,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -1178,7 +1201,7 @@
    "te": 55303
   },
   {
-   "step": 9,
+   "step": 11,
    "do": {
     "do": "click",
     "on": {
@@ -1394,7 +1417,7 @@
    "te": 63005
   },
   {
-   "step": 10,
+   "step": 12,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -1593,7 +1616,7 @@
    "te": 65589
   },
   {
-   "step": 11,
+   "step": 13,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -1800,7 +1823,7 @@
    "te": 69104
   },
   {
-   "step": 12,
+   "step": 14,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -1999,7 +2022,7 @@
    "te": 71667
   },
   {
-   "step": 13,
+   "step": 15,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -2206,7 +2229,7 @@
    "te": 75133
   },
   {
-   "step": 14,
+   "step": 16,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2405,7 +2428,7 @@
    "te": 77707
   },
   {
-   "step": 15,
+   "step": 17,
    "do": {
     "do": "click",
     "on": {
@@ -2493,7 +2516,7 @@
    "te": 80233
   },
   {
-   "step": 16,
+   "step": 18,
    "do": {
     "do": "wait",
     "until": "regenerated"
@@ -2568,7 +2591,7 @@
    "te": 84571
   },
   {
-   "step": 17,
+   "step": 19,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2644,7 +2667,7 @@
    "te": 88441
   },
   {
-   "step": 18,
+   "step": 20,
    "do": {
     "do": "click",
     "on": {
@@ -2738,7 +2761,7 @@
    "te": 90991
   },
   {
-   "step": 19,
+   "step": 21,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2820,7 +2843,7 @@
    "te": 93755
   },
   {
-   "step": 20,
+   "step": 22,
    "do": {
     "do": "click",
     "on": {
@@ -3122,7 +3145,7 @@
    "te": 96969
   },
   {
-   "step": 21,
+   "step": 23,
    "do": {
     "do": "wait",
     "until": "dialog"
@@ -3411,7 +3434,7 @@
    "te": 101312
   },
   {
-   "step": 22,
+   "step": 24,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -3701,7 +3724,7 @@
    "te": 104374
   },
   {
-   "step": 23,
+   "step": 25,
    "do": {
     "do": "click",
     "on": {
@@ -3997,7 +4020,7 @@
    "te": 106730
   },
   {
-   "step": 24,
+   "step": 26,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -4281,7 +4304,7 @@
    "te": 109520
   },
   {
-   "step": 25,
+   "step": 27,
    "do": {
     "do": "wait",
     "until": "regenerated"
@@ -4564,7 +4587,7 @@
    "te": 113865
   },
   {
-   "step": 26,
+   "step": 28,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -4848,7 +4871,7 @@
    "te": 116651
   },
   {
-   "step": 27,
+   "step": 29,
    "do": {
     "do": "click",
     "on": {
@@ -5144,7 +5167,7 @@
    "te": 119069
   },
   {
-   "step": 28,
+   "step": 30,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -5435,7 +5458,7 @@
    "te": 120954
   },
   {
-   "step": 29,
+   "step": 31,
    "do": {
     "do": "type",
     "text": "20"
@@ -5719,7 +5742,7 @@
    "te": 123065
   },
   {
-   "step": 30,
+   "step": 32,
    "do": {
     "do": "key",
     "key": "Tab"
@@ -6005,7 +6028,7 @@
    "te": 125557
   },
   {
-   "step": 31,
+   "step": 33,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6283,7 +6306,7 @@
    "te": 129222
   },
   {
-   "step": 32,
+   "step": 34,
    "do": {
     "do": "click",
     "on": {
@@ -6382,7 +6405,7 @@
    "te": 131815
   },
   {
-   "step": 33,
+   "step": 35,
    "do": {
     "do": "wait",
     "until": "regenerated"
@@ -6468,7 +6491,7 @@
    "te": 136201
   },
   {
-   "step": 34,
+   "step": 36,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6555,7 +6578,7 @@
    "te": 140033
   },
   {
-   "step": 35,
+   "step": 37,
    "do": {
     "do": "click",
     "on": {
@@ -6715,7 +6738,7 @@
    "te": 142815
   },
   {
-   "step": 36,
+   "step": 38,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6865,7 +6888,7 @@
    "te": 146660
   },
   {
-   "step": 37,
+   "step": 39,
    "do": {
     "do": "click",
     "on": {
@@ -7029,7 +7052,7 @@
    "te": 149778
   },
   {
-   "step": 38,
+   "step": 40,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7181,7 +7204,7 @@
    "te": 153103
   },
   {
-   "step": 39,
+   "step": 41,
    "do": {
     "do": "key",
     "key": "shift+7"
@@ -7341,7 +7364,7 @@
    "te": 155085
   },
   {
-   "step": 40,
+   "step": 42,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7493,7 +7516,7 @@
    "te": 157636
   },
   {
-   "step": 41,
+   "step": 43,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7645,7 +7668,30 @@
    "te": 160281
   },
   {
-   "step": 42,
+   "step": 44,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show constraints",
+     "set": true
+    },
+    "why": "live's account had Show constraints on when this take was recorded; set:true ticks it on both sides, only if unticked."
+   },
+   "ok": true,
+   "inserted": "added after recording: live had Show constraints on already, so this step is a no-op there"
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "inserted": "added after recording"
+  },
+  {
+   "step": 46,
    "do": {
     "do": "key",
     "key": "u"
@@ -7807,7 +7853,7 @@
    "te": 162284
   },
   {
-   "step": 43,
+   "step": 47,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7959,7 +8005,7 @@
    "te": 164856
   },
   {
-   "step": 44,
+   "step": 48,
    "do": {
     "do": "click",
     "on": {
@@ -8205,7 +8251,7 @@
    "te": 168495
   },
   {
-   "step": 45,
+   "step": 49,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -8432,7 +8478,7 @@
    "te": 171219
   },
   {
-   "step": 46,
+   "step": 50,
    "do": {
     "do": "wait",
     "until": "regenerated"
@@ -8658,7 +8704,7 @@
    "te": 175590
   },
   {
-   "step": 47,
+   "step": 51,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -8885,7 +8931,7 @@
    "te": 178386
   },
   {
-   "step": 48,
+   "step": 52,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -9120,7 +9166,7 @@
    "te": 181829
   },
   {
-   "step": 49,
+   "step": 53,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -9347,7 +9393,7 @@
    "te": 184459
   },
   {
-   "step": 50,
+   "step": 54,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -9582,7 +9628,7 @@
    "te": 188018
   },
   {
-   "step": 51,
+   "step": 55,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -9809,7 +9855,7 @@
    "te": 190591
   },
   {
-   "step": 52,
+   "step": 56,
    "do": {
     "do": "key",
     "key": "l"
@@ -10044,7 +10090,7 @@
    "te": 192531
   },
   {
-   "step": 53,
+   "step": 57,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -10271,7 +10317,7 @@
    "te": 195115
   },
   {
-   "step": 54,
+   "step": 58,
    "do": {
     "do": "click",
     "on": {
@@ -10517,7 +10563,7 @@
    "te": 200558
   },
   {
-   "step": 55,
+   "step": 59,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -10744,7 +10790,7 @@
    "te": 203009
   },
   {
-   "step": 56,
+   "step": 60,
    "do": {
     "do": "click",
     "on": {
@@ -10988,7 +11034,7 @@
    "te": 209249
   },
   {
-   "step": 57,
+   "step": 61,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -11215,7 +11261,7 @@
    "te": 211741
   },
   {
-   "step": 58,
+   "step": 62,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -11450,7 +11496,7 @@
    "te": 215143
   },
   {
-   "step": 59,
+   "step": 63,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -11677,7 +11723,7 @@
    "te": 217714
   },
   {
-   "step": 60,
+   "step": 64,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -11912,7 +11958,7 @@
    "te": 221080
   },
   {
-   "step": 61,
+   "step": 65,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -12139,7 +12185,7 @@
    "te": 223686
   },
   {
-   "step": 62,
+   "step": 66,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -12599,7 +12645,7 @@
    ]
   },
   {
-   "step": 63,
+   "step": 67,
    "do": {
     "do": "shot",
     "name": "drawn"
@@ -12826,7 +12872,7 @@
    "te": 232716
   },
   {
-   "step": 64,
+   "step": 68,
    "do": {
     "do": "key",
     "key": "m"
@@ -13061,7 +13107,7 @@
    "te": 234753
   },
   {
-   "step": 65,
+   "step": 69,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -13288,7 +13334,7 @@
    "te": 237361
   },
   {
-   "step": 66,
+   "step": 70,
    "do": {
     "do": "hover",
     "on": {
@@ -13531,7 +13577,7 @@
    "te": 243044
   },
   {
-   "step": 67,
+   "step": 71,
    "do": {
     "do": "click",
     "on": {
@@ -13775,7 +13821,7 @@
    "te": 249386
   },
   {
-   "step": 68,
+   "step": 72,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -14002,7 +14048,7 @@
    "te": 251970
   },
   {
-   "step": 69,
+   "step": 73,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -14462,7 +14508,7 @@
    ]
   },
   {
-   "step": 70,
+   "step": 74,
    "do": {
     "do": "shot",
     "name": "trim"
@@ -14689,7 +14735,7 @@
    "te": 260946
   },
   {
-   "step": 71,
+   "step": 75,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -14924,7 +14970,7 @@
    "te": 264374
   },
   {
-   "step": 72,
+   "step": 76,
    "do": {
     "do": "wait",
     "until": "ms",
