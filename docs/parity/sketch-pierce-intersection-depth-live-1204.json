@@ -6,12 +6,23 @@
   "pi160-int-two": "two lines (top and side) meeting at (30.07, 10), each with INTERSECTED + two PIERCE; no COINCIDENT between them",
   "pi160-int-preselect": "the preselected top face is taken at once: the line appears when the tool is clicked (INTERSECTED + two PIERCE), selection then empty",
   "pi160-int-parallel": "the front face (parallel to the plane) gives nothing and the message 'Could not intersect the selected face.'",
-  "pi160-int-drag": "the intersection line does not move when dragged (stays z 10, -10..30.07)",
+  "pi160-int-drag": "the intersection line does not move when dragged (stays z 10, -10..30.07) (its drag point was mapped on Top, not on the line: see pi176-int-drag)",
   "pi160-pierce-point": "the point jumps to where the edge crosses Top: (30.07, -4.82), with a PIERCE constraint; selection cleared",
   "pi160-pierce-edge-first": "the same with the edge picked first: point at (30.07, -4.82), PIERCE",
   "pi160-pierce-line-end": "the line's end moves to (30.07, -4.82) and its start stays at (0, 0); PIERCE added",
   "pi160-pierce-key": "shift+g applies Pierce like the button: point at (30.07, -4.82), PIERCE",
   "pi160-pierce-parallel": "refused: 'Some of the entities could not be used.'; the point stays at (9.86, 10.2), no constraint",
-  "pi160-pierce-drag": "a pierced point stays at (30.07, -4.82) when dragged"
+  "pi160-pierce-drag": "a pierced point stays at (30.07, -4.82) when dragged",
+  "pi175-int-twice": "the second click on the top face with the tool still on adds nothing: one intersection line (INTERSECTED + two PIERCE) before and after",
+  "pi175-int-undo": "one mod+z removes the intersection line and its INTERSECTED/PIERCE constraints (the sketch is empty)",
+  "pi175-pierce-undo": "Pierce moves the point to (30.06, -4.79) with PIERCE; one mod+z puts it back at (9.88, 10.24) and removes PIERCE",
+  "pi175-pierce-circle-centre": "the circle moves with its centre to (30.06, -4.79), radius kept (3.07), PIERCE added; selection cleared",
+  "pi175-pierce-two-points": "refused with 'A pierce constraint requires a curve or point from the sketch and an external edge.'; both points stay, no PIERCE",
+  "pi175-pierce-line-body": "accepted: the line turns about its start so that it passes through the pierce point: (0, 0)-(9.88, 10.24) becomes (0, 0)-(14.05, -2.24) (same length, on the line through (30.06, -4.79)), PIERCE added",
+  "pi175-pierce-face": "refused with 'A pierce constraint requires a curve or point from the sketch and an external edge.'; the point stays at (9.88, 10.24)",
+  "pi176-int-delete": "the click selects the intersection line (a sketch entity); Delete removes it with its INTERSECTED and both PIERCEs (the sketch is empty)",
+  "pi176-int-q": "q turns the intersection line construction; INTERSECTED and both PIERCEs stay, the line stays selected",
+  "pi176-int-trim": "the line (10.05, 0)-(10.05, 20.02) is drawn across; Trim at (20, 10) trims the intersection line: it becomes (10.05, 10)-(-9.95, 10), INTERSECTED and both PIERCEs stay, two COINCIDENTs are added and a point is left at the removed end (30.06, 10)",
+  "pi176-int-drag": "the drag from (10, 10) to (10, 20) moves nothing: the intersection line stays (30.06, 10)-(-9.95, 10) with INTERSECTED + two PIERCE"
  }
 }
