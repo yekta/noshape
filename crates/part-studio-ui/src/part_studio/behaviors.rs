@@ -4493,7 +4493,14 @@ impl PartStudioView {
                 }
                 _ => false,
             };
-        let (snap, armed) = midpoint_hover_step(self.ui.midpoint_armed.is_some(), points_ok && raw_edge.is_some(), in_window);
+        // A shown sketch curve's midpoint only on a move over it (live bs146-presel s3, s5: a jump onto a sketch line's
+        // middle keeps the line, 1.4 s on; a part edge's takes its point either way, mea44-faces-edges s37).
+        let jumped = self.viewport.read(cx).hover_jumped()
+            && self.ui.hover_pick.as_ref().is_some_and(|t| t.kind == PickKind::SketchCurve)
+            && !matches!(self.hover, Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }))
+            // (A selected midpoint is lit on its own: hover-matrix-1121 sketch-linemid-selected-hovered.)
+            && !self.selection.iter().any(|r| matches!(r, Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint } if Some(&**on) == raw_edge.as_ref()));
+        let (snap, armed) = midpoint_hover_step(self.ui.midpoint_armed.is_some(), points_ok && raw_edge.is_some(), in_window && !jumped);
         let target = match edge.clone().filter(|_| snap) {
             Some(e) => Some(Reference::Implicit { on: Box::new(e), inference: noshape_model::reference::Inference::Midpoint }),
             None => raw,

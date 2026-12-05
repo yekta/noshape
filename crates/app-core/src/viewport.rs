@@ -393,6 +393,9 @@ pub struct Viewport {
     last_input_move: bool,
     avg_pick_ms: f64,
     paused_hover: Option<Task<()>>,
+    /// The hover since the pointer last moved came from a pick asked for it or after a fast move's pause (a jump), not
+    /// from the pick already read round the pointer.
+    hover_jumped: bool,
     /// The pointer is over the viewport (hover is cleared when it leaves).
     pointer_inside: bool,
     /// Submitted but not yet presented frames (seq, submit time,
@@ -814,6 +817,7 @@ impl Viewport {
             last_input_move: false,
             avg_pick_ms: -1.0,
             paused_hover: None,
+            hover_jumped: false,
             pointer_inside: false,
             in_flight: VecDeque::new(),
             interactive_until: None,
@@ -1127,6 +1131,12 @@ impl Viewport {
     /// A camera or geometry change's hover re-pick waits for the view to settle (60 ms of quiet, wall-clock time).
     pub fn hover_refresh_pending(&self) -> bool {
         self.hover_refresh_pending
+    }
+
+    /// The hover came with the pointer's jump (a pick asked for it, or a fast move's pause), not a move over the pick
+    /// already read round it.
+    pub fn hover_jumped(&self) -> bool {
+        self.hover_jumped
     }
 
     /// What is lit is the pick under the pointer: no hover pick in flight, none waiting for a fast move to pause.
@@ -1692,6 +1702,7 @@ impl Viewport {
         }
         match purpose {
             PickPurpose::Hover => {
+                self.hover_jumped = true;
                 // The pick's own time: not one that waited for frames drawn before it (a heavy model's software frame;
                 // the first pick waits for the first frame and held the wait at its cap for a dozen hovers).
                 if alone == Some(self.seq) {
@@ -2991,6 +3002,7 @@ impl Viewport {
                 let now = self.exec.now();
                 let ms = self.last_move_at.replace(now).map(|t| now.saturating_duration_since(t).as_secs_f64() * 1000.0);
                 self.paused_hover = None;
+                self.hover_jumped = false;
                 // Measured live in plain selection; a tool's own hover
                 // (sketch snapping) follows the pointer.
                 let delay = if self.pick_on_move { None } else { prehighlight_delay(delta.length() * f64::from(self.scale), ms, self.avg_pick_ms) };
@@ -3012,6 +3024,7 @@ impl Viewport {
                             cx.background_executor().timer(wait).await;
                             let _ = this.update(cx, |this: &mut Viewport, cx| {
                                 this.paused_hover = None;
+                                this.hover_jumped = true;
                                 match this.pick_at(this.last_pos) {
                                     Some(id) => this.set_hover(id, cx),
                                     None => this.request_hover(),

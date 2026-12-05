@@ -4728,3 +4728,30 @@ fn line_tool_drops_a_selected_model_edge_and_hovers_it_as_live(cx: &mut TestAppC
     let got = (selected, count(&rest, 0xffa90a), count(&on, 0xffc685));
     assert!(got.0 >= 20 && got.1 <= 3 && got.2 >= 15, "(select px selected, select px after l, hover px on it) {got:?}: live (72, 0, 38)");
 }
+
+/// Live bs146-presel s3, s5: a jump onto a shown sketch line's middle (one pointer event, then 1.4 s still) keeps the
+/// line lit and a click selects the line; the next move there takes the midpoint (every continuous path lights only
+/// the point, hover-matrix-1121 mid-paths). A part edge's middle takes its point either way (mea44-faces-edges s37).
+#[gpui::test]
+fn a_jump_onto_a_sketch_lines_middle_keeps_the_line(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "sketch-linemid-jump");
+    let p = m.screen(cx, SK_LINEMID);
+    m.park(cx);
+    m.pointer.move_to(cx, &m.view, p);
+    let hover = cx.update(|cx| m.view.read(cx).hover.clone());
+    assert!(matches!(hover, Some(Reference::SketchEntity { .. })), "the line lit after the jump, got {hover:?}");
+    m.pointer.click(cx, &m.view, p);
+    let selection = cx.update(|cx| m.view.read(cx).selection.clone());
+    assert!(matches!(selection.as_slice(), [Reference::SketchEntity { .. }]), "the line selected, got {selection:?}");
+    m.pointer.move_to(cx, &m.view, p + DVec2::new(1.0, 0.0));
+    let hover = cx.update(|cx| m.view.read(cx).hover.clone());
+    assert!(matches!(hover, Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. })), "a move there takes the midpoint, got {hover:?}");
+    // A part edge's middle jumped onto: its point.
+    m.reset(cx);
+    let q = m.screen(cx, [20., 0., 20.]);
+    m.park(cx);
+    m.pointer.move_to(cx, &m.view, q);
+    let hover = cx.update(|cx| m.view.read(cx).hover.clone());
+    assert!(matches!(hover, Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. })), "a part edge's midpoint, got {hover:?}");
+}
