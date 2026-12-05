@@ -6910,6 +6910,8 @@ impl PartStudioView {
                     self.doc.read(cx).session.doc.tabs.iter().find(|t| t.id.to_string() == key).map(|t| t.name.clone())
                 })
                 .flatten();
+            // A Tag names no inputs (live tg130-form-parts s19: "Tag 1" with Sketch 1 its flat view's sketch).
+            let no_parents = f.type_id == "tag";
             let view = cx.entity().downgrade();
             move |cx: &App| -> SharedString {
                 if let Some(t) = &suppressed_tip {
@@ -6923,6 +6925,8 @@ impl PartStudioView {
                 }
                 let parents: Vec<String> = if let Some(src) = &derived_source {
                     vec![src.clone()]
+                } else if no_parents {
+                    Vec::new()
                 } else {
                     view.upgrade()
                         .and_then(|v| {

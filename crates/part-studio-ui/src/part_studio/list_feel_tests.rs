@@ -2092,7 +2092,8 @@ fn a_delete_part_rows_menu_has_no_zoom(cx: &mut TestAppContext) {
 }
 
 /// Live tg110-suppress s17: a Tag row's menu has no Edit Sketch 1…, Show dimensions nor Zoom to selection (Rename | Edit… |
-/// Add selection to folder… | Suppress, Dynamic suppression | Show dependencies… | Delete; Add comment: cloud).
+/// Add selection to folder… | Suppress, Dynamic suppression | Show dependencies… | Delete; Add comment: cloud); its
+/// tooltip is its name alone.
 #[gpui::test]
 fn a_tag_rows_menu_has_no_sketch_items_nor_zoom(cx: &mut TestAppContext) {
     let l = studio(cx, "fl-tag-menu", 1.);
@@ -2110,6 +2111,8 @@ fn a_tag_rows_menu_has_no_sketch_items_nor_zoom(cx: &mut TestAppContext) {
         l.view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "tag")).map(|f| f.name.clone()).expect("the Tag")
     });
     wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    l.hover(cx, &format!("feature:{name}"), 450);
+    assert_eq!(crate::ui_script::shown_tooltip(), Some(name.clone()), "its tooltip names no inputs (live tg130-form-parts s19)");
     l.right_click(cx, &format!("feature:{name}"));
     let menu = l.menu(cx);
     assert!(!menu.iter().any(|r| r.starts_with("Edit Sketch") || r == "Show dimensions" || r == "Zoom to selection") && menu.iter().any(|r| r == "Show dependencies…"), "{menu:?}");
