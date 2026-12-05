@@ -1,0 +1,153 @@
+{
+ "name": "rc215-clear",
+ "about": "Routing curve, three corners; CLEAR (the points list), then (0, 30, 10) and (40, 0, 10), \u2713. Live: CLEAR empties the points: the title reads 'Routing curve (0 mm)'; (0, 30, 10) and (40, 0, 10) then give 'Routing curve (50 mm)' and \u2713 a 50 mm line",
+ "area": "part-studio",
+ "source": "live: depth batch 215 (Routing curve, 2), 2026-12-05",
+ "start": "curves",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Routing curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     40,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     40,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "CLEAR"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "clear"
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     40,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}
