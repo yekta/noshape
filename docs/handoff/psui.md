@@ -50,11 +50,9 @@ held new-mate free values at 0, so Planar X jumped -45 -> -50). Test crossed_lim
 x 5/-5 + Revolute rz 30/10) fails without it.
 
 In flight (worktree /root/projects/noshape-wt/psui):
-- UNCOMMITTED tools/ui-parity/run.py live_pointer_from: a key step's pointer.at is ignored when focus tag is "iframe"
-  (dp142-tol-back-none s14: live's stale navbar point closed our palette). r97 part if0 (vibex9 ~/tmp/psui/r63-if0):
-  58/64, all 12 dp142 pass, the 6 failures not pointer-related (cell139 s12 DRW-CELL-FIELDS-HIDDEN, two drw dimension
-  texts). r98 (vibex8, log /root/psui-scratch/r98.log, out ~/tmp/psui/r63-if1/-if2) replays the rest; then commit+land.
-- Next: sp147-presel s3 (face click before Split selects 0 in ours): replay ~/tmp/psui/list-sp.txt on vibex8 (r65 sp).
+- Queued 240f6413: run.py iframe-pointer fix (177 takes: 156 pass, the 21 failures not pointer-related).
+- sp147-presel passes now (12:37); SPLIT-SWEEP's psui half done.
+- Next: wait for Windows run 47513689836's PICKDBG lines, then fix the empty click pick.
 - lf115-surface-normal s7: live nondeterministic (lfq-thin-one-t1 vs -t2: Profiles vs none): no change.
 - tg166 s1: live carry-over (Tag opens as Form after earlier takes): REQUESTS TAG-TYPE-REMEMBERED (08:37).
 - de49-offset-thicken s15 (live Offset surface opens 2 mm, ours 5): looks like a carried-over value too; not changed.
