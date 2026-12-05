@@ -1435,6 +1435,7 @@ fn a_shown_sketch_curve_reaches_6_75_px_to_its_polyline_as_live(cx: &mut TestApp
     let (window, view) = part_studio_from(cx, "sketch-curve-reach", Some(starts["measure-matrix"].clone()));
     wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.name == "Part 9") && !view.read(cx).ui_busy());
     let pointer = Pointer::new(cx, window, &view);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, _| vp.pick_debug = true);
     let arc = |t: f64| glam::DVec3::new(0.065 + 0.012 * t.cos(), -0.070 + 0.012 * t.sin(), 0.0);
     let line = |t: f64| glam::DVec3::new(0.020 + 0.020 * t, -0.060, 0.0);
     // (curve, the point clicked beside, side (+1 away from the arc's centre / toward +y), px from the pixel's centre, live takes it)

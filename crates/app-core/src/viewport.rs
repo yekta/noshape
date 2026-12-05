@@ -399,6 +399,8 @@ pub struct Viewport {
     /// picks in that frame's view, so they are asked once the next one is sent (Windows CI 12-05: a click after a camera
     /// move took the plane the old view showed there).
     picks_after_frame: Vec<(DVec2, PickPurpose)>,
+    /// (Windows CI debug) PICKDBG lines for this viewport.
+    pub pick_debug: bool,
     /// A hover query is outstanding / another one is wanted when it returns.
     hover_query: bool,
     hover_query_again: bool,
@@ -828,6 +830,7 @@ impl Viewport {
             next_pick_token: 1,
             pick_requests: HashMap::new(),
             picks_after_frame: Vec::new(),
+            pick_debug: false,
             hover_query: false,
             hover_query_again: false,
             hover_query_newest: (0, (0, 0)),
@@ -1690,6 +1693,7 @@ impl Viewport {
         let buf = match result {
             Ok(b) => Some(b),
             Err(e) => {
+                if self.pick_debug { eprintln!("PICKDBG pick failed {e} purpose {purpose:?}"); }
                 log::warn!("pick failed: {e}");
                 None
             }
@@ -1711,7 +1715,7 @@ impl Viewport {
             && (layout_epoch != self.pick_layout_epoch || self.frame_behind())
         {
             let p = *position;
-            eprintln!("PICKDBG on_pick re-ask: layout {} vs {} dirty {} view-behind {}", layout_epoch, self.pick_layout_epoch, self.pick_dirty, self.last_submitted_view.is_some_and(|v| v.0 != self.camera));
+            if self.pick_debug { eprintln!("PICKDBG on_pick re-ask: layout {} vs {} dirty {} view-behind {}", layout_epoch, self.pick_layout_epoch, self.pick_dirty, self.last_submitted_view.is_some_and(|v| v.0 != self.camera)); }
             return self.pick_after_frame(p, purpose, cx);
         }
         match purpose {
@@ -1775,7 +1779,7 @@ impl Viewport {
             }
             PickPurpose::Click { position, modifiers, click_count } => {
                 let pick = pick_in(&buf, position);
-                eprintln!("PICKDBG on_pick click -> {pick:?} cur {current} {}", buf.as_ref().map_or("no buffer".into(), |b| rules.dump(b, position)));
+                if self.pick_debug { eprintln!("PICKDBG on_pick click -> {pick:?} cur {current} {}", buf.as_ref().map_or("no buffer".into(), |b| rules.dump(b, position))); }
                 self.left_click_count = click_count;
                 cx.emit(ViewportEvent::Click { pick, position, modifiers });
             }
@@ -3119,12 +3123,12 @@ impl Viewport {
     /// A click (left button, or a one-finger tap) at a viewport point.
     /// `click_count`: the OS's (2 for a double-click), handed with the click's event however late its pick comes back.
     fn click_at(&mut self, p: DVec2, modifiers: Modifiers, click_count: usize, cx: &mut Context<Self>) {
-        eprintln!("PICKDBG click_at {p:?} behind {} dirty {} cached {:?}", self.frame_behind(), self.pick_dirty, self.pick_at(p));
+        if self.pick_debug { eprintln!("PICKDBG click_at {p:?} behind {} dirty {} cached {:?}", self.frame_behind(), self.pick_dirty, self.pick_at(p)); }
         if self.frame_behind() {
             return self.pick_after_frame(p, PickPurpose::Click { position: p, modifiers, click_count }, cx);
         }
         if let Some(b) = self.pick_cache.clone() {
-            eprintln!("PICKDBG cache {}", self.pick_rules().dump(&b, p));
+            if self.pick_debug { eprintln!("PICKDBG cache {}", self.pick_rules().dump(&b, p)); }
         }
         match self.pick_at(p) {
             Some(pick) => {
