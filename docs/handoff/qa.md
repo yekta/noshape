@@ -8,7 +8,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
-**STATE 12-05 16:3x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq + qa-tabrel-42c8b, cut
+**STATE 12-05 16:5x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq + qa-tabrel-42c8b, cut
 lines and suites/uipdepq-1204/run.log. Done 12-05: v0.4.85 GO + PUBLISHED 06:44, qa-rel-0485 (SHA256 ok, compat baseline 0.4.85,
 Mac smoke ok); depth 137-158 filed (48d1f00473), 171-191 run-0842 filed (06d68fb6cf, skasm told); compat 1271924c: user docs
 ALL-SAME vs 0.4.85, SPEED OK. 17:00 cut advice sent 16:27: GO on 1271924c7e, HOLD 637d24ea4 (no 3-platform CI; crates/store
@@ -18,7 +18,10 @@ its rows via the lead); verify DELETE-FACE-REMEMBERED, TAKES-VI145-VARIABLES, SK
 Live-random, not gaps: sk28-transform-*, tr171-default-jsdrag-empty. tf203, sp202, font takes join once on a green (check names).
 (b) qa-tabrel-42c8b: tab-return A/B of psui 24df01d947 (green 42c80259) vs v0.4.53 on vibex8 (tabrel.sh now TH=vibex8:
 vibex7 is down; ~/lead-private on vibex8 has the dock doc), release build in vibex8's slot since 14:52 -> speed/tab-42c80259.txt
-+ qa-alerts -> lead/psui. qa-night, qa-t2, qa-footer worktrees are gone: recreate on demand. (c) REVOLVE-AXIS-NORMAL when core lands it.
++ qa-alerts -> lead/psui. qa-night, qa-t2, qa-footer worktrees are gone: recreate on demand. (c) REVOLVE-AXIS-NORMAL when core lands it. (d) 05:00 cut (lead cut 17:00 from 1271924c): compat-check.sh now runs
+bin/netstore.sh (store/netstore.py: a real user-space fuse.sshfs mount on vibex8, ~/tmp/qa/sshfs) for 2ec7414931 network-drive
+documents; cut-verdict.sh HOLDs on any NETSTORE FAIL. First real run: next 3-platform green (6b61d11509 CI running). The pre-fix
+CLI scored 4/6 (second opener got in); 0.4.85 opens on sshfs too, so Linux can't reproduce the original failure.
 
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
