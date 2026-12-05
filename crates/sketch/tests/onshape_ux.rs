@@ -1664,3 +1664,31 @@ fn an_angle_between_free_lines_turns_the_first_line() {
         assert!((*p - *q).length() < 2e-5, "ours {got:?} live {live:?}");
     }
 }
+
+/// Live sc183-fillet-drag-arc retakes (12-05 11:31): a 75 × 40.07 rectangle on the Origin, its top right corner filleted
+/// R20 (centre (55.03, 20.07)); its 45° point dragged in 15 moves. The radius holds: the centre follows, the arc through
+/// the pointer, the right and top sides with it ((85, 45): centre (69.72, 31.95); (60, 25): (46.21, 10.46)).
+#[test]
+fn dragging_a_dimensioned_fillet_moves_its_centre_through_the_pointer() {
+    for (to, live) in [(v(85.0, 45.0), v(69.72, 31.95)), (v(60.0, 25.0), v(46.21, 10.46))] {
+        let mut sk = Sketch::new();
+        let r = sk.corner_rectangle(v(0.0, 0.0), v(75.03, 40.07));
+        sk.add_constraint(ConstraintKind::Fix { entity: r.points[0] }).unwrap();
+        let corner = r.points.iter().copied().max_by(|a, b| (sk.point(*a).unwrap().x + sk.point(*a).unwrap().y).total_cmp(&(sk.point(*b).unwrap().x + sk.point(*b).unwrap().y))).unwrap();
+        sk.fillet_corner(corner, 20.0).unwrap();
+        assert!(sk.solve().is_solved());
+        let arc = sk.entities().find(|e| matches!(e.geometry, Geometry::Arc { .. })).unwrap().id;
+        let centre = |sk: &Sketch| match sk.curve(arc) { Some(Curve2::Arc { center, .. }) => center, _ => DVec2::NAN };
+        assert!((centre(&sk) - v(55.03, 20.07)).length() < 1e-6);
+        let mut grab = v(69.14, 34.24);
+        for i in 1..=15 {
+            let t = v(69.14, 34.24) + (to - v(69.14, 34.24)) * (i as f64 / 15.0);
+            sk.drag(&[(DragHandle::Entity { id: arc, grab }, t)]);
+            grab = t;
+        }
+        // (Within 0.8 mm, 3 px: live's own takes land up to 0.6 mm either side of the pointer's circle.)
+        assert!((centre(&sk) - live).length() < 0.8, "dragged to {to:?}: centre {:?}, live {live:?}", centre(&sk));
+        let radius = match sk.curve(arc) { Some(Curve2::Arc { radius, .. }) => radius, _ => f64::NAN };
+        assert!((radius - 20.0).abs() < 1e-6, "radius {radius}");
+    }
+}

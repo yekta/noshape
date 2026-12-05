@@ -2779,9 +2779,16 @@ impl Sketch {
                         }
                         Geometry::Arc { center, start, end } => {
                             if let (Some(c), Some(s), Some(en)) = (self.point(*center), self.point(*start), self.point(*end)) {
-                                let r = (*target - c).length();
-                                push_pt(&mut out, *start, c + (s - c).normalize_or(DVec2::X) * r);
-                                push_pt(&mut out, *end, c + (en - c).normalize_or(DVec2::X) * r);
+                                // A dimensioned arc's body moves it through the pointer, its radius held, as a
+                                // dimensioned circle's rim (live sc183-fillet-drag-arc away / inside: the R20 fillet's
+                                // centre follows, the rectangle's sides with it).
+                                let sized = self.constraints().any(|k| k.driving && matches!(k.kind, ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } if curve == id));
+                                let (to, r) = if sized { (*target + (c - *target).normalize_or(DVec2::X) * (s - c).length(), (s - c).length()) } else { (c, (*target - c).length()) };
+                                if sized {
+                                    push_pt(&mut out, *center, to);
+                                }
+                                push_pt(&mut out, *start, to + (s - c).normalize_or(DVec2::X) * r);
+                                push_pt(&mut out, *end, to + (en - c).normalize_or(DVec2::X) * r);
                             }
                         }
                         _ => {
