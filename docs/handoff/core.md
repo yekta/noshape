@@ -12,6 +12,12 @@
    Boolean; OCCT fillet 952: blend.overflows 339, retries 286, split_closed 198), then Bohrungssitz's OCCT-fillet share
    (1060 of 2947 ms, live 246). Find why they reach OCCT's fillet fallback and its overflow/retry paths. bool takes the
    Boolean shares. Mac release: NOSHAPE_KERNEL_PROFILE=1 parity run (core-scratch/ch/t1.sh pattern, worktree core-ch).
+   State 12-05 20:3x: worktree core-ch (branch core-ch, its commit c093173b16 queued as 3fe5f622) has uncommitted
+   TMPDBG prints in detail.rs fillet_in (start / "before occt" / "occt ok extended made"). Next: run
+   core-scratch/ch/f1.sh on the Mac (`NOSHAPE_RB_HOST=mac tools/tiers/rb.sh bash -c "$(cat .../f1.sh)"`, output
+   ~/noshape-host/tmp/core-ch/f1.out), read both fillets' kernel profiles + TMPDBG fi lines. fillet_in: OCCT try at
+   detail.rs ~1120 (with_fillet_overflow_deferred, extended supports first, rolling-ball tools ahead on rayon), then
+   the Err fallbacks (section_blend / ring_blend / rolling_ball_blend) ~1161-1200.
  CHAMFER HALTERUNG (after the fillets): 144-152 ms vs live 15: Rust Booleans 67 (fuse 17, commons 7+7, cut 35: bool's),
    is_valid 24, failing OCCT chamfer + section_blend tries 18, join 12, loft 10. Tried: dropping the slab Common and
    one body is_valid: lost in the noise. A single loft over the chain fails (the wedges overlap where the chain turns).
