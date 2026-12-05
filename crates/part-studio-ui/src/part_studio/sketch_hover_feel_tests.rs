@@ -1479,3 +1479,34 @@ fn a_tangent_arc_from_a_line_end_on_the_origin_with_the_pointer(cx: &mut TestApp
     assert_eq!(arcs, 1, "the arc made ({msg:?}; line from {start:?} to the origin at {origin:?})");
     assert!(tangent, "Tangent to the line");
 }
+
+/// Live tg110-align-point s9 through the real pointer and the GPU's pick: with Sketch 1 in Tag's Sketch profile, a click
+/// on its corner (60, 40, 0) reaches the corner (the field takes any part of a sketch for it) and toggles Sketch 1 off.
+#[gpui::test]
+fn a_click_on_a_tags_sketch_corner_toggles_the_sketch_off_through_the_pointer(cx: &mut TestAppContext) {
+    use noshape_scene::builder::{PickKind, PickTarget};
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [60, 40]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "tag-corner-gpu", Some(doc));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 1);
+    let (sketch, region) = cx.update(|cx| {
+        let s = &view.read(cx).display.sketches[0];
+        (s.feature, Reference::SketchRegion { sketch: s.feature, key: s.regions[0].key.clone() })
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| view.update(cx, |v, cx| v.pick(PickTarget { reference: region, kind: PickKind::SketchRegion, anchor: None }, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| d.read(cx).feature.params.query("sketch").to_vec()), vec![Reference::Sketch(sketch)]);
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.frames(cx, &view);
+    let corner = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(0.06, 0.04, 0.0)).unwrap());
+    pointer.click(cx, &view, corner + DVec2::new(0.3, -0.4));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| d.read(cx).feature.params.query("sketch").to_vec()), vec![], "the corner toggles Sketch 1 off");
+}

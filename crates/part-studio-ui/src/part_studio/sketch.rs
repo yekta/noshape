@@ -1197,8 +1197,10 @@ impl PartStudioView {
         // own reach, so a small circle's region is picked inside it (qa REGION-PICK-SKETCH-SHOWN, live session-1118).
         let field = self.active_field_filter(cx);
         // Points as the field takes them (live lf115-apex s10: Loft's Profiles, a VERTEX field, takes a circle's centre).
-        let takes_points = field.is_none_or(|f| super::kind_matches(crate::scene_builder::PickKind::SketchPoint, &Reference::Origin, f));
-        let takes_curves = field.is_none_or(|f| f.intersects(noshape_model::params::QueryFilter::SKETCH_EDGE));
+        // A whole-sketch field takes any of them for its sketch (live tg110-align-point s9: a corner toggles Sketch 1 off).
+        let whole = field.is_some_and(super::behaviors::whole_sketch_field);
+        let takes_points = whole || field.is_none_or(|f| super::kind_matches(crate::scene_builder::PickKind::SketchPoint, &Reference::Origin, f));
+        let takes_curves = whole || field.is_none_or(|f| f.intersects(noshape_model::params::QueryFilter::SKETCH_EDGE));
         let Some(built) = self.built.as_ref() else { return id };
         // The pick itself passes over a shown sketch's points and curves the field doesn't take (the centre point's
         // own pick covers a small disc's middle).
