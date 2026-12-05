@@ -4,11 +4,16 @@
  HALTER PARKED (lead 12-05 06:0x; bool told): numbers in TICKETS IMPELLER-HALTER-F29-MITRE. The V-corner rounds never
    fuse in OCCT. WIP core-hm a9263b063c (TMPDBG_HM_* switches) + f846754fa8 (Rust fuzzy retry); replay core-scratch/hm/fz.cpp.
    qa P2 rows queued after speed: WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V, ROUTING-CURVE-TWO-VERTICES; P3 sw148-add message.
- P1 NOW: fillet tool-build speed (lead 12-05 06:0x: its wins apply to every fillet).
- TOOL-BUILD SPEED (next): impeller Fillet 1 3.16 s in closed_run_on (blend_section.rs ~844). TMPDBG_RT prints (core-hm):
-   per tool 'touching' distances 300 ms (6 faces, threads), cut_by splits 60-240 ms, a 2nd split by the same face
-   (fixed in core-hm: the ties' cuts reused, 'tied'), corner cells split by 3 walls ~470 ms + Cut ~330 ms per tool.
-   Trying TMPDBG_RT_FAST (scaled Booleans) and _GLUE (Cut glue Shift) A/B. Land speed work on its own branch from main.
+ P1 NOW: fillet tool-build speed (lead 12-05 06:0x: its wins apply to every fillet). State 08:33:
+   c2-impeller-loft fillets: Halter 8 s, Fillet 3 6.3 s (live 100 ms), Flansch zum Stroemungskanal 6.7 s (Error), Bohrungssitz
+   5.8 s (live 246), Ansaugflansch 3.5 s; Fillet 1 now ~0.45 s. A/Bs, all no gain (within noise): TMPDBG_RT_FAST (scaled
+   Booleans), TMPDBG_RT_GLUE (Cut glue Shift), k::touching in place of k::distance, lazy touching nearest-first (core-sp
+   WIP 5cecaca018: Fillet 3 2868 -> 3228 ms on vibex8). The tied memo (also in 5cecaca018) is unmeasured alone.
+   Fillet 3 cost (cli-hm TMPDBG_RT=1 + NOSHAPE_KERNEL_PROFILE=1): touching ~0.8 s (parallel), cut_by splits ~0.6 s,
+   corner split by 3 walls ~0.4 s + Cut ~0.1 s per tool (~1 s), one OCCT Boolean build 1.3 s, tight boxes 1 s (192),
+   face_project_point_near 0.9 s (4090). NEXT (lead 08:3x): corners ~1 s, then splits ~0.6 s.
+   Scripts: core-scratch/hm/sp2.sh (A/B old/new binaries, 3 rounds, per-fillet diffs), pf.sh (profile), bsp.sh (build).
+   vibex8 core-sp target: debug only (3.9G); delete after the crate tests. Binaries deleted on both hosts.
  PARKED: native blend faces (core-nb c97b35a5b9, TICKETS NATIVE-BLEND-FACES); MOVE-FACE-ROTATE-100-NO-ERROR; P3
    REVOLVE-SURFACE-REMEMBERED, TAG-PURPOSE-REMEMBERED; SPEED-CHAMFER-TANGENT-ARC (bool fast path candidate).
  FILES: vibex9 ~/tmp/core-ud: cli-hm (Halter WIP), cli-nb + cli-nboff (parked native), tedges, hmrec, hr-dbg.txt.
