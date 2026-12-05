@@ -6885,8 +6885,9 @@ static std::vector<IntTools_Curve> seeded_sections(const TopoDS_Face& fa, const 
 {
   std::vector<IntTools_Curve> out;
   const occ::handle<Geom_Surface> sa = BRep_Tool::Surface(fa), sb = BRep_Tool::Surface(fb);
-  // (The first projection a search over each surface, then steps from the parameters before (a fresh search each
-  // step was most of a small knurl's Boolean).)
+  // (The first projection a search over each surface, then Newton's steps from the parameters before (a fresh search
+  // each step was most of a small knurl's Boolean; OCCT's steps 0.8 ms each on an offset surface and a 671-pole
+  // extrusion, c2-impeller-loft's Boolean Flansch+Gehäuse 54 ms for one seed).)
   const occ::handle<ShapeAnalysis_Surface> qa = new ShapeAnalysis_Surface(sa), qb = new ShapeAnalysis_Surface(sb);
   NCollection_List<IntSurf_PntOn2S> seeds;
   const size_t                      n = ends.size() / 3;
@@ -6906,8 +6907,8 @@ static std::vector<IntTools_Curve> seeded_sections(const TopoDS_Face& fa, const 
         still = gap < best * (1 - 1e-6) ? 0 : still + 1;
         best  = std::min(best, gap);
         m   = gp_Pnt((pa.XYZ() + pb.XYZ()) / 2);
-        ua  = qa->NextValueOfUV(ua, m, 1e-10);
-        ub  = qb->NextValueOfUV(ub, m, 1e-10);
+        ua  = next_uv(qa, sa, ua, m);
+        ub  = next_uv(qb, sb, ub, m);
       }
       if (gap > 1e-7)
         continue;
