@@ -7561,6 +7561,12 @@ impl PartStudioView {
                         this.refresh_scene(false, cx);
                         cx.notify();
                     }
+                    E::Constraint => {
+                        if let Some(ed) = &mut this.sketch {
+                            ed.message = Some(crate::sketch_mode::CONSTRAINT_NEEDS_SKETCH.into());
+                        }
+                        cx.notify();
+                    }
                     E::Nothing => {}
                 }
             }))

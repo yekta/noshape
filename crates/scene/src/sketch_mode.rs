@@ -1440,6 +1440,8 @@ const ARC_PREVIEW_TOL_PX: f64 = 0.05;
 pub const DIM_NOT_POSITIVE: &str = "Value must be positive";
 /// Split on a closed curve, after its first point (live sketch-split-circle).
 pub const SPLIT_SECOND_POINT: &str = "Select a second point to split closed curve.";
+/// Enter in a constraint tool (live sc149-chamfer-inch).
+pub const CONSTRAINT_NEEDS_SKETCH: &str = "A constraint must involve something from the sketch.";
 /// Slot on a closed curve (live sketch-slot-on-circle).
 pub const SLOT_REFUSED: &str = "A slot could not be created for the selected curve.";
 pub const DIM_NOT_NEGATIVE: &str = "This dimension can't be negative";
@@ -1460,6 +1462,8 @@ pub enum EnterTarget {
     Offset,
     /// The on-the-fly value box becomes a driving dimension; the tool goes on.
     OnTheFly,
+    /// A constraint tool: Enter says so (live sc149-chamfer-inch: "A constraint must involve something from the sketch.").
+    Constraint,
     /// Nothing: the sketch stays open.
     Nothing,
 }
@@ -4821,6 +4825,14 @@ impl SketchEditor {
                         attach(sk, en, Some(id), &c[3]);
                     }
                 }
+                // A level major-axis click makes it Horizontal, as the Ellipse (live sc149-ellarc).
+                for a in c[1].inference.iter().flat_map(|i| &i.constraints) {
+                    if matches!(a, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine)
+                        && let Some(k) = a.to_constraint(id, Some(id))
+                    {
+                        let _ = sk.add_constraint(k);
+                    }
+                }
                 self.finish_create(data, &[id]);
                 let w = self.world_per_px;
                 self.set_otf(data, ellipse_fields(&data.sketch, id, w));
@@ -5053,6 +5065,8 @@ impl SketchEditor {
             EnterTarget::Offset
         } else if self.otf.is_some() {
             EnterTarget::OnTheFly
+        } else if matches!(self.tool, Tool::Constraint(_)) {
+            EnterTarget::Constraint
         } else {
             EnterTarget::Nothing
         }
@@ -10533,8 +10547,9 @@ pub fn constraint_applicable(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -
 pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) -> bool {
     let drawn = coincident_lines_by_drawing(sk, c, ids);
     let ids = drawn.as_ref().map_or(ids, |x| &x[..]);
+    // (An ellipse as a circle: it moves to the line, its radii kept, live cc153-tangent-ellipse-line.)
     let centers: Vec<EntityId> = if c == ConstraintTool::Tangent && ids.iter().any(|e| sk.kind(*e) == Some(EntityKind::Line)) {
-        ids.iter().filter(|e| sk.kind(**e) == Some(EntityKind::Circle)).filter_map(|e| sk.entity(*e).and_then(|x| x.center())).collect()
+        ids.iter().filter(|e| matches!(sk.kind(**e), Some(EntityKind::Circle | EntityKind::Ellipse))).filter_map(|e| sk.entity(*e).and_then(|x| x.center())).collect()
     } else {
         Vec::new()
     };
@@ -10545,6 +10560,7 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
     carry_text_box(sk, c, ids);
     carry_free_line(sk, c, ids);
     mirror_second_line(sk, c, ids);
+    place_second_curve(sk, c, ids);
     let light = if centers.is_empty() { what_moves(sk, c, ids) } else { centers };
     let report = sk.solve_with(&noshape_sketch::SolveOptions { light, ..Default::default() });
     if !report.is_solved() && !sk.solved_beside_conflicts(&before, ids) {
@@ -10754,6 +10770,10 @@ fn equal_mover(sk: &Sketch, first: EntityId, second: EntityId) -> EntityId {
 /// circle, arc or ellipse made coincident, the point, or, when the point can't move (a model vertex, a fixed point),
 /// the curve's centre, so it shifts the shortest way with its radii kept.
 fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId> {
+    // Symmetric about a line: the second is mirrored, taking the first's size (live cc153-symmetric-circles).
+    if let (ConstraintTool::Symmetric, &[_, second, _]) = (c, ids) {
+        return vec![second];
+    }
     let [first, second] = ids else { return Vec::new() };
     if matches!(c, ConstraintTool::Horizontal | ConstraintTool::Vertical) && ids.iter().all(|e| sk.kind(*e) == Some(EntityKind::Line)) {
         return ids.to_vec();
@@ -10769,6 +10789,60 @@ fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId>
         }
     }
     vec![*second]
+}
+
+/// A curve placed before the solve as live places it: Concentric carries the second whole onto the first's centre
+/// (live cc153-concentric-arc-circle: an arc keeps its radius and params); Equal from a circle or arc gives an arc the
+/// other's radius about its own centre, params kept (cc153-equal-arc-circle); a Coincident point lands on the curve's
+/// nearest point (cc153-coincident-point-ellipse).
+fn place_second_curve(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
+    let &[first, second] = ids else { return };
+    let pinned = |sk: &Sketch, x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
+    let center = |sk: &Sketch, x: EntityId| sk.entity(x).and_then(|e| e.center()).and_then(|p| Some((p, sk.point(p)?)));
+    // (Its points shared with another curve: the solve places it.)
+    let shared = |sk: &Sketch, x: EntityId| sk.entity(x).is_some_and(|e| { let pts = e.point_refs(); sk.entities().any(|o| o.id != x && o.point_refs().iter().any(|p| pts.contains(p))) });
+    match c {
+        ConstraintTool::Concentric => {
+            let (Some((_, to)), Some((_, from))) = (center(sk, first), center(sk, second)) else { return };
+            let Some(e) = sk.entity(second) else { return };
+            let pts = e.point_refs();
+            if pts.iter().any(|p| pinned(sk, *p)) || pinned(sk, second) || shared(sk, second) {
+                return;
+            }
+            for p in pts {
+                if let Some(q) = sk.point(p) {
+                    let _ = sk.set_point(p, q + (to - from));
+                }
+            }
+        }
+        ConstraintTool::Equal => {
+            let mover = equal_mover(sk, first, second);
+            let other = if mover == first { second } else { first };
+            let (Some(Curve2::Arc { radius, .. }), Some((_, ctr))) = (sk.curve(mover), center(sk, mover)) else { return };
+            let r = match sk.curve(other) {
+                Some(Curve2::Arc { radius, .. } | Curve2::Circle { radius, .. }) => radius,
+                _ => return,
+            };
+            let Some((a, b)) = sk.endpoints(mover) else { return };
+            if radius <= 0.0 || pinned(sk, a) || pinned(sk, b) || shared(sk, mover) {
+                return;
+            }
+            for p in [a, b] {
+                if let Some(q) = sk.point(p) {
+                    let _ = sk.set_point(p, ctr + (q - ctr) * (r / radius));
+                }
+            }
+        }
+        ConstraintTool::Coincident => {
+            let (point, curve) = if is_point(sk, first) { (first, second) } else { (second, first) };
+            if !is_point(sk, point) || is_point(sk, curve) || pinned(sk, point) || what_moves(sk, c, ids) != [point] {
+                return;
+            }
+            let (Some(q), Some(k)) = (sk.point(point), sk.curve(curve)) else { return };
+            let _ = sk.set_point(point, k.closest(q).1);
+        }
+        _ => {}
+    }
 }
 
 /// Two lines constrained, the second free of everything else: it moves as live moves it before the solve (live2
@@ -11383,6 +11457,8 @@ mod tests {
         assert_eq!(ed.enter_target(), EnterTarget::Nothing, "a selection");
         assert!(!ed.cancel(), "Esc with a selection does nothing");
         assert!(!ed.selection.is_empty(), "and keeps it");
+        ed.set_tool(Tool::Constraint(ConstraintTool::Coincident));
+        assert_eq!(ed.enter_target(), EnterTarget::Constraint, "a constraint tool");
     }
 
     /// Live (behaviours "skasm (2026-10-27) where the live Ø readout
@@ -15659,6 +15735,54 @@ mod tests {
         }
     }
 
+    /// Live cc153: which curve moves, and how. Concentric carries the arc (second) whole onto the circle's centre; Equal
+    /// gives the arc the circle's radius about its own centre; a Coincident point lands on the ellipse's nearest point;
+    /// Tangent moves the ellipse (first) up to the line; Symmetric mirrors the second circle with the first's radius.
+    #[test]
+    fn constraints_on_curves_move_the_curve_live_moves() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let near = |p: DVec2, x: f64, y: f64| (p / 1e-3 - v(x, y)).length() < 0.05;
+        let run = |sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]| {
+            assert_eq!(apply_constraint(sk, c, ids), Ok(1), "{c:?}");
+            assert!(solve_after_constraint(sk, c, ids), "{c:?}");
+        };
+        let arc_pts = |sk: &Sketch, a: EntityId| {
+            let (s, e) = sk.endpoints(a).unwrap();
+            (sk.point(sk.entity(a).unwrap().center().unwrap()).unwrap(), sk.point(s).unwrap(), sk.point(e).unwrap())
+        };
+        for c in [ConstraintTool::Concentric, ConstraintTool::Equal] {
+            let mut sk = Sketch::new();
+            let circle = sk.add_circle(mm(15.1451, 15.0074), 4.9566e-3);
+            let arc = sk.add_arc(mm(60.1673, 4.7438), mm(70.2181, 10.0508), mm(50.1165, 10.0508));
+            run(&mut sk, c, &[circle, arc]);
+            let (ctr, a, b) = arc_pts(&sk, arc);
+            assert!(near(sk.point(sk.entity(circle).unwrap().center().unwrap()).unwrap(), 15.1451, 15.0074), "{c:?}: the circle stays");
+            if c == ConstraintTool::Concentric {
+                assert!(near(ctr, 15.1451, 15.0074) && near(a, 25.1959, 20.3144) && near(b, 5.0943, 20.3144), "moved whole: {ctr} {a} {b}");
+            } else {
+                assert!(near(ctr, 60.1673, 4.7438) && near(a, 64.5504, 7.0581) && near(b, 55.7842, 7.0581), "radius about its centre: {ctr} {a} {b}");
+            }
+        }
+        let mut sk = Sketch::new();
+        let ell = sk.add_ellipse(mm(20.1017, 15.0074), mm(15.1451, 0.0), 7.1595e-3);
+        let pt = sk.add_point(mm(40.2033, 5.0943));
+        run(&mut sk, ConstraintTool::Coincident, &[pt, ell]);
+        assert!(near(sk.point(pt).unwrap(), 33.6966, 11.8521), "{}", sk.point(pt).unwrap() / 1e-3);
+        let mut sk = Sketch::new();
+        let ell = sk.add_ellipse(mm(20.1017, 15.0074), mm(15.1451, 0.0), 7.1595e-3);
+        let line = sk.add_line(mm(0.0, 30.1525), mm(40.2033, 30.1525));
+        run(&mut sk, ConstraintTool::Tangent, &[ell, line]);
+        assert!(near(sk.point(sk.entity(ell).unwrap().center().unwrap()).unwrap(), 20.1017, 22.993), "the ellipse moves up");
+        let mut sk = Sketch::new();
+        let c1 = sk.add_circle(mm(15.1451, 15.0074), 4.9566e-3);
+        let c2 = sk.add_circle(mm(35.0, 18.0), 7.99e-3);
+        let line = sk.add_line(mm(25.0582, 0.0), mm(25.0582, 40.0656));
+        run(&mut sk, ConstraintTool::Symmetric, &[c1, c2, line]);
+        let centre = |e: EntityId| sk.point(sk.entity(e).unwrap().center().unwrap()).unwrap();
+        assert!(near(centre(c1), 15.1451, 15.0074) && near(centre(c2), 34.9713, 15.0074), "{} {}", centre(c1) / 1e-3, centre(c2) / 1e-3);
+        assert!(matches!(sk.curve(c2), Some(Curve2::Circle { radius, .. }) if (radius - 4.9566e-3).abs() < 1e-7));
+    }
+
     /// Live (c2-surf-intro-mutualtrim's Title, live title-frame-1118): a text box's corner made coincident with a fixed
     /// line 40 mm below it: the box moves down whole, its size and direction kept (the solve alone scaled it).
     #[test]
@@ -17509,6 +17633,25 @@ mod tests {
         let mut ends: Vec<(i64, i64)> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Arc).filter_map(|e| d.sketch.curve(e.id)).flat_map(|c| [c.start_point(), c.end_point()]).map(|p| ((p.x * 1e5).round() as i64, (p.y * 1e5).round() as i64)).collect();
         ends.sort();
         assert_eq!(ends, [(0, -1000), (0, -1000), (0, 1000), (0, 1000)], "ending at the two points");
+    }
+
+    /// Live sc149-ellarc: centre on the origin, a level major click, the minor above, the end on the far side: COINCIDENT,
+    /// two HORIZONTAL (the major axis, the end with the centre), VERTICAL.
+    #[test]
+    fn an_elliptical_arc_takes_its_clicks_constraints() {
+        let (mut ed, mut d) = editor(Tool::EllipticalArc);
+        origin_point(&mut d.sketch);
+        for p in [v(0.0, 0.0), v(0.02, 0.0), v(0.0, 0.008), v(-0.02, 0.0)] {
+            click(&mut ed, &mut d, p);
+        }
+        let mut kinds: Vec<&str> = d.sketch.constraints().map(|c| match c.kind {
+            ConstraintKind::Coincident { .. } => "coincident",
+            ConstraintKind::Horizontal { .. } => "horizontal",
+            ConstraintKind::Vertical { .. } => "vertical",
+            _ => "other",
+        }).collect();
+        kinds.sort();
+        assert_eq!(kinds, ["coincident", "horizontal", "horizontal", "vertical"]);
     }
 
     #[test]
