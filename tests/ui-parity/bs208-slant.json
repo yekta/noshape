@@ -1,0 +1,97 @@
+{
+ "name": "bs208-slant",
+ "about": "curves (40x30x10 block, Sketch 2's line on Top at y -20, Sketch 3's line on Front at z 20, both x -10..50): Boundary surface, U profiles the top back edge (20, 30, 10) and the bottom front edge (20, 0, 0), \u2713: a slanted plane 40 x 31.62?. Live:  Live: the top back edge and the bottom front edge give Surface 1, one flat slanted face of 1264.9111 mm\u00b2 (40 x 31.62), bbox 0..40 x 0..30 x 0..10",
+ "area": "part-studio",
+ "source": "live: depth batch 208 (Boundary surface, 2), 2026-12-05",
+ "start": "curves",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface",
+    "menu": "Boundary surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}
