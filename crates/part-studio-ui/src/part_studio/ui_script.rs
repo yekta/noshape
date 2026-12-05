@@ -299,7 +299,8 @@ impl PartStudioView {
         let message = message.or_else(|| self.sketch.as_ref().and_then(|ed| ed.message.clone()));
         // The Configuration panel's info box under an input nothing configures yet (live config-*).
         // (With a toast too, live reads both: "<note> / <toast>".)
-        let note = self.ui.cfg_note.filter(|_| self.right_panel == Some(super::config_panel::RightPanel::Configurations));
+        // (Each input's: live joins them, "No features are configured / No features are configured", cfg46-pin-switch s10.)
+        let note = Some(self.ui.cfg_note.join(" / ")).filter(|n| !n.is_empty() && self.right_panel == Some(super::config_panel::RightPanel::Configurations));
         let message = match (note, message) {
             (Some(n), Some(m)) => Some(format!("{n} / {m}")),
             (Some(n), None) => Some(n.to_string()),
