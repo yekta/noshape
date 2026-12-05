@@ -2091,6 +2091,30 @@ fn a_delete_part_rows_menu_has_no_zoom(cx: &mut TestAppContext) {
     assert!(!menu.iter().any(|r| r == "Zoom to selection") && menu.iter().any(|r| r == "Show dependencies…"), "{menu:?}");
 }
 
+/// Live tg110-suppress s17: a Tag row's menu has no Edit Sketch 1…, Show dimensions nor Zoom to selection (Rename | Edit… |
+/// Add selection to folder… | Suppress, Dynamic suppression | Show dependencies… | Delete; Add comment: cloud).
+#[gpui::test]
+fn a_tag_rows_menu_has_no_sketch_items_nor_zoom(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-tag-menu", 1.);
+    let name = cx.update(|cx| {
+        let sketch = l.view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "sketch")).map(|f| f.id).expect("a sketch");
+        let (doc, tab) = { let v = l.view.read(cx); (v.doc.clone(), v.tab) };
+        doc.update(cx, |d, cx| {
+            let units = d.session.doc.settings.units;
+            d.edit_studio(tab, "Tag", cx, |ps| {
+                let mut f = ps.new_feature("tag", &units).unwrap();
+                f.params.set("sketch", noshape_model::ParamValue::Query(vec![Reference::Sketch(sketch)]));
+                ps.features.push(f);
+            });
+        });
+        l.view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "tag")).map(|f| f.name.clone()).expect("the Tag")
+    });
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    l.right_click(cx, &format!("feature:{name}"));
+    let menu = l.menu(cx);
+    assert!(!menu.iter().any(|r| r.starts_with("Edit Sketch") || r == "Show dimensions" || r == "Zoom to selection") && menu.iter().any(|r| r == "Show dependencies…"), "{menu:?}");
+}
+
 /// Live dp59-reclick-deselect: in Delete part, the parts its preview deleted stay drawn see-through and a click on one
 /// takes it out of Entities to delete again.
 #[gpui::test]

@@ -7359,14 +7359,17 @@ impl PartStudioView {
         // feature, Roll to end while it isn't at the end (live qa4 r5 s2,
         // ROLL-LAST; `behaviors::roll_items`).
         let (here, to_end) = self.studio(cx).map(|s| behaviors::roll_items(i, s.rollback_index(), s.features.len())).unwrap_or((false, false));
-        let source_sketch = self.studio(cx).and_then(|s| noshape_model::interaction::source_sketch(&s.features, f).and_then(|sid| s.feature(sid).map(|g| (sid, typed_name(g)))));
+        // A Tag names its sketch but builds nothing of it: no Edit Sketch, Show dimensions nor Zoom to selection (live
+        // tg110-suppress s17).
+        let tag = f.type_id == "tag";
+        let source_sketch = self.studio(cx).filter(|_| !tag).and_then(|s| noshape_model::interaction::source_sketch(&s.features, f).and_then(|sid| s.feature(sid).map(|g| (sid, typed_name(g)))));
         let linked_doc = noshape_ops::workspace_update::linked_feature(&f.type_id).map(|(x, _)| x.path);
         let linked_outdated = self.ui.outdated_linked.contains(&id);
         let feature_name = f.name.clone();
         // A Variable's row has no Rename nor Zoom to selection (live var-delete-used-variable s11), a Delete part's no Zoom
         // to selection (live dp59-suppress s8).
         let variable = f.type_id == "assignVariable";
-        let no_zoom = variable || f.type_id == "deleteBodies";
+        let no_zoom = variable || tag || f.type_id == "deleteBodies";
         // A Derived feature's source studio ("Switch to qa5 src", live "qa5
         // derived" (6)).
         let derived_source: Option<(TabId, String)> = (f.type_id == "importDerived")
