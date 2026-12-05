@@ -25,6 +25,18 @@
   "tx186-edit-bold": "the Edit text dialog shows Font Open Sans, Bold and Italic off; clicking Bold turns it on; after OK, Edit text again shows Bold still on.",
   "tx186-edit-bold-undo": "Bold on and OK, then one Ctrl+Z: Edit text again shows Bold off (the style change undone).",
   "tx186-new-italic": "the new text's dialog opened with Bold already ON: this take ran right after tx186-edit-bold (another document), so the Text dialog keeps the last-used style; Italic clicked turns it on too; after OK, Edit text shows Bold and Italic on.",
-  "tx187-style-memory": "the new Text dialog opened with Bold and Italic both ON (left on by tx186 in another document: the dialog keeps the last-used style); Bold then Italic clicked turns each off; after OK, Edit text shows both off."
+  "tx187-style-memory": "the new Text dialog opened with Bold and Italic both ON (left on by tx186 in another document: the dialog keeps the last-used style); Bold then Italic clicked turns each off; after OK, Edit text shows both off.",
+  "tx199-flip-h": "the stored text entity (feature list, sketch closed) has mirrorHorizontal true, mirrorVertical false; baseline start (0, 0), direction +x 64.43 mm long, ascent 10.05 mm, font OpenSans-Regular.ttf; HORIZONTAL on the baseline and COINCIDENT baseline.start to the Origin.",
+  "tx199-flip-v": "mirrorVertical true, mirrorHorizontal false; baseline, ascent and constraints as without the flip (start (0, 0), 64.43 mm, ascent 10.05).",
+  "tx199-font-list": "the Font field is a select showing 'Open Sans'; the click on it listed no rows the probe could find (no option, choices-row or dropdown-menu items visible): the font list was not read.",
+  "tx199-font-pick": "no third font row was found to click, so the font stayed OpenSans-Regular.ttf: the font change was not exercised.",
+  "tx199-enter-key": "Enter in the Text field adds a line break and keeps the Text dialog open; the stored text is 'AB\\nCD', baseline 19.04 mm long, ascent 10.05 mm (the box height sets the line height).",
+  "tx199-reverse-box": "the box drawn from (30, 10) to (0, 0) gives the same text as the forward box: baseline start (0, 0) along +x, 64.43 mm, ascent 10.05, COINCIDENT to the Origin.",
+  "tx199-tall-box": "the box height sets the size: the (0, 0)-(10, 30) box gives ascent 30.15 mm and a baseline 193.28 mm long; the box width is not kept (also the 30 mm box gave a 64.43 mm text).",
+  "tx199-corner-drag": "dragging the corner (5, 5) moves the whole text, not its size: baseline start goes to (0, -4.82), ascent stays 9.91 mm, length 63.54; the drop near x 0 adds VERTICAL baseline.start to the Origin.",
+  "tx199-dim-text": "d on the text then a placement click adds no dimension; the Dimension tool stays on; the text keeps baseline start (5.23, 5.09) with only its HORIZONTAL (no Origin constraint off the origin).",
+  "tx199-special-chars": "'\u00c4\u00f8 #1&' is stored as typed; baseline 48.96 mm long, ascent 10.05.",
+  "tx199-edit-escape": "Escape in Edit text drops the typed 'XY': the stored text stays 'NOSHAPE' with the same baseline and constraints.",
+  "tx199-tool-stays": "after OK the Text tool is off: the second box's clicks at (0, 20) and (30, 30) open no Text dialog and make nothing; the sketch has the one text 'AB' (baseline 18.01 mm)."
  }
 }
