@@ -1902,6 +1902,48 @@ fn a_typed_limit_turns_the_new_mates_preview_into_range(cx: &mut TestAppContext)
     assert!((angle(cx) - 30.0).abs() < 1e-6, "stays at 30°");
 }
 
+/// Live pl134-limits-inverted s22 (Planar, X minimum 5 mm then maximum -5): a maximum typed below the minimum turns both
+/// boxes red and holds nothing; the part stays where the minimum put it.
+#[gpui::test]
+fn crossed_limits_leave_the_part_where_it_was(cx: &mut TestAppContext) {
+    for (t, key, lo, hi) in [(MateType::Planar, "x", "5", "-5"), (MateType::Revolute, "rz", "30", "10")] {
+        let (window, view) = pattern_assembly(cx, "limit-crossed-pose");
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.start_mate(t, w, cx);
+                let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+                v.deliver_connector(a, w, cx);
+                v.deliver_connector(b, w, cx);
+            });
+        })
+        .unwrap();
+        let limit = |max: bool, text: &'static str, cx: &mut TestAppContext| {
+            cx.update_window(window, |_, w, cx| {
+                let dialog = view.read(cx).mate.as_ref().unwrap().dialog.clone();
+                dialog.update(cx, |d, cx| d.type_limit(key, max, text, true, w, cx));
+            })
+            .unwrap();
+            cx.executor().advance_clock(std::time::Duration::from_millis(100));
+            cx.run_until_parked();
+        };
+        let pose = |cx: &mut TestAppContext| {
+            cx.update(|cx| {
+                let v = view.read(cx);
+                let id = instance(v, "Part 2 <1>", cx);
+                v.result.solved.placements.iter().find(|p| p.0 == id).map(|p| (p.1.translation, p.1.rotation)).expect("Part 2 placed")
+            })
+        };
+        let start = pose(cx);
+        limit(false, lo, cx);
+        let held = pose(cx);
+        assert!(held != start, "{t:?}: the minimum moves the part");
+        limit(true, hi, cx);
+        let now = pose(cx);
+        let same = held.0.iter().zip(now.0).chain(held.1.iter().zip(now.1)).all(|(a, b)| (a - b).abs() < 1e-9);
+        assert!(same, "{t:?}: the crossed maximum holds nothing, the part stays: {held:?} -> {now:?}");
+    }
+}
+
 /// Qa MATE-LIMITS-TAB-FOCUS (live workflow 25 s05-s12): Limits ticked, Tab goes into the unlabelled minimum box,
 /// "-45", Tab on to the maximum, "45", Enter: the limits read -45 / 45 deg.
 #[gpui::test]
