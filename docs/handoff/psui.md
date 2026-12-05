@@ -32,22 +32,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-63 (12-05 14:51)
-QUEUED e48508b3 (folds 77487642; worktree /root/projects/noshape-wt/psui; on top of the earlier queued 240f6413 stack:
-fa113 s8, crossed mate limits, cfg46, run.py iframe pointer):
-- 4d07019174 Windows arc-reach P0 (not reproduced on Windows: runs 47508426139 + 47513689836 pass): a click/menu pick
-  that errs is asked again after the next frame (up to CLICK_PICK_RETRIES 30), never an empty click; Gpu::fail_picks
-  (headless test hook); test a_click_whose_pick_fails_is_picked_again fails without it ("got []"). Cached picks now
-  cover the line scan's reach (pick_read_px: 7/14/11 px at 1/2/1.5x, was the 5/10/8 square).
-- 58bc3c33ac + 5e6eb465a6 tx186-edit-bold s45 (qa row in SKETCH-TEXT-STYLE-MEMORY, TICKETS 06d68fb6cf): a text
-  right-clicked within 6 px of a letter's outline (text_outline_near, display glyph curves) has Curve/surface analysis…,
-  no Section view… / View normal to; farther (the O's hole, 8.9 px off in regular at (15,5) mm, text 64 mm wide) the
-  plane items. 58bc alone keyed on the hover and broke s31 of 10 takes (ours' hover is always the glyph); 5e6e fixes.
-  Tests a_text_right_clicked_inside_a_letter_has_edit_text + _on_a_letters_outline_has_curve_analysis.
-- Replay r65 10 tx (vibex9, list-tx.txt: 42 tx186/tx187/text23 takes) running for 5e6e. Before 5e6e: 33/42; others
-  open: tx186-new-italic/tx187 Italic memory (skasm's half), text23-move-drag message, text23-off-face FACE vs
-  SKETCH_ENTITY s27, text23-dim-corner measure 10.044 vs 11.289, area 46.430 vs 46.429 (rounding).
-- Debug branch psui-wci-arc + worktree deleted.
+## RESUME HERE: NOW-64 (12-05 16:27)
+LANDED on main: e48508b3aa (failed click pick retried after the next frame; text outline menu 3926555f5b + 5e6eb465a6
+geometric: within 6 px of a letter's outline -> Curve/surface analysis…, else Section view…/View normal to).
+QUEUED (16:0x, worktree /root/projects/noshape-wt/psui, land.sh said it "carries 1 earlier queued change": check
+what): bs146-presel s3/s5 fix: a jump onto a shown sketch curve's middle keeps the curve (click selects the line);
+the next move there takes the midpoint. Viewport::hover_jumped() (set by a hover pick answer or a fast move's pause,
+cleared on each move); behaviors.rs update_hover: jumped && SketchCurve && hover not already the midpoint && the
+midpoint not selected -> no snap (still armed). Part edges unchanged (live mea44-faces-edges s37: a jump onto a part
+edge's middle takes the POINT). Test hover_matrix a_jump_onto_a_sketch_lines_middle_keeps_the_line; measure_matrix
+reach test now moves twice 300 ms apart (not a jump). Suites: app-core 123, part-studio-ui 981 green.
+Running: replay r65 10 tx (vibex9, list-tx.txt, 42 tx186/tx187/text23 takes) on main e48508 to confirm tx186 s31/s45;
+read ~/tmp/psui/r63-tx/*.json there (before: 33/42, s31 regressed by 3926 alone). If tx186 passes: mark
+SKETCH-TEXT-STYLE-MEMORY's psui half fixed in TICKETS; also bs146-presel s3 (BSURF-ONE-U-ONE-V row, psui pick) after
+the land, replay list-bs.txt (12 bs146 takes, on vibex9).
+Live-take scan tool idea: /root/psui-scratch/livetakes/ holds origin/main tests/ui-parity (live/*.json) for quick
+greps (e.g. edge clicks by moves/kind).
 Next: the replay result; then the other interaction-feel items below (cs105, fa143-r-neg s5); q6a/q6b rerun after land.
 
 QUEUED 2551d2ac (13 commits: + 9c80bee7a7 cf137-switch-dialog-open, the state reporter checks the config select's
