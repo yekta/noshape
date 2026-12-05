@@ -21,6 +21,8 @@
   "tr185-dim-line": "the dimensioned line moves with the drag after the sketch \u2713, to (20.4, 15.1)-(50.4, 15.1), keeping its LENGTH and HORIZONTAL.",
   "tr171-ring-x-empty": "after the 45 deg ring drag and release, the click at the empty px (1560, 960) does NOT end Transform in this top view: the tool stays Transform, the '45 deg' box keeps the focus, the line is unturned; the sketch's check then applies the turn ((10.18, 10.05)-(17.19, 17.06)).",
   "tr171-arrow-click": "after the X arrow drag (+9.91 mm, box '9.913 mm'), the click at (-45, -30) does NOT end Transform: tool Transform, box focused, line unmoved; the sketch's check applies the move ((20.10, 10.05)-(30.01, 10.05)).",
-  "sk28-transform-shaft-drag-1205": "the 11-29 take re-run today (default view, no n): after the arrow drag (16.8 mm), the click at the empty px (1560, 960) ends Transform and applies the move (line y 5.11 -> 21.91); Escape keeps it; undo restores it. Same as on 11-29."
+  "sk28-transform-shaft-drag-1205": "the 11-29 take re-run today (default view, no n): after the arrow drag (16.8 mm), the click at the empty px (1560, 960) ends Transform and applies the move (line y 5.11 -> 21.91); Escape keeps it; undo restores it. Same as on 11-29.",
+  "tr171-n-yarrow-empty": "top view, Y arrow drag (+9.9 mm), then {empty: true}: does NOT end Transform (tool Transform, line selected and unmoved); the sketch's check applies the move (y 10.05 -> 19.95).",
+  "tr171-default-ring-empty": "default view (no n), 45 deg ring drag (box '45 deg' focused), then {empty: true}: does NOT end Transform; the sketch's check applies the turn (end (19.97, 10.46) -> (17.01, 17.61))."
  }
 }
