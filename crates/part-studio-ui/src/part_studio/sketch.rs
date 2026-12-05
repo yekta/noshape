@@ -1261,6 +1261,23 @@ impl PartStudioView {
     }
 
     /// The pick id of the open sketch's smallest region under plane point `p` (its displayed triangles).
+    /// A letter's outline of text `text` within reach of the pointer (an edge's 6 px over a region): live tx186 takes
+    /// the O's hole 8.9 px off its outline as the text's region, 2.5 px off as the outline.
+    fn text_outline_near(&self, text: u32) -> bool {
+        let Some(ed) = self.sketch.as_ref() else { return false };
+        let (Some(p), Some(shown)) = (ed.cursor, self.display.sketches.iter().find(|s| s.feature == ed.feature)) else { return false };
+        let ours = noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(noshape_sketch::text::glyph_id_base(text)));
+        let local = |q: &[f32; 3]| ed.frame.to_local(DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64));
+        let reach = ed.world_per_px * 6.0;
+        shown.curves.iter().filter(|c| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(c.entity)) == ours).any(|c| {
+            c.points.windows(2).any(|w| {
+                let (a, b) = (local(&w[0]), local(&w[1]));
+                let t = ((p - a).dot(b - a) / (b - a).length_squared().max(f64::MIN_POSITIVE)).clamp(0.0, 1.0);
+                (a + (b - a) * t).distance(p) <= reach
+            })
+        })
+    }
+
     fn sketch_region_pick_at(&self, p: DVec2) -> Option<u32> {
         let ed = self.sketch.as_ref()?;
         let shown = self.display.sketches.iter().find(|s| s.feature == ed.feature)?;
@@ -6938,8 +6955,6 @@ impl PartStudioView {
         let own = self.hovered_sketch_entity(cx);
         let used = own.is_none().then(|| self.used_curve_under_cursor(cx)).flatten();
         let hovered = own.or(used).filter(|_| dim.is_none());
-        // A letter's outline under the pointer, not its inside (a text's region).
-        let on_outline = hovered.is_some() && !matches!(self.hover, Some(Reference::SketchRegion { .. }));
         // A constraint glyph's menu has no dimension items.
         let dim_is_dimension = dim.and_then(|cid| Some(self.sketch_data(cx)?.sketch.constraint(cid)?.is_dimension())).unwrap_or(true);
         let dim_items: Vec<(String, String)> = dim.filter(|_| dim_is_dimension).map(|cid| self.dimension_menu_items(cid, cx)).unwrap_or_default();
@@ -7050,7 +7065,7 @@ impl PartStudioView {
         // Hide, Section view… and View normal to through its plane; no Copy / Transform, Construction or analysis.
         // Right-clicked on a letter's outline (live tx186-edit-bold s45): Curve/surface analysis… in their place.
         let is_text = text_menu.is_some();
-        let text_face = is_text && !on_outline;
+        let text_face = text_menu.is_some_and(|t| !self.text_outline_near(t));
         let text_plane = self.edit.as_ref().filter(|_| text_face).and_then(|e| e.dialog.read(cx).feature.params.query("sketchPlane").first().cloned());
         let view = cx.entity();
         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, window, cx| {

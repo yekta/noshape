@@ -13369,6 +13369,8 @@ fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
             view.update(cx, |v, cx| {
                 if let Some(ed) = &mut v.sketch {
                     ed.cursor = Some(DVec2::new(0.02, 0.015));
+                    // (Live 0.275 mm/px: the O's hole there is 8.9 px from its outline.)
+                    ed.world_per_px = 0.000275;
                 }
                 v.hover = Some(Reference::SketchRegion { sketch: feature, key: key.clone() });
                 assert!(v.hovered_sketch_entity(cx).is_some(), "the letter stands for its text");
@@ -13432,39 +13434,54 @@ fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
     }));
 }
 
-/// Live tx186-edit-bold s45: a text right-clicked on a letter's outline (not inside it) has the curve's Curve/surface
-/// analysis… instead of Section view… and View normal to through its plane.
+/// Live tx186-edit-bold s45, tx186-new-italic s31: a text right-clicked within reach of a letter's outline (the O's
+/// hole 2.5 px off it) has the curve's Curve/surface analysis… instead of Section view… and View normal to through its
+/// plane; 8.9 px off (regular), the hole's region gives those (text23-edit-rclick s22).
 #[gpui::test]
 fn a_text_right_clicked_on_a_letters_outline_has_curve_analysis(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "sketch-text-rclick-outline", Tool::Select);
-    let (feature, curve) = cx
-        .update_window(window, |_, _, cx| {
-            view.update(cx, |v, cx| {
-                let curve = v.with_sketch(cx, |_, data| {
-                    let id = data.add_text("NOSHAPE", "Open Sans", true, false, DVec2::new(0.005, 0.01), 0.01).unwrap();
-                    data.sketch.solve();
-                    data.sketch.entities().map(|e| e.id).find(|e| data.text_of_entity(*e) == Some(id) && data.sketch.curve(*e).is_some())
-                });
-                (v.sketch.as_ref().unwrap().feature, curve.flatten().expect("a letter's curve"))
-            })
-        })
-        .unwrap();
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
-            v.hover = Some(Reference::SketchEntity { sketch: feature, entity: curve.0 });
-            assert!(v.hovered_sketch_entity(cx).is_some(), "the outline lit");
-            v.open_sketch_context_menu(gpui_kit::point(px(600.), px(400.)), None, w, cx);
+            v.with_sketch(cx, |_, data| {
+                data.add_text("NOSHAPE", "Open Sans", true, false, DVec2::new(0.005, 0.01), 0.01).unwrap();
+                data.sketch.solve();
+            });
+            v.regen_sync(w, cx);
         })
     })
     .unwrap();
-    draw(cx, window);
-    let got: Vec<String> = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default()).into_iter().filter(|l| l != "———").collect();
+    cx.run_until_parked();
+    let menu = |cx: &mut TestAppContext, at: DVec2, glyph: u32| -> Vec<String> {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.close_context_menu(cx);
+                let ed = v.sketch.as_mut().unwrap();
+                ed.cursor = Some(at);
+                ed.world_per_px = 0.000275;
+                let f = ed.feature;
+                v.hover = Some(Reference::SketchEntity { sketch: f, entity: glyph });
+                v.open_sketch_context_menu(gpui_kit::point(px(600.), px(400.)), None, w, cx);
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default()).into_iter().filter(|l| l != "———").collect()
+    };
+    let (outline, glyph) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let c = v.display.sketches.iter().find(|s| s.feature == ed.feature).unwrap().curves.iter().find(|c| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(c.entity)).is_some()).expect("a glyph outline shown");
+        (ed.frame.to_local(glam::DVec3::new(c.points[0][0] as f64, c.points[0][1] as f64, c.points[0][2] as f64)), c.entity)
+    });
     let live = [
         "Confirm Sketch 1", "Edit text", "Extrude…", "Revolve…", "Curve/surface analysis…", "Clear selection", "Select", "Select other…", "Add comment",
         "Zoom to fit", "Zoom to selection", "View normal to sketch plane", "Delete sketch entity",
     ];
     // (Add comment is collaboration, cloud.)
-    assert_eq!(got, live.iter().filter(|l| **l != "Add comment").map(|l| l.to_string()).collect::<Vec<_>>());
+    assert_eq!(menu(cx, outline + DVec2::new(0.0002, 0.0), glyph), live.iter().filter(|l| **l != "Add comment").map(|l| l.to_string()).collect::<Vec<_>>());
+    // Far from every outline (below the text, inside its box's reach of nothing): its plane's items.
+    let far = menu(cx, DVec2::new(0.02, 0.003), glyph);
+    assert!(far.iter().any(|l| l == "Section view…") && far.iter().any(|l| l == "View normal to") && !far.iter().any(|l| l == "Curve/surface analysis…"), "{far:?}");
 }
 
 /// Live text23-delete s22 / text23-box-select s22 (NOSHAPE's 64.95 x 10.133 mm box at (5.155, 10.044)): the text picked
