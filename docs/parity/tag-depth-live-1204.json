@@ -1,11 +1,23 @@
 {
- "source": "live: Onshape, psui TAG-FORM-RELATED-ROW request (which feature row is related for a part in a dialog field), 2026-12-04",
+ "source": "live: Onshape, psui TAG-FORM-RELATED-ROW request (which feature row is related for a part in a dialog field), 2026-12-04; live 2026-12-05 15:12-15:22 UTC, depth batch 216 (purpose list, \u2713 empty, Form with and without a flat sketch, the same part added and removed, origin mate connector, Frame with texts, Add Column, default points off, Escape, Delete; the purpose is remembered per account from the last \u2713, so each test gives remembered tag.tagPurpose)",
  "takes": {
   "tg166-form-part": "the new Tag dialog opens as Tag 1 with purpose Form and no row related; Part 1 picked into Part to add (the field shows Part 1 x, the selection stays 0) relates only the Tag 1 row (the dialog's own feature); Extrude 1 (Part 1's creator) is not related",
   "tg166-frame-pick": "purpose Frame shows a Sketch profile field; the Sketch 1 row clicked goes into it (Sketch 1 x, selection 1) and relates Sketch 1; the face of Part 1 at (20, 15, 10) is added as Extrude 1 x (selection 2) and relates Sketch 1 and Extrude 1",
   "tg166-transform-plain": "Transform 1 opens with no row related; Part 1 picked into Entities to transform or copy (Part 1 x, selection 1) relates Extrude 1, its creator",
   "tg166-transform-after-tag": "with Tag 1 (Form, Part 1) after Extrude 1, Transform 1 with Part 1 picked into its first field (Part 1 x, selection 1) relates Extrude 1 only, not Tag 1 (the last feature to touch the part)",
   "tg166-transform-rolled-back": "with the rollback bar dragged above Tag 1, Transform 1 with Part 1 picked into its first field (Part 1 x, selection 1) relates Extrude 1 only, as without the rollback",
-  "tg166-tag-reedit": "editing Tag 1 (Part to add Part 1 x, Sketch for flat view Sketch 1 x) relates Extrude 1 and Tag 1 (selection 1), and still after Part to add is clicked; clicking Part 1 removes it from the field (Part to add empty, the title turns to the error style) and no row is related; clicking Part 1 again puts it back (Part 1 x) and relates Tag 1 only, not Extrude 1"
+  "tg166-tag-reedit": "editing Tag 1 (Part to add Part 1 x, Sketch for flat view Sketch 1 x) relates Extrude 1 and Tag 1 (selection 1), and still after Part to add is clicked; clicking Part 1 removes it from the field (Part to add empty, the title turns to the error style) and no row is related; clicking Part 1 again puts it back (Part 1 x) and relates Tag 1 only, not Extrude 1",
+  "tg216-purposes": "the dialog opened on Form (the purpose last committed on the account); the purpose list is Frame, Form, PCB holes, Standard content; Escape leaves no feature",
+  "tg216-ok-empty": "it opened on Frame (the account's last committed purpose) with Sketch profile empty; \u2713 with nothing picked does nothing: the dialog stays open, red, no feature",
+  "tg216-form-ok": "Form with Part to add Part 1 and Sketch for flat view Sketch 1: \u2713 gives Tag 1 OK; Part 1 unchanged (6 faces, 12000 mm\u00b3)",
+  "tg216-form-no-sketch": "Form with only Part to add Part 1 is not red; \u2713 gives Tag 1 OK (no flat view sketch needed)",
+  "tg216-form-remove-same": "Part 1 in both Part to add and Part to remove turns both fields red; \u2713 gives Tag 1 ERROR FORMED_TAG_FORM_SELECT_DIFFERENT_PARTS",
+  "tg216-form-mc": "the corner (40, 30, 10) clicked in Form origin mate connector fills it with 'Mate connector'; \u2713 gives Tag 1 OK",
+  "tg216-frame-ok": "Frame with Sketch profile Sketch 1 (Standard and Description empty, Show default points on): \u2713 gives Tag 1 OK",
+  "tg216-frame-texts": "Standard ISO and Description 'Rail 20x20' are kept: \u2713 gives Tag 1 OK, and the re-edit shows both texts",
+  "tg216-frame-add-column": "Add Column adds a row '? = ?' with Header and Value fields (and a CLEAR); the dialog turns red and \u2713 gives Tag 1 ERROR FRAME_TAG_PROFILE_HEADER_EMPTY",
+  "tg216-frame-points-off": "Show default points unticked; \u2713 gives Tag 1 OK",
+  "tg216-escape": "Form with Part 1 picked, then Escape: no Tag feature, Part 1 unchanged",
+  "tg216-delete": "Tag 1 deleted from its context menu: the list is back to Sketch 1 and Extrude 1, Part 1 unchanged"
  }
 }

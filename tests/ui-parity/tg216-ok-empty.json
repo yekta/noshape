@@ -1,0 +1,55 @@
+{
+ "name": "tg216-ok-empty",
+ "about": "block (Sketch 1, Extrude 1 makes Part 1): Tag opened, \u2713 at once with nothing picked (the state). Live: it opened on Frame (the account's last committed purpose) with Sketch profile empty; \u2713 with nothing picked does nothing: the dialog stays open, red, no feature",
+ "area": "part-studio",
+ "source": "live: depth batch 216 (Tag), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ],
+ "remembered": {
+  "tag": {
+   "": {
+    "tagPurpose": "FRAME"
+   }
+  }
+ }
+}
