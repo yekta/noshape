@@ -767,7 +767,7 @@ impl DrawingEditor {
                 .child(crate::ui_script::mark(field(&d.prefix, Some(80.), 30.), || "field:Prefix".into()))
                 .child(crate::ui_script::mark(value_combo, || "field:Quantity".into()))
                 // Live drawing-hole-callout-panel: "Tolerance: <type>".
-                .child(crate::ui_script::mark(div().id("dp-tol-tip"), { let t = format!("Tolerance: {tol}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Tolerance: {tol}"))).child(pbutton("dp-tol", tol_icon, 45., tol_items.clone(), false)))
+                .child(crate::ui_script::mark(div().id("dp-tol-tip").debug_selector(|| "dp-tol-tip".into()), { let t = format!("Tolerance: {tol}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Tolerance: {tol}"))).child(pbutton("dp-tol", tol_icon, 45., tol_items.clone(), false)))
                 .child(crate::ui_script::mark(crate::ui_script::mark(div().id("dp-units-tip"), || "button:Dimension units".into()), || "dropdown:Units".into()).tooltip(crate::ui::tooltip("Dimension units")).child(pbutton("dp-units", div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(ink).child(unit_label).into_any_element(), 60., unit_items, false)))
                 .child(crate::ui_script::mark(field(&d.suffix, Some(80.), 30.), || "field:Suffix".into()))
         };
