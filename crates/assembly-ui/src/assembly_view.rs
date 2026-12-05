@@ -985,8 +985,12 @@ impl AssemblyView {
             }
             if s.kind.matched() {
                 match analysis::matched_targets(&self.result, &asm, &pat, &self.units(cx)) {
-                    Ok(t) => asm.sync_matched_pattern(id, t),
-                    Err(_) if s.kind == PatternDialogKind::Replicate => asm.sync_matched_pattern(id, Vec::new()),
+                    Ok(t) => {
+                        asm.sync_matched_pattern(id, t);
+                    }
+                    Err(_) if s.kind == PatternDialogKind::Replicate => {
+                        asm.sync_matched_pattern(id, Vec::new());
+                    }
                     Err(_) => {}
                 }
             } else {

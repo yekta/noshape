@@ -10560,7 +10560,6 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
     carry_text_box(sk, c, ids);
     carry_free_line(sk, c, ids);
     mirror_second_line(sk, c, ids);
-    place_second_curve(sk, c, ids);
     let light = if centers.is_empty() { what_moves(sk, c, ids) } else { centers };
     let report = sk.solve_with(&noshape_sketch::SolveOptions { light, ..Default::default() });
     if !report.is_solved() && !sk.solved_beside_conflicts(&before, ids) {
@@ -10789,60 +10788,6 @@ fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId>
         }
     }
     vec![*second]
-}
-
-/// A curve placed before the solve as live places it: Concentric carries the second whole onto the first's centre
-/// (live cc153-concentric-arc-circle: an arc keeps its radius and params); Equal from a circle or arc gives an arc the
-/// other's radius about its own centre, params kept (cc153-equal-arc-circle); a Coincident point lands on the curve's
-/// nearest point (cc153-coincident-point-ellipse).
-fn place_second_curve(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
-    let &[first, second] = ids else { return };
-    let pinned = |sk: &Sketch, x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
-    let center = |sk: &Sketch, x: EntityId| sk.entity(x).and_then(|e| e.center()).and_then(|p| Some((p, sk.point(p)?)));
-    // (Its points shared with another curve: the solve places it.)
-    let shared = |sk: &Sketch, x: EntityId| sk.entity(x).is_some_and(|e| { let pts = e.point_refs(); sk.entities().any(|o| o.id != x && o.point_refs().iter().any(|p| pts.contains(p))) });
-    match c {
-        ConstraintTool::Concentric => {
-            let (Some((_, to)), Some((_, from))) = (center(sk, first), center(sk, second)) else { return };
-            let Some(e) = sk.entity(second) else { return };
-            let pts = e.point_refs();
-            if pts.iter().any(|p| pinned(sk, *p)) || pinned(sk, second) || shared(sk, second) {
-                return;
-            }
-            for p in pts {
-                if let Some(q) = sk.point(p) {
-                    let _ = sk.set_point(p, q + (to - from));
-                }
-            }
-        }
-        ConstraintTool::Equal => {
-            let mover = equal_mover(sk, first, second);
-            let other = if mover == first { second } else { first };
-            let (Some(Curve2::Arc { radius, .. }), Some((_, ctr))) = (sk.curve(mover), center(sk, mover)) else { return };
-            let r = match sk.curve(other) {
-                Some(Curve2::Arc { radius, .. } | Curve2::Circle { radius, .. }) => radius,
-                _ => return,
-            };
-            let Some((a, b)) = sk.endpoints(mover) else { return };
-            if radius <= 0.0 || pinned(sk, a) || pinned(sk, b) || shared(sk, mover) {
-                return;
-            }
-            for p in [a, b] {
-                if let Some(q) = sk.point(p) {
-                    let _ = sk.set_point(p, ctr + (q - ctr) * (r / radius));
-                }
-            }
-        }
-        ConstraintTool::Coincident => {
-            let (point, curve) = if is_point(sk, first) { (first, second) } else { (second, first) };
-            if !is_point(sk, point) || is_point(sk, curve) || pinned(sk, point) || what_moves(sk, c, ids) != [point] {
-                return;
-            }
-            let (Some(q), Some(k)) = (sk.point(point), sk.curve(curve)) else { return };
-            let _ = sk.set_point(point, k.closest(q).1);
-        }
-        _ => {}
-    }
 }
 
 /// Two lines constrained, the second free of everything else: it moves as live moves it before the solve (live2
@@ -15768,6 +15713,13 @@ mod tests {
         let pt = sk.add_point(mm(40.2033, 5.0943));
         run(&mut sk, ConstraintTool::Coincident, &[pt, ell]);
         assert!(near(sk.point(pt).unwrap(), 33.6966, 11.8521), "{}", sk.point(pt).unwrap() / 1e-3);
+        let mut sk = Sketch::new();
+        let arc = sk.add_arc(mm(60.1673, 4.7438), mm(70.2181, 10.0508), mm(50.1165, 10.0508));
+        let pt = sk.add_point(mm(45.1599, 25.1959));
+        run(&mut sk, ConstraintTool::Midpoint, &[pt, arc]);
+        let (ctr, a, b) = arc_pts(&sk, arc);
+        assert!(near(sk.point(pt).unwrap(), 53.4432, 13.9074), "point onto the circle: {}", sk.point(pt).unwrap() / 1e-3);
+        assert!(near(ctr, 60.1673, 4.7438) && near(a, 58.1202, 15.9238) && near(b, 50.1165, 10.0508), "start swung round: {ctr} {a} {b}");
         let mut sk = Sketch::new();
         let ell = sk.add_ellipse(mm(20.1017, 15.0074), mm(15.1451, 0.0), 7.1595e-3);
         let line = sk.add_line(mm(0.0, 30.1525), mm(40.2033, 30.1525));
