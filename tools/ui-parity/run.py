@@ -233,7 +233,13 @@ def live_pointer_from(live):
         out += [last] * (n - len(out))
         out[n - 1] = last
         timed = (s.get("liveTiming") or {}).get("at") if isinstance(s.get("liveTiming"), dict) else None
-        last = xy((s.get("pointer") or {}).get("at") if isinstance(s.get("pointer"), dict) else None) or xy(s.get("at")) or xy(timed) or last
+        # With the keyboard in a drawing's iframe the recorder's pointer is stale: its top-window mousemove listener
+        # never sees the moves inside the iframe (dp142-tol-back-none s14: "(830, 33)" on the navbar, the pointer on
+        # the palette); the last click is where it rests.
+        focus = (s.get("state") or {}).get("focus") if isinstance(s.get("state"), dict) else None
+        in_iframe = isinstance(focus, dict) and focus.get("tag") == "iframe"
+        parked = None if in_iframe else xy((s.get("pointer") or {}).get("at") if isinstance(s.get("pointer"), dict) else None)
+        last = parked or xy(s.get("at")) or xy(timed) or last
     return out
 
 
