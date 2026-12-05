@@ -32,49 +32,37 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-56 (12-05 05:12)
-- QUEUED 02e0fdb6 (05:0x, 5 commits): abdf516297 crossed mate limits, 45f804fdbe Tag Sketch profile, d91c13475d Tag row
-  tooltip, 9b9e79187a TICKETS, 3934d45183 P0 Windows arc-reach stale pick (viewport.rs picks_after_frame/frame_behind +
-  on_pick re-ask on stale layout; test a_click_after_a_camera_move_picks_in_the_new_view: [Plane(Top)] without the fix
-  as CI, 36/36 with it; the re-ask branch never printed in traces). Lead told. If Windows CI fails again: trace on_pick
-  Click (layout_epoch, adopt path, shown_sketch_hover_id's pick_at_pointer_without on the stale pick_cache).
-- UNCOMMITTED in worktree psui (on top of the queued stack), qa rows (TICKETS 48d1f00473):
-  - DRW-CELL-FIELDS-HIDDEN: drawing_cell_panel.rs marks "field:Text height" and "button:Horizontal/Vertical alignment"
-    (the runner found none); drawing_view.rs: Undo does nothing while Panel::Cell is open (live cell139-bold-undo s9,
-    the only live take with Ctrl+Z there) + test ctrl_z_with_a_cells_panel_open_changes_nothing (drawing_ui_tests.rs,
-    PASSES, fx20); tools/ui-parity/run.py strips \L\l\O\o\K\k from live's table text (cell139-underline-strike:
-    "{\L\K}" is codes only), test_compare.py OK.
-  - DRW-DIM-PALETTE-FIELDS: drawing_palette.rs marks field:Prefix/Suffix/Quantity/Text above/Text below;
-    drawing_ui_state.rs leaves a dimension's symmetric "±…" out of its dumped text (live
-    drw-dimension-tolerance-symmetrical reads "1.57" with ±.01 on). Open: the "(in) units panel open over it",
-    dp142-tol-back-none s14 (Tolerance menu None closes ours' palette), sym-abc/-negative behaviour: see r94.
-  - CONFIG-FOCUS fa143: appearance.rs refilter_colour/put_colour_field + AppearanceEdit.typed: a refused key leaves the
-    text before it with its selection (abc over 157 -> 157 selected; GGGGGG -> hex stays), a paste keeps its allowed
-    chars; test a_colour_field_refuses_a_key_it_cannot_take (sketch_ui_tests.rs). fx21 (appearance tests, vibex8,
-    ~/tmp/psui/fx21.txt, log /root/psui-scratch/fx21.log) was running at 05:12: check it first.
-  - Not started: VARIABLE-STUDIO-INSERT vs-insert-twice: live reopens the Insert dialog with Variable Studio 1
-    unticked (vs-insert-twice s10, vs-chain s20: 2/2), ours ticks from current_ref (variable_insert.rs:76); before
-    changing InsertTarget::Studio rows to open unticked, check the row click handler doesn't insert twice.
-    vi145-tab-delete: ours' tab_users covers insert_into_all, so why no modal: see r94.
-  - DELETE-FACE-FILLET-TOOLTIP: live REQUESTS 12-05 05:06 filed (pointer left on the row after Type > Heal; no other
-    checkbox shows one). df144-pick-twice s11: live's 2nd click on the deleted face empties the field, ours adds a
-    face of the healed preview (picks against the preview): not started.
-  - sp147-presel: ours' face click right after "f" selects nothing (s3): likely the stale pick the P0 fixes; see r94.
-  - cf137 focus rows: need r94 output.
-- r94 replay running (bg, started ~05:05, vibex9; lists ~/tmp/psui/list-q6a.txt = cell139+dp142, list-q6b.txt =
-  df144, sp147-presel, vi145 x2, cf137 x5, fa143 x3): /root/psui-scratch/r94.log, vibex9 ~/tmp/psui/r63-q6a|q6b/.
-  It synced before the appearance change (fa143 there = old code). Then commit per row, fx16 full libs, land.sh.
-- r93 replay (fy, build of the stack minus the P0): 20/32. pl134/sl134-limits-inverted s22 STILL differ
-  (transform live -45 / ours -50; live 30 / ours 10): abdf516297 doesn't give live's pose, look again. fz part's score
-  in /root/psui-scratch/r93.log / vibex9 ~/tmp/psui/r63-fz/score.log.
-- fa113-face-toggled/-two-faces s8 undo: ours, a graphics click doesn't change the Appearance dialog's faces at all (no
-  code path), so /root/psui-scratch/apundo.patch (Undo on a faces change) is not enough: first make the click toggle
-  the face in EditTarget::Faces, then Undo follows.
-- Still open from r91/r92: tg166-tag-reedit / -transform-rolled-back s1 focus live "Part to add" ours "Sketch profile";
-  lf115-surface-normal s7 focus none; cs105-tol-small s31 "2.621e-4 mm" vs "0.028 mm"; cfg46 x2 s11 message twice in
-  live; fl91 x2 / sw93-twist-flip s27 titleState live error (sw93: Twist on a flipped path fails live, Sweep path red:
-  likely evaluator, core/skasm). vp136 s18/s8: left (lead ruling).
-- Lead: leave the scale-on-OK dropdown click-through as is. vp136-orientation-iso s5 EDGE: left (lead).
-- Crate tests on vibex8 (~/agents/psui; keep <20 GB); a stale render build there once needed renderer.rs touched.
-  fx*.sh scripts in /root/psui-scratch (fx16 = targeted + full libs, fx19 = P0 tests xN). Replays: r65.sh on vibex9.
-- bo128 diffs: wall-*/pin-* s12 = SKETCH-CAP-FACE-FRAME-ORIGIN (core); cross-/sphere-sub s26 = live lagging a tab click.
+## RESUME HERE: NOW-57 (12-05 06:26)
+
+02e0fdb6 (Windows stale-pick P0 + 4-commit stack) LANDED 05:59. Worktree /root/projects/noshape-wt/psui (branch on
+origin/main + 02e0fdb6), qa's six rows (TICKETS 48d1f00473):
+
+Committed, not landed (5): 18a05c9d86 cell panel names + Ctrl+Z (cell139), dada913910 dim palette fields + main-value
+text (dp142), 05ab409bad Appearance colour boxes refuse keys (fa143), 8106761e8d Insert Variable Studio opens unticked
+(vi145-vs-insert-twice; DialogState.held), 95a7855408 Delete face reclick on the healed corner (df144-pick-twice s11;
+preview_hides now takes a Reference + position, before_held_face_under; test a_deleted_fillet_face_clicked_again).
+
+Uncommitted (commit per row after fx25):
+- drawing_view.rs Undo gate now `cell_panel_sel().is_some()` (was Panel::Cell: wrong state, r94 still unbolded);
+  cell_panel_sel pub(crate); test ctrl_z_with_a_cells_panel_open_changes_nothing updated. -> amend into cell139 commit.
+- drawing_cell_panel.rs: Text height Enter applies + reformats "0.2000", bad value ("0","abc","-1") puts the cell's
+  back (cell_panel_height_text). cell139-height-*.
+- drawing_ui_state.rs: a dimension's recorded text drops its above/prefix/suffix/below words (dp142-prefix-blur;
+  live drw-dimension-prefix-suffix reads "1.575" too); test a_dimensions_own_texts_are_not_in_its_reading.
+- drawing_palette.rs: debug_selector dp-tol-tip + test the_tolerance_button_opens_its_list_after_a_tolerance_entered
+  REPRODUCES dp142-tol-back-none s14 (ours: click on "Tolerance: Symmetrical" after .01+Enter closes the palette;
+  same click coords as the first open). Cause not found yet; see if the test fails, then debug.
+- feature_dialog.rs: dialog checkboxes show their label as tooltip, ROW_TIP_DELAY (live answered tip296: every
+  checkbox, 60-85 ms, label and box). Test ps_audit_feel_tests a_dialog_checkbox_shows_its_label_as_a_tooltip.
+  DELETE-FACE-FILLET-TOOLTIP: also check df144 states after Type > Heal (live: up with no pointer move).
+
+Runs in flight (results on hosts if the session died; local task ids are lost):
+- fx24 (vibex8): clippy part-studio-ui + full part-studio-ui lib -> vibex8 ~/tmp/psui/fx24d.txt, fx24.txt.
+  Synced BEFORE the tooltip edit? No: synced 06:10 with tooltip + test included. Earlier fx24 run was killed.
+  Earlier: drawing-ui 217 ok, variable-studio-ui 16 ok, clippy clean (05:43).
+- fx25 (vibex9, should have been vibex8): clippy drawing-ui + palette/ctrl_z/own_texts/cell tests -> vibex9
+  ~/tmp/psui/fx25c.txt, fx25.txt.
+- r95 (vibex9): q6b replay -> ~/tmp/psui/r63-q6b/score.log. r94 q6a (05:59): 17/24, the diffs above.
+Then: commit, rerun q6a (r65 10 q6a), fx full libs, land.sh. Not done: cf137 focus rows (need q6b), sp147-presel,
+fa143-r-neg s5 (live focus none right after the menu click, field after 1.5 s: timing, low).
+Older: pl134/sl134 s22 pose, fa113 face-click toggle, tg166 s1 focus, lf115, cs105, cfg46.
