@@ -8,15 +8,13 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
-**STATE 12-05 01:3x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq / qa-gpffix3 / qa-retake127,
-cut lines and suites/uipdepq-1204/run.log. Done 12-04: v0.4.84 cut + smoke; depth 127-136 filed (TICKETS 1581d16147, retags b17b13a170
-dbdc811dc0 4d5d5fd045); measure rerun 4 20/20 (MEASURE-MC-PLUS-PART verified c7430f97e0). (a) v0.4.85 GO/NO-GO by 04:50 on the newest
-3-platform green (4ccf2687 checked: compat/4ccf2687.txt, user docs ALL-SAME vs 0.4.84; DIFFs: hat15 vs 0.4.43 (old), bop-pairs-gpf-5267
-9.34 -> 8.67 s = core's fix, Shell 4 now Ok as live 11-03); cut timers qa-cut-0345/0450 write the verdict lines. (b) qa-gpffix3
-(bin/gpffix2.sh 4ccf26879b): core ef37df8d (88d187c722) per-feature A/B vs 0.4.83 and 0.4.84 on vibex8 -> compat/gpffix.txt GPFFIX-DONE
--> core + lead (target Shell 3 ~3.7 s; the 23:31 lines are pre-fix: b17b13a17 is qa's docs commit). (c) qa-depq: run-1957 (203 takes,
-137-158) parts 2-3 on vibex9 till ~03:30 -> score (bin/uipwhy.py, bin/uipat.py), TICKETS, owners; regex now 137-169 (next pass).
-(d) qa-retake127: live 54d47d6b's 6 re-takes on its first green -> TAKES-127-136 row.
+**STATE 12-05 04:5x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq / qa-retake127 (done),
+cut lines and suites/uipdepq-1204/run.log. Done 12-05: v0.4.85 GO on 4ccf26879b (sent 04:25; the 04:50 timer agrees: SPEED OK 195
+docs, user docs as 0.4.84); gpf re-check (compat/gpffix.txt: Shell 3 3885 ms vs 0.4.83 3888, Shell 4 now Ok ~4 s; core + lead told);
+depth 137-158 filed (130/203, TICKETS 48d1f00473; skasm, core, live told; psui's rows via the lead, psui was >200k); TAKES-127-136
+verified 6/6. The 02:00 nightly speed window FAILED (vibex7 unreachable). (a) qa-depq run-0452: 181 takes on green 30e3d19d4 (regex
+now 137-199, done.txt skips run takes) on vibex9 -> score (bin/uipwhy.py; bin/uipat.py, W=20000 for wide output), TICKETS, owners.
+(b) Re-check REVOLVE-AXIS-NORMAL when core lands it. (c) 16:50 cut verdict by the qa-cut timers.
 
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
