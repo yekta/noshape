@@ -32,22 +32,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-52 (12-05 00:42)
-- QUEUED d5e164efc5 (13 commits, folds 30f8a243/fd02b915; the f3b2ac43 stack landed as 83506da4a5): MATERIAL-SEARCH-ESCAPE,
-  LIMIT-RED-WHILE-TYPING (+ limit fields "error" on Enter), TAG-HEADER-TOOLTIP, DRW-VIEW-PROPS-FIELDS + SCALE-ON-OK
-  (+ preview scale labels out of the recorder, vp-orient on a projected view clears the selection), TAG-FORM-RELATED-ROW
-  (live tg166), mf132 focus label, tg110-align-point (sketch.rs shown_sketch_hover_id: a whole-sketch field reaches a
-  shown sketch's points/curves; GPU test fails without it), tg110-suppress (Tag row menu: no Edit Sketch / Show
-  dimensions / Zoom), tg110-form-add-flat (flatFormSketch no pick limit as std; core row TAG-FORM-TWO-FLAT-SKETCHES for
-  std's >1 error, wording needs live), tg166-tag-reedit/-transform-rolled-back seeded remembered Tag purpose Form.
-  TICKETS rows marked fixed. Lead told up to 30f8a243; tell it about the rest.
-- Replay r90 (vibex9 00:37, binary before the tg110/flat/seed fixes): 6/18. Still open, not yet looked at:
-  pl134/sl134-limits-inverted s22 .dialog.ok live "disabled" ours "enabled" (crossed limits on Enter disable OK?);
-  vp136-projected-suppress-alignment s18 selection live 0 ours 1; vp136-scale-ratio s8 selection[0].kind live EDGE
-  ours VIEW; tg166-frame-pick s4 .dialog.ok live disabled ours enabled. Expected fixed by the new commits: tg110 x3,
-  tg130-form-parts s12, tg166-transform-after-tag s12, tg166-tag-reedit/-transform-rolled-back s1 (seed).
-- Next: rerun `r65 10 fx` on vibex9 after the land (script /root/psui-scratch/resp/r65.sh, list on host), diagnose the
-  four open diffs above.
+## RESUME HERE: NOW-53 (12-05 02:0x)
+- QUEUED 00f6bc67 (7 commits on main; folds d5e164efc5's rest): + pl134/sl134 s22 (crossed limits: recorded ✓ off,
+  assembly_ui_state), tg166-frame-pick s4 (feature dialog dropdown: re-picking the shown option is no edit, ✓ stays
+  off; test a_tags_purpose_picked_again_leaves_ok_off), TICKETS duplicate TAG-FOCUS-AFTER-COLUMN-CLEAR row dropped.
+- vp136-projected-suppress-alignment s18 / -scale-ratio s8: live's selection re-resolve after the preview regen (VIEW ->
+  the right-clicked EDGE or nothing), same as orientation-iso s5: left (lead's ruling).
+- Replays queued on vibex9 behind qa's depth run (~03:30): r91 = `r65 10 fy` (fx 18 + et112/fa113/lf115 focus takes +
+  bs101-magnitude cs105-tol-small ec73-side-face fl47 x2 cfg46 x2 sw93-none; log /root/psui-scratch/r91.log), r92 =
+  `r65 10 fz` (18 takes of open psui TICKETS rows that look fixed in code: gu78, bs101, cs105, ft103, iso72, fv51, fl91,
+  sw93, tg110-col-clear; log r92.log). Close every row whose takes match; diagnose what still differs.
+- FEATURE-LIST-FOLDER-CLICK: folder half fixed in code (select_folder); the hover-tooltip half (fl47-reorder s19) is
+  live's no-mouseenter after a drop: leave.
 - vibex8 psui-p0 target can go (rm ~/agents/psui-p0/target).
 - Lead: leave the scale-on-OK dropdown click-through as is. vp136-orientation-iso s5 EDGE: left (lead).
 - Crate tests on vibex8 (~/agents/psui; keep <20 GB). fx*.sh scripts in /root/psui-scratch.
