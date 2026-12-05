@@ -26,6 +26,18 @@
   "sn187-intersection": "the line started at (25.8, 20.6) by the crossing (25, 20) takes a MIDPOINT of one crossing line (the crossing is both lines' midpoint), not two COINCIDENTs; drawn straight up it adds VERTICAL.",
   "sn187-shift-no-snap": "with Shift held the line starts where clicked, (30.8, 10.6), not on the end (30, 10): no constraint (the HORIZONTAL is the first line's).",
   "sn187-tangent-from-arc": "the line from the arc's end to about 1 degree off its tangent is pulled onto the tangent: COINCIDENT + TANGENT, its end moves from (39.8, -7.4) to (39.1, -7.7).",
-  "sn187-spline-end": "the line started at (40.8, 10.6) snaps onto the spline's end (40, 10): a COINCIDENT (the other two are the spline's own)."
+  "sn187-spline-end": "the line started at (40.8, 10.6) snaps onto the spline's end (40, 10): a COINCIDENT (the other two are the spline's own).",
+  "sn200-ellipse-curve": "the start lands on the ellipse at (31.12, 19.92) ((dx/15.15)^2 + (dy/7.16)^2 = 1.00) with a COINCIDENT; the line ends (45.16, 30.15).",
+  "sn200-spline-point": "the start snaps onto the spline's through point (30.01, 20.24) with a COINCIDENT (4 COINCIDENT in all).",
+  "sn200-polygon-corner": "the hexagon came out flat-sided at x 10.19 (corners (10.19, \u00b15.88)), so (10, 0) is its side's midpoint; the start snaps there, (10.19, 0), with one more COINCIDENT (4 in all), not to a corner.",
+  "sn200-rect-edge-mid": "the start snaps to the top edge's midpoint (15.01, 20.24) with a MIDPOINT.",
+  "sn200-end-2p5": "2.5 mm off the end there is no COINCIDENT: the start stays at x 32.22 but its y is pulled to the end's 10.05 with a HORIZONTAL between the start and the end (2 HORIZONTAL in all; the new line is not horizontal).",
+  "sn200-end-4": "4 mm off the end nothing snaps: the start stays at (33.32, 12.53), no constraint on the new line.",
+  "sn200-near-vertical": "runs of 0.8 and 1.6 mm over 30 come out VERTICAL (x 10.19 and 20.10); the 3.2 mm one stays slanted (30.01 to 33.32); each start at y 0 gets a HORIZONTAL to the Origin (3).",
+  "sn200-rise-5": "neither line is HORIZONTAL (rises 5.09 and 4.41 mm); the first starts on the origin (COINCIDENT), the second's start (0, 10.05) is VERTICAL to the Origin.",
+  "sn200-end-on-circle": "the end lands on the circle at (27.27, 27.09) (9.91 from the centre, r 9.91) with a COINCIDENT; the start COINCIDENT on the origin.",
+  "sn200-tangent-end": "the end near the circle's bottom gets COINCIDENT and TANGENT: it ends at (19.97, 10.33), the tangent point, and the line tilts to (0, 10.60)-(19.97, 10.33) rather than staying level; the start is VERTICAL to the Origin.",
+  "sn200-construction-end": "the start snaps onto the construction line's end (30.01, 10.05) with a COINCIDENT; the new line came out construction too (q with the line selected also left construction mode on).",
+  "sn200-origin-axis": "the start at x 0.6 is pulled onto x 0 with a VERTICAL to the Origin: (0, 20.24)-(20.10, 30.15)."
  }
 }
