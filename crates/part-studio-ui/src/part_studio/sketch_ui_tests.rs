@@ -9858,6 +9858,31 @@ fn escape_on_a_dialog_takes_its_configured_field_away(cx: &mut TestAppContext) {
     assert_eq!(configured(cx), 1, "kept in Configure features mode");
 }
 
+/// Live cfg46-pin-switch s2-s17: a List alone and unconfigured shows "No features are configured" with the hint under it;
+/// a Checkbox input added beside it, each shows the heading alone, read "<note> / <note>".
+#[gpui::test]
+fn each_unconfigured_input_shows_its_note_and_the_hint_only_alone(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "cfg-notes", &[("width", "30 mm")]);
+    let message = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["message"].as_str().map(str::to_string)
+    };
+    view.update(cx, |v, cx| {
+        v.edit_config("Configure", cx, |ps| {
+            noshape_ops::config::add_input(ps, "List");
+        });
+        v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Configurations);
+        cx.notify();
+    });
+    assert_eq!(message(cx).as_deref(), Some(crate::part_studio::config_panel::NO_FEATURES_CONFIGURED_HINT), "the List alone");
+    view.update(cx, |v, cx| {
+        v.edit_config("Configure", cx, |ps| {
+            noshape_ops::config::add_input(ps, "Checkbox");
+        });
+    });
+    assert_eq!(message(cx).as_deref(), Some("No features are configured / No features are configured"), "a Checkbox beside it");
+}
+
 /// Qa CONFIG-FILTER-HELP-STILL-POINTER (live workflows-1123 06 s2-s4): the pointer resting on the Configurations panel's
 /// filter box shows "Filter inputs" beside it, then the supported filters 400 px wide, centred 3 px under it.
 #[gpui::test]

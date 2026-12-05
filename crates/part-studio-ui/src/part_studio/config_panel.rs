@@ -358,7 +358,7 @@ impl PartStudioView {
             RightPanel::Appearance => self.render_appearance_panel(cx),
             RightPanel::Variables => self.render_variables(window, cx),
             RightPanel::Configurations => {
-                self.ui.cfg_note = None;
+                self.ui.cfg_note.clear();
                 self.render_configurations(window, cx)
             }
             RightPanel::CustomTables => self.render_custom_tables(cx),
@@ -1459,7 +1459,7 @@ impl PartStudioView {
         let pal = p();
         let usages = self.variable_usages(id, cx);
         if usages.is_empty() {
-            self.ui.cfg_note = Some(NO_FEATURES_CONFIGURED);
+            self.ui.cfg_note.push(NO_FEATURES_CONFIGURED);
             return section.child(
                 div().pt(px(5.)).pr(px(5.)).child(
                     v_flex()
@@ -1909,9 +1909,10 @@ impl PartStudioView {
                     );
                 }
                 if columns.is_empty() {
-                    // A List's note says how to configure; a Checkbox's is the heading alone (live config-checkbox-toggle).
-                    let list = matches!(input.kind, ConfigInputKind::List { .. });
-                    self.ui.cfg_note = Some(if list { NO_FEATURES_CONFIGURED_HINT } else { NO_FEATURES_CONFIGURED });
+                    // A List's note says how to configure while it is the only input; a Checkbox's, or one beside other
+                    // inputs, is the heading alone (live config-checkbox-toggle, cfg46-pin-switch s10).
+                    let list = matches!(input.kind, ConfigInputKind::List { .. }) && studio.configuration.inputs.len() == 1;
+                    self.ui.cfg_note.push(if list { NO_FEATURES_CONFIGURED_HINT } else { NO_FEATURES_CONFIGURED });
                     section = section.child(
                         div().pt(px(5.)).pr(px(5.)).child(
                             v_flex()
