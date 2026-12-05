@@ -2281,7 +2281,14 @@ impl SketchEditor {
     fn held_snap(&self, sk: &Sketch, p: DVec2, ctx: &InferenceContext, prev: &Inference) -> Option<Inference> {
         // (A point's horizontal / vertical too: live sketch-rclick-line-circle-menu, the origin's 9.4 px off, let go.)
         let own_band = is_alignment(prev) || matches!(prev.constraints.as_slice(), [AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine]);
-        let wide = InferenceContext { snap_radius: self.world_per_px * if own_band { BAND_HOLD_PX } else { HOLD_PX }, ..ctx.clone() };
+        let hold = if own_band { BAND_HOLD_PX } else { HOLD_PX };
+        // A slanted direction's reach grows with the radius squared: held as much wider as a point, not that squared
+        // (live sn187-arc-end: a line from an arc's end 6.8° off its radius at 65 px isn't radial).
+        let slanted = prev.reference.is_some_and(|a| (prev.position - a).abs().min_element() > 1e-12);
+        let turning = matches!(prev.kind, InferenceKind::Perpendicular | InferenceKind::Parallel | InferenceKind::Tangent);
+        let angular = slanted && turning && is_direction_line(prev);
+        let hold = if angular { (hold * INFERENCE_PX).sqrt() } else { hold };
+        let wide = InferenceContext { snap_radius: self.world_per_px * hold, ..ctx.clone() };
         let metric = self.screen_metric();
         let seen = |v: DVec2| metric.as_ref().map_or(v.length(), |m| m.len(v));
         // (A point's square: its larger screen coordinate.)
