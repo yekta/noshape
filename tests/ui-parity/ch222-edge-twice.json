@@ -1,0 +1,110 @@
+{
+ "name": "ch222-edge-twice",
+ "about": "block (40 x 30 x 10, Part 1): Chamfer, the front top edge clicked twice (the field, the preview), Escape. Live: Chamfer opened at Measurement Offset, Chamfer type Distance and angle, Distance 2 mm, Angle 45 deg (remembered). Clicking the front top edge a second time takes it out of the field: Entities to chamfer turns empty. Escape leaves Part 1 at 12000 mm³.",
+ "area": "part-studio",
+ "source": "live: depth batch 222 (Chamfer interaction), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Chamfer"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "once"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "twice"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ],
+ "remembered": {
+  "chamfer": {
+   "": {
+    "chamferMethod": "FACE_OFFSET",
+    "chamferType": "OFFSET_ANGLE"
+   },
+   "length:Millimeter": {
+    "width": "2 mm"
+   }
+  }
+ }
+}

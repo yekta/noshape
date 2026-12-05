@@ -1,5 +1,5 @@
 {
- "source": "live batch 53 (lead 12-01: Chamfer types, the next thinnest in ps-coverage-audit after Helix and External thread)",
+ "source": "live batch 53 (lead 12-01: Chamfer types, the next thinnest in ps-coverage-audit after Helix and External thread); live 12-05 18:04-18:19 UTC (batch 222: edge twice, corner, face then edge, preselect; Distance and angle remembered) and 20:14-20:28 UTC (batch 224: Equal distance set by the first take, drags from the chamfer face and the edge change nothing), start block, lanes 2 and 4",
  "start": "block (tests/ui-parity/starts.json): 40 x 30 x 10 mm, x 0..40, y 0..30, z 0..10; most chamfers on its top front edge (20, 0, 10)",
  "note": "volumes (mm³), faces, edges from FS reads; params from /features; dialogError lists the fields live drew red (an empty list: only the title)",
  "takes": {
@@ -1141,6 +1141,21 @@
      "ok": "disabled"
     }
    ]
-  }
+  },
+  "ch222-edge-twice": "Chamfer opened at Measurement Offset, Chamfer type Distance and angle, Distance 2 mm, Angle 45 deg (remembered). Clicking the front top edge a second time takes it out of the field: Entities to chamfer turns empty. Escape leaves Part 1 at 12000 mm³.",
+  "ch222-corner-three": "Distance and angle, 2 mm at 45 deg, on the three edges at the corner (40, 0, 10). On ✓ Part 1 is 11845.33 mm³ with 10 faces.",
+  "ch222-face-then-edge": "The top face fills the field as 'Face of Extrude 1'. Clicking its front edge adds 'Edge of Extrude 1' next to it. On ✓ (Distance and angle, 2 mm at 45 deg) all four top edges are chamfered: Part 1 is 11730.67 mm³ with 10 faces.",
+  "ch222-preselect-two": "Two edges clicked before Chamfer are dropped. The dialog opens with Entities to chamfer empty (red), Distance and angle, Distance 1.9 mm (remembered). On ✓ Chamfer 1 has status ERROR, CHAMFER_SELECT_EDGES, and Part 1 stays 12000 mm³.",
+  "ch224-type-equal": "Chamfer opened at Chamfer type Distance and angle, Distance 2 mm, Angle 45 deg (remembered). Picking Equal distance removes Angle and keeps Distance 2 mm. On ✓ Part 1 is 11920 mm³ with 7 faces, and Equal distance becomes the remembered type.",
+  "ch224-drag-in": "Equal distance, 2 mm. A drag from the chamfer face (20, 1, 9) 3 mm into the block changes nothing: Distance stays 2 mm, both held and released (unlike Fillet, no handle there). On ✓ Part 1 is 11920 mm³.",
+  "ch224-drag-out": "A drag from the chamfer face (20, 1, 9) 1 mm outward changes nothing: Distance stays 2 mm, both held and released. On ✓ Part 1 is 11920 mm³.",
+  "ch224-drag-edge": "A drag from the edge point (20, 0, 10) 3 mm in changes nothing: Distance stays 2 mm, both held and released (the same drag moves Fillet's handle). On ✓ Part 1 is 11920 mm³.",
+  "ch224-two-edges-drag": "Front top and right top edges, 2 mm. The drag changes nothing. On ✓ Part 1 is 11862.67 mm³ with 8 faces.",
+  "ch224-drag-then-type": "The drag leaves Distance at 2 mm. Typing 1.5 sets Distance 1.5 mm. On ✓ Part 1 is 11955 mm³.",
+  "ch224-drag-escape": "The drag leaves Distance at 2 mm. Escape closes the dialog without creating a feature, and Part 1 stays 12000 mm³.",
+  "ch224-drag-undo": "The drag leaves Distance at 2 mm, and Ctrl+Z in the dialog leaves it at 2 mm too. On ✓ Part 1 is 11920 mm³.",
+  "ch224-reedit-drag": "Chamfer 1 at 2 mm (11920 mm³) re-edited opens at Equal distance, 2 mm. The drag changes nothing. On ✓ Part 1 stays 11920 mm³.",
+  "ch224-two-distances-drag": "Chamfer type Two distances shows Distance 1 and Distance 2, both 5 mm (their own defaults, not the 2 mm). The drag changes neither. Escape leaves Part 1 at 12000 mm³.",
+  "ch224-angle-drag": "Chamfer type Distance and angle shows Distance 2 mm and Angle 45 deg. The drag changes neither. Escape leaves Part 1 at 12000 mm³."
  }
 }

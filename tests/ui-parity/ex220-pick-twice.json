@@ -1,0 +1,104 @@
+{
+ "name": "ex220-pick-twice",
+ "about": "block (40 x 30 x 10, Part 1): Extrude, Solid tab, the top face clicked twice (the field, the preview), Escape. Live: Solid tab clicked (the dialog had opened on Surface). The top face fills the field as 'Face of Extrude 1' with Depth 25 mm. Clicking it again takes it out and the field turns empty. Escape leaves Part 1 at 12000 mm³.",
+ "area": "part-studio",
+ "source": "live: depth batch 220 (Extrude interaction), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Solid"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "once"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "twice"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ],
+ "remembered": {
+  "extrude": {
+   "": {
+    "bodyType": "SURFACE"
+   }
+  }
+ }
+}
