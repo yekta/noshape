@@ -6248,6 +6248,7 @@ impl SketchEditor {
                 let mut r = Ok(Default::default());
                 if self.xf_angle.abs() > 1e-12 {
                     r = sk.transform(&ids, Transform::Rotate { center: c, angle: self.xf_angle });
+                    drop_turned_levels(sk, &ids);
                 }
                 if r.is_ok() && (self.xf_scale - 1.0).abs() > 1e-12 && self.xf_scale > 0.0 {
                     r = sk.transform(&ids, Transform::Scale { center: c, factor: self.xf_scale });
@@ -6659,6 +6660,8 @@ impl SketchEditor {
     pub fn xf_arrow_dragged(&self) -> Option<PatternHandle> {
         match self.drag {
             Some(DragState::Handle(h @ (PatternHandle::MoveX | PatternHandle::MoveY))) if self.xf_grab.is_some_and(|(_, at)| at != self.xf_offset) => Some(h),
+            // The ring's angle box is focused while it is held (live tr171-ring-x s40: "45 deg", selected).
+            Some(DragState::Handle(PatternHandle::Rotate)) if self.tool == Tool::Transform && self.xf_angle.abs() > 1e-12 => Some(PatternHandle::Rotate),
             _ => None,
         }
     }
@@ -10551,6 +10554,29 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
     true
 }
 
+/// A turned selection's Horizontal and Vertical that no longer hold are removed (live tr171-ring-x: a horizontal line
+/// turned 45 deg keeps no constraint).
+fn drop_turned_levels(sk: &mut Sketch, ids: &[EntityId]) {
+    let moved: Vec<EntityId> = ids.iter().flat_map(|e| sk.entity(*e).map(|x| x.point_refs().into_iter().chain([*e]).collect::<Vec<_>>()).unwrap_or_default()).collect();
+    let span = |a: EntityId, b: Option<EntityId>| match b {
+        Some(b) => Some(sk.point(b)? - sk.point(a)?),
+        None => sk.endpoints(a).and_then(|(s, e)| Some(sk.point(e)? - sk.point(s)?)),
+    };
+    let broken: Vec<ConstraintId> = sk
+        .constraints()
+        .filter(|k| k.kind.entities().iter().any(|e| moved.contains(e)))
+        .filter(|k| match k.kind {
+            ConstraintKind::Horizontal { a, b } => span(a, b).is_some_and(|d| d.y.abs() > 1e-9 * d.length().max(1e-3)),
+            ConstraintKind::Vertical { a, b } => span(a, b).is_some_and(|d| d.x.abs() > 1e-9 * d.length().max(1e-3)),
+            _ => false,
+        })
+        .map(|k| k.id)
+        .collect();
+    for c in broken {
+        let _ = sk.remove_constraint(c);
+    }
+}
+
 /// Coincident on two lines moves the later-drawn one onto the other's line, whichever was picked first (live
 /// cn185-coincident-lines, -rev); a used or fixed later line stays and the earlier one moves.
 fn coincident_lines_by_drawing(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Option<[EntityId; 2]> {
@@ -12091,6 +12117,26 @@ mod tests {
         assert!(h == PatternHandle::CircularAngle && (shown - PI).abs() < 1e-12, "shown as 180°");
         assert!((at - DVec2::from_angle(a0 - PI * 0.64) * r * 1.4).length() < 1e-9, "{at:?}");
         let _ = &mut d;
+    }
+
+    /// Live tr171-ring-x: a horizontal line turned 45 deg about its start by the ring keeps its length and loses its
+    /// Horizontal: (10.19, 10.05)-(20.10, 10.05) to (10.19, 10.05)-(17.20, 17.06).
+    #[test]
+    fn a_turned_horizontal_line_drops_its_horizontal() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(mm(10.1885, 10.0508), mm(20.1017, 10.0508));
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+        ed.selection = vec![l];
+        ed.set_tool(Tool::Transform);
+        ed.apply_preselection(&mut d);
+        ed.xf_angle = 45f64.to_radians();
+        assert!(ed.apply_pattern(&mut d).changed);
+        d.sketch.solve();
+        let (s, e) = d.sketch.endpoints(l).unwrap();
+        let (s, e) = (d.sketch.point(s).unwrap() / 1e-3, d.sketch.point(e).unwrap() / 1e-3);
+        assert!((s - v(10.1885, 10.0508)).length() < 1e-3 && (e - v(17.1982, 17.0605)).length() < 1e-3, "{s} {e}");
+        assert_eq!(d.sketch.constraints().count(), 0, "no Horizontal left");
     }
 
     #[test]
