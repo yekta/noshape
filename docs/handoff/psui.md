@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-05 00:42 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-05 19:30 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,23 +32,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-64 (12-05 16:27)
-LANDED on main: e48508b3aa (failed click pick retried after the next frame; text outline menu 3926555f5b + 5e6eb465a6
-geometric: within 6 px of a letter's outline -> Curve/surface analysis…, else Section view…/View normal to).
-QUEUED (16:0x, worktree /root/projects/noshape-wt/psui, land.sh said it "carries 1 earlier queued change": check
-what): bs146-presel s3/s5 fix: a jump onto a shown sketch curve's middle keeps the curve (click selects the line);
-the next move there takes the midpoint. Viewport::hover_jumped() (set by a hover pick answer or a fast move's pause,
-cleared on each move); behaviors.rs update_hover: jumped && SketchCurve && hover not already the midpoint && the
-midpoint not selected -> no snap (still armed). Part edges unchanged (live mea44-faces-edges s37: a jump onto a part
-edge's middle takes the POINT). Test hover_matrix a_jump_onto_a_sketch_lines_middle_keeps_the_line; measure_matrix
-reach test now moves twice 300 ms apart (not a jump). Suites: app-core 123, part-studio-ui 981 green.
-Running: replay r65 10 tx (vibex9, list-tx.txt, 42 tx186/tx187/text23 takes) on main e48508 to confirm tx186 s31/s45;
-read ~/tmp/psui/r63-tx/*.json there (before: 33/42, s31 regressed by 3926 alone). If tx186 passes: mark
-SKETCH-TEXT-STYLE-MEMORY's psui half fixed in TICKETS; also bs146-presel s3 (BSURF-ONE-U-ONE-V row, psui pick) after
-the land, replay list-bs.txt (12 bs146 takes, on vibex9).
-Live-take scan tool idea: /root/psui-scratch/livetakes/ holds origin/main tests/ui-parity (live/*.json) for quick
-greps (e.g. edge clicks by moves/kind).
-Next: the replay result; then the other interaction-feel items below (cs105, fa143-r-neg s5); q6a/q6b rerun after land.
+## RESUME HERE: NOW-65 (12-05 19:30)
+Landed (all of the earlier queue): 34d235315d click pick retry, 2559034f03 + a278529e3f tx186 text outline menu,
+75782c6ed5 bs146 sketch-line midpoint jump, 0b862cc83f run.py iframe pointer, the 2551d2ac stack.
+QUEUED 23347e0e (worktree /root/projects/noshape-wt/psui-p0, lead's Windows P0 (1)): asm-ui test docs
+`noshape-asm-ui-{name}-{pid}-{scratch_n()}` (crossed_limits_leave_the_part_where_it_was opened one path twice).
+(2) clicks_in_3d_* "click the top again": the Click path e48508b3 retries; red runs 6b61d11509/6ffaf7cacf predate it.
+Check the next Windows run (gh run list --workflow ci.yml) for both.
+QUEUED 2507afee (worktree psui): text23-move-drag, DragState::Text gets `letters` (press out of 7 px of every box
+line = on the letters: held still + TEXT_DRAG_HINT, move on release); the app passed the box line, so the hint never
+showed. Test a_drag_from_a_texts_letters_holds_it_with_a_message (fails without: "held false").
+BUT replay r65 tx (vibex9, 18:46, with 2507afee) still has text23-move-drag s22 message null: the runner presses ~20 ms
+after its 3 moves (live 336 ms); find what the app's press takes there (stderr eprintln on ToolDown hovered/near,
+NOSHAPE_UIP_LOGS=1, r65 10 on a one-take list), fix, replay.
+Replay scores: tx 35/42 (tx186-edit-bold passes now); bs 8/12.
+Open, tx: text23-off-face s27 (live 1 of 3 pieces of the F the block's edge splits is FACE, ours all SKETCH_ENTITY;
+regions/parts match; one take can't tell which piece: left), text23-dim-corner 10.044 vs 11.289, area 46.430/46.429
+(rounding), tx186-new-italic/tx187 Italic memory (skasm's half).
+Open, bs: bs146-presel s3 live EDGE / ours SKETCH_ENTITY (after the jump fix: check the replay's step 3 hover/selection),
+bs146-reedit-escape s19 hidden, bs146-suppress s16 "Edit sketches" vs "Edit Sketch 2…", bs146-u-v-one-each s12 state.
+Then: TICKETS marks (SKETCH-TEXT-STYLE-MEMORY psui half fixed: tx186 passes), q6a/q6b rerun, fa143-r-neg s5.
+Incident 19:06: a stray rm removed local /dev/null; restored (mknod c 1 3, 666); lead told.
+Old worktree psui-p0 reused for 23347e0e: remove it after it lands.
 
 QUEUED 2551d2ac (13 commits: + 9c80bee7a7 cf137-switch-dialog-open, the state reporter checks the config select's
 focus before the dialog's active-field fallback; test a_configuration_pick_keeps_the_keyboard_with_a_dialog_open; worktree /root/projects/noshape-wt/psui): qa's six rows (TICKETS 48d1f00473): cell139
