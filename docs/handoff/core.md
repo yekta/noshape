@@ -1,16 +1,34 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-05 12:5x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-05 14:4x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (lands up to 12-05, rail, gusset, BSURF, stale worktrees): archive/core.md.
  HALTER PARKED (lead 12-05 06:0x; bool told): numbers in TICKETS IMPELLER-HALTER-F29-MITRE. The V-corner rounds never
    fuse in OCCT. WIP core-hm a9263b063c (TMPDBG_HM_* switches) + f846754fa8 (Rust fuzzy retry); replay core-scratch/hm/fz.cpp.
- QUEUED (12-05): worktree core-net: 146fe219 P0 network drive (store volume.rs: DELETE + EXCLUSIVE, "This document
-   is open on another computer.", errors name the drive) + follow-up (this process's readers share the writer's
-   connection behind a parking_lot ReentrantMutex; files written elsewhere read immutable). Worktree core-wr:
-   8df2d5b3 qa P2 rows WRAP-ANGLE-SHIFT-FIELDS (group click target, title press leaves no focus), BSURF-ONE-U-ONE-V
-   (s12 no field marked; s19 = Sketch 2 row: edit_uses keeps opening sketches), ROUTING-CURVE-TWO-VERTICES (editing
-   logic: length 5 decimals, whole real ".0"; the "(0 mm)" didn't reproduce: rc138-two-corners matches). 13 takes match.
-   On land: mark the 3 TICKETS rows (s3/s16 of BSURF stay psui's); rm vibex9 ~/agents/core-net target when landed.
- NEXT: P3 sw148-add message; then the parked list below.
+ QUEUED (12-05): core-net 9c7bcf4d (P0 network drive 146fe219 + readers share the writer's connection; lead told);
+   core-wr 8df2d5b3 (qa P2 rows WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V, ROUTING-CURVE-TWO-VERTICES). On land: mark
+   the 3 TICKETS rows (BSURF s3/s16 stay psui's). vibex9 core-net/core-wr/core-nb targets already deleted 12-05 13:0x.
+ NOW (lead 12-05 14:1x: fillet first, then chamfer speed, then P3 sw148-add): KNIFEHANDLE FILLET 1 (worktree core-kh,
+   UNCOMMITTED, branch core-kh on origin/main 8a6dc8e48c). Cause: the handle cap's closed edge turns at R3.3 at its two
+   top corners (y=+-8 mm), the conic round is 4.5 mm: the rolling balls (centres AND both contact lines) fold back over
+   ~80 dense stations (TMPDBG fold probe), so blend_section declines "the rolling balls jump along the edge" -> "Failed
+   to fillet selections." (Linux and Mac). Live: 6 faces / 10 edges / 7 vertices: main round 487.79 mm2, top round
+   118.39, two corner patches 16.26/16.29 (3-sided: handle edge 4.0 mm, sections 6.06/7.75), cap 1121.23, handle 22061.77.
+   Built (uncompiled yet): blend_section.rs fn folded_round (+ segments_closest) behind the existing path: only where
+   the jump check would decline (closed convex edge; closure `folded` at both jump checks, Ball::Pieces): 8n dense
+   balls, fold = runs of steps whose centres go back, crossing of the longer-looped contact line (segment search,
+   Gauss-Newton refine), patch = 8 balls held at the crossing X touching the other support, runs between; each piece
+   its own open loft_tool, fused into one tool. NEXT: compile (p4-style parity run, NOSHAPE_BLEND_DEBUG prints "ball
+   fold"), compare with live's faces; T1 fixture from knifehandle Fillet 1 input (vibex9 ~/agents/core-keep/kh-dump/
+   body1.brep = the 2-face Handle; kh.noshape = the parity doc): 6 faces, 10 edges, patches within live's band.
+   REMOVE before commit: TMPDBG in detail.rs fillet() (TMPDBG_SURVEY/TMPDBG_DIR), TMPDBG_LAST in blend_section.rs
+   fail(), the tmpdbg_kh_edge test. Scripts core-scratch/kh/p1-p6.sh, sv.sh.
+   SURVEY (lead asked for the count in the next report): sv.sh running on vibex9 via slot over all 236 parity models
+   (TMPDBG_SURVEY=1) -> vibex9 ~/tmp/core-kh/sv.out (lines "TMPDBG survey <name>: <msg> | last decline: <why>", doc
+   summaries, DIFF ERROR lines). Count fillets failing with "the rolling balls jump along the edge" whose live is OK,
+   check each is the fold (round > the edge's corner radius); bool's Mac diff had only impeller + knifehandle errors.
+   Then chamfer speed: knifehandle Chamfer 1 196-514 ms vs live 34; impeller Chamfer Stevenrohr Halterung 287 vs 15
+   (TICKETS IMPELLER-CHAMFER-LENS-TOOL). Impeller Halter fillet stays parked.
+ NEXT: P3 sw148-add message (TICKETS SPLIT-SWEEP: Sweep Add changing nothing -> live's "Boolean resulted in no geometry
+   change…"); then the parked list below.
  Fillet tool-build speed PARKED (lead 12-05 09:3x: rest are 20-50 ms micro-opts; structural fix = native blend faces).
    Fillet 3 profile by phase (vibex8): before run-on ~1 s (face_project_point_near 666 ms), run-on ~1.6 s (splits 636,
    tight boxes 538, classify 470), final Boolean 971 ms. Tried, no gain: scaled Booleans, glued cuts, k::touching, lazy
