@@ -29,13 +29,24 @@
   "sc194-fillet-two-lines": "picking the top line then the right line fillets their shared corner like a corner click: one R5 arc, two TANGENT, RADIUS 5.",
   "sc194-fillet-escape": "the corner click adds nothing yet and Escape leaves no fillet: the rectangle's 4 lines stay as they were.",
   "sc194-chamfer-two-lines": "picking the two lines chamfers their corner: a 5 x 5 chamfer (two LENGTH 5), the top line now ends at x 25.01.",
-  "sc194-lpat-count": "typing 4 then Enter changes nothing: after the empty click the pattern has the default 3 instances (copies at x 25 and 50, spacing 25).",
-  "sc194-cpat-count": "typing 6 then Enter changes nothing: the committed pattern has the default 3 instances at 120 degrees (copies at (-10.05, +-17.41)).",
+  "sc194-lpat-count": "typing 4 then Enter changes nothing: after the empty click the pattern has the default 3 instances (copies at x 25 and 50, spacing 25). Batch 198 checked for a missed field: after the pick no count input exists in the DOM and focus stays on the page body, so the typed digits go nowhere (a canvas-drawn count control is not ruled out).",
+  "sc194-cpat-count": "typing 6 then Enter changes nothing: the committed pattern has the default 3 instances at 120 degrees (copies at (-10.05, +-17.41)). Batch 198 checked for a missed field: after the pick no count input exists in the DOM and focus stays on the page body, so the typed digits go nowhere (a canvas-drawn count control is not ruled out).",
   "sc194-lpat-delete-copy": "Delete removes the clicked last copy (x 50) only; the seed, the x 25 copy, the direction line, LENGTH 25 and both LINEAR_PATTERN constraints stay.",
   "sc194-cpat-delete-seed": "the click on the seed at (25, 0) shows no selection in the state, but Delete then removes the two CIRCULAR_PATTERN constraints; all three circles and the construction centre point stay.",
   "sc194-midline-escape": "one Midpoint line click shows nothing yet; Escape leaves the sketch empty.",
   "sc194-midline-undo": "one Ctrl+Z removes the midpoint line (-20.10, -5.09)-(20.10, 5.09) with its midpoint point and its COINCIDENT/MIDPOINT: the sketch is empty.",
   "sc194-ellarc-escape": "three Elliptical arc clicks show nothing yet; Escape leaves the sketch empty.",
-  "sc194-cpoly-escape": "centre and corner clicked show nothing yet; Escape instead of Enter leaves the sketch empty (no hexagon)."
+  "sc194-cpoly-escape": "centre and corner clicked show nothing yet; Escape instead of Enter leaves the sketch empty (no hexagon).",
+  "sd198-drag-up-1": "retake 1 of sc181-lpat-drag-seed: the seed's centre goes (0, 10.05) to (0, 20.24), the copies follow at x 25 and 50, and a second VERTICAL is added (6 -> 7 constraints); the original keeps its id (<circle>.centerSnap0), the new one has a fresh id. sd198-drag-up-api shows it ties the pattern's direction-line start point to the Origin.",
+  "sd198-drag-up-2": "retake 2: the same, a second VERTICAL added (fresh id) on the drag; the centre ends at (0, 20.24).",
+  "sd198-drag-up-3": "retake 3: the same, a second VERTICAL added on the drag; it repeats in all 3 retakes.",
+  "sd198-drag-off-1": "dropped 1 mm off x = 0: the centre still ends on x = 0 (0, 20.24), held by its VERTICAL, and the second VERTICAL is added as for a straight drag.",
+  "sd198-drag-off-3": "dropped 3 mm off x = 0: the centre ends on x = 0 (0, 20.24), held by its VERTICAL, and no second VERTICAL is added (6 constraints stay): the drop is beyond the Origin-axis inference.",
+  "sd198-nopat-drag-up": "control without a pattern: the circle's centre dragged (0, 10.05) to (0, 20.24) keeps its single VERTICAL; nothing is added.",
+  "sd198-nopat-drag-api": "the closed sketch's feature list: one VERTICAL, localFirst <circle>.center, externalSecond the Origin; the drag added nothing.",
+  "sd198-drag-up-api": "the closed sketch's feature list after the drag: VERTICAL <seed>.center to the Origin (the original) and a new VERTICAL <pattern>.direction1.start to the Origin; direction1.start is COINCIDENT with the seed centre (sketchToolType PATTERN). So the drag does not re-tie the seed centre: it ties the pattern's direction-line start, which had no Origin constraint of its own. While the sketch is open the feature list holds no sketch yet.",
+  "sd198-lpat-count-dom": "after the Linear pattern pick (5, 10) no input has focus (BODY) and the only inputs on screen are the feature-list filter and the dialog checkboxes: no count field; the copies are not in the model yet (only VERTICAL).",
+  "sd198-cpat-count-dom": "after the Circular pattern pick (25, 0) the same: focus on BODY, no count input on screen.",
+  "sd198-lpat-count-diff": "the DOM between before the tool and after the pick gains only the active tool button, the highlighted feature row and the Diameter measurement (10.46 mm): no count label or field appears outside the 3D canvas."
  }
 }
