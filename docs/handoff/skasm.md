@@ -7,25 +7,26 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-05 09:2x RESUME HERE (newest; replaces the 06:4x block).
-  e66ed3ec LANDED 08:07. QUEUED 7dee9433 from skasm-keyt: cn180-horizontal-points (Horizontal/Vertical on two lone
-  points swings the 2nd about the 1st, distance kept) + sd198 (a drag up the Origin's axis ties the point coincident
-  with the held one; points coincident with the dragged one are no merge targets). Mac green (sketch, scene 345, psui
-  972, clippy). Failure -> fix forward from skasm-keyt. Mac: skasm-mac, scripts skasm-scratch/bin/macss.sh,
-  macsc.sh (scene), macps.sh (psui + clippy), macall2.sh; the Mac can't replay (no Xvfb).
-  sc181 rules kept (lead): level_before (non-Origin only now) and level_tied stay; live sd198 3/3 confirmed.
-  sc183-chamfer-delete/-drag STILL RED on replay (click at chamfer middle selects nothing, drag moves nothing) but
-  scene + app tests select it (a_click_at_a_chamfers_middle_selects_it[_in_the_app]): the bug is in the real GPU
-  pick path. Regions skip construction, so not a region. PROBE running: replay probe1 on vibex8 from skasm-keyt
-  (scenario skasm-scratch/sc183r/sc183p-chamfer-hover.json: shots hv after the hover, ck after the click; diff them
-  against ch by script, never Read PNGs; output /root/tmp/skasm/probe1.out, host ~/tmp/skasm/uip-probe1).
-  sc183-fillet-drag-arc also red (ours 50.35 vs live 59.48 at step 37).
-  GLYPHS (5ef62ac64f re-recorded 47 te150/te151): te150 30/37; reds are not glyphs: te150-ext-twice,
-  te150b-ext-twice, te150e-r2b (ours 3 entities, live 2); te150g-p2 (line start 2 mm off the Origin: ours COINCIDENT
-  on it, live VERTICAL at (0, 0.25)), te150e-t7, te150h-c7-glyphs (constraint lists); te150-trim-arc (x 9.92 vs 0).
-  te151: 8 of 10 match; te151-trim-end-hover/-plain run in probe1. Scenario dirs: skasm-scratch/glyph2, sc183r.
-  OPEN next: the te150 reds above, sc183, x8g3 not read; x8g6 (sn187) and g7 (sp154q/r, names
-  /root/tmp/skasm/g7.names) not run. vibex8 disk tight: drop incremental dirs after runs; skasm-rep target removed.
+- 12-05 11:06 RESUME HERE (newest; replaces the 09:2x block).
+  QUEUED 0afcdd95 from skasm-keyt (folds 7dee9433): cn180-horizontal-points + sd198 (see archive/commits) + sc183:
+  the replay state gains a "sketchOptions" key (Show constraints/expressions/errors checked; not compared), so a
+  step's {checkbox: "Show constraints", set: false} no longer toggles it ON in ours (default off). That blind toggle
+  put point glyphs over the chamfer's middle: sc183-chamfer-delete/-drag/-fillet-delete now MATCH on replay.
+  Mac green (scene 346, psui 977, clippy; vendor gpui-component warnings only). Failure -> fix forward.
+  Debug recipe: an eprintln in part_studio/sketch.rs sketch_hover + skasm-scratch/bin/uipr4.sh (NOSHAPE_UIP_LOGS=1)
+  writes the app's stderr beside each recording (host ~/tmp/skasm/uip-<out>/<name>.json.stderr). Ours ignores shot steps.
+  App tests: a GPU hover is ViewportEvent::Hover(pick id) after vp.place_pointer(at) (snap_matrix_tests).
+  OPEN:
+  - te151-trim-end-hover red (Show constraints on, Trim click at (38.5, 0), 4.8 px from the free end, crossing at
+    x 30.07): live's hover list is empty (a glyph) and nothing trims; ours' GPU hover is the line and it trims. Ours'
+    vertical line's glyph box (centred 20.5 px right of its middle) ends ~0.1 px short of the click; te150e (33 trims,
+    34/35 don't) fits a centre ~22.5 px. Not changed: glyph layout touches many look takes; needs a live measure of
+    a vertical line's row offset (REQUESTS?). te150-trim-arc is likely the same family (Show constraints on).
+  - sc183-fillet-drag-arc red (ours 50.35 vs live 59.48 at step 37). sc183p is a probe (extra steps), ignore it.
+  - te150 reds: te150-ext-twice, te150b-ext-twice, te150e-r2b (ours 3 entities, live 2); te150g-p2 (ours COINCIDENT
+    on the Origin, live VERTICAL at (0, 0.25)); te150e-t7, te150h-c7-glyphs (constraint lists). te151 9 of 10.
+  - x8g3 not read; x8g6 (sn187) and g7 (sp154q/r, /root/tmp/skasm/g7.names) not run. Scenario dirs (vibex8
+    ~/tmp/skasm): glyph2, sc183r. vibex8 disk tight: drop incremental dirs after runs.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
