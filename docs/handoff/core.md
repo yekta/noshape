@@ -1,25 +1,31 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-05 03:07 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-05 10:08 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (lands up to 12-05, rail, gusset, BSURF, stale worktrees): archive/core.md.
  HALTER PARKED (lead 12-05 06:0x; bool told): numbers in TICKETS IMPELLER-HALTER-F29-MITRE. The V-corner rounds never
    fuse in OCCT. WIP core-hm a9263b063c (TMPDBG_HM_* switches) + f846754fa8 (Rust fuzzy retry); replay core-scratch/hm/fz.cpp.
-   qa P2 rows queued after speed: WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V, ROUTING-CURVE-TWO-VERTICES; P3 sw148-add message.
- P1 NOW: fillet tool-build speed (lead 12-05 06:0x: its wins apply to every fillet). State 08:33:
-   c2-impeller-loft fillets: Halter 8 s, Fillet 3 6.3 s (live 100 ms), Flansch zum Stroemungskanal 6.7 s (Error), Bohrungssitz
-   5.8 s (live 246), Ansaugflansch 3.5 s; Fillet 1 now ~0.45 s. A/Bs, all no gain (within noise): TMPDBG_RT_FAST (scaled
-   Booleans), TMPDBG_RT_GLUE (Cut glue Shift), k::touching in place of k::distance, lazy touching nearest-first (core-sp
-   WIP 5cecaca018: Fillet 3 2868 -> 3228 ms on vibex8). The tied memo (also in 5cecaca018) is unmeasured alone.
-   Fillet 3 cost (cli-hm TMPDBG_RT=1 + NOSHAPE_KERNEL_PROFILE=1): touching ~0.8 s (parallel), cut_by splits ~0.6 s,
-   corner split by 3 walls ~0.4 s + Cut ~0.1 s per tool (~1 s), one OCCT Boolean build 1.3 s, tight boxes 1 s (192),
-   face_project_point_near 0.9 s (4090).
-   09:23: corners tried, no gain: walls filtered by box (all 3 cross each piece); one wall at a time (tool 1 290 -> 1040 ms,
-   Halter turns Error). Parallel BOP is off on purpose (BOOL-THREAD-CRASH). core-sp now 8c5cbd0f9f: eager touching + tied
-   memo only. Fillet 3 profile by phase (vibex8, kernel_profile_mark around closed_run_on): before run-on ~1 s
-   (face_project_point_near 666 ms / 4090), run-on (min_distance 1.1 s CPU parallel, split 636 ms, tight boxes 538 ms / 87,
-   classify 470 ms / 249), after it the final Boolean 971 ms (one build 819 ms). Nothing cheap >=100 ms left: decision asked
-   (lead) on micro-opts vs moving on; the structural fix is native blend faces (parked core-nb).
-   Scripts: core-scratch/hm/sp2.sh (A/B old/new binaries, 3 rounds, per-fillet diffs), pf.sh (profile), bsp.sh (build).
-   vibex8 core-sp target: debug only (3.9G); delete after the crate tests. Binaries deleted on both hosts.
+   (qa P2 rows: see NOW below.)
+ NOW (lead 12-05 09:3x): qa P2 rows in order, each checked against live first. Worktree core-wr (branch core-wr from
+   origin/main 42c80259cb; rb host vibex9), uncommitted:
+   1. WRAP-ANGLE-SHIFT-FIELDS: root cause = live's takes opened the collapsed Position group with a js step
+      (live2-scratch/l24/b109/posexp.js) that became a bare wait. Fix: feature_dialog.rs GROUP_LABEL title marked
+      `group:<label>` + ui_script.rs target kind "group" + README line; 7 scenarios (wr83-angle/-shift/-overhang/-trim,
+      wr141-angle-400/-angle-neg/-ushift-big) step 14/16/18 wait -> {"click": {"group": "Position"}}. Run 1: all 7 left
+      with only the group-click step (ours focus "field" Target, live "none"). Fix 2 (in flight): left_before_press
+      field, the title's on_mouse_down restores keyboard_left. REQUESTS 10:03 asks live to teach run.mjs the target.
+   2. BSURF-ONE-U-ONE-V s12: surfaces.rs one U + one V not meeting -> err(BSURF_ENDS) (= live BSURF_PROFILE_MISMATCH
+      text) without marking uProfilesArray; test added in features_b.rs boundary_one_u_one_v_as_live (faulty empty).
+      s3/s16 are psui; s19 (Sketch 3 hidden after re-edit Escape) not looked at yet.
+   3. ROUTING-CURVE-TWO-VERTICES: s14 "1.0": ParamSpec.default_text (params.rs) + .default_text("1.0") on the point
+      Magnitude (curve.rs) + ops values.rs uses it; test tests_schema routing_curve_magnitude_reads_as_std_writes_it.
+      Two vertices "(0 mm)" error: eval handles 2 points (line) -> likely our 2nd vertex pick not adding a point; read
+      ours' rc138-two-corners state in the run below.
+   Run in flight (10:0x): core-scratch/wr/uiw.sh via rb.sh vibex9 (app build, 12 scenarios to ~/tmp/core-wr/uip, then
+   both crate tests). Then: clippy, T1 for part-studio-ui/model/model-data/ops/app, one commit, land.sh.
+ Fillet tool-build speed PARKED (lead 12-05 09:3x: rest are 20-50 ms micro-opts; structural fix = native blend faces).
+   Fillet 3 profile by phase (vibex8): before run-on ~1 s (face_project_point_near 666 ms), run-on ~1.6 s (splits 636,
+   tight boxes 538, classify 470), final Boolean 971 ms. Tried, no gain: scaled Booleans, glued cuts, k::touching, lazy
+   touching, corner walls box filter, corner one wall at a time. WIP core-sp 8c5cbd0f9f (tied memo only, unmeasured);
+   vibex8 core-sp target debug 3.9G (delete when done). Scripts core-scratch/hm/sp2.sh, sp3.sh, bpf.sh.
  PARKED: native blend faces (core-nb c97b35a5b9, TICKETS NATIVE-BLEND-FACES); MOVE-FACE-ROTATE-100-NO-ERROR; P3
    REVOLVE-SURFACE-REMEMBERED, TAG-PURPOSE-REMEMBERED; SPEED-CHAMFER-TANGENT-ARC (bool fast path candidate).
  FILES: vibex9 ~/tmp/core-ud: cli-hm (Halter WIP), cli-nb + cli-nboff (parked native), tedges, hmrec, hr-dbg.txt.
