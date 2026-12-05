@@ -1,46 +1,10 @@
 # Core modelling (agent "core"): current state
  RESUME HERE (12-05 03:07 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (lands up to 12-05, rail, gusset, BSURF, stale worktrees): archive/core.md.
- P1 NOW (lead 12-05): Halter fillet ("Fillet Stevenrohr zum Halter", chain 0..3 = edges 59,60,56,55, R2) round edges
-   on the part within 5e-6 + mitres meeting, then tell bool to retry the 3 fuses, then tool-build speed.
-   Worktree core-hm (off main 79b6129a6a): WIP 60dbbae633 + uncommitted TMPDBG switches in blend_section.rs:
-   TMPDBG_HM_EXACT (no 0.1r; round u cut at its own B* section), _CLIP (+_OVER: keep_by_face with the chamfer's
-   extend_face_part_over, toward own; +_CLIPF flips), _TUBE (no B* caps; each round Cut by the other's ball tube =
-   ball_tube(): loft of the full circles of its sections' arcs; _TUBER=<factor> scales its radius), plus
-   make_circle_at in kernel construct.rs (Rust only).
-   Run: core-scratch/fr/hm-b.sh via rb.sh (NOSHAPE_RB_HOST=vibex9 -> ~/tmp/core-ud/cli-hm); ssh vibex9 'bash -s cli-hm
-   "ENV=1 .."' < core-scratch/hm/hm.sh; then ssh vibex9 bash -s < core-scratch/hm/te.sh (tedges on the newest 3-5 tool
-   fuse in ~/tmp/core-ud/hmrec; checker source core-scratch/hm/tedges.cpp, g++-15 vs /opt/occt). ab.sh loops TUBER.
-   GEOMETRY (live/blend/q-imp-halter/README.md (3)): round 0 (edge 59) rolls on C (chamfer, face 30/28, BSpline) and
-   face 14/15; round 1 (edge 60) on plane P (x 5, face 29) and face 14/15. B* (7,+-2.317,-43.463) touches C, P, 14.
-   Live round 1 (JhO) edges: P contact Jh9 (5,0,-41.682)->(5,1.369,-42.426) (the chamfer-plane corner), Jh5 0.324 on C
-   to Jhg (5.026,1.141,-42.655), crease Jhp to B*'s contact on 14 (7,0.634,-44.544), contact Jh1 on 14, mitre JhV y 0.
-   FOUND 12-05: (a) main: round 0 capped 0.1r short of B*, round 1 by a leant wall: gap 0.2-0.7 mm, caps exposed.
-   (b) EXACT: tool 0's B* cap edge 17 (7,0.634,-44.544)->(5.063,1.140,-42.636) ~ live's Jhp (0.1 mm off tool 1); round 1's
-   P contact runs past the corner to (5,2.317,-43.463), 1.316 mm off C. (c) CLIP with plain extend_face never crossed
-   round 1 (one piece); with _OVER it splits 0.928 (front, (5.96,0.33,-44.2)) / 0.430 (behind): wrong cut, live keeps
-   more. (d) TUBE on the capped rounds: no volume removed either way (neither round enters the other's ball tube), so
-   the gaps are only the two caps. (e) TUBE uncapped: tube 0 Cut round 1 -> 0 solids (OCCT, tangency on face 14),
-   mirror -> 0.574; tube 1 Cut round 0 unchanged 0.893. NEXT: TUBER 1.0001 / 0.9999 (ab.sh), else trim the uncapped
-   run-ons by the other round's surface (extend_face_part_over of its round face) instead of the tube solid; then
-   the chamfer clip of what's left near the corner; land only with a fallback to today's tools if the fuse declines.
-   FOUND 05:26: TUBER A/B dead (tools were still capped by the V walls: nothing to cut). New switches (core-hm, uncommitted
-   on baea29190a): _RUN (skip the V-corner wall trims: truly uncapped), _NOCUT, _SURF (trim by the other round's face: never
-   splits), _TSTOP (tube only up to B*), _LEDGE (skip ledge walls through V for the pair). Best: EXACT TUBE RUN TSTOP LEDGE
-   TUBER=1.0005: cuts symmetric; round 1 face 2.701 mm2 (live JhO 2.7077), tool 0's crease edge 1.2 um off tool 1. Still:
-   tool 1's crease (5,1.381,-42.436)->(6.9,..) 0.33 mm off tool 0 (tool 0 too short there), tool 0 runs on past x 7 (0.57 out),
-   and the 4-tool fuse fails (lost a part; fz replays fail too). Without LEDGE the fuse works only with fuzzy 1e-6 under
-   SetNonDestructive (empty otherwise: kernel retries fuzzy only on a lost body, not on an empty result: boolean.cpp ~12215).
-   Tools: ~/tmp/core-ud/fz (core-scratch/hm/fz.cpp: fuse variants on a record .bin; FZ_FACES=1 lists faces near the V),
-   r2.sh/r3.sh. OCCT volumes are useless on this body (66075 vs 72201 by precision): compare face areas with live
-   (JhK 8.9186, JhO 2.7077, 39 faces after). Test doc now vibex9 ~/agents/core-keep/c2-impeller-loft.noshape (qa-parity/saved gone).
-   RESULT 06:00 (r4): CAPT wrong (halves tool 0: 2.40->1.27 mm3, crease edge 1.9 mm off tool 1): drop it. CLIP+OVER:
-   AlertBuilderFailed. Replay (core-scratch/hm/fz.cpp, + seq variant): the two rounds of ONE V corner (tools 0+1, 3+2) never
-   fuse: plain, nondestr, fuzzy 1e-8..1e-6, glue, pairwise, body+0 then +1 (2 solids) all fail; body+0 and body+1 alone ok
-   (round 0 face 8.9184 mm2 vs live 8.9186). Blocked on OCCT; decision asked of the lead 06:01 (park vs other route).
-   core-hm f846754fa8: WIP Rust fuzzy-1e-6 retry for a fuse with no solid (kernel/src/boolean.rs; helps only no-LEDGE).
-   qa P2 rows queued after P1: WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V, ROUTING-CURVE-TWO-VERTICES; P3 sw148-add message.
-   Old bool cases: vibex8 ~/agents/core-keep/halter/. Gates before land: fillet suites, user-docs A/B, g++-13 (kernel).
+ HALTER PARKED (lead 12-05 06:0x; bool told): numbers in TICKETS IMPELLER-HALTER-F29-MITRE. The V-corner rounds never
+   fuse in OCCT. WIP core-hm a9263b063c (TMPDBG_HM_* switches) + f846754fa8 (Rust fuzzy retry); replay core-scratch/hm/fz.cpp.
+   qa P2 rows queued after speed: WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V, ROUTING-CURVE-TWO-VERTICES; P3 sw148-add message.
+ P1 NOW: fillet tool-build speed (lead 12-05 06:0x: its wins apply to every fillet).
  TOOL-BUILD SPEED (next): impeller Fillet 1 3.16 s in closed_run_on (blend_section.rs ~844). TMPDBG_RT prints (core-hm):
    per tool 'touching' distances 300 ms (6 faces, threads), cut_by splits 60-240 ms, a 2nd split by the same face
    (fixed in core-hm: the ties' cuts reused, 'tied'), corner cells split by 3 walls ~470 ms + Cut ~330 ms per tool.
