@@ -32,18 +32,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-53 (12-05 02:0x)
-- QUEUED 00f6bc67 (7 commits on main; folds d5e164efc5's rest): + pl134/sl134 s22 (crossed limits: recorded ✓ off,
-  assembly_ui_state), tg166-frame-pick s4 (feature dialog dropdown: re-picking the shown option is no edit, ✓ stays
-  off; test a_tags_purpose_picked_again_leaves_ok_off), TICKETS duplicate TAG-FOCUS-AFTER-COLUMN-CLEAR row dropped.
-- vp136-projected-suppress-alignment s18 / -scale-ratio s8: live's selection re-resolve after the preview regen (VIEW ->
-  the right-clicked EDGE or nothing), same as orientation-iso s5: left (lead's ruling).
-- Replays queued on vibex9 behind qa's depth run (~03:30): r91 = `r65 10 fy` (fx 18 + et112/fa113/lf115 focus takes +
-  bs101-magnitude cs105-tol-small ec73-side-face fl47 x2 cfg46 x2 sw93-none; log /root/psui-scratch/r91.log), r92 =
-  `r65 10 fz` (18 takes of open psui TICKETS rows that look fixed in code: gu78, bs101, cs105, ft103, iso72, fv51, fl91,
-  sw93, tg110-col-clear; log r92.log). Close every row whose takes match; diagnose what still differs.
-- FEATURE-LIST-FOLDER-CLICK: folder half fixed in code (select_folder); the hover-tooltip half (fl47-reorder s19) is
-  live's no-mouseenter after a drop: leave.
+## RESUME HERE: NOW-54 (12-05 03:11)
+- QUEUED 00f6bc67 (pl134/sl134 ✓ off, tg166-frame-pick s4 dropdown re-pick, TICKETS dup row). Local, not landed, on top:
+  abdf516297 (crossed mate limits: preview solved without them, assembly_view effective(); test crossed_limits_turn_the_
+  title_red_on_enter fails without), 45f804fdbe (Tag Sketch profile = query, no pick limit; tests_schema skips FeatureList
+  limits; test a_tags_sketch_profile_takes_a_faces_feature_beside_its_sketch). UNCOMMITTED: mod.rs Tag row tooltip names
+  no inputs (`no_parents`, tg130-form-parts s19) + list_feel_tests a_tag_rows_menu… hover check. A background rb.sh
+  (fx13, vibex8) ran that test WITH THE FIX REVERTED and re-applies /root/psui-scratch/tagtip.patch at its end: check
+  `git diff --stat` shows mod.rs changed (else `git apply /root/psui-scratch/tagtip.patch`). Then: full part-studio-ui lib
+  (fx10.sh) + assembly-ui, commit, land.
+- r91 (32 takes) 18/32, r92 (18) 15/18. Still open: tg166-tag-reedit / -transform-rolled-back s1 focus live "Part to
+  add" ours "Sketch profile" (reopened Form tag); fa113-face-toggled/-two-faces s8 .undo.undo live true ours false;
+  lf115-surface-normal s7 focus live none (Loft Surface tab click); cs105-tol-small s31 field text live "2.621e-4 mm" ours
+  "0.028 mm"; cfg46-pin-suppression/-switch s11 "No features are configured" twice in live; fl91-curvature-front,
+  -tangent-front, sw93-twist-flip s27 titleState live error ours ok. vp136 s18/s8: left (live re-resolve, lead ruling).
+- TICKETS to close (replays match): GUSSET-FRAME-CORNER-ERRORS (gu78 x4), CHIP-NAMES-SKETCH-AND-ORIGIN,
+  UI-SCRIPT-CHIP-X-AND-ARRAY-ITEM, FEATURE-LIST-FOLDER-CLICK (fl47 x2), SWEEP-TAB-CLICK-FOCUS (sw93-none, -path-apart);
+  narrow FIELD-FOCUS-AFTER-PICK-AND-TAB to lf115 (et112 x2, fa113-mixer match) and FIELD-FOCUS-AND-TAB (bs101-magnitude,
+  ec73-side-face match; cs105-tol-small s31 is a value). Replay lists on vibex9: ~/tmp/psui/list-fy.txt, list-fz.txt.
 - vibex8 psui-p0 target can go (rm ~/agents/psui-p0/target).
 - Lead: leave the scale-on-OK dropdown click-through as is. vp136-orientation-iso s5 EDGE: left (lead).
 - Crate tests on vibex8 (~/agents/psui; keep <20 GB). fx*.sh scripts in /root/psui-scratch.
