@@ -269,6 +269,9 @@ fn excluded(sk: &Sketch, ctx: &InferenceContext, id: EntityId) -> bool {
 /// [`InferenceContext::snap_radius`]. On screen a point is live's square instead (see [`infer`]).
 pub const POINT_REACH: f64 = 8.5 / 7.5;
 pub const MIDPOINT_REACH: f64 = 6.0 / 7.5;
+/// On screen the Origin takes a point within 5 px, not 6 (live te152-origin: a Line start 5 px right of it lands on it,
+/// 6 px off takes Vertical or Horizontal with it), in the default view and normal to the sketch alike.
+pub const ORIGIN_SCREEN_REACH: f64 = 5.5 / 7.5;
 /// Horizontal and vertical (with the line's start or a point): live's inference lines are 15 px wide, ±7.5 px at the
 /// pointer, as a curve's (live/feel/sketch-snaps.json "pickShapes"; measured 7–8 px each side).
 pub const HORIZONTAL_REACH: f64 = 1.0;
@@ -424,7 +427,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
     }
     // the sketch origin (unless a point already sits on it)
     if ctx.origin && !sk.entities().any(|e| matches!(e.geometry, Geometry::Point { pos } if pos.length() < 1e-12)) {
-        if in_point(cursor, r_point) {
+        let on_origin = match ctx.screen {
+            Some(m) => m.box_len(cursor) < r * ORIGIN_SCREEN_REACH,
+            None => cursor.length() <= r_point,
+        };
+        if on_origin {
             push(&mut out, InferenceKind::Endpoint, DVec2::ZERO, Some(ORIGIN), None, vec![AutoConstraint::CoincidentPoint(ORIGIN)], 0);
         } else {
             let (dx, dy) = (off_x(cursor), off_y(cursor));
@@ -982,6 +989,16 @@ mod tests {
         assert!(tangent(along(-6.0)).is_some(), "either side of it");
         assert!(tangent(along(10.0)).is_none(), "10 px: only on the circle");
         assert!(infer(&sk, along(10.0), &ctx).iter().any(|i| i.kind == InferenceKind::OnCurve));
+    }
+
+    /// Live te152-origin (normal to): a Line start 5 px right of the Origin lands on it, 6 px right is horizontal with it.
+    #[test]
+    fn the_origin_takes_a_point_within_5_px_on_screen() {
+        let sk = Sketch::new();
+        let ctx = InferenceContext { tool: SketchTool::Line, snap_radius: 7.5, origin: true, screen: Some(crate::geom::ScreenMetric(glam::DMat2::IDENTITY)), ..Default::default() };
+        let got = |x: f64| infer(&sk, v(x, 0.0), &ctx).first().map(|i| i.constraints.clone());
+        assert_eq!(got(5.0), Some(vec![AutoConstraint::CoincidentPoint(ORIGIN)]));
+        assert_eq!(got(6.0), Some(vec![AutoConstraint::HorizontalWith(ORIGIN)]));
     }
 
     #[test]

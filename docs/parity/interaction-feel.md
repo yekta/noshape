@@ -351,7 +351,7 @@ a band 6.5 / 8.5 across (live's own takes vary by a pixel with where its target 
 
 | Row (tool / target / inference) | Live | Ours (where) | Status |
 |---|---|---|---|
-| Line end / a line's end, an arc's end, an arc's / circle's centre, a point, the origin (straight, diagonal) | 7 / 9–10 px (6–8 by target); COINCIDENT, not CONCENTRIC, no alignment | the square (`infer`'s `in_point`; was an 8.5 px circle: 8 px snapped, 10 diagonally didn't) | = (fixed) |
+| Line end / a line's end, an arc's end, an arc's / circle's centre, a point, the origin (straight, diagonal) | 7 / 9–10 px (6–8 by target); the origin 5 px (6: Horizontal / Vertical with it; live te152-origin, default view and normal-to); COINCIDENT, not CONCENTRIC, no alignment | the square (`infer`'s `in_point`; was an 8.5 px circle: 8 px snapped, 10 diagonally didn't) | = (fixed) |
 | Line end / a line's midpoint, an arc's midpoint | 9 px along (0.45, 0.89), 6 px straight; MIDPOINT | the square | = |
 | Line end / a line's midpoint 10.1 px from where another line crosses it (live sketch-gaps 1a) | no intersection point where sketch lines cross (on-curve to one of them); the midpoint wins wherever it is in reach: 6 px towards the crossing, the crossing line's on-curve from 7 | the same | = |
 | Line end / a line, a circle's rim (both sides) | 7, not 8; COINCIDENT | 7.5 band | = |

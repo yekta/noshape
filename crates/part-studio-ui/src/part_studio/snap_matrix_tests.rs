@@ -171,8 +171,18 @@ fn rows() -> Vec<Row> {
         Row { lit: Lit::Edge, ..band_row("reach/model-edge/inside", &[], C(-60., 10.), Pt::EdgeQuarter, (0., 1.), &["COINCIDENT"]) },
         // An in-plane model edge's midpoint: MIDPOINT (catalogue: 6–7 px).
         Row { lit: Lit::Edge, far: Far::Without, ..point_row("reach/model-edge-midpoint", &[], C(-60., 10.), Pt::EdgeMid, (1., 0.), false, &["MIDPOINT"]) },
-        point_row("reach/origin/straight", &[], S, Pt::Origin, (-1., 0.), false, &["COINCIDENT"]),
-        point_row("reach/origin/diagonal", &[], S, Pt::Origin, (-H, -H), true, &["COINCIDENT"]),
+        // The Origin's square is smaller: 5 px straight out snaps, 6 doesn't (live te152-origin, a Line's start; the
+        // diagonal follows from the 11 px square).
+        Row {
+            on_target: true,
+            far: Far::OffTarget,
+            ..row("reach/origin/straight", Tool::Line, &[], Some(S), (Pt::Origin, (-1., 0.)), (5.0, Some(6.5)), &["COINCIDENT"])
+        },
+        Row {
+            on_target: true,
+            far: Far::OffTarget,
+            ..row("reach/origin/diagonal", Tool::Line, &[], Some(S), (Pt::Origin, (-H, -H)), (7.0, Some(9.5)), &["COINCIDENT"])
+        },
         // The horizontal / vertical through the start: 15 px bands (catalogue: 8 / 6 and 7 / 7 px each side).
         band_row("reach/horizontal/above", &[], S, C(-20., -130.), (0., 1.), &["HORIZONTAL"]),
         band_row("reach/horizontal/below", &[], S, C(-20., -130.), (0., -1.), &["HORIZONTAL"]),
