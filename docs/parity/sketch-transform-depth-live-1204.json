@@ -31,6 +31,20 @@
   "tr171-default-jsdrag-pause": "sk28's drag with a 200 ms pause after the press: box 16.8 mm; the {\"empty\": true} click does NOT end Transform (tool still Transform, box focused); OK applies the move (y 10.46 -> 27.26).",
   "tr171-default-jsdrag-fine": "sk28's drag as 25 moves of 1.6 px with 400 ms held after the last: box 16.8 mm; the {\"empty\": true} click does NOT end Transform; OK applies the move (y 10.46 -> 27.26).",
   "tr171-default-jsdrag-again": "the same drag as tr171-default-jsdrag-empty (box 16.8 mm), same timings within 0.5 s; this time the {\"empty\": true} click does NOT end Transform (tool still Transform, box focused); OK applies the move (y 10.46 -> 27.26). The end on the empty click doesn't repeat.",
-  "tr171-default-jsdrag-again2": "the same drag again (other lane): the {\"empty\": true} click does NOT end Transform; OK applies the move (y 10.46 -> 27.26)."
+  "tr171-default-jsdrag-again2": "the same drag again (other lane): the {\"empty\": true} click does NOT end Transform; OK applies the move (y 10.46 -> 27.26).",
+  "tf203-x-type": "holding the X shaft opens the value box; 15 typed and Enter moves the circle exactly 15 in x: centre (20.10, 20.24) to (35.10, 20.24) after OK, r 4.96 kept.",
+  "tf203-y-type-neg": "-5 typed in the Y value box moves the line exactly 5 down: (10.19, 10.05)-(40.20, 10.05) to (10.19, 5.05)-(40.20, 5.05); HORIZONTAL kept.",
+  "tf203-ring-type": "90 typed in the ring's value box turns the line 90 deg counter-clockwise about its start (the triad): (10.19, 10.05)-(10.19, 40.07), length kept; the stored HORIZONTAL is replaced by VERTICAL (feature list after OK: VERTICAL only).",
+  "tf203-scale-half": "0.5 typed in the scale box halves the line about its start: (10.19, 10.05)-(25.20, 10.05); HORIZONTAL kept.",
+  "tf203-scale-circle": "the triad sits on the circle centre; 2 typed in the scale box doubles the radius about the centre: r 4.96 to 9.91, centre (20.10, 20.24) unchanged.",
+  "tf203-rect-move": "all 4 sides picked, the square dragged +(10, 5): the rectangle moves by (10.20, 5.00) to (20.39, 15.05)-(40.21, 25.24) with every constraint kept (4 COINCIDENT, HORIZONTAL, 2 PARALLEL, PERPENDICULAR).",
+  "tf203-rect-rotate": "30 typed in the ring box turns the rectangle 30 deg counter-clockwise about its lower-left corner (10.19, 10.05) (the bottom side ends at (27.36, 19.96)); its HORIZONTAL is dropped, the 4 COINCIDENT, 2 PARALLEL and PERPENDICULAR stay.",
+  "tf203-origin-coincident": "the transform drops the line start's COINCIDENT with the Origin: after OK the line is (9.90, 5.00)-(39.91, 5.00) with HORIZONTAL only.",
+  "tf203-dim-origin": "the line moves +10.2 up (to y 20.25) and the transform deletes the dimension to the Origin (10.05 before; after OK the feature list holds HORIZONTAL only, no dimension). The Y value box read 10.2 mm.",
+  "tf203-construction": "after q the line stays selected through two Escapes; the next click on it deselects it, so Transform starts with nothing selected and the drag moves nothing (the line stays (10.19, 10.05)-(40.20, 10.05), construction). See tf203-construction-direct.",
+  "tf203-select-all": "Ctrl+A in the sketch selects nothing (count 0); Transform then has nothing to move and the drag at (19, 19) changes nothing. See tf203-box-all.",
+  "tf203-escape-no-drag": "Escape right after Transform (no drag) ends it and clears the selection (count 0); the drag of the line's middle (25, 10) to (25, 20) is then a plain sketch drag: the line moves to y 20.24, HORIZONTAL kept.",
+  "tf203-construction-direct": "q leaves the line selected, Transform at once, the square dragged +(10, 5): the construction line moves by (10.20, 5.00) to (20.39, 15.05)-(50.40, 15.05) and stays construction, HORIZONTAL kept.",
+  "tf203-box-all": "the window box selects both (count 2); the square at (19, 19) (triad on the line's start (10.19, 10.05), the lowest-left key point) dragged +(10, 5) moves both by (10.20, 5.00): line (20.39, 15.05)-(50.40, 15.05), circle centre (30.30, 30.20), r kept."
  }
 }
