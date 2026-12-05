@@ -4031,7 +4031,7 @@ fn crossed_limits_turn_the_title_red_on_enter(cx: &mut TestAppContext) {
     let title = |cx: &mut TestAppContext| cx.update(|cx| {
         let d = view.read(cx).ui_state(cx)["dialog"].clone();
         let limits: Vec<Value> = d["fields"].as_array().into_iter().flatten().filter(|f| f["label"] == "" && f["kind"] == "number").map(|f| f["state"].clone()).collect();
-        json!([d["titleState"], limits])
+        json!([d["titleState"], limits, d["ok"]])
     });
     cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| {
         d.type_limit("z", false, "5", true, w, cx);
@@ -4039,10 +4039,10 @@ fn crossed_limits_turn_the_title_red_on_enter(cx: &mut TestAppContext) {
     }))
     .unwrap();
     cx.run_until_parked();
-    assert_eq!(title(cx), json!(["ok", ["ok", "ok"]]), "typed, not applied");
+    assert_eq!(title(cx), json!(["ok", ["ok", "ok"], "enabled"]), "typed, not applied");
     cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.type_limit("z", true, "-5", true, w, cx))).unwrap();
     cx.run_until_parked();
-    assert_eq!(title(cx), json!(["error", ["error", "error"]]), "on Enter, both limits pink (live pl134-limits-inverted s22)");
+    assert_eq!(title(cx), json!(["error", ["error", "error"], "disabled"]), "on Enter, both limits pink and ✓ off (live pl134-limits-inverted s22)");
 }
 
 /// Live2 errors-1119 q3: the Insert dialog leaves out a Part Studio with no parts, its name searched for too, and a

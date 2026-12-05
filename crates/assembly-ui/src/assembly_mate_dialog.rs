@@ -702,7 +702,7 @@ impl MateDialog {
     }
 
     /// Limit keys whose minimum is above the maximum (live E11: both inputs pink).
-    fn crossed_limits(&self) -> Vec<&'static str> {
+    pub(crate) fn crossed_limits(&self) -> Vec<&'static str> {
         if !self.use_limits || !self.limits_typed {
             return Vec::new();
         }

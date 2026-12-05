@@ -473,7 +473,7 @@ impl AssemblyView {
                 json!({
                     "title": d.name, "titleState": if d.regen_error(cx).is_none() { "ok" } else { "error" }, "kind": "feature", "tabs": [],
                     "fields": d.ui_fields(cx),
-                    "error": null, "ok": if !d.instance_lost && (complete || d.touched || d.can_accept(cx)) { "enabled" } else { "disabled" }
+                    "error": null, "ok": if !d.instance_lost && d.crossed_limits().is_empty() && (complete || d.touched || d.can_accept(cx)) { "enabled" } else { "disabled" }
                 })
             })
             .into_iter()
