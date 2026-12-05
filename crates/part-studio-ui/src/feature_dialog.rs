@@ -3478,7 +3478,7 @@ impl FeatureDialog {
                         let cb = crate::ui::os_checkbox_focused(SharedString::from(format!("cb-{path}")), "", on, focus.is_focused(window))
                             // Live (psb 10-20 l, part-studio/402): a long label stays
                             // on one line, clipped with an ellipsis ("Preserve active
-                            // sheet meta…"), no tooltip; cut 26 px short of the dialog's
+                            // sheet meta…"); cut 26 px short of the dialog's
                             // right edge (p1dlg-checkbox-label-widths: 174 px from x 266).
                             .child(div().debug_selector({
                                 let sel = format!("cbl-{path}");
@@ -3491,6 +3491,10 @@ impl FeatureDialog {
                         div()
                             .id(SharedString::from(format!("cbw-{path}")))
                             .map(|d| crate::ui_script::mark(d, || format!("checkbox:{}", crate::i18n::spec(s.label))))
+                            // Its label as its tooltip, over the box and the label, at once (live tip296-delete-face:
+                            // 60-85 ms, Extrude's Symmetric too).
+                            .tooltip(crate::ui::tooltip(crate::i18n::spec(s.label)))
+                            .tooltip_show_delay(crate::ui::ROW_TIP_DELAY)
                             .min_w_0()
                             .when(self.read_only, |d| d.opacity(0.5))
                             .child(Self::tab_stop_element(cb, &focus, Focus::Box))
