@@ -850,8 +850,6 @@ pub struct SketchEditor {
     xf_grab: Option<(DVec2, DVec2)>,
     /// A rotate / scale / arrow drag just ended: the view opens its value box for typing (live: its text selected).
     pub xf_released: Option<PatternHandle>,
-    /// Transform's press in white space: a click (no drag) there ends the tool at the release.
-    xf_blank_press: Option<DVec2>,
     /// First fillet arc of the current fillet session (later fillets are equal to it).
     fillet_session: Option<EntityId>,
     /// Fillet/chamfer preview is isolated from the document until Enter.
@@ -1755,7 +1753,6 @@ impl SketchEditor {
             xf_move_box: None,
             xf_grab: None,
             xf_released: None,
-            xf_blank_press: None,
             fillet_session: None,
             pending_corner: None,
             pending_corner_pid: None,
@@ -3418,15 +3415,14 @@ impl SketchEditor {
                     // pattern-click-1128: a line or a circle alone commits; two circles, an arc and a circle, a circle
                     // and a line stay, Linear and Circular alike).
                     None if matches!(self.tool, Tool::LinearPattern | Tool::CircularPattern) && self.selection.len() > 1 => {}
-                    // Clicking white space accepts the pattern / transform (Onshape); a pattern's tool ends there
-                    // (live sketch-linear-pattern-click-commit, sketch-circular-pattern-click-commit: tool none),
-                    // Transform's at the release of a click, moved or not (live sk28-transform-shaft-drag s22,
-                    // sk28-transform-dimensioned s33; a drag from there keeps it).
+                    // White space leaves Transform on, its move pending for the check (live 299f8ee0/d6e2b478: 11 of 15
+                    // takes; the other 4, the same drag repeated, ended it).
+                    None if self.tool == Tool::Transform => {}
+                    // Clicking white space accepts the pattern; its tool ends there (live
+                    // sketch-linear-pattern-click-commit, sketch-circular-pattern-click-commit: tool none).
                     None if !self.selection.is_empty() => {
                         let out = self.apply_pattern(data);
-                        if self.tool == Tool::Transform {
-                            self.xf_blank_press = Some(p);
-                        } else if out.changed {
+                        if out.changed {
                             self.set_tool(Tool::Select);
                             self.selection.clear();
                         }
@@ -5913,15 +5909,6 @@ impl SketchEditor {
             return out;
         }
         self.press = None;
-        if let Some(start) = self.xf_blank_press.take()
-            && self.tool == Tool::Transform
-            && (p - start).length() <= self.world_per_px * 4.0
-        {
-            self.drag = None;
-            self.set_tool(Tool::Select);
-            self.selection.clear();
-            return EditOutcome::redraw();
-        }
         let drag_origin = self.drag_origin.take();
         self.drag_held.clear();
         // An arrow clicked, not dragged, opens no box (live sketch-entity-copy-paste: the click after a paste on its
@@ -12044,10 +12031,10 @@ mod tests {
         }
     }
 
-    /// Live sk28-transform-shaft-drag s22 (moved) and sk28-transform-dimensioned s33 (nothing left to apply): a click in
-    /// white space ends Transform, nothing selected.
+    /// Live 299f8ee0/d6e2b478 (11 of 15 takes): a click in white space leaves Transform on, the line selected and
+    /// unmoved, its move pending.
     #[test]
-    fn a_transform_ends_at_a_white_space_click_moved_or_not() {
+    fn a_transform_stays_on_at_a_white_space_click_moved_or_not() {
         for moved in [true, false] {
             let (mut ed, mut d) = editor(Tool::Transform);
             let line = d.sketch.add_line(v(0.01, 0.01), v(0.02, 0.01));
@@ -12055,8 +12042,10 @@ mod tests {
             if moved {
                 ed.xf_offset = v(0.005, 0.0);
             }
+            let before = d.sketch.curve(line);
             click(&mut ed, &mut d, v(0.2, 0.2));
-            assert_eq!((ed.tool, ed.selection.len()), (Tool::Select, 0), "moved {moved}");
+            assert_eq!((ed.tool, ed.selection.len()), (Tool::Transform, 1), "moved {moved}");
+            assert_eq!((d.sketch.curve(line), ed.xf_offset), (before, if moved { v(0.005, 0.0) } else { DVec2::ZERO }), "moved {moved}");
         }
     }
 
