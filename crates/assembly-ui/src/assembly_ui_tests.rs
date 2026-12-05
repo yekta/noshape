@@ -19,6 +19,13 @@ fn call(ctx: &mut Ctx, tool: &str, args: Value) -> Value {
 
 /// A block (Part 1 <1>), a pin (Part 2 <1>) and a Linear pattern 1 of the
 /// pin (its copy Part 2 <2>), in Assembly 1 of a test window.
+/// A number of its own for each scratch document (docs/TESTS.md): a test opening the same name twice finds the first
+/// still held open on Windows ("already exists", crossed_limits_leave_the_part_where_it_was).
+fn scratch_n() -> u64 {
+    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
+
 fn pattern_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<AssemblyView>) {
     let path = pattern_document(cx, name);
     open_assembly(cx, &path)
@@ -28,7 +35,7 @@ fn pattern_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, En
 fn pattern_document(cx: &mut TestAppContext, name: &str) -> std::path::PathBuf {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}-{}", std::process::id(), scratch_n()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -127,7 +134,7 @@ fn sub_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity
 fn sub_assembly_with(cx: &mut TestAppContext, name: &str, more: impl FnOnce(&mut Ctx)) -> (AnyWindowHandle, Entity<AssemblyView>) {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}-{}", std::process::id(), scratch_n()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -3721,7 +3728,7 @@ fn a_snap_insert_onto_a_plain_face_takes_its_centroid_and_turns_about_x(cx: &mut
 fn two_parts_document(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&mut Ctx)) -> std::path::PathBuf {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}-{}", std::process::id(), scratch_n()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -3894,7 +3901,7 @@ fn an_edited_mate_down_to_one_connector_says_it_needs_two(cx: &mut TestAppContex
 fn pin_block_document(cx: &mut TestAppContext, name: &str) -> std::path::PathBuf {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}-{}", std::process::id(), scratch_n()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
