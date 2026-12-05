@@ -2818,6 +2818,12 @@ impl DrawingEditor {
                 window.focus(&this.focus, cx);
             }))
             .on_action(cx.listener(|this, _: &DeleteSelection, _, cx| this.delete_selection(cx)))
+            // Ctrl+Z with a cell's format panel open changes nothing: its Bold stays (live cell139-bold-undo s9).
+            .on_action(cx.listener(|this, _: &Undo, _, cx| {
+                if !matches!(this.panel, Some(Panel::Cell { .. })) {
+                    cx.propagate();
+                }
+            }))
             .on_action(cx.listener(|this, _: &Copy, _, cx| {
                 if !this.copy_cells(cx) && !this.copy_labels(cx) {
                     this.copy_views(None, cx);

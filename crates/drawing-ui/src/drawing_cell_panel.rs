@@ -361,14 +361,14 @@ impl DrawingEditor {
             .ml(px(-1.))
             .gap(px(1.))
             .child(font_box.os_dropdown_menu("cp-font-dd", true, fmt_menu(fonts)))
-            .child(field(75.).flex().items_center().pr(px(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall())).child(crate::ui::glyph("ui-caret-down", 9.6, gpui_kit::rgb(0x555555))))
+            .child(crate::ui_script::mark(field(75.), || "field:Text height".into()).flex().items_center().pr(px(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall())).child(crate::ui::glyph("ui-caret-down", 9.6, gpui_kit::rgb(0x555555))))
             .child(toggle("cp-b", "note-bold", "Bold", bold, |f, v| f.bold = v, cx))
             .child(toggle("cp-i", "note-italic", "Italic", italic, |f, v| f.italic = v, cx))
             .child(toggle("cp-u", "note-underline", "Underline", underline, |f, v| f.underline = v, cx))
             .child(toggle("cp-s", "note-strike", "Strikethrough", strike, |f, v| f.strikethrough = v, cx))
             .child(popup_btn("cp-spacing", "note-line-spacing", "Line spacing", false, cx))
-            .child(crate::ui_script::mark(popup_btn("cp-align", align_icon, "Horizontal alignment", true, cx), || "dropdown:Horizontal alignment".into()).os_dropdown_menu("cp-align-dd", false, fmt_menu(align)))
-            .child(crate::ui_script::mark(popup_btn("cp-valign", valign_icon, "Vertical alignment", true, cx), || "dropdown:Vertical alignment".into()).os_dropdown_menu("cp-valign-dd", false, fmt_menu(valign)));
+            .child(crate::ui_script::mark(crate::ui_script::mark(popup_btn("cp-align", align_icon, "Horizontal alignment", true, cx), || "dropdown:Horizontal alignment".into()), || "button:Horizontal alignment".into()).os_dropdown_menu("cp-align-dd", false, fmt_menu(align)))
+            .child(crate::ui_script::mark(crate::ui_script::mark(popup_btn("cp-valign", valign_icon, "Vertical alignment", true, cx), || "dropdown:Vertical alignment".into()), || "button:Vertical alignment".into()).os_dropdown_menu("cp-valign-dd", false, fmt_menu(valign)));
 
         // Live's recorder since 2026-11-15.1 reads its controls (live drw-hole-table-cell-format); the runner takes `old`, the
         // panel's texts, for older takes (live2 drw-revision-cell-*).

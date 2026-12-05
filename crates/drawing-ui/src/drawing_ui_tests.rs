@@ -2790,6 +2790,43 @@ fn esc_with_a_custom_tables_cell_picked_keeps_the_table(cx: &mut TestAppContext)
     assert_eq!(sel, vec![Sel::Table(id)]);
 }
 
+/// Live cell139-bold-undo s9: Ctrl+Z with a cell's format panel open changes nothing (its Bold stays); with the panel
+/// closed it goes on to the document's Undo.
+#[gpui::test]
+fn ctrl_z_with_a_cells_panel_open_changes_nothing(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{Table, TableKind};
+    let (window, editor) = drawing(cx, "cell-panel-undo");
+    let undone = std::rc::Rc::new(std::cell::Cell::new(false));
+    let u = undone.clone();
+    cx.update(|cx| {
+        cx.on_action(move |_: &crate::actions::Undo, _| u.set(true));
+    });
+    let undo = |cx: &mut TestAppContext| {
+        undone.set(false);
+        cx.update_window(window, |_, w, cx| {
+            let focus = editor.read(cx).focus.clone();
+            w.focus(&focus, cx);
+            w.dispatch_action(Box::new(crate::actions::Undo), cx);
+        })
+        .unwrap();
+        undone.get()
+    };
+    cx.update_window(window, |_, w, cx| {
+        editor.update(cx, |e, cx| {
+            let id = e.current_sheet().next_table_id();
+            e.edit_sheet("Table", cx, |s| s.tables.push(Table::new(id, TableKind::General { cells: vec![vec!["a".into()]], title: None, header: false }, [200.0, 200.0])));
+            e.cell_sel = Some(crate::drawing_cells::CellSel { table: id, a: (0, 0), b: (0, 0) });
+            e.open_cell_panel(id, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    assert!(cx.update(|cx| matches!(editor.read(cx).panel, Some(crate::drawing_view::Panel::Cell { .. }))), "the cell's panel is open");
+    assert!(!undo(cx), "Ctrl+Z with the panel open: nothing undone");
+    cx.update(|cx| editor.update(cx, |e, _| e.panel = None));
+    assert!(undo(cx), "Ctrl+Z with the panel closed: the document's Undo");
+}
+
 /// Live drw-update-deleted-feature s9: Ø.394 placed and Esc, a Part Studio tab and back: nothing lit (Esc left it
 /// hovered, not selected); drw-dim-tab-switch3: Ø.394 clicked, the same round trip keeps it selected.
 #[gpui::test]

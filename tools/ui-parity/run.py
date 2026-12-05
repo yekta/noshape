@@ -2414,10 +2414,11 @@ def compare(live, ours, whole_document=True):
             if isinstance(dr, dict) and isinstance(dr.get("annotations"), list):
                 dr["annotations"] = sorted(dr["annotations"], key=lambda x: (str(x.get("kind")), str(x.get("text")), [round(v) for v in (x.get("position") or [])]))
         # Live's recorder reads a table cell's text with its MText codes ("{\\pxql;AB}", live2 drw-table-cell-dblclick-type),
-        # which it strips from notes: read as the plain text.
+        # which it strips from notes: read as the plain text (underline, overline and strike, "\\L\\K", take no ";":
+        # cell139-underline-strike).
         for x in ((a.get("drawing") or {}).get("annotations") or []):
             if x.get("kind") == "table" and isinstance(x.get("text"), str):
-                x["text"] = " ".join(re.sub(r"[{}]", "", re.sub(r"\\[A-Za-z][^;{}]*;", "", x["text"])).split())
+                x["text"] = " ".join(re.sub(r"[{}]", "", re.sub(r"\\[LlOoKk]", "", re.sub(r"\\[A-Za-z][^;{}]*;", "", x["text"]))).split())
         # Live's recorder can't read a table's cells (its text is null there).
         anns = [((side.get("drawing") or {}).get("annotations") or []) for side in (a, b)]
         if any(x.get("kind") == "table" and x.get("text") is None for x in anns[0]):
