@@ -10911,13 +10911,14 @@ fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId>
 /// the bigger line, keeping its start and direction.
 fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let [first, second] = ids else { return };
-    // A used or fixed second line stays; Equal changes the bigger line, from its start (`equal_mover`).
+    // A used or fixed line stays; Equal changes the bigger line, from its start (`equal_mover`).
     let pinned = |x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
     let equal = c == ConstraintTool::Equal;
-    if (equal && pinned(*first) && pinned(*second)) || (!equal && pinned(*second)) {
+    if pinned(*first) && pinned(*second) {
         return;
     }
-    let swapped = equal && equal_mover(sk, *first, *second) == *first;
+    // (A used second line: the first moves instead, live us189-parallel.)
+    let swapped = if equal { equal_mover(sk, *first, *second) == *first } else { pinned(*second) };
     let (first, second) = if swapped { (second, first) } else { (first, second) };
     let (Some(Curve2::Line { a: a1, b: b1 }), Some(Curve2::Line { a, b })) = (sk.curve(*first), sk.curve(*second)) else { return };
     let Some((s, e)) = sk.endpoints(*second) else { return };
@@ -13228,6 +13229,25 @@ mod tests {
         ed.message = Some(FILLET_REFUSED.into());
         ed.set_tool(Tool::Select);
         assert_eq!(ed.message.as_deref(), Some(FILLET_REFUSED));
+    }
+
+    /// Live us189-parallel: a line whose start is Vertical with the Origin, picked before a used level line, turns
+    /// Parallel about its start, its length kept (the used line stays).
+    #[test]
+    fn parallel_to_a_used_line_picked_second_turns_the_own_line_about_its_held_start() {
+        let mut sk = Sketch::new();
+        let used = sk.add_line(v(-0.009952, -0.0047919), v(0.0300575, -0.0047919));
+        sk.set_external(used, true).unwrap();
+        let own = sk.add_line(v(0.0, -0.0197418), v(0.0202129, -0.0258379));
+        let origin = origin_point(&mut sk);
+        let (start, _) = sk.endpoints(own).unwrap();
+        sk.add_constraint(ConstraintKind::Vertical { a: start, b: Some(origin) }).unwrap();
+        assert_eq!(apply_constraint(&mut sk, ConstraintTool::Parallel, &[own, used]), Ok(1));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Parallel, &[own, used]));
+        let line = |l| match sk.curve(l) { Some(Curve2::Line { a, b }) => (a, b), _ => panic!("a line") };
+        let ((a, b), (c, d)) = (line(used), line(own));
+        assert!(a.distance(v(-0.009952, -0.0047919)) < 1e-9 && b.distance(v(0.0300575, -0.0047919)) < 1e-9, "the used line stays: {a} {b}");
+        assert!(c.distance(v(0.0, -0.0197418)) < 1e-6 && d.distance(v(0.0211122, -0.0197418)) < 1e-6, "turned about its start: {c} {d}");
     }
 
     /// Live ui-parity used22-equal-to-used s21: Equal on an own line then a used one leaves the used line and grows the
