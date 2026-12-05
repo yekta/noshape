@@ -1,0 +1,111 @@
+{
+ "name": "rv223-preselect",
+ "about": "block (40 x 30 x 10, Part 1): Revolve of the front face (20, 0, 5) about the x = 0, y = 0 vertical edge; the front face clicked first, then Revolve (the field holds it?); the axis edge, \u2713. Live: A front face clicked before Revolve fills 'Faces and sketch regions to revolve'. The dialog opens with Revolve axis empty (red), the New tab and Full revolve ticked, and no Merge scope row. Picking the axis edge switches the dialog to Add with Merge scope Part 1. On \u2713 the full revolve gives Part 1 51512.36 mm\u00b3 with bounds x -40..40, y -40..40.",
+ "area": "part-studio",
+ "source": "live: depth batch 223 (Revolve interaction), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Revolve axis"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     0,
+     3
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "axis"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

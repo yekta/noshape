@@ -1,5 +1,5 @@
 {
- "source": "live Onshape 12-03 16:07-16:31 UTC, depth batch 131 (standing approval), starts block (40 x 30 x 10) and sm-sketch (60 x 40 rectangle on Top), lanes 2 and 4; volumes from the topology read",
+ "source": "live Onshape 12-03 16:07-16:31 UTC, depth batch 131 (standing approval), starts block (40 x 30 x 10) and sm-sketch (60 x 40 rectangle on Top), lanes 2 and 4; volumes from the topology read; live 12-05 18:19-18:33 UTC, depth batch 223 (Revolve interaction: angle manipulator drags held and released, flip, axis picks, preselect), starts block, lanes 2 and 4",
  "takes": {
   "rv131-remove-90": "block: the front face (y 0) revolved about the vertical edge at the origin, Remove, Full revolve off, Blind 90 deg: the default direction swings the face away from the part (flip icon flip-rotation-opposite). ✓ commits Revolve 1 with status INFO and no change: Part 1 stays 12000 mm^3, 6 faces; the row tooltip is just 'Revolve 1'. Merge scope opens holding Part 1, Merge with all unticked.",
   "rv131-remove-90-flip": "The same with Opposite direction clicked (icon flip-rotation): ✓ OK, Part 1 keeps only the corner outside the R40 quarter: 1246.8764 mm^3, 5 faces (1 cylinder, 4 planes), 9 edges, bbox x 26.4575..40.",
@@ -12,6 +12,18 @@
   "rv131-add-merge-off": "Add, Blind 90 (default direction, away from the part): Merge with all opens unticked with Merge scope Part 1; clicking it ticks it and hides Merge scope. ✓ OK, one Part 1 24566.3706 mm^3 (12000 + the quarter disc 12566.37), 6 faces.",
   "rv131-symmetric-360": "Symmetric, Revolve angle 360: OK, Add, Part 1 51512.3589 mm^3, 5 faces, 9 edges (equal to the full revolve).",
   "rv131-peek3": "After rv131-surface-edge committed Surface (lane 2), Revolve opens on Surface / New with 'Edges and sketch curves to revolve' in error, Full revolve ticked: the body type is remembered per user (it reached lane 4's next take too). A committed Remove is not remembered (peek2 opened Solid / New).",
-  "rv131-peek4": "After a Solid revolve committed (sm-sketch, Solid clicked), Revolve opens on Solid / New again: the remembered body type restored."
+  "rv131-peek4": "After a Solid revolve committed (sm-sketch, Solid clicked), Revolve opens on Solid / New again: the remembered body type restored.",
+  "rv223-full-then-partial": "The dialog opens with Full revolve ticked: Solid, Add, Merge scope Part 1, no angle field. Unticking it adds Blind, Revolve angle 30 deg, Symmetric and Second end position. On ✓ the 30 deg wedge is added: Part 1 grows to 16188.79 mm³ and reaches y = -20.",
+  "rv223-drag-60": "Dragging the angle manipulator from 30 to 60 deg shows Revolve angle 60 deg while the mouse is held, and keeps it on release. On ✓ Part 1 is 20377.58 mm³ and reaches y = -34.64.",
+  "rv223-drag-180": "Dragging the manipulator round to 180 deg shows 180 deg while held and keeps it on release. On ✓ Part 1 is 37132.74 mm³ with bounds x -40..40, y -40..30.",
+  "rv223-drag-negative": "Dragging the manipulator back past the profile to -30 deg does not make the angle negative. It flips the direction instead: the flip icon turns to the plain flip-rotation icon and the angle stays 30 deg, both held and released. On ✓ the wedge sweeps into the block, so Part 1 stays 12000 mm³ and Revolve 1 shows an INFO status.",
+  "rv223-drag-then-type": "After a drag to 60 deg, typing 45 into Revolve angle sets 45 deg. On ✓ Part 1 is 18283.19 mm³ and reaches y = -28.28.",
+  "rv223-drag-escape": "After a drag to 60 deg, Escape closes the dialog without creating a feature. Part 1 stays 12000 mm³.",
+  "rv223-axis-twice": "Clicking the axis edge a second time takes it out of Revolve axis. The field turns empty and red, and the dialog shows the error state. Escape leaves Part 1 at 12000 mm³.",
+  "rv223-flip": "Opposite direction swaps the flip icon from flip-rotation-opposite to flip-rotation, and the angle stays 30 deg. On ✓ the wedge sweeps into the block: Part 1 stays 12000 mm³ and Revolve 1 shows an INFO status.",
+  "rv223-preselect": "A front face clicked before Revolve fills 'Faces and sketch regions to revolve'. The dialog opens with Revolve axis empty (red), the New tab and Full revolve ticked, and no Merge scope row. Picking the axis edge switches the dialog to Add with Merge scope Part 1. On ✓ the full revolve gives Part 1 51512.36 mm³ with bounds x -40..40, y -40..40.",
+  "rv223-remove-flipped": "Remove tab with Opposite direction sweeps the 30 deg wedge into the block. On ✓ nothing is removed: Part 1 stays 12000 mm³ and Revolve 1 shows an INFO status.",
+  "rv223-axis-back-edge": "With the back top edge (20, 30, 10) as the axis, the dialog stays Full revolve, Add. On ✓ Part 1 is 24340.29 mm³ with bounds y -1.62..61.62, z -21.62..41.62.",
+  "rv223-reedit-drag": "A 30 deg Revolve 1 re-edited opens at 30 deg. Dragging the manipulator to 60 deg shows 60 deg both held and released. On ✓ Part 1 is 20377.58 mm³."
  }
 }
