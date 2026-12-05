@@ -6203,6 +6203,31 @@ fn the_appearance_faces_field_gives_the_keyboard_to_a_tab_or_the_graphics(cx: &m
     assert_eq!(focus(cx), ("none".into(), None), "a face clicked");
 }
 
+/// Live fa113-face-toggled, -two-faces s8: with the face Appearance dialog open a face clicked in the graphics goes in or
+/// out of its "Faces or features" field, and the toolbar's Undo turns on.
+#[gpui::test]
+fn a_face_clicked_with_the_appearance_dialog_open_changes_its_faces(cx: &mut TestAppContext) {
+    let (window, view, top, _) = block_part(cx, "appearance-face-pick");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_appearance(super::super::appearance::EditTarget::Faces(vec![top.clone()], None), w, cx))).unwrap();
+    draw(cx, window);
+    let faces = |cx: &mut TestAppContext| cx.update(|cx| match view.read(cx).ui.appearance_edit.as_ref().map(|e| e.target.clone()) {
+        Some(super::super::appearance::EditTarget::Faces(f, _)) => f,
+        _ => Vec::new(),
+    });
+    let state = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).undo_redo_state(cx));
+    assert_eq!((faces(cx), state(cx)), (vec![top.clone()], (false, false)), "opened");
+    // The face clicked again: out of the selection and the field (live fa113-face-toggled s8).
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let pick = v.built.as_ref().and_then(|bt| bt.picks.ids_for(&top).first().copied());
+        assert!(pick.is_some(), "the top face is pickable");
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+    assert_eq!((faces(cx), state(cx)), (Vec::new(), (true, false)), "(the field's faces, undo/redo) after the click");
+}
+
 /// Live ctx-menus-1117 (face-selected, two-faces, face-and-edge; Add comment left out, cloud): with the face clicked
 /// selected the menu gains Clear selection above Select; two faces count in "Add appearance to 2 faces…" and drop the
 /// one planar face's sketch / plane / Extrude / Revolve rows and Export as DXF/DWG; a face and an edge drop View normal
