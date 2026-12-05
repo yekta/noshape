@@ -3853,6 +3853,14 @@ fn an_edge_over_a_free_form_surface_past_its_face_is_not_on_the_face() {
     valid_as_occt("9f5713b450447bee", 1e-7);
 }
 
+/// c2-impeller-loft's "Fillet Stevenrohr zum Halter" corner fuse (recorded): a round's edge lies on the next round's
+/// surface past that face's end, touching its edge at one end only: noshape's Boolean takes it (it declined "a point
+/// near two vertices"), valid, OCCT's counts and volume.
+#[test]
+fn an_edge_on_a_free_form_surface_beyond_its_face_is_not_in_the_face() {
+    valid_as_occt("14e1533086b82c2d", 1e-7);
+}
+
 /// c2-impeller-loft's Chamfer Stevenrohr Halterung cut (recorded): OCCT built a section edge's curve on the free-form
 /// wall 0.2 mm off it and raised the edge's tolerance to 2.1e-4 (inputs 1.2e-5), every later Boolean on the part
 /// slower. Projected again from the edge: the result as tight as its inputs, valid, its volume kept.

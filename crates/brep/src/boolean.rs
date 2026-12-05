@@ -2747,6 +2747,25 @@ impl Ctx<'_> {
         // where it leaves the surface, a new point there, as OCCT's pave on the face's edge.)
         let (mut t0, mut t1, mut e0, mut e1) = (t0, t1, End::Vertex(s.v[0]), End::Vertex(s.v[1]));
         let gap = GREY * self.pool.pair(self.edges[e].t, self.faces[f].t);
+        // (Over a free-form face's surface only beyond the face's edges: nothing in the face (a round's edge on the
+        // surface of the next round past its end, touching its edge at one end; a vertex 0.38 mm off that edge caught
+        // two others: impeller "Fillet Stevenrohr zum Halter").)
+        if matches!(self.faces[f].s, Surf::Nurbs { .. }) {
+            let on: Vec<DVec3> = (0..=16).map(|k| point(t0 + (t1 - t0) * k as f64 / 16.0)).filter(|&p| free::surface_distance(&self.faces[f], p) <= gap).collect();
+            // (Unless all on the surface, fewer than two of them past the face's edge by more than the gap: an edge along
+            // the face's own edge is in it (a blend ring's edge on the boss).)
+            let past = self.bound(f).map(|bd| {
+                on.iter()
+                    .filter(|&&p| {
+                        let q = self.faces[f].to2(p);
+                        !inside2(q, bd) && distance2(q, bd) > gap
+                    })
+                    .count()
+            })?;
+            if on.len() >= 2 && (past >= 2 || on.len() < 17) && self.beyond_face(f, &on, gap)? {
+                return Ok(());
+            }
+        }
         for end in 0..2 {
             let (from, to) = if end == 0 { (t0, t1) } else { (t1, t0) };
             if !self.past_face(f, point(from), gap) || self.past_face(f, point(0.5 * (t0 + t1)), gap) {
