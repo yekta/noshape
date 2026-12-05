@@ -22,6 +22,21 @@
    again (was 5.5). features.cpp restore_circles: after a blend, the re-seated circles found BY GEOMETRY in its result
    (OCCT/scaling returns new edges, identity never matches) are put back on their own frames. Shell 4 now SUCCEEDS
    (Part 6 shelled, 25 faces; base errors), hence its +0.7 s. Tests ok, g++-13 ok, user-docs only that diff.
+  P1 NOW (lead 12-05 00:38, from bool's Halter probe; ahead of tool-build speed): c2-impeller-loft "Fillet Stevenrohr zum
+    Halter": make its round tools' edges lie on the part within 5e-6 and its mitres meet. Now 0.03-0.58 mm off at the
+    x=5 mitre, the V-wedges (tools 0/3) and the near-tangent run-ons (edges 56/60 to x=7, 55/59 to (7.94,+-2.12,-43.18));
+    that gives 0.56/0.89 mm section vertices and bool's Boolean declines all 3 fuses. Points (mm, dist to part):
+    (5.093,+-0.581,-43.308) 0.093; (6.055,+-0.353,-44.240) 0.032; (5.582,+-0.560,-43.585) 0.582; (5.000,+-1.007,-42.843)
+    0.006; free ends (0.885,+-1.100,-45.987) 0.081, cap (0.31,-0.92,-46.70) 0.048. Code: blend_section.rs ball mitre /
+    V wedge / 'ball concave: free end' (debug NOSHAPE_BLEND_DEBUG). Cases for bool: vibex8 ~/agents/core-keep/halter/
+    944a8af658331d58 (round tools onto part, OCCT 2.1 s), df45e30e875e8ded + e8622757b6eab3be (corner fuses ~320 ms);
+    whole corpus ../halter-rec; sew dumps ../nbd/nb4-*; harness vibex8 ~/tmp/core-ud/sewt2 (core-scratch/fr/sewt2.cpp:
+    free edges of part+round with distances). When fixed: tell bool to retry (likely ms on ours).
+  TOOL-BUILD SPEED (lead 12-05, after the P1): impeller Fillet 1 tools 3.7 s: lofts done at 0.47 s, then 3.07 s until
+    'run on: 2 tools' (conic run-on; no direct build): split_by_plane per tool end + closed_run_on (blend_section.rs ~830).
+    Stage marks ('[ms] TMPDBG mark ...', tdbg()) added uncommitted in core-nb on top of WIP c97b35a5b9; a run with them
+    was in flight (vibex9: bash -s 30 < core-scratch/fr/hr.sh -> ~/tmp/core-ud/hr-dbg.txt). Rebuild: nb-b.sh via rb.sh
+    NOSHAPE_RB_HOST=vibex9. These marks are throwaway (don't land; do tool-build work on a fresh branch from main).
  NATIVE BLEND FACES (lead 12-04, DECISIONS 53e411cec8; stage 1, Halter first; gated: fillet suites + user-docs A/B + bool gate).
    WIP worktree core-nb (branch core-nb, uncommitted): blend_section.rs native_add/native_add_in (before keep_by_face),
    called in sections()' apply loop for Fuse adds before bool_named. Tool faces outside the part and the other tools
