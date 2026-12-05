@@ -1278,7 +1278,7 @@ pub fn rolling_ball_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64, 
 }
 
 fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball: bool, made: Option<BallTools>, at_middle: bool) -> FResult<()> {
-    use super::sheetmetal_util::{body_named, bool_named};
+    use super::sheetmetal_util::{body_named, bool_named_with};
     let body = ev.ctx.bodies[bi].clone();
     let shape = &body.shape;
     let faces = shape.faces();
@@ -2177,6 +2177,10 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     // (A convex round's side lofted along a curved face only approximates it: where the cut leaves the part open (a
     // mixed corner's convex chain round a concave round's end), the cut again with a thousandth of the radius' tolerance.)
     let again: Vec<NamedShape> = if adds.is_empty() && refaced.is_empty() { cuts.clone() } else { Vec::new() };
+    // (Two edges on one face: the second edge's tool always changes what the first one's cut left there, so never cut one
+    // at a time: knifehandle's Chamfer 1, 65 ms.)
+    let on = |c: &ChainEdge| ef.get(c.index).cloned().unwrap_or_default();
+    let tools_touch = chain.iter().enumerate().any(|(i, a)| chain[i + 1..].iter().any(|b| on(a).iter().any(|f| on(b).contains(f))));
     let mut named = body_named(&body);
     let uncut = named.clone();
     for (i, on) in &refaced {
@@ -2189,7 +2193,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             if tools.is_empty() {
                 continue;
             }
-            let (mut s, mut n) = bool_named(ev, op, &named, &tools)?;
+            let (mut s, mut n) = bool_named_with(ev, op, &named, &tools, &k::BooleanOptions { tools_touch, ..Default::default() })?;
             // (Closed rounds crossing at a thin wall's bottom: OCCT's cut can leave the part as it was (c2-rings-loft's
             // Fillet 1 at Extrude 1 depth 10.4 mm); again with a tolerance of a 200th of the radius.)
             let unchanged = |s: &Shape| (named.shape.volume().unwrap_or(0.0) - s.volume().unwrap_or(0.0)).abs() < 1e-3 * tools.iter().map(|t| t.shape.volume().unwrap_or(0.0)).sum::<f64>();

@@ -309,6 +309,8 @@ pub(crate) mod ffi {
         obb: bool,
         /// at the working scale (the kernel's unit, e.g. mm), as op_boolean's cuts by many tools
         scaled: bool,
+        /// the tools touch one another on the target: never one tool at a time
+        tools_touch: bool,
     }
 
     #[derive(Debug, Clone, Copy)]

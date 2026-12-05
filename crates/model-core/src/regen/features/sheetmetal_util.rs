@@ -97,8 +97,12 @@ pub fn tool_named(shape: Shape, name: impl Fn(u32) -> Name) -> NamedShape {
 /// Boolean of a body with tools, naming result faces from both. Returns the
 /// result shape and its face names.
 pub fn bool_named(ev: &EvalCtx, op: k::BooleanOp, body: &NamedShape, tools: &[NamedShape]) -> FResult<(Shape, Vec<Name>)> {
+    bool_named_with(ev, op, body, tools, &k::BooleanOptions::default())
+}
+
+pub fn bool_named_with(ev: &EvalCtx, op: k::BooleanOp, body: &NamedShape, tools: &[NamedShape], opts: &k::BooleanOptions) -> FResult<(Shape, Vec<Name>)> {
     let shapes: Vec<Shape> = tools.iter().map(|t| t.shape.clone()).collect();
-    let res = k::boolean(op, std::slice::from_ref(&body.shape), &shapes, &k::BooleanOptions::default())?;
+    let res = k::boolean(op, std::slice::from_ref(&body.shape), &shapes, opts)?;
     let mut args: Vec<&ShapeNames> = vec![&body.names];
     args.extend(tools.iter().map(|t| &t.names));
     let names = ev.name_result(&args, &res.history, &res.shape, &BTreeMap::new(), None);

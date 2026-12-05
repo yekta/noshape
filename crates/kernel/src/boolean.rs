@@ -59,11 +59,15 @@ pub struct BooleanOptions {
     /// region on the faces it rounds) are several times faster there than in metres.
     #[serde(default)]
     pub scaled: bool,
+    /// The tools touch one another on the target (a blend's pieces along a chain meet at its edges' vertices): never
+    /// cut one tool at a time, where the second tool's cut always changes what the first left.
+    #[serde(default)]
+    pub tools_touch: bool,
 }
 
 impl Default for BooleanOptions {
     fn default() -> Self {
-        BooleanOptions { fuzzy: 0.0, glue: Glue::Off, unify: false, parallel: true, obb: false, scaled: false }
+        BooleanOptions { fuzzy: 0.0, glue: Glue::Off, unify: false, parallel: true, obb: false, scaled: false, tools_touch: false }
     }
 }
 
@@ -82,6 +86,7 @@ impl BooleanOptions {
             parallel: self.parallel,
             obb: self.obb,
             scaled: self.scaled,
+            tools_touch: self.tools_touch,
         }
     }
 }

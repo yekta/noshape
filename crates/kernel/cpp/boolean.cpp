@@ -11675,7 +11675,7 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
         else
         {
           // (Big cutters meeting each other past the part: one at a time, where their pieces in it keep apart.)
-          if (op == 1 && a.size() == 1 && t.size() >= 2 && t.size() <= 16 && opts.glue == 0 && tools_meet_outside(a[0], t))
+          if (op == 1 && a.size() == 1 && t.size() >= 2 && t.size() <= 16 && opts.glue == 0 && !opts.tools_touch && tools_meet_outside(a[0], t))
           {
             const KernelTimer one("boolean.rust.one_by_one");
             done       = rust_cut_one_by_one(a[0], t, opts, out, h);
@@ -11687,7 +11687,7 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
             done = rust_boolean(op, concat(a, t), rs, own, out, h, opts.fuzzy, false, scaled_inputs);
           // (Its cutters all at once taken for a non-manifold result where one at a time they aren't: c2-valve-config's
           // drafted holes, one of them through a notch's wall; OCCT's cut there loses an edge live keeps.)
-          if (!done && !one_by_one && op == 1 && a.size() == 1 && t.size() >= 2 && t.size() <= 16 && opts.glue == 0 &&
+          if (!done && !one_by_one && op == 1 && a.size() == 1 && t.size() >= 2 && t.size() <= 16 && opts.glue == 0 && !opts.tools_touch &&
               rust_last_decline() == "a non-manifold result")
           {
             const KernelTimer one("boolean.rust.one_by_one");
