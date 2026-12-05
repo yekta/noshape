@@ -700,11 +700,17 @@ fn ray_meets_box(p: DVec3, r: DVec3, lo: DVec3, hi: DVec3) -> bool {
 /// A 3D NURBS curve's part from `t0` to `t1` in a plane's, cylinder's or cone's parameter plane (`copy` 1: a
 /// seam's right side).
 pub(super) fn mapped(g: &GFace, c: &Arc<NurbsCurve>, t0: f64, t1: f64) -> R<C2> {
+    mapped_within(g, c, t0, t1, 0.0)
+}
+
+/// [`mapped`], its points within `reach` of a cylinder's seam on the side of its middle (an end at a vertex of that
+/// tolerance on the seam, its curve's own end a few micrometres past it).
+pub(super) fn mapped_within(g: &GFace, c: &Arc<NurbsCurve>, t0: f64, t1: f64, reach: f64) -> R<C2> {
     let m = match g.s {
         Surf::Plane { origin, u, v, .. } => Map::Plane { origin, u, v },
         Surf::Cyl { o, a, x, y, r, flip, th0, .. } => {
             let mid = g.to2(c.at(0.5 * (t0 + t1))).x;
-            Map::Cyl { o, a, x, y, r, flip, th0, mid, eps: g.seam_eps() }
+            Map::Cyl { o, a, x, y, r, flip, th0, mid, eps: g.seam_eps().max(reach / r) }
         }
         Surf::Nurbs { .. } => return Err(Decline("a curve on a free-form face")),
     };

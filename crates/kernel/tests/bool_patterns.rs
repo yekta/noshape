@@ -3861,6 +3861,14 @@ fn an_edge_on_a_free_form_surface_beyond_its_face_is_not_in_the_face() {
     valid_as_occt("14e1533086b82c2d", 1e-7);
 }
 
+/// c2-impeller-loft's Fillet 3 fuse (recorded): a fillet tool's sections kiss the body's free-form bottom face's
+/// edge four times, OCCT's vertex at each 0.1-0.3 um off; a body edge's vertex of 43 um on a tool cylinder's seam:
+/// noshape's Boolean takes it, valid, OCCT's counts, its volume within 1e-6.
+#[test]
+fn impeller_fillet_sections_kissing_an_edge_are_cut_there() {
+    valid_as_occt("d3b4c089d466ff7b", 1e-6);
+}
+
 /// c2-impeller-loft's Chamfer Stevenrohr Halterung cut (recorded): OCCT built a section edge's curve on the free-form
 /// wall 0.2 mm off it and raised the edge's tolerance to 2.1e-4 (inputs 1.2e-5), every later Boolean on the part
 /// slower. Projected again from the edge: the result as tight as its inputs, valid, its volume kept.

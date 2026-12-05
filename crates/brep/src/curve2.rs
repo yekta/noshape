@@ -66,17 +66,21 @@ impl Map {
                 let dth = (wx * d.dot(y) - wy * d.dot(x)) / (wx * wx + wy * wy);
                 // At the angles' ends: the side the curve is on (where it goes from there, or comes from; else the
                 // side of its middle).
-                let at_end = (th - th0).abs() <= eps || (th - th0 - TAU).abs() <= eps;
+                // (Moved a turn, not onto the end: a point a vertex's tolerance past the seam keeps its place along
+                // the curve.)
+                let (lo, hi) = ((th - th0).abs() <= eps, (th - th0 - TAU).abs() <= eps);
                 let into = match end {
-                    Some(e) if at_end && (r * dth).abs() > 1e-6 * d.length() => Some(if e { -dth } else { dth }),
+                    Some(e) if (lo || hi) && (r * dth).abs() > 1e-6 * d.length() => Some(if e { -dth } else { dth }),
                     _ => None,
                 };
-                if let Some(into) = into {
-                    th = if into > 0.0 { th0 } else { th0 + TAU };
-                } else if (th - th0).abs() <= eps && mid > r * (th0 + std::f64::consts::PI) {
-                    th = th0 + TAU;
-                } else if (th - th0 - TAU).abs() <= eps && mid < r * (th0 + std::f64::consts::PI) {
-                    th = th0;
+                let right = match into {
+                    Some(into) => into < 0.0,
+                    None => if lo { mid > r * (th0 + std::f64::consts::PI) } else { mid >= r * (th0 + std::f64::consts::PI) },
+                };
+                if lo && right {
+                    th += TAU;
+                } else if hi && !right {
+                    th -= TAU;
                 }
                 let s = if flip { -1.0 } else { 1.0 };
                 (DVec2::new(r * th, s * w.dot(a)), DVec2::new(r * dth, s * d.dot(a)))

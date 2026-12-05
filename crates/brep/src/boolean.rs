@@ -1562,7 +1562,10 @@ impl Ctx<'_> {
             if matches!(g.s, Surf::Cyl { .. }) && ((straight && ruling()) || edge.is_some_and(|e| self.edges[e].g == Geo::Line)) {
                 return g.curve2(a, b, &Geo::Line, copy);
             }
-            return free::mapped(g, &self.ncurves[id as usize].c, t0, t1);
+            // (Its ends' points past the seam within their vertices' tolerance on the side of its middle (an edge from a
+            // vertex of 43 um on a pin's seam, its curve 1 nm past it: mapped the long way round).)
+            let reach = s.v.iter().filter(|&&w| w != u32::MAX).map(|&w| self.pool.t[w as usize]).fold(0.0, f64::max);
+            return free::mapped_within(g, &self.ncurves[id as usize].c, t0, t1, reach);
         }
         g.curve2_within(self.p(s.v[0]), self.p(s.v[1]), &s.g, copy, self.pool.t[s.v[1] as usize])
     }
@@ -2065,8 +2068,6 @@ impl Ctx<'_> {
                 before = None;
                 continue;
             }
-            // (OCCT's curve clear of the boundary but touching it between its crossings: OCCT may put a vertex
-            // there.)
             // (Its middle by length: OCCT's curve's parameter crowds where it turns.)
             let mid = if let Path::Nurbs { .. } = path {
                 let u = |k: usize| (a.0 + (b.0 - a.0) * k as f64 / 64.0 - t0) / (t1 - t0);
@@ -2142,9 +2143,29 @@ impl Ctx<'_> {
                     let t = 0.5 * (lo + hi);
                     // (Not within the section's tolerance of its ends: cuts that near are one pave (the Ø25 × 10 knurl's
                     // end face against a flank's own section, 9.6 um long, through the rim 3.3 um before its end).)
-                    let ends = margin.max(vtol);
-                    if apart(a.0, t) > ends && apart(t, b.0) > ends && d(t) <= GREY * tol && !grazes.iter().any(|g| t >= g.0 - margin / scale && t <= g.1 + margin / scale) && !edge_on_other(t) {
-                        return Err(Decline("a section touching a face's boundary"));
+                    let reach = margin.max(vtol);
+                    // (Within the tolerance of the boundary from there to its nearer end: it reaches the boundary
+                    // along it, no touch (impeller Halter's round fused on: 16 um, 29 nm off, tol 0.2 um).)
+                    let near_end = if apart(a.0, t) < apart(t, b.0) { a.0 } else { b.0 };
+                    let along_to_end = || (0..=16).all(|k| d(t + (near_end - t) * k as f64 / 16.0) <= tol);
+                    if apart(a.0, t) > reach && apart(t, b.0) > reach && d(t) <= GREY * tol && !grazes.iter().any(|g| t >= g.0 - margin / scale && t <= g.1 + margin / scale) && !edge_on_other(t) && !along_to_end() {
+                        // (Touching it there: cut there, a point on the boundary, as OCCT's vertex (a fillet tool's
+                        // section kissing an impeller's bottom edge, its vertex 0.3 um off). Only a free-form face's:
+                        // a circle through a block's corners has OCCT's history otherwise.)
+                        if !matches!(self.faces[f].s, Surf::Nurbs { .. }) {
+                            return Err(Decline("a section touching a face's boundary"));
+                        }
+                        let p = path.at(t);
+                        let mut out = self.intervals_on(f, path, (t0, t), [ends[0], End::Open], closed, on_free)?;
+                        out.extend(self.intervals_on(f, path, (t, t1), [End::Open, ends[1]], closed, on_free)?);
+                        for iv in &mut out {
+                            for x in iv.iter_mut() {
+                                if x.1 == End::Open && x.0 == t {
+                                    x.1 = End::Point(p);
+                                }
+                            }
+                        }
+                        return Ok(out);
                     }
                 }
             }
