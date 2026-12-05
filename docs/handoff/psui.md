@@ -32,8 +32,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-58 (12-05 07:32)
-QUEUED e3014be8 (12 commits, worktree /root/projects/noshape-wt/psui): qa's six rows (TICKETS 48d1f00473): cell139
+## RESUME HERE: NOW-59 (12-05 08:15)
+QUEUED 2551d2ac (13 commits: + 9c80bee7a7 cf137-switch-dialog-open, the state reporter checks the config select's
+focus before the dialog's active-field fallback; test a_configuration_pick_keeps_the_keyboard_with_a_dialog_open; worktree /root/projects/noshape-wt/psui): qa's six rows (TICKETS 48d1f00473): cell139
 names/height/Ctrl+Z, dp142 fields + recorded text (main value only), fa143 key refusal, vi145 Insert VS unticked +
 Undo held (undo_held in open()), Delete tabs modal overlay_closable(false), df144 reclick + checkbox tooltips,
 cf137 Backspace opens a framed config cell empty / Unconfigure + Mass properties take the keyboard, ui_script: an
@@ -54,10 +55,6 @@ Open:
   close_palette ("PSUI_DBG", patch /root/psui-scratch/tolback-debug.patch, NOT in the worktree now: the binary
   built 07:03 has it). Read: grep -A30 PSUI_DBG ~/tmp/psui/r63-tb/dp142-tol-back-none.json.stderr on vibex9.
   If r96 died: git apply the patch (palette.rs eprintln line only), r65 10 tb, then remove it.
-- cf137-switch-dialog-open s26 (P3 CONFIG-FOCUS): picking a configuration (config_param "Configuration", pick
-  Large) with Extrude 1's dialog open: live focus = the select's empty search input (other); ours keeps the
-  dialog's query field. Without a dialog (cf137-cell-text s23) ours already matches; so the dialog takes the
-  keyboard back after the pick (regen/refocus). Not started.
 - df144-escape/-undo s3: live artefact (only those two takes, recorded together 12:43, open with "Leave open";
   10 others Heal): told the lead, no change.
 - fa143-r-neg s5 (live focus none right after the menu click, field 1.5 s later): timing, low.
