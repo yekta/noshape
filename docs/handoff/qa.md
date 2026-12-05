@@ -8,13 +8,15 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
-**STATE 12-05 04:5x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq / qa-retake127 (done),
-cut lines and suites/uipdepq-1204/run.log. Done 12-05: v0.4.85 GO on 4ccf26879b (sent 04:25; the 04:50 timer agrees: SPEED OK 195
-docs, user docs as 0.4.84); gpf re-check (compat/gpffix.txt: Shell 3 3885 ms vs 0.4.83 3888, Shell 4 now Ok ~4 s; core + lead told);
-depth 137-158 filed (130/203, TICKETS 48d1f00473; skasm, core, live told; psui's rows via the lead, psui was >200k); TAKES-127-136
-verified 6/6. The 02:00 nightly speed window FAILED (vibex7 unreachable). (a) qa-dep0452 (bin/dep0452.sh) resumes run-0452 (cut 06:07:52 by a host-wide unit restart; 106 of 181 left), then starts qa-depq again. run-0452: 181 takes on green 30e3d19d4 (regex
-now 137-199, done.txt skips run takes) on vibex9 -> score (bin/uipwhy.py; bin/uipat.py, W=20000 for wide output), TICKETS, owners.
-(b) qa-retake56 (bin/retake56.sh): on the green with live 3624afed (vi145) + 56a4d59a (Show constraints in 289 takes) and after run-0452, drops the changed takes from done.txt so qa-depq re-runs them; score run-0452 only on unchanged takes (redo-56.txt). (c) Re-check REVOLVE-AXIS-NORMAL when core lands it. (c) 16:50 cut verdict by the qa-cut timers.
+**STATE 12-05 08:4x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq, cut lines and
+suites/uipdepq-1204/run.log. Done 12-05: v0.4.85 GO (4ccf26879b) and PUBLISHED 06:44; qa-rel-0485: CLI SHA256 ok, compat baseline
+-> 0.4.85, Mac smoke ok (compat/macsmoke-0.4.85-2.log, STEP colours as live; private copies deleted). gpf fix verified. Depth
+137-158 filed (TICKETS 48d1f00473). A host-wide unit restart at 06:07:52 cut run-0452; qa-dep0452 resumed it (69/181), but all
+181 takes were re-recorded by live 56a4d59a (Show constraints), so run-0452 is void. qa-retake56 dropped 423 changed takes from
+done.txt (redo-56.txt, incl. the failing cc153/sc149 for skasm's fixes 2a38c2cf2a / c70fa7a4). (a) qa-depq (regex 137-199):
+run-0842 = 117 new takes on green 94411024f, then the next pass re-runs the redo takes -> score (bin/uipwhy.py; bin/uipat.py with
+W=20000), TICKETS, owners; verify DELETE-FACE-REMEMBERED, TAKES-VI145-VARIABLES, SKETCH-CONSTRAINT-COMBOS, TRIM-EXTEND-ARC. Expected
+red, not gaps: sk28-transform-*, tr171-default-jsdrag-empty (live random). (b) Re-check REVOLVE-AXIS-NORMAL when core lands it.
 
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
