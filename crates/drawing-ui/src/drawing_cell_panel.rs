@@ -31,7 +31,7 @@ type FormatEdit = std::rc::Rc<dyn Fn(&mut CellFormat)>;
 impl DrawingEditor {
     /// The general table cells the Cell panel shows for (no other panel or
     /// tool open).
-    fn cell_panel_sel(&self) -> Option<CellSel> {
+    pub(crate) fn cell_panel_sel(&self) -> Option<CellSel> {
         let cs = self.cell_sel?;
         let t = self.current_sheet().table(cs.table)?;
         // A revision table's cell too (live2 drw-revision-*: its merge icons disabled).
@@ -47,21 +47,30 @@ impl DrawingEditor {
             return;
         }
         self.cell_panel = want.and_then(|sel| {
-            let t = self.current_sheet().table(sel.table)?;
-            let f = t.shown_cell_format(sel.a.0.min(sel.b.0), sel.a.1.min(sel.b.1));
-            let h = f.height.filter(|v| *v > 0.0).unwrap_or(self.drawing.table_text_height(t));
-            let text = crate::drawing_note::note_height_text(h, self.drawing.units_mm);
+            let text = self.cell_panel_height_text()?;
             let height = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).default_value(text));
-            let sub = cx.subscribe_in(&height, window, |this: &mut Self, st, ev: &InputEvent, _, cx| {
-                if let InputEvent::PressEnter { .. } = ev
-                    && let Some(mm) = crate::drawing_note::parse_note_height(&st.read(cx).value(), this.drawing.units_mm)
-                {
+            // Enter applies a height and shows it as live's 4 places ("0.2000"); one it can't take ("0", "abc", "-1")
+            // puts the cell's back (live cell139-height-*).
+            let sub = cx.subscribe_in(&height, window, |this: &mut Self, st, ev: &InputEvent, window, cx| {
+                let InputEvent::PressEnter { .. } = ev else { return };
+                if let Some(mm) = crate::drawing_note::parse_note_height(&st.read(cx).value(), this.drawing.units_mm) {
                     this.edit_cell_formats("Text height", std::rc::Rc::new(move |f: &mut CellFormat| f.height = Some(mm)), cx);
                 }
+                let Some(text) = this.cell_panel_height_text() else { return };
+                st.update(cx, |s, cx| s.set_value(text, window, cx));
             });
             self._subs.push(sub);
             Some(CellPanel { sel, height })
         });
+    }
+
+    /// The panel's cell's text height, as its box shows it.
+    fn cell_panel_height_text(&self) -> Option<String> {
+        let sel = self.cell_panel_sel()?;
+        let t = self.current_sheet().table(sel.table)?;
+        let f = t.shown_cell_format(sel.a.0.min(sel.b.0), sel.a.1.min(sel.b.1));
+        let h = f.height.filter(|v| *v > 0.0).unwrap_or(self.drawing.table_text_height(t));
+        Some(crate::drawing_note::note_height_text(h, self.drawing.units_mm))
     }
 
     /// Apply `f` to the format of every selected cell.
