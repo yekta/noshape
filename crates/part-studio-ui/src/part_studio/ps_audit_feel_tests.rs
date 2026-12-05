@@ -924,3 +924,31 @@ fn a_solid_part_row_stays_out_of_a_field_of_sheets(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert_eq!(cx.update(|cx| d.read(cx).feature.params.query("surfacesAndFaces").len()), 0, "picks in Faces, surfaces, and sketch regions");
 }
+
+/// Live tg166-frame-pick s4: a new Tag's purpose dropdown picking Frame, the option shown, leaves ✓ off; another
+/// purpose is an edit and turns it on.
+#[gpui::test]
+fn a_tags_purpose_picked_again_leaves_ok_off(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [60, 40]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-tag-purpose-again", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    draw(cx, window);
+    let mut got = Vec::new();
+    for extra in [&[][..], &["down"][..]] {
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("os-select:sel-tagPurpose").expect("Tag purpose").center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+        draw(cx, window);
+        keys(cx, window, extra);
+        keys(cx, window, &["enter"]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let state = cx.update_window(window, |_, w, cx| d.read(cx).ui_state(w, cx)).unwrap();
+        got.push((state["fields"][0]["text"].clone(), state["ok"].clone()));
+    }
+    let s = |t: &str, ok: &str| (serde_json::json!(t), serde_json::json!(ok));
+    assert_eq!(got, vec![s("Frame", "disabled"), s("Form", "enabled")], "(purpose, ✓) after Frame picked again, after Form");
+}

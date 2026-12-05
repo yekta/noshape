@@ -3606,7 +3606,12 @@ impl FeatureDialog {
                     let path_s = path.to_string();
                     let items = options.iter().map(|(id, l)| (SharedString::from(*id), SharedString::from(*l))).collect();
                     // Live: Tab skips the dropdowns (Shift+Tab from Depth lands on the flip button).
-                    let dd = self.os_select(path, items, &cur, move |this, id, cx| this.set_value(&path_s, ParamValue::Enum(id.to_string()), cx), cx);
+                    // The option already shown changes nothing: ✓ stays off (live tg166-frame-pick s4).
+                    let dd = self.os_select(path, items, &cur, move |this, id, cx| {
+                        if !matches!(this.get_value(&path_s), Some(ParamValue::Enum(c)) if c.as_str() == id.as_ref()) {
+                            this.set_value(&path_s, ParamValue::Enum(id.to_string()), cx)
+                        }
+                    }, cx);
                     // Live (div.select-input tip=…): the select's tooltip is its label.
                     // Live (dom/dialog-hole.txt "Tip angle"): next to a 26 px icon
                     // the select sits 3 px down in a 31 px row.
