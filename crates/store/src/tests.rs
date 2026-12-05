@@ -1463,6 +1463,41 @@ fn local_document_opens_from_a_network_drive() {
     force_volume(&copy, None);
 }
 
+/// This process's reader of a document on a network drive reads through its writer's connection: a read while
+/// another thread commits sees the state before the commit or after it, never a mix, and the latest commit at once.
+#[test]
+fn network_drive_reads_never_run_through_a_commit() {
+    let dir = TempDir::new();
+    let path = dir.file("doc.noshape");
+    force_volume(&path, Some(Volume::Network("//nas/projects".into())));
+    let (mut doc, main) = new_doc(&dir);
+    let reader = Document::open_read_only(&path).unwrap();
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let reading = {
+        let stop = stop.clone();
+        std::thread::spawn(move || {
+            let mut reads = 0;
+            while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                let all = reader.read_all(reader.head(main).unwrap()).unwrap();
+                assert_eq!(all["tab/a"][..8], all["tab/b"][..8], "a commit half seen");
+                reads += 1;
+            }
+            (reader, reads)
+        })
+    };
+    let mut last = None;
+    for i in 0..40 {
+        // Big enough that a commit writes many pages.
+        let v = format!("v{i:07}").into_bytes().into_iter().chain((0..200_000u32).map(|k| (k * 7 + i) as u8)).collect::<Vec<u8>>();
+        last = Some(doc.commit(main, &[set("tab/a", &v), set("tab/b", &v)], "Edit").unwrap());
+    }
+    stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    let (reader, reads) = reading.join().unwrap();
+    assert!(reads > 0);
+    assert_eq!(Some(reader.head(main).unwrap()), last, "the reader sees the last commit");
+    force_volume(&path, None);
+}
+
 #[test]
 fn network_drive_errors_name_the_drive() {
     let drive = Volume::Network("//nas/projects".into());

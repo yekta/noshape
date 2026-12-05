@@ -251,9 +251,17 @@ pub struct StoreStats {
 /// For background loading open additional read-only handles with
 /// [`Document::open_read_only`] (or [`Document::reader`]) on other threads;
 /// WAL mode lets them read concurrently with commits.
+/// A document's SQLite connection. Shared on a network drive by the writer with this process's readers of the file
+/// ([`NETWORK_WRITERS`]): a read holds it, so it runs wholly before or after a commit, never through one.
+type Db = Arc<parking_lot::ReentrantMutex<Connection>>;
+
+fn db(conn: Connection) -> Db {
+    Arc::new(parking_lot::ReentrantMutex::new(conn))
+}
+
 pub struct Document {
     /// The SQLite connection; `None` while suspended (see [`Document::suspend`]).
-    db: Option<Connection>,
+    db: Option<Db>,
     path: PathBuf,
     read_only: bool,
     author: String,
@@ -324,6 +332,20 @@ impl Drop for Document {
             note_writer(&self.path, false);
         }
     }
+}
+
+/// The connections of the documents on network drives this process writes: its readers of such a file read through
+/// it (the writer holds the file's lock; reading the file around it could catch a commit half-written).
+static NETWORK_WRITERS: std::sync::Mutex<Vec<(PathBuf, std::sync::Weak<parking_lot::ReentrantMutex<Connection>>)>> = std::sync::Mutex::new(Vec::new());
+
+fn share_network_writer(path: &Path, db: &Db) {
+    let Ok(mut w) = NETWORK_WRITERS.lock() else { return };
+    w.retain(|(p, c)| p != path && c.strong_count() > 0);
+    w.push((path.to_path_buf(), Arc::downgrade(db)));
+}
+
+fn network_writer(path: &Path) -> Option<Db> {
+    NETWORK_WRITERS.lock().ok()?.iter().find(|(p, _)| p == path).and_then(|(_, c)| c.upgrade())
 }
 
 /// The documents this process has open for writing: their -wal and -shm are in use, not left over.
@@ -606,6 +628,10 @@ impl Document {
         }
         tx.commit().map_err(|e| on_volume(e.into(), &volume))?;
         note_writer(path, true);
+        let conn = db(conn);
+        if volume.is_network() {
+            share_network_writer(path, &conn);
+        }
         Ok(Document {
             db: Some(conn),
             path: path.to_path_buf(),
@@ -656,9 +682,13 @@ impl Document {
             )));
         }
         let volume = crate::volume_of(path);
-        // A reader on a network drive takes no lock, so it never keeps the writer (here or on another computer)
-        // from opening the file; it reads the file alone, as the writer keeps no log there.
+        // A reader on a network drive never keeps the writer from the file's lock: this process's own writer lends
+        // it its connection; a file written elsewhere is read alone, unlocked (it shows what it reads, maybe stale,
+        // never writes it back).
         if read_only && volume.is_network() {
+            if let Some(shared) = network_writer(path) {
+                return Ok(Document { db: Some(shared), path: path.to_path_buf(), read_only: true, author: local_user_name(), manifest_cache: RefCell::default(), durable: Default::default(), _idle_checkpoint: None, resume_checkpoints: false, volume });
+            }
             return Self::open_ignoring_log(path).map_err(|e| on_volume(e, &volume));
         }
         if !read_only && !volume.is_network() && Self::stale_side_files(path) {
@@ -670,9 +700,12 @@ impl Document {
         } else {
             OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX
         };
-        let conn = Self::open_db(path, flags, !read_only, &volume).map_err(|e| on_volume(e, &volume))?;
+        let conn = db(Self::open_db(path, flags, !read_only, &volume).map_err(|e| on_volume(e, &volume))?);
         if !read_only {
             note_writer(path, true);
+            if volume.is_network() {
+                share_network_writer(path, &conn);
+            }
         }
         Ok(Document {
             db: Some(conn),
@@ -733,7 +766,7 @@ impl Document {
         let mut conn = Connection::open_with_flags(uri, flags)?;
         schema::configure(&conn, false, &Volume::Local)?;
         schema::check_and_migrate(&mut conn, false)?;
-        Ok(Document { db: Some(conn), path: path.to_path_buf(), read_only: true, author: local_user_name(), manifest_cache: RefCell::default(), durable: Default::default(), _idle_checkpoint: None, volume: Volume::Local, resume_checkpoints: false })
+        Ok(Document { db: Some(db(conn)), path: path.to_path_buf(), read_only: true, author: local_user_name(), manifest_cache: RefCell::default(), durable: Default::default(), _idle_checkpoint: None, volume: Volume::Local, resume_checkpoints: false })
     }
 
     /// The document's default branch and everything at its head can be read.
@@ -771,8 +804,13 @@ impl Document {
         Ok(())
     }
 
-    fn conn(&self) -> Result<&Connection> {
-        self.db.as_ref().ok_or(StoreError::Suspended)
+    fn conn(&self) -> Result<parking_lot::ReentrantMutexGuard<'_, Connection>> {
+        self.db.as_ref().map(|d| d.lock()).ok_or(StoreError::Suspended)
+    }
+
+    /// The connection held for a transaction, apart from `self`'s borrow.
+    fn shared_db(&self) -> Result<Db> {
+        self.db.clone().ok_or(StoreError::Suspended)
     }
 
     /// Closes the file until [`Document::resume`] (a process that keeps documents between calls, the MCP server):
@@ -810,6 +848,10 @@ impl Document {
         let conn = Self::open_db(&self.path, flags, !self.read_only, &self.volume).map_err(|e| on_volume(e, &self.volume))?;
         if self.durable.get() {
             conn.pragma_update(None, "synchronous", "FULL")?;
+        }
+        let conn = db(conn);
+        if !self.read_only && self.volume.is_network() {
+            share_network_writer(&self.path, &conn);
         }
         self.db = Some(conn);
         if std::mem::take(&mut self.resume_checkpoints) {
@@ -861,7 +903,7 @@ impl Document {
 
     /// Manifest (name -> blob hash) of a microversion. Cached in memory.
     pub fn manifest(&self, mv: MicroversionId) -> Result<Arc<Manifest>> {
-        let m = load_manifest_cached(self.conn()?, &self.manifest_cache, mv)?;
+        let m = load_manifest_cached(&*self.conn()?, &self.manifest_cache, mv)?;
         self.cache_manifest(mv, m.clone());
         Ok(m)
     }
@@ -885,14 +927,14 @@ impl Document {
         match m.get(name) {
             None => Ok(None),
             Some(&h) => Ok(Some(
-                get_blob(self.conn()?, h)?.ok_or(StoreError::MissingBlob(h))?,
+                get_blob(&*self.conn()?, h)?.ok_or(StoreError::MissingBlob(h))?,
             )),
         }
     }
 
     /// Content of a blob by hash.
     pub fn read_blob(&self, hash: BlobHash) -> Result<Option<Vec<u8>>> {
-        get_blob(self.conn()?, hash)
+        get_blob(&*self.conn()?, hash)
     }
 
     /// Every blob of a microversion.
@@ -902,7 +944,7 @@ impl Document {
             .map(|(name, &h)| {
                 Ok((
                     name.clone(),
-                    get_blob(self.conn()?, h)?.ok_or(StoreError::MissingBlob(h))?,
+                    get_blob(&*self.conn()?, h)?.ok_or(StoreError::MissingBlob(h))?,
                 ))
             })
             .collect()
@@ -925,7 +967,7 @@ impl Document {
 
     /// Current head of a (live) branch.
     pub fn head(&self, branch: BranchId) -> Result<MicroversionId> {
-        live_head(self.conn()?, branch)
+        live_head(&*self.conn()?, branch)
     }
 
     /// History of a branch, newest first, following first parents from its
@@ -955,7 +997,8 @@ impl Document {
             )
             SELECT {MV_COLS} FROM h JOIN microversions m ON m.id = h.id ORDER BY h.depth"
         );
-        let mut stmt = self.conn()?.prepare_cached(&sql)?;
+        let c = self.conn()?;
+        let mut stmt = c.prepare_cached(&sql)?;
         let rows = stmt.query_map(params![mv, limit], mv_from_row)?;
         let out = rows.collect::<rusqlite::Result<Vec<_>>>()?;
         if out.is_empty() {
@@ -1009,13 +1052,15 @@ impl Document {
     }
 
     pub fn graph(&self) -> Result<VersionGraph> {
-        let mut stmt = self.conn()?.prepare_cached(&format!(
+        // One hold for both: the branches' heads are among the microversions read.
+        let c = self.conn()?;
+        let mut stmt = c.prepare_cached(&format!(
             "SELECT {MV_COLS} FROM microversions m ORDER BY m.seq"
         ))?;
         let microversions = stmt
             .query_map([], mv_from_row)?
             .collect::<rusqlite::Result<Vec<_>>>()?;
-        let mut stmt = self.conn()?.prepare_cached(&format!(
+        let mut stmt = c.prepare_cached(&format!(
             "SELECT {BRANCH_COLS} FROM branches ORDER BY is_default DESC, created, rowid"
         ))?;
         let branches = stmt
@@ -1046,9 +1091,9 @@ impl Document {
         description: &str,
     ) -> Result<MicroversionId> {
         self.writable()?;
-        let tx = self
-            .db.as_mut().ok_or(StoreError::Suspended)?
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let db = self.shared_db()?;
+        let conn = db.lock();
+        let tx = rusqlite::Transaction::new_unchecked(&conn, TransactionBehavior::Immediate)?;
         let head = live_head(&tx, branch)?;
         let base = load_manifest_cached(&tx, &self.manifest_cache, head)?;
         let mut m = (*base).clone();
@@ -1089,9 +1134,9 @@ impl Document {
         description: &str,
     ) -> Result<MicroversionId> {
         self.writable()?;
-        let tx = self
-            .db.as_mut().ok_or(StoreError::Suspended)?
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let db = self.shared_db()?;
+        let conn = db.lock();
+        let tx = rusqlite::Transaction::new_unchecked(&conn, TransactionBehavior::Immediate)?;
         let head = live_head(&tx, branch)?;
         if extra_parent.is_none() {
             let current = load_manifest_cached(&tx, &self.manifest_cache, head)?;
@@ -1215,9 +1260,9 @@ impl Document {
         let mut result = Manifest::new();
         let mut taken = Vec::new();
         let mut conflicts = Vec::new();
-        let tx = self
-            .db.as_mut().ok_or(StoreError::Suspended)?
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let db = self.shared_db()?;
+        let conn = db.lock();
+        let tx = rusqlite::Transaction::new_unchecked(&conn, TransactionBehavior::Immediate)?;
         if live_head(&tx, into)? != ours_head || from_branch.map(|f| live_head(&tx, f)).transpose()?.is_some_and(|h| h != theirs_head) {
             return Err(StoreError::Corrupt("branch moved during merge".into()));
         }
@@ -1290,7 +1335,8 @@ impl Document {
 
     /// Live branches, default first, then by creation.
     pub fn list_branches(&self) -> Result<Vec<BranchInfo>> {
-        let mut stmt = self.conn()?.prepare_cached(&format!(
+        let c = self.conn()?;
+        let mut stmt = c.prepare_cached(&format!(
             "SELECT {BRANCH_COLS} FROM branches WHERE deleted = 0
              ORDER BY is_default DESC, created, rowid"
         ))?;
@@ -1398,9 +1444,8 @@ impl Document {
 
     /// All versions in creation order.
     pub fn list_versions(&self) -> Result<Vec<VersionInfo>> {
-        let mut stmt = self
-            .conn()?
-            .prepare_cached(&format!("SELECT {VERSION_COLS} FROM versions ORDER BY seq"))?;
+        let c = self.conn()?;
+        let mut stmt = c.prepare_cached(&format!("SELECT {VERSION_COLS} FROM versions ORDER BY seq"))?;
         Ok(stmt
             .query_map([], version_from_row)?
             .collect::<rusqlite::Result<Vec<_>>>()?)
@@ -1460,7 +1505,8 @@ impl Document {
 
     /// The metadata values whose keys start with `prefix`.
     pub fn meta_with_prefix(&self, prefix: &str) -> Result<Vec<(String, Vec<u8>)>> {
-        let mut stmt = self.conn()?.prepare_cached("SELECT key, value FROM meta WHERE substr(key, 1, length(?1)) = ?1")?;
+        let c = self.conn()?;
+        let mut stmt = c.prepare_cached("SELECT key, value FROM meta WHERE substr(key, 1, length(?1)) = ?1")?;
         let rows = stmt.query_map([prefix], |r| Ok((r.get(0)?, r.get(1)?)))?;
         Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
@@ -1505,11 +1551,11 @@ impl Document {
     /// The documents page's "Owned by" and "Modified by": the author of the
     /// first and of the latest microversion.
     pub fn owner_and_last_author(&self) -> Result<(String, String)> {
-        Ok(owner_and_last_author(self.conn()?)?)
+        Ok(owner_and_last_author(&*self.conn()?)?)
     }
 
     pub fn created(&self) -> Result<Timestamp> {
-        Ok(document_created(self.conn()?)?)
+        Ok(document_created(&*self.conn()?)?)
     }
 
     /// Also notes the file it is named in: a copy or rename outside Noshape is then named after its own file.
