@@ -23,6 +23,18 @@
   "cc184-coincident-point-arc": "COINCIDENT added; the arc stays and the point drops radially onto it, (60.03, 25.20) to (60.09, 16.11).",
   "cc184-horizontal-circles": "nothing is added and no message shows; the selection clears.",
   "cc184-vertical-circle-point": "nothing is added and no message shows; the selection clears.",
-  "cc184-dim-arc": "a RADIUS dimension of 11.37 (the arc's radius 11.366), not a diameter; nothing moves."
+  "cc184-dim-arc": "a RADIUS dimension of 11.37 (the arc's radius 11.366), not a diameter; nothing moves.",
+  "cc192-tangent-line-arc": "TANGENT added; the line moves down onto the arc's top, y 10.05 to 6.20 (centre y -5.05 + r 11.25); the arc stays.",
+  "cc192-tangent-arc-line": "the same as with the line picked first: TANGENT, the line moves down to y 6.20 and the arc stays; the pick order doesn't change which moves.",
+  "cc192-tangent-circles-outside": "TANGENT added as outside tangency: the second circle (r 7.99 kept) slides along the centre line from (35.25, 18.04) to (27.94, 16.94), centre distance 12.94 = 4.96 + 7.99; the first stays.",
+  "cc192-tangent-ellipse-circle": "TANGENT added; the circle (picked second) moves straight down from (20.10, 40.07) to (20.10, 27.12), its bottom on the ellipse's top y 22.17; the ellipse stays.",
+  "cc192-coincident-point-circle": "COINCIDENT added; the point drops radially onto the circle, (30.01, 30.15) to (18.62, 18.54); the circle stays.",
+  "cc192-coincident-circle-point": "the same as with the point picked first: the point moves radially to (18.62, 18.54), the circle stays; the order doesn't matter.",
+  "cc192-concentric-point-circle": "CONCENTRIC added (not refused); the point moves to the circle's centre (15.15, 15.01); the circle stays.",
+  "cc192-coincident-circles": "COINCIDENT added; the second circle becomes the first: centre (15.15, 15.01) and r 4.96 (its own 7.99 lost).",
+  "cc192-equal-arc-first-circle": "EQUAL added; the arc takes the circle's r 4.96 although picked first (as when picked second, cc153): its centre (60.17, 4.74) stays and its ends move in to (64.55, 7.06) and (55.78, 7.06); the circle stays.",
+  "cc192-symmetric-arcs": "SYMMETRIC added; the right arc (picked second) moves: centre (15.15, -0.53) to (14.87, -3.49), the left's mirrored, and r 10.58 to 10.51 (the left's); its ends land at y 0.18, not the mirror's y 0; the left arc stays.",
+  "cc192-dim-point-circle": "a LINEAR 26.18 from the point to the circle's FAR side (centre distance 21.22 + r 4.96), neither the centre nor the near side.",
+  "cc192-dim-arcs": "a LINEAR 30.13 from the first arc's near side to the second arc's far side (centre distance 30.75 - 11.25 + 10.63), as cc153's circle-circle; nothing moves."
  }
 }
