@@ -24,6 +24,18 @@
   "cn180-horizontal-points": "HORIZONTAL added; the second point moves to the first one's y 10.05, with a small x shift (20.10 to 21.15); the first stays.",
   "cn185-coincident-lines": "Coincident on two lines makes them collinear: one COINCIDENT added; the second-drawn line (10.2, 10.1)-(40.2, 20.2) turns and moves onto the first's line, becoming (12.9, -7.6)-(44.2, -2.5) with its length 31.7 kept; the first stays.",
   "cn185-coincident-lines-rev": "picked in the other order, the result is the same: the second-drawn line moves onto the first's line ((12.9, -7.6)-(44.2, -2.5)); pick order makes no difference.",
-  "cn185-coincident-parallel-lines": "one COINCIDENT added; the second line drops straight to y 0 ((10.2, 0)-(40.2, 0)), keeping its x span; the first stays."
+  "cn185-coincident-parallel-lines": "one COINCIDENT added; the second line drops straight to y 0 ((10.2, 0)-(40.2, 0)), keeping its x span; the first stays.",
+  "cn195-parallel-free": "the first line was drawn HORIZONTAL, so the second turns: about its midpoint (20.24, 17.62), length 33.62 kept, to (3.43, 17.62)-(37.05, 17.62).",
+  "cn195-parallel-free-rev": "the same as the forward order: the second (non-horizontal) line turns about its midpoint to y 17.62; the pick order changes nothing.",
+  "cn195-perpendicular-free": "the second line turns vertical, length 28.43 kept, but it also moves across to x 0.28: (0.28, 11.25)-(0.28, 39.68), not about its own midpoint; the horizontal line stays.",
+  "cn195-perpendicular-free-rev": "the same result in the reverse order: the second line goes to (0.28, 11.25)-(0.28, 39.68).",
+  "cn195-coincident-points-rev": "the second-drawn point (picked first here) moves onto the first-drawn at (-9.91, 10.05), as in the forward order (cn180): the pick order doesn't decide it.",
+  "cn195-horizontal-points-rev": "the point picked second (the first-drawn) moves: (-9.91, 10.05) to (-10.96, 18.04), onto the other's y with a small x shift; the forward order (cn180) moved the other point, so for Horizontal the second pick moves.",
+  "cn195-vertical-points": "VERTICAL added; the second point moves to the first's x -9.91, and its y also jumps from 18.04 to 41.11; the first stays.",
+  "cn195-equal-circles-big-first": "the big circle (picked first here, centre on the origin) takes the small one's r 4.13, as when picked second (cn180); the small one stays.",
+  "cn195-tangent-circles-rev": "as in the forward order (cn180): the first circle (on the origin) stays, the second keeps r 6.06 and slides to (16.02, 2.72), outside tangent (centre distance 16.25).",
+  "cn195-coincident-line-point": "the line picked first changes nothing: the point drops onto the line at (19.36, -5.07); the line stays.",
+  "cn195-fix-then-parallel": "with the first line HORIZONTAL (from drawing) and the second FIXed, Parallel is added but live shows 'Sketch could not be solved.' and nothing moves.",
+  "cn195-dim-then-equal": "the dimension step made no dimension (d, the line, the placement click, 30 + Enter left none), so the Equal acts as in cn180: the first line shrinks to 18.10 ((10.19, -9.78)-(28.29, -9.78)), the second stays."
  }
 }
