@@ -739,12 +739,12 @@ impl DrawingEditor {
             h_flex()
                 .gap(px(4.))
                 .h(px(row_h + 2.))
-                .child(field(&d.prefix, Some(80.), row_h))
+                .child(crate::ui_script::mark(field(&d.prefix, Some(80.), row_h), || "field:Prefix".into()))
                 // Live drawing-hole-callout-panel: "Count type: <type>".
                 .child(crate::ui_script::mark(div().id("dp-count-tip"), || "dropdown:Count type".into()).tooltip(crate::ui::tooltip(format!("Count type: {}", opts.count.name()))).child(menu_tall("dp-count", small(format!("{n}{}", self.drawing.props.hole_indicator)), 104., row_h, counts)))
                 .child(v_flex().w(px(145.)).h(px(row_h)).px(px(10.)).justify_center().rounded(px(2.)).bg(gpui_kit::rgb(0xe8e8e8)).text_size(px(12.)).text_color(gpui_kit::rgb(0x8a8a8a)).children(preview))
                 .child(crate::ui_script::mark(div().id("dp-hunits-tip"), || "dropdown:Units".into()).tooltip(crate::ui::tooltip("Dimension units")).child(menu_tall("dp-units", small(unit_label), 58., row_h, unit_items)))
-                .child(field(&d.suffix, Some(80.), row_h))
+                .child(crate::ui_script::mark(field(&d.suffix, Some(80.), row_h), || "field:Suffix".into()))
         } else {
             // Live drawing/15 (dom/drawing-dimension-edit-dialog.txt): prefix
             // 80, the value 85 + ▾ 20 (precision), the tolerance icon 45, the
@@ -764,12 +764,12 @@ impl DrawingEditor {
             h_flex()
                 .gap(px(2.))
                 .h(px(32.))
-                .child(field(&d.prefix, Some(80.), 30.))
-                .child(value_combo)
+                .child(crate::ui_script::mark(field(&d.prefix, Some(80.), 30.), || "field:Prefix".into()))
+                .child(crate::ui_script::mark(value_combo, || "field:Quantity".into()))
                 // Live drawing-hole-callout-panel: "Tolerance: <type>".
                 .child(crate::ui_script::mark(div().id("dp-tol-tip"), { let t = format!("Tolerance: {tol}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Tolerance: {tol}"))).child(pbutton("dp-tol", tol_icon, 45., tol_items.clone(), false)))
                 .child(crate::ui_script::mark(crate::ui_script::mark(div().id("dp-units-tip"), || "button:Dimension units".into()), || "dropdown:Units".into()).tooltip(crate::ui::tooltip("Dimension units")).child(pbutton("dp-units", div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(ink).child(unit_label).into_any_element(), 60., unit_items, false)))
-                .child(field(&d.suffix, Some(80.), 30.))
+                .child(crate::ui_script::mark(field(&d.suffix, Some(80.), 30.), || "field:Suffix".into()))
         };
         // The dual row (live asbdd-9, a dimension showing its dual): "[ 0.39 ▾
         // (in) ▾ 👁 ]" on grey, the value read only; precision, units and
@@ -1056,10 +1056,10 @@ impl DrawingEditor {
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 // The drag handle.
                 .child(h_flex().h(px(13.)).justify_center().border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).child(div().text_size(px(8.)).text_color(gpui_kit::rgb(0x9a9a9a)).child("▫▫▫")))
-                .child(field(&d.above, None, 22.))
+                .child(crate::ui_script::mark(field(&d.above, None, 22.), || "field:Text above".into()))
                 .children(dual_row)
                 .child(middle)
-                .child(field(&d.below, None, 22.))
+                .child(crate::ui_script::mark(field(&d.below, None, 22.), || "field:Text below".into()))
                 .child(toggles)
                 .when(show_tol && (hole || tol != "None") && tol != VARIES, |e| e.child(tol_row))
                 .children(fit_row);

@@ -237,7 +237,13 @@ impl DrawingEditor {
             // (A dimension's dual value, "[40.00]", isn't in live's reading: live2 drw-dprops-dual.)
             let dim = sheet.annotations.iter().any(|a| a.id == id && a.kind.is_dimension());
             let dual = |t: &str| dim && t.starts_with('[') && t.ends_with(']');
-            let parts: Vec<&str> = b.geometry.texts.iter().filter(|t| matches!(b.picks.get(t.pick as usize), Some(PickTarget::Annotation(x)) if *x == id)).map(|t| t.text.as_str()).filter(|t| !dual(t.trim())).collect();
+            // (Nor its symmetric tolerance, "±.010": live drw-dimension-tolerance-symmetrical reads "1.57" with ±.01 on.)
+            let untoleranced = |t: &str| -> String {
+                let Some(i) = t.find('±').filter(|_| dim) else { return t.to_string() };
+                let end = t[i..].find(char::is_whitespace).map_or(t.len(), |e| i + e);
+                format!("{}{}", &t[..i], &t[end..])
+            };
+            let parts: Vec<String> = b.geometry.texts.iter().filter(|t| matches!(b.picks.get(t.pick as usize), Some(PickTarget::Annotation(x)) if *x == id)).map(|t| t.text.as_str()).filter(|t| !dual(t.trim())).map(untoleranced).collect();
             parts.join(" ").split_whitespace().collect::<Vec<_>>().join(" ")
         };
         // The ordinate group being placed is listed once the tool ends (live drw-ordinate-dimension); one being added
