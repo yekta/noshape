@@ -1,26 +1,16 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-05 10:08 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-05 13:2x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (lands up to 12-05, rail, gusset, BSURF, stale worktrees): archive/core.md.
  HALTER PARKED (lead 12-05 06:0x; bool told): numbers in TICKETS IMPELLER-HALTER-F29-MITRE. The V-corner rounds never
    fuse in OCCT. WIP core-hm a9263b063c (TMPDBG_HM_* switches) + f846754fa8 (Rust fuzzy retry); replay core-scratch/hm/fz.cpp.
-   (qa P2 rows: see NOW below.)
- NOW (lead 12-05 09:3x): qa P2 rows in order, each checked against live first. Worktree core-wr (branch core-wr from
-   origin/main 42c80259cb; rb host vibex9), uncommitted:
-   1. WRAP-ANGLE-SHIFT-FIELDS: root cause = live's takes opened the collapsed Position group with a js step
-      (live2-scratch/l24/b109/posexp.js) that became a bare wait. Fix: feature_dialog.rs GROUP_LABEL title marked
-      `group:<label>` + ui_script.rs target kind "group" + README line; 7 scenarios (wr83-angle/-shift/-overhang/-trim,
-      wr141-angle-400/-angle-neg/-ushift-big) step 14/16/18 wait -> {"click": {"group": "Position"}}. Run 1: all 7 left
-      with only the group-click step (ours focus "field" Target, live "none"). Fix 2 (in flight): left_before_press
-      field, the title's on_mouse_down restores keyboard_left. REQUESTS 10:03 asks live to teach run.mjs the target.
-   2. BSURF-ONE-U-ONE-V s12: surfaces.rs one U + one V not meeting -> err(BSURF_ENDS) (= live BSURF_PROFILE_MISMATCH
-      text) without marking uProfilesArray; test added in features_b.rs boundary_one_u_one_v_as_live (faulty empty).
-      s3/s16 are psui; s19 (Sketch 3 hidden after re-edit Escape) not looked at yet.
-   3. ROUTING-CURVE-TWO-VERTICES: s14 "1.0": ParamSpec.default_text (params.rs) + .default_text("1.0") on the point
-      Magnitude (curve.rs) + ops values.rs uses it; test tests_schema routing_curve_magnitude_reads_as_std_writes_it.
-      Two vertices "(0 mm)" error: eval handles 2 points (line) -> likely our 2nd vertex pick not adding a point; read
-      ours' rc138-two-corners state in the run below.
-   Run in flight (10:0x): core-scratch/wr/uiw.sh via rb.sh vibex9 (app build, 12 scenarios to ~/tmp/core-wr/uip, then
-   both crate tests). Then: clippy, T1 for part-studio-ui/model/model-data/ops/app, one commit, land.sh.
+ QUEUED (12-05): worktree core-net: 146fe219 P0 network drive (store volume.rs: DELETE + EXCLUSIVE, "This document
+   is open on another computer.", errors name the drive) + follow-up (this process's readers share the writer's
+   connection behind a parking_lot ReentrantMutex; files written elsewhere read immutable). Worktree core-wr:
+   8df2d5b3 qa P2 rows WRAP-ANGLE-SHIFT-FIELDS (group click target, title press leaves no focus), BSURF-ONE-U-ONE-V
+   (s12 no field marked; s19 = Sketch 2 row: edit_uses keeps opening sketches), ROUTING-CURVE-TWO-VERTICES (editing
+   logic: length 5 decimals, whole real ".0"; the "(0 mm)" didn't reproduce: rc138-two-corners matches). 13 takes match.
+   On land: mark the 3 TICKETS rows (s3/s16 of BSURF stay psui's); rm vibex9 ~/agents/core-net target when landed.
+ NEXT: P3 sw148-add message; then the parked list below.
  Fillet tool-build speed PARKED (lead 12-05 09:3x: rest are 20-50 ms micro-opts; structural fix = native blend faces).
    Fillet 3 profile by phase (vibex8): before run-on ~1 s (face_project_point_near 666 ms), run-on ~1.6 s (splits 636,
    tight boxes 538, classify 470), final Boolean 971 ms. Tried, no gain: scaled Booleans, glued cuts, k::touching, lazy
