@@ -52,7 +52,10 @@ x 5/-5 + Revolute rz 30/10) fails without it.
 In flight (worktree /root/projects/noshape-wt/psui):
 - Queued 240f6413: run.py iframe-pointer fix (177 takes: 156 pass, the 21 failures not pointer-related).
 - sp147-presel passes now (12:37); SPLIT-SWEEP's psui half done.
-- Next: wait for Windows run 47513689836's PICKDBG lines, then fix the empty click pick.
+- Windows run 47513689836 (whole part-studio-ui lib, loaded): 977 passed, arc-reach ok, no "pick failed" line: not
+  reproduced. Lead 12:4x: fix anyway: a click/context-menu pick that errs or has no buffer is asked again after the next
+  frame (pick_after_frame), never emitted as an empty click (viewport.rs on_pick, the Err/None buf branch). Test with
+  a pick answered Err. Then delete branch psui-wci-arc + worktree psui-wci. Then the next interaction-feel item.
 - lf115-surface-normal s7: live nondeterministic (lfq-thin-one-t1 vs -t2: Profiles vs none): no change.
 - tg166 s1: live carry-over (Tag opens as Form after earlier takes): REQUESTS TAG-TYPE-REMEMBERED (08:37).
 - de49-offset-thicken s15 (live Offset surface opens 2 mm, ours 5): looks like a carried-over value too; not changed.
