@@ -5742,7 +5742,9 @@ impl SketchEditor {
         let siblings: Vec<EntityId> = users.iter().filter_map(|u| sk.entity(*u)).flat_map(|e| e.point_refs()).collect();
         let best_pt = sk
             .entities()
+            // (Nor a point coincident with it already: it moves along.)
             .filter(|e| e.kind() == EntityKind::Point && e.id != id && !siblings.contains(&e.id))
+            .filter(|e| !sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a == id && b == e.id) || (a == e.id && b == id))))
             .filter_map(|e| sk.point(e.id).and_then(|q| Some((e.id, q, in_point(q - pos, r_point)?))))
             .min_by(|a, b| a.2.total_cmp(&b.2));
         if let Some((e, q, _)) = best_pt {
@@ -5808,7 +5810,7 @@ impl SketchEditor {
                         // the axis took a HORIZONTAL between them).
                         let was = self.drag_origin.as_ref().and_then(|o| Some((o.point(id)?, o.point(other)?)));
                         let level_before = |h: bool| was.is_some_and(|(a, b)| if h { (a.y - b.y).abs() < 1e-12 } else { (a.x - b.x).abs() < 1e-12 });
-                        [(dy, DVec2::new(pos.x, q.y), true), (dx, DVec2::new(q.x, pos.y), false)].into_iter().filter(|(d, _, h)| *d <= r && !level_before(*h) && !level_tied(sk, id, other, *h)).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
+                        [(dy, DVec2::new(pos.x, q.y), true), (dx, DVec2::new(q.x, pos.y), false)].into_iter().filter(|(d, _, h)| *d <= r && (other == noshape_sketch::ORIGIN || !level_before(*h)) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0))
                     .map(|(_, other, at, h)| (other, at, Drop::Level(h)))
@@ -5962,7 +5964,8 @@ impl SketchEditor {
                         if ext || !data.sketch.entity(id).is_some_and(|e| e.external) { data.sketch.merge_points(id, target).is_ok() } else { data.sketch.merge_points(target, id).is_ok() }
                     } else if let Drop::Level(h) = drop {
                         let _ = data.sketch.set_point(id, at);
-                        let kind = if h { ConstraintKind::Horizontal { a: id, b: Some(target) } } else { ConstraintKind::Vertical { a: id, b: Some(target) } };
+                        let who = level_partner(&data.sketch, id, target, h).unwrap_or(id);
+                        let kind = if h { ConstraintKind::Horizontal { a: who, b: Some(target) } } else { ConstraintKind::Vertical { a: who, b: Some(target) } };
                         !data.sketch.constraints().any(|c| c.kind == kind) && data.sketch.add_constraint(kind).is_ok()
                     } else if drop == Drop::Midpoint {
                         // The point lands on the midpoint; the line stays.
@@ -9037,15 +9040,41 @@ fn fillet_legs(sk: &Sketch, arc: EntityId) -> Vec<(EntityId, DVec2)> {
 
 /// The sketch's Origin point ([`origin_point`]).
 /// The sketch's Origin point (external, reference only, at 0).
+/// The point a drop level (`h`) or plumb with `other` ties: the dragged point, or, when that one is tied already, a
+/// point coincident with it that isn't tied but through it (live sd198-drag-up-api: a pattern seed's centre held
+/// VERTICAL to the Origin, dragged up it: the pattern direction's start on it takes its own VERTICAL).
+fn level_partner(sk: &Sketch, id: EntityId, other: EntityId, h: bool) -> Option<EntityId> {
+    if !level_tied(sk, id, other, h, None) {
+        return Some(id);
+    }
+    let partners: Vec<EntityId> = sk
+        .constraints()
+        .filter_map(|c| match c.kind {
+            ConstraintKind::Coincident { a, b } if a == id => Some(b),
+            ConstraintKind::Coincident { a, b } if b == id => Some(a),
+            _ => None,
+        })
+        .filter(|p| sk.kind(*p) == Some(EntityKind::Point) && !sk.entity(*p).is_some_and(|e| e.external) && !is_origin(sk, *p))
+        .collect();
+    // (Either of the two may be the one dragged.)
+    partners.iter().find_map(|&p| {
+        if !level_tied(sk, id, other, h, Some(p)) {
+            Some(id)
+        } else {
+            (!level_tied(sk, p, other, h, Some(id))).then_some(p)
+        }
+    })
+}
+
 /// Points already held level (`h`) or plumb with each other by coincidences and Horizontal/Vertical pairs (live
 /// sketch-polygon-corner-drag: a rim corner Horizontal with a centre on the origin takes no second one on release).
-fn level_tied(sk: &Sketch, a: EntityId, b: EntityId, h: bool) -> bool {
+fn level_tied(sk: &Sketch, a: EntityId, b: EntityId, h: bool, skip: Option<EntityId>) -> bool {
     let key = |e: EntityId| if e == noshape_sketch::ORIGIN || is_origin(sk, e) { noshape_sketch::ORIGIN } else { e };
     let is_pt = |e: EntityId| key(e) == noshape_sketch::ORIGIN || sk.point(e).is_some();
     let ties: Vec<(EntityId, EntityId)> = sk
         .constraints()
         .filter_map(|c| match c.kind {
-            ConstraintKind::Coincident { a, b } if is_pt(a) && is_pt(b) => Some((key(a), key(b))),
+            ConstraintKind::Coincident { a, b } if is_pt(a) && is_pt(b) && skip.is_none_or(|s| a != s && b != s) => Some((key(a), key(b))),
             ConstraintKind::Horizontal { a, b: Some(b) } if h => Some((key(a), key(b))),
             ConstraintKind::Vertical { a, b: Some(b) } if !h => Some((key(a), key(b))),
             _ => None,
@@ -16214,6 +16243,23 @@ mod tests {
         let (mut ed, mut d) = fresh();
         ed.constraint_command(&mut d, ConstraintTool::Symmetric);
         assert!(ed.tool == Tool::Constraint(ConstraintTool::Symmetric) && ed.selection.len() == 2 && d.sketch.constraints().count() == 0, "Symmetric arms");
+    }
+
+    /// Live sd198-drag-up-api: a point held VERTICAL to the Origin, dragged up its axis, takes no second VERTICAL; the
+    /// line start coincident with it (a pattern's direction) takes its own.
+    #[test]
+    fn a_drag_up_the_origins_axis_ties_the_coincident_point_not_the_held_one() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let o = origin_point(&mut d.sketch);
+        let c = d.sketch.add_point(v(0.0, 0.01));
+        d.sketch.add_constraint(ConstraintKind::Vertical { a: c, b: Some(o) }).unwrap();
+        let line = d.sketch.add_line(v(0.0, 0.01), v(0.025, 0.01));
+        let (start, _) = d.sketch.endpoints(line).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Coincident { a: start, b: c }).unwrap();
+        drag(&mut ed, &mut d, v(0.0, 0.01), v(0.0001, 0.02));
+        let verticals: Vec<(EntityId, Option<EntityId>)> = d.sketch.constraints().filter_map(|k| match k.kind { ConstraintKind::Vertical { a, b } => Some((a, b)), _ => None }).collect();
+        assert_eq!(verticals.len(), 2, "{verticals:?}");
+        assert!(verticals.iter().filter(|(a, _)| *a == c).count() == 1 && verticals.iter().any(|(a, b)| *a == start && *b == Some(o)), "{verticals:?}");
     }
 
     /// Live cn180-horizontal-points: Horizontal on two points swings the second about the first, their distance kept.
