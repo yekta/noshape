@@ -1,5 +1,5 @@
 {
- "source": "live batch 97 (standing approval: Circular pattern)",
+ "source": "live batch 97 (standing approval: Circular pattern); live batch 227 (Circular pattern interaction feel)",
  "start": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10) for Part 1; edges top right (40, 15, 10), front right vertical (40, 0, 5); Extrude 1 in the feature list.",
  "note": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10) for Part 1; edges top right (40, 15, 10), front right vertical (40, 0, 5); Extrude 1 in the feature list. Circular pattern remembers nothing: after a pattern with Angle 90, Instance count 3 and the flip, the next dialog opened at 360 deg, 4, flip off; every take opened on Part pattern and New. Its type list: Part pattern, Feature pattern, Face pattern.",
  "takes": {
@@ -3736,6 +3736,42 @@
      "ok": "disabled"
     }
    ]
+  },
+  "cp227-drag-on": {
+   "about": "block (40 x 30 x 10, Part 1): Circular pattern, Part 1 about the top right edge, Angle 90, Instance count 2 (the copy at x 30..40, z 10..50); a drag from the copy's centre (35, 15, 30) on round to 135 deg (an angle manipulator? held: Angle; released), ✓. Live: Part pattern, New: Part 1 from a top face click, Axis of pattern the top right edge (chip 'Edge of Extrude 1'), Angle 90 deg, Instance count 2. A drag from the copy's centre (35, 15, 30) round to 135 deg changes nothing: Angle stays 90 deg, both held and released. On ✓ Part 2 is at x 30..40, z 10..50."
+  },
+  "cp227-drag-back": {
+   "about": "block (40 x 30 x 10, Part 1): the same set-up; a drag from the copy's centre back to 45 deg (held; released), ✓. Live: A drag from the copy's centre back to 45 deg changes nothing: Angle stays 90 deg and the flip icon stays as it was, both held and released. On ✓ Part 2 is at x 30..40, z 10..50."
+  },
+  "cp227-drag-past-zero": {
+   "about": "block (40 x 30 x 10, Part 1): the same set-up; a drag from the copy's centre back past Part 1 to -45 deg (flips, or negative?), ✓. Live: A drag from the copy's centre back past Part 1 to -45 deg changes nothing: Angle stays 90 deg and the flip icon stays as it was. On ✓ Part 2 is at x 30..40, z 10..50."
+  },
+  "cp227-drag-escape": {
+   "about": "block (40 x 30 x 10, Part 1): the same set-up; a drag to 135 deg; Escape (no feature). Live: The drag leaves Angle at 90 deg. Escape closes the dialog without creating a feature, and Part 1 is the only part."
+  },
+  "cp227-axis-twice": {
+   "about": "block (40 x 30 x 10, Part 1): Circular pattern, Part 1, the axis edge clicked twice (the field cleared?), Escape. Live: With Part 1 in and the axis edge clicked once, the dialog shows the default Angle 360 deg and Instance count 4. Clicking the axis edge a second time takes it out: Axis of pattern turns empty (red) and the dialog shows the error state. Escape leaves Part 1 alone."
+  },
+  "cp227-axis-face": {
+   "about": "block (40 x 30 x 10, Part 1): Circular pattern, Part 1, the top face as Axis of pattern (taken as its normal, or refused?), ✓. Live: The top face clicked while Axis of pattern is active is not taken: the field stays empty and red. On ✓ the feature is created in error, PATTERN_CIRCULAR_NO_AXIS, and Part 1 is the only part."
+  },
+  "cp227-part-twice": {
+   "about": "block (40 x 30 x 10, Part 1): Circular pattern, the top face clicked twice in Entities to pattern (Part 1 in, then out?), Escape. Live: A top face click enters Part 1, with Axis of pattern empty and red. Clicking it again takes Part 1 out: Entities to pattern turns red and Axis of pattern is no longer red. Escape leaves Part 1 alone."
+  },
+  "cp227-preselect": {
+   "about": "block (40 x 30 x 10, Part 1): Part 1 clicked in the Parts list first, then Circular pattern (the field holds it?); the axis edge (360 deg, 4), ✓. Live: Part 1 selected in the Parts list before Circular pattern fills Entities to pattern, with Axis of pattern empty and red. With the axis edge, Angle 360 deg and Instance count 4: on ✓ Parts 2, 3 and 4 sit at 90, 180 and 270 deg round the edge."
+  },
+  "cp227-count-then-drag": {
+   "about": "block (40 x 30 x 10, Part 1): the same set-up; Instance count 3 typed (copies at 45 and 90 deg), then a drag from the 90 deg copy's centre to 120 deg (held; released), ✓. Live: Instance count 3 typed with Angle 90 deg and Equal spacing on spreads the copies over the angle. A drag from the 90 deg copy's centre to 120 deg changes nothing: Angle stays 90 deg and Instance count 3. On ✓ Part 2 is at 45 deg (x 4.64..40, z 2.93..38.28) and Part 3 at 90 deg."
+  },
+  "cp227-unequal-drag": {
+   "about": "block (40 x 30 x 10, Part 1): the same set-up, Equal spacing unticked, Instance count 3 (copies at 90 and 180 deg); a drag from the 90 deg copy's centre to 60 deg (held; released), ✓. Live: With Equal spacing unticked, Angle 90 deg is the step between copies: Instance count 3 puts them at 90 and 180 deg. A drag from the 90 deg copy's centre to 60 deg changes nothing. On ✓ Part 2 is at x 30..40, z 10..50 and Part 3 at x 40..80, z 10..20."
+  },
+  "cp227-reedit-drag": {
+   "about": "block (40 x 30 x 10, Part 1): Circular pattern 1 (Angle 90, count 2) ✓; re-edit, a drag from the copy's centre to 135 deg, ✓. Live: Circular pattern 1 (Angle 90 deg, count 2) re-opens with its values. A drag from the copy's centre to 135 deg changes nothing: Angle stays 90 deg. On ✓ Part 2 is unchanged at x 30..40, z 10..50."
+  },
+  "cp227-edge-in-entities": {
+   "about": "block (40 x 30 x 10, Part 1): Circular pattern, an edge (20, 0, 10) clicked while Entities to pattern is active (Part 1 taken, or nothing?), Escape. Live: In Part pattern, an edge (20, 0, 10) clicked while Entities to pattern is active enters its part: the field shows Part 1, with Axis of pattern empty and red. Escape leaves Part 1 alone."
   }
  }
 }
