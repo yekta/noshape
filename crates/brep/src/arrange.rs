@@ -104,7 +104,9 @@ pub(crate) fn regions(pts: &[DVec2], segs: &[([u32; 2], C2)]) -> Result<Vec<Regi
     let chord_length = |c: &C2| (0..16).map(|k| (c.at((k + 1) as f64 / 16.0) - c.at(k as f64 / 16.0)).length()).sum::<f64>();
     let terms: Vec<(f64, f64)> = crate::boolean::par_map(segs.len(), &|k| (segs[k].1.area_term(), chord_length(&segs[k].1)))?;
     let area_of = |h: usize| if h.is_multiple_of(2) { terms[h / 2].0 } else { -terms[h / 2].0 };
-    let areas: Vec<f64> = cycles.iter().map(|c| c.iter().map(|&h| area_of(h)).sum()).collect();
+    // (A cycle running both ways along each of its curves (curves inside a face touching nothing else) encloses
+    // nothing: 0, not its terms' rounding (6.8e-21, a region with no point inside: genesis-trunk-hanger's cuts).)
+    let areas: Vec<f64> = cycles.iter().enumerate().map(|(ci, c)| if c.iter().all(|&h| cycle_of[h ^ 1] == ci) { 0.0 } else { c.iter().map(|&h| area_of(h)).sum() }).collect();
     // Connected components (a hole is never inside a cycle of its own component).
     let mut comp: Vec<usize> = (0..pts.len()).collect();
     fn find(c: &mut [usize], mut i: usize) -> usize {

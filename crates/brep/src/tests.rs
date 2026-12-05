@@ -419,6 +419,23 @@ fn an_arc_and_a_side_leaving_a_vertex_either_side_of_minus_pi_are_one_direction(
     assert_eq!(regions.len(), 2);
 }
 
+#[test]
+fn curves_inside_a_face_touching_nothing_else_enclose_no_region() {
+    use crate::curve2::C2;
+    use glam::DVec2;
+    // A unit square with two lines meeting inside it, touching nothing else (a tool's tangent lines on a face): their
+    // cycle runs both ways along each, its area terms rounding to 1.4e-17, which was taken as a region with no point
+    // inside (genesis-trunk-hanger's cuts declined). One region, the two lines inside it.
+    let pts = [DVec2::ZERO, DVec2::X, DVec2::ONE, DVec2::Y, DVec2::new(0.308, 0.7448571428571428), DVec2::new(0.356, 0.341), DVec2::new(0.8303333333333334, 0.482)];
+    let seg = |a: usize, b: usize| ([a as u32, b as u32], C2::Seg { a: pts[a], b: pts[b] });
+    let segs = [seg(0, 1), seg(1, 2), seg(2, 3), seg(3, 0), seg(4, 5), seg(5, 6)];
+    let regions = crate::arrange::regions(&pts, &segs).expect("the regions");
+    assert_eq!(regions.len(), 1);
+    let mut inner = regions[0].inner.clone();
+    inner.sort_unstable();
+    assert_eq!(inner, [4, 5]);
+}
+
 fn segment(a: DVec3, b: DVec3) -> Body {
     Body { vertices: vec![a, b], edges: vec![Edge { v: [0, 1], curve: Curve::Line }], ..Default::default() }
 }
