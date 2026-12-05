@@ -7,33 +7,34 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-05 00:41 RESUME HERE (newest; replaces the 22:26 block).
-  - QUEUED 30910774 from /root/projects/noshape-wt/skasm-keyt (head 7f5c1dd8ae; folds a60a7a30; 10 commits after the
-    rebase). Lead reports the land; never poll. A fail = fix forward in skasm-keyt, requeue from it.
-    In it: Trim dead zone DROPPED (7111bb/1df278/3587d removed: live te150i/te150j settled it, constraint glyphs took
-    those clicks; no band rule, a click on the piece trims). Replicate: 262b14755f Esc on the open match list keeps the
-    focus in the scope box (new app-core OsSelectDismissed event, subscribed in assembly_view) + a click on Parts to find
-    match in takes it; 7f5c1dd8ae pattern row reads suppressed, related while a copy's face is picked, the reopened
-    pattern's seed not related (selected_mate skipped while that pattern is edited). Explode: b73d5f6c28 Undo off in a
-    created, unnamed "Explode step" dialog (history_state). Plus the earlier 79d0fc/d8fad/0aa03b/93b4a9/698745/39678/9d027.
-  - Tests at 7f5c1dd8ae (Mac skasm-mac): asm-ui 273, scene 336, psui 962, app-core 123, app 57+5, clippy clean.
-  - IN FLIGHT (bg, may be gone after compaction): vibex8 replay rerun at 7f5c1dd8ae, waiting behind bool's gate:
-    rp133 -> /root/tmp/skasm/rp133d.out, ex135 -> ex135d.out. Last scores (before b73d5f/7f5c1d): rp133 9/12
-    (233/263; gaps = the 3 fixed by 7f5c1d), ex135 8/21 (8 explode takes stopped at the release: undo live false = fixed by
-    b73d5f; 5 np135 takes transform[0] 0.5875 vs 0.5918 = the pointer-rounding band, qa told 12-04 22:3x). If outputs are
-    missing: rerun as in the 22:26 recipe (rb.sh uipr3.sh <out> /home/ngyekta/tmp/skasm/<rp133|ex135> <names>; ex135 names
-    in /root/tmp/skasm/ex135.names). Any regression -> fix forward, requeue.
-  - NEXT: (1) tr171-ring-x (live 7f185a6bc0): live's ring piece spans x 37-42, y 3.6-16.7 mm around the triad at
-    (10.2,10.1) (~18 x 48 px at 3.63 px/mm), ours a round 9 px ring at 108 px (XF_RING_AT_PX/XF_RING_R_PX in
-    scene/sketch_mode.rs). Drag to 45 deg opens a focused "45 deg" box by the ring, kept after release; the line moves
-    only on the sketch's check, about the triad origin. Replay it once on main; check ring shape + no move before the
-    check. (2) Trim glyph takes (live fb38cb4772 + 3565c2cba2): te150g-p1/-p1c/-p4e/-p5e and te150h-c7..c10 now tick
-    {"checkbox":"Show constraints","set":true} on both sides; te150i-wf22/-n and te150j-c8-nc/-p4e-nc (constraints off)
-    trim. Replay all once on main: does our runner tick it in a sketch, and does a glyph by the crossing take the Trim
-    click (live: hover list empty, nothing trims)? Copies of the takes: /root/skasm-scratch/trimtakes/.
-    (3) sp154 settled: a body click selects the whole spline (ours already does); the 11 px tip pick isn't in any take
-    (low). Tip drag (sp154r-handle-drag: to (10,2) snaps (10.19,0), HORIZONTAL) + R-to-L boxes select 0
-    (sp154q-box-cross, -wide): replay once live's takes are on main. equal-arcs policy unknown.
+- 12-05 04:26 RESUME HERE (newest; replaces the 00:41 block).
+  - LANDED 30910774 at 01:53 (Replicate focus/related/suppressed, explode Undo, Trim dead zone dropped, ...).
+  - skasm-keyt (rebased on main) NOT queued yet, 4 commits: 35b98aecc1 ring press along its whole turning-circle
+    piece (XF_RING_ARC_HALF_PX 23, radial 9 px; live tr171 18x48 px); 807a21a41a Coincident on two lines moves the
+    LATER-DRAWN line (by EntityId), either pick order, a fixed/used later line stays (coincident_lines_by_drawing in
+    solve_after_constraint; live cn185-coincident-lines/-rev: (10.19,10.05)-(40.20,20.24) -> (12.90,-7.65)-(44.17,-2.48));
+    b2db28aea4 Trim click by a free end in a point's reach trims the piece (trim_at falls back to the curve; live
+    te150i-wf22-n); f4a36c0ced ring drag focuses the angle box while held (xf_arrow_dragged) + a turn drops the
+    Horizontal/Vertical it breaks (drop_turned_levels; live tr171 s59). Mac (skasm-mac): 807a scene 337 / psui 968 /
+    clippy clean; b2db scene 338, psui was running (/root/tmp/skasm/macfin-b2db.out); f4a3 untested -> run macfin.sh
+    on skasm-mac at f4a3, then requeue land.sh from skasm-keyt.
+  - Collinear: ours has no Collinear tool (only the solver kind, listed "Coincident"); refused pairs (Perp line+circle,
+    Parallel line+ellipse, Horizontal circles) are already filtered by constraint_applicable. Replay cc184 to confirm.
+  - REPLAYS: scenarios staged in ~/tmp/skasm/scn51 on vibex8 + vibex9 (takes + live/ + starts.json + files/; local
+    copy /root/tmp/skasm/scn51; groups /root/tmp/skasm/g1..g6.names: g1 te150+tr171, g2 rp133, g3 ex135 (21),
+    g4 cn185/cc184/tr185, g5 cn180/sc181/sc183, g6 sn187). Out: /root/tmp/skasm/x8<g>.out, states vibex8
+    ~/tmp/skasm/uip-x8<g>/<take>.json. g1 done at 35b98: 6/16 (565/640). vibex8 loops in flight: skasm-keyt g2,g4
+    (at 35b98); skasm-rep g3,g5,g6 (at b2db). vibex9 run died (2 h limit, never got a slot). If gone: rerun via
+    rb.sh uipr3.sh x8<g> /home/ngyekta/tmp/skasm/scn51 $(cat /root/tmp/skasm/<g>.names); touch -c the files changed since
+    the worktree's last sync first (stale remote renderer.rs broke one build).
+  - g1 gaps: (a) te150g-p1/p2/p4e, te150h-c7..c10 (Show constraints on): live doesn't trim (a glyph takes it), ours
+    trims; our glyph row is 20.5 px off a line's middle, nothing at the click. Asked live 04:2x for the glyph rects.
+    (b) te150g-p2b: trimming an end with a point Horizontal to the origin leaves a Point there in live (2nd COINCIDENT
+    on the line); ours drops it. Not fixed. (c) tr171 s47: live's click at (-45,-30) after the ring drag kept
+    Transform on (box focused, line unturned until the sketch check); sk28 s22 {"empty":true} ended it. Asked live for
+    retakes; don't change until then.
+  - NEXT: Mac tests at f4a3 -> requeue; read g2/g4/g3/g5/g6 results and fix; live's glyph rects and tr171 retakes;
+    sp154 tip-drag / R-to-L box replays; equal-arcs policy.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
