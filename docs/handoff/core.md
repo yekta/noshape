@@ -24,8 +24,17 @@
    mirror -> 0.574; tube 1 Cut round 0 unchanged 0.893. NEXT: TUBER 1.0001 / 0.9999 (ab.sh), else trim the uncapped
    run-ons by the other round's surface (extend_face_part_over of its round face) instead of the tube solid; then
    the chamfer clip of what's left near the corner; land only with a fallback to today's tools if the fuse declines.
-   IN FLIGHT 03:1x: cli-hm rebuild with _TUBER (b.log core-scratch/hm/b.log); then ssh vibex9 bash ~/tmp/core-ud/ab.sh
-   (copied there) runs TUBER 1.0001 and 0.9999 with tedges. core-hm WIP committed baea29190a (TMPDBG inside).
+   FOUND 05:26: TUBER A/B dead (tools were still capped by the V walls: nothing to cut). New switches (core-hm, uncommitted
+   on baea29190a): _RUN (skip the V-corner wall trims: truly uncapped), _NOCUT, _SURF (trim by the other round's face: never
+   splits), _TSTOP (tube only up to B*), _LEDGE (skip ledge walls through V for the pair). Best: EXACT TUBE RUN TSTOP LEDGE
+   TUBER=1.0005: cuts symmetric; round 1 face 2.701 mm2 (live JhO 2.7077), tool 0's crease edge 1.2 um off tool 1. Still:
+   tool 1's crease (5,1.381,-42.436)->(6.9,..) 0.33 mm off tool 0 (tool 0 too short there), tool 0 runs on past x 7 (0.57 out),
+   and the 4-tool fuse fails (lost a part; fz replays fail too). Without LEDGE the fuse works only with fuzzy 1e-6 under
+   SetNonDestructive (empty otherwise: kernel retries fuzzy only on a lost body, not on an empty result: boolean.cpp ~12215).
+   Tools: ~/tmp/core-ud/fz (core-scratch/hm/fz.cpp: fuse variants on a record .bin; FZ_FACES=1 lists faces near the V),
+   r2.sh/r3.sh. OCCT volumes are useless on this body (66075 vs 72201 by precision): compare face areas with live
+   (JhK 8.9186, JhO 2.7077, 39 faces after). Test doc now vibex9 ~/agents/core-keep/c2-impeller-loft.noshape (qa-parity/saved gone).
+   qa P2 rows queued after P1: WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V, ROUTING-CURVE-TWO-VERTICES; P3 sw148-add message.
    Old bool cases: vibex8 ~/agents/core-keep/halter/. Gates before land: fillet suites, user-docs A/B, g++-13 (kernel).
  TOOL-BUILD SPEED (next): impeller Fillet 1 3.16 s in closed_run_on (blend_section.rs ~844). TMPDBG_RT prints (core-hm):
    per tool 'touching' distances 300 ms (6 faces, threads), cut_by splits 60-240 ms, a 2nd split by the same face
