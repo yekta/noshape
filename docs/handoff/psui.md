@@ -32,25 +32,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-54 (12-05 03:11)
-- QUEUED 00f6bc67 (pl134/sl134 ✓ off, tg166-frame-pick s4 dropdown re-pick, TICKETS dup row). Local, not landed, on top:
-  abdf516297 (crossed mate limits: preview solved without them, assembly_view effective(); test crossed_limits_turn_the_
-  title_red_on_enter fails without), 45f804fdbe (Tag Sketch profile = query, no pick limit; tests_schema skips FeatureList
-  limits; test a_tags_sketch_profile_takes_a_faces_feature_beside_its_sketch). UNCOMMITTED: mod.rs Tag row tooltip names
-  no inputs (`no_parents`, tg130-form-parts s19) + list_feel_tests a_tag_rows_menu… hover check. A background rb.sh
-  (fx13, vibex8) ran that test WITH THE FIX REVERTED and re-applies /root/psui-scratch/tagtip.patch at its end: check
-  `git diff --stat` shows mod.rs changed (else `git apply /root/psui-scratch/tagtip.patch`). Then: full part-studio-ui lib
-  (fx10.sh) + assembly-ui, commit, land.
-- r91 (32 takes) 18/32, r92 (18) 15/18. Still open: tg166-tag-reedit / -transform-rolled-back s1 focus live "Part to
-  add" ours "Sketch profile" (reopened Form tag); fa113-face-toggled/-two-faces s8 .undo.undo live true ours false;
-  lf115-surface-normal s7 focus live none (Loft Surface tab click); cs105-tol-small s31 field text live "2.621e-4 mm" ours
-  "0.028 mm"; cfg46-pin-suppression/-switch s11 "No features are configured" twice in live; fl91-curvature-front,
-  -tangent-front, sw93-twist-flip s27 titleState live error ours ok. vp136 s18/s8: left (live re-resolve, lead ruling).
-- TICKETS to close (replays match): GUSSET-FRAME-CORNER-ERRORS (gu78 x4), CHIP-NAMES-SKETCH-AND-ORIGIN,
-  UI-SCRIPT-CHIP-X-AND-ARRAY-ITEM, FEATURE-LIST-FOLDER-CLICK (fl47 x2), SWEEP-TAB-CLICK-FOCUS (sw93-none, -path-apart);
-  narrow FIELD-FOCUS-AFTER-PICK-AND-TAB to lf115 (et112 x2, fa113-mixer match) and FIELD-FOCUS-AND-TAB (bs101-magnitude,
-  ec73-side-face match; cs105-tol-small s31 is a value). Replay lists on vibex9: ~/tmp/psui/list-fy.txt, list-fz.txt.
-- vibex8 psui-p0 target can go (rm ~/agents/psui-p0/target).
+## RESUME HERE: NOW-55 (12-05 04:55)
+- LANDING (land.sh started 04:51 from worktree psui; if it didn't queue, rerun it): abdf516297 (crossed mate limits),
+  45f804fdbe (Tag Sketch profile), d91c13475d (Tag row tooltip, tg130 s19), 9b9e79187a (TICKETS: rows the replays
+  match marked to verify, FIELD-FOCUS narrowed), 3934d45183 P0 Windows arc-reach stale pick (app-core viewport.rs):
+  clicks/context menus made while camera or scene is ahead of the last sent frame wait for it (picks_after_frame,
+  frame_behind), and a click answer whose layout epoch is stale is asked again. Test a_click_after_a_camera_move_picks_in_
+  the_new_view (hold_frame_slots test hook) gives [Plane(Top)] like CI without the fix; with both parts 36/36 green
+  (2/5 with the click_at part only; the re-ask branch never printed in traced runs, so the exact path is unproven).
+  If CI Windows fails again: trace on_pick Click (layout_epoch, frame cache adopt path, shown_sketch_hover_id's
+  pick_at_pointer_without on the stale pick_cache).
+- NEXT (qa depth 137-158, TICKETS 48d1f00473): DRW-CELL-FIELDS-HIDDEN P2, DRW-DIM-PALETTE-FIELDS P2,
+  DELETE-FACE-FILLET-TOOLTIP P2, CONFIG-FOCUS P3, VARIABLE-STUDIO-INSERT P3, sp147-presel P3.
+- r93 replay (fy, build of the stack minus the P0): 20/32. pl134/sl134-limits-inverted s22 STILL differ
+  (transform live -45 / ours -50; live 30 / ours 10): abdf516297 doesn't give live's pose, look again. fz part's score
+  in /root/psui-scratch/r93.log / vibex9 ~/tmp/psui/r63-fz/score.log.
+- fa113-face-toggled/-two-faces s8 undo: ours, a graphics click doesn't change the Appearance dialog's faces at all (no
+  code path), so /root/psui-scratch/apundo.patch (Undo on a faces change) is not enough: first make the click toggle
+  the face in EditTarget::Faces, then Undo follows.
+- Still open from r91/r92: tg166-tag-reedit / -transform-rolled-back s1 focus live "Part to add" ours "Sketch profile";
+  lf115-surface-normal s7 focus none; cs105-tol-small s31 "2.621e-4 mm" vs "0.028 mm"; cfg46 x2 s11 message twice in
+  live; fl91 x2 / sw93-twist-flip s27 titleState live error (sw93: Twist on a flipped path fails live, Sweep path red:
+  likely evaluator, core/skasm). vp136 s18/s8: left (lead ruling).
 - Lead: leave the scale-on-OK dropdown click-through as is. vp136-orientation-iso s5 EDGE: left (lead).
-- Crate tests on vibex8 (~/agents/psui; keep <20 GB). fx*.sh scripts in /root/psui-scratch.
+- Crate tests on vibex8 (~/agents/psui; keep <20 GB); a stale render build there once needed renderer.rs touched.
+  fx*.sh scripts in /root/psui-scratch (fx16 = targeted + full libs, fx19 = P0 tests xN). Replays: r65.sh on vibex9.
 - bo128 diffs: wall-*/pin-* s12 = SKETCH-CAP-FACE-FRAME-ORIGIN (core); cross-/sphere-sub s26 = live lagging a tab click.
