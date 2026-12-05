@@ -23,6 +23,18 @@
   "pi176-int-delete": "the click selects the intersection line (a sketch entity); Delete removes it with its INTERSECTED and both PIERCEs (the sketch is empty)",
   "pi176-int-q": "q turns the intersection line construction; INTERSECTED and both PIERCEs stay, the line stays selected",
   "pi176-int-trim": "the line (10.05, 0)-(10.05, 20.02) is drawn across; Trim at (20, 10) trims the intersection line: it becomes (10.05, 10)-(-9.95, 10), INTERSECTED and both PIERCEs stay, two COINCIDENTs are added and a point is left at the removed end (30.06, 10)",
-  "pi176-int-drag": "the drag from (10, 10) to (10, 20) moves nothing: the intersection line stays (30.06, 10)-(-9.95, 10) with INTERSECTED + two PIERCE"
+  "pi176-int-drag": "the drag from (10, 10) to (10, 20) moves nothing: the intersection line stays (30.06, 10)-(-9.95, 10) with INTERSECTED + two PIERCE",
+  "pi193-int-edge": "the click on the top right edge with Intersection on gives the SIDE face's line, x 30.06 from z 10 to -10, with INTERSECTED + two PIERCE, the same as picking the x 30 face (pi160-int-side); no point is made.",
+  "pi193-int-two-preselect": "both preselected faces are taken when the tool is clicked: two lines, the top's (z 10, x -9.95..30.06) and the side's (x 30.06, z 10..-10), each with INTERSECTED + two PIERCE.",
+  "pi193-int-dim-length": "d then the intersection line selects it (1 entity), but the placement click adds no dimension and no message shows; the line stays as it was.",
+  "pi193-int-line-coincident": "the new line (0, 10)-(0, 25.24) starts on the intersection line with a COINCIDENT to it (and VERTICAL); the intersection line keeps INTERSECTED + two PIERCE.",
+  "pi193-int-delete-undo": "Delete removes the intersection line with all its constraints (sketch empty); one mod+z brings back the line (30.06, 10)-(-9.95, 10) with INTERSECTED + two PIERCE.",
+  "pi193-pierce-int-line": "refused with 'Could not add constraint.' (the intersection line is a sketch entity); the point stays at (0, 20.02), no PIERCE added.",
+  "pi193-pierce-arc-end": "PIERCE added; the arc's picked end moves to (30.06, -4.79), its start stays at (0, 0), and it stays a half circle (the MIDPOINT from drawing keeps the centre mid-chord): centre (15.03, -2.40), r 7.11 to 15.22.",
+  "pi193-pierce-key-no-edge": "shift+g with only the point selected does nothing: no message, no constraint, the point stays selected at (9.88, 10.24).",
+  "pi193-pierce-front-edge": "refused with 'Some of the entities could not be used.'; the point stays at (40.23, 0). The shift-click selected an EDGE of Part 1 (id JHt), assumed to be the top right edge; not checked which edge it was.",
+  "pi193-pierce-dim": "after Pierce (point at (30.06, -4.79)), d on the point and the origin placed below adds a DISTANCE (direction 1) whose value reads null, unlike driving dimensions; no over-defined message.",
+  "pi193-pierce-tool-first": "Pierce clicked with nothing selected waits for picks: the point then the vertical edge are taken and the point moves to (30.06, -4.79) with PIERCE.",
+  "pi193-pierce-circle-body": "PIERCE added on the circle itself: the circle (r 3.07 kept) moves so it passes through the pierce point (30.06, -4.79): centre (9.88, 10.24) to (27.59, -2.96), the nearest position."
  }
 }
