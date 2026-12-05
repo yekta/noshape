@@ -503,10 +503,14 @@ pub fn open_update(doc: Entity<DocModel>, target: InsertTarget, studio: TabId, w
     });
 }
 
-/// Open the dialog for `target`.
+/// Open the dialog for `target`, Undo held while it's open (live vi145-vs-insert-twice s11).
 pub fn open(doc: Entity<DocModel>, target: InsertTarget, window: &mut Window, cx: &mut App) {
     let held = whole_refs(&doc.read(cx).session.doc, target).into_iter().map(|r| (r.external.map(|e| e.path), r.studio)).collect();
-    open_with(doc, target, DialogState { held, ..Default::default() }, window, cx);
+    open_with(doc.clone(), target, DialogState { held, ..Default::default() }, window, cx);
+    doc.update(cx, |d, cx| {
+        d.undo_held = true;
+        cx.notify();
+    });
 }
 
 fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, window: &mut Window, cx: &mut App) {

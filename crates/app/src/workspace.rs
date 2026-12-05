@@ -851,6 +851,8 @@ impl Workspace {
                 h_flex().h(px(26.)).pl(px(23.)).gap(px(3.)).text_size(px(13.33)).text_color(p().text).child(crate::assets::icon(tab_icon(kind), 14., cx)).child(name.clone())
             });
             crate::os_ui::modal_doc_page(dialog, "Delete tabs", 598.)
+                // A click outside it (a document tab) leaves it open (live vi145-tab-delete).
+                .overlay_closable(false)
                 .child(
                     crate::os_ui::modal_body()
                         .pt(px(17.))

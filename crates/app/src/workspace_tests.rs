@@ -754,6 +754,55 @@ fn deleting_the_open_tab_opens_the_one_to_its_left(cx: &mut TestAppContext) {
     assert_eq!(active, order.first().copied(), "the first tab's right neighbour");
 }
 
+/// Live vi145-tab-delete s21: the "Delete tabs" warning of a used Variable Studio stays open through a click on a
+/// document tab outside it, and the tab is not deleted.
+#[gpui::test]
+fn a_tab_delete_warning_stays_through_a_click_outside(cx: &mut TestAppContext) {
+    let (w, ws, _) = workspace(cx, "delete-tab-warning");
+    let doc = ws.read_with(cx, |ws, _| ws.doc.clone());
+    let mut vs = None;
+    doc.update(cx, |d, cx| {
+        d.edit_document("Insert tab", cx, |doc| {
+            let studio = noshape_model::variables::VariableStudio { insert_into_all: true, ..Default::default() };
+            vs = Some(doc.add_tab("Variable Studio 1", noshape_model::TabContent::VariableStudio(studio)));
+        })
+    });
+    let vs = vs.expect("the studio");
+    draw(cx, w);
+    let d = dialog_window(cx);
+    cx.update_window(d, |_, window, cx| ws.update(cx, |ws, cx| ws.delete_tab(vs, window, cx))).unwrap();
+    draw(cx, d);
+    let open = |cx: &mut TestAppContext| cx.update_window(d, |_, window, cx| gpui_kit::component::WindowExt::has_active_dialog(window, cx)).unwrap();
+    assert!(open(cx), "the warning");
+    VisualTestContext::from_window(d, cx).simulate_click(Point { x: px(20.), y: px(20.) }, Modifiers::default());
+    draw(cx, d);
+    let kept = doc.read_with(cx, |d, _| d.session.doc.tab(vs).is_some());
+    assert_eq!((open(cx), kept), (true, true), "(the warning, the studio) after a click outside");
+}
+
+/// Live vi145-vs-insert-twice s11: Undo is off while a Variable Studio's Insert Variable Studio dialog is open, and
+/// back once it closes.
+#[gpui::test]
+fn undo_is_held_while_insert_variable_studio_is_open(cx: &mut TestAppContext) {
+    let (w, ws, _) = workspace(cx, "vs-insert-undo");
+    let doc = ws.read_with(cx, |ws, _| ws.doc.clone());
+    let mut vs = None;
+    doc.update(cx, |d, cx| d.edit_document("Insert tab", cx, |doc| vs = Some(doc.add_tab("Variable Studio 1", noshape_model::TabContent::VariableStudio(Default::default())))));
+    let vs = vs.expect("the studio");
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(vs, window, cx))).unwrap();
+    draw(cx, w);
+    let undo = |cx: &mut TestAppContext| doc.read_with(cx, |d, _| !d.undo_held);
+    assert!(undo(cx), "Undo before the dialog");
+    let d = dialog_window(cx);
+    cx.update_window(d, |_, window, cx| noshape_variable_studio_ui::variable_insert::open(doc.clone(), noshape_variable_studio_ui::variable_insert::InsertTarget::Studio(vs), window, cx)).unwrap();
+    draw(cx, d);
+    assert!(!undo(cx), "Undo with the dialog open");
+    VisualTestContext::from_window(d, cx).simulate_keystrokes("escape");
+    draw(cx, d);
+    let open = cx.update_window(d, |_, window, cx| gpui_kit::component::WindowExt::has_active_dialog(window, cx)).unwrap();
+    assert_eq!((open, undo(cx)), (false, true), "(the dialog, Undo) after Esc");
+}
+
 /// Live ver46-branch-tab-merge s24: switching to Main while a tab only the branch has is open opens Main's first tab
 /// and says so, a notice that stays until its × (still up 6.5 s later).
 #[gpui::test]
