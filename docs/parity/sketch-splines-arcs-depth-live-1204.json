@@ -28,6 +28,18 @@
   "sp188-arc-end-drag": "dragging the arc's end from (30, 10) to (35, 15): the end goes to (35.2, 15.0), the start stays, the centre moves to (22.7, 12.5), r 11.14 -> 12.77 (the old through point is not kept); no constraint.",
   "sp188-arc-centre-drag": "dragging the centre from (20.1, 5.0) to (20, 0): the centre goes to (20.1, 0), both ends stay, r 11.14 -> 14.12; a HORIZONTAL is inferred (centre level with the origin).",
   "sp188-arc-body-drag": "dragging the arc body from (20, 16) to (20, 20): the centre stays (20.1, 5.0), the radius grows 11.14 -> 15.27, both ends slide out radially ((33.6, 11.9), (6.5, 11.9)).",
-  "sp188-arc-delete-undo": "the click at (20, 16) selects the arc (1 item); Delete removes it (empty sketch); one mod+z brings it back unchanged."
+  "sp188-arc-delete-undo": "the click at (20, 16) selects the arc (1 item); Delete removes it (empty sketch); one mod+z brings it back unchanged.",
+  "sp202-arc-radius-typed": "15 typed drives the arc to r 15 by scaling it about its start on the origin: the start stays (0, 0), the end goes (20.10, 0) to (26.80, 0) and the centre (10.05, -5.05) to (13.40, -6.74) (all x 15/11.25); RADIUS 15 with expression 15 mm.",
+  "sp202-centre-arc-ccw": "centre (0, 0), start (10.19, 0), end (0, 10.19): a counter-clockwise quarter, r 10.19, with COINCIDENT (centre on the origin), HORIZONTAL and VERTICAL (the start and end aligned to the centre).",
+  "sp202-centre-arc-cw": "the end at (0, -10.19) is kept: centre (0, 0), ends (10.19, 0) and (0, -10.19), r 10.19, the same three constraints; whether it runs the short way clockwise or the long way is not read from the stored points.",
+  "sp202-tangent-arc-line": "the tangent arc starts on the line's end with COINCIDENT and TANGENT: centre (20.10, 9.91), r 9.91, end (30.01, 10.05), bending up to the left of the line's direction.",
+  "sp202-tangent-arc-back": "with the end behind (10.19, 10.05) the arc keeps the same centre (20.10, 9.91) and r 9.91, TANGENT and COINCIDENT; to stay tangent to the line's +x direction it runs about three quarters round (inferred from the shared centre).",
+  "sp202-spline-from-line-end": "the spline starts on the line's end (20.10, 0) with a COINCIDENT but no TANGENT: its start derivative points 45 degrees up (30.29, 30.12), not along the line.",
+  "sp202-arc-concentric-circle": "the circle (picked second) moves onto the arc's centre (10.05, -5.05), keeping r 5.23; the arc stays.",
+  "sp202-arc-centre-origin": "Coincident of the arc's centre and the Origin moves the whole arc: centre (20.10, 4.97) to (0, 0), ends to (\u00b19.91, 5.08), r 11.14 kept.",
+  "sp202-spline-end-line-end": "the spline's end (picked first) moves onto the line's start (40.20, 0); the line stays (40.20, 0)-(60.03, 0).",
+  "sp202-arc-midpoint-point": "Midpoint moves the Point to the arc's middle (10.05, 6.20), straight above its centre.",
+  "sp202-arc3-collinear": "the third click on the chord still makes an arc: r 366.84, centre (10.05, -366.70), ends (0, 0) and (20.10, 0), nearly flat; no message.",
+  "sp202-spline-dblclick": "the double-click on the spline body changes nothing: still 3 fit points (0, 0), (30.01, 20.24), (60.03, 0), the same 4 constraints."
  }
 }
