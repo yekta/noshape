@@ -576,10 +576,12 @@ impl PartStudioView {
         self.ui_ref()?.dim_completion.as_ref().map(|c| c.ui_state(Some((&self.sketch_variables(cx), &units))))
     }
 
-    /// The sketch's value box (a tool's on-the-fly box, the offset's distance) holding the keyboard.
+    /// The sketch's value box (a tool's on-the-fly box, the offset's distance, a pattern's or Transform handle's box)
+    /// holding the keyboard (live tr171: a Transform arrow's box keeps it after the drag).
     pub(super) fn focused_value_box<'a>(&'a self, window: &Window, cx: &'a App) -> Option<&'a InputState> {
         let ui = self.ui_ref()?;
-        [&ui.otf_input, &ui.offset_input].into_iter().flatten().map(|b| b.0.read(cx)).find(|s| s.focus_handle(cx).is_focused(window))
+        let count = ui.count_edit.as_ref().map(|e| e.1.read(cx));
+        [&ui.otf_input, &ui.offset_input].into_iter().flatten().map(|b| b.0.read(cx)).chain(count).find(|s| s.focus_handle(cx).is_focused(window))
     }
 
     /// A click off the option/value fields leaves them. An open dimension box stays, unfocused, its text formatted, and
