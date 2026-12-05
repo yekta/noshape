@@ -2546,6 +2546,9 @@ impl PartStudioView {
             e.history.dragging = true;
         }
         self.dispatch_viewport_event(vp, ev, window, cx);
+        if matches!(ev, ViewportEvent::Click { .. } | ViewportEvent::BoxSelect { .. }) {
+            self.appearance_takes_picks(cx);
+        }
         if matches!(ev, ViewportEvent::ToolUp { .. }) {
             if let Some(e) = &mut self.edit {
                 e.history.dragging = false;
@@ -2807,7 +2810,7 @@ impl PartStudioView {
         }
         // The Appearance dialog: its own change, as a feature dialog's (live fa113-alpha-half: off as it opens).
         if let Some(a) = &self.ui.appearance_edit {
-            return (a.changed(), false);
+            return (a.undoable(), false);
         }
         if self.edit.is_some() {
             let (undo, redo) = self.draft_history_state();

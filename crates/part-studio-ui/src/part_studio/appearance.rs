@@ -77,6 +77,8 @@ pub struct AppearanceEdit {
     /// Colour, transparency and quality at opening: ✓ stays at 20 % until
     /// one changes (live).
     initial: ([u8; 3], f32, TessQuality),
+    /// What it opened on: a face picked or dropped turns Undo on too (live fa113-face-toggled, -two-faces s8).
+    initial_target: EditTarget,
     /// What the document's appearances were before the first change went in (live commits as you type: ✕ and Esc
     /// put them back), and the values last put in.
     before: Option<(Vec<FaceAppearance>, std::collections::BTreeMap<BodyId, noshape_model::partstudio::PartProperties>)>,
@@ -121,6 +123,11 @@ impl AppearanceEdit {
     /// A value differs from the one it opened with: the toolbar's Undo is on (live fa113-alpha-half s9-s21).
     pub(super) fn changed(&self) -> bool {
         self.initial != (self.rgb, self.transparency, self.tessellation)
+    }
+
+    /// The toolbar's Undo: a value or the picked faces differ from opening.
+    pub(super) fn undoable(&self) -> bool {
+        self.changed() || self.target != self.initial_target
     }
 }
 
@@ -407,7 +414,7 @@ impl PartStudioView {
         let adds = matches!(target, EditTarget::Faces(_, None));
         let shown = self.display.bodies.iter().map(|b| (b.id.clone(), b.color)).collect();
         let typed = [&hex, &channels[0], &channels[1], &channels[2], &alpha].map(|st| (st.entity_id(), st.read(cx).value().to_string())).into_iter().collect();
-        self.ui.appearance_edit = Some(AppearanceEdit { target, rgb, transparency, tessellation: tess, mixer: false, mix: crate::color_mixer::MixerState::from_rgb(rgb), alpha_drag: false, initial: (rgb, transparency, tess), before: None, applied: (rgb, transparency, tess), shown, select_focus: cx.focus_handle(), adds, faces_left: None, hex, channels, alpha, typed, _subs: subs });
+        self.ui.appearance_edit = Some(AppearanceEdit { initial_target: target.clone(), target, rgb, transparency, tessellation: tess, mixer: false, mix: crate::color_mixer::MixerState::from_rgb(rgb), alpha_drag: false, initial: (rgb, transparency, tess), before: None, applied: (rgb, transparency, tess), shown, select_focus: cx.focus_handle(), adds, faces_left: None, hex, channels, alpha, typed, _subs: subs });
         // Its parts outlined at once, untinted (live tools-1119 a1-appearance).
         self.refresh_scene(false, cx);
         cx.notify();
@@ -685,6 +692,17 @@ impl PartStudioView {
 
 
     /// Faces of the selection (for "Add appearance").
+    /// The face dialog's "Faces or features" field is active: faces clicked in the graphics go in and out of it (live
+    /// fa113-face-toggled s8: the one face clicked off, ✓ off, Undo on).
+    pub(super) fn appearance_takes_picks(&mut self, cx: &mut Context<Self>) {
+        let sel = self.selected_faces();
+        let Some(EditTarget::Faces(f, _)) = self.ui.appearance_edit.as_mut().map(|e| &mut e.target) else { return };
+        if *f != sel {
+            *f = sel;
+            cx.notify();
+        }
+    }
+
     pub(super) fn selected_faces(&self) -> Vec<Reference> {
         self.selection.iter().filter(|r| matches!(r, Reference::Face(_))).cloned().collect()
     }
