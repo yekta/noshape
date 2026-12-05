@@ -1375,6 +1375,28 @@ fn a_shells_removed_face_clicked_again_leaves_the_field(cx: &mut TestAppContext)
     assert_eq!(faces(cx), Some(0), "the field after the click");
 }
 
+// Delete face with the block's filleted corner in Delete faces, the corner clicked again (live df144-pick-twice s11):
+// the healed preview's side face there is one it changed, so the click takes the fillet face out, not the side face in.
+#[gpui::test]
+fn a_deleted_fillet_face_clicked_again_leaves_the_field(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let mut start = matrix_start(false);
+    let fillet = serde_json::json!({ "type": "fillet", "name": "Fillet 1", "params": { "entities": ["edge through [40, 0, 10]"], "radius": "8 mm" } });
+    start["features"].as_array_mut().expect("features").push(fillet);
+    let m = matrix_studio_from(cx, "delete-face-reclick", start);
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("deleteFace", w, cx))).unwrap();
+    let p = m.screen(cx, [32. + 8. * std::f64::consts::FRAC_1_SQRT_2, 8. - 8. * std::f64::consts::FRAC_1_SQRT_2, 10.]);
+    approach(cx, &m, p);
+    m.pointer.click(cx, &m.view, p);
+    let faces = |cx: &mut TestAppContext| cx.update(|cx| m.view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).feature.params.query("deleteFaces").len()));
+    assert_eq!(faces(cx), Some(1), "the fillet face in the field");
+    wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
+    m.park(cx);
+    approach(cx, &m, p);
+    m.pointer.click(cx, &m.view, p);
+    assert_eq!(faces(cx), Some(0), "the field after the click on the healed corner");
+}
+
 // The line the Line tool's snap lands on (live sk/inference-on-line-at, qa FEEL-SKETCH-BAND-MIDDLE inf-on-line): lit as
 // hovered, the blue line through the band's middle (live #c79a95), not an opaque #ecb78a / #ffc685 line.
 #[gpui::test]

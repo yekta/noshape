@@ -2209,7 +2209,7 @@ impl PartStudioView {
         let on_cap = self.over_preview_end_cap(vp.read(cx).pointer_position(), cx);
         let id = id.filter(|_| !on_cap);
         let id = match id {
-            Some(i) if self.preview_hides(i, vp, cx) => self.before_face_under(vp.read(cx).pointer_position(), true, cx).and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied()),
+            Some(i) if self.built.as_ref().and_then(|b| b.picks.get(i)).is_some_and(|t| self.preview_hides(&t.reference, vp.read(cx).pointer_position(), cx)) => self.before_face_under(vp.read(cx).pointer_position(), true, cx).and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied()),
             id => id,
         };
         let id = match id {
@@ -2244,25 +2244,23 @@ impl PartStudioView {
     /// FEEL-PREVIEW-HOVER-LIT): not a face, edge or vertex the preview made (live PREVIEW-SELF-PICK: a Fillet's tangent
     /// edges), nor a face it changed where that face wasn't, nor (nothing new) a changed face the dialog holds (walk6-3:
     /// Shell's removed face).
-    fn preview_hides(&self, id: u32, vp: &Entity<Viewport>, cx: &App) -> bool {
+    fn preview_hides(&self, r: &Reference, position: glam::DVec2, cx: &App) -> bool {
         let (Some(e), Some(_)) = (&self.edit, &self.ui.preview_before) else { return false };
-        let Some(r) = self.built.as_ref().and_then(|b| b.picks.get(id)).map(|t| t.reference.clone()) else { return false };
         let dialog = e.dialog.read(cx);
-        if behaviors::made_by(&r, dialog.feature.id) {
+        if behaviors::made_by(r, dialog.feature.id) {
             return true;
         }
         if !matches!(r, Reference::Face(_)) {
             return false;
         }
-        if self.changed_picks(std::slice::from_ref(&r)).is_empty() {
+        if self.changed_picks(std::slice::from_ref(r)).is_empty() {
             return false;
         }
-        if dialog.selected_refs().contains(&r) {
+        if dialog.selected_refs().contains(r) {
             return true;
         }
-        let v = vp.read(cx);
-        let (o, d) = v.ray(v.pointer_position());
-        !self.before_face_hit(&r, o, d)
+        let (o, d) = self.viewport.read(cx).ray(position);
+        !self.before_face_hit(r, o, d)
     }
 
     /// A click whose pick is the open feature's own preview (or nothing) where a changed face the dialog holds was:
@@ -2428,6 +2426,20 @@ impl PartStudioView {
     /// dialog holds it already (live walk6-2: nothing new lights on the picked face inside an Extrude's preview).
     /// For a `hover`, a region not drawn (a reopened feature's own sketch) gives way to the face it lies on (live
     /// hover-combined-1125 6-new-TFb: lit as the face).
+    /// The model before the open feature's nearest face at `position`, when the dialog holds it.
+    fn before_held_face_under(&self, position: glam::DVec2, cx: &App) -> Option<scene_builder::PickTarget> {
+        let held = self.edit.as_ref()?.dialog.read(cx).selected_refs();
+        let (o, d) = self.viewport.read(cx).ray(position);
+        let mut nearest: Option<(f64, &Reference)> = None;
+        face_hits(self.ui.preview_before.as_ref()?, None, o, d, |r, t| {
+            if nearest.is_none_or(|(n, _)| t < n) {
+                nearest = Some((t, r));
+            }
+        });
+        let reference = nearest.map(|(_, r)| r.clone()).filter(|r| held.contains(r))?;
+        Some(scene_builder::PickTarget { reference, kind: PickKind::Face, anchor: None })
+    }
+
     fn before_face_under(&self, position: glam::DVec2, hover: bool, cx: &App) -> Option<scene_builder::PickTarget> {
         let dialog = self.edit.as_ref()?.dialog.read(cx);
         let before = self.ui.preview_before.as_ref()?;
@@ -3093,9 +3105,12 @@ impl PartStudioView {
                     t => t,
                 };
                 let own = self.edit.as_ref().map(|e| e.dialog.read(cx).feature.id);
+                // (A face the preview changed, not held, where it wasn't: the model before it's, as lit; live
+                // df144-pick-twice s11, a Delete face's healed corner clicked takes the fillet face out.)
+                let hidden = target.as_ref().is_some_and(|t| t.kind == PickKind::Face && !self.edit.as_ref().is_some_and(|e| e.dialog.read(cx).selected_refs().contains(&t.reference)) && self.preview_hides(&t.reference, *position, cx));
                 let target = match target {
-                    Some(t) if !own.is_some_and(|f| behaviors::made_by(&t.reference, f)) => Some(t),
-                    t => self.held_face_under(*position, cx).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_sketch_curve_under(*position, cx)).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
+                    Some(t) if !own.is_some_and(|f| behaviors::made_by(&t.reference, f)) && !hidden => Some(t),
+                    t => hidden.then(|| self.before_held_face_under(*position, cx)).flatten().or_else(|| self.held_face_under(*position, cx)).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_sketch_curve_under(*position, cx)).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
                 };
                 let (now, os_double) = self.viewport.update(cx, |vp, _| (vp.now(), vp.take_click_count() >= 2));
                 let dbl = target.as_ref().is_some_and(|t| self.edit.is_none() && self.is_double_click(&t.reference, now, os_double));
