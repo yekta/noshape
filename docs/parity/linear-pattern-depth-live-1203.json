@@ -1,5 +1,5 @@
 {
- "source": "live Onshape 12-03 15:06-15:20 UTC, depth batch 129 (standing approval), start block (Part 1 40×30×10), lanes 2 and 4; volumes mm³ from FeatureScript, parameters from /features",
+ "source": "live Onshape 12-03 15:06-15:20 UTC, depth batch 129 (standing approval), start block (Part 1 40×30×10), lanes 2 and 4; volumes mm³ from FeatureScript, parameters from /features; live 12-05 20:40-20:52 UTC, depth batch 226 (Linear pattern interaction: drags from the copy (no handle hit), flip, direction face, picks twice, preselect, re-edit), start block, lanes 2 and 4",
  "takes": {
   "lp129-peek1": "Linear pattern opens as Part pattern on the New tab: Entities to pattern red (empty), Distance 25 mm, Instance count 2, opposite direction, Centered, Second direction and Skip instances off.",
   "lp129-vertical-15x3": "Part 1, Direction the front right vertical edge, 15 mm × 3: the copies go DOWN the edge (z -15..-5 and -30..-20), Parts 2 and 3, each 12000, 6 faces, 12 edges.",
@@ -13,6 +13,18 @@
   "lp129-second-centered": "50 × 2 with Second direction the top right edge (y) 35 × 3; the click meant for the second Centered ticked the first (isCentered true, isCenteredTwo false): 9 parts, columns at x offsets -50, 0, +50 and rows at y 0, 35, 70.",
   "lp129-feature-extrude": "Feature pattern of Extrude 1 (the block's own extrude), 50 × 2: Part 2 at x 50..90, 12000.",
   "lp129-peek2": "After the batch: the same defaults as peek1 (Part pattern, New, 25 mm, 2, all boxes off).",
-  "lp129-peek2b": "The same on lane 2: Linear pattern remembers nothing."
+  "lp129-peek2b": "The same on lane 2: Linear pattern remembers nothing.",
+  "lp226-drag-centre": "Part pattern, New: Part 1 from a top face click, Direction the top front edge, Distance 25 mm, Instance count 2. A drag from the copy's centre (45, 15, 5) 10 mm on changes nothing: Distance stays 25 mm, both held and released. On ✓ Part 2 is at x 25..65.",
+  "lp226-drag-top": "A drag from the copy's top face centre (45, 15, 10) 10 mm on changes nothing: Distance stays 25 mm, both held and released. On ✓ Part 2 is at x 25..65.",
+  "lp226-drag-back": "A drag from (45, 15, 5) back to x -15 changes nothing: Distance stays 25 mm and the flip icon stays as it was. On ✓ Part 2 is at x 25..65.",
+  "lp226-drag-escape": "The drag leaves Distance at 25 mm. Escape closes the dialog without creating a feature, and Part 1 is the only part.",
+  "lp226-flip": "Opposite direction swaps the icon to flip-direction. On ✓ Part 2 is at x -25..15.",
+  "lp226-direction-face": "The top face as Direction (chip 'Face of Extrude 1') patterns along its normal. On ✓ Part 2 is at z 25..35.",
+  "lp226-direction-twice": "Clicking the direction edge a second time takes it out: Direction turns empty (red) and the dialog shows the error state. Escape leaves Part 1 alone.",
+  "lp226-part-twice": "A top face click enters Part 1, with Direction empty and red. Clicking it again takes Part 1 out: Entities to pattern turns red and Direction is no longer red. Escape leaves Part 1 alone.",
+  "lp226-preselect": "Part 1 selected in the Parts list before Linear pattern fills Entities to pattern, with Direction red. Picking the edge clears the error. On ✓ Part 2 is at x 25..65.",
+  "lp226-type-then-drag": "Instance count 3 and Distance 15 typed. A drag from the first copy's centre changes nothing. On ✓ Parts 2 and 3 are at x 15..55 and 30..70.",
+  "lp226-reedit-drag": "Linear pattern 1 re-edited shows 25 mm, count 2. The drag changes nothing. On ✓ Part 2 stays at x 25..65.",
+  "lp226-edge-in-entities": "In Part pattern mode an edge click (20, 0, 10) enters its part, Part 1. Direction stays empty and red. Escape leaves Part 1 alone."
  }
 }

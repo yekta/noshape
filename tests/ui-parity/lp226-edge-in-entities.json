@@ -1,0 +1,66 @@
+{
+ "name": "lp226-edge-in-entities",
+ "about": "block (40 x 30 x 10, Part 1): Linear pattern, an edge (20, 0, 10) clicked while Entities to pattern is active (Part pattern: Part 1 taken, or nothing?), Escape. Live: In Part pattern mode an edge click (20, 0, 10) enters its part, Part 1. Direction stays empty and red. Escape leaves Part 1 alone.",
+ "area": "part-studio",
+ "source": "live: depth batch 226 (Linear pattern interaction), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Linear pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
