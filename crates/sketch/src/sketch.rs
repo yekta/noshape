@@ -1020,11 +1020,23 @@ impl Sketch {
             ConstraintKind::Coincident { a, b } => {
                 let (point, ellipse) = if self.point(a).is_some() { (a, b) } else { (b, a) };
                 let (Some(p), Some(curve)) = (self.point(point), self.curve(ellipse)) else { return };
-                // An ellipse takes any free point; another curve a lone Point (live cn180-coincident-point-line: the
-                // point drops onto the line by its perpendicular foot, the line stays).
-                let lone = self.kind(point) == Some(EntityKind::Point) && !self.entities().any(|e| e.id != point && e.point_refs().contains(&point));
-                if free(self, &[point]) && (matches!(curve, Curve2::Ellipse { .. }) || lone) {
-                    let _ = self.set_point(point, curve.closest(p).1);
+                // An ellipse takes any free point; a line a lone Point of ours (live cn180-coincident-point-line: the
+                // point drops onto the line's extension by its perpendicular foot, the line stays).
+                let lone = self.kind(point) == Some(EntityKind::Point)
+                    && !self.entity(point).is_some_and(|e| e.external)
+                    && !self.entities().any(|e| e.id != point && e.point_refs().contains(&point));
+                if !free(self, &[point]) {
+                    return;
+                }
+                match curve {
+                    Curve2::Ellipse { .. } => { let _ = self.set_point(point, curve.closest(p).1); }
+                    Curve2::Line { a: l0, b: l1 } if lone => {
+                        let d = l1 - l0;
+                        if d.length_squared() > 0.0 {
+                            let _ = self.set_point(point, l0 + d * ((p - l0).dot(d) / d.length_squared()));
+                        }
+                    }
+                    _ => {}
                 }
             }
             // A circle held at its centre (on the Origin) takes the radius that reaches the line, the line staying,
