@@ -819,10 +819,12 @@ impl Session {
     }
 
     pub fn switch_branch(&mut self, b: BranchId) -> Result<()> {
+        // A workspace this document doesn't have (a copied file, or one replaced at a remembered path) leaves the
+        // session where it is.
+        let head = self.store.head(b)?;
         self.branch = b;
         self.undo = UndoStack::new(b).with_limit(500);
         self.viewing = None;
-        let head = self.head()?;
         self.reload(head)
     }
 
@@ -983,6 +985,22 @@ mod tests {
         assert!(!s.can_undo() && s.can_redo());
         assert!(s.redo().unwrap());
         assert_eq!(read(&s), (3, true), "redone, the merged feature still kept");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A workspace id the document doesn't have (last viewed on another file at the same path) is refused and the
+    /// session stays on its workspace, so later changes still save.
+    #[test]
+    fn switching_to_an_unknown_workspace_keeps_the_current_one() {
+        let dir = std::env::temp_dir().join(format!("noshape-session-unknown-branch-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("u.noshape");
+        let _ = std::fs::remove_file(&path);
+        let mut s = Session::create(&path, Document::new()).unwrap();
+        let (main, tab, head) = (s.branch, s.doc.tabs[0].id, s.head().unwrap());
+        assert!(s.switch_branch(BranchId::generate()).is_err());
+        assert_eq!((s.branch, s.head().unwrap()), (main, head), "still on Main");
+        s.edit_tab(tab, "Rename", |_| ()).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
     }
 
