@@ -26,6 +26,18 @@
   "cq174-trim-construction-nc": "with Show constraints off Trim trims the construction line: its upper piece goes, it becomes (20.1, -9.78)-(20.1, 0), still construction, with two new COINCIDENTs; a solid point is left at the removed end (20.1, 20.24) (the solid twin does the same); Trim's hover list at (20, 15) is empty here (the solid twin's has 2 ids)",
   "cq174-trim-solid-nc": "the solid twin: Trim's hover at (20, 15) lists 2 ids; the upper piece goes, the line becomes (20.1, -9.78)-(20.1, 0) with two new COINCIDENTs and a solid point left at the removed end (20.1, 20.24)",
   "cq174-mode-esc-once": "one Escape closes the Line tool (the clicks for (0, 10)-(40, 10) draw nothing); the line drawn with l afterwards, (0, 20.24)-(40.2, 20.24), is solid: construction mode ended with the tool",
-  "cq174-mode-tool-switch": "after the construction line and one Escape (the tool closes, the mode ends), both circles drawn with c are solid"
+  "cq174-mode-tool-switch": "after the construction line and one Escape (the tool closes, the mode ends), both circles drawn with c are solid",
+  "cq197-button-mode": "the Construction toolbar button with nothing selected turns construction mode on like q: the line (0, 0)-(40.2, 0) is drawn as a construction line with COINCIDENT and HORIZONTAL.",
+  "cq197-construction-delete": "Delete with the construction line still selected removes it and its COINCIDENT and HORIZONTAL; the sketch is empty.",
+  "cq197-construction-dim-circle": "d on the construction circle places a DIAMETER (20.38, from the drawn radius 10.19); construction circles take dimensions like solid ones.",
+  "cq197-construction-equal": "no EQUAL is added and neither line changes (construction (0, 0)-(30.01, 0), solid (0, 10.05)-(20.10, 20.24)); the selection held 1 item at the Equal step, so the second pick replaced the first or was missed: not settled whether live refuses Equal between construction and solid.",
+  "cq197-extend-to-construction": "the solid line stays (0, 0)-(20.10, 0), not extended to the construction line at x 40.2; 1 item stays selected after the click, so whether the Extend tool took the click is unverified.",
+  "cq197-q-mid-circle": "q pressed after the centre click and before the rim makes the circle construction (centre (0, 0), r 10.19, COINCIDENT).",
+  "cq197-q-mode-arc": "the 3 point arc is drawn construction (ends (0, 0) and (20.10, 0), r 11.25, HORIZONTAL between its ends).",
+  "cq197-q-mode-center-rect": "all four sides of the center point rectangle are construction, and its centre point (10.19, 10.05) is a construction point; the usual MIDPOINT x2, PARALLEL x2, PERPENDICULAR, HORIZONTAL and 4 COINCIDENT.",
+  "cq197-q-mode-dim": "the construction line takes a dimension: 25 typed drives it to (0, 0)-(25, 0), LINEAR 25 with expression 25 mm.",
+  "cq197-q-mode-ellipse": "the ellipse is construction (centre (20.10, 15.01), major 15.15 along x, minor 7.16, HORIZONTAL).",
+  "cq197-q-mode-polygon": "the inscribed polygon's 6 sides and its circle (r 10.19) are all construction, with the CIRCULAR_PATTERN, MIDPOINT and TANGENT constraints of a solid one.",
+  "cq197-q-mode-spline": "the spline is construction ((0, 0), (30.01, 20.24), (60.03, 0)); it appears in the model only after the closing Escape, with 3 COINCIDENT and a HORIZONTAL."
  }
 }
