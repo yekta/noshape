@@ -1,44 +1,39 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-05 00:41 UTC. Read docs/DECISIONS.md
+Updated 2026-12-05 12:56 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-05 12:15 RESUME HERE (newest; replaces the 11:06 block).
-  QUEUED (lead reports): 0afcdd95 (cn180 + sd198 + sc183 sketchOptions replay fix). skasm-keyt stack on it, UNQUEUED:
-  b688b052f0 Extend stops on a crossing just ahead (Mac scene 345 + clippy green); 29b60b8e96 glyph offset + zone;
-  5722007bd7 arc drag; 0bbbbaa4ac + 037de191c2 (wip) + a "dbg" commit (eprintln SKDBG in glyph_yields_to: DROP it).
-  Squash 29b6/0bbb/037d/dbg into one glyph commit (subject must say 4 px, not 5) before land.sh; arc commit separate.
-  GLYPH (te151, lead P0): measured live (skasm-scratch/glyph/*.py on /root/live-scratch/uipshots): top view tile ~20 px
-  right of an upright line (ours 20.5 = match); trimetric te151 24.0 px off the slanted line (ours 20.5). Model: 10 px
-  gap line -> tile's nearest corner: off = 10 + 10(|nx|+|ny|) (sketch.rs line_side branch; n>1 rows keep per-tile
-  extent, no live data for 2+ glyphs on an upright line). Test a_lines_glyph_row_..._10_px_clear_of_the_line.
-  ZONE: GLYPH_MARGIN back to 4.0 (live2 sktools 15 px jump = off; tried 5 and 4.75: a_hovered_lines_glyphs_wait fails).
-  New rule glyph_yields_to(glyph, pick): the margin gives way only to an entity the glyph's constraint ties (or a curve
-  through one of their points), not to another curve (live te150h: level line 4 px left of the upright line's tile ->
-  tile lit). `own` stays picks_own_sketch_entity for the label/dim-line code (bug fixed in 0bbb).
-  47-take glyph2 replay (vibex8 ~/tmp/skasm/uip-gl3, margin 5 + yield rule, BEFORE the 4 px revert): 39/47.
-  Fixed: te151-trim-end-hover, te150e-r2b, te150e-t7, te150-trim-arc. NEW reds (margin 5 too wide; live <5 px):
-  te150-trim-middle, te150-trim-twice, te151-trim-again (click (20,0) ~5 px off the x=10 line's tile, live trims),
-  te150d-perp-p4 (select). te150h-c7-glyphs now step 100 (constraints[0]). Still red: te150-ext-twice/te150b (live take
-  glitch), te150g-p2 (Origin snap; live te152-origin-* probes running). LEAD: match the recorded takes; don't trade
-  trim-middle/-twice for t7/r2b without checking t7/r2b in live's look takes (te150e-*-trim.png): next = rerun glyph2
-  with 4 px, then measure t7/r2b's click vs tile in live's shots.
-  CIRCLE-RIM test (a_small_circle_round_the_origin_lights_on_its_rim) FAILS with the yield rule. SKDBG: glyph C1 owner
-  E3 tied [E3, E0] vs picked E2 (circle, refs [E1]) -> false; glyph C0 tied [E1, E0] vs E2 -> true. So a SECOND glyph
-  (C1: E3 coincident E0, E0 likely the Origin point) sits by the rim; fix: also yield when the picked curve's point is
-  tied to the same point as the glyph (shared E0), or decide by what live te152-glyph-rim/-dim shows.
-  My new test a_glyph_tile_lights_within_4_px_over_another_line_and_takes_trims_click panics at its "the upright line's
-  Vertical" expect (569): the second line got no VERTICAL; check the lines drawn (Escape between lines, no re-activate).
-  Mac scripts: skasm-scratch/bin/macps6.sh (psui lib + clippy), macps7.sh (sketch onshape_ux + glyph/hover modules),
-  macps8.sh (the two failing tests, --nocapture SKDBG). Full psui run on 29b6: 975/979 (4 fixed or above since).
-  ARC (5722007bd7, sketch onshape_ux green): a dimensioned arc's body drag moves its centre through the pointer, radius
-  held (live retakes away/inside within 0.6 mm; test tolerance 0.8). sc183-fillet-drag-arc itself ("again") stays red:
-  live stops ~70% of the way (centre 59.48,15.24 vs model 61.27,13.03); list as allowance. Live: one move = no drag.
-  REQUESTS skasm 12-05 11:25 (te152-origin-*, te152-glyph-dim/-rim) asked; live running them.
+- 12-05 12:56 RESUME HERE (newest; replaces the 12:15 block).
+  0afcdd95 LANDED (03b0511acc). skasm-keyt stack on it, UNQUEUED, commits: b688b052f0 Extend crossing ahead;
+  29b60b8e96 glyph offset+zone; 5722007bd7 arc drag (keep separate); 0bbb, 037d wip, ec28 dbg, dbg2 (circle-rim
+  coincident rule + test redraw), "margin 4.5", "origin 5 px", "xf focus", "test fixes", "test fix 2", "yield by box
+  owner". SQUASH all glyph ones into one glyph commit (subject: 4.5 px zone, yield rule, 10 px row gap); origin 5 px and
+  xf focus as own commits. Then Mac psui lib + clippy (macps6.sh), land.sh from skasm-keyt.
+  GLYPH ZONE = 4.5 px (live shots, uipshots + gap.py in skasm-scratch/glyph): te150e-t7 live tile white px x[1183,1203)
+  y[555,575), click (1189,550) 5.0 px above -> tile lit, no trim (r2b: no trim). te150-trim-middle click (1145,537) 5.0
+  px right of x[1120,1140) tile -> live trims. Our tile sits ~0.7 px higher: ours 4.33 above (must light), 4.79 right
+  (must not) -> 4.5. a_hovered_lines_glyphs_wait now steps by box distance (13/15/15.75/17/60/15).
+  YIELD RULE (glyph_yields_to): the margin gives way only to the owner of the glyph's box NEAREST the pointer, or a
+  curve through it / a point coincident with it (live te152-glyph-rim: circle rim 1-3 px below the centre's Coincident
+  tile lights the circle; te150e-t7: Perpendicular tile beats the level line it ties). Last Mac run (macps10.sh:
+  inference + sketch_glyph:: + sketch_hover::) was RUNNING on "yield by box owner"; before it only the new trim test
+  failed (level line took the hover: fixed by this rule). Check skasm-scratch/macps10.log.
+  ORIGIN: inference.rs ORIGIN_SCREEN_REACH 5.5/7.5 (live te152-origin: 5 px snaps, 6 px -> Vertical/Horizontal);
+  test the_origin_takes_a_point_within_5_px_on_screen green. Should fix te150g-p2.
+  REPLAYS (vibex8): gl4 = 47-take glyph2 at OLD 4 px (queued behind bool gate; log skasm-scratch/gl4.log, out
+  ~/tmp/skasm/uip-gl4). NEXT: qa171 dir (~/tmp/skasm/qa171, 34 takes: tr171/tr185 x15, 10 glyph takes, cn180 x4,
+  sc181 x3, sc183-chamfer x2) via uipr3.sh from skasm-keyt at HEAD after gl4 ends. Clear uip-gl4/uip-qa171 after.
+  QA ROWS (qa 12-05, run-0842, notes skasm-scratch/qa-depth171.md): cn180 x4, sc181-preselect ran on app 94411024f
+  BEFORE b86ddaa795/0b2e77bee1/39efb61aa7/9497507bdc (all on main) -> likely fixed, confirm in qa171. TRANSFORM-FOCUS:
+  live keeps the Transform arrow's box focused after drag/release/empty click; fix = count_edit in focused_value_box
+  ("xf focus"). tr171-*-yarrow-empty y 20.06 vs 10.46 and tr185-dim-line: not looked at. sc183-chamfer-drag/-delete: our
+  click at the chamfer midpoint (57.5,37.5) picks nothing (glyph?). Not started: dt186 zero line/collinear arc, sn187,
+  sp188, pg191, om190, us189, tx186/187 Italic memory (P3). qa's 423 Show-constraints reruns come after.
+  ALLOWANCES to list: sc183-fillet-drag-arc "again" (live stops ~70%), te150-ext-twice + te150b-ext-twice (live glitch).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
