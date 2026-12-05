@@ -6554,6 +6554,11 @@ impl<'a> Translator<'a> {
                 }
             }
         }
+        // Its middle line is live's `sketch_text.center` (c2-valve-config's Sketch 3 puts the Origin on it, the text's
+        // height already held by its left side's midpoint).
+        if let (Some(tid), Some(cid)) = (t["entityId"].as_str(), lines.get(4).and_then(|l| l["id"].as_str())) {
+            self.sketch_entities.insert((oid.to_string(), format!("{tid}.sketch_text.center")), cid.to_string());
+        }
         let angle = (ahead[1] - start[1]).atan2(ahead[0] - start[0]);
         if angle.abs() > 1e-9 {
             let created: Vec<String> = made["created"].as_array().into_iter().flatten().filter_map(|c| c["id"].as_str().map(str::to_string)).collect();

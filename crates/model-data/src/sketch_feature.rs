@@ -173,6 +173,12 @@ impl SketchText {
             let r = pl.origin + pl.x * pl.height * width;
             let _ = sk.set_point(EntityId(*p1), r);
             let _ = sk.set_point(EntityId(*p2), r + pl.y * pl.height);
+            // The middle line follows, so a constraint on it (c2-valve-config's Origin) moves the box, not splits it.
+            if let [lo, hi] = self.box_points[4..] {
+                let lo_at = (pl.origin + r) / 2.0;
+                let _ = sk.set_point(EntityId(lo), lo_at);
+                let _ = sk.set_point(EntityId(hi), lo_at + pl.y * pl.height);
+            }
         }
         Ok(())
     }
@@ -445,5 +451,19 @@ mod image_tests {
         d.prune_images();
         assert!(d.images.is_empty());
         assert_eq!(d.sketch.entity_count(), 0);
+    }
+
+    /// The middle line follows a resized box (c2-valve-config's Sketch 3: "6" on the Origin by its middle line, its cut
+    /// 27 mm aside when only the right side moved and the solver split the change).
+    #[test]
+    fn a_resized_text_box_keeps_its_middle_line_in_the_middle() {
+        let mut d = SketchData::default();
+        let id = d.add_text("toString(6)", "Open Sans", true, false, glam::DVec2::new(-0.08, 0.002), 0.0045).unwrap();
+        let t = d.texts.iter().find(|t| t.id == id).unwrap().clone();
+        t.fit_box(&mut d.sketch, 0.5).unwrap();
+        let at = |i: usize| d.sketch.point(EntityId(t.box_points[i])).unwrap();
+        let (lo, hi) = ((at(0) + at(1)) / 2.0, (at(3) + at(2)) / 2.0);
+        assert!(((at(1) - at(0)).length() - 0.5 * (at(3) - at(0)).length()).abs() < 1e-12, "{:?} {:?}", at(0), at(1));
+        assert!((at(4) - lo).length() < 1e-12 && (at(5) - hi).length() < 1e-12, "{:?} {:?}, middle {lo:?} {hi:?}", at(4), at(5));
     }
 }
