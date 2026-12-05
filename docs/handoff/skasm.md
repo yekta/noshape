@@ -7,35 +7,27 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-05 14:42 RESUME HERE (newest; replaces the 12:56 block).
-  GLYPH STACK, worktree skasm-keyt (branch skasm-keyt), squashed on origin/main, UNQUEUED; backup branch
-  skasm-keyt-presquash. Commits: Extend crossing ahead; arc drag (sc183-fillet-drag-arc); Origin 5 px + snap-matrix
-  origin rows (live te152-origin); Transform value box keeps focus (tr171); glyph 4.5 px zone, decided on every move
-  AND on every GPU pick (a stale pick gave the margin away: fixed in the pick handler, `regained`), yield rule; draw edge
-  cases (dt186/sn187/sp188/pg191/om190/us189 fillet); slanted direction hold (sn187). Then UNSQUASHED on top:
-  "drop sketch us189 test" (net zero with 3 earlier test commits: squash them away), "used second line: the first
-  turns" (place_second_line swaps when the 2nd pick is used/fixed; scene test parallel_to_a_used_line_picked_second..;
-  live us189-parallel), "sketch ok applies pending transform" (accept_edit -> apply_pending_transform; live
-  tr171-*-yarrow-empty; live moved 9.6 of a 10 mm drag, may still differ by 0.4).
-  Tests: sketch all + scene lib (351) green; psui lib 979 green + clippy clean BEFORE the last 2 commits; a Mac psui+
-  clippy run (macps6.sh) on HEAD was RUNNING (log skasm-scratch/macps6.log).
-  BEFORE land.sh: (1) glyph2 replay from HEAD: uipr3.sh _ gl5 /home/ngyekta/tmp/skasm/glyph2 (47 takes; check
-  te150-trim-middle/-twice + te151-trim-again trim and te150e-t7/r2b don't; live: lit 4.3 px, off 4.8 px). gl3 (old
-  code) had trim-middle failing. (2) qa171 replay (task b2jgzu5u0, log skasm-scratch/qa171.log) was still WAITING in
-  the vibex8 slot behind qa's compat run, synced at the pre-pick-fix commit; it can't share skasm-keyt with gl5 (one
-  rb.sh per worktree). Then squash the 4 tail commits (us189 into draw edge cases or own; transform own), clear
-  vibex8 uip-* dirs, land.sh, report to lead.
-  VALVE (lead 12-05, from bool), worktree skasm-valve (branch agent/skasm-valve off origin/main), parity.rs
-  sketch_text: maps live's `{tid}.sketch_text.center` to our text's MIDDLE LINE (lines[4]); the COINCIDENT
-  zXIPEvkrGhjB (Origin "IB" on it) now translates, no conflict (a point at the box centre over-defined: the text's y is
-  held by MIDPOINT u6tJ on its left + HORIZONTAL with lDud). But Extrude 3 still differs: c2-valve-config 6/10, part
-  centroid x -0.0039 mm vs live 0. Our solved Sketch 3 text box is 168 mm wide (-84..84, y 2..6.5): likely laid out
-  from the EXPRESSION string `toString(roundToPrecision(#espesor_material/mm, 0))`, not its value -> glyphs off
-  centre. Live box: baseline 7.0, lDud y 9.25 (JJB midpoint 18.5; ours line 3 from (0,8.5)). Uncommitted DBGV debug
-  prints in parity.rs (remove before commit). A run dumping Sketch 3 regions was running (task baxjmsf4t, log
-  skasm-scratch/valve.log). Run: rb.sh (NOSHAPE_RB_HOST=vibex8) bash skasm-scratch/bin/valve.sh (parity_models,
-  ONLY=c2-valve-config, TRACE). NEXT: check the box width from an expression text (sketch_text op "expression":
-  true) and where glyphs sit in the box; aim: Extrude 3 matches live.
+- 12-05 17:50 RESUME HERE (newest; replaces the 14:42 block).
+  VALVE: QUEUED 7f36c229 from skasm-valve (parity maps live's sketch_text.center to the text's middle line; fit_box
+  moves the middle line with the resized box; model-data test a_resized_text_box_keeps_its_middle_line_in_the_middle).
+  c2-valve-config 10/10. Reported to lead. Once green: remove skasm-valve + its vibex8/Mac host copies.
+  GLYPH STACK, worktree skasm-keyt, UNQUEUED (backup skasm-keyt-presquash). On origin/main: Extend crossing ahead; arc
+  drag (sc183); Origin 5 px; Transform value box focus (tr171); glyph zone (move + pick, `regained`); draw edge cases;
+  slanted direction hold; then unsquashed: 3 us189 test commits + "drop sketch us189 test" (net zero: squash away);
+  "used second line: the first turns"; "sketch ok applies pending transform"; NEW 1eb394424c "glyph tile on whole
+  pixels, margin 5 px to the pointer's pixel centre; a curve takes it by its centre, not an end".
+  Why 1eb394424c (measured on live's shots in live-scratch/uipshots vs ours via NOSHAPE_UI_SHOTS, script
+  skasm-scratch/bin/uipr4.sh + tiles2.py; our shots' window is offset (242,90)): same geometry and camera; our tiles
+  were drawn floored from float boxes, hit-tested on the floats; live's line-side tiles are at floor(x), floor(y)+1
+  (dy -9 now); live lights te150e-t7 5 px above the tile and not te150-trim-middle 5 px right of it = 5 px to the
+  pointer's pixel centre (wrapper 5 px left/top, 4 px right/bottom). te150-trim-arc: live lights the arc end's tile
+  2 px off on the arc (no trim): glyph_yields_to no longer yields to a curve whose END is the owner.
+  Mac before 1eb394424c: psui 981, scene 351, sketch 50+228, clippy clean. gl5 (before it): 38/47; trim-middle/-twice,
+  te151-trim-again (first trim at (20,0) ate by line 10's tile), trim-arc, te151-trim-arc-plain failed; t7/r2b match.
+  RUNNING at 17:50: Mac psui+clippy on 1eb394424c (log skasm-scratch/macps6b.log), gl6 replay of all glyph2 (log
+  skasm-scratch/gl6.log). NEXT: if both agree, squash tail, land.sh from skasm-keyt, report; clear vibex8 uip-* dirs.
+  qa172 (HEAD before 1eb394424c): tr171 focus "other"/ours "none" rows and tr171-*-yarrow-empty (ours 10.46 vs live
+  20.06: pending transform still not applied) still FAIL; tr185-dim-line matches. Those are qa171 rows to fix next.
   WORKTREES (DECISIONS 7a03c9a052): removed 17 landed ones + host copies (vibex8/vibex9/Mac). Kept skasm-main (15
   staged ec123 scenario edits) and skasm-dims (1 edit): decide/clean. Active: skasm-keyt, skasm-mac, skasm-handoff,
   skasm-valve.
