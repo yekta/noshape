@@ -1874,6 +1874,20 @@ fn the_feature_list_matrix_matches_live(cx: &mut TestAppContext) {
 
 /// The origin selected outside a sketch reads as the Origin feature (live esc-ps-face-and-row s2: FEATURE, no owner;
 /// qa FL-ORIGIN-ROW-SELECTION-KIND), not a vertex.
+/// Live bs146-suppress s16: a feature built on two sketches has "Edit sketches" where one sketch's has "Edit Sketch 1…".
+#[gpui::test]
+fn a_feature_on_two_sketches_has_edit_sketches(cx: &mut TestAppContext) {
+    let rect = |n: u32, x: f64| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[x, 0.0], [x + 20.0, 20.0]] }] });
+    let extrude = serde_json::json!({ "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0", "Sketch 2 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } });
+    let (window, view) = part_studio_from(cx, "edit-sketches", Some(serde_json::json!({ "units": "mm", "features": [rect(1, 0.0), rect(2, 40.0), extrude] })));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 2);
+    draw(cx, window);
+    let l = List { window, view };
+    l.right_click(cx, "feature:Extrude 1");
+    let rows = l.menu(cx);
+    assert_eq!(rows.iter().take(4).cloned().collect::<Vec<_>>(), names(&["Rename", "Edit…", "Edit sketches", "Show dimensions"]), "rows {rows:?}");
+}
+
 #[gpui::test]
 fn the_selected_origin_reads_as_its_feature(cx: &mut TestAppContext) {
     let l = studio(cx, "origin-kind", 1.0);

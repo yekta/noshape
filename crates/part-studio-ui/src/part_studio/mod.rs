@@ -7389,6 +7389,7 @@ impl PartStudioView {
         // tg110-suppress s17).
         let tag = f.type_id == "tag";
         let source_sketch = self.studio(cx).filter(|_| !tag).and_then(|s| noshape_model::interaction::source_sketch(&s.features, f).and_then(|sid| s.feature(sid).map(|g| (sid, typed_name(g)))));
+        let used_sketches: Vec<(FeatureId, String)> = self.studio(cx).filter(|_| !tag).map(|s| noshape_model::interaction::used_sketches(&s.features, f).into_iter().filter_map(|sid| s.feature(sid).map(|g| (sid, typed_name(g)))).collect()).unwrap_or_default();
         let linked_doc = noshape_ops::workspace_update::linked_feature(&f.type_id).map(|(x, _)| x.path);
         let linked_outdated = self.ui.outdated_linked.contains(&id);
         let feature_name = f.name.clone();
@@ -7654,7 +7655,17 @@ impl PartStudioView {
                     let _ = crate::part_studio_hooks::open_document_window(path.clone(), this.gpu.clone(), cx);
                 })));
             }
-            if let Some((sid, sname)) = source_sketch.clone() {
+            if used_sketches.len() > 1 {
+                // Live bs146-suppress s16: a feature on two sketches' edges has "Edit sketches", one item per sketch.
+                let (sketches, v) = (used_sketches.clone(), view.clone());
+                m = m.submenu("Edit sketches", window, cx, move |mut sm, _, _| {
+                    for (sid, sname) in sketches.iter().cloned() {
+                        let v = v.clone();
+                        sm = sm.item(crate::os_menu::OsMenuItem::new(format!("Edit {sname}…")).on_click(move |_, w, cx| v.update(cx, |this, cx| this.edit_feature(sid, w, cx))));
+                    }
+                    sm
+                });
+            } else if let Some((sid, sname)) = source_sketch.clone() {
                 // Live (de-sc-4): „Sketch 1 [Skizze]“ bearbeiten …, the sketch's
                 // type in brackets unless its name contains it (in the UI
                 // language; English "Edit Sketch 1…", "Edit Boss sketch 1…",
