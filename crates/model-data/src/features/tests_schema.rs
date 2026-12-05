@@ -360,8 +360,8 @@ fn draft_focus_on_edit_as_draft_fs() {
 }
 
 /// Onshape's std library's pick limits: (feature, parameter id, MaxNumberOfPicks), read from
-/// `crates/featurescript/std/*.fs` (`annotation { …, "MaxNumberOfPicks" : N, … } definition.<id> is Query` or a
-/// FeatureList).
+/// `crates/featurescript/std/*.fs` (`annotation { …, "MaxNumberOfPicks" : N, … } definition.<id> is Query`; live
+/// doesn't apply it to a FeatureList: Tag's Sketch profile takes a second feature, tg166-frame-pick s10).
 fn std_pick_limits() -> Vec<(String, String, usize)> {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../featurescript/std");
     let mut out = Vec::new();
@@ -380,12 +380,12 @@ fn std_pick_limits() -> Vec<(String, String, usize)> {
             }
             // `"MaxNumberOfPicks" : N` or unquoted (variable.fs).
             let n: usize = s[k + 16..close].trim_start_matches(['"', ' ', ':']).chars().take_while(|c| c.is_ascii_digit()).collect::<String>().parse().unwrap_or(0);
-            // `definition.<id> is Query` (or a FeatureList; `flangeDefinition.<id>` in a predicate).
+            // `definition.<id> is Query` (`flangeDefinition.<id>` in a predicate).
             let rest = s[close + 1..].trim_start();
             let Some((_, def)) = rest.split_once('.').filter(|(owner, _)| owner.chars().all(|c| c.is_ascii_alphanumeric())) else { continue };
             let id: String = def.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
             let kind = def[id.len()..].trim_start();
-            if !(kind.starts_with("is Query") || kind.starts_with("is FeatureList")) || n == 0 {
+            if !kind.starts_with("is Query") || n == 0 {
                 continue;
             }
             // The feature defined last before it (`export const X = defineFeature(` / `defineSheetMetalFeature(` …),

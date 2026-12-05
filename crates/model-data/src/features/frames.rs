@@ -178,7 +178,8 @@ pub fn tag() -> FeatureType {
     let mut p = vec![
         ParamSpec::enum_("tagPurpose", "Tag purpose", &[("FRAME", "Frame"), ("FORM", "Form"), ("PCB_HOLES", "PCB holes"), ("STANDARD_CONTENT", "Standard content")])
             .hints(Hints::REMEMBER_PREVIOUS_VALUE),
-        ParamSpec::query1("sketch", "Sketch profile", QueryFilter::FEATURE | QueryFilter::SKETCH).hints(Hints::INITIAL_FOCUS).visible(frame),
+        // std's MaxNumberOfPicks 1 on this FeatureList isn't applied live: a face's feature joins it, red (tg166-frame-pick s10).
+        ParamSpec::query("sketch", "Sketch profile", QueryFilter::FEATURE | QueryFilter::SKETCH).hints(Hints::INITIAL_FOCUS).visible(frame),
     ];
     // std tag.fs defineFrameTagParams: the points sit in a collapsed group.
     p.extend(group("additionalAlignmentPointsGroup", "Additional alignment points", false, vec![ParamSpec::query("alignmentPoints", "Sketch points", QueryFilter::SKETCH_POINT).visible(frame)]).into_iter().map(|s| if s.id == "additionalAlignmentPointsGroup" { s.visible(frame) } else { s }));

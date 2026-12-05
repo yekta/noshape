@@ -952,3 +952,35 @@ fn a_tags_purpose_picked_again_leaves_ok_off(cx: &mut TestAppContext) {
     let s = |t: &str, ok: &str| (serde_json::json!(t), serde_json::json!(ok));
     assert_eq!(got, vec![s("Frame", "disabled"), s("Form", "enabled")], "(purpose, ✓) after Frame picked again, after Form");
 }
+
+/// Live tg166-frame-pick s10: with Sketch 1 in Tag's Sketch profile, a face of Extrude 1 joins it (std's one pick isn't
+/// applied to the feature list) and Tag 1 turns red.
+#[gpui::test]
+fn a_tags_sketch_profile_takes_a_faces_feature_beside_its_sketch(cx: &mut TestAppContext) {
+    use noshape_scene::builder::{PickKind, PickTarget};
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 40]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-tag-face-beside", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 1);
+    let (d, region, face, sketch, extrude) = cx.update(|cx| {
+        let v = view.read(cx);
+        let s = &v.display.sketches[0];
+        let region = Reference::SketchRegion { sketch: s.feature, key: s.regions[0].key.clone() };
+        let extrude = v.studio(cx).and_then(|st| st.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id)).expect("Extrude 1");
+        (v.edit.as_ref().expect("the dialog").dialog.clone(), region, v.display.bodies[0].face_refs[0].clone(), s.feature, extrude)
+    });
+    for (reference, kind) in [(region, PickKind::SketchRegion), (face, PickKind::Face)] {
+        cx.update(|cx| view.update(cx, |v, cx| v.pick(PickTarget { reference, kind, anchor: None }, cx)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    }
+    let picked = cx.update(|cx| d.read(cx).feature.params.query("sketch").to_vec());
+    let state = cx.update_window(window, |_, w, cx| d.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(
+        (picked, state["fields"][1]["items"].clone(), state["titleState"].clone()),
+        (vec![Reference::Sketch(sketch), Reference::Feature(extrude)], serde_json::json!(["Sketch 1", "Extrude 1"]), serde_json::json!("error"))
+    );
+}
