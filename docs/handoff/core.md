@@ -22,16 +22,25 @@
    again (was 5.5). features.cpp restore_circles: after a blend, the re-seated circles found BY GEOMETRY in its result
    (OCCT/scaling returns new edges, identity never matches) are put back on their own frames. Shell 4 now SUCCEEDS
    (Part 6 shelled, 25 faces; base errors), hence its +0.7 s. Tests ok, g++-13 ok, user-docs only that diff.
-  P1 NOW (lead 12-05 00:38, from bool's Halter probe; ahead of tool-build speed): c2-impeller-loft "Fillet Stevenrohr zum
-    Halter": make its round tools' edges lie on the part within 5e-6 and its mitres meet. Now 0.03-0.58 mm off at the
-    x=5 mitre, the V-wedges (tools 0/3) and the near-tangent run-ons (edges 56/60 to x=7, 55/59 to (7.94,+-2.12,-43.18));
-    that gives 0.56/0.89 mm section vertices and bool's Boolean declines all 3 fuses. Points (mm, dist to part):
-    (5.093,+-0.581,-43.308) 0.093; (6.055,+-0.353,-44.240) 0.032; (5.582,+-0.560,-43.585) 0.582; (5.000,+-1.007,-42.843)
-    0.006; free ends (0.885,+-1.100,-45.987) 0.081, cap (0.31,-0.92,-46.70) 0.048. Code: blend_section.rs ball mitre /
-    V wedge / 'ball concave: free end' (debug NOSHAPE_BLEND_DEBUG). Cases for bool: vibex8 ~/agents/core-keep/halter/
-    944a8af658331d58 (round tools onto part, OCCT 2.1 s), df45e30e875e8ded + e8622757b6eab3be (corner fuses ~320 ms);
-    whole corpus ../halter-rec; sew dumps ../nbd/nb4-*; harness vibex8 ~/tmp/core-ud/sewt2 (core-scratch/fr/sewt2.cpp:
-    free edges of part+round with distances). When fixed: tell bool to retry (likely ms on ours).
+  P1 NOW (lead 12-05 00:38; state 01:43): Halter fillet ("Fillet Stevenrohr zum Halter", chain 0..3 = edges 59,60,56,55)
+    round edges on the part within 5e-6 + mitres meeting, then tell bool to retry, then tool-build speed. Worktree
+    core-hm (branch core-hm off main 79b6129a6a), WIP 60dbbae633 (TMPDBG_HM_EXACT / TMPDBG_HM_CLIP switches, unlanded).
+    Checker: vibex8+vibex9 ~/tmp/core-ud/tedges <case.brep> (core-scratch/hm/tedges.cpp; build g++-15 vs /opt/occt):
+    per tool edge outside the part, its max distance (mm) and distance to the other tools. Run: ssh vibex9 'bash -s
+    cli-hm "ENV=1"' < core-scratch/hm/hm.sh (records ~/tmp/core-ud/hmrec; the 4-tool fuse is `grep -l "^tools 4"`);
+    build core-scratch/fr/hm-b.sh via rb.sh (vibex9 -> ~/tmp/core-ud/cli-hm).
+    FOUND: the only real defect is the V corners (0-1 and 2-3 at (5, +-0.279, -44.122)); tools 1/2 meet exactly at y 0;
+    the free-end edges 0.065 mm out (0.885,+-1.1,-45.99) are on face 16/13's surface grown over the round (live grows
+    the wall too: Jhx 1.8389 = ours 1.833), fine. Live (live/blend/q-imp-halter/README.md (3)): both rounds run past x 5
+    to the three-face ball B* (x 7) and are UNITED: crease Jhp round0 x round1 from (5.026,-1.141,-42.655) to B*'s contact
+    on face 14 (7,-0.634,-44.544); round 1 meets the chamfer C in a convex edge Jh5 (clipped by C), no cap faces.
+    Ours (main): round 0 'whole' cut 0.1r short of B*'s section + V wedge, round 1 cut by a leant (0.02) edge wall ->
+    0.2-0.7 mm gap, two exposed caps. EXACT switch (no 0.1r, round 1 cut at its own B* section): gap 0.04-0.12 mm but
+    round 1 sticks 1.3 mm out over C at (5,+-2.317,-43.463); CLIP switch (keep_by_face(round1, C=face 30/28, behind))
+    returned None (no piece kept: wrong side or reach) -> next: fix the clip side (try same=false / toward own), then
+    re-measure; then make round 0's B* cap fall inside round 1 (maybe round 1 not cut at B* but clipped by C only).
+    OCCT still fuses (valid, 59 faces, ~5 s under load). Land only with a fallback to today's tools if the Boolean
+    declines. Old bool cases: vibex8 ~/agents/core-keep/halter/ (944a8af658331d58 etc.).
   TOOL-BUILD SPEED (lead 12-05, after the P1): impeller Fillet 1 tools 3.7 s: lofts done at 0.47 s, then 3.07 s until
     'run on: 2 tools' (conic run-on; no direct build): split_by_plane per tool end + closed_run_on (blend_section.rs ~830).
     Stage marks ('[ms] TMPDBG mark ...', tdbg()) added uncommitted in core-nb on top of WIP c97b35a5b9; a run with them
@@ -40,7 +49,7 @@
   NATIVE BLEND FACES: PARKED 12-05 by the lead (TICKETS NATIVE-BLEND-FACES has the numbers); WIP core-nb c97b35a5b9
     unlanded (TMPDBG inside); vibex9 ~/tmp/core-ud cli-nb + cli-nboff (TMPDBG_NB_OFF=1).
    Also slow: classification 40-470 ms, split 0.4 s; part faces now box-filtered, near = 5e-5*scale.
- QUEUED: 063413a6 frame_at boundary middle (Stroemungskanal 7.5 -> 5.8 s; A/B ALL-SAME 252); 7dd1c48b Revolve
+ LANDED (12-05): 063413a6, 7dd1c48b, 99c3fc32, ef37df8d; their vibex9/vibex8 targets + cli-ff/ff2/rc4 removed. Was: 063413a6 frame_at boundary middle (Stroemungskanal 7.5 -> 5.8 s; A/B ALL-SAME 252); 7dd1c48b Revolve
    perpendicular error (qa REVOLVE-AXIS-NORMAL). qa: MOVE-FACE-UP-TO-OFFSET is psui's (checkbox click; told qa);
    MOVE-FACE-ROTATE-100-NO-ERROR parked (live's rule unknown); P3 REVOLVE-SURFACE-REMEMBERED, TAG-PURPOSE-REMEMBERED.
  FILES: vibex9 ~/tmp/core-ud cli-ff, cli-ff2 (rm after 99c3fc32 lands); vibex8 cli-nb (native WIP), cli-rc4,
