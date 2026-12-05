@@ -1,6 +1,6 @@
 {
  "scenario": "vi145-ps-cancel-depth",
- "recorded": "2026-12-04T13:06:56.069Z",
+ "recorded": "2026-12-05T04:54:29.828Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "e29f7a6580592b2175409046",
-  "workspace": "34c59cce367817e56c63cca7",
-  "element": "30627ed8f917a6224412e0c3",
+  "document": "47b005aa3c83d439b6680e55",
+  "workspace": "b7ef9c030b1bea4265267d74",
+  "element": "101f68d254d9e4315462c6cc",
   "start": "vs-two",
-  "startElement": "30627ed8f917a6224412e0c3",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "101f68d254d9e4315462c6cc",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -137,10 +137,10 @@
     }
    },
    "ok": true,
-   "ti": 19867,
-   "tmove": 19913,
+   "ti": 21670,
+   "tmove": 21709,
    "moves": 1,
-   "tdown": 20207,
+   "tdown": 22001,
    "at": [
     179,
     976
@@ -257,8 +257,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 22060,
-   "te": 22061
+   "t": 23872,
+   "te": 23872
   },
   {
    "step": 2,
@@ -268,7 +268,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 22061,
+   "ti": 23872,
    "state": {
     "focus": {
      "kind": "none"
@@ -377,8 +377,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 26431,
-   "te": 26431
+   "t": 28203,
+   "te": 28203
   },
   {
    "step": 3,
@@ -389,10 +389,10 @@
     }
    },
    "ok": true,
-   "ti": 26431,
-   "tmove": 26489,
+   "ti": 28203,
+   "tmove": 28249,
    "moves": 1,
-   "tdown": 26772,
+   "tdown": 28545,
    "at": [
     1904,
     577
@@ -506,11 +506,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 28919,
-   "te": 28919
+   "t": 30625,
+   "te": 30625
   },
   {
    "step": 4,
@@ -520,7 +556,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 28919,
+   "ti": 30625,
    "state": {
     "focus": {
      "kind": "none"
@@ -626,11 +662,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 31626,
-   "te": 31626
+   "t": 33366,
+   "te": 33366
   },
   {
    "step": 5,
@@ -641,10 +713,10 @@
     }
    },
    "ok": true,
-   "ti": 31626,
-   "tmove": 31666,
+   "ti": 33366,
+   "tmove": 33403,
    "moves": 1,
-   "tdown": 31956,
+   "tdown": 33703,
    "at": [
     1539,
     942
@@ -812,11 +884,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 34429,
-   "te": 34429
+   "t": 36133,
+   "te": 36133
   },
   {
    "step": 6,
@@ -826,7 +934,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 34429,
+   "ti": 36133,
    "state": {
     "focus": {
      "kind": "other",
@@ -986,11 +1094,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 37146,
-   "te": 37146
+   "t": 38900,
+   "te": 38900
   },
   {
    "step": 7,
@@ -1001,10 +1145,10 @@
     }
    },
    "ok": true,
-   "ti": 37146,
-   "tmove": 37184,
+   "ti": 38900,
+   "tmove": 38938,
    "moves": 1,
-   "tdown": 37473,
+   "tdown": 39279,
    "at": [
     440,
     284
@@ -1177,11 +1321,65 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "depth",
+         "type": "Length",
+         "value": "5 mm",
+         "description": ""
+        },
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "60 mm",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 39518,
-   "te": 39518
+   "t": 41282,
+   "te": 41282
   },
   {
    "step": 8,
@@ -1191,7 +1389,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 39518,
+   "ti": 41282,
    "state": {
     "focus": {
      "kind": "none"
@@ -1356,11 +1554,65 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "depth",
+         "type": "Length",
+         "value": "5 mm",
+         "description": ""
+        },
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "60 mm",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 42259,
-   "te": 42259
+   "t": 44062,
+   "te": 44062
   },
   {
    "step": 9,
@@ -1371,10 +1623,10 @@
     }
    },
    "ok": true,
-   "ti": 42259,
-   "tmove": 42313,
+   "ti": 44062,
+   "tmove": 44107,
    "moves": 1,
-   "tdown": 42638,
+   "tdown": 44413,
    "at": [
     532,
     93
@@ -1488,11 +1740,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 44621,
-   "te": 44621
+   "t": 46416,
+   "te": 46416
   },
   {
    "step": 10,
@@ -1502,7 +1790,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 44621,
+   "ti": 46416,
    "state": {
     "focus": {
      "kind": "none"
@@ -1608,11 +1896,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 47382,
-   "te": 47382
+   "t": 49142,
+   "te": 49142
   },
   {
    "step": 11,
@@ -1622,7 +1946,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 47382,
+   "ti": 49142,
    "state": {
     "focus": {
      "kind": "none"
@@ -1728,11 +2052,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 50430,
-   "te": 50430,
+   "t": 52199,
+   "te": 52199,
    "liveRead": [
     {
      "read": "errdump",
@@ -1760,7 +2120,7 @@
     "name": "cancelled"
    },
    "ok": true,
-   "ti": 54118,
+   "ti": 56022,
    "shot": "/root/live-scratch/uipshots/vi145-ps-cancel-depth-cancelled.png",
    "state": {
     "focus": {
@@ -1867,11 +2227,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 56154,
-   "te": 56154
+   "t": 58154,
+   "te": 58155
   },
   {
    "step": 13,
@@ -1882,10 +2278,10 @@
     }
    },
    "ok": true,
-   "ti": 56154,
-   "tmove": 56503,
+   "ti": 58155,
+   "tmove": 58516,
    "moves": 1,
-   "tdown": 56794,
+   "tdown": 58829,
    "at": [
     70,
     313
@@ -2202,11 +2598,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 59034,
-   "te": 59034
+   "t": 61222,
+   "te": 61222
   },
   {
    "step": 14,
@@ -2215,7 +2647,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 59034,
+   "ti": 61222,
    "state": {
     "focus": {
      "kind": "field",
@@ -2524,11 +2956,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 63383,
-   "te": 63383
+   "t": 65629,
+   "te": 65629
   },
   {
    "step": 15,
@@ -2538,7 +3006,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 63383,
+   "ti": 65630,
    "state": {
     "focus": {
      "kind": "field",
@@ -2847,11 +3315,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 66141,
-   "te": 66141
+   "t": 68411,
+   "te": 68411
   },
   {
    "step": 16,
@@ -2862,10 +3366,10 @@
     }
    },
    "ok": true,
-   "ti": 66141,
-   "tmove": 66185,
+   "ti": 68411,
+   "tmove": 68508,
    "moves": 1,
-   "tdown": 66573,
+   "tdown": 68899,
    "at": [
     359,
     257
@@ -3188,11 +3692,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 68444,
-   "te": 68444
+   "t": 70805,
+   "te": 70805
   },
   {
    "step": 17,
@@ -3201,14 +3741,14 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 68444,
+   "ti": 70805,
    "pointer": {
     "at": [
      358,
      257
     ],
     "hover": [
-     "FGgXynyLF3OM2ir_0"
+     "FxG86pe9twg7H4b_0"
     ],
     "element": "input.os-param-number.dropdown-source"
    },
@@ -3526,11 +4066,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 70342,
-   "te": 70342
+   "t": 72786,
+   "te": 72786
   },
   {
    "step": 18,
@@ -3539,8 +4115,8 @@
     "text": "#depth"
    },
    "ok": true,
-   "ti": 70342,
-   "tdown": 70342,
+   "ti": 72786,
+   "tdown": 72786,
    "state": {
     "focus": {
      "kind": "field",
@@ -3864,11 +4440,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 72867,
-   "te": 72867
+   "t": 75267,
+   "te": 75267
   },
   {
    "step": 19,
@@ -3877,18 +4489,18 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 72867,
+   "ti": 75267,
    "pointer": {
     "at": [
      358,
      257
     ],
     "hover": [
-     "FGgXynyLF3OM2ir_0"
+     "FxG86pe9twg7H4b_0"
     ],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 72873,
+   "tdown": 75272,
    "state": {
     "focus": {
      "kind": "field",
@@ -4218,11 +4830,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 74925,
-   "te": 74925
+   "t": 77338,
+   "te": 77338
   },
   {
    "step": 20,
@@ -4232,7 +4880,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 74925,
+   "ti": 77338,
    "state": {
     "focus": {
      "kind": "field",
@@ -4562,11 +5210,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 78272,
-   "te": 78272,
+   "t": 80720,
+   "te": 80720,
    "liveRead": [
     {
      "read": "errdump",
@@ -4899,7 +5583,7 @@
     "name": "depth"
    },
    "ok": true,
-   "ti": 82089,
+   "ti": 84522,
    "shot": "/root/live-scratch/uipshots/vi145-ps-cancel-depth-depth.png",
    "state": {
     "focus": {
@@ -5230,11 +5914,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 84229,
-   "te": 84229
+   "t": 86623,
+   "te": 86623
   },
   {
    "step": 22,
@@ -5245,10 +5965,10 @@
     }
    },
    "ok": true,
-   "ti": 84229,
-   "tmove": 84326,
+   "ti": 86623,
+   "tmove": 86691,
    "moves": 1,
-   "tdown": 84735,
+   "tdown": 87069,
    "at": [
     424,
     93
@@ -5577,11 +6297,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 86667,
-   "te": 86667
+   "t": 88980,
+   "te": 88980
   },
   {
    "step": 23,
@@ -5590,7 +6346,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 86667,
+   "ti": 88980,
    "state": {
     "focus": {
      "kind": "none"
@@ -5911,11 +6667,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 91013,
-   "te": 91013
+   "t": 93392,
+   "te": 93392
   },
   {
    "step": 24,
@@ -5925,7 +6717,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 91013,
+   "ti": 93392,
    "state": {
     "focus": {
      "kind": "none"
@@ -6246,11 +7038,47 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 94874,
-   "te": 94874,
+   "t": 97307,
+   "te": 97307,
    "liveRead": [
     {
      "read": "topo",
@@ -6386,7 +7214,7 @@
     "name": "ok"
    },
    "ok": true,
-   "ti": 102975,
+   "ti": 105657,
    "shot": "/root/live-scratch/uipshots/vi145-ps-cancel-depth-ok.png",
    "state": {
     "focus": {
@@ -6708,12 +7536,48 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 105057,
-   "te": 105057
+   "t": 107730,
+   "te": 107730
   }
  ],
- "t0_epoch_ms": 1796389596339
+ "t0_epoch_ms": 1796446448292
 }
