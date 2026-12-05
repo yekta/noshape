@@ -1,39 +1,49 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-05 12:56 UTC. Read docs/DECISIONS.md
+Updated 2026-12-05 15:25 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-05 12:56 RESUME HERE (newest; replaces the 12:15 block).
-  0afcdd95 LANDED (03b0511acc). skasm-keyt stack on it, UNQUEUED, commits: b688b052f0 Extend crossing ahead;
-  29b60b8e96 glyph offset+zone; 5722007bd7 arc drag (keep separate); 0bbb, 037d wip, ec28 dbg, dbg2 (circle-rim
-  coincident rule + test redraw), "margin 4.5", "origin 5 px", "xf focus", "test fixes", "test fix 2", "yield by box
-  owner". SQUASH all glyph ones into one glyph commit (subject: 4.5 px zone, yield rule, 10 px row gap); origin 5 px and
-  xf focus as own commits. Then Mac psui lib + clippy (macps6.sh), land.sh from skasm-keyt.
-  GLYPH ZONE = 4.5 px (live shots, uipshots + gap.py in skasm-scratch/glyph): te150e-t7 live tile white px x[1183,1203)
-  y[555,575), click (1189,550) 5.0 px above -> tile lit, no trim (r2b: no trim). te150-trim-middle click (1145,537) 5.0
-  px right of x[1120,1140) tile -> live trims. Our tile sits ~0.7 px higher: ours 4.33 above (must light), 4.79 right
-  (must not) -> 4.5. a_hovered_lines_glyphs_wait now steps by box distance (13/15/15.75/17/60/15).
-  YIELD RULE (glyph_yields_to): the margin gives way only to the owner of the glyph's box NEAREST the pointer, or a
-  curve through it / a point coincident with it (live te152-glyph-rim: circle rim 1-3 px below the centre's Coincident
-  tile lights the circle; te150e-t7: Perpendicular tile beats the level line it ties). Last Mac run (macps10.sh:
-  inference + sketch_glyph:: + sketch_hover::) was RUNNING on "yield by box owner"; before it only the new trim test
-  failed (level line took the hover: fixed by this rule). Check skasm-scratch/macps10.log.
-  ORIGIN: inference.rs ORIGIN_SCREEN_REACH 5.5/7.5 (live te152-origin: 5 px snaps, 6 px -> Vertical/Horizontal);
-  test the_origin_takes_a_point_within_5_px_on_screen green. Should fix te150g-p2.
-  REPLAYS (vibex8): gl4 = 47-take glyph2 at OLD 4 px (queued behind bool gate; log skasm-scratch/gl4.log, out
-  ~/tmp/skasm/uip-gl4). NEXT: qa171 dir (~/tmp/skasm/qa171, 34 takes: tr171/tr185 x15, 10 glyph takes, cn180 x4,
-  sc181 x3, sc183-chamfer x2) via uipr3.sh from skasm-keyt at HEAD after gl4 ends. Clear uip-gl4/uip-qa171 after.
-  QA ROWS (qa 12-05, run-0842, notes skasm-scratch/qa-depth171.md): cn180 x4, sc181-preselect ran on app 94411024f
-  BEFORE b86ddaa795/0b2e77bee1/39efb61aa7/9497507bdc (all on main) -> likely fixed, confirm in qa171. TRANSFORM-FOCUS:
-  live keeps the Transform arrow's box focused after drag/release/empty click; fix = count_edit in focused_value_box
-  ("xf focus"). tr171-*-yarrow-empty y 20.06 vs 10.46 and tr185-dim-line: not looked at. sc183-chamfer-drag/-delete: our
-  click at the chamfer midpoint (57.5,37.5) picks nothing (glyph?). Not started: dt186 zero line/collinear arc, sn187,
-  sp188, pg191, om190, us189, tx186/187 Italic memory (P3). qa's 423 Show-constraints reruns come after.
-  ALLOWANCES to list: sc183-fillet-drag-arc "again" (live stops ~70%), te150-ext-twice + te150b-ext-twice (live glitch).
+- 12-05 15:2x RESUME HERE (newest; replaces the 12:56 block).
+  GLYPH STACK, worktree skasm-keyt (branch skasm-keyt), squashed on origin/main, UNQUEUED; backup branch
+  skasm-keyt-presquash. Commits: Extend crossing ahead; arc drag (sc183-fillet-drag-arc); Origin 5 px + snap-matrix
+  origin rows (live te152-origin); Transform value box keeps focus (tr171); glyph 4.5 px zone, decided on every move
+  AND on every GPU pick (a stale pick gave the margin away: fixed in the pick handler, `regained`), yield rule; draw edge
+  cases (dt186/sn187/sp188/pg191/om190/us189 fillet); slanted direction hold (sn187). Then UNSQUASHED on top:
+  "drop sketch us189 test" (net zero with 3 earlier test commits: squash them away), "used second line: the first
+  turns" (place_second_line swaps when the 2nd pick is used/fixed; scene test parallel_to_a_used_line_picked_second..;
+  live us189-parallel), "sketch ok applies pending transform" (accept_edit -> apply_pending_transform; live
+  tr171-*-yarrow-empty; live moved 9.6 of a 10 mm drag, may still differ by 0.4).
+  Tests: sketch all + scene lib (351) green; psui lib 979 green + clippy clean BEFORE the last 2 commits; a Mac psui+
+  clippy run (macps6.sh) on HEAD was RUNNING (log skasm-scratch/macps6.log).
+  BEFORE land.sh: (1) glyph2 replay from HEAD: uipr3.sh _ gl5 /home/ngyekta/tmp/skasm/glyph2 (47 takes; check
+  te150-trim-middle/-twice + te151-trim-again trim and te150e-t7/r2b don't; live: lit 4.3 px, off 4.8 px). gl3 (old
+  code) had trim-middle failing. (2) qa171 replay (task b2jgzu5u0, log skasm-scratch/qa171.log) was still WAITING in
+  the vibex8 slot behind qa's compat run, synced at the pre-pick-fix commit; it can't share skasm-keyt with gl5 (one
+  rb.sh per worktree). Then squash the 4 tail commits (us189 into draw edge cases or own; transform own), clear
+  vibex8 uip-* dirs, land.sh, report to lead.
+  VALVE (lead 12-05, from bool), worktree skasm-valve (branch agent/skasm-valve off origin/main), parity.rs
+  sketch_text: maps live's `{tid}.sketch_text.center` to our text's MIDDLE LINE (lines[4]); the COINCIDENT
+  zXIPEvkrGhjB (Origin "IB" on it) now translates, no conflict (a point at the box centre over-defined: the text's y is
+  held by MIDPOINT u6tJ on its left + HORIZONTAL with lDud). But Extrude 3 still differs: c2-valve-config 6/10, part
+  centroid x -0.0039 mm vs live 0. Our solved Sketch 3 text box is 168 mm wide (-84..84, y 2..6.5): likely laid out
+  from the EXPRESSION string `toString(roundToPrecision(#espesor_material/mm, 0))`, not its value -> glyphs off
+  centre. Live box: baseline 7.0, lDud y 9.25 (JJB midpoint 18.5; ours line 3 from (0,8.5)). Uncommitted DBGV debug
+  prints in parity.rs (remove before commit). A run dumping Sketch 3 regions was running (task baxjmsf4t, log
+  skasm-scratch/valve.log). Run: rb.sh (NOSHAPE_RB_HOST=vibex8) bash skasm-scratch/bin/valve.sh (parity_models,
+  ONLY=c2-valve-config, TRACE). NEXT: check the box width from an expression text (sketch_text op "expression":
+  true) and where glyphs sit in the box; aim: Extrude 3 matches live.
+  WORKTREES (DECISIONS 7a03c9a052): removed 17 landed ones + host copies (vibex8/vibex9/Mac). Kept skasm-main (15
+  staged ec123 scenario edits) and skasm-dims (1 edit): decide/clean. Active: skasm-keyt, skasm-mac, skasm-handoff,
+  skasm-valve.
+  OPEN ROWS (qa-depth171.md): om190-offset-ellipse, us189-dim-used (ask live what JIB was), sp188-horizontal-ends,
+  tr185-dim-line, sc183-chamfer-delete/-drag, sc181-lpat-drag-seed; tell qa: recorder gaps (om190-conic-undo,
+  om190-offset-delete-copy selection), tx186/187 Italic take-order, tx186-edit-bold font outline, cn180/sc181-preselect
+  pre-fix app if qa171 confirms. Then qa's 423 Show-constraints reruns. ALLOWANCES: sc183-fillet-drag-arc "again",
+  te150-ext-twice/te150b-ext-twice (live glitch).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
