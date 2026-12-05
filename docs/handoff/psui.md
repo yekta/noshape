@@ -32,37 +32,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-57 (12-05 06:26)
+## RESUME HERE: NOW-58 (12-05 07:40)
+QUEUED e3014be8 (12 commits, worktree /root/projects/noshape-wt/psui): qa's six rows (TICKETS 48d1f00473): cell139
+names/height/Ctrl+Z, dp142 fields + recorded text (main value only), fa143 key refusal, vi145 Insert VS unticked +
+Undo held (undo_held in open()), Delete tabs modal overlay_closable(false), df144 reclick + checkbox tooltips,
+cf137 Backspace opens a framed config cell empty / Unconfigure + Mass properties take the keyboard, ui_script: an
+already-set checkbox step hovers the box (live's runner: df144 tooltip at exactly that step in 9/12 takes).
+Suites: drawing-ui 218 + the tol test (it failed only for its missing selector, committed in 8f87cee993),
+variable-studio-ui 16, app bin 59, part-studio-ui 974 at 06:45 + new tests. Lead told (07:3x).
+If it fails: fix forward from that worktree, land.sh again.
 
-02e0fdb6 (Windows stale-pick P0 + 4-commit stack) LANDED 05:59. Worktree /root/projects/noshape-wt/psui (branch on
-origin/main + 02e0fdb6), qa's six rows (TICKETS 48d1f00473):
-
-Committed, not landed (5): 18a05c9d86 cell panel names + Ctrl+Z (cell139), dada913910 dim palette fields + main-value
-text (dp142), 05ab409bad Appearance colour boxes refuse keys (fa143), 8106761e8d Insert Variable Studio opens unticked
-(vi145-vs-insert-twice; DialogState.held), 95a7855408 Delete face reclick on the healed corner (df144-pick-twice s11;
-preview_hides now takes a Reference + position, before_held_face_under; test a_deleted_fillet_face_clicked_again).
-
-Uncommitted (commit per row after fx25):
-- drawing_view.rs Undo gate now `cell_panel_sel().is_some()` (was Panel::Cell: wrong state, r94 still unbolded);
-  cell_panel_sel pub(crate); test ctrl_z_with_a_cells_panel_open_changes_nothing updated. -> amend into cell139 commit.
-- drawing_cell_panel.rs: Text height Enter applies + reformats "0.2000", bad value ("0","abc","-1") puts the cell's
-  back (cell_panel_height_text). cell139-height-*.
-- drawing_ui_state.rs: a dimension's recorded text drops its above/prefix/suffix/below words (dp142-prefix-blur;
-  live drw-dimension-prefix-suffix reads "1.575" too); test a_dimensions_own_texts_are_not_in_its_reading.
-- drawing_palette.rs: debug_selector dp-tol-tip + test the_tolerance_button_opens_its_list_after_a_tolerance_entered
-  REPRODUCES dp142-tol-back-none s14 (ours: click on "Tolerance: Symmetrical" after .01+Enter closes the palette;
-  same click coords as the first open). Cause not found yet; see if the test fails, then debug.
-- feature_dialog.rs: dialog checkboxes show their label as tooltip, ROW_TIP_DELAY (live answered tip296: every
-  checkbox, 60-85 ms, label and box). Test ps_audit_feel_tests a_dialog_checkbox_shows_its_label_as_a_tooltip.
-  DELETE-FACE-FILLET-TOOLTIP: also check df144 states after Type > Heal (live: up with no pointer move).
-
-Runs in flight (results on hosts if the session died; local task ids are lost):
-- fx24 (vibex8): clippy part-studio-ui + full part-studio-ui lib -> vibex8 ~/tmp/psui/fx24d.txt, fx24.txt.
-  Synced BEFORE the tooltip edit? No: synced 06:10 with tooltip + test included. Earlier fx24 run was killed.
-  Earlier: drawing-ui 217 ok, variable-studio-ui 16 ok, clippy clean (05:43).
-- fx25 (vibex9, should have been vibex8): clippy drawing-ui + palette/ctrl_z/own_texts/cell tests -> vibex9
-  ~/tmp/psui/fx25c.txt, fx25.txt.
-- r95 (vibex9): q6b replay -> ~/tmp/psui/r63-q6b/score.log. r94 q6a (05:59): 17/24, the diffs above.
-Then: commit, rerun q6a (r65 10 q6a), fx full libs, land.sh. Not done: cf137 focus rows (need q6b), sp147-presel,
-fa143-r-neg s5 (live focus none right after the menu click, field after 1.5 s: timing, low).
+Open:
+- dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
+  Symmetrical" (996,603) after field click (809,693), mod+a, .01, Enter; live opens its list. The unit test
+  the_tolerance_button_opens_its_list_after_a_tolerance_entered PASSES (it focuses tol_a in code, no real click
+  into the field, no pointer path), so it doesn't reproduce. Ruled out: the palette's `at` is pinned; touched is
+  set by the field click; os_dropdown_menu doesn't close palettes; commit_palette doesn't. Callers of
+  close_palette: drawing_tools.rs 67 (tool chosen), 330 (Esc), ~1598 (pointer move > PALETTE_REACH_PX from at),
+  ~2334 (sheet click), launcher.rs 155 (launcher_palette_left), palette.rs halo mouse_down (!touched), dropdown
+  first-Escape. r96 (vibex9, ~/tmp/psui/r63-tb/, list-tb.txt) replays just this take with a backtrace eprintln in
+  close_palette ("PSUI_DBG", patch /root/psui-scratch/tolback-debug.patch, NOT in the worktree now: the binary
+  built 07:03 has it). Read: grep -A30 PSUI_DBG ~/tmp/psui/r63-tb/dp142-tol-back-none.json.stderr on vibex9.
+  If r96 died: git apply the patch (palette.rs eprintln line only), r65 10 tb, then remove it.
+- cf137-switch-dialog-open s26 (P3 CONFIG-FOCUS): picking a configuration (config_param "Configuration", pick
+  Large) with Extrude 1's dialog open: live focus = the select's empty search input (other); ours keeps the
+  dialog's query field. Without a dialog (cf137-cell-text s23) ours already matches; so the dialog takes the
+  keyboard back after the pick (regen/refocus). Not started.
+- df144-escape/-undo s3: live artefact (only those two takes, recorded together 12:43, open with "Leave open";
+  10 others Heal): told the lead, no change.
+- fa143-r-neg s5 (live focus none right after the menu click, field 1.5 s later): timing, low.
+Then: rerun q6a + q6b (r65 10 q6a / q6b on vibex9) after the land; r95 q6b was 6/23, 527/577 before these fixes.
 Older: pl134/sl134 s22 pose, fa113 face-click toggle, tg166 s1 focus, lf115, cs105, cfg46.
