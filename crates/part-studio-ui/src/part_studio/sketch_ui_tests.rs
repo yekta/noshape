@@ -13484,6 +13484,46 @@ fn a_text_right_clicked_on_a_letters_outline_has_curve_analysis(cx: &mut TestApp
     assert!(far.iter().any(|l| l == "Section view…") && far.iter().any(|l| l == "View normal to") && !far.iter().any(|l| l == "Curve/surface analysis…"), "{far:?}");
 }
 
+/// Live text23-move-drag s22: a drag from inside the O (20, 15) of NOSHAPE's box at (5.155, 10.044) holds the text still
+/// with "Drag sketch text by its text box." and moves it on release; a drag from the box's bottom line moves it as it goes.
+#[gpui::test]
+fn a_drag_from_a_texts_letters_holds_it_with_a_message(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-text-letters-drag", Tool::Select);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| { data.add_text("NOSHAPE", "Open Sans", false, false, DVec2::new(0.005155, 0.010044), 0.010133).unwrap(); data.sketch.solve(); });
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    cx.run_until_parked();
+    draw(cx, window);
+    let corner = |cx: &mut TestAppContext| cx.update(|cx| view.update(cx, |v, cx| {
+        let d = v.sketch_data(cx).unwrap();
+        d.sketch.point(noshape_sketch::EntityId(d.texts[0].box_points[0])).unwrap()
+    }));
+    let send = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
+        draw(cx, window);
+    };
+    let message = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["message"].clone()).unwrap();
+    // (from, to, held still with the message)
+    for (from, to, letters) in [((0.020, 0.015), (0.020, 0.022), true), ((0.020, 0.017044), (0.020, 0.010044), false)] {
+        let before = corner(cx);
+        let (a, b) = (on_screen(cx, &view, DVec2::new(from.0, from.1)), on_screen(cx, &view, DVec2::new(to.0, to.1)));
+        send(cx, ViewportEvent::PointerMove { position: a, modifiers: Modifiers::default() });
+        send(cx, ViewportEvent::ToolDown { position: a, modifiers: Modifiers::default(), click_count: 1 });
+        for k in 1..=5 {
+            send(cx, ViewportEvent::ToolDrag { position: a + (b - a) * (k as f64 / 5.0) });
+        }
+        let held = (corner(cx) - before).length() < 1e-9;
+        let msg = message(cx);
+        assert_eq!(held, letters, "from {from:?}: held {held}");
+        assert_eq!(msg.as_str().is_some_and(|m| m.starts_with("Drag sketch text by its text box.")), letters, "from {from:?}: {msg}");
+        send(cx, ViewportEvent::ToolUp { position: b, modifiers: Modifiers::default() });
+        let moved = corner(cx) - before;
+        assert!((moved - DVec2::new(to.0 - from.0, to.1 - from.1)).length() < 1e-6, "from {from:?}: moved by {moved:?}");
+        cx.update(|cx| view.update(cx, |v, _| v.message = None));
+    }
+}
+
 /// Live text23-delete s22 / text23-box-select s22 (NOSHAPE's 64.95 x 10.133 mm box at (5.155, 10.044)): the text picked
 /// by a press inside the O measures as the O's counter, "Area 46.430 mm2"; its left side and middle line as lines,
 /// "Parallel dist 32.475 mm".

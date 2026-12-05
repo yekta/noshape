@@ -316,8 +316,9 @@ enum DragState {
     Glyph { constraint: ConstraintId, entity: EntityId, start: DVec2, orig: DVec2, moved: bool, additive: bool },
     /// Dragging an on-canvas pattern / transform manipulator.
     Handle(PatternHandle),
-    /// Pressed on a text (glyph or box line): moves the whole box when dragged.
-    Text { entity: EntityId, start: DVec2, points: Vec<(EntityId, DVec2)>, moved: bool },
+    /// Pressed on a text (glyph or box line): moves the whole box when dragged. `letters`: pressed on its letters, not
+    /// in reach of a box line (the text holds still until the release, live text23-move-drag).
+    Text { entity: EntityId, start: DVec2, points: Vec<(EntityId, DVec2)>, moved: bool, letters: bool },
     Box { start: DVec2 },
     /// Dragging (or clicking) the offset direction arrow.
     /// `from`: the offset at the press, signed along the first curve's left normal.
@@ -3127,7 +3128,8 @@ impl SketchEditor {
                     Some(e) if !is_point(&data.sketch, e) && data.text_of_entity(e).is_some() => {
                         let box_points = data.text_of_entity(e).and_then(|tid| data.texts.iter().find(|t| t.id == tid)).map(|t| t.box_points.clone()).unwrap_or_default();
                         let points: Vec<(EntityId, DVec2)> = box_points.iter().filter_map(|q| data.sketch.point(EntityId(*q)).map(|pos| (EntityId(*q), pos))).collect();
-                        self.drag = Some(DragState::Text { entity: e, start: p, points, moved: false });
+                        let letters = noshape_sketch::text::glyph_text_id(e).is_some() || !self.text_box_line_near(data, e, p);
+                        self.drag = Some(DragState::Text { entity: e, start: p, points, moved: false, letters });
                     }
                     Some(e) => {
                         self.drag = Some(DragState::Pending { entity: e, start: p });
@@ -3136,7 +3138,7 @@ impl SketchEditor {
                     // about a pinned corner) (live spline-image-1125 (6), (7)).
                     None => {
                         if let Some((line, points)) = image_under(data, p) {
-                            self.drag = Some(DragState::Text { entity: line, start: p, points, moved: false });
+                            self.drag = Some(DragState::Text { entity: line, start: p, points, moved: false, letters: false });
                         } else {
                             self.drag = Some(DragState::Box { start: p });
                             self.box_end = Some(p);
@@ -5698,20 +5700,20 @@ impl SketchEditor {
                 self.drag_handle(&data.sketch, h, p);
                 EditOutcome::redraw()
             }
-            Some(DragState::Text { entity, start, points, moved }) => {
+            Some(DragState::Text { entity, start, points, moved, letters }) => {
                 if !moved && self.below_drag_start(p - start) {
                     return EditOutcome::none();
                 }
                 // Live text23-move-drag: the letters held still while dragged, a message, the move on release.
-                if noshape_sketch::text::glyph_text_id(entity).is_some() {
+                if letters {
                     if !moved {
                         self.flash = Some(TEXT_DRAG_HINT.into());
                     }
-                    self.drag = Some(DragState::Text { entity, start, points, moved: true });
+                    self.drag = Some(DragState::Text { entity, start, points, moved: true, letters });
                     return EditOutcome::redraw();
                 }
                 move_text_box(&mut data.sketch, &points, p - start);
-                self.drag = Some(DragState::Text { entity, start, points, moved: true });
+                self.drag = Some(DragState::Text { entity, start, points, moved: true, letters });
                 EditOutcome::changed()
             }
             // Drawing tools: keep the preview following the pointer while a
@@ -6095,9 +6097,9 @@ impl SketchEditor {
                 }
                 EditOutcome::redraw()
             }
-            Some(DragState::Text { entity, start, points, moved }) => {
+            Some(DragState::Text { entity, start, points, moved, letters }) => {
                 if moved {
-                    if noshape_sketch::text::glyph_text_id(entity).is_some() {
+                    if letters {
                         move_text_box(&mut data.sketch, &points, p - start);
                     }
                     data.sketch.solve();
@@ -6886,6 +6888,18 @@ impl SketchEditor {
             None => data.sketch.distance_to(middle, p),
         }?;
         (d <= self.world_per_px * 9.0).then_some(t.id)
+    }
+
+    /// Whether `p` is in a line's reach (7 px) of one of the lines of `e`'s text box.
+    fn text_box_line_near(&self, data: &SketchData, e: EntityId, p: DVec2) -> bool {
+        let Some(t) = data.text_of_entity(e).and_then(|id| data.texts.iter().find(|t| t.id == id)) else { return false };
+        t.box_lines.iter().any(|l| {
+            let d = match self.screen_metric() {
+                Some(m) => data.sketch.screen_distance_to(EntityId(*l), p, &m),
+                None => data.sketch.distance_to(EntityId(*l), p),
+            };
+            d.is_some_and(|d| d <= self.world_per_px * 7.5)
+        })
     }
 
     fn toggle_text_selection(&mut self, data: &SketchData, e: EntityId) {
