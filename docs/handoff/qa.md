@@ -8,14 +8,15 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
-**STATE 12-04 20:0x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq / qa-mmcheck4 / qa-gpffix,
-cut lines and suites/uipdepq-1204/run.log. Done: v0.4.84 cut (GO on 6e52fe552d), baseline 0.4.84, Mac smoke OK (STEP colours = live);
-depth 127-136 first run 65/116 filed (TICKETS 1581d16147, vp136 rows to psui per lead). (a) qa-gpffix (bin/gpffix.sh): core's P1 fix
-ef37df8d (bop-pairs-gpf-5267 Shell 3, 5.5 s -> ~3.7 s; Shell 4 now Ok = live 11-03) on its first checked green: ab-feat 5 runs vs 0.4.83
-and 0.4.84 on vibex8 -> compat/gpffix.txt GPFFIX-DONE -> core + lead. (b) qa-mmcheck4 (bin/mmrun4.sh): mm rerun 4 on green with skasm's
-7b602a6cc6 + 1c341101d8 (MEASURE-MC-PLUS-PART, b113eab1e), target 20/20 (run 3 in mm/cmp-run3.txt) -> mm/cmp.txt -> skasm + lead.
-(c) qa-depq (bin/uipdepq.sh): batches 137-160 as they reach green into suites/uipdepq-1204/run-<hhmm> (first run-1957: 203 takes on
-b113eab1e) -> score (bin/uipwhy.py, bin/uipat.py), TICKETS, owners each run.
+**STATE 12-05 01:3x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq / qa-gpffix3 / qa-retake127,
+cut lines and suites/uipdepq-1204/run.log. Done 12-04: v0.4.84 cut + smoke; depth 127-136 filed (TICKETS 1581d16147, retags b17b13a170
+dbdc811dc0 4d5d5fd045); measure rerun 4 20/20 (MEASURE-MC-PLUS-PART verified c7430f97e0). (a) v0.4.85 GO/NO-GO by 04:50 on the newest
+3-platform green (4ccf2687 checked: compat/4ccf2687.txt, user docs ALL-SAME vs 0.4.84; DIFFs: hat15 vs 0.4.43 (old), bop-pairs-gpf-5267
+9.34 -> 8.67 s = core's fix, Shell 4 now Ok as live 11-03); cut timers qa-cut-0345/0450 write the verdict lines. (b) qa-gpffix3
+(bin/gpffix2.sh 4ccf26879b): core ef37df8d (88d187c722) per-feature A/B vs 0.4.83 and 0.4.84 on vibex8 -> compat/gpffix.txt GPFFIX-DONE
+-> core + lead (target Shell 3 ~3.7 s; the 23:31 lines are pre-fix: b17b13a17 is qa's docs commit). (c) qa-depq: run-1957 (203 takes,
+137-158) parts 2-3 on vibex9 till ~03:30 -> score (bin/uipwhy.py, bin/uipat.py), TICKETS, owners; regex now 137-169 (next pass).
+(d) qa-retake127: live 54d47d6b's 6 re-takes on its first green -> TAKES-127-136 row.
 
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
