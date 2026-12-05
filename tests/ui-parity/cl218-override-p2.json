@@ -1,6 +1,6 @@
 {
  "name": "cl218-override-p2",
- "about": "Cut list: Select all frames; Add Column Override with All frames off, Part 2 picked for it, Material = Steel, \u2713 (only Part 2's row?). Live: Add Column Override with All frames off: after the click on Part 2, the row's Frames field showed no chip. Material = Steel; \u2713 adds no Material column, and the two rows are unchanged.",
+ "about": "Cut list: Select all frames; Add Column Override with All frames off, Part 2 picked for it, Material = Steel, \u2713 (only Part 2's row?). Live: Override with All frames off: after its Frames field is clicked, the click on Part 2 adds a Part 2 chip. With Material = Steel, \u2713 adds a Material column after Description, and only Item 2 (Part 2's row) shows Steel.",
  "area": "part-studio",
  "source": "live: depth batch 218 (Cut list, 2), 2026-12-05",
  "start": "frame-l",
@@ -73,6 +73,17 @@
    "do": "wait",
    "until": "ms",
    "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Frames"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
   },
   {
    "do": "click",

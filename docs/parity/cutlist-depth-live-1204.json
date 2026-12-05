@@ -1,10 +1,10 @@
 {
- "source": "live batch 140 (thin row: Cutlist); live 2026-12-05 16:42-16:58 UTC, depth batch 218 (one member picked, both picked, an override for Part 2 only, Qty 3, Length 200 mm, Angle 1, Item, an empty value, two columns, Delete, Frame 1 suppressed, an override on re-edit)",
- "start": "frame-l: an L of two lines on Top, Frame 1 with the 8020 1001 25.4 mm profile, mitred; Part 1 the 100 mm member (32936.1503 mm³), Part 2 the 60 mm member (19761.7092 mm³). The table is read from the composite part's cutlist attribute (lengths in mm, angles in degrees). Picks: Part 1's top face (50, 0, 12.7).",
- "note": "frame-l: an L of two lines on Top, Frame 1 with the 8020 1001 25.4 mm profile, mitred; Part 1 the 100 mm member, Part 2 the 60 mm member. The table is read from the composite part's cutlist attribute (lengths in m, angles in radians as stored). Edge cases batches 69 and 100 did not take: Escape before ✓ and on re-edit, Ctrl+Z after ✓, Qty and Length given text, a long value, a new column name, a lower-case column name, two overrides on one column, one member only, Select all frames unticked again.",
+ "source": "live batch 140 (thin row: Cutlist); live 2026-12-05 16:42-16:58 UTC, depth batch 218 (one member picked, both picked, an override for Part 2 only, Qty 3, Length 200 mm, Angle 1, Item, an empty value, two columns, Delete, Frame 1 suppressed, an override on re-edit); cl218-override-p2 retaken 17:36-17:51 UTC (the override row's Frames field clicked first)",
+ "start": "frame-l: an L of two lines on Top, Frame 1 with the 8020 1001 25.4 mm profile, mitred; Part 1 the 100 mm member (32936.1503 mm\u00b3), Part 2 the 60 mm member (19761.7092 mm\u00b3). The table is read from the composite part's cutlist attribute (lengths in mm, angles in degrees). Picks: Part 1's top face (50, 0, 12.7).",
+ "note": "frame-l: an L of two lines on Top, Frame 1 with the 8020 1001 25.4 mm profile, mitred; Part 1 the 100 mm member, Part 2 the 60 mm member. The table is read from the composite part's cutlist attribute (lengths in m, angles in radians as stored). Edge cases batches 69 and 100 did not take: Escape before \u2713 and on re-edit, Ctrl+Z after \u2713, Qty and Length given text, a long value, a new column name, a lower-case column name, two overrides on one column, one member only, Select all frames unticked again.",
  "takes": {
   "cl140-escape": {
-   "about": "Cut list: Select all frames, then Escape before ✓ (no feature, the parts list). Live: Select all frames enables ✓; Escape before ✓ makes no Cut list (no feature, no cutlist attribute, Parts (2)).",
+   "about": "Cut list: Select all frames, then Escape before \u2713 (no feature, the parts list). Live: Select all frames enables \u2713; Escape before \u2713 makes no Cut list (no feature, no cutlist attribute, Parts (2)).",
    "states": [
     {
      "afterStep": 3,
@@ -5745,7 +5745,7 @@
    ]
   },
   "cl140-reedit-escape": {
-   "about": "Cut list: an override All frames, Material = Steel, ✓; re-edit, Value Aluminum, Escape (the table keeps Steel?). Live: ✓ gives the table with Material Steel on both rows. On re-edit Value Aluminum is typed (the dialog reads Material = Aluminum), and Escape keeps Steel on both rows.",
+   "about": "Cut list: an override All frames, Material = Steel, \u2713; re-edit, Value Aluminum, Escape (the table keeps Steel?). Live: \u2713 gives the table with Material Steel on both rows. On re-edit Value Aluminum is typed (the dialog reads Material = Aluminum), and Escape keeps Steel on both rows.",
    "states": [
     {
      "afterStep": 3,
@@ -17646,7 +17646,7 @@
    ]
   },
   "cl140-undo-override": {
-   "about": "Cut list: an override All frames, Material = Steel, ✓; Ctrl+Z (the feature or only the override?). Live: ✓ gives Material Steel on both rows; one Ctrl+Z removes the whole Cut list 1 (no feature, no table), not only the override.",
+   "about": "Cut list: an override All frames, Material = Steel, \u2713; Ctrl+Z (the feature or only the override?). Live: \u2713 gives Material Steel on both rows; one Ctrl+Z removes the whole Cut list 1 (no feature, no table), not only the override.",
    "states": [
     {
      "afterStep": 3,
@@ -29354,7 +29354,7 @@
    ]
   },
   "cl140-qty-abc": {
-   "about": "Cut list: an override All frames, Column Qty, Value abc, ✓. Live: Column Qty with Value abc is not red and ✓ is enabled. ✓ gives Cut list 1 OK with Qty 1 on both rows: the override is ignored.",
+   "about": "Cut list: an override All frames, Column Qty, Value abc, \u2713. Live: Column Qty with Value abc is not red and \u2713 is enabled. \u2713 gives Cut list 1 OK with Qty 1 on both rows: the override is ignored.",
    "states": [
     {
      "afterStep": 3,
@@ -35353,7 +35353,7 @@
    ]
   },
   "cl140-length-abc": {
-   "about": "Cut list: an override All frames, Column Length, Value abc, ✓. Live: Column Length with Value abc is not red. ✓ gives Cut list 1 OK with the measured lengths kept (112.7 and 72.7 mm): the override is ignored.",
+   "about": "Cut list: an override All frames, Column Length, Value abc, \u2713. Live: Column Length with Value abc is not red. \u2713 gives Cut list 1 OK with the measured lengths kept (112.7 and 72.7 mm): the override is ignored.",
    "states": [
     {
      "afterStep": 3,
@@ -41352,7 +41352,7 @@
    ]
   },
   "cl140-value-long": {
-   "about": "Cut list: an override All frames, Material = 'Stainless steel 304 brushed finish', ✓ (the table cell). Live: Material 'Stainless steel 304 brushed finish' is stored whole in both rows' Material cell; the Material column goes after Description.",
+   "about": "Cut list: an override All frames, Material = 'Stainless steel 304 brushed finish', \u2713 (the table cell). Live: Material 'Stainless steel 304 brushed finish' is stored whole in both rows' Material cell; the Material column goes after Description.",
    "states": [
     {
      "afterStep": 3,
@@ -47357,7 +47357,7 @@
    ]
   },
   "cl140-column-new": {
-   "about": "Cut list: an override All frames, a new Column Supplier, Value ACME, ✓ (a new table column?). Live: a new Column Supplier with Value ACME adds a Supplier column after Description and before Length, with ACME on both rows.",
+   "about": "Cut list: an override All frames, a new Column Supplier, Value ACME, \u2713 (a new table column?). Live: a new Column Supplier with Value ACME adds a Supplier column after Description and before Length, with ACME on both rows.",
    "states": [
     {
      "afterStep": 3,
@@ -53362,7 +53362,7 @@
    ]
   },
   "cl140-column-case": {
-   "about": "Cut list: an override All frames, Column 'material' (lower case), Value Steel, ✓ (the Material column or a new one?). Live: Column 'material' (lower case) is a new column named 'material' (case kept), placed after Description, with Steel on both rows; there is no Material column.",
+   "about": "Cut list: an override All frames, Column 'material' (lower case), Value Steel, \u2713 (the Material column or a new one?). Live: Column 'material' (lower case) is a new column named 'material' (case kept), placed after Description, with Steel on both rows; there is no Material column.",
    "states": [
     {
      "afterStep": 3,
@@ -59367,7 +59367,7 @@
    ]
   },
   "cl140-same-column": {
-   "about": "Cut list: row 1 All frames Material = Steel; row 2 (Same frames as previous) Material = Aluminum, ✓ (which wins). Live: row 1 All frames Material = Steel and row 2 (Same frames as previous) Material = Aluminum: the later row wins, both rows read Aluminum.",
+   "about": "Cut list: row 1 All frames Material = Steel; row 2 (Same frames as previous) Material = Aluminum, \u2713 (which wins). Live: row 1 All frames Material = Steel and row 2 (Same frames as previous) Material = Aluminum: the later row wins, both rows read Aluminum.",
    "states": [
     {
      "afterStep": 3,
@@ -65452,7 +65452,7 @@
    ]
   },
   "cl140-p2-only": {
-   "about": "Cut list: Frames Part 2 only (its top face at (0, -30, 12.7)), ✓ (a composite with one member?). Live: Frames Part 2 only (a click on its top face) gives a table with one row: Item 1, Qty 1, Length 72.7 mm.",
+   "about": "Cut list: Frames Part 2 only (its top face at (0, -30, 12.7)), \u2713 (a composite with one member?). Live: Frames Part 2 only (a click on its top face) gives a table with one row: Item 1, Qty 1, Length 72.7 mm.",
    "states": [
     {
      "afterStep": 3,
@@ -71318,7 +71318,7 @@
    ]
   },
   "cl140-description": {
-   "about": "Cut list: an override All frames, Column Description, Value Rail, ✓. Live: Column Description with Value Rail replaces the profile's Description (1001) on both rows; no new column.",
+   "about": "Cut list: an override All frames, Column Description, Value Rail, \u2713. Live: Column Description with Value Rail replaces the profile's Description (1001) on both rows; no new column.",
    "states": [
     {
      "afterStep": 3,
@@ -77317,7 +77317,7 @@
    ]
   },
   "cl140-all-off": {
-   "about": "Cut list: Select all frames ticked, then unticked with Frames empty (the state), ✓. Live: Select all frames ticked, then unticked, brings Frames back empty and red, the title red, but ✓ stays enabled. ✓ makes Cut list 1 in ERROR (no message key) and no table.",
+   "about": "Cut list: Select all frames ticked, then unticked with Frames empty (the state), \u2713. Live: Select all frames ticked, then unticked, brings Frames back empty and red, the title red, but \u2713 stays enabled. \u2713 makes Cut list 1 in ERROR (no message key) and no table.",
    "states": [
     {
      "afterStep": 3,
@@ -83098,7 +83098,7 @@
    ]
   },
   "cl218-p1-only": {
-   "about": "Cut list: Frames Part 1 only (its top face at (50, 0, 12.7)), ✓. Live: Frames starts red and ✓ is disabled. With Part 1 picked, ✓ is enabled. The table has one row: Item 1, Qty 1, Standard 8020, Description 1001, Length 112.7 mm, Angle 1 45°. Cut list 1 is OK, Parts (2).",
+   "about": "Cut list: Frames Part 1 only (its top face at (50, 0, 12.7)), \u2713. Live: Frames starts red and \u2713 is disabled. With Part 1 picked, \u2713 is enabled. The table has one row: Item 1, Qty 1, Standard 8020, Description 1001, Length 112.7 mm, Angle 1 45\u00b0. Cut list 1 is OK, Parts (2).",
    "states": [
     {
      "afterStep": 3,
@@ -88964,7 +88964,7 @@
    ]
   },
   "cl218-both-picked": {
-   "about": "Cut list: Part 1 and Part 2 picked one by one (not Select all frames), ✓ (rows, item numbers). Live: Part 1 then Part 2 picked one by one fill Frames with [Part 1, Part 2]. The table has two rows: Item 1 at 112.7 mm (Angle 1 45°) and Item 2 at 72.7 mm (Angle 2 45°), Qty 1 each.",
+   "about": "Cut list: Part 1 and Part 2 picked one by one (not Select all frames), \u2713 (rows, item numbers). Live: Part 1 then Part 2 picked one by one fill Frames with [Part 1, Part 2]. The table has two rows: Item 1 at 112.7 mm (Angle 1 45\u00b0) and Item 2 at 72.7 mm (Angle 2 45\u00b0), Qty 1 each.",
    "states": [
     {
      "afterStep": 3,
@@ -94883,7 +94883,7 @@
    ]
   },
   "cl218-override-p2": {
-   "about": "Cut list: Select all frames; Add Column Override with All frames off, Part 2 picked for it, Material = Steel, ✓ (only Part 2's row?). Live: Add Column Override with All frames off: after the click on Part 2, the row's Frames field showed no chip. Material = Steel; ✓ adds no Material column, and the two rows are unchanged.",
+   "about": "Cut list: Select all frames; Add Column Override with All frames off, Part 2 picked for it, Material = Steel, \u2713 (only Part 2's row?). Live: Override with All frames off: after its Frames field is clicked, the click on Part 2 adds a Part 2 chip. With Material = Steel, \u2713 adds a Material column after Description, and only Item 2 (Part 2's row) shows Steel.",
    "states": [
     {
      "afterStep": 3,
@@ -94960,12 +94960,15 @@
      "ok": "enabled"
     },
     {
-     "afterStep": 19,
+     "afterStep": 17,
      "chips": [
       [
-       "? = ?"
+       "? = ?",
+       "Part 2"
       ],
-      []
+      [
+       "Part 2"
+      ]
      ],
      "partsList": [
       "Part 1",
@@ -94973,17 +94976,20 @@
      ]
     },
     {
-     "afterStep": 20,
+     "afterStep": 18,
      "dialogError": [],
      "ok": "enabled"
     },
     {
-     "afterStep": 20,
+     "afterStep": 21,
      "chips": [
       [
-       "? = ?"
+       "? = ?",
+       "Part 2"
       ],
-      []
+      [
+       "Part 2"
+      ]
      ],
      "partsList": [
       "Part 1",
@@ -94991,7 +94997,7 @@
      ]
     },
     {
-     "afterStep": 21,
+     "afterStep": 22,
      "dialogError": [],
      "ok": "enabled"
     },
@@ -94999,9 +95005,33 @@
      "afterStep": 22,
      "chips": [
       [
-       "Material = ?"
+       "? = ?",
+       "Part 2"
       ],
-      []
+      [
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2"
+     ]
+    },
+    {
+     "afterStep": 23,
+     "dialogError": [],
+     "ok": "enabled"
+    },
+    {
+     "afterStep": 24,
+     "chips": [
+      [
+       "Material = ?",
+       "Part 2"
+      ],
+      [
+       "Part 2"
+      ]
      ],
      "partsList": [
       "Part 1",
@@ -95010,26 +95040,15 @@
      ]
     },
     {
-     "afterStep": 26,
+     "afterStep": 28,
      "chips": [
       [
-       "Material = ?"
+       "Material = ?",
+       "Part 2"
       ],
-      []
-     ],
-     "partsList": [
-      "Part 1",
-      "Part 2",
-      "Composite parts (1)"
-     ]
-    },
-    {
-     "afterStep": 27,
-     "chips": [
       [
-       "Material = ?"
-      ],
-      []
+       "Part 2"
+      ]
      ],
      "partsList": [
       "Part 1",
@@ -95041,9 +95060,12 @@
      "afterStep": 29,
      "chips": [
       [
-       "Material = Steel"
+       "Material = ?",
+       "Part 2"
       ],
-      []
+      [
+       "Part 2"
+      ]
      ],
      "partsList": [
       "Part 1",
@@ -95052,7 +95074,24 @@
      ]
     },
     {
-     "afterStep": 36,
+     "afterStep": 31,
+     "chips": [
+      [
+       "Material = Steel",
+       "Part 2"
+      ],
+      [
+       "Part 2"
+      ]
+     ],
+     "partsList": [
+      "Part 1",
+      "Part 2",
+      "Composite parts (1)"
+     ]
+    },
+    {
+     "afterStep": 38,
      "attributes": [
       {
        "attributes": [
@@ -95102,7 +95141,7 @@
          "name": "cutlist",
          "value": {
           "featureId": [
-           "FgfGdfE15PAZsxq_1"
+           "Fm7ZJAv9z09xFnz_1"
           ],
           "table": {
            "columnDefinitions": [
@@ -95123,6 +95162,10 @@
              "name": "Description"
             },
             {
+             "id": "Material",
+             "name": "Material"
+            },
+            {
              "id": "Length",
              "name": "Length"
             },
@@ -95141,7 +95184,7 @@
             "subquery": {
              "entityType": "BODY",
              "featureId": [
-              "FgfGdfE15PAZsxq_1"
+              "Fm7ZJAv9z09xFnz_1"
              ],
              "queryType": "CREATED_BY"
             }
@@ -95193,6 +95236,7 @@
               "Description": "1001",
               "Item": 2,
               "Length": 0.07270000000000001,
+              "Material": "Steel",
               "Qty": 1,
               "Standard": "8020"
              },
@@ -100831,7 +100875,7 @@
      ]
     },
     {
-     "afterStep": 36,
+     "afterStep": 38,
      "bodies": [
       {
        "name": "Part 1",
@@ -100917,7 +100961,7 @@
    ]
   },
   "cl218-qty-3": {
-   "about": "Cut list: an override All frames, Column Qty, Value 3, ✓ (Qty 3 on both rows?). Live: An override of All frames, Column Qty, Value 3: ✓ is enabled, but the table keeps Qty 1 on both rows. A built-in column is not overridden.",
+   "about": "Cut list: an override All frames, Column Qty, Value 3, \u2713 (Qty 3 on both rows?). Live: An override of All frames, Column Qty, Value 3: \u2713 is enabled, but the table keeps Qty 1 on both rows. A built-in column is not overridden.",
    "states": [
     {
      "afterStep": 3,
@@ -106916,7 +106960,7 @@
    ]
   },
   "cl218-length-200": {
-   "about": "Cut list: an override All frames, Column Length, Value 200 mm, ✓. Live: An override of All frames, Column Length, Value 200 mm: the table keeps the lengths 112.7 and 72.7 mm. A built-in column is not overridden.",
+   "about": "Cut list: an override All frames, Column Length, Value 200 mm, \u2713. Live: An override of All frames, Column Length, Value 200 mm: the table keeps the lengths 112.7 and 72.7 mm. A built-in column is not overridden.",
    "states": [
     {
      "afterStep": 3,
@@ -112915,7 +112959,7 @@
    ]
   },
   "cl218-angle": {
-   "about": "Cut list: an override All frames, Column Angle 1, Value 30, ✓. Live: An override of All frames, Column Angle 1, Value 30: the table keeps Angle 1 at 45° and 0°. A built-in column is not overridden.",
+   "about": "Cut list: an override All frames, Column Angle 1, Value 30, \u2713. Live: An override of All frames, Column Angle 1, Value 30: the table keeps Angle 1 at 45\u00b0 and 0\u00b0. A built-in column is not overridden.",
    "states": [
     {
      "afterStep": 3,
@@ -118914,7 +118958,7 @@
    ]
   },
   "cl218-item": {
-   "about": "Cut list: an override All frames, Column Item, Value A, ✓. Live: An override of All frames, Column Item, Value A: the table keeps Items 1 and 2. A built-in column is not overridden.",
+   "about": "Cut list: an override All frames, Column Item, Value A, \u2713. Live: An override of All frames, Column Item, Value A: the table keeps Items 1 and 2. A built-in column is not overridden.",
    "states": [
     {
      "afterStep": 3,
@@ -124913,7 +124957,7 @@
    ]
   },
   "cl218-value-empty": {
-   "about": "Cut list: an override All frames, Column Material, Value left empty, ✓ (the state, the table). Live: An override of All frames, Column Material, with Value left empty: the dialog stays OK and ✓ is enabled. No Material column is added, and the feature is OK.",
+   "about": "Cut list: an override All frames, Column Material, Value left empty, \u2713 (the state, the table). Live: An override of All frames, Column Material, with Value left empty: the dialog stays OK and \u2713 is enabled. No Material column is added, and the feature is OK.",
    "states": [
     {
      "afterStep": 3,
@@ -130885,7 +130929,7 @@
    ]
   },
   "cl218-two-columns": {
-   "about": "Cut list: row 1 All frames Material = Steel; row 2 (Same frames as previous) Supplier = ACME, ✓ (both columns?). Live: Row 1 (All frames) sets Material = Steel. Row 2 (Same frames as previous, on) sets Supplier = ACME. The columns read Item, Qty, Standard, Description, Material, Supplier, Length, Angle 1, Angle 2, and both rows show Steel and ACME.",
+   "about": "Cut list: row 1 All frames Material = Steel; row 2 (Same frames as previous) Supplier = ACME, \u2713 (both columns?). Live: Row 1 (All frames) sets Material = Steel. Row 2 (Same frames as previous, on) sets Supplier = ACME. The columns read Item, Qty, Standard, Description, Material, Supplier, Length, Angle 1, Angle 2, and both rows show Steel and ACME.",
    "states": [
     {
      "afterStep": 3,
@@ -136976,7 +137020,7 @@
    ]
   },
   "cl218-delete": {
-   "about": "Cut list: Select all frames, ✓; Cut list 1's context menu › Delete (the parts list). Live: Cut list 1 with two rows; Delete from its context menu removes the feature and its table attribute. Parts (2) stays.",
+   "about": "Cut list: Select all frames, \u2713; Cut list 1's context menu \u203a Delete (the parts list). Live: Cut list 1 with two rows; Delete from its context menu removes the feature and its table attribute. Parts (2) stays.",
    "states": [
     {
      "afterStep": 3,
@@ -148580,7 +148624,7 @@
    ]
   },
   "cl218-suppress-frame": {
-   "about": "Cut list: Select all frames, ✓; Frame 1's context menu › Suppress (Cut list 1's state). Live: Suppressing Frame 1 removes both members: Parts (0). Cut list 1 turns into an error with no message key, and the table attribute is gone.",
+   "about": "Cut list: Select all frames, \u2713; Frame 1's context menu \u203a Suppress (Cut list 1's state). Live: Suppressing Frame 1 removes both members: Parts (0). Cut list 1 turns into an error with no message key, and the table attribute is gone.",
    "states": [
     {
      "afterStep": 3,
@@ -154546,7 +154590,7 @@
    ]
   },
   "cl218-reedit-add": {
-   "about": "Cut list: Select all frames, ✓; re-edit, an override All frames, Material = Steel, ✓ (the table). Live: On re-edit, an override of All frames sets Material = Steel. After ✓ the table gains a Material column after Description, and both rows show Steel.",
+   "about": "Cut list: Select all frames, \u2713; re-edit, an override All frames, Material = Steel, \u2713 (the table). Live: On re-edit, an override of All frames sets Material = Steel. After \u2713 the table gains a Material column after Description, and both rows show Steel.",
    "states": [
     {
      "afterStep": 3,
