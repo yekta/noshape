@@ -66,6 +66,9 @@ struct DialogState {
     /// label) instead of Main.
     graph: bool,
     own_version: Option<(String, String)>,
+    /// Insert: the studios already inserted when it opened. They show unticked until picked (live
+    /// vi145-vs-insert-twice: the dialog opens with nothing picked).
+    held: HashSet<(Option<std::path::PathBuf>, TabId)>,
 }
 
 /// Whether `r` points at `studio` (of `external`'s document, or this one).
@@ -83,6 +86,18 @@ fn current_ref(doc: &noshape_model::Document, target: InsertTarget, studio: TabI
         // One there only through "Insert into all…" isn't ticked (live vs-ps-shadowed).
         InsertTarget::Element(e) => vars::element_studios(doc, e).into_iter().find(|r| same_source(r, studio, external) && (r.external.is_some() || !vars::is_auto_referenced(doc, e, studio))),
     }
+}
+
+/// The target's whole-studio references, as `current_ref` finds them.
+fn whole_refs(doc: &noshape_model::Document, target: InsertTarget) -> Vec<StudioRef> {
+    let refs = match target {
+        InsertTarget::Studio(t) => match doc.tab(t).map(|t| &t.content) {
+            Some(TabContent::VariableStudio(v)) => v.inserted.clone(),
+            _ => Vec::new(),
+        },
+        InsertTarget::Element(e) => vars::element_studios(doc, e),
+    };
+    refs.into_iter().filter(|r| r.variables.is_none() && current_ref(doc, target, r.studio, &r.external).is_some()).collect()
 }
 
 /// Rows for the studios of `src` (this document, or another document's
@@ -140,8 +155,8 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
     let lone = studios.len() == 1;
     for (id, name, names, cfg) in studios {
         let cur = current_ref(current, target, id, &external);
-        let whole = cur.as_ref().is_some_and(|r| r.variables.is_none());
         let key = (path.clone(), id);
+        let whole = cur.as_ref().is_some_and(|r| r.variables.is_none()) && !state.borrow().held.contains(&key);
         let open = (lone) != state.borrow().toggled.contains(&key);
         let cfg_key = key.clone();
         let (doc1, st, ext1) = (doc.clone(), state.clone(), external.clone());
@@ -247,6 +262,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                     // one shows its inputs (live assembly/592: inline under the row).
                     {
                         let mut s = st_pick.borrow_mut();
+                        s.held.remove(&key_pick);
                         if several {
                             // Drilled into, it is the lone studio listed: unfolded.
                             s.drilled = Some(key_pick.clone());
@@ -489,7 +505,8 @@ pub fn open_update(doc: Entity<DocModel>, target: InsertTarget, studio: TabId, w
 
 /// Open the dialog for `target`.
 pub fn open(doc: Entity<DocModel>, target: InsertTarget, window: &mut Window, cx: &mut App) {
-    open_with(doc, target, DialogState::default(), window, cx);
+    let held = whole_refs(&doc.read(cx).session.doc, target).into_iter().map(|r| (r.external.map(|e| e.path), r.studio)).collect();
+    open_with(doc, target, DialogState { held, ..Default::default() }, window, cx);
 }
 
 fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, window: &mut Window, cx: &mut App) {
