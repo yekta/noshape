@@ -94,6 +94,8 @@ pub struct AppearanceEdit {
     /// R, G, B.
     pub(super) channels: [Entity<InputState>; 3],
     pub(super) alpha: Entity<InputState>,
+    /// The colour fields' texts as last left (typed or set): what a refused key leaves.
+    typed: std::collections::HashMap<EntityId, String>,
     _subs: Vec<Subscription>,
 }
 
@@ -318,19 +320,11 @@ impl PartStudioView {
         let alpha = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).default_value(noshape_units::to_fixed(f64::from(1.0 - transparency), 2)));
         // Live (behaviours "Appearance editor R / G / B / A / hex"): keystroke-filtered colour fields, rewritten as
         // typed (the filter below), not expression fields.
-        let refilter = |st: &Entity<InputState>, filter: fn(&str) -> String, window: &mut Window, cx: &mut App| -> String {
-            let text = st.read(cx).value().to_string();
-            let kept = filter(&text);
-            if kept != text {
-                st.update(cx, |s, cx| s.set_value(kept.clone(), window, cx));
-            }
-            kept
-        };
         let mut subs = vec![cx.subscribe_in(&hex, window, move |this: &mut Self, st, ev: &InputEvent, window, cx| {
             if !matches!(ev, InputEvent::Change | InputEvent::PressEnter { .. }) {
                 return;
             }
-            let text = refilter(st, hex_input, window, cx);
+            let text = this.refilter_colour(st, hex_input, hex_allowed, window, cx);
             let Some(rgb) = parse_hex(&text).filter(|_| text.len() == 6) else {
                 // An incomplete colour: Enter does nothing, the editor stays (live mistake-appearance-hex-invalid).
                 return;
@@ -346,13 +340,13 @@ impl PartStudioView {
                     && let Some(e) = &this.ui.appearance_edit
                 {
                     let v = e.rgb[i].to_string();
-                    st.update(cx, |s, cx| s.set_value(v, window, cx));
+                    this.put_colour_field(st, v, window, cx);
                     return;
                 }
                 if !matches!(ev, InputEvent::Change | InputEvent::PressEnter { .. }) {
                     return;
                 }
-                let text = refilter(st, channel_input, window, cx);
+                let text = this.refilter_colour(st, channel_input, channel_allowed, window, cx);
                 if let Ok(v) = text.parse::<u8>()
                     && let Some(mut rgb) = this.ui.appearance_edit.as_ref().map(|e| e.rgb)
                 {
@@ -368,13 +362,13 @@ impl PartStudioView {
                 && let Some(e) = &this.ui.appearance_edit
             {
                 let v = noshape_units::to_fixed(f64::from(1.0 - e.transparency), 2);
-                st.update(cx, |s, cx| s.set_value(v, window, cx));
+                this.put_colour_field(st, v, window, cx);
                 return;
             }
             if !matches!(ev, InputEvent::Change | InputEvent::PressEnter { .. }) {
                 return;
             }
-            let text = refilter(st, alpha_input, window, cx);
+            let text = this.refilter_colour(st, alpha_input, alpha_allowed, window, cx);
             if let Ok(v) = text.parse::<f32>()
                 && let Some(e) = &mut this.ui.appearance_edit
             {
@@ -412,7 +406,8 @@ impl PartStudioView {
         }
         let adds = matches!(target, EditTarget::Faces(_, None));
         let shown = self.display.bodies.iter().map(|b| (b.id.clone(), b.color)).collect();
-        self.ui.appearance_edit = Some(AppearanceEdit { target, rgb, transparency, tessellation: tess, mixer: false, mix: crate::color_mixer::MixerState::from_rgb(rgb), alpha_drag: false, initial: (rgb, transparency, tess), before: None, applied: (rgb, transparency, tess), shown, select_focus: cx.focus_handle(), adds, faces_left: None, hex, channels, alpha, _subs: subs });
+        let typed = [&hex, &channels[0], &channels[1], &channels[2], &alpha].map(|st| (st.entity_id(), st.read(cx).value().to_string())).into_iter().collect();
+        self.ui.appearance_edit = Some(AppearanceEdit { target, rgb, transparency, tessellation: tess, mixer: false, mix: crate::color_mixer::MixerState::from_rgb(rgb), alpha_drag: false, initial: (rgb, transparency, tess), before: None, applied: (rgb, transparency, tess), shown, select_focus: cx.focus_handle(), adds, faces_left: None, hex, channels, alpha, typed, _subs: subs });
         // Its parts outlined at once, untinted (live tools-1119 a1-appearance).
         self.refresh_scene(false, cx);
         cx.notify();
@@ -465,11 +460,11 @@ impl PartStudioView {
         }
         let (hex, channels) = (e.hex.clone(), e.channels.clone());
         if from != Some(ColorField::Hex) {
-            hex.update(cx, |s, cx| s.set_value(hex_field(rgb), window, cx));
+            self.put_colour_field(&hex, hex_field(rgb), window, cx);
         }
         for (i, ch) in channels.iter().enumerate() {
             if from != Some(ColorField::Channel(i)) {
-                ch.update(cx, |s, cx| s.set_value(rgb[i].to_string(), window, cx));
+                self.put_colour_field(ch, rgb[i].to_string(), window, cx);
             }
         }
         self.apply_appearance(false, cx);
@@ -480,8 +475,53 @@ impl PartStudioView {
         let Some(e) = &mut self.ui.appearance_edit else { return };
         e.transparency = 1.0 - alpha.clamp(0.0, 1.0);
         let field = e.alpha.clone();
-        field.update(cx, |s, cx| s.set_value(noshape_units::to_fixed(f64::from(alpha), 2), window, cx));
+        self.put_colour_field(&field, noshape_units::to_fixed(f64::from(alpha), 2), window, cx);
         self.apply_appearance(false, cx);
+    }
+
+    /// Set a colour field's text from the editor (no keystroke), remembered as the text a refused key leaves.
+    fn put_colour_field(&mut self, st: &Entity<InputState>, value: String, window: &mut Window, cx: &mut Context<Self>) {
+        st.update(cx, |s, cx| s.set_value(value.clone(), window, cx));
+        if let Some(e) = &mut self.ui.appearance_edit {
+            e.typed.insert(st.entity_id(), value);
+        }
+    }
+
+    /// A colour field's text after a keystroke (live: keystroke-filtered, not an expression field): a key it refuses
+    /// changes nothing, the text before it staying with its selection (fa143-r-abc s8: "abc" over a selected 157
+    /// leaves 157 selected; fa143-hex-invalid: "GGGGGG" leaves 9DCFED); a paste keeps the characters it takes.
+    fn refilter_colour(&mut self, st: &Entity<InputState>, filter: fn(&str) -> String, allowed: fn(char) -> bool, window: &mut Window, cx: &mut Context<Self>) -> String {
+        let text = st.read(cx).value().to_string();
+        let before = self.ui.appearance_edit.as_ref().and_then(|e| e.typed.get(&st.entity_id()).cloned());
+        if let Some(before) = before.filter(|_| !text.chars().all(allowed)) {
+            let (b, t): (Vec<char>, Vec<char>) = (before.chars().collect(), text.chars().collect());
+            let head = b.iter().zip(&t).take_while(|(x, y)| x == y).count();
+            let tail = b[head..].iter().rev().zip(t[head..].iter().rev()).take_while(|(x, y)| x == y).count();
+            let put: String = t[head..t.len() - tail].iter().copied().filter(|c| allowed(*c)).collect();
+            let at = |n: usize| b[..n].iter().map(|c| c.len_utf8()).sum::<usize>();
+            let (start, end) = (at(head), at(b.len() - tail));
+            let (value, sel) = if put.is_empty() {
+                (before.clone(), start..end)
+            } else {
+                (format!("{}{put}{}", &before[..start], &before[end..]), start + put.len()..start + put.len())
+            };
+            st.update(cx, |s, cx| {
+                s.set_value(value, window, cx);
+                s.set_selected_range(sel, cx);
+            });
+            if put.is_empty() {
+                return before;
+            }
+        }
+        let text = st.read(cx).value().to_string();
+        let kept = filter(&text);
+        if kept != text {
+            st.update(cx, |s, cx| s.set_value(kept.clone(), window, cx));
+        }
+        if let Some(e) = &mut self.ui.appearance_edit {
+            e.typed.insert(st.entity_id(), kept.clone());
+        }
+        kept
     }
 
     /// Apply the editor (✓).
@@ -1435,6 +1475,21 @@ fn rgb_u32(hex: u32) -> gpui_kit::Rgba {
 fn hex_input(text: &str) -> String {
     let kept: String = text.chars().filter(char::is_ascii_hexdigit).take(6).collect();
     if kept.len() == 6 { kept.to_ascii_uppercase() } else { kept }
+}
+
+/// The keys the hex field takes (live: others change nothing; six at most, the hex filter's cut).
+fn hex_allowed(c: char) -> bool {
+    c.is_ascii_hexdigit()
+}
+
+/// The keys an R / G / B field takes.
+fn channel_allowed(c: char) -> bool {
+    c.is_ascii_digit()
+}
+
+/// The keys the A field takes.
+fn alpha_allowed(c: char) -> bool {
+    c.is_ascii_digit() || c == '.'
 }
 
 /// An R / G / B field as typed (live): digits only ("1 in" → "1", "12.7" → "127"), 255 at most ("300" → "255").

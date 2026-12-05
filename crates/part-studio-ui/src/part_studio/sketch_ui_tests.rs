@@ -4366,6 +4366,43 @@ fn the_appearance_editors_fields_tab_and_enter_as_live(cx: &mut TestAppContext) 
     assert!(cx.update(|cx| view.read(cx).ui.appearance_edit.is_none()), "Enter closed the editor");
 }
 
+/// Live fa143-r-abc, -r-neg, -hex-invalid: a key a colour field refuses changes nothing, the text before it staying
+/// selected ("abc" over a selected 157: 157; "-5": 5; "GGGGGG" over the hex: it stays); a paste keeps its hex digits.
+#[gpui::test]
+fn a_colour_field_refuses_a_key_it_cannot_take(cx: &mut TestAppContext) {
+    let (window, view) = part_studio(cx, "appearance-refuse");
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_appearance(super::super::appearance::EditTarget::Parts(vec![]), w, cx))).unwrap();
+    draw(cx, window);
+    let field = |cx: &mut TestAppContext, i: usize| {
+        cx.update(|cx| {
+            let e = view.read(cx).ui.appearance_edit.as_ref().unwrap();
+            let f = [&e.hex, &e.channels[0]][i].read(cx);
+            (f.value().to_string(), f.selected_range())
+        })
+    };
+    let hex = field(cx, 0).0;
+    keys(cx, window, &["secondary-a", "g", "g"]);
+    assert_eq!(field(cx, 0), (hex.clone(), 0..6), "G refused: the hex stays, selected");
+    keys(cx, window, &["tab"]);
+    let r = field(cx, 1).0;
+    keys(cx, window, &["secondary-a", "a", "b", "c"]);
+    assert_eq!(field(cx, 1), (r.clone(), 0..r.len()), "letters refused: R stays, selected");
+    keys(cx, window, &["-", "5"]);
+    assert_eq!(field(cx, 1).0, "5", "- refused, 5 typed over the selection");
+    keys(cx, window, &["shift-tab"]);
+    cx.update_window(window, |_, w, cx| {
+        let e = view.read(cx).ui.appearance_edit.as_ref().unwrap().hex.clone();
+        e.update(cx, |s, cx| {
+            s.set_value("#0000ff", w, cx);
+            cx.emit(gpui_kit::component::input::InputEvent::Change);
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    assert_eq!(field(cx, 0).0, "0000FF", "a pasted # dropped, the hex digits kept");
+}
+
 /// Live workflow 28 (qa APPEARANCE-RGB-FIELD-SCROLL): R selected whole, 200 typed, Tab: the left field shows its
 /// start, "200", not the end it scrolled to while typing ("00").
 #[gpui::test]
