@@ -24,8 +24,10 @@
    a contact moves >3x the median, sections ball_section_deep(.., deep r). STATE: tool valid (128 sections, 1628 mm3),
    but the cut with it changes nothing (probe: result = input body) and without deep the cut "left the part open"
    (the edge's corner pokes out between a fold's coinciding sections). Tools take 13-26 s (dense rolling + crossings):
-   must drop well under live's 983 ms doc before landing. NEXT: find why the deep tool doesn't cut (tool vs body
-   overlap check; try deep only near folds; try k::boolean with fuzzy), then the patches, then speed.
+   must drop well under live's 983 ms doc before landing. 17:0x probe: tool and body overlap (edge points 0.5 mm in
+   classify Inside both) but OCCT common = 0 mm3 and cut = no-op (missed face intersections); 3 of 8 edge points are
+   OUTSIDE the tool (main-round stations): the closed loft twists somewhere. NEXT: check section start points /
+   orientation along the loop (dump secs to brep), try deep only near folds, then the patches, then speed.
    PROBE: ignored test tmpdbg_kh_edge (reads TMPDBG_DIR/body1.brep, writes body1.bin = 54 KB fixture candidate,
    ball_tools conic 4.5 rho 0.5 on the longest 2-distinct-face edge, k::cut, face areas); script core-scratch/kh/p9.sh
    (model-core lib, ~2 min), p7.sh (ops parity knifehandle + TMPDBG result lines), p10.sh (TMPDBG_SURVEY errors).
