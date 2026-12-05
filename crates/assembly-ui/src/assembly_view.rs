@@ -1031,6 +1031,14 @@ impl AssemblyView {
                 let ticked = s.dialog.read(cx).limits_on() && !s.dialog.read(cx).limits_typed() && s.editing.and_then(|id| self.effective_mate(id, cx)).is_some_and(|b| b.limits.is_empty());
                 opts.hold_values.extend(noshape_model::assembly::eval::mate_dofs(m.mate_type).iter().map(|(ix, _)| (m.id, *ix, noshape_model::assembly::eval::held_in_limits(&m, *ix, if ticked { 0.0 } else { v[*ix] }, &units))));
             }
+            // A crossed pair's free value stays where the preview had it (live pl134-limits-inverted s22: Planar X at 5 mm
+            // with the maximum typed at -5).
+            if let Some(last) = self.result.solved.mate_values.get(&m.id) {
+                let crossed: Vec<usize> = crossed.iter().filter_map(|k| noshape_model::assembly::eval::limit_index(k)).collect();
+                for h in opts.hold_values.iter_mut().filter(|h| h.0 == m.id && crossed.contains(&h.1)) {
+                    h.2 = last[h.1];
+                }
+            }
             match s.editing.and_then(|id| asm.mates.iter().position(|x| x.id == id)) {
                 Some(i) => asm.mates[i] = m,
                 None => asm.mates.push(m),
