@@ -8841,6 +8841,9 @@ pub fn within_edge_tolerance(parts: &[PartState], tol: f64) -> Vec<PartState> {
 /// 0.8113 / 2.4341 mm² in live where the exact arc length of live's own section (its G11 poles) gives 0.8131 / 2.4393.
 pub const LIVE_FREEFORM_AREA_SHORT: f64 = 0.0022;
 
+/// How far either way live's evArea of a sheet may be from its exact area (relative): see [`live_parts`].
+pub const LIVE_EVAREA_SHEET_BAND: f64 = 3e-4;
+
 /// A face's or edge's geometry as the parity suite counts it (Onshape's
 /// type names or ours): plane, cylinder, cone, sphere, torus; line, circle,
 /// ellipse; else other.
@@ -9025,7 +9028,13 @@ pub fn live_parts(line: &Value) -> Vec<PartState> {
             area: p["area"].as_f64(),
             volume_band: band(&p["volume_band"]),
             volume_high: p["volume_high"].as_f64(),
-            area_band: band(&p["area_band"]),
+            // A sheet's area from FeatureScript's evArea is approximate, either way of the exact one (c2-surf-workshop-knifehandle:
+            // Surface 2 reads 0.074 mm² above its exact 3648.374 mm² in Sweep 1 and 0.34 mm² above its exact trimmed 1485.338 in
+            // Mutual trim 1, the Handle 27 mm² (1.2e-3) below ours there): a band of 3e-4 each way (lead's ruling).
+            area_band: band(&p["area_band"]).or_else(|| {
+                let a = p["area"].as_f64().filter(|_| p["bodyType"].as_str() == Some("sheet") && p["areaFrom"].as_str() == Some("FS evArea"))?;
+                Some([a * (1.0 - LIVE_EVAREA_SHEET_BAND), a * (1.0 + LIVE_EVAREA_SHEET_BAND)])
+            }),
             bbox: f3(&p["bbox"]["min"]).zip(f3(&p["bbox"]["max"])).map(|(a, b)| [a, b]),
             // The UI fetch: its parts' centroids are massproperties' exact
             // [0, 0, 0] (no material), a sheet's none (its box the control

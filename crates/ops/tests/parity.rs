@@ -3785,6 +3785,19 @@ fn ui_fetch_surface_types_are_unknown() {
     assert_eq!(live_parts(&ui)[0].edge_types, None);
 }
 
+/// Live's evArea of a sheet is approximate either way: c2-surf-workshop-knifehandle's Mutual trim 1 Surface 2 reads
+/// 1485.679766 mm², 0.34 mm² above our exact 1485.338121 (OCCT's trim on both surfaces within 1e-10 m), within the
+/// sheet band; a solid's area so far off still differs.
+#[test]
+fn a_sheets_ev_area_is_held_both_ways() {
+    let line = |body: &str| json!({ "index": 29, "parts": [{ "name": "Surface 2", "bodyType": body, "faces": 1, "edges": 1, "vertices": 0, "area": 0.0014856797663114934, "areaFrom": "FS evArea" }] });
+    let ours = |body: &str, mm2: f64| vec![PartState { name: "Surface 2".into(), body_type: body.into(), faces: 1, edges: 1, vertices: 0, area: Some(mm2 * 1e-6), ..Default::default() }];
+    assert_eq!(differences(&live_parts(&line("sheet")), &ours("sheet", 1485.338121)), Vec::<String>::new());
+    assert_eq!(differences(&live_parts(&line("sheet")), &ours("sheet", 1486.02)), Vec::<String>::new());
+    assert_eq!(differences(&live_parts(&line("sheet")), &ours("sheet", 1485.1)).len(), 1);
+    assert_eq!(differences(&live_parts(&line("solid")), &ours("solid", 1485.338121)).len(), 1);
+}
+
 /// massproperties' [0, 0, 0] centroid of a part without a material isn't
 /// live's centroid, even when the part's box is about the origin
 /// (exercise-chino's Extrude 1, fetched through live's UI).
