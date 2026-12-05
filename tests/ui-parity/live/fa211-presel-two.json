@@ -1,6 +1,6 @@
 {
  "scenario": "fa211-presel-two",
- "recorded": "2026-12-05T13:03:55.791Z",
+ "recorded": "2026-12-05T17:15:33.135Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "e48153b1e49eafd34eb4a35b",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "7d28695fad76944a58c869dc",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -102,7 +102,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 25263,
+   "ti": 27864,
    "pointer": {
     "at": [
      1000,
@@ -111,7 +111,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 25268,
+   "tdown": 27872,
    "state": {
     "focus": {
      "kind": "none"
@@ -187,8 +187,8 @@
     },
     "measure": null
    },
-   "t": 27163,
-   "te": 27163
+   "t": 29799,
+   "te": 29799
   },
   {
    "step": 2,
@@ -198,7 +198,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 27163,
+   "ti": 29799,
    "state": {
     "focus": {
      "kind": "none"
@@ -274,8 +274,8 @@
     },
     "measure": null
    },
-   "t": 30520,
-   "te": 30520
+   "t": 33137,
+   "te": 33137
   },
   {
    "step": 3,
@@ -290,13 +290,13 @@
     }
    },
    "ok": true,
-   "ti": 30520,
-   "tmove": 30596,
+   "ti": 33137,
+   "tmove": 33189,
    "moves": 1,
    "hover": [
     "JHK"
    ],
-   "tdown": 31899,
+   "tdown": 34561,
    "at": [
     1173,
     482
@@ -395,8 +395,8 @@
      "panel": null
     }
    },
-   "t": 33912,
-   "te": 33912
+   "t": 36518,
+   "te": 36518
   },
   {
    "step": 4,
@@ -406,7 +406,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 33912,
+   "ti": 36518,
    "state": {
     "focus": {
      "kind": "none"
@@ -497,8 +497,8 @@
      "panel": null
     }
    },
-   "t": 36634,
-   "te": 36634
+   "t": 39239,
+   "te": 39239
   },
   {
    "step": 5,
@@ -514,13 +514,13 @@
     "mods": "shift"
    },
    "ok": true,
-   "ti": 36634,
-   "tmove": 36679,
+   "ti": 39239,
+   "tmove": 39287,
    "moves": 1,
    "hover": [
     "JHC"
    ],
-   "tdown": 38012,
+   "tdown": 40621,
    "at": [
     1145,
     521
@@ -624,8 +624,8 @@
      "panel": null
     }
    },
-   "t": 40061,
-   "te": 40061
+   "t": 42654,
+   "te": 42654
   },
   {
    "step": 6,
@@ -635,7 +635,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 40061,
+   "ti": 42654,
    "state": {
     "focus": {
      "kind": "none"
@@ -731,8 +731,8 @@
      "panel": null
     }
    },
-   "t": 42617,
-   "te": 42617
+   "t": 45171,
+   "te": 45171
   },
   {
    "step": 7,
@@ -747,13 +747,13 @@
     }
    },
    "ok": true,
-   "ti": 42617,
-   "tmove": 42662,
+   "ti": 45171,
+   "tmove": 45210,
    "moves": 1,
    "hover": [
     "JHK"
    ],
-   "tdown": 44214,
+   "tdown": 46730,
    "at": [
     1173,
     482
@@ -887,8 +887,8 @@
      "panel": null
     }
    },
-   "t": 46296,
-   "te": 46296
+   "t": 48785,
+   "te": 48785
   },
   {
    "step": 8,
@@ -898,7 +898,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 46296,
+   "ti": 48785,
    "state": {
     "focus": {
      "kind": "none"
@@ -1024,58 +1024,103 @@
      "panel": null
     }
    },
-   "t": 49047,
-   "te": 49047
+   "t": 51606,
+   "te": 51606
   },
   {
    "step": 9,
    "do": {
     "do": "click",
     "on": {
-     "menu": "Add appearance to face\u2026"
+     "menu": "Add appearance to 2 faces\u2026"
     }
    },
-   "ok": false,
-   "ti": 49047,
-   "error": "target not found: {\"menu\":\"Add appearance to face\u2026\"}",
+   "ok": true,
+   "ti": 51606,
+   "tmove": 51657,
+   "moves": 2,
+   "tdown": 52707,
+   "at": [
+    1285,
+    529
+   ],
+   "atExact": [
+    1285,
+    529
+   ],
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces or features"
     },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "context-menu",
-     "rows": [
-      "Edit Extrude 1\u2026",
-      "Edit Sketch 1\u2026",
-      "Show dimensions",
-      "Show dependencies of Extrude 1\u2026",
-      "Hide Part 1",
-      "Isolate\u2026",
-      "Make transparent\u2026",
-      "Section view\u2026",
-      "Copy Part 1",
-      "Create Drawing of Part 1\u2026",
-      "Export\u2026",
-      "Where used for Part 1\u2026",
-      "Clear selection",
-      "Select",
-      "Select other\u2026",
-      "Add comment",
-      "Zoom to fit",
-      "Zoom to selection",
-      "View normal to",
-      "Delete Part 1\u2026",
-      "Delete Extrude 1",
-      "Assign material for Part 1\u2026",
-      "Edit appearance for Part 1\u2026",
-      "Add appearance to 2 faces\u2026"
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
      ],
-     "highlighted": 21,
-     "disabled": []
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "9DCFED"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "157"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "207"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "237"
+      }
+     ],
+     "error": null,
+     "ok": null
     },
+    "dialogs": [
+     {
+      "title": "Face appearance 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Faces or features",
+        "kind": "query",
+        "items": [
+         "Face of Extrude 1",
+         "Face of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
     "selection": {
      "count": 2,
      "items": [
@@ -1163,8 +1208,8 @@
      "panel": null
     }
    },
-   "t": 50931,
-   "te": 50931
+   "t": 55535,
+   "te": 55535
   },
   {
    "step": 10,
@@ -1174,45 +1219,80 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 50931,
+   "ti": 55535,
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces or features"
     },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "context-menu",
-     "rows": [
-      "Edit Extrude 1\u2026",
-      "Edit Sketch 1\u2026",
-      "Show dimensions",
-      "Show dependencies of Extrude 1\u2026",
-      "Hide Part 1",
-      "Isolate\u2026",
-      "Make transparent\u2026",
-      "Section view\u2026",
-      "Copy Part 1",
-      "Create Drawing of Part 1\u2026",
-      "Export\u2026",
-      "Where used for Part 1\u2026",
-      "Clear selection",
-      "Select",
-      "Select other\u2026",
-      "Add comment",
-      "Zoom to fit",
-      "Zoom to selection",
-      "View normal to",
-      "Delete Part 1\u2026",
-      "Delete Extrude 1",
-      "Assign material for Part 1\u2026",
-      "Edit appearance for Part 1\u2026",
-      "Add appearance to 2 faces\u2026"
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
      ],
-     "highlighted": 21,
-     "disabled": []
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "9DCFED"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "157"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "207"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "237"
+      }
+     ],
+     "error": null,
+     "ok": null
     },
+    "dialogs": [
+     {
+      "title": "Face appearance 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Faces or features",
+        "kind": "query",
+        "items": [
+         "Face of Extrude 1",
+         "Face of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
     "selection": {
      "count": 2,
      "items": [
@@ -1300,8 +1380,8 @@
      "panel": null
     }
    },
-   "t": 54242,
-   "te": 54242,
+   "t": 58894,
+   "te": 58894,
    "liveRead": [
     {
      "read": "errdump",
@@ -1318,7 +1398,207 @@
     },
     {
      "read": "dlgdom",
-     "result": null
+     "result": {
+      "text": "Face appearance 1 Faces or features Face of Extrude 1 \u00d7 Face of Extrude 1 \u00d7 Palette Mixer A # R G B Custom colors",
+      "arr": [],
+      "items": [
+       [
+        "div",
+        "ns-dialog-title-container",
+        "Face appearance 1"
+       ],
+       [
+        "span",
+        "ns-dialog-title disable-user-select",
+        "Face appearance 1"
+       ],
+       [
+        "div",
+        "appearance-parameter-input appearance-dialog-section",
+        "Faces or features Face of Extrude 1 \u00d7 Face of Extrude 1 \u00d7"
+       ],
+       [
+        "ul",
+        "ns-parameter-list",
+        "Faces or features Face of Extrude 1 \u00d7 Face of Extrude 1 \u00d7"
+       ],
+       [
+        "osx-parameter-list-view",
+        "",
+        "Faces or features Face of Extrude 1 \u00d7 Face of Extrude 1 \u00d7"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Faces or features Face of Extrude 1 \u00d7 Face of Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Faces or features Face of Extrude 1 \u00d7 Face of Extrude 1 \u00d7"
+       ],
+       [
+        "osx-query-list-parameter",
+        "ng-star-inserted",
+        "Faces or features Face of Extrude 1 \u00d7 Face of Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
+        "Faces or features Face of Extrude 1 \u00d7 Face of Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-row os-grow ng-star-inserted",
+        "Faces or features Face of Extrude 1 \u00d7 Face of Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
+        "Faces or features Face of Extrude 1 \u00d7 Face of Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Faces or features"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow os-param-query-list-small-label",
+        "Faces or features"
+       ],
+       [
+        "li",
+        "os-param-selection-list-entry ng-star-inserted",
+        "Face of Extrude 1 \u00d7"
+       ],
+       [
+        "span",
+        "os-selection-item-line",
+        "Face of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text",
+        "Face of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
+       ],
+       [
+        "li",
+        "os-param-selection-list-entry ng-star-inserted",
+        "Face of Extrude 1 \u00d7"
+       ],
+       [
+        "span",
+        "os-selection-item-line",
+        "Face of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text",
+        "Face of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
+       ],
+       [
+        "div",
+        "appearance-dialog-section-container",
+        "Palette Mixer A # R G B Custom colors"
+       ],
+       [
+        "div",
+        "ns-feature-parameter ns-boolean-enum-control os-dialog-tab-group",
+        "Palette Mixer"
+       ],
+       [
+        "div",
+        "ns-horizontal-enum-control-text os-dialog-tab selected",
+        "Palette"
+       ],
+       [
+        "div",
+        "ns-horizontal-enum-control-text os-dialog-tab",
+        "Mixer"
+       ],
+       [
+        "div",
+        "",
+        "A # R G B"
+       ],
+       [
+        "div",
+        "appearance-input-field",
+        "A"
+       ],
+       [
+        "label",
+        "",
+        "A"
+       ],
+       [
+        "div",
+        "appearance-input-field",
+        "#"
+       ],
+       [
+        "label",
+        "",
+        "#"
+       ],
+       [
+        "div",
+        "appearance-input-field",
+        "R"
+       ],
+       [
+        "label",
+        "",
+        "R"
+       ],
+       [
+        "div",
+        "appearance-input-field",
+        "G"
+       ],
+       [
+        "label",
+        "",
+        "G"
+       ],
+       [
+        "div",
+        "appearance-input-field",
+        "B"
+       ],
+       [
+        "label",
+        "",
+        "B"
+       ],
+       [
+        "div",
+        "",
+        "Custom colors"
+       ],
+       [
+        "div",
+        "ns-feature-parameter ns-feature-length",
+        "Custom colors"
+       ],
+       [
+        "label",
+        "",
+        "Custom colors"
+       ]
+      ]
+     }
     }
    ]
   },
@@ -1329,46 +1609,81 @@
     "name": "presel"
    },
    "ok": true,
-   "ti": 57967,
+   "ti": 62593,
    "shot": "/root/live-scratch/uipshots/fa211-presel-two-presel.png",
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces or features"
     },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "context-menu",
-     "rows": [
-      "Edit Extrude 1\u2026",
-      "Edit Sketch 1\u2026",
-      "Show dimensions",
-      "Show dependencies of Extrude 1\u2026",
-      "Hide Part 1",
-      "Isolate\u2026",
-      "Make transparent\u2026",
-      "Section view\u2026",
-      "Copy Part 1",
-      "Create Drawing of Part 1\u2026",
-      "Export\u2026",
-      "Where used for Part 1\u2026",
-      "Clear selection",
-      "Select",
-      "Select other\u2026",
-      "Add comment",
-      "Zoom to fit",
-      "Zoom to selection",
-      "View normal to",
-      "Delete Part 1\u2026",
-      "Delete Extrude 1",
-      "Assign material for Part 1\u2026",
-      "Edit appearance for Part 1\u2026",
-      "Add appearance to 2 faces\u2026"
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
      ],
-     "highlighted": 21,
-     "disabled": []
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "9DCFED"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "157"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "207"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "237"
+      }
+     ],
+     "error": null,
+     "ok": null
     },
+    "dialogs": [
+     {
+      "title": "Face appearance 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Faces or features",
+        "kind": "query",
+        "items": [
+         "Face of Extrude 1",
+         "Face of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
     "selection": {
      "count": 2,
      "items": [
@@ -1456,8 +1771,8 @@
      "panel": null
     }
    },
-   "t": 60010,
-   "te": 60010
+   "t": 64625,
+   "te": 64625
   },
   {
    "step": 12,
@@ -1467,47 +1782,98 @@
      "field": "#"
     }
    },
-   "ok": false,
-   "ti": 60010,
-   "error": "target not found: {\"field\":\"#\"}",
+   "ok": true,
+   "ti": 64625,
+   "tmove": 64666,
+   "moves": 1,
+   "tdown": 64953,
+   "at": [
+    288,
+    413
+   ],
+   "atExact": [
+    288,
+    412.828125
+   ],
    "state": {
     "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "context-menu",
-     "rows": [
-      "Edit Extrude 1\u2026",
-      "Edit Sketch 1\u2026",
-      "Show dimensions",
-      "Show dependencies of Extrude 1\u2026",
-      "Hide Part 1",
-      "Isolate\u2026",
-      "Make transparent\u2026",
-      "Section view\u2026",
-      "Copy Part 1",
-      "Create Drawing of Part 1\u2026",
-      "Export\u2026",
-      "Where used for Part 1\u2026",
-      "Clear selection",
-      "Select",
-      "Select other\u2026",
-      "Add comment",
-      "Zoom to fit",
-      "Zoom to selection",
-      "View normal to",
-      "Delete Part 1\u2026",
-      "Delete Extrude 1",
-      "Assign material for Part 1\u2026",
-      "Edit appearance for Part 1\u2026",
-      "Add appearance to 2 faces\u2026"
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "9DCFED",
+     "selection": [
+      3,
+      3
      ],
-     "highlighted": 21,
-     "disabled": []
+     "all": false
     },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "9DCFED"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "157"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "207"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "237"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Face appearance 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Faces or features",
+        "kind": "query",
+        "items": [
+         "Face of Extrude 1",
+         "Face of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
     "selection": {
      "count": 2,
      "items": [
@@ -1595,8 +1961,8 @@
      "panel": null
     }
    },
-   "t": 61932,
-   "te": 61932
+   "t": 66892,
+   "te": 66892
   },
   {
    "step": 13,
@@ -1605,55 +1971,94 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 61932,
+   "ti": 66892,
    "pointer": {
     "at": [
-     1172,
-     482
+     288,
+     412
     ],
-    "hover": [
-     "JHD"
-    ],
-    "element": "ul.context-menu-list.contextmenu-list"
+    "hover": [],
+    "element": "input#hex-input.appearance-input.name-text"
    },
    "state": {
     "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "context-menu",
-     "rows": [
-      "Edit Extrude 1\u2026",
-      "Edit Sketch 1\u2026",
-      "Show dimensions",
-      "Show dependencies of Extrude 1\u2026",
-      "Hide Part 1",
-      "Isolate\u2026",
-      "Make transparent\u2026",
-      "Section view\u2026",
-      "Copy Part 1",
-      "Create Drawing of Part 1\u2026",
-      "Export\u2026",
-      "Where used for Part 1\u2026",
-      "Clear selection",
-      "Select",
-      "Select other\u2026",
-      "Add comment",
-      "Zoom to fit",
-      "Zoom to selection",
-      "View normal to",
-      "Delete Part 1\u2026",
-      "Delete Extrude 1",
-      "Assign material for Part 1\u2026",
-      "Edit appearance for Part 1\u2026",
-      "Add appearance to 2 faces\u2026"
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "9DCFED",
+     "selection": [
+      0,
+      6
      ],
-     "highlighted": 21,
-     "disabled": []
+     "all": true
     },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "9DCFED"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "157"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "207"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "237"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Face appearance 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Faces or features",
+        "kind": "query",
+        "items": [
+         "Face of Extrude 1",
+         "Face of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
     "selection": {
      "count": 2,
      "items": [
@@ -1741,8 +2146,8 @@
      "panel": null
     }
    },
-   "t": 63865,
-   "te": 63865
+   "t": 68722,
+   "te": 68722
   },
   {
    "step": 14,
@@ -1751,14 +2156,85 @@
     "text": "FF0000"
    },
    "ok": true,
-   "ti": 63865,
-   "tdown": 63865,
+   "ti": 68722,
+   "tdown": 68722,
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "FF0000",
+     "selection": [
+      6,
+      6
+     ],
+     "all": false
     },
-    "dialog": null,
-    "dialogs": [],
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "FF0000"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "255"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "0"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "0"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Face appearance 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Faces or features",
+        "kind": "query",
+        "items": [
+         "Face of Extrude 1",
+         "Face of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
     "panels": null,
     "list": null,
     "selection": {
@@ -1804,7 +2280,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -1848,8 +2324,8 @@
      "panel": null
     }
    },
-   "t": 66593,
-   "te": 66593
+   "t": 71225,
+   "te": 71225
   },
   {
    "step": 15,
@@ -1858,25 +2334,93 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 66593,
+   "ti": 71225,
    "pointer": {
     "at": [
-     1172,
-     482
+     288,
+     412
     ],
-    "hover": [
-     "JHK"
-    ],
-    "element": "canvas#canvas"
+    "hover": [],
+    "element": "input#hex-input.appearance-input.name-text"
    },
-   "tdown": 66599,
+   "tdown": 71231,
    "state": {
     "focus": {
-     "kind": "other",
-     "tag": "button"
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "255",
+     "selection": [
+      0,
+      3
+     ],
+     "all": true
     },
-    "dialog": null,
-    "dialogs": [],
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "FF0000"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "255"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "0"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "0"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Face appearance 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Faces or features",
+        "kind": "query",
+        "items": [
+         "Face of Extrude 1",
+         "Face of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
     "panels": null,
     "list": null,
     "selection": {
@@ -1922,7 +2466,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -1966,8 +2510,8 @@
      "panel": null
     }
    },
-   "t": 68494,
-   "te": 68494
+   "t": 73091,
+   "te": 73091
   },
   {
    "step": 16,
@@ -1977,14 +2521,84 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 68494,
+   "ti": 73091,
    "state": {
     "focus": {
-     "kind": "other",
-     "tag": "button"
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "255",
+     "selection": [
+      0,
+      3
+     ],
+     "all": true
     },
-    "dialog": null,
-    "dialogs": [],
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "FF0000"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "255"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "0"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "0"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Face appearance 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Faces or features",
+        "kind": "query",
+        "items": [
+         "Face of Extrude 1",
+         "Face of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
     "panels": null,
     "list": null,
     "selection": {
@@ -2030,7 +2644,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -2074,8 +2688,8 @@
      "panel": null
     }
    },
-   "t": 72180,
-   "te": 72180
+   "t": 76701,
+   "te": 76701
   },
   {
    "step": 17,
@@ -2085,11 +2699,19 @@
      "button": "ok"
     }
    },
-   "ok": false,
-   "ti": 72180,
-   "via": "view-cube menu",
-   "tdown": 72256,
-   "error": "target not found: {\"button\":\"ok\"}",
+   "ok": true,
+   "ti": 76701,
+   "tmove": 76748,
+   "moves": 1,
+   "tdown": 77087,
+   "at": [
+    424,
+    93
+   ],
+   "atExact": [
+    424,
+    93
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -2099,19 +2721,8 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHK"
-      },
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
+     "count": 0,
+     "items": []
     },
     "features": {
      "rows": [
@@ -2129,9 +2740,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 1"
@@ -2141,7 +2752,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -2174,19 +2785,10 @@
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
-    "measure": {
-     "readout": [
-      {
-       "name": "Perp planes angle",
-       "value": "90.000",
-       "units": "deg"
-      }
-     ],
-     "panel": null
-    }
+    "measure": null
    },
-   "t": 75980,
-   "te": 75980
+   "t": 79087,
+   "te": 79087
   },
   {
    "step": 18,
@@ -2195,7 +2797,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 75980,
+   "ti": 79087,
    "state": {
     "focus": {
      "kind": "none"
@@ -2205,19 +2807,8 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHK"
-      },
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
+     "count": 0,
+     "items": []
     },
     "features": {
      "rows": [
@@ -2235,9 +2826,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 1"
@@ -2247,7 +2838,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -2280,19 +2871,10 @@
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
-    "measure": {
-     "readout": [
-      {
-       "name": "Perp planes angle",
-       "value": "90.000",
-       "units": "deg"
-      }
-     ],
-     "panel": null
-    }
+    "measure": null
    },
-   "t": 80326,
-   "te": 80326
+   "t": 83418,
+   "te": 83418
   },
   {
    "step": 19,
@@ -2302,7 +2884,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 80326,
+   "ti": 83418,
    "state": {
     "focus": {
      "kind": "none"
@@ -2312,19 +2894,8 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHK"
-      },
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
+     "count": 0,
+     "items": []
     },
     "features": {
      "rows": [
@@ -2342,9 +2913,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 1"
@@ -2354,7 +2925,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -2387,19 +2958,10 @@
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
-    "measure": {
-     "readout": [
-      {
-       "name": "Perp planes angle",
-       "value": "90.000",
-       "units": "deg"
-      }
-     ],
-     "panel": null
-    }
+    "measure": null
    },
-   "t": 84186,
-   "te": 84186,
+   "t": 87232,
+   "te": 87232,
    "liveRead": [
     {
      "read": "appear",
@@ -2417,7 +2979,18 @@
           -1,
           0,
           400,
-          "none"
+          [
+           255,
+           0,
+           0,
+           1,
+           [
+            "alpha",
+            "blue",
+            "green",
+            "red"
+           ]
+          ]
          ],
          [
           20,
@@ -2437,7 +3010,18 @@
           0,
           1,
           1200,
-          "none"
+          [
+           255,
+           0,
+           0,
+           1,
+           [
+            "alpha",
+            "blue",
+            "green",
+            "red"
+           ]
+          ]
          ],
          [
           40,
@@ -2567,7 +3151,7 @@
     "name": "ok"
    },
    "ok": true,
-   "ti": 92283,
+   "ti": 95216,
    "shot": "/root/live-scratch/uipshots/fa211-presel-two-ok.png",
    "state": {
     "focus": {
@@ -2578,19 +3162,8 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHK"
-      },
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
+     "count": 0,
+     "items": []
     },
     "features": {
      "rows": [
@@ -2608,9 +3181,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 1"
@@ -2620,7 +3193,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -2653,20 +3226,11 @@
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
-    "measure": {
-     "readout": [
-      {
-       "name": "Perp planes angle",
-       "value": "90.000",
-       "units": "deg"
-      }
-     ],
-     "panel": null
-    }
+    "measure": null
    },
-   "t": 94430,
-   "te": 94430
+   "t": 97194,
+   "te": 97194
   }
  ],
- "t0_epoch_ms": 1796475810612
+ "t0_epoch_ms": 1796490905361
 }

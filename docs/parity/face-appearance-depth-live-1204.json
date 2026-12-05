@@ -1,5 +1,5 @@
 {
- "source": "live 2026-12-04 12:25-12:35 UTC, depth batch 143 (Face appearance on block's top face (20,15,10), opened by the face's context menu \u203a Add appearance to face\u2026; each value typed then Tab, read back from the dialog's A/#/R/G/B fields; after \u2713 every face's appearance read by FeatureScript getProperty APPEARANCE, rgb 0-255, alpha 0-1); start block; live 2026-12-05 12:54-13:05 UTC, depth batch 211 (Escape and Enter, two faces, the same face twice, two preselected faces, alpha, RGB to hex, 8-digit hex, decimal R, Extrude and Fillet after; start block)",
+ "source": "live 2026-12-04 12:25-12:35 UTC, depth batch 143 (Face appearance on block's top face (20,15,10), opened by the face's context menu \u203a Add appearance to face\u2026; each value typed then Tab, read back from the dialog's A/#/R/G/B fields; after \u2713 every face's appearance read by FeatureScript getProperty APPEARANCE, rgb 0-255, alpha 0-1); start block; live 2026-12-05 12:54-13:05 UTC, depth batch 211 (Escape and Enter, two faces, the same face twice, two preselected faces, alpha, RGB to hex, 8-digit hex, decimal R, Extrude and Fillet after; start block); live 2026-12-05 retakes 17:15-17:32 UTC: Edit face appearance\u2026 on a red face, Add appearance to 2 faces\u2026",
  "takes": {
   "fa143-hex-invalid": "GGGGGG in # is refused: Tab puts back 9DCFED (R 157 G 207 B 237), no red field; \u2713 gives the face the default 157,207,237, alpha 1",
   "fa143-hex-short": "F00 stays in # as typed but R/G/B keep 157/207/237 (no 3-digit expansion); \u2713 gives the face 157,207,237",
@@ -17,8 +17,8 @@
   "fa211-escape-new": "# FF0000 typed sets R 255, G 0, B 0 in the dialog; Escape adds nothing (no appearance on any face)",
   "fa211-enter": "Enter commits: the top face (1200 mm\u00b2) gets 255, 0, 0, alpha 1",
   "fa211-two-faces": "two appearances: the top face 255, 0, 0 and the front face (400 mm\u00b2, normal -y) 0, 255, 0",
-  "fa211-same-face-twice": "after the top face is red its context menu no longer has Add appearance to face\u2026: it ends with Edit appearance for Part 1\u2026 and Edit face appearance\u2026; the top face stays 255, 0, 0, one appearance",
-  "fa211-presel-two": "with the top and front faces selected the context menu says Add appearance to 2 faces\u2026 (no Add appearance to face\u2026, no New sketch or Extrude rows) and the measure readout shows Perp planes angle 90.000 deg; no appearance was added",
+  "fa211-same-face-twice": "After the top face is red, its context menu \u203a Edit face appearance\u2026 reopens Face appearance 1 with the face and A 1.00, # FF0000 (R 255, G 0, B 0). Picking blue and \u2713 makes the face 0, 0, 255. It is still one appearance, with no second feature.",
+  "fa211-presel-two": "With the top and front faces selected, the context menu \u203a Add appearance to 2 faces\u2026 opens Face appearance 1 with both faces and the default # 9DCFED, A 1.00. Red and \u2713 colour both faces 255, 0, 0.",
   "fa211-alpha-half": "A 0.5 stays 0.5 in the field; the top face gets 255, 0, 0 with alpha 0.498",
   "fa211-g-b": "R 0, G 128, B 64 make # 008040; the top face gets 0, 128, 64",
   "fa211-hex-8": "# FF000080 reads back FF0000 with A 1.00 (the extra two digits are dropped); the top face gets 255, 0, 0, alpha 1",

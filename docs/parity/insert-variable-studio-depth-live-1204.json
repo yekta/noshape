@@ -1,5 +1,5 @@
 {
- "source": "live 2026-12-04 13:01-13:20 UTC, depth batch 145 (Insert Variable Studio on vs-two: Part Studio 1 with Extrude 1 at 10 mm on a 40x30 rectangle; Variable Studio 1 width 40 mm, height 30 mm, count 4; Variable Studio 2 depth 5 mm, width 60 mm; the part's height read by API after \u2713); live 2026-12-05 14:40-15:00 UTC, depth batch 214 (Move down, Move up then undo, table Rename, Remove reference undone, tab Delete confirmed, tab Rename, an expression and a renamed variable in the source, inches, a decimal count)",
+ "source": "live 2026-12-04 13:01-13:20 UTC, depth batch 145 (Insert Variable Studio on vs-two: Part Studio 1 with Extrude 1 at 10 mm on a 40x30 rectangle; Variable Studio 1 width 40 mm, height 30 mm, count 4; Variable Studio 2 depth 5 mm, width 60 mm; the part's height read by API after \u2713); live 2026-12-05 14:40-15:00 UTC, depth batch 214 (Move down, Move up then undo, table Rename, Remove reference undone, tab Delete confirmed, tab Rename, an expression and a renamed variable in the source, inches, a decimal count); live 2026-12-05 batch 214 retakes 17:15-17:32 UTC: both table menus, Edit reference\u2026",
  "takes": {
   "vi145-ps-width": "Depth reads #width and the part is 40 mm tall (Variable Studio 1's width)",
   "vi145-ps-shadow-moveup": "with Variable Studio 2 moved above Variable Studio 1, #width gives 40 mm: the studio lower in the Variable table wins",
@@ -22,6 +22,8 @@
   "vi214-source-expr": "with Variable Studio 1's width = #height + 5 mm (width's row is above height's), #width in Part Studio 1 is unknown: the Create variable box opens and the part stays 10 mm",
   "vi214-source-rename-var": "after width is renamed w2 in Variable Studio 1, Extrude 1 (Depth #width) stays OK and the part stays 40 mm",
   "vi214-units": "#width / 2 + 1 in gives 45.4 mm",
-  "vi214-count-decimal": "count 2.5 is accepted (Number); #count * 10 mm gives 25 mm"
+  "vi214-count-decimal": "count 2.5 is accepted (Number); #count * 10 mm gives 25 mm",
+  "vi214-table-menu-two": "With Variable Studio 2 inserted below Variable Studio 1, Variable Studio 2's \u22ef menu lists Copy table, Rename, Switch to Variable Studio 2, Move up, Collapse all tables, Edit reference\u2026, Remove reference. Variable Studio 1's menu lists Copy table, Rename, Switch to Variable Studio 1, Move down, Collapse all tables.",
+  "vi214-edit-reference": "Variable Studio 2's \u22ef \u203a Edit reference\u2026 opens Update Variable Studio (tabs Current document and Other documents, and Search Variable Studios). The tree shows Variable Studio 2 checked, with its depth and width unchecked. Escape closes it, and both tables and Extrude 1 are unchanged."
  }
 }

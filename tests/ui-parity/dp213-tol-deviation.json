@@ -1,6 +1,6 @@
 {
  "name": "dp213-tol-deviation",
- "about": "Dimension palette (block-drawing's 1.575 in Front-view dimension, double-clicked): Tolerance Deviation (its default values), click away. Live: Tolerance Deviation picked leaves the stored tolerance None (dimtol false) after the click away",
+ "about": "Dimension palette (block-drawing's 1.575 in Front-view dimension, double-clicked): Tolerance Deviation (its default values), click away. Live: After Tolerance Deviation is picked and the palette is clicked away from, the tolerance is stored as type Deviation (dimtol true), upper 1e-09 and lower 1e-08, precision 3. The value still shows 1.575.",
  "area": "drawing",
  "source": "live: depth batch 213 (Dimension palette, 2), 2026-12-05",
  "start": "block-drawing",
