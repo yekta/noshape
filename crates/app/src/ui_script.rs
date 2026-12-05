@@ -846,14 +846,16 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
             let asm = ws.update(cx, |w, _| w.active_assembly()).ok().flatten();
             let drw = ws.update(cx, |w, _| w.active_drawing()).ok().flatten();
             let fsv = ws.update(cx, |w, _| w.active_feature_studio()).ok().flatten();
-            // A checkbox step's `set` already shown: live's runner leaves it unclicked (mt102-edge s7: Merge off).
+            // A checkbox step's `set` already shown: live's runner leaves it unclicked (mt102-edge s7: Merge off) but
+            // points at it (df144-enter s14: its tooltip up).
             let set = target.get("checkbox").and_then(Value::as_str).zip(target.get("set").and_then(Value::as_bool));
             let already = match set {
                 Some((label, on)) if what == "click" => checkbox_checked(&read(cx).await, label) == Some(on),
                 _ => false,
             };
+            let what = if already { "hover" } else { what };
             // The pointer's target, before the match (a click, double click, right click or hover).
-            let found = if !already && matches!(what, "click" | "dblclick" | "rclick" | "hover") {
+            let found = if matches!(what, "click" | "dblclick" | "rclick" | "hover") {
                 let mut found = cx.update(|_, cx| fsv.as_ref().and_then(|v| v.read(cx).ui_target_point(&target, cx)).unwrap_or_else(|| locate(&target, &ps, &asm, &drw, cx))).unwrap_or_else(|e| Err(e.to_string()));
                 // A row out of its list's drawn rows is wheeled into view, down then up, as live's runner scrolls to
                 // it (qa RUNNER-ROW-SCROLL-INTO-VIEW: the 27-row measure-matrix start); the feature list, then the Parts
@@ -879,7 +881,6 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 Err(String::new())
             };
             let result: Result<(), String> = match what {
-                _ if already => Ok(()),
                 "click" | "dblclick" | "rclick" | "hover" => match found {
                     Ok(mut at) => {
                         // A control below its list's fold is wheeled into view first, as a browser's click scrolls to
