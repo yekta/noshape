@@ -4033,6 +4033,11 @@ fn crossed_limits_turn_the_title_red_on_enter(cx: &mut TestAppContext) {
         let limits: Vec<Value> = d["fields"].as_array().into_iter().flatten().filter(|f| f["label"] == "" && f["kind"] == "number").map(|f| f["state"].clone()).collect();
         json!([d["titleState"], limits, d["ok"]])
     });
+    let poses = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["assembly"]["instances"].as_array().unwrap().iter().map(|i| i["transform"].clone()).collect::<Vec<_>>());
+    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.run_until_parked();
+    let before = poses(cx);
+    assert!(before.iter().any(|t| t[3] != 0.0 || t[7] != 0.0 || t[11] != 0.0), "the preview moved a part, no limits yet: {before:?}");
     cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| {
         d.type_limit("z", false, "5", true, w, cx);
         d.type_limit("z", true, "-5", false, w, cx);
@@ -4041,7 +4046,11 @@ fn crossed_limits_turn_the_title_red_on_enter(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(title(cx), json!(["ok", ["ok", "ok"], "enabled"]), "typed, not applied");
     cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.type_limit("z", true, "-5", true, w, cx))).unwrap();
+    cx.executor().advance_clock(std::time::Duration::from_millis(100));
     cx.run_until_parked();
+    assert_eq!(poses(cx), before, "the preview as without limits (live s8 and s22: Part 2 at (-45, 10, 10) both)");
+    let solved_limits = cx.update(|cx| view.read(cx).effective(cx).and_then(|(a, _)| a.mates.last().map(|m| m.limits.iter().map(|(k, _)| k.clone()).collect::<Vec<_>>())));
+    assert_eq!(solved_limits, Some(vec![]), "the preview solves the mate without its crossed limits");
     assert_eq!(title(cx), json!(["error", ["error", "error"], "disabled"]), "on Enter, both limits pink and ✓ off (live pl134-limits-inverted s22)");
 }
 

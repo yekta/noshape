@@ -992,8 +992,11 @@ impl AssemblyView {
         }
         let mut opts = SolveOptions::default();
         if let Some(s) = &self.mate
-            && let Some(m) = s.dialog.read(cx).to_mate(cx)
+            && let Some(mut m) = s.dialog.read(cx).to_mate(cx)
         {
+            // Crossed limits leave the preview where it was (live pl134/sl134-limits-inverted s22).
+            let crossed = s.dialog.read(cx).crossed_limits();
+            m.limits.retain(|(k, _)| !crossed.contains(&k.as_str()));
             let fixed = |id: InstanceId| asm.instance(id).is_some_and(|i| i.fixed);
             // One of two free parts stays put (until Solve solves every
             // mate): for a new mate the one live keeps (`new_mate_stays`),
