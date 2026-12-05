@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-04 23:12 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-05 00:42 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,29 +32,23 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-51 (12-04 23:12)
-- P0 e39bb5a1 landed (47c6dd0ffe); Windows CI run 47412973932 green incl. feel::a_shown_sketch_curve_reaches_6_75 (lead told).
-  vibex8 psui-p0 target can go (rm ~/agents/psui-p0/target).
-- QUEUED f3b2ac43 (cl100/ec73/fl47 + ui_script field->checkbox), r88 15/15. Not on main at 23:12: the lead reports failures.
-- psui worktree stack on top (not landed): a9f92615c3 MATERIAL-SEARCH-ESCAPE, 971ade58cd + fixup 0e91a5157d
-  LIMIT-RED-WHILE-TYPING (autosquash: `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash origin/main`), f2c3c6a767
-  TAG-HEADER-TOOLTIP, 0d000b0a5f DRW-VIEW-PROPS-FIELDS + DRW-VIEW-SCALE-ON-OK (ops full e2e 534 ok), 6854ae2461
-  TAG-FORM-RELATED-ROW (live answered: tg166-*, on main; Tag row lit while Part to add holds a part; in-session pick
-  lights the Tag not Extrude 1; reopened lights both till changed: EditSession.tag_part_at_open).
-- UNCOMMITTED (tests fx1 on vibex8: /root/psui-scratch/fx1.log, script fx1.sh; commit on their own when green):
-  assembly ui_fields crossed limits "state":"error" (pl134/sl134 s22) + test; feature_dialog/ui_state.rs ui_focus null
-  label for a companion value (mf132-up-to-face-offset s21); drawing_ui_state.rs leaves preview-only scale labels out
-  of annotations (vp136-scale-ratio s8, -suppress-alignment s18) + test; drawing_props.rs vp-orient pick on a
-  projected view clears the selection (vp136-projected-orientation s5).
-- Then: rebase on origin/main, replay `r65 10 fx` on vibex9 (list ~/tmp/psui/list-fx.txt there: the 7 dp diffs,
-  tg130-form-parts, tg166 x6, tg110-align-point/-suppress/-form-add-flat), land, TICKETS (mark DRW-VIEW-PROPS-FIELDS,
-  DRW-VIEW-SCALE-ON-OK, MOVE-FACE-UP-TO-OFFSET-CHECKBOX, MATERIAL-SEARCH-ESCAPE, LIMIT-RED-WHILE-TYPING,
-  TAG-HEADER-TOOLTIP, TAG-FORM-RELATED-ROW), report to the lead.
-- r89 (vibex9 23:07, before the fixes above): ma127 x12 + tg130-header-empty + tg list all match but: tg110-align-point
-  s9 (vertex click (60,40,0) no longer empties Sketch profile: ours ok, live error; was fixed 12-03, maybe a regression
-  from main or the P0 line reach), tg110-suppress s17 (context menu row 2: live "Add selection to folder…", ours "Edit
-  Sketch 1…"), tg110-form-add-flat s16 (focus: live Sketch for flat view, ours Form origin mate connector). Check
-  them in the fx replay; diagnose if they persist. vp136-orientation-iso s5 EDGE: left (lead).
-- Lead: leave the scale-on-OK dropdown click-through as is.
-- Mac slot was queued 30+ min 12-04 19:xx: crate tests went to vibex8 (~/agents/psui; keep <20 GB).
+## RESUME HERE: NOW-52 (12-05 00:42)
+- QUEUED d5e164efc5 (13 commits, folds 30f8a243/fd02b915; the f3b2ac43 stack landed as 83506da4a5): MATERIAL-SEARCH-ESCAPE,
+  LIMIT-RED-WHILE-TYPING (+ limit fields "error" on Enter), TAG-HEADER-TOOLTIP, DRW-VIEW-PROPS-FIELDS + SCALE-ON-OK
+  (+ preview scale labels out of the recorder, vp-orient on a projected view clears the selection), TAG-FORM-RELATED-ROW
+  (live tg166), mf132 focus label, tg110-align-point (sketch.rs shown_sketch_hover_id: a whole-sketch field reaches a
+  shown sketch's points/curves; GPU test fails without it), tg110-suppress (Tag row menu: no Edit Sketch / Show
+  dimensions / Zoom), tg110-form-add-flat (flatFormSketch no pick limit as std; core row TAG-FORM-TWO-FLAT-SKETCHES for
+  std's >1 error, wording needs live), tg166-tag-reedit/-transform-rolled-back seeded remembered Tag purpose Form.
+  TICKETS rows marked fixed. Lead told up to 30f8a243; tell it about the rest.
+- Replay r90 (vibex9 00:37, binary before the tg110/flat/seed fixes): 6/18. Still open, not yet looked at:
+  pl134/sl134-limits-inverted s22 .dialog.ok live "disabled" ours "enabled" (crossed limits on Enter disable OK?);
+  vp136-projected-suppress-alignment s18 selection live 0 ours 1; vp136-scale-ratio s8 selection[0].kind live EDGE
+  ours VIEW; tg166-frame-pick s4 .dialog.ok live disabled ours enabled. Expected fixed by the new commits: tg110 x3,
+  tg130-form-parts s12, tg166-transform-after-tag s12, tg166-tag-reedit/-transform-rolled-back s1 (seed).
+- Next: rerun `r65 10 fx` on vibex9 after the land (script /root/psui-scratch/resp/r65.sh, list on host), diagnose the
+  four open diffs above.
+- vibex8 psui-p0 target can go (rm ~/agents/psui-p0/target).
+- Lead: leave the scale-on-OK dropdown click-through as is. vp136-orientation-iso s5 EDGE: left (lead).
+- Crate tests on vibex8 (~/agents/psui; keep <20 GB). fx*.sh scripts in /root/psui-scratch.
 - bo128 diffs: wall-*/pin-* s12 = SKETCH-CAP-FACE-FRAME-ORIGIN (core); cross-/sphere-sub s26 = live lagging a tab click.
