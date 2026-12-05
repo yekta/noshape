@@ -254,16 +254,20 @@ impl Sketch {
         self.replace_geometry(id, g);
         res.modified.push(id);
         self.drop_shape_constraints(id, res);
-        self.hand_over_trimmed_ends(&old_refs, id, res);
-        self.remove_orphans(&old_refs, res);
+        let kept = self.hand_over_trimmed_ends(&old_refs, id, res);
+        let gone: Vec<EntityId> = old_refs.into_iter().filter(|p| !kept.contains(p)).collect();
+        self.remove_orphans(&gone, res);
         Ok(())
     }
 
     /// Live (rq-1128 trim of a rectangle's edge, sketchToolType TRIM): a trimmed-off end's corner stays Coincident on
     /// the trimmed curve. A corner point shared with another curve does so itself; a separate end passes it to the point
-    /// it was Coincident with, the end's other point Coincidents (the origin's) moving onto that point.
-    fn hand_over_trimmed_ends(&mut self, ends: &[EntityId], id: EntityId, res: &mut EditResult) {
+    /// it was Coincident with, the end's other point Coincidents (the origin's) moving onto that point. An end held by
+    /// another relation (Horizontal to the origin) stays a Point, Coincident on the trimmed curve (live te150g-p2b);
+    /// those are returned.
+    fn hand_over_trimmed_ends(&mut self, ends: &[EntityId], id: EntityId, res: &mut EditResult) -> Vec<EntityId> {
         let kept = self.entity(id).map(|e| e.point_refs()).unwrap_or_default();
+        let mut stay = Vec::new();
         for s in ends.iter().filter(|s| !kept.contains(s)) {
             if self.kind(*s) != Some(EntityKind::Point) {
                 continue;
@@ -282,6 +286,12 @@ impl Sketch {
                 ConstraintKind::Coincident { a, b } if b == *s && is_point(self, a) => Some((c, a)),
                 _ => None,
             }).collect();
+            let held = self.constraints_on(*s).into_iter().any(|c| self.constraint(c).is_some_and(|k| !matches!(k.kind, ConstraintKind::Coincident { .. })));
+            if partners.is_empty() && held {
+                self.add_c(res, ConstraintKind::Coincident { a: *s, b: id });
+                stay.push(*s);
+                continue;
+            }
             let Some(&(corner, heir)) = partners.iter().find(|(_, q)| self.entity(*q).is_some_and(|e| !e.external)) else { continue };
             if self.retarget_constraint(corner, ConstraintKind::Coincident { a: heir, b: id }).is_err() {
                 continue;
@@ -290,6 +300,7 @@ impl Sketch {
                 let _ = self.retarget_constraint(c, ConstraintKind::Coincident { a: q, b: heir });
             }
         }
+        stay
     }
 
     /// Creates a new entity for the part `[t0, t1]` of `id`.

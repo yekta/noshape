@@ -58,6 +58,30 @@ fn trim_line_end_and_middle() {
     let _ = (s, v2);
 }
 
+/// Live te150g-p2b: a trimmed-off end held Horizontal to another point stays a Point, Coincident on the trimmed line.
+#[test]
+fn a_trimmed_off_end_held_by_a_relation_stays_a_point() {
+    let mut sk = Sketch::new();
+    let other = sk.add_point(v(-20.0, 0.0));
+    let h = sk.add_line(v(5.1, 0.0), v(39.8, 0.0));
+    sk.add_line(v(15.0, -10.0), v(15.0, 10.0));
+    let (s, _) = sk.endpoints(h).unwrap();
+    sk.add_constraint(ConstraintKind::Horizontal { a: s, b: Some(other) }).unwrap();
+    sk.trim(h, v(9.0, 0.0)).unwrap();
+    assert!((sk.curve(h).unwrap().start_point() - v(15.0, 0.0)).length() < 1e-9);
+    assert_eq!(sk.kind(s), Some(EntityKind::Point));
+    assert!(sk.constraints().any(|c| c.kind == ConstraintKind::Coincident { a: s, b: h }));
+    assert!(sk.constraints().any(|c| c.kind == ConstraintKind::Horizontal { a: s, b: Some(other) }));
+    assert!(sk.solve().is_solved());
+    // With nothing holding it, the end goes.
+    let mut sk = Sketch::new();
+    let h = sk.add_line(v(5.1, 0.0), v(39.8, 0.0));
+    sk.add_line(v(15.0, -10.0), v(15.0, 10.0));
+    let (s, _) = sk.endpoints(h).unwrap();
+    sk.trim(h, v(9.0, 0.0)).unwrap();
+    assert_eq!(sk.kind(s), None);
+}
+
 #[test]
 fn trim_circle_to_arc_and_delete_isolated() {
     let mut sk = Sketch::new();
