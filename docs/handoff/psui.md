@@ -32,28 +32,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-61 (12-05 10:3x)
-FIRST (P0, lead 08:41): Windows CI on bcfccbca94 (has the stale-pick fix ed1d4f97ce) still fails the arc-reach test, now
-"arc side 1 5.89 px at [502, 384]: ours [], live true" (nothing picked; before it was Plane(Top)). Log
-/tmp/lead/win-bcf.log. Not a hang (no 60 s warning), so the pick came back empty. Debug run dispatched 10:15: branch
-psui-wci-arc (worktree /root/projects/noshape-wt/psui-wci, off main f23de8352f; NOT for main): ci.yml Windows only,
-ci-os.yml runs just a_shown_sketch_curve_reaches_6_75_px + a_click_after_a_camera_move with --nocapture, viewport.rs
-eprintln "PICKDBG" in click_at / on_pick (re-ask reason, ids within 8 device px: count, class, priority, exact distance).
-Run https://github.com/yekta/noshape/actions/runs/47508426139: `gh run view 47508426139 --log | grep PICKDBG`.
-Delete the branch and worktree after.
+## RESUME HERE: NOW-62 (12-05 11:2x)
+FIRST (P0): Windows arc-reach "arc side 1 5.89 px: ours [], live true" (bcfccbca94, /tmp/lead/win-bcf.log).
+- Run 47508426139 (the 2 tests alone, Windows): PASSES, all 8 cases as live (arc 1 exact 5.95 -> taken). So it fails
+  only under the full suite's load: likely the click's pick came back Err ("no frame rendered for this target yet",
+  renderer.rs submit_picks) or with no buffer -> pick None -> selection cleared.
+- Run 47513689836 (11:17): whole part-studio-ui lib on Windows, PICKDBG only for that test's viewport (Viewport.pick_debug,
+  set in the test) incl. "PICKDBG pick failed". Background task greps it into /root/psui-scratch/wci-arc2.log.
+  Branch psui-wci-arc / worktree /root/projects/noshape-wt/psui-wci: debug only, delete both after.
+- Side finding (not the cause here): pick_at's covers() checks pick_radius_px (10 device px) but the line scan reads
+  line_scan = 14 device px; near a buffer edge the arc's pixels would be missed.
+- Fix idea once confirmed: a click whose pick fails is asked again (not emitted as an empty click).
 
-Queued: 504f20e0 (10:2x): 838716e7a7 fa113 s8 (Appearance face click toggles faces, Undo on) + b8ebf86b68 crossed mate
+Queued: 504f20e0 (10:2x) + 361e8d7dae cfg46 (one note per unconfigured input, List hint only alone; 10:4x): 838716e7a7 fa113 s8 (Appearance face click toggles faces, Undo on) + b8ebf86b68 crossed mate
 limits keep the preview's pose (assembly_view.rs: a crossed pair's hold value = the last solved mate value; the preview
 held new-mate free values at 0, so Planar X jumped -45 -> -50). Test crossed_limits_leave_the_part_where_it_was (Planar
 x 5/-5 + Revolute rz 30/10) fails without it.
 
 In flight (worktree /root/projects/noshape-wt/psui):
 - UNCOMMITTED tools/ui-parity/run.py live_pointer_from: a key step's pointer.at is ignored when focus tag is "iframe"
-  (drawings: the recorder's top-window mousemove never sees moves inside the iframe; dp142-tol-back-none s14 jumped to
-  live's stale (830,33) navbar point and our palette closed on the >100 px check, backtrace r96: close_palette from
-  DrawingEditor::on_mouse_move). 177 takes change start points (list /root/psui-scratch/list-iframe.txt; vibex9
-  ~/tmp/psui/list-if0..2.txt). r97 (log /root/psui-scratch/r97.log, out ~/tmp/psui/r63-if0..2 on vibex9) replays them;
-  compare per take with qa's last scores before committing.
+  (dp142-tol-back-none s14: live's stale navbar point closed our palette). r97 part if0 (vibex9 ~/tmp/psui/r63-if0):
+  58/64, all 12 dp142 pass, the 6 failures not pointer-related (cell139 s12 DRW-CELL-FIELDS-HIDDEN, two drw dimension
+  texts). r98 (vibex8, log /root/psui-scratch/r98.log, out ~/tmp/psui/r63-if1/-if2) replays the rest; then commit+land.
+- Next: sp147-presel s3 (face click before Split selects 0 in ours): replay ~/tmp/psui/list-sp.txt on vibex8 (r65 sp).
 - lf115-surface-normal s7: live nondeterministic (lfq-thin-one-t1 vs -t2: Profiles vs none): no change.
 - tg166 s1: live carry-over (Tag opens as Form after earlier takes): REQUESTS TAG-TYPE-REMEMBERED (08:37).
 - de49-offset-thicken s15 (live Offset surface opens 2 mm, ours 5): looks like a carried-over value too; not changed.
