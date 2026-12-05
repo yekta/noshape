@@ -5526,3 +5526,137 @@ TOP (12-01 10:48 UTC):
    /root/core-scratch/chamfer3-probe2.patch. SUITE PAIR RUNNING (unit core-ch3pair, /root/core-scratch/ch3pair.log;
    vibex8 ~/tmp/core/g/run-ch3base.log (worktree core-ch3b at 9db74ef898) and run-ch3new.log): if SAME-PER-DOC (and
    no speed loss), touch -c + land.sh from core-ch3; then rm core-ch3b + its vibex8 target.
+
+## Moved from core.md 12-05 03:07
+ RESUME HERE (12-04 19:3x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ LEAD RULE (16:5x): never end the turn on a build; work the next item while builds run, stop only when a result decides.
+ LANDED: core-fr e93314d345; core-fs d7bbb29b96 + 8579ec0173; core-tc 98574c0154; ticket ticks 06ce6c6617, fd130e8539
+   (Offset curve / Gusset rows). vibex9 core-fs/core-tc targets removed.
+ LANDED 12:26: ec78e44d (core-sh, Shell planes' cavity + bool's ops test) and ebcb9b38 (core-hs: area estimate +
+   unify reorder break). vibex9 core-sh and core-hs targets removed. hat15/hat15b/hat8 A/B
+   for the area estimate still not run (vibex7 down).
+ QUEUED 15:1x: core-ff 99c3fc32 (amended a90c3c3f9d): detail.rs fillet_in tries the cliff fallbacks (ring_blend if
+   rims, then section_blend cliff) BEFORE OCCT when blend_section::cliff_ahead says a ball is wider than a face along
+   curved edges (ALL edges non-line/non-circle; "any" made mixed chains slower: Stroemungskanal +2 s), overflow off.
+   Probe: the impeller win is Fillet 4 (1 BSpline edge): 1.1-1.2 s -> 0.9-1.0 s; Bohrungssitz is 11 circles, untouched
+   (OCCT fails ~4 s there, then the later cliff arm builds it: a next candidate). 517 model tests ok, user-docs ALL-SAME.
+ c2-valve-config rest: Extrude 3 prism_until.split 137 ms (OCCT Splitter, 27-face prism vs the whole revolved face;
+   footprint_patch refused, the face's rims cross the footprint) + Booleans (bool). learning-center-michael: Fillet 2
+   blend.by_tools 167 ms (97 ms bool's Boolean; blend). c2-helical-sweep rest: Boolean 49, unify 27, split 18.
+ Speed gaps >=100 ms & 2x (nightly 1204): impeller-loft, hunting-knife, snap-hook (blend), valve-config, helical-sweep,
+   motor-mount-jack, learning-center-michael. No single core item >= 100 ms left in the last four.
+ vibex9 ~/tmp/core-ud: cli-ff (base), cli-ff2 (fix); vibex8 ~/tmp/core-ud: same two (A/B copies): rm after the land.
+   the ones in use after the land; sig.py/nscli.py recopied there (pruned): core-scratch/cp/sig.py, qa-scratch/bin/nscli.py.
+ P1 QUEUED 19:3x as ef37df8d (core-rc, tell qa on green: done at queue time): bop-pairs-gpf-5267 Shell 3 fails in 3.8 s
+   again (was 5.5). features.cpp restore_circles: after a blend, the re-seated circles found BY GEOMETRY in its result
+   (OCCT/scaling returns new edges, identity never matches) are put back on their own frames. Shell 4 now SUCCEEDS
+   (Part 6 shelled, 25 faces; base errors), hence its +0.7 s. Tests ok, g++-13 ok, user-docs only that diff.
+  P1 NOW (lead 12-05 00:38; state 01:43): Halter fillet ("Fillet Stevenrohr zum Halter", chain 0..3 = edges 59,60,56,55)
+    round edges on the part within 5e-6 + mitres meeting, then tell bool to retry, then tool-build speed. Worktree
+    core-hm (branch core-hm off main 79b6129a6a), WIP 60dbbae633 (TMPDBG_HM_EXACT / TMPDBG_HM_CLIP switches, unlanded).
+    Checker: vibex8+vibex9 ~/tmp/core-ud/tedges <case.brep> (core-scratch/hm/tedges.cpp; build g++-15 vs /opt/occt):
+    per tool edge outside the part, its max distance (mm) and distance to the other tools. Run: ssh vibex9 'bash -s
+    cli-hm "ENV=1"' < core-scratch/hm/hm.sh (records ~/tmp/core-ud/hmrec; the 4-tool fuse is `grep -l "^tools 4"`);
+    build core-scratch/fr/hm-b.sh via rb.sh (vibex9 -> ~/tmp/core-ud/cli-hm).
+    FOUND: the only real defect is the V corners (0-1 and 2-3 at (5, +-0.279, -44.122)); tools 1/2 meet exactly at y 0;
+    the free-end edges 0.065 mm out (0.885,+-1.1,-45.99) are on face 16/13's surface grown over the round (live grows
+    the wall too: Jhx 1.8389 = ours 1.833), fine. Live (live/blend/q-imp-halter/README.md (3)): both rounds run past x 5
+    to the three-face ball B* (x 7) and are UNITED: crease Jhp round0 x round1 from (5.026,-1.141,-42.655) to B*'s contact
+    on face 14 (7,-0.634,-44.544); round 1 meets the chamfer C in a convex edge Jh5 (clipped by C), no cap faces.
+    Ours (main): round 0 'whole' cut 0.1r short of B*'s section + V wedge, round 1 cut by a leant (0.02) edge wall ->
+    0.2-0.7 mm gap, two exposed caps. EXACT switch (no 0.1r, round 1 cut at its own B* section): gap 0.04-0.12 mm but
+    round 1 sticks 1.3 mm out over C at (5,+-2.317,-43.463); CLIP switch (keep_by_face(round1, C=face 30/28, behind))
+    returned None (no piece kept: wrong side or reach) -> next: fix the clip side (try same=false / toward own), then
+    re-measure; then make round 0's B* cap fall inside round 1 (maybe round 1 not cut at B* but clipped by C only).
+    OCCT still fuses (valid, 59 faces, ~5 s under load). Land only with a fallback to today's tools if the Boolean
+    declines. Old bool cases: vibex8 ~/agents/core-keep/halter/ (944a8af658331d58 etc.).
+  TOOL-BUILD SPEED (lead 12-05, after the P1): impeller Fillet 1 tools 3.7 s: lofts done at 0.47 s, then 3.07 s until
+    'run on: 2 tools' (conic run-on; no direct build): split_by_plane per tool end + closed_run_on (blend_section.rs ~830).
+    Stage marks ('[ms] TMPDBG mark ...', tdbg()) added uncommitted in core-nb on top of WIP c97b35a5b9; a run with them
+    was in flight (vibex9: bash -s 30 < core-scratch/fr/hr.sh -> ~/tmp/core-ud/hr-dbg.txt). Rebuild: nb-b.sh via rb.sh
+    NOSHAPE_RB_HOST=vibex9. These marks are throwaway (don't land; do tool-build work on a fresh branch from main).
+  NATIVE BLEND FACES: PARKED 12-05 by the lead (TICKETS NATIVE-BLEND-FACES has the numbers); WIP core-nb c97b35a5b9
+    unlanded (TMPDBG inside); vibex9 ~/tmp/core-ud cli-nb + cli-nboff (TMPDBG_NB_OFF=1).
+   Also slow: classification 40-470 ms, split 0.4 s; part faces now box-filtered, near = 5e-5*scale.
+ LANDED (12-05): 063413a6, 7dd1c48b, 99c3fc32, ef37df8d; their vibex9/vibex8 targets + cli-ff/ff2/rc4 removed. Was: 063413a6 frame_at boundary middle (Stroemungskanal 7.5 -> 5.8 s; A/B ALL-SAME 252); 7dd1c48b Revolve
+   perpendicular error (qa REVOLVE-AXIS-NORMAL). qa: MOVE-FACE-UP-TO-OFFSET is psui's (checkbox click; told qa);
+   MOVE-FACE-ROTATE-100-NO-ERROR parked (live's rule unknown); P3 REVOLVE-SURFACE-REMEMBERED, TAG-PURPOSE-REMEMBERED.
+ FILES: vibex9 ~/tmp/core-ud cli-ff, cli-ff2 (rm after 99c3fc32 lands); vibex8 cli-nb (native WIP), cli-rc4,
+   gpf.noshape (rm cli-rc4 + core-rc target after ef37df8d lands). Host pruners delete ftimes/sig/nscli.py: recopy
+   from core-scratch/fr/ftimes.py, core-scratch/cp/sig.py, qa-scratch/bin/nscli.py. core-ff worktree is on branch
+   core-hv (probes); the queued 99c3fc32 is branch core-ff.
+ motor-mount-jack rest (~205 vs 55 ms): Booleans ~90 ms (bool) + ~30 ms validity checks (Extrude 3 usd.check,
+   Chamfer is_valid, Fillet 1 rim_cut); no single core gap >= 100 ms.
+ PARITY-SPEED (11-03, oldest core row) is an umbrella; v0.4.83 nightly: 28/84 docs slower than live (worst
+   c2-impeller-loft 22.4 s vs 2.6, own rows; hunting-knife, rings-loft, snap-hook (blend), part-draft (no row)).
+ - SPEED-CHAMFER-TANGENT-ARC stays OPEN (lead 17:5x): 8c1fb739cc gave 182 vs 197 ms (interleaved 15x A/B, vibex9);
+   live 7. Remainder ~8 run-on Booleans in arc_chamfer_run_on (ticket row says so: candidate for bool's fast path).
+   Revolving the ring cells directly saved nothing (reverted). (vibex9 cli-a|b removed.)
+ - IMPELLER-CHAMFER-LENS-TOOL handed to bool (TICKETS row has the finding + core-scratch/lens diff).
+ NEXT: as LEAD ORDER 20:0x above.
+ Background runs: timeout 7200000; tools/tiers/rb.sh bash -c "$(cat script)" (rb.sh is not on PATH). After lands:
+   rm vibex9 targets of core-el/core-fr (<=3 worktrees per host).
+ (12-02 22:30) LEAD ORDER (22:3x): rail PARKED (b) with cusp finding in its ticket.
+ GUSSET s7 DONE (core side): CLI Gusset on Part 1's upright (body .1) OK = live's Part 3; app's click takes another
+   edge -> psui's pick (lead passed it on). core-gu worktree + vibex9 dirs removed. 53d59808 QUEUED (precheck ok).
+ RAIL (FILLET-CUTTER-RAILS-OFF-BODY), worktree core-rail (off main 1e02b17ec1; TMPDBG prints in blend_section.rs
+   ball_tools, remove before commit; WIP = core-scratch/rail/rail-wip1.diff). EARLIER RAIL3 READING WAS WRONG: those
+   run-on lofts are Fillet 2's. knifehandle Fillet 1 = CONIC round on a CLOSED edge round the handle: ball route
+   declines "rolling balls jump" (centres REVERSE twice in the end bend, step dots -1.0 = cusp: check is right), then
+   the section route's closed 64-section loft: contacts on the faces' TANGENT PLANES (section_wire p + u*s), rail
+   up to 246 um off the handle = bool's case 856a411e (same hash on main; OCCT invalid, 3.6 s).
+   TRIED (in WIP): section route rolls a ball in each station's plane on the real faces where fr.air (free-form) and
+   builds the section from that frame (frame_on_faces). Rails then 0-7 um except 2 spots 103-153 um near the bend;
+   parity still 30/32; BUT OCCT cut 4.3 s returns 2 faces, fuzzy retry 3.9 s: Fillet 1 7.4 -> 10.8 s dev; bool brep
+   (bool-btfix) declines "no point inside a face piece". NOT landable as is. The 2 spots (r10, WIP2 diff
+   rail-wip2.diff prints TMPDBG onfaces): at 0.024-0.026 and 0.048-0.059 m along the edge the true ball's contacts
+   land 1.2-5.9 mm from the frame's (the cusps: setback 2-5 mm > the handle's bend), so those stations keep
+   tangent-plane sections. PARKED by lead (22:3x); bool-btfix stays held. core-rail/core-btr worktrees kept (WIP+probe).
+   britatap Fillet 1: ball-route cutters (cut 5715b348) have rails ON the body (probe: only section arcs) but the cut
+   leaves 3 solids -> declined -> section route (795a07e5, faces not B-spline so no air/ball frame: contacts 54 um off),
+   bool brep on btfix: "an edge twice in a face". 0dbd7a4e26 did not clear it (bool confirmed 22:0x).
+   PROBE TOOL: core-btr worktree (bool-btfix + TMPPROBE test brep_replay::tmpprobe_rails, diff core-scratch/rail/
+   btr-probe.diff; vibex9 ~/tmp/core-rail/kbin): TMPPROBE_DIR=<rec dir> TMPPROBE_CASE=<hash> kbin ... --ignored:
+   per tool edge, distance to the object faces. Recordings vibex9 ~/tmp/core-rail/rec-{knife,brit}{,2,3}; script
+   core-scratch/rail/r9.sh (build, both docs, probe + brep replay of each cut).
+ LANDED 03:50 6fe59be1, 0bff3624, 53d59808 (rm core-tc, core-tc-bak, core-c3, core-rfs + their vibex dirs).
+ WAS QUEUED 6fe59be1 (core-tc, 6 commits; core-tc-bak = old stack, rm after it lands): qa's 4 rows, FILL-LOOP-ERRORS,
+   FILL-SKEW-GUIDE-STALLS, FACE-BLEND-WALL-SENSE, RULED-SURFACE-NO-CHANGE-MESSAGE, REPLACE-FACE-WITH-EDGE, aligned Gusset
+   err (a8f03d5f = gu78-aligned-flip s26 ONLY, not s7). Also queued: 1e2d54a7, core-fc 0c886b44, core-bnd 2d03bbc9 (rm
+   their worktrees + vibex8/9 ~/agents dirs after they land).
+ QUEUED 0bff3624 (worktree core-c3, P1 SPEED-CHAMFER-TANGENT-ARC): arc_chamfer_run_on face scan/piece filter by
+   k::touching in parallel, trims per piece in parallel, drum skip by bounding sphere, one cut per piece with
+   BooleanOptions{unify:true} (local Boolean), volume_change_estimate + faces_valid on changed faces. c3t 'one' on loaded
+   vibex9 226 -> 108 ms, volume 12121.459 (live .452); 167 chamfer T1s ok. qa armed re-time (unit qa-ch3time, vibex8).
+   Rest of the 108: OCCT attempts ~12, split 5, scan 12, drums 14, walls 15, filter 9, cuts 28, vol 6, valid 7, after 13.
+ LANDING 53d59808 (worktree core-rfs, land.sh started 20:3x): Replace face nearest_on projects template faces by box
+   order, stops past the best (same face chosen: lowest index among equal distances); template faces+boxes once in
+   replace_with's 9x9 grid; grid normals at uv. c2-curve-pattern-composite (bool's profile, 24554 face_project_point
+   from direct.rs replace_with grid x 15 template faces): Replace face 1 225 -> 24 ms, Curve pattern 1 4.4 -> 0.9 s
+   (dev, NOSHAPE_KERNEL_PROFILE, A/B 3x each). Model 9 + ops 3 replace tests ok, parity test ok, clippy clean. Tell
+   bool/lead when landed; left: prism_until.split 249 ms/34, op_split 160/30, props_volume 123/12 (live 318 total).
+ CRASH957 CHAMFER 3: CLOSED by qa (93fa951b7f).
+ GAPS told to lead: fit spline deviation 0.822 vs live 0.566; Projected/Offset curve ignore Approximate (no take);
+   WRAP-POSITION-FIELDS scenario gap; SWEEP-FAILS-IN-LIVE likely Onshape failures: still check ours is valid geometry.
+ TOOLS: vibex8 has perf (OCCT frames unwind badly: use #[track_caller] + sampled eprintln of Location::caller instead).
+   Parity model run: cargo test -p noshape-ops --test all --no-run, then NOSHAPE_PARITY_ONLY=<doc>
+   NOSHAPE_PARITY_MODELS=$HOME/parity/models [NOSHAPE_KERNEL_PROFILE=1] <bin> parity::parity_models --exact --ignored
+   --nocapture from crates/ops (scripts core-scratch/hl/cp1.sh, cpab.sh A/B, cpt.sh).
+ LOCAL SCRATCH: core-scratch/hl (scripts go10/c958/full11/c3t), core-scratch/c957 (doc copies, mode 700).
+ OLD HALTER WIP (superseded by core-f29): core-hl worktree + core-scratch/hl/halter-wip2.diff, to delete.
+ LIVE REQUESTS OPEN: surf-workshop-loft2-seams-1202.
+ PARITY DOC COPIES: NOSHAPE_PARITY_ONLY=<doc> NOSHAPE_PARITY_SAVE=<dir> on a release test binary (copy .noshape + -wal +
+   -shm); roll back by feature_rollback {after} in a CLI batch on the copy (vibex8 ~/tmp/core/th62, sv, lp, pe, swl).
+ NEXT: Halter cutter fix; core-wl; surf-workshop-loft #9; 3.7's x -22 corner; projected-curve-enclose #7 Fill 2; BSURF
+   (surf-workshop-bridging Boundary surface 1 17442.87 vs live 17559.14); surf-intro Tail fin #8; britatap Fillet 1 4.5 s
+   (speed); singularities Loft 3; transform #104, extend #33 (parked). P3: exact-RMF mode-0 sweep default.
+ STALE WORKTREES (dirty: check before rm): core-b33, core-de49, core-ext, core-f3m (TMPDBG), core-fpb, core-g2mac2,
+   core-nm2, core-oc, core-rf, core-tw, core-vlv. vibex9 ~/agents: core-f3m, core-keep, core-nm, core-wl, core-hl.
+ BSURF (P2): live's Boundary surface = quintic Hermite Coons with 2nd cross derivatives (core-scratch/bs/*.py; WIP
+   core-scratch/bs/bsurf-wip2.diff). Live bsurf-g1-second-derivative-1201 answered (cases in live/core/...).
+ PARKED: Edit curve Elevate+Approximate 39 vs 37 cp; manualblend Sweep 2 (MANUALBLEND-SWEEP1-FIT); transform #104 (Loft
+   thin midplane); extend #33 (Replace face offset opposite ERROR).
+ HANDOFF RULE (lead 12-01): handoffs land alone, docs-only, from worktree core-ho, never in a code stack.
+Updated 11-29 12:4x UTC. HOST (lead 11-29 10:1x): core builds + parity on vibex9 (NOSHAPE_RB_HOST=vibex9 until rb-hosts lands; vibex7 = watcher). Mac: usable only through its ONE 4-job nice-19 slot (DECISIONS a16b39297, NOSHAPE_RB_HOST=mac waits for it), never overloaded; default builds on rb-hosts (core* -> vibex7). Agent ids: only /root/lead-scratch/roster.md, read before every message (never copy ids here). History (dated notes up to 11-15 14:48): docs/handoff/archive/core.md. Standing rulings:
+docs/DECISIONS.md (read first; it wins over anything here). Land NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh
+(vibe2 is the user's own server: only ~ngyekta and /opt/occt). Never kill a process tree from a computed pid.
