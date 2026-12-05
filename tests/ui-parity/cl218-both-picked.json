@@ -1,0 +1,109 @@
+{
+ "name": "cl218-both-picked",
+ "about": "Cut list: Part 1 and Part 2 picked one by one (not Select all frames), \u2713 (rows, item numbers). Live: Part 1 then Part 2 picked one by one fill Frames with [Part 1, Part 2]. The table has two rows: Item 1 at 112.7 mm (Angle 1 45\u00b0) and Item 2 at 72.7 mm (Angle 2 45\u00b0), Qty 1 each.",
+ "area": "part-studio",
+ "source": "live: depth batch 218 (Cut list, 2), 2026-12-05",
+ "start": "frame-l",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Cut list"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "bp-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     50,
+     0,
+     12.7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     0,
+     -30,
+     12.7
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "bp"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "bp"
+  }
+ ]
+}
