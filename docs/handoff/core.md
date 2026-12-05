@@ -34,6 +34,9 @@
    Tools: ~/tmp/core-ud/fz (core-scratch/hm/fz.cpp: fuse variants on a record .bin; FZ_FACES=1 lists faces near the V),
    r2.sh/r3.sh. OCCT volumes are useless on this body (66075 vs 72201 by precision): compare face areas with live
    (JhK 8.9186, JhO 2.7077, 39 faces after). Test doc now vibex9 ~/agents/core-keep/c2-impeller-loft.noshape (qa-parity/saved gone).
+   IN FLIGHT 05:3x: +_CAPT (round t trimmed at its exact B* section plane before the tube cuts: stops tool 0 running past
+   x 7), core-hm WIP a9263b063c; build + ssh vibex9 bash ~/tmp/core-ud/r4.sh (core-scratch/hm/r4.sh: best set + CAPT, then
+   + CLIP OVER to cut round 1 by the chamfer near (5,1.381,-42.436) as live's Jh5); output in task log, else rerun r4.sh.
    qa P2 rows queued after P1: WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V, ROUTING-CURVE-TWO-VERTICES; P3 sw148-add message.
    Old bool cases: vibex8 ~/agents/core-keep/halter/. Gates before land: fillet suites, user-docs A/B, g++-13 (kernel).
  TOOL-BUILD SPEED (next): impeller Fillet 1 3.16 s in closed_run_on (blend_section.rs ~844). TMPDBG_RT prints (core-hm):
