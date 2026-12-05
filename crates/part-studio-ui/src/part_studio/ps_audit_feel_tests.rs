@@ -680,6 +680,37 @@ fn a_form_tags_origin_warning_lights_its_own_row(cx: &mut TestAppContext) {
     assert_eq!(got, vec![(Some(noshape_model::display::FeatureStatus::Warning), true), (None, true)], "(the Tag's status, its row related) for a part away from the origin, one round it");
 }
 
+/// Live tg110-form-add-flat s16: a Form Tag's Sketch for flat view takes any number of sketches (std: a FeatureList
+/// with no MaxNumberOfPicks), so Sketch 2 picked keeps it active; Form origin mate connector isn't made active.
+#[gpui::test]
+fn a_form_tags_flat_view_sketch_stays_active_once_picked(cx: &mut TestAppContext) {
+    use noshape_scene::builder::{PickKind, PickTarget};
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "circle": [[0, 10], [15, 10]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "corner_rectangle": [[60, 0], [80, 20]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-tag-form-flat", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let (part, flat) = cx.update(|cx| {
+        let v = view.read(cx);
+        let id = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 2")).map(|f| f.id).expect("Sketch 2");
+        let s = v.display.sketches.iter().find(|s| s.feature == id).expect("Sketch 2 shown");
+        (Reference::Body(v.display.bodies[0].id.clone()), (id, Reference::SketchRegion { sketch: id, key: s.regions[0].key.clone() }))
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("tagPurpose", noshape_model::ParamValue::Enum("FORM".into()), cx)));
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("positivePart", noshape_model::ParamValue::Query(vec![part]), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| d.update(cx, |d, _| d.user_focus_query("flatFormSketch")));
+    cx.update(|cx| view.update(cx, |v, cx| v.pick(PickTarget { reference: flat.1, kind: PickKind::SketchRegion, anchor: None }, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let got = cx.update(|cx| (d.read(cx).feature.params.query("flatFormSketch").to_vec(), d.read(cx).active_field().map(str::to_string)));
+    assert_eq!(got, (vec![Reference::Sketch(flat.0)], Some("flatFormSketch".to_string())), "Sketch 2 in, the field still active");
+}
+
 /// Live tg166-tag-reedit (TAG-FORM-RELATED-ROW): Tag 1 reopened with Part 1 in Part to add relates Extrude 1 and Tag 1;
 /// Part 1 taken out relates nothing; picked again it relates Tag 1 only.
 #[gpui::test]

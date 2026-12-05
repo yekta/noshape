@@ -198,7 +198,7 @@ pub fn tag() -> FeatureType {
         // Form tag (sheet metal form tools).
         ParamSpec::query1("positivePart", "Part to add", QueryFilter::SOLID_BODY).visible(form),
         ParamSpec::query1("negativePart", "Part to remove", QueryFilter::SOLID_BODY).visible(form),
-        ParamSpec::query1("flatFormSketch", "Sketch for flat view", QueryFilter::FEATURE | QueryFilter::SKETCH).visible(form),
+        ParamSpec::query("flatFormSketch", "Sketch for flat view", QueryFilter::FEATURE | QueryFilter::SKETCH).visible(form),
         ParamSpec::query1("cSysMateConnector", "Form origin mate connector", QueryFilter::MATE_CONNECTOR).describe("If none selected, this feature will create one at Origin").visible(form),
         // PCB holes (std definePcbHolesTagParams; std runs Tag).
         ParamSpec::enum_("pcbEntityType", "PCB entity type", &[("HOLE", "Holes"), ("CUTOUT", "Cutouts")]).hints(Hints::SHOW_LABEL).visible(pcb),
