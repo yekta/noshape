@@ -680,11 +680,15 @@ impl Sketch {
 
     /// Fillet at a corner point shared by exactly two curves.
     pub fn fillet_corner(&mut self, point: EntityId, radius: f64) -> Result<EditResult> {
-        let users: Vec<EntityId> = self
-            .entities()
-            .filter(|e| e.endpoints().is_some_and(|(s, en)| s == point || en == point))
-            .map(|e| e.id)
-            .collect();
+        let ends_on = |on: &dyn Fn(EntityId) -> bool| -> Vec<EntityId> {
+            self.entities().filter(|e| e.endpoints().is_some_and(|(s, en)| on(s) || on(en))).map(|e| e.id).collect()
+        };
+        let mut users = ends_on(&|q| q == point);
+        // A curve ending on its own point there joins it (a used face loop's corner, live us189-fillet-corner).
+        if users.len() == 1 {
+            let (at, tol) = (self.point(point), 4.0 * self.tool_tol());
+            users = ends_on(&|q| q == point || at.zip(self.point(q)).is_some_and(|(a, b)| (a - b).length() <= tol));
+        }
         if users.len() != 2 {
             return Err(SketchError::OperationFailed("corner must join exactly two curves".into()));
         }

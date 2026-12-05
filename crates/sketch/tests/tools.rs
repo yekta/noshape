@@ -936,3 +936,20 @@ fn a_split_lines_point_dragged_off_the_axis_leaves_the_far_end() {
     assert!((far(&sk) - 0.03).abs() < 1e-6, "the far end stays at 30 mm: {}", far(&sk));
     assert!((sk.point(p).unwrap() - v(0.01, 0.0)).length() < 5e-4, "the point stays near 10 mm: {:?}", sk.point(p));
 }
+
+/// Live us189-fillet-corner: a corner of a used face loop (each line on its own end point) takes a fillet, the used
+/// lines cut back to the arc.
+#[test]
+fn a_used_loops_corner_takes_a_fillet() {
+    let mut sk = Sketch::new();
+    let a = sk.use_external(&Curve2::Line { a: v(-10.0, -5.0), b: v(30.0, -5.0) }).unwrap();
+    let b = sk.use_external(&Curve2::Line { a: v(30.0, -5.0), b: v(30.0, 15.0) }).unwrap();
+    let line = |r: &EditResult| *r.created.iter().find(|e| sk.kind(**e) == Some(EntityKind::Line)).unwrap();
+    let (la, lb) = (line(&a), line(&b));
+    let corner = sk.endpoints(la).unwrap().1;
+    let res = sk.fillet_corner(corner, 5.0).unwrap();
+    let arc = *res.created.iter().find(|e| sk.kind(**e) == Some(EntityKind::Arc)).expect("an arc");
+    assert!(matches!(sk.curve(arc), Some(Curve2::Arc { radius, .. }) if close(radius, 5.0, 1e-9)));
+    assert!(matches!(sk.curve(la), Some(Curve2::Line { b, .. }) if close(b.x, 25.0, 1e-6)), "{:?}", sk.curve(la));
+    assert!(matches!(sk.curve(lb), Some(Curve2::Line { a, .. }) if close(a.y, 0.0, 1e-6)), "{:?}", sk.curve(lb));
+}

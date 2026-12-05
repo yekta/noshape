@@ -1143,6 +1143,11 @@ fn sketch_geometry(sk: &noshape_sketch::Sketch, owned: &std::collections::HashSe
             let mut g = json!({ "kind": kind });
             let points: Vec<[f64; 2]> = match &e.geometry {
                 Geometry::Point { pos } => vec![mm(*pos)],
+                // A closed spline: live lists its first point once and no end derivatives (sp188-closed).
+                Geometry::FitSpline { points, .. } if points.len() > 2 && points.first() == points.last() => {
+                    g["derivatives"] = json!([[0.0, 0.0], [0.0, 0.0]]);
+                    points[..points.len() - 1].iter().filter_map(at).collect()
+                }
                 Geometry::FitSpline { points, .. } => {
                     // Live's startDerivative / endDerivative: per unit of the 0–1 parameter, not the handle's offset.
                     if let Some((a, b)) = sk.fit_spline_end_derivatives(e.id) {

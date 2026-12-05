@@ -2895,8 +2895,9 @@ impl SketchEditor {
             && inf.kind == InferenceKind::Endpoint
             && let Some(AutoConstraint::CoincidentPoint(p)) = inf.constraints.first()
             // On the Origin, another sketch's point or a model vertex: a point of its own, coincident (live; 11-18
-            // use-glyph).
+            // use-glyph); on a lone sketch point too (live sn187-point).
             && !sk.entity(*p).is_some_and(|e| e.reference_only)
+            && !(sk.kind(*p) == Some(EntityKind::Point) && sk.users_of_point(*p).is_empty())
         {
             let rest = inf.constraints.iter().skip(1).copied().collect();
             return (*p, rest);
@@ -3162,8 +3163,11 @@ impl SketchEditor {
                 // Live Onshape: pressing on a Line chain's end and dragging
                 // neither makes an arc nor places a point on release; the
                 // rubber band just keeps following the cursor.
+                // A second click on a line's first point ends it too, with no line (live dt186-line-zero).
+                let on_start = self.chain_end.is_none()
+                    && matches!(self.clicks.as_slice(), [c] if (c.pos - pos).length() < self.world_per_px * 0.5);
                 let on_chain_end = self.tool == Tool::Line
-                    && self.chain_end.and_then(|e| data.sketch.point(e)).is_some_and(|e| (e - pos).length() < 1e-9);
+                    && (on_start || self.chain_end.and_then(|e| data.sketch.point(e)).is_some_and(|e| (e - pos).length() < 1e-9));
                 if on_chain_end && !double_click {
                     self.press = None;
                     self.chain_end_press = Some(p);
@@ -3323,7 +3327,15 @@ impl SketchEditor {
                     return EditOutcome::redraw();
                 }
                 // While previewing, the picked curves stay selected (live: orange) and a click picks under the pointer.
-                let ids: Vec<EntityId> = if self.selection.is_empty() || self.offset_pending.is_some() { hovered.into_iter().filter(|e| !is_point(&data.sketch, *e)).collect() } else { std::mem::take(&mut self.selection) };
+                // (A click on a curve's point takes the curve: live om190-offset-spline, on a spline's middle fit point.)
+                let curve_at = |h: EntityId| match is_point(&data.sketch, h) {
+                    true => {
+                        let near = |c: EntityId| data.sketch.distance_to(c, p).filter(|d| *d <= self.world_per_px * 6.5).map(|d| (d, c));
+                        data.sketch.users_of_point(h).into_iter().filter_map(near).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
+                    }
+                    false => Some(h),
+                };
+                let ids: Vec<EntityId> = if self.selection.is_empty() || self.offset_pending.is_some() { hovered.and_then(curve_at).into_iter().collect() } else { std::mem::take(&mut self.selection) };
                 if ids.is_empty() {
                     // Live (workflows-1122 22 s18, ui-parity sketch-offset-key): a click away from the curves places
                     // the offset as previewed (a line's whatever the click's side and distance, a circle's at the
@@ -4576,7 +4588,12 @@ impl SketchEditor {
                 }
                 let c: Vec<Click> = std::mem::take(&mut self.clicks);
                 let semicircle = self.arc3_semicircle(c[0].pos, c[1].pos, c[2].pos);
-                match sk.three_point_arc(c[0].pos, semicircle.unwrap_or(c[2].pos), c[1].pos) {
+                // A rim point on the chord's line still bends the arc, half a pixel off it (live dt186-3pt-arc-collinear:
+                // the pointer's sub-pixel offset gives a flat arc, never none).
+                let rim = semicircle.unwrap_or(c[2].pos);
+                let off_chord = (c[1].pos - c[0].pos).perp().normalize_or_zero() * self.world_per_px * 0.5;
+                let rim = if noshape_sketch::shapes::circle_through(c[0].pos, rim, c[1].pos).is_none() { rim + off_chord } else { rim };
+                match sk.three_point_arc(c[0].pos, rim, c[1].pos) {
                     Ok(arc) => {
                         if let Some((s, e)) = sk.endpoints(arc) {
                             let near = |q: DVec2, p: DVec2| (q - p).length();
@@ -7397,18 +7414,22 @@ impl SketchEditor {
             if ids.len() != n {
                 self.message = Some("Cannot delete spline tangent handles.".into());
             }
-            // A line's or arc's end point goes with its curve, never alone (live sketch-mistake-delete-rect-corner: a
-            // rectangle's corner selected + Delete keeps all 4 lines).
-            let ends: Vec<EntityId> = data
+            // A curve's end point goes with its curve, never alone (live sketch-mistake-delete-rect-corner: a
+            // rectangle's corner selected + Delete keeps all 4 lines; pg191-ellarc-delete: an elliptical arc's too).
+            let ends: Vec<EntityId> = data.sketch.entities().filter_map(|e| e.endpoints()).flat_map(|(a, b)| [a, b]).collect();
+            ids.retain(|e| !ends.contains(e));
+            // A spline's inner fit point leaves the spline, which runs through the rest (live sp188-fit-delete).
+            let splines: Vec<EntityId> = data
                 .sketch
                 .entities()
-                .filter_map(|e| match e.geometry {
-                    noshape_sketch::Geometry::Line { start, end } | noshape_sketch::Geometry::Arc { start, end, .. } => Some([start, end]),
-                    _ => None,
-                })
-                .flatten()
+                .filter(|e| matches!(&e.geometry, noshape_sketch::Geometry::FitSpline { points, .. } if points.iter().any(|q| ids.contains(q))))
+                .map(|e| e.id)
                 .collect();
-            ids.retain(|e| !ends.contains(e));
+            for sp in splines {
+                if let Some(noshape_sketch::Geometry::FitSpline { points, .. }) = data.sketch.entity_mut(sp).map(|e| &mut e.geometry) {
+                    points.retain(|q| !ids.contains(q));
+                }
+            }
             if !ids.is_empty() {
                 data.sketch.remove_entities(&ids);
                 changed = true;
@@ -8855,7 +8876,9 @@ fn attach(sk: &mut Sketch, pt: EntityId, curve: Option<EntityId>, click: &Click)
                 // Live (ORIGIN-COINCIDENT-GLYPH; REST: COINCIDENT start-to-Origin):
                 // a point on the Origin gets a Coincident, with its glyph; so does one on a point outside the sketch
                 // it doesn't use (live 11-18 use-glyph: another sketch's point, a model vertex).
-                if is_origin(sk, q) || sk.entity(q).is_some_and(|e| e.reference_only) {
+                // A lone sketch point stays too (live sn187-point: a Line started on it keeps the point, Coincident).
+                let lone = sk.kind(q) == Some(EntityKind::Point) && sk.users_of_point(q).is_empty();
+                if lone || is_origin(sk, q) || sk.entity(q).is_some_and(|e| e.reference_only) {
                     let _ = sk.add_constraint(ConstraintKind::Coincident { a: pt, b: q });
                     continue;
                 }
@@ -11808,6 +11831,59 @@ mod tests {
         assert_eq!(count(&d, EntityKind::Line), 1, "the next click only starts a line");
         click(&mut ed, &mut d, v(0.06, 0.01));
         assert_eq!(count(&d, EntityKind::Line), 2);
+    }
+
+    /// Live dt186-3pt-arc-collinear: a rim point on the chord still makes a (flat) arc.
+    #[test]
+    fn a_three_point_arc_with_its_rim_on_the_chord_is_flat() {
+        let (mut ed, mut d) = editor(Tool::Arc3);
+        for p in [v(0.0, 0.0), v(0.02, 0.0), v(0.01, 0.0)] {
+            click(&mut ed, &mut d, p);
+        }
+        let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).expect("an arc").id;
+        let r = match d.sketch.curve(arc) { Some(Curve2::Arc { radius, .. }) => radius, c => panic!("{c:?}") };
+        assert!(r > 0.5, "flat: r {r}");
+    }
+
+    /// Live sn187-point: a Line started on a lone point keeps the point, Coincident with the line's start.
+    #[test]
+    fn a_line_started_on_a_lone_point_keeps_it() {
+        let (mut ed, mut d) = editor(Tool::Point);
+        click(&mut ed, &mut d, v(0.02, 0.02));
+        ed.set_tool(Tool::Line);
+        click(&mut ed, &mut d, v(0.02, 0.02));
+        click(&mut ed, &mut d, v(0.04, 0.03));
+        assert_eq!((count(&d, EntityKind::Line), count(&d, EntityKind::Point) - 2), (1, 1), "the line and the lone point");
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { .. })));
+    }
+
+    /// Live sp188-fit-delete / pg191-ellarc-delete: Delete on a spline's inner fit point drops that point, the spline
+    /// stays; on a curve's end nothing goes.
+    #[test]
+    fn deleting_a_splines_inner_point_keeps_the_spline() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let pts: Vec<EntityId> = [v(0.01, 0.01), v(0.025, 0.02), v(0.04, 0.01)].into_iter().map(|p| d.sketch.add_point(p)).collect();
+        let sp = d.sketch.add_entity(noshape_sketch::Geometry::FitSpline { points: pts.clone(), handles: None }, false, false).unwrap();
+        ed.selection = vec![pts[0]];
+        assert!(!ed.delete_selection(&mut d), "an end stays");
+        ed.selection = vec![pts[1]];
+        assert!(ed.delete_selection(&mut d));
+        match d.sketch.entity(sp).map(|e| &e.geometry) {
+            Some(noshape_sketch::Geometry::FitSpline { points, .. }) => assert_eq!(points, &vec![pts[0], pts[2]]),
+            g => panic!("{g:?}"),
+        }
+        assert!(d.sketch.entity(pts[1]).is_none());
+    }
+
+    /// Live dt186-line-zero: a second click on a line's first point ends it with no line; the next click starts anew.
+    #[test]
+    fn a_second_click_on_the_first_point_makes_no_line() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, v(0.01, 0.01));
+        click(&mut ed, &mut d, v(0.01, 0.01));
+        assert!(ed.clicks.is_empty() && ed.tool == Tool::Line);
+        click(&mut ed, &mut d, v(0.03, 0.01));
+        assert_eq!(count(&d, EntityKind::Line), 0, "the next click only starts a line");
     }
 
     #[test]
@@ -15356,6 +15432,16 @@ mod tests {
         click(&mut ed, &mut d, v(0.00875, 0.0025));
         assert_eq!(count(&d, EntityKind::Line), 3);
         assert!(ed.selection.is_empty(), "{:?}", ed.selection);
+    }
+
+    /// Live om190-offset-spline: a click on a spline's middle fit point picks the spline.
+    #[test]
+    fn a_click_on_a_splines_fit_point_offsets_the_spline() {
+        let (mut ed, mut d) = editor(Tool::Offset);
+        let pts: Vec<EntityId> = [v(0.0, 0.0), v(0.03, 0.02), v(0.06, 0.0)].into_iter().map(|p| d.sketch.add_point(p)).collect();
+        let sp = d.sketch.add_entity(noshape_sketch::Geometry::FitSpline { points: pts, handles: None }, false, false).unwrap();
+        click(&mut ed, &mut d, v(0.03, 0.02));
+        assert_eq!(ed.offset_pending, Some(vec![sp]));
     }
 
     #[test]
