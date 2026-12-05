@@ -1,0 +1,100 @@
+{
+ "name": "sh225-top-then-front",
+ "about": "block (40 x 30 x 10, Part 1): Shell, the top face (the preview), then the front face (two open faces), \u2713. Live: Shell opens with Hollow off and Shell thickness 2.5 mm, the flip icon on flip-direction-opposite. The top face, then the front face, give two 'Face of Extrude 1' chips. On \u2713 Part 1 is 4781.25 mm\u00b3 with 10 faces and 24 edges.",
+ "area": "part-studio",
+ "source": "live: depth batch 225 (Shell interaction), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Shell"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "top"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "front"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

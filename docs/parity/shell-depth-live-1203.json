@@ -1,5 +1,5 @@
 {
- "source": "live batch 124 (standing approval: Shell)",
+ "source": "live batch 124 (standing approval: Shell); live 12-05 20:28-20:40 UTC, depth batch 225 (Shell interaction on start block 40 x 30 x 10: face picks, a drag from the face, flip, Hollow toggle, undo, re-edit), lanes 2 and 4",
  "start": "measure-matrix (tests/ui-parity/starts.json): Part 1 the filleted block (x 10..50, y -30..0, z 0..20), Part 2 a cylinder r 10 (z 0..20), Part 5 a cone, Part 6 a sphere r 10, Part 7 a torus, Part 8 a spline extrude, Part 9 an ellipse extrude. Each take opens Shell from the toolbar",
  "note": "measure-matrix (tests/ui-parity/starts.json): Part 1 the filleted block (x 10..50, y -30..0, z 0..20), Part 2 a cylinder r 10 (z 0..20), Part 5 a cone, Part 6 a sphere r 10, Part 7 a torus, Part 8 a spline extrude, Part 9 an ellipse extrude. Each take opens Shell from the toolbar. Shell remembers nothing: 17 earlier takes (11-03..11-29) and sh124-peek2 all open on Hollow off, 2.5 mm, unflipped; nothing restored.",
  "takes": {
@@ -12183,6 +12183,42 @@
      "ok": "disabled"
     }
    ]
+  },
+  "sh225-top-then-front": {
+   "about": "block (40 x 30 x 10, Part 1): Shell, the top face (the preview), then the front face (two open faces), ✓. Live: Shell opens with Hollow off and Shell thickness 2.5 mm, the flip icon on flip-direction-opposite. The top face, then the front face, give two 'Face of Extrude 1' chips. On ✓ Part 1 is 4781.25 mm³ with 10 faces and 24 edges."
+  },
+  "sh225-face-twice": {
+   "about": "block (40 x 30 x 10, Part 1): Shell, the top face clicked twice (the field, the preview), Escape. Live: Clicking the top face a second time takes it out: Faces to remove turns empty (red) and the dialog shows the error state. Escape leaves Part 1 at 12000 mm³."
+  },
+  "sh225-preselect": {
+   "about": "block (40 x 30 x 10, Part 1): the top face clicked first, then Shell (the field holds it?), ✓. Live: A top face clicked before Shell fills Faces to remove. On ✓ Part 1 is 5437.5 mm³ with 11 faces."
+  },
+  "sh225-drag-thickness": {
+   "about": "block (40 x 30 x 10, Part 1): Shell, the top face; a drag from the top face's centre (20, 15, 10) 3 mm down (a thickness manipulator? held; released), ✓. Live: A drag from the top face's centre 3 mm down changes nothing: Shell thickness stays 2.5 mm, both held and released (no thickness handle there). On ✓ Part 1 is 5437.5 mm³."
+  },
+  "sh225-drag-escape": {
+   "about": "block (40 x 30 x 10, Part 1): Shell, the top face; the same drag 3 mm down; Escape (no feature). Live: The drag leaves Shell thickness at 2.5 mm. Escape closes the dialog without creating a feature, and Part 1 stays 12000 mm³."
+  },
+  "sh225-flip": {
+   "about": "block (40 x 30 x 10, Part 1): Shell, the top face, Opposite direction (outward: the preview), ✓. Live: Opposite direction swaps the icon to flip-direction and the walls grow outward. On ✓ Part 1 is 7687.5 mm³ with bounds -2.5..42.5, -2.5..32.5, z -2.5..10."
+  },
+  "sh225-hollow-toggle": {
+   "about": "block (40 x 30 x 10, Part 1): Shell, the top face, Hollow ticked (the field: kept, cleared or renamed?), Hollow unticked, Escape. Live: Ticking Hollow swaps the field for 'Parts to hollow', which is empty (red), and the dialog shows the error state. Unticking it brings back Faces to remove with the top face still in it. Escape leaves Part 1 at 12000 mm³."
+  },
+  "sh225-too-thick": {
+   "about": "block (40 x 30 x 10, Part 1): Shell, the top face, Shell thickness 15 (half the block's width: the preview, an error?), ✓. Live: With Shell thickness 15 mm the faces field and the dialog show the error state. On ✓ Shell 1 has status ERROR, SHELL_FAILED, and Part 1 stays 12000 mm³."
+  },
+  "sh225-reedit-add-face": {
+   "about": "block (40 x 30 x 10, Part 1): Shell 1 on the top face ✓; re-edit, the front face added, ✓. Live: Shell 1 on the top face (5437.5 mm³) re-edited shows the top face. Clicking the front face adds a second chip. On ✓ Part 1 is 4781.25 mm³."
+  },
+  "sh225-undo-in-dialog": {
+   "about": "block (40 x 30 x 10, Part 1): Shell, the top face, then the front face; Ctrl+Z in the dialog (the last face removed?), Escape. Live: With the top and front faces picked, Ctrl+Z in the dialog takes the last pick back out, leaving one chip. Escape leaves Part 1 at 12000 mm³."
+  },
+  "sh225-edge-click": {
+   "about": "block (40 x 30 x 10, Part 1): Shell, the front top edge (20, 0, 10) clicked (refused, or its faces?), then the top face, Escape. Live: Clicking the front top edge at (20, 0, 10) enters a face, 'Face of Extrude 1': it is the top face, because clicking the top face next takes it out and the field turns empty (red). Escape leaves Part 1 at 12000 mm³."
+  },
+  "sh225-hollow-flip": {
+   "about": "block (40 x 30 x 10, Part 1): Shell, Hollow ticked, Part 1 (the top face clicked), Opposite direction (outward), ✓. Live: Hollow on, and a top face click enters 'Part 1' in Parts to hollow. Opposite direction swaps the icon to flip-direction. On ✓ the hollow walls grow outward: Part 1 is 11625 mm³ with 12 faces, bounds -2.5..42.5, -2.5..32.5, -2.5..12.5."
   }
  }
 }
