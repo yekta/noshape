@@ -37,22 +37,8 @@
     Stage marks ('[ms] TMPDBG mark ...', tdbg()) added uncommitted in core-nb on top of WIP c97b35a5b9; a run with them
     was in flight (vibex9: bash -s 30 < core-scratch/fr/hr.sh -> ~/tmp/core-ud/hr-dbg.txt). Rebuild: nb-b.sh via rb.sh
     NOSHAPE_RB_HOST=vibex9. These marks are throwaway (don't land; do tool-build work on a fresh branch from main).
- NATIVE BLEND FACES (lead 12-04, DECISIONS 53e411cec8; stage 1, Halter first; gated: fillet suites + user-docs A/B + bool gate).
-   WIP worktree core-nb (branch core-nb, uncommitted): blend_section.rs native_add/native_add_in (before keep_by_face),
-   called in sections()' apply loop for Fuse adds before bool_named. Tool faces outside the part and the other tools
-   kept (rounds, caps), the rest dropped; touch curves = kept faces' edges shared with dropped ones, on the part, not
-   along its edges; part split along them; part faces outside every tool kept; sew + unify; one valid solid of both
-   volumes else None (Boolean fallback). TMPDBG lines + TMPDBG_NB_DUMP / TMPDBG_NB_IMPRINT env: remove before landing.
-    Impeller analysed 12-04 22:41 (sewt2 free-edge harness, core-scratch/fr/sewt2.cpp): neither case is the simple one.
-    Halter (Fillet Stevenrohr zum Halter): 4 lofted tools, V-wedge mitres, run-on ends; round edges 0.03-0.58 mm off
-    the part -> needs the Boolean. 9-ring fillet: r2 rounds on 1 mm bosses run past the boss (edge 1 mm off the part).
-    Now native add declines early when a round's edge is on neither the part nor another round (Halter 0.49 s, ring
-    50 ms; was 1.7 / 1.1 s). Loaded vibex8: Halter tools 1.6 s + Fuse of 4 tools 4.1 s; Fillet 1 tools 4.6 s + Cut 1.8 s.
-    Survey 12-04 23:14 (core-scratch/fr/nbs.sh, ~250 user docs): reached 10x, built 1x (c2-hunting-knife: SAME, but
-    190-220 ms vs the Boolean's 64-78 ms), declined 9x, trunk-hanger's 30-tool Fuse costs 5.6 s classifying first.
-    Decision asked 12-05 00:13: park core-nb unlanded; Halter's fuse to bool; core takes tool-build speed (impeller
-    Fillet 1 tools 3.6-4.6 s). WIP has TMPDBG_NB_OFF switch; vibex9 ~/tmp/core-ud cli-nb + cli-nboff wrapper.
-    bool's multi-face split (bool-nbsplit 086776ced6) lands on its own: k::split_on cuts curves across faces.
+  NATIVE BLEND FACES: PARKED 12-05 by the lead (TICKETS NATIVE-BLEND-FACES has the numbers); WIP core-nb c97b35a5b9
+    unlanded (TMPDBG inside); vibex9 ~/tmp/core-ud cli-nb + cli-nboff (TMPDBG_NB_OFF=1).
    Also slow: classification 40-470 ms, split 0.4 s; part faces now box-filtered, near = 5e-5*scale.
  QUEUED: 063413a6 frame_at boundary middle (Stroemungskanal 7.5 -> 5.8 s; A/B ALL-SAME 252); 7dd1c48b Revolve
    perpendicular error (qa REVOLVE-AXIS-NORMAL). qa: MOVE-FACE-UP-TO-OFFSET is psui's (checkbox click; told qa);
