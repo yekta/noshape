@@ -1,6 +1,7 @@
 //! noshape-store: local document storage.
 //!
-//! A noshape document is a single `.noshape` file (SQLite, WAL mode) holding
+//! A noshape document is a single `.noshape` file (SQLite, WAL mode; on a network drive the rollback journal,
+//! [`Volume`]) holding
 //! the complete edit history Onshape-style:
 //!
 //! * the model serializes the document into named blobs (`"tab/<uuid>"`,
@@ -31,6 +32,7 @@ mod ids;
 mod manifest;
 mod schema;
 mod undo;
+mod volume;
 
 #[cfg(test)]
 mod tests;
@@ -44,6 +46,7 @@ pub use ids::{BlobHash, BranchId, MicroversionId, VersionId};
 pub use manifest::{ChangeKind, Manifest, NameChange, diff};
 pub use schema::{APPLICATION_ID, SCHEMA_VERSION};
 pub use undo::{UndoStack, is_not_undoable};
+pub use volume::{JournalSettings, Volume, force_volume, volume_of};
 
 /// Merge resolver that keeps the target branch's content.
 pub fn take_ours(

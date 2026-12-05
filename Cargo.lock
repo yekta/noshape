@@ -5152,6 +5152,7 @@ name = "noshape-store"
 version = "0.0.0-dev"
 dependencies = [
  "blake3",
+ "libc",
  "log",
  "noshape-workspace-hack",
  "rusqlite",
@@ -5159,6 +5160,7 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.21",
  "uuid",
+ "windows 0.62.2",
  "zstd",
 ]
 

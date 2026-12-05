@@ -14,5 +14,12 @@ thiserror.workspace = true
 log.workspace = true
 noshape-workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
+# Network drives (volume.rs).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Storage_FileSystem"] }
+
 [dev-dependencies]
 serde_json.workspace = true

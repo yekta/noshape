@@ -35,6 +35,12 @@ pub enum StoreError {
     UndoStale,
     #[error("the document's file is closed between calls (resume it first)")]
     Suspended,
+    /// Another computer has the document open on a network drive (its writer holds the file's lock).
+    #[error("This document is open on another computer.")]
+    OpenElsewhere,
+    /// The network drive the document is on failed it, said plainly.
+    #[error("The document couldn't be opened from the network drive {drive}: {reason}.")]
+    NetworkDrive { drive: String, reason: String },
 }
 
 pub type Result<T, E = StoreError> = std::result::Result<T, E>;

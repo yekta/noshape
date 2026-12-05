@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::manifest::{self, Manifest, NameChange};
 use crate::schema;
-use crate::{BlobHash, BranchId, MicroversionId, Result, StoreError, VersionId};
+use crate::{BlobHash, BranchId, MicroversionId, Result, StoreError, VersionId, Volume};
 
 /// Name of the branch created with every document.
 pub const DEFAULT_BRANCH_NAME: &str = "Main";
@@ -264,6 +264,8 @@ pub struct Document {
     _idle_checkpoint: Option<IdleCheckpoint>,
     /// Suspended with its checkpointer running: [`Document::resume`] starts it again.
     resume_checkpoints: bool,
+    /// The drive the file is on: a network drive's is opened without the write-ahead log ([`Volume`]).
+    volume: Volume,
 }
 
 /// Keeps a writable document's file complete on its own: once its write-ahead log has stopped changing for
@@ -560,14 +562,8 @@ impl Document {
         // A log or index left by an earlier file of this name would be
         // replayed into the new one.
         move_side_files_aside(path)?;
-        let mut conn = Connection::open_with_flags(
-            path,
-            OpenFlags::SQLITE_OPEN_READ_WRITE
-                | OpenFlags::SQLITE_OPEN_CREATE
-                | OpenFlags::SQLITE_OPEN_NO_MUTEX,
-        )?;
-        schema::configure(&conn, true)?;
-        schema::create(&mut conn)?;
+        let volume = crate::volume_of(path);
+        let mut conn = Self::create_db(path, &volume).map_err(|e| on_volume(e, &volume))?;
         let author = local_user_name();
         let tx = conn.transaction()?;
         let mut m = Manifest::new();
@@ -608,7 +604,7 @@ impl Document {
                 params![k, v.into_bytes()],
             )?;
         }
-        tx.commit()?;
+        tx.commit().map_err(|e| on_volume(e.into(), &volume))?;
         note_writer(path, true);
         Ok(Document {
             db: Some(conn),
@@ -617,9 +613,22 @@ impl Document {
             author,
             manifest_cache: RefCell::default(),
             durable: Default::default(),
-            _idle_checkpoint: IdleCheckpoint::start(path),
+            _idle_checkpoint: if volume.is_network() { None } else { IdleCheckpoint::start(path) },
             resume_checkpoints: false,
+            volume,
         })
+    }
+
+    fn create_db(path: &Path, volume: &Volume) -> Result<Connection> {
+        let mut conn = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_WRITE
+                | OpenFlags::SQLITE_OPEN_CREATE
+                | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        )?;
+        schema::configure(&conn, true, volume)?;
+        schema::create(&mut conn)?;
+        Ok(conn)
     }
 
     /// Opens an existing document for reading and writing (migrating the
@@ -646,7 +655,13 @@ impl Document {
                 format!("{} not found", path.display()),
             )));
         }
-        if !read_only && Self::stale_side_files(path) {
+        let volume = crate::volume_of(path);
+        // A reader on a network drive takes no lock, so it never keeps the writer (here or on another computer)
+        // from opening the file; it reads the file alone, as the writer keeps no log there.
+        if read_only && volume.is_network() {
+            return Self::open_ignoring_log(path).map_err(|e| on_volume(e, &volume));
+        }
+        if !read_only && !volume.is_network() && Self::stale_side_files(path) {
             log::warn!("{}: its -wal/-shm files belong to another file; moving them aside", path.display());
             move_side_files_aside(path)?;
         }
@@ -655,16 +670,7 @@ impl Document {
         } else {
             OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX
         };
-        let mut conn = Connection::open_with_flags(path, flags)?;
-        schema::configure(&conn, !read_only).map_err(|e| match e {
-            StoreError::Sqlite(rusqlite::Error::SqliteFailure(f, _))
-                if f.code == rusqlite::ErrorCode::NotADatabase =>
-            {
-                StoreError::NotADocument
-            }
-            e => e,
-        })?;
-        schema::check_and_migrate(&mut conn, !read_only)?;
+        let conn = Self::open_db(path, flags, !read_only, &volume).map_err(|e| on_volume(e, &volume))?;
         if !read_only {
             note_writer(path, true);
         }
@@ -675,9 +681,29 @@ impl Document {
             author: local_user_name(),
             manifest_cache: RefCell::default(),
             durable: Default::default(),
-            _idle_checkpoint: if read_only { None } else { IdleCheckpoint::start(path) },
+            _idle_checkpoint: if read_only || volume.is_network() { None } else { IdleCheckpoint::start(path) },
             resume_checkpoints: false,
+            volume,
         })
+    }
+
+    /// The file's connection, configured for its volume and migrated; a writer on a network drive holds the file's
+    /// lock from here on, so another computer can't open it until this one closes it.
+    fn open_db(path: &Path, flags: OpenFlags, writer: bool, volume: &Volume) -> Result<Connection> {
+        let mut conn = Connection::open_with_flags(path, flags)?;
+        schema::configure(&conn, writer, volume).map_err(|e| match e {
+            StoreError::Sqlite(rusqlite::Error::SqliteFailure(f, _))
+                if f.code == rusqlite::ErrorCode::NotADatabase =>
+            {
+                StoreError::NotADocument
+            }
+            e => e,
+        })?;
+        schema::check_and_migrate(&mut conn, writer)?;
+        if writer && volume.is_network() {
+            conn.execute_batch("BEGIN EXCLUSIVE; COMMIT;")?;
+        }
+        Ok(conn)
     }
 
     /// Side files left by an earlier file of the same name: the document
@@ -705,9 +731,9 @@ impl Document {
         uri.push_str("?immutable=1");
         let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI | OpenFlags::SQLITE_OPEN_NO_MUTEX;
         let mut conn = Connection::open_with_flags(uri, flags)?;
-        schema::configure(&conn, false)?;
+        schema::configure(&conn, false, &Volume::Local)?;
         schema::check_and_migrate(&mut conn, false)?;
-        Ok(Document { db: Some(conn), path: path.to_path_buf(), read_only: true, author: local_user_name(), manifest_cache: RefCell::default(), durable: Default::default(), _idle_checkpoint: None, resume_checkpoints: false })
+        Ok(Document { db: Some(conn), path: path.to_path_buf(), read_only: true, author: local_user_name(), manifest_cache: RefCell::default(), durable: Default::default(), _idle_checkpoint: None, volume: Volume::Local, resume_checkpoints: false })
     }
 
     /// The document's default branch and everything at its head can be read.
@@ -781,8 +807,7 @@ impl Document {
             return Ok(());
         }
         let flags = if self.read_only { OpenFlags::SQLITE_OPEN_READ_ONLY } else { OpenFlags::SQLITE_OPEN_READ_WRITE } | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-        let conn = Connection::open_with_flags(&self.path, flags)?;
-        schema::configure(&conn, !self.read_only)?;
+        let conn = Self::open_db(&self.path, flags, !self.read_only, &self.volume).map_err(|e| on_volume(e, &self.volume))?;
         if self.durable.get() {
             conn.pragma_update(None, "synchronous", "FULL")?;
         }
@@ -1590,6 +1615,32 @@ pub fn shown_name(path: &Path, stored: String, named_file: &str) -> String {
 
 fn file_stem(path: &Path) -> String {
     path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()
+}
+
+/// An error opening a document on `volume`: on a network drive, another computer's lock as such and the drive's
+/// failures naming it in plain words.
+pub(crate) fn on_volume(e: StoreError, volume: &Volume) -> StoreError {
+    use rusqlite::ErrorCode;
+    let Volume::Network(drive) = volume else { return e };
+    let reason = match &e {
+        StoreError::Sqlite(sqlite @ rusqlite::Error::SqliteFailure(f, _)) => match f.code {
+            ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked => return StoreError::OpenElsewhere,
+            ErrorCode::CannotOpen => "the file can't be opened there".to_string(),
+            ErrorCode::ReadOnly => "the drive is read-only".to_string(),
+            ErrorCode::DiskFull => "the drive is full".to_string(),
+            ErrorCode::PermissionDenied => "you don't have permission to change the file".to_string(),
+            ErrorCode::SystemIoFailure => "the connection to the drive failed".to_string(),
+            _ => sqlite.to_string(),
+        },
+        StoreError::Sqlite(other) => other.to_string(),
+        StoreError::Io(io) => match io.kind() {
+            std::io::ErrorKind::NotFound => "the file isn't there".to_string(),
+            std::io::ErrorKind::PermissionDenied => "you don't have permission to change the file".to_string(),
+            _ => "the connection to the drive failed".to_string(),
+        },
+        _ => return e,
+    };
+    StoreError::NetworkDrive { drive: drive.clone(), reason }
 }
 
 fn side_files(path: &Path) -> [std::path::PathBuf; 2] {

@@ -1388,3 +1388,92 @@ fn a_leftover_log_is_folded_into_its_document() {
     let alone = Document::open_read_only(&copy).unwrap();
     assert_eq!(alone.read_all(alone.head(main).unwrap()).unwrap()["tab/a"], b"in the log");
 }
+
+#[test]
+fn journal_mode_follows_the_volume() {
+    let local = Volume::Local.journal_settings();
+    assert_eq!((local.journal_mode, local.locking_mode, local.synchronous), ("WAL", None, "NORMAL"));
+    let network = Volume::Network("//nas/projects".into()).journal_settings();
+    assert_eq!((network.journal_mode, network.locking_mode, network.synchronous), ("DELETE", Some("EXCLUSIVE"), "FULL"));
+    let dir = TempDir::new();
+    assert_eq!(volume_of(&dir.file("doc.noshape")), Volume::Local);
+}
+
+/// A document on a network drive (forced): no -wal or -shm beside it, the rollback journal in its header, every
+/// commit there after it is closed and opened again.
+#[test]
+fn network_drive_document_keeps_no_log() {
+    let dir = TempDir::new();
+    let path = dir.file("doc.noshape");
+    force_volume(&path, Some(Volume::Network("//nas/projects".into())));
+    let (mut doc, main) = new_doc(&dir);
+    doc.commit(main, &[set("tab/a", b"a-v2")], "Edit").unwrap();
+    assert!(side_files_of(&path).iter().all(|f| !f.exists()), "network drive: no -wal / -shm");
+    // A reader of this process isn't kept out by the writer's lock.
+    let reader = Document::open_read_only(&path).unwrap();
+    assert_eq!(read(&reader, reader.head(main).unwrap(), "tab/a").as_deref(), Some("a-v2"));
+    drop(reader);
+    drop(doc);
+    let c = rusqlite::Connection::open(&path).unwrap();
+    let mode: String = c.query_row("PRAGMA journal_mode", [], |r| r.get(0)).unwrap();
+    assert_eq!(mode, "delete");
+    drop(c);
+    doc = Document::open(&path).unwrap();
+    assert_eq!(read(&doc, doc.head(main).unwrap(), "tab/a").as_deref(), Some("a-v2"));
+    force_volume(&path, None);
+}
+
+/// A second opener of a document on a network drive is told plainly that another computer has it.
+#[test]
+fn network_drive_document_opens_on_one_computer() {
+    let dir = TempDir::new();
+    let path = dir.file("doc.noshape");
+    force_volume(&path, Some(Volume::Network("//nas/projects".into())));
+    let (doc, _) = new_doc(&dir);
+    let err = Document::open(&path).unwrap_err();
+    assert!(matches!(err, StoreError::OpenElsewhere), "{err:?}");
+    assert_eq!(err.to_string(), "This document is open on another computer.");
+    drop(doc);
+    Document::open(&path).unwrap();
+    force_volume(&path, None);
+}
+
+/// A document saved locally (WAL, a log beside it) and then opened from a network drive: read without its -shm,
+/// turned to the rollback journal, nothing lost.
+#[test]
+fn local_document_opens_from_a_network_drive() {
+    let dir = TempDir::new();
+    let path = dir.file("doc.noshape");
+    let (mut doc, main) = new_doc(&dir);
+    doc.keep_log();
+    doc.commit(main, &[set("tab/a", b"in the log")], "Edit").unwrap();
+    let copy = dir.file("copy.noshape");
+    for (from, to) in side_files_of(&path).into_iter().chain([path.clone()]).zip(side_files_of(&copy).into_iter().chain([copy.clone()])) {
+        if from.exists() {
+            std::fs::copy(&from, &to).unwrap();
+        }
+    }
+    drop(doc);
+    let [_, shm] = side_files_of(&copy);
+    let _ = std::fs::remove_file(&shm);
+    force_volume(&copy, Some(Volume::Network("Z:".into())));
+    let net = Document::open(&copy).unwrap();
+    assert_eq!(read(&net, net.head(main).unwrap(), "tab/a").as_deref(), Some("in the log"));
+    assert!(!shm.exists());
+    force_volume(&copy, None);
+}
+
+#[test]
+fn network_drive_errors_name_the_drive() {
+    let drive = Volume::Network("//nas/projects".into());
+    let failure = |code| StoreError::Sqlite(rusqlite::Error::SqliteFailure(rusqlite::ffi::Error::new(code), None));
+    let msg = crate::document::on_volume(failure(rusqlite::ffi::SQLITE_CANTOPEN), &drive).to_string();
+    assert_eq!(msg, "The document couldn't be opened from the network drive //nas/projects: the file can't be opened there.");
+    assert!(matches!(crate::document::on_volume(failure(rusqlite::ffi::SQLITE_BUSY), &drive), StoreError::OpenElsewhere));
+    // A local disk's errors stay as they are.
+    assert!(matches!(crate::document::on_volume(failure(rusqlite::ffi::SQLITE_CANTOPEN), &Volume::Local), StoreError::Sqlite(_)));
+}
+
+fn side_files_of(path: &Path) -> [PathBuf; 2] {
+    ["-wal", "-shm"].map(|s| PathBuf::from(format!("{}{s}", path.display())))
+}

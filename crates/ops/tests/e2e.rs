@@ -13019,3 +13019,35 @@ fn modify_fillet_takes_a_spline_fillets_radius() {
     let got = call(&mut ctx, "feature_get", json!({ "feature": f["feature"].clone() }));
     assert_eq!(got["params"]["radius"], "2 mm", "{got}");
 }
+
+/// A document on a network drive (forced: SMB, NFS, a Windows network drive), opened, edited and closed: kept
+/// without the write-ahead log, its edits there when it opens again; a second opener meanwhile is told plainly that
+/// another computer has it.
+#[test]
+fn a_document_on_a_network_drive_opens_edits_and_saves() {
+    let path = scratch("network-drive.noshape");
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    drop(ctx);
+    let key = std::fs::canonicalize(&path).unwrap();
+    noshape_store::force_volume(&key, Some(noshape_store::Volume::Network("//nas/projects".into())));
+    noshape_store::force_volume(&path, Some(noshape_store::Volume::Network("//nas/projects".into())));
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [20, 10]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "5 mm", "operationType": "NEW" } }));
+    let wal = std::path::PathBuf::from(format!("{}-wal", path.display()));
+    assert!(!wal.exists(), "no write-ahead log on a network drive");
+    let mut other = Ctx::new();
+    let err = try_call(&mut other, "document_open", json!({ "path": path.to_str().unwrap() })).unwrap_err().to_json().to_string();
+    assert!(err.contains("This document is open on another computer.") && !err.contains("sqlite"), "{err}");
+    drop(ctx);
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    let features = call(&mut ctx, "feature_list", json!({})).to_string();
+    assert!(features.contains("Extrude 1"), "{features}");
+    noshape_store::force_volume(&key, None);
+    noshape_store::force_volume(&path, None);
+}

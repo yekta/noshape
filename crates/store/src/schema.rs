@@ -2,7 +2,7 @@
 
 use rusqlite::{Connection, OptionalExtension};
 
-use crate::{Result, StoreError};
+use crate::{Result, StoreError, Volume};
 
 /// `PRAGMA application_id` of noshape documents ("NSHP").
 pub const APPLICATION_ID: i32 = 0x4E53_4850;
@@ -61,20 +61,26 @@ CREATE TABLE versions (
 INSERT INTO schema_version (id, version) VALUES (0, 1);
 "#;
 
-/// Connection settings shared by writers and readers.
-pub(crate) fn configure(conn: &Connection, writer: bool) -> Result<()> {
-    conn.busy_timeout(std::time::Duration::from_secs(10))?;
+/// Connection settings shared by writers and readers, as the file's volume needs them ([`Volume::journal_settings`]).
+pub(crate) fn configure(conn: &Connection, writer: bool, volume: &Volume) -> Result<()> {
+    // On a network drive the one writer holds the file's lock while open: waiting for it is pointless.
+    conn.busy_timeout(std::time::Duration::from_millis(if volume.is_network() { 500 } else { 10_000 }))?;
     conn.set_prepared_statement_cache_capacity(64);
+    let j = volume.journal_settings();
+    if let Some(mode) = j.locking_mode {
+        // Before the first read: a log left by a local copy is then read without its -shm.
+        conn.query_row(&format!("PRAGMA locking_mode = {mode}"), [], |r| r.get::<_, String>(0))?;
+    }
     if writer {
         // WAL: readers never block the writer and vice versa; a crash (of the
         // app or the OS) can never corrupt the file. synchronous=NORMAL in WAL
         // mode is consistent after power loss but may drop the last commits;
         // call `Document::set_durable(true)` for fsync-per-commit.
-        let mode: String = conn.query_row("PRAGMA journal_mode = WAL", [], |r| r.get(0))?;
-        if !mode.eq_ignore_ascii_case("wal") {
-            log::warn!("could not enable WAL mode (got {mode})");
+        let mode: String = conn.query_row(&format!("PRAGMA journal_mode = {}", j.journal_mode), [], |r| r.get(0))?;
+        if !mode.eq_ignore_ascii_case(j.journal_mode) {
+            log::warn!("could not set journal mode {} (got {mode})", j.journal_mode);
         }
-        conn.pragma_update(None, "synchronous", "NORMAL")?;
+        conn.pragma_update(None, "synchronous", j.synchronous)?;
     }
     conn.pragma_update(None, "cache_size", -32_000)?;
     Ok(())
