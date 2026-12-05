@@ -12,6 +12,15 @@
   "cn163-midpoint-line-point": "the line picked first gives the same result: the point moves to (20.1, 0), the line stays; one MIDPOINT",
   "cn163-midpoint-end-line": "both lines move: the first shortens to (0, 0)-(20.4, 0) (its start on the origin stays) and the second slides down whole to (10.2, 0)-(10.2, 20.1), its end on the first's midpoint; one MIDPOINT",
   "cn163-parallel-order": "the line picked first turns: (0, 10.1)-(30.0, 25.2) becomes (0, 10.1)-(33.6, 10.1), turning about its start and keeping its length; the other stays; one PARALLEL",
-  "cn163-perpendicular-order": "the line picked second turns: (10.2, 5.1)-(30.0, 25.2) becomes vertical (5.2, 7.2)-(5.2, 35.4), keeping its length 28.2 but not either end; the first line stays; one PERPENDICULAR"
+  "cn163-perpendicular-order": "the line picked second turns: (10.2, 5.1)-(30.0, 25.2) becomes vertical (5.2, 7.2)-(5.2, 35.4), keeping its length 28.2 but not either end; the first line stays; one PERPENDICULAR",
+  "cn180-tangent-line-circle": "TANGENT added; the line stays put and the circle (centre held at the origin) grows from r 10.19 to r 22.15 to touch it; the selection empties.",
+  "cn180-tangent-circle-line": "same result as line-first: the line stays, the circle grows to r 22.15; pick order makes no difference.",
+  "cn180-tangent-circles": "TANGENT added; the first circle (centre on the origin) stays, the second keeps r 6.06 and its centre slides along the centre line from (30.01, 5.09) to (16.02, 2.72): external tangency (centre distance 16.25 = 10.19 + 6.06).",
+  "cn180-equal-lines": "EQUAL added; the first (horizontal, 30.01 long) shrinks to 18.10 by moving its end point (10.2, -9.8)-(28.3, -9.8); the second line is untouched.",
+  "cn180-equal-lines-rev": "with the second picked first the result is the same: the horizontal line shrinks to 18.10 from its end, the other stays; pick order makes no difference.",
+  "cn180-equal-circles": "EQUAL added; the big circle (picked second, centre on the origin) takes the small one's radius 4.13; the small circle doesn't change.",
+  "cn180-coincident-points": "COINCIDENT added; the second point moves onto the first at (-9.91, 10.05).",
+  "cn180-coincident-point-line": "COINCIDENT added; the line stays and the point drops onto it by its perpendicular foot, (15.15, 12.25) to (19.36, -5.07).",
+  "cn180-horizontal-points": "HORIZONTAL added; the second point moves to the first one's y 10.05, with a small x shift (20.10 to 21.15); the first stays."
  }
 }
