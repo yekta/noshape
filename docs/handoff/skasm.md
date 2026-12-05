@@ -7,21 +7,20 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-05 05:5x RESUME HERE (newest; replaces the 05:05 block).
-  QUEUED a8315df4 from skasm-keyt (folds c70fa7a4): ring press, Coincident/Trim fixes, Replicate rp133, trimmed end
-  held by a relation stays a Point, constraint-tool Enter message (sc149-chamfer-inch), Tangent slides a free 2nd
-  circle/arc to touch, radius kept (cc184-tangent-arcs/-circle-inside), elliptical arc end-at-axis-point and
-  Origin-level major click Horizontals (sc149-ellarc), white-space click leaves Transform on (live 299f8ee0/d6e2b478:
-  random in live, 11 keep / 4 end; sk28 x3 + tr171-default-jsdrag-empty stay red by design). Failure -> fix forward
-  from skasm-keyt. Mac scripts: skasm-scratch/bin/macfin3.sh (sketch, asm-ui, scene, clippy), macscene.sh, macxf.sh.
-  cc153 x7 were already fixed on main by 2a38c2cf2a (sketch.rs add_constraint placements); scene place_second_curve
-  duplicated them and is removed.
-  GLYPHS: live's account had Show constraints ON since 12-04 06:10-12:00 (also 12-01 07:40-14:20, 12-03 20:00 -
-  12-04 04:15); live's 56a4d59a (289 takes tick it) not on main at 05:50. Once it lands, replay te150g/te150h/te150/
-  te151 Trim, te150-ext-twice, te151-ext-reopen (recorded 12-04 15:03) and re-judge every glyph-blamed diff.
-  Replays: x8g4 12/17 (cc184 tangents now fixed; tr185 Transform fixed by a8315df4; tr185-spline-body-x focus kind
-  open); x8g1/x8g2 predate the fixes. x8g3/x8g5/x8g6 queued on vibex8 from skasm-rep (outputs /root/tmp/skasm/x8g*.out);
-  g7 (sp154q/r, scn51 on vibex8, names /root/tmp/skasm/g7.names) not run.
+- 12-05 06:4x RESUME HERE (newest; replaces the 05:5x block).
+  QUEUED e66ed3ec from skasm-keyt (14 commits, folds a8315df4): everything a8315df4 had (ring press, Coincident/Trim
+  fixes, Replicate rp133, held trimmed end stays a Point, sc149-chamfer-inch Enter message, Tangent slides a free 2nd
+  round to touch, sc149-ellarc Horizontals, white-space click leaves Transform on: sk28 x3 + tr171-default-jsdrag-empty
+  red by design, live is random) plus: Coincident drops a lone Point of ours onto a line's extension (cn180-coincident-
+  point-line; never externals or fillet/chamfer sharps), Tangent grows a circle held at its centre to the line
+  (cn180-tangent-circle-line), Fillet/Chamfer open with nothing selected. Mac green (sketch, scene, clippy).
+  Failure -> fix forward from skasm-keyt. Mac scripts: skasm-scratch/bin/macss.sh (sketch, scene, clippy), macfin3.sh.
+  GLYPHS: live's 56a4d59a landed as 5ef62ac64f (Show constraints ticked in 289 takes). The 47 te150/te151 takes it
+  re-recorded are copied to skasm-scratch/glyph2 (vibex8 ~/tmp/skasm/glyph2) and replaying from skasm-keyt (output
+  /root/tmp/skasm/gl2.out, parts gl2a te150*, gl2b te151*): re-judge every glyph-blamed diff from them.
+  OPEN: sc183-chamfer-delete/-drag (click at chamfer middle selects nothing in ours), sc181-lpat-drag-seed (live adds a
+  2nd VERTICAL), cn180-horizontal-points (live shifts point 2 x 20.10 -> 21.15). x8g3 not read; x8g6 (sn187) and g7
+  (sp154q/r, names /root/tmp/skasm/g7.names) not run.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
