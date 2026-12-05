@@ -62,6 +62,7 @@
 #include <IntRes2d_IntersectionPoint.hxx>
 #include <Geom2d_Circle.hxx>
 #include <Geom2dAPI_InterCurveCurve.hxx>
+#include <Geom2dAPI_ProjectPointOnCurve.hxx>
 #include <Geom_Circle.hxx>
 #include <Geom_Ellipse.hxx>
 #include <Geom_Conic.hxx>
@@ -3251,6 +3252,20 @@ occ::handle<Geom2d_BSplineCurve> flat(const occ::handle<Geom_BSplineCurve>& c, c
 // Where two curves in a plane cross (the parameters on each), none where they overlap; false where they do.
 bool crossings2d(const occ::handle<Geom2d_Curve>& a, const occ::handle<Geom2d_Curve>& b, std::vector<std::pair<double, double>>& out)
 {
+  // (Two B-splines along one stretch, found by three points of one in a row on the other: the intersector takes
+  // 150-440 ms over an impeller's coinciding extrusion profiles to say they overlap.)
+  if (!occ::down_cast<Geom2d_BSplineCurve>(a).IsNull() && !occ::down_cast<Geom2d_BSplineCurve>(b).IsNull())
+  {
+    const double a0 = a->FirstParameter(), a1 = a->LastParameter();
+    int          run = 0;
+    for (int k = 1; k < 16 && run < 3; ++k)
+    {
+      Geom2dAPI_ProjectPointOnCurve pr(a->Value(a0 + (a1 - a0) * k / 16), b);
+      run = pr.NbPoints() > 0 && pr.LowerDistance() <= 1e-9 ? run + 1 : 0;
+    }
+    if (run >= 3)
+      return false;
+  }
   Geom2dAPI_InterCurveCurve x(a, b, 1e-9);
   if (x.NbSegments() > 0)
     return false;
@@ -5207,6 +5222,29 @@ bool coaxial_sections(const TopoDS_Face& fa, const TopoDS_Face& fb, std::vector<
   return true;
 }
 
+// Points of the face's own surface along its edges' curves on it: inside its exact extent (a box the exact one
+// holds), each edge's in 17.
+static Bnd_Box edge_points_box(const TopoDS_Face& f)
+{
+  Bnd_Box                         on;
+  const occ::handle<Geom_Surface> s = BRep_Tool::Surface(f);
+  if (s.IsNull())
+    return on;
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+  {
+    double                          c0 = 0, c1 = 0;
+    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(x.Current()), f, c0, c1);
+    if (c.IsNull())
+      return Bnd_Box();
+    for (int k = 0; k <= 16; ++k)
+    {
+      const gp_Pnt2d uv = c->Value(c0 + (c1 - c0) * k / 16);
+      on.Add(s->Value(uv.X(), uv.Y()));
+    }
+  }
+  return on;
+}
+
 // Faces whose boxes overlap only in a slab across an axis no thicker than their tolerances (a Mac mini body's walls
 // on the z = 6.9 mm top of its base's 432 grip faces, each pair 60 ms of OCCT's marching to a curve outside the wall):
 // they meet only in that slab, so along a curve only where an edge of each lies there along one curve, or a face
@@ -5228,11 +5266,35 @@ static bool apart_across_slab(const TopoDS_Face& fa, const TopoDS_Face& fb, Exac
       axis = k;
   if (axis < 0)
     return false;
+  const double tol = BRep_Tool::MaxTolerance(fa, TopAbs_EDGE) + BRep_Tool::MaxTolerance(fb, TopAbs_EDGE) + Precision::Confusion();
+  // (Points of both faces already overlapping past the tolerance across it: their exact extents do too, not worked
+  // out (an impeller's offset face against each blade's torus: 46 ms).)
+  if (const Bnd_Box ia = edge_points_box(fa), ib = edge_points_box(fb); !ia.IsVoid() && !ib.IsVoid())
+  {
+    double p[6], q[6];
+    ia.Get(p[0], p[1], p[2], p[3], p[4], p[5]);
+    ib.Get(q[0], q[1], q[2], q[3], q[4], q[5]);
+    const double inner = std::min(p[axis + 3], q[axis + 3]) - std::max(p[axis], q[axis]);
+    if (inner > tol)
+      return false;
+    // (Not apart, so a face flat in the slab is all that is left: a plane's extent first, a B-spline's only if the
+    // plane isn't (an impeller's B-spline face against each blade's flat side: 36 ms).)
+    if (inner >= -Precision::Confusion())
+    {
+      const bool plane_b = !occ::down_cast<Geom_Plane>(BRep_Tool::Surface(fb)).IsNull();
+      for (const TopoDS_Face* f : {plane_b ? &fb : &fa, plane_b ? &fa : &fb})
+      {
+        double e[6];
+        exact.of(*f).Get(e[0], e[1], e[2], e[3], e[4], e[5]);
+        if (e[axis + 3] - e[axis] <= 2 * tol)
+          return false;
+      }
+    }
+  }
   ba = exact.of(fa);
   bb = exact.of(fb);
   ba.Get(a[0], a[1], a[2], a[3], a[4], a[5]);
   bb.Get(b[0], b[1], b[2], b[3], b[4], b[5]);
-  const double tol = BRep_Tool::MaxTolerance(fa, TopAbs_EDGE) + BRep_Tool::MaxTolerance(fb, TopAbs_EDGE) + Precision::Confusion();
   const double overlap = std::min(a[axis + 3], b[axis + 3]) - std::max(a[axis], b[axis]);
   // (Apart: nothing. OCCT's section is of the faces' own surfaces, which their exact extents keep apart: the hunting
   // knife's blade faces and their mirror images, 38 um apart with 21 um tolerances each, 150 ms of OCCT's marching a
@@ -5338,21 +5400,32 @@ static bool resting_on_plane(const TopoDS_Face& fa, const TopoDS_Face& fb, std::
   }
   if (found.empty())
     return false;
+  const double slack = t + BRep_Tool::MaxTolerance(f, TopAbs_EDGE);
+  const auto   reach = [&](const Bnd_Box& b, double& lo, double& hi) {
+    double x0, y0, z0, x1, y1, z1;
+    b.Get(x0, y0, z0, x1, y1, z1);
+    lo = RealLast(), hi = RealFirst();
+    for (int k = 0; k < 8; ++k)
+    {
+      const double d = P.SignedDistance(gp_Pnt(k & 1 ? x1 : x0, k & 2 ? y1 : y0, k & 4 ? z1 : z0));
+      lo = std::min(lo, d);
+      hi = std::max(hi, d);
+    }
+  };
+  double lo = 0, hi = 0;
+  // (Points of it already on both sides past the slack: its exact extent too, not worked out.)
+  if (const Bnd_Box on = edge_points_box(f); !on.IsVoid())
+  {
+    reach(on, lo, hi);
+    if (lo < -slack && hi > slack)
+      return false;
+  }
   // (On one side of it, by its own extent without tolerances: a B-spline's box by its poles reached 3.5 mm over a
   // grip face's plane.)
   const Bnd_Box box = exact.of(f);
   if (box.IsVoid())
     return false;
-  double x0, y0, z0, x1, y1, z1;
-  box.Get(x0, y0, z0, x1, y1, z1);
-  double lo = RealLast(), hi = RealFirst();
-  for (int k = 0; k < 8; ++k)
-  {
-    const double d = P.SignedDistance(gp_Pnt(k & 1 ? x1 : x0, k & 2 ? y1 : y0, k & 4 ? z1 : z0));
-    lo = std::min(lo, d);
-    hi = std::max(hi, d);
-  }
-  const double slack = t + BRep_Tool::MaxTolerance(f, TopAbs_EDGE);
+  reach(box, lo, hi);
   const bool   above = std::abs(lo) <= slack, below = std::abs(hi) <= slack;
   if (above == below)
     return false;
