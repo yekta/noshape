@@ -4788,10 +4788,8 @@ impl SketchEditor {
                         // Live (behaviours "spec: skasm sketch tools"): a
                         // horizontal major-axis click makes the ellipse
                         // Horizontal (its major axis).
-                        for a in c[1].inference.iter().flat_map(|i| &i.constraints) {
-                            if matches!(a, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine)
-                                && let Some(k) = a.to_constraint(id, Some(id))
-                            {
+                        for a in level_axis(sk, &c[1], c[0].pos) {
+                            if let Some(k) = a.to_constraint(id, Some(id)) {
                                 let _ = sk.add_constraint(k);
                             }
                         }
@@ -4822,14 +4820,26 @@ impl SketchEditor {
                     }
                     if let Some((s, en)) = e.endpoints() {
                         attach(sk, s, Some(id), &c[2]);
-                        attach(sk, en, Some(id), &c[3]);
+                        let en = attach(sk, en, Some(id), &c[3]);
+                        // The end snapped to an axis point lines up with the centre (live sc149-ellarc: HORIZONTAL).
+                        let quadrant = c[3].inference.as_ref().is_some_and(|i| i.kind == InferenceKind::Quadrant && i.entity.is_none());
+                        if let (true, Some(ctr), Some(q), Some(m)) = (quadrant, e.center(), sk.point(en), e.center().and_then(|x| sk.point(x))) {
+                            let kind = if (q.y - m.y).abs() < 1e-9 {
+                                Some(ConstraintKind::Horizontal { a: en, b: Some(ctr) })
+                            } else if (q.x - m.x).abs() < 1e-9 {
+                                Some(ConstraintKind::Vertical { a: en, b: Some(ctr) })
+                            } else {
+                                None
+                            };
+                            if let Some(k) = kind {
+                                let _ = sk.add_constraint(k);
+                            }
+                        }
                     }
                 }
                 // A level major-axis click makes it Horizontal, as the Ellipse (live sc149-ellarc).
-                for a in c[1].inference.iter().flat_map(|i| &i.constraints) {
-                    if matches!(a, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine)
-                        && let Some(k) = a.to_constraint(id, Some(id))
-                    {
+                for a in level_axis(sk, &c[1], c[0].pos) {
+                    if let Some(k) = a.to_constraint(id, Some(id)) {
                         let _ = sk.add_constraint(k);
                     }
                 }
@@ -8797,6 +8807,24 @@ fn nearer_line_end(sk: &Sketch, id: EntityId, p: DVec2) -> Option<EntityId> {
 
 /// Apply a click's inferred constraints to a new point `pt` of `curve`.
 /// A snapped existing point is merged with it. Returns the surviving point.
+/// An ellipse's major-axis click level with its centre: Horizontal / Vertical, also when it lined up with the point the
+/// centre went on (the Origin, live sc149-ellarc).
+fn level_axis(sk: &Sketch, click: &Click, centre: DVec2) -> Vec<AutoConstraint> {
+    let at_centre = |p: EntityId| sk.point(p).is_some_and(|q| q.distance(centre) < 1e-9);
+    let mut out = Vec::new();
+    for a in click.inference.iter().flat_map(|i| &i.constraints) {
+        let a = match *a {
+            AutoConstraint::HorizontalWith(p) if at_centre(p) => AutoConstraint::HorizontalLine,
+            AutoConstraint::VerticalWith(p) if at_centre(p) => AutoConstraint::VerticalLine,
+            a => a,
+        };
+        if matches!(a, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine) && !out.contains(&a) {
+            out.push(a);
+        }
+    }
+    out
+}
+
 fn attach(sk: &mut Sketch, pt: EntityId, curve: Option<EntityId>, click: &Click) -> EntityId {
     let Some(inf) = &click.inference else { return pt };
     let mut out = pt;
