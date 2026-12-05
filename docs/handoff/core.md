@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-05 14:4x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-05 16:4x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (lands up to 12-05, rail, gusset, BSURF, stale worktrees): archive/core.md.
  HALTER PARKED (lead 12-05 06:0x; bool told): numbers in TICKETS IMPELLER-HALTER-F29-MITRE. The V-corner rounds never
    fuse in OCCT. WIP core-hm a9263b063c (TMPDBG_HM_* switches) + f846754fa8 (Rust fuzzy retry); replay core-scratch/hm/fz.cpp.
@@ -7,24 +7,33 @@
    core-wr 8df2d5b3 (qa P2 rows WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V, ROUTING-CURVE-TWO-VERTICES). On land: mark
    the 3 TICKETS rows (BSURF s3/s16 stay psui's). vibex9 core-net/core-wr/core-nb targets already deleted 12-05 13:0x.
  NOW (lead 12-05 14:1x: fillet first, then chamfer speed, then P3 sw148-add): KNIFEHANDLE FILLET 1 (worktree core-kh,
-   UNCOMMITTED, branch core-kh on origin/main 8a6dc8e48c). Cause: the handle cap's closed edge turns at R3.3 at its two
-   top corners (y=+-8 mm), the conic round is 4.5 mm: the rolling balls (centres AND both contact lines) fold back over
-   ~80 dense stations (TMPDBG fold probe), so blend_section declines "the rolling balls jump along the edge" -> "Failed
-   to fillet selections." (Linux and Mac). Live: 6 faces / 10 edges / 7 vertices: main round 487.79 mm2, top round
-   118.39, two corner patches 16.26/16.29 (3-sided: handle edge 4.0 mm, sections 6.06/7.75), cap 1121.23, handle 22061.77.
-   Built (uncompiled yet): blend_section.rs fn folded_round (+ segments_closest) behind the existing path: only where
-   the jump check would decline (closed convex edge; closure `folded` at both jump checks, Ball::Pieces): 8n dense
-   balls, fold = runs of steps whose centres go back, crossing of the longer-looped contact line (segment search,
-   Gauss-Newton refine), patch = 8 balls held at the crossing X touching the other support, runs between; each piece
-   its own open loft_tool, fused into one tool. NEXT: compile (p4-style parity run, NOSHAPE_BLEND_DEBUG prints "ball
-   fold"), compare with live's faces; T1 fixture from knifehandle Fillet 1 input (vibex9 ~/agents/core-keep/kh-dump/
-   body1.brep = the 2-face Handle; kh.noshape = the parity doc): 6 faces, 10 edges, patches within live's band.
-   REMOVE before commit: TMPDBG in detail.rs fillet() (TMPDBG_SURVEY/TMPDBG_DIR), TMPDBG_LAST in blend_section.rs
-   fail(), the tmpdbg_kh_edge test. Scripts core-scratch/kh/p1-p6.sh, sv.sh.
-   SURVEY (lead asked for the count in the next report): sv.sh running on vibex9 via slot over all 236 parity models
-   (TMPDBG_SURVEY=1) -> vibex9 ~/tmp/core-kh/sv.out (lines "TMPDBG survey <name>: <msg> | last decline: <why>", doc
-   summaries, DIFF ERROR lines). Count fillets failing with "the rolling balls jump along the edge" whose live is OK,
-   check each is the fold (round > the edge's corner radius); bool's Mac diff had only impeller + knifehandle errors.
+   UNCOMMITTED, branch core-kh on origin/main 8a6dc8e48c). Live: Handle 6/10/7: main round JvS 487.79 mm2, top round
+   JvW 118.39, corner patches JvK/JvO 16.26/16.29, cap JvG 1121.23, handle JvC 22061.77 (core-scratch/kh/live.jsonl
+   index 31 has face boxes + edge lengths/midpoints). Side 0 = handle (contacts z~11), side 1 = cap (z~6.5).
+   FINDINGS (12-05 16:4x, dense balls dumped to core-scratch/kh/balls.txt, 600 stations rolled from f=0.25):
+   (1) the "fold" is the normal-plane stepping retracing: at the edge's R3.3 corners (stations 110, 212) centres AND
+   both contacts go back over the same balls; the balls at the two ends of a fold coincide (sep < 0.15 mm). Trimmed
+   there, our contact loops = live's: cap 122.6 vs 122.6, handle 138.4 vs 138.9; top contacts = live's JvJ/Jvl midpoints.
+   (2) the corner PATCHES sit where the HANDLE contact runs fast over a tight ridge (stations 254->258: y -5.5 -> -10.0,
+   x~3.9): live's patch base JvB 4.0 mm on the handle at x 3.91 y -10..-6.26; apex on the cap (cap side has only 2
+   edges: Jvh 105.6 + Jvl 17.0). Not built yet (stage 2: likely the ridge ball's sections fanned, check vs live).
+   CODE (blend_section.rs): fn folded_round behind both jump checks (closure `folded`, only closed convex edges):
+   dense 8n balls from the quarter station (guess0 is made there: rolling from f=0 put every ball on a far branch),
+   folds = backward centre steps, crossing per fold (segment search bounded below one loop + Gauss-Newton), declines
+   unless each fold's end balls coincide; then ONE closed loft (Ball::Folded) of n stations + every dense station where
+   a contact moves >3x the median, sections ball_section_deep(.., deep r). STATE: tool valid (128 sections, 1628 mm3),
+   but the cut with it changes nothing (probe: result = input body) and without deep the cut "left the part open"
+   (the edge's corner pokes out between a fold's coinciding sections). Tools take 13-26 s (dense rolling + crossings):
+   must drop well under live's 983 ms doc before landing. NEXT: find why the deep tool doesn't cut (tool vs body
+   overlap check; try deep only near folds; try k::boolean with fuzzy), then the patches, then speed.
+   PROBE: ignored test tmpdbg_kh_edge (reads TMPDBG_DIR/body1.brep, writes body1.bin = 54 KB fixture candidate,
+   ball_tools conic 4.5 rho 0.5 on the longest 2-distinct-face edge, k::cut, face areas); script core-scratch/kh/p9.sh
+   (model-core lib, ~2 min), p7.sh (ops parity knifehandle + TMPDBG result lines), p10.sh (TMPDBG_SURVEY errors).
+   REMOVE before commit: TMPDBG in detail.rs fillet() (SURVEY/DIR/result prints), TMPDBG_LAST + "TMPDBG" prints in
+   blend_section.rs (fail(), folded closure, folded_round dump/prints), the tmpdbg_kh_edge test (turn into the T1).
+   SURVEY: vibex8 slot (queued behind qa tabab), script ~/tmp/core-kh/sv8.sh (cd ~/agents/core-kh/src/crates/ops, only
+   tests/parity-models synced there) -> vibex8 ~/tmp/core-kh/sv.out; local log core-scratch/kh/sv8.log. Count = docs
+   with "TMPDBG fold attempt" lines (each = a jump decline) + "TMPDBG survey" errors where live is OK.
    Then chamfer speed: knifehandle Chamfer 1 196-514 ms vs live 34; impeller Chamfer Stevenrohr Halterung 287 vs 15
    (TICKETS IMPELLER-CHAMFER-LENS-TOOL). Impeller Halter fillet stays parked.
  NEXT: P3 sw148-add message (TICKETS SPLIT-SWEEP: Sweep Add changing nothing -> live's "Boolean resulted in no geometry
