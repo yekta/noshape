@@ -7106,6 +7106,44 @@ fn the_configuration_box_switches_by_down_and_return(cx: &mut TestAppContext) {
     assert_eq!(features(cx), before, "the feature list as it was");
 }
 
+/// Live cf137-switch-dialog-open s26: a configuration picked with Extrude 1's dialog open keeps the keyboard on the
+/// box's list (its empty focusser, "other"), not the dialog's selection field.
+#[gpui::test]
+fn a_configuration_pick_keeps_the_keyboard_with_a_dialog_open(cx: &mut TestAppContext) {
+    let block = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "10 mm" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "cfg-switch-dialog", Some(block));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let input = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mut input = String::new();
+            v.edit_config("Configure", cx, |ps| {
+                input = noshape_ops::config::add_input(ps, "List");
+                noshape_ops::config::add_option(ps, &input, "A".into());
+            });
+            input
+        })
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let extrude = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id)).expect("Extrude 1"));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(extrude, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["focus"]["kind"].clone()).unwrap();
+    assert_eq!(focus(cx), "field", "the dialog's selection field on opening");
+    let field = format!("os-select:cfgsel-{input}");
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(field.into_boxed_str())).expect("the box drawn").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    keys(cx, window, &["down", "enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    assert_eq!(focus(cx), "other", "the box's list keeps the keyboard");
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the dialog stays open");
+}
+
 /// Live config-undo-1129 (CONFIG-SWITCH-UNDO-STEP): a configuration switch is an undo step but no document change.
 /// Undo and Redo keys right after the pick do nothing (the select keeps the keyboard); once the focus is elsewhere
 /// Undo shows the previous configuration and Redo this one again, and two switches take two Undos.

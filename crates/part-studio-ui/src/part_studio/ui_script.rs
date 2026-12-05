@@ -19,7 +19,9 @@ impl PartStudioView {
         let dialog = self.edit.as_ref().map(|e| e.dialog.read(cx));
         let filter_focused = self.ui.filter.as_ref().is_some_and(|f| f.0.read(cx).focus_handle(cx).is_focused(window));
         let dim_box = self.dim_input.as_ref().map(|d| d.1.read(cx)).filter(|s| s.focus_handle(cx).is_focused(window)).or_else(|| self.focused_value_box(window, cx));
-        let in_dialog = dialog.and_then(|d| d.ui_focus(window, cx));
+        // A pick in the Configurations box keeps the keyboard there with a dialog open (live cf137-switch-dialog-open).
+        let cfg_select = self.ui.cfg_selects.values().any(|(s, _)| s.read(cx).has_focus(window));
+        let in_dialog = dialog.filter(|_| !cfg_select).and_then(|d| d.ui_focus(window, cx));
         let focus = if let Some(f) = in_dialog.clone() {
             f
         } else if let Some((label, st)) = self.ui.var_input.as_ref().and_then(|d| d.focused_field(window, cx)) {
@@ -68,7 +70,7 @@ impl PartStudioView {
         } else if self.ui.add_features.as_ref().is_some_and(|a| a.panel.read(cx).has_keyboard(window)) {
             // Add custom features with the keyboard outside its search box (live: its clicked tab or row, a div).
             json!({ "kind": "field", "label": null })
-        } else if self.ui.cfg_selects.values().any(|(s, _)| s.read(cx).has_focus(window)) {
+        } else if cfg_select {
             // The Configurations box's list after a pick (live config-list-three-rows-pick: its empty focusser input).
             json!({ "kind": "other", "label": null, "text": "", "selection": [0, 0], "all": false })
         } else if self.panel_row_focus.is_focused(window) || self.context_select_focus.is_focused(window) {
