@@ -32,7 +32,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   which never lights in ours (shots gs1/shots-te150-trim-arc/32,33). The end-not-centre yield change didn't fix it:
   NEXT find what keeps that tile's margin off (print glyph_margin_under / glyph_yields_to / the trim click path for
   that tile; its owner/constraint), fix, replay trim-arc takes (uipr4.sh with shots), then Mac psui full
-  (macps6.sh) + gl replay, squash tail, land.sh, report. RUNNING 18:20: Mac tglyph.sh on HEAD (log tglyph3.log).
+  (macps6.sh) + gl replay, squash tail, land.sh, report. Mac tglyph.sh (psui glyph tests + clippy) GREEN on HEAD
+  after 2 test commits (glyph centre +0.5 px reads; reach test jumps back to 15.5: te150e-t7 lights 15 px above the
+  centre, so sktools-1118's "off at 15" was the far side). Full psui (macps6.sh) not yet rerun on HEAD.
   qa172 (HEAD before 1eb394424c): tr171 focus "other"/ours "none" rows and tr171-*-yarrow-empty (ours 10.46 vs live
   20.06: pending transform still not applied) still FAIL; tr185-dim-line matches. Those are qa171 rows to fix next.
   WORKTREES (DECISIONS 7a03c9a052): removed 17 landed ones + host copies (vibex8/vibex9/Mac). Kept skasm-main (15
