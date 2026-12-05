@@ -46,7 +46,7 @@ oc125 Offset curve 5/13, gu126 Gusset 13/15 (1129/1270 states).
 
 ## qa 12-03 18:xx: depth 123-124 first run (qa-dep123, 24 takes on green d6d196485; suites/uipdep123-1203)
 ec123 End cap 0/11: every take stops at s3 on FRAME-PROFILE-NAME (raised to P1). sh124 Shell 9/13 (525/709 states over both batches). psui 12-03 22:3x: mmq-07 fixed: a {"feature"} target falls back to a Parts list row (part:), which the runner wheels into view as well (crates/app ui_script.rs).
-- [ ] P2 **SHELL-FAIL-FIELD-NOT-RED (bool)** (sh124-cyl-side s6, -ellipse-out s6, -too-thick s14): when Shell 1 fails (a cylinder's or an ellipse's side face removed, or a thickness of 10 mm), live marks only the title red and Faces to remove stays ok; ours also marks Faces to remove red.
+- [x] P2 **SHELL-FAIL-FIELD-NOT-RED (bool; fixed 12-05: 57ff60cb73, 82fde4392c)** (sh124-cyl-side s6, -ellipse-out s6, -too-thick s14): when Shell 1 fails (a cylinder's or an ellipse's side face removed, or a thickness of 10 mm), live marks only the title red and Faces to remove stays ok; ours also marks Faces to remove red.
 - sh124-block-top s15 ("feature:Shell 1 is not shown") is the runner's row scroll, fixed by psui fce4b28c6b (not yet in d6d196485); it gets rerun with the next batch.
 
 ## qa 12-04 15:5x: measure check rerun 3 (green b62cac9d2, mm/cmp.txt: 19/20)
