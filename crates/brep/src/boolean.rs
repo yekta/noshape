@@ -4059,6 +4059,19 @@ impl Ctx<'_> {
             self.coplanar.push((fs, ft));
             return Ok(());
         }
+        // Nearly parallel and within the tolerance of each other over both faces' box: coincident, as OCCT.
+        if dir.length() <= 1e-4 {
+            let (lo, hi) = (self.faces[fs].lo.max(self.faces[ft].lo) - DVec3::splat(band), self.faces[fs].hi.min(self.faces[ft].hi) + DVec3::splat(band));
+            if (lo - hi).max_element() > 0.0 {
+                return Ok(());
+            }
+            let corner = |k: i32| DVec3::new(if k & 1 == 0 { lo.x } else { hi.x }, if k & 2 == 0 { lo.y } else { hi.y }, if k & 4 == 0 { lo.z } else { hi.z });
+            let gap = (0..8).map(|k| { let c = corner(k); (n2.dot(c - n1 * (n1.dot(c) - d1)) - d2).abs() }).fold(0.0, f64::max);
+            if gap <= band.max(self.faces[fs].t + self.faces[ft].t) {
+                self.coplanar.push((fs, ft));
+                return Ok(());
+            }
+        }
         let dir = dir.normalize();
         // A point on both planes, then the parameter range over both faces' boxes.
         let a = n1.cross(dir);

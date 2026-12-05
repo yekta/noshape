@@ -3171,6 +3171,29 @@ fn a_section_beside_an_edge_lying_on_the_other_face_fused_as_occt() {
     assert!((vr - vo).abs() <= 1e-9 * vo.abs(), "volume {vr} against OCCT's {vo}");
 }
 
+/// A parity model's fuse of a part with ten tools: three tool planes tilted from the part's by up to 8e-5 rad and
+/// within the tolerance of them over their faces' box: coincident faces, as OCCT's, not a section line along them.
+#[test]
+fn nearly_parallel_planes_within_tolerance_coincident_as_occt() {
+    let _ = k::set_working_scale(1000.0);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
+    let c = k::bool_corpus::load(&dir, "662e373b7d0bcf1d").expect("the recorded case");
+    k::set_rust_boolean_only(true);
+    let r = k::boolean(c.op, &c.objects, &c.tools, &c.opts);
+    let why = k::last_rust_decline();
+    k::set_rust_boolean_only(false);
+    let r = r.unwrap_or_else(|e| panic!("noshape's Boolean declined: {why} ({e})"));
+    k::set_rust_boolean(Some(false));
+    let o = k::boolean(c.op, &c.objects, &c.tools, &c.opts).expect("OCCT's");
+    k::set_rust_boolean(None);
+    assert!(r.shape.is_valid(), "noshape's result invalid");
+    let counts = |s: &k::Shape| [k::ShapeType::Solid, k::ShapeType::Shell, k::ShapeType::Face, k::ShapeType::Edge, k::ShapeType::Vertex].map(|t| s.count(t));
+    assert_eq!(counts(&r.shape), counts(&o.shape), "solids, shells, faces, edges, vertices");
+    let volume = |s: &k::Shape| k::volume_properties(s).unwrap().mass;
+    let (vr, vo) = (volume(&r.shape), volume(&o.shape));
+    assert!((vr - vo).abs() <= 1e-7 * vo.abs(), "volume {vr} against OCCT's {vo}");
+}
+
 /// c2-sm-louver's sheet cuts: a flat tool sheet on one of the object sheet's planes, the object's other faces walls
 /// whose planes the tool doesn't reach: those faces untouched, the one under the tool cut as OCCT's.
 #[test]
