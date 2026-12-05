@@ -1,13 +1,19 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-05 16:4x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-05 17:3x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (lands up to 12-05, rail, gusset, BSURF, stale worktrees): archive/core.md.
  HALTER PARKED (lead 12-05 06:0x; bool told): numbers in TICKETS IMPELLER-HALTER-F29-MITRE. The V-corner rounds never
    fuse in OCCT. WIP core-hm a9263b063c (TMPDBG_HM_* switches) + f846754fa8 (Rust fuzzy retry); replay core-scratch/hm/fz.cpp.
  QUEUED (12-05): core-net 9c7bcf4d (P0 network drive 146fe219 + readers share the writer's connection; lead told);
    core-wr 8df2d5b3 (qa P2 rows WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V, ROUTING-CURVE-TWO-VERTICES). On land: mark
    the 3 TICKETS rows (BSURF s3/s16 stay psui's). vibex9 core-net/core-wr/core-nb targets already deleted 12-05 13:0x.
- NOW (lead 12-05 14:1x: fillet first, then chamfer speed, then P3 sw148-add): KNIFEHANDLE FILLET 1 (worktree core-kh,
-   UNCOMMITTED, branch core-kh on origin/main 8a6dc8e48c). Live: Handle 6/10/7: main round JvS 487.79 mm2, top round
+ NOW (lead 12-05 17:1x: survey count 1 <= 3 -> trimmed round PARKED, do chamfer speed): CHAMFER SPEED: knifehandle
+   Chamfer 1 196-514 ms vs live 34; impeller "Chamfer Stevenrohr Halterung" 287 vs 15 (TICKETS IMPELLER-CHAMFER-LENS-TOOL).
+   Bar: >=100 ms and >=2x (release builds). Impeller Halter fillet stays parked.
+ KNIFEHANDLE FILLET 1 TRIMMED ROUND PARKED 12-05 17:3x (survey on the Mac, 189 docs scored: only knifehandle Fillet 1
+   declines for this cause; hunting-knife's jump decline is an open edge and builds by another path. Output
+   core-scratch/kh/svmac-sv.out). WIP local commit e6d7c5a270 on branch core-kh (worktree core-kh; TMPDBG prints kept).
+   Fixture body core-scratch/kh/body1.bin (54 KB, Shape::from_bin_bytes). Notes below; resume = 2-day timebox.
+   Live: Handle 6/10/7: main round JvS 487.79 mm2, top round
    JvW 118.39, corner patches JvK/JvO 16.26/16.29, cap JvG 1121.23, handle JvC 22061.77 (core-scratch/kh/live.jsonl
    index 31 has face boxes + edge lengths/midpoints). Side 0 = handle (contacts z~11), side 1 = cap (z~6.5).
    FINDINGS (12-05 16:4x, dense balls dumped to core-scratch/kh/balls.txt, 600 stations rolled from f=0.25):
@@ -33,11 +39,6 @@
    (model-core lib, ~2 min), p7.sh (ops parity knifehandle + TMPDBG result lines), p10.sh (TMPDBG_SURVEY errors).
    REMOVE before commit: TMPDBG in detail.rs fillet() (SURVEY/DIR/result prints), TMPDBG_LAST + "TMPDBG" prints in
    blend_section.rs (fail(), folded closure, folded_round dump/prints), the tmpdbg_kh_edge test (turn into the T1).
-   SURVEY: vibex8 slot (queued behind qa tabab), script ~/tmp/core-kh/sv8.sh (cd ~/agents/core-kh/src/crates/ops, only
-   tests/parity-models synced there) -> vibex8 ~/tmp/core-kh/sv.out; local log core-scratch/kh/sv8.log. Count = docs
-   with "TMPDBG fold attempt" lines (each = a jump decline) + "TMPDBG survey" errors where live is OK.
-   Then chamfer speed: knifehandle Chamfer 1 196-514 ms vs live 34; impeller Chamfer Stevenrohr Halterung 287 vs 15
-   (TICKETS IMPELLER-CHAMFER-LENS-TOOL). Impeller Halter fillet stays parked.
  NEXT: P3 sw148-add message (TICKETS SPLIT-SWEEP: Sweep Add changing nothing -> live's "Boolean resulted in no geometry
    change…"); then the parked list below.
  Fillet tool-build speed PARKED (lead 12-05 09:3x: rest are 20-50 ms micro-opts; structural fix = native blend faces).
