@@ -11,7 +11,13 @@
    WIP 5cecaca018: Fillet 3 2868 -> 3228 ms on vibex8). The tied memo (also in 5cecaca018) is unmeasured alone.
    Fillet 3 cost (cli-hm TMPDBG_RT=1 + NOSHAPE_KERNEL_PROFILE=1): touching ~0.8 s (parallel), cut_by splits ~0.6 s,
    corner split by 3 walls ~0.4 s + Cut ~0.1 s per tool (~1 s), one OCCT Boolean build 1.3 s, tight boxes 1 s (192),
-   face_project_point_near 0.9 s (4090). NEXT (lead 08:3x): corners ~1 s, then splits ~0.6 s.
+   face_project_point_near 0.9 s (4090).
+   09:23: corners tried, no gain: walls filtered by box (all 3 cross each piece); one wall at a time (tool 1 290 -> 1040 ms,
+   Halter turns Error). Parallel BOP is off on purpose (BOOL-THREAD-CRASH). core-sp now 8c5cbd0f9f: eager touching + tied
+   memo only. Fillet 3 profile by phase (vibex8, kernel_profile_mark around closed_run_on): before run-on ~1 s
+   (face_project_point_near 666 ms / 4090), run-on (min_distance 1.1 s CPU parallel, split 636 ms, tight boxes 538 ms / 87,
+   classify 470 ms / 249), after it the final Boolean 971 ms (one build 819 ms). Nothing cheap >=100 ms left: decision asked
+   (lead) on micro-opts vs moving on; the structural fix is native blend faces (parked core-nb).
    Scripts: core-scratch/hm/sp2.sh (A/B old/new binaries, 3 rounds, per-fillet diffs), pf.sh (profile), bsp.sh (build).
    vibex8 core-sp target: debug only (3.9G); delete after the crate tests. Binaries deleted on both hosts.
  PARKED: native blend faces (core-nb c97b35a5b9, TICKETS NATIVE-BLEND-FACES); MOVE-FACE-ROTATE-100-NO-ERROR; P3
