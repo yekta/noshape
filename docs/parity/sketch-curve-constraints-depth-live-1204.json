@@ -5,14 +5,24 @@
   "cc153-concentric-arc-circle": "the arc (selected second) moves whole onto the circle's centre (15.15, 15.01), radius 11.37 and params 0.486..2.656 kept; one CONCENTRIC",
   "cc153-equal-arc-circle": "the arc (selected second) takes the circle's radius 4.96; its centre (60.17, 4.74) and params stay, so its ends move in; one EQUAL",
   "cc153-ellipse-dim-edge": "the click at the major end (35, 15) dimensions the MINOR diameter: 20 typed makes the minor radius 10, and the major radius grows too, 15.15 to 21.15 (centre kept)",
-  "cc153-ellipse-dim-top": "the click at the top (20, 22) dimensions the MAJOR diameter: 30.29 (2 × 15.15), nothing moves",
+  "cc153-ellipse-dim-top": "the click at the top (20, 22) dimensions the MAJOR diameter: 30.29 (2 \u00d7 15.15), nothing moves",
   "cc153-coincident-point-ellipse": "the point (selected first) moves onto the ellipse at (33.70, 11.85); the ellipse stays; one COINCIDENT",
   "cc153-midpoint-arc": "Midpoint of a point and an arc moves both: the point goes to (53.44, 13.91) on the arc and the arc's start end comes in (params 0.486..2.656 to 1.752..2.656) so the point is its midpoint (angle 2.204); one MIDPOINT",
   "cc153-symmetric-circles": "the second circle is mirrored across the line: centre (34.97, 15.01) and radius 4.96, the first's (its own 7.99 lost); one MIRROR",
   "cc153-dim-circle-circle": "a DISTANCE of 23.36 mm from the first circle's near side to the second's far side (centre distance 20.33 - 4.96 + 7.99), neither centre to centre (20.33) nor gap (7.38)",
   "cc153-dim-line-circle": "a DISTANCE of 4.13 mm from the line to the circle's near side (centre 12.12 below the line, r 7.99)",
-  "cc153-tangent-ellipse-line": "the ellipse (selected first, at 60°) moves up until its top touches the line: centre y 15.01 to 22.99 (top 30.15), radii kept, the line stays; TANGENT added. (Retaken 15:56: the first take's click on the ellipse's top (20, 22) selected nothing, so Tangent added nothing)",
+  "cc153-tangent-ellipse-line": "the ellipse (selected first, at 60\u00b0) moves up until its top touches the line: centre y 15.01 to 22.99 (top 30.15), radii kept, the line stays; TANGENT added. (Retaken 15:56: the first take's click on the ellipse's top (20, 22) selected nothing, so Tangent added nothing)",
   "cc153-equal-ellipses": "Equal on two ellipses is refused: 'An equal constraint can only be added between two lines or two curves.'; nothing changes. (Retaken 15:56: in the first take the second Ellipse pick through Center point circle's menu failed because the button now reads Ellipse; with one ellipse selected Equal says 'An equal constraint requires two entities.')",
-  "cc153-ellipse-click-axis-end": "a plain click on the top (20, 22) selects the ellipse (1 entity), a click on the major end (35, 15) selects nothing, a click at 60° (27.68, 21.21) selects the ellipse; in the first cc153-tangent take the top click selected nothing, so it is not a reliable pick"
+  "cc153-ellipse-click-axis-end": "a plain click on the top (20, 22) selects the ellipse (1 entity), a click on the major end (35, 15) selects nothing, a click at 60\u00b0 (27.68, 21.21) selects the ellipse; in the first cc153-tangent take the top click selected nothing, so it is not a reliable pick",
+  "cc184-tangent-arcs": "TANGENT added; the first arc stays, the second keeps r 10.63 and slides to centre (31.41, -0.30) from (40.07, 1.62): external tangency (centre distance 21.88 = 11.25 + 10.63).",
+  "cc184-tangent-circle-inside": "TANGENT added as inside tangency: the small circle (picked second) keeps r 3.86 and moves out along the centre line to (9.66, 5.85), centre distance 11.29 = 15.15 - 3.86; the big circle stays.",
+  "cc184-perpendicular-line-circle": "nothing is added and no message shows; the selection clears; line and circle unchanged.",
+  "cc184-parallel-line-ellipse": "nothing is added and no message shows; the selection clears; the ellipse (major 15.15 along x, minor 7.16) and the line unchanged.",
+  "cc184-concentric-ellipse-circle": "CONCENTRIC added; the circle (picked second) moves to the ellipse's centre (20.10, 15.01), keeping r 4.96; the ellipse stays.",
+  "cc184-equal-arcs": "EQUAL added; the second arc takes the first's radius 11.25 (from 10.63), keeping its centre (40.07, 1.62); the first stays.",
+  "cc184-coincident-point-arc": "COINCIDENT added; the arc stays and the point drops radially onto it, (60.03, 25.20) to (60.09, 16.11).",
+  "cc184-horizontal-circles": "nothing is added and no message shows; the selection clears.",
+  "cc184-vertical-circle-point": "nothing is added and no message shows; the selection clears.",
+  "cc184-dim-arc": "a RADIUS dimension of 11.37 (the arc's radius 11.366), not a diameter; nothing moves."
  }
 }
