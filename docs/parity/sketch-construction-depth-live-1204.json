@@ -11,6 +11,21 @@
   "cq159-center-rect-flags": "a Center point rectangle has no diagonals: four solid lines and a construction centre point at (0, 0), held by two MIDPOINTs",
   "cq159-point-q": "a selected Point stays a point: q leaves isConstruction false (it stays selected)",
   "cq159-q-undo": "undo after q makes the line solid again (still selected)",
-  "cq159-box-rect-q": "the box (n view) selects the four lines (count 4, no points); q turns all four construction and they stay selected"
+  "cq159-box-rect-q": "the box (n view) selects the four lines (count 4, no points); q turns all four construction and they stay selected",
+  "cq173-circle-q": "q turns the circle construction (isConstruction true); it stays selected",
+  "cq173-arc-q": "q turns the arc construction; it stays selected",
+  "cq173-ellipse-q": "the rim click selects the ellipse; q turns it construction; it stays selected",
+  "cq173-spline-q": "the curve click near (15, 15) selects the spline; q turns it construction; it stays selected",
+  "cq173-mixed-q": "not the mixed case: after the q the construction line stays selected through Escape twice (count 1); the plain click on (20, 0) adds the solid line (count 2), and the shift-click on the already selected construction line removes it (count 1); q then turns the solid line construction, so both end construction (cq174-mixed-q retakes it)",
+  "cq173-q-mode-off": "construction mode ends when the Line tool closes: the first line is construction, after Escape the Construction button is no longer lit, and the second q turns the mode on again, so the second line is construction too",
+  "cq173-q-mode-circle": "the circle drawn after q is construction; after Escape closes the circle tool the mode is off: the 3 point arc is solid",
+  "cq173-q-mode-point": "a Point drawn in construction mode is a plain point (isConstruction false)",
+  "cq173-trim-construction": "with Show constraints on, Trim's hover at (20, 15) on the construction line is empty and the click trims nothing (both lines stay; cq174-trim-construction-nc retakes it with constraints off)",
+  "cq173-dim-construction": "a construction line takes a LENGTH dimension: typed 25, the line becomes (0, 0)-(25, 0) and stays construction",
+  "cq174-mixed-q": "the empty click clears the selection (0); the click and the shift-click select both lines (2); q with one solid and one construction line selected turns both construction (no per-line toggle); both stay selected",
+  "cq174-trim-construction-nc": "with Show constraints off Trim trims the construction line: its upper piece goes, it becomes (20.1, -9.78)-(20.1, 0), still construction, with two new COINCIDENTs; a solid point is left at the removed end (20.1, 20.24) (the solid twin does the same); Trim's hover list at (20, 15) is empty here (the solid twin's has 2 ids)",
+  "cq174-trim-solid-nc": "the solid twin: Trim's hover at (20, 15) lists 2 ids; the upper piece goes, the line becomes (20.1, -9.78)-(20.1, 0) with two new COINCIDENTs and a solid point left at the removed end (20.1, 20.24)",
+  "cq174-mode-esc-once": "one Escape closes the Line tool (the clicks for (0, 10)-(40, 10) draw nothing); the line drawn with l afterwards, (0, 20.24)-(40.2, 20.24), is solid: construction mode ended with the tool",
+  "cq174-mode-tool-switch": "after the construction line and one Escape (the tool closes, the mode ends), both circles drawn with c are solid"
  }
 }
