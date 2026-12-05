@@ -372,6 +372,10 @@ pub struct Viewport {
     /// Outstanding pick queries: token -> (epoch, layout epoch, purpose, asked at, the frame seq then or `None` with a
     /// frame in flight: the render thread draws the frames before the pick).
     pick_requests: HashMap<u64, (u64, u64, PickPurpose, Instant, Option<u64>)>,
+    /// Clicks and context menus made while the camera or scene was ahead of the last frame sent: the render thread
+    /// picks in that frame's view, so they are asked once the next one is sent (Windows CI 12-05: a click after a camera
+    /// move took the plane the old view showed there).
+    picks_after_frame: Vec<(DVec2, PickPurpose)>,
     /// A hover query is outstanding / another one is wanted when it returns.
     hover_query: bool,
     hover_query_again: bool,
@@ -800,6 +804,7 @@ impl Viewport {
             pick_layout_epoch: 0,
             next_pick_token: 1,
             pick_requests: HashMap::new(),
+            picks_after_frame: Vec::new(),
             hover_query: false,
             hover_query_again: false,
             hover_query_newest: (0, (0, 0)),
@@ -1075,6 +1080,19 @@ impl Viewport {
         self.anim.is_some()
     }
 
+    /// Tests: the GPU's frame slots taken, as by frames not back yet (a software GPU's, one slot), or given back.
+    pub fn hold_frame_slots(&mut self, held: bool, cx: &mut Context<Self>) {
+        if !held {
+            self.in_flight.retain(|f| f.0 != u64::MAX);
+            return self.submit_if_ready(cx);
+        }
+        // (Sent an hour ahead: never taken for a lost frame, however loaded the host.)
+        let (later, clock) = (Instant::now() + Duration::from_secs(3600), self.now());
+        while self.in_flight.len() < self.gpu.frames_in_flight() {
+            self.in_flight.push_back((u64::MAX, later, false, clock));
+        }
+    }
+
     /// A hover query is in flight (what is under the pointer isn't known yet).
     pub fn hover_pending(&self) -> bool {
         self.hover_query
@@ -1092,7 +1110,7 @@ impl Viewport {
 
     /// A pick asked of the GPU hasn't come back yet (a click's or a menu's, after the pick buffer was redrawn).
     pub fn pick_pending(&self) -> bool {
-        !self.pick_requests.is_empty()
+        !self.pick_requests.is_empty() || !self.picks_after_frame.is_empty()
     }
 
     /// Onshape's `averagePickDuration` here (ms): a fast move's hover waits five of these (at most 250 ms).
@@ -1575,6 +1593,25 @@ impl Viewport {
         }
     }
 
+    /// The camera or the scene changed since the last frame sent: a pick now would show that frame's view.
+    fn frame_behind(&self) -> bool {
+        self.pick_dirty || self.last_submitted_view.is_some_and(|v| v.0 != self.camera)
+    }
+
+    /// A click's or context menu's pick, asked once the frame showing the current view is sent.
+    fn pick_after_frame(&mut self, p: DVec2, purpose: PickPurpose, cx: &mut Context<Self>) {
+        self.picks_after_frame.push((p, purpose));
+        self.request_frame(cx);
+    }
+
+    /// Ask the picks waiting for the frame just sent.
+    fn ask_picks_after_frame(&mut self) {
+        for (p, purpose) in std::mem::take(&mut self.picks_after_frame) {
+            let (x, y) = self.device_px(p);
+            self.request_pick(PickRect::around(x, y, PICK_HALF), purpose);
+        }
+    }
+
     fn pick_at(&self, local: DVec2) -> Option<Option<u32>> {
         let pick = self.pick_cache.as_ref()?;
         let (x, y) = self.device_px(local);
@@ -1645,6 +1682,14 @@ impl Viewport {
         let rules = self.pick_rules();
         let pick_in = |b: &Option<Arc<PickBuffer>>, p: DVec2| -> Option<u32> { rules.pick(b.as_ref()?, p, |_| false) };
         let s = self.scale as f64;
+        // A click's ids read through tables of a scene or view it wasn't drawn in take something else (a plane): asked
+        // again in the current one.
+        if let PickPurpose::Click { position, .. } | PickPurpose::ContextMenu { position, .. } = &purpose
+            && (layout_epoch != self.pick_layout_epoch || self.frame_behind())
+        {
+            let p = *position;
+            return self.pick_after_frame(p, purpose, cx);
+        }
         match purpose {
             PickPurpose::Hover => {
                 // The pick's own time: not one that waited for frames drawn before it (a heavy model's software frame;
@@ -1867,6 +1912,7 @@ impl Viewport {
             self.frame_cache.push_back(entry.clone());
             crate::gpu::frame_log("frame_reused");
             self.gpu.adopt(job);
+            self.ask_picks_after_frame();
             if let Some(log) = &mut self.frame_log {
                 log.push(entry.2.clone());
             }
@@ -1887,6 +1933,7 @@ impl Viewport {
         noshape_render::perf::frame_milestone(self.seq, "submitted");
         crate::gpu::frame_log("frame_submitted");
         self.gpu.submit(job);
+        self.ask_picks_after_frame();
         self.dirty = force_next;
     }
 
@@ -3047,6 +3094,9 @@ impl Viewport {
     /// A click (left button, or a one-finger tap) at a viewport point.
     /// `click_count`: the OS's (2 for a double-click), handed with the click's event however late its pick comes back.
     fn click_at(&mut self, p: DVec2, modifiers: Modifiers, click_count: usize, cx: &mut Context<Self>) {
+        if self.frame_behind() {
+            return self.pick_after_frame(p, PickPurpose::Click { position: p, modifiers, click_count }, cx);
+        }
         match self.pick_at(p) {
             Some(pick) => {
                 self.left_click_count = click_count;
@@ -3061,6 +3111,9 @@ impl Viewport {
 
     /// The context menu (right click, or a two-finger tap) at a viewport point.
     fn context_menu_at(&mut self, p: DVec2, window_position: Point<Pixels>, cx: &mut Context<Self>) {
+        if self.frame_behind() {
+            return self.pick_after_frame(p, PickPurpose::ContextMenu { position: p, window_position }, cx);
+        }
         match self.pick_at(p) {
             Some(pick) => cx.emit(ViewportEvent::ContextMenu { pick, position: window_position }),
             None => {

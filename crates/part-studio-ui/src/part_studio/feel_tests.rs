@@ -1499,6 +1499,63 @@ fn a_shown_sketch_curve_reaches_6_75_px_to_its_polyline_as_live(cx: &mut TestApp
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// A click right after the camera moves, the new view's frame still waiting for a GPU slot (a software GPU's one, its
+/// last frame not back: Windows CI 12-05 took the plane the old view showed there): it picks in the new view.
+#[gpui::test]
+fn a_click_after_a_camera_move_picks_in_the_new_view(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "click-after-camera-move", Some(starts["measure-matrix"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.name == "Part 9") && !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let arc = glam::DVec3::new(0.065 + 0.012 * 25f64.to_radians().cos(), -0.070 + 0.012 * 25f64.to_radians().sin(), 0.0);
+    let line = glam::DVec3::new(0.025, -0.060, 0.0);
+    let aim = |cx: &mut TestAppContext, base: glam::DVec3, draw_it: bool| {
+        let vp = cx.update(|cx| view.read(cx).viewport.clone());
+        vp.update(cx, |vp, cx| {
+            let h = vp.size().y;
+            vp.camera.target = base;
+            vp.camera.distance = 0.125e-3 * h * 0.5 / (vp.camera.fov_y * 0.5).tan();
+            vp.request_frame(cx);
+        });
+        if draw_it {
+            draw(cx, window);
+        }
+        cx.update(|cx| vp.read(cx).project(base)).expect("on screen")
+    };
+    let selected = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).selection.clone());
+    let clear = |cx: &mut TestAppContext| {
+        view.update(cx, |v, cx| {
+            v.selection.clear();
+            v.refresh_scene(false, cx);
+        });
+    };
+    // The arc as a click with its view drawn takes it.
+    let at = aim(cx, arc, true);
+    pointer.move_to(cx, &view, at);
+    pointer.click(cx, &view, at);
+    let the_arc = selected(cx);
+    assert!(matches!(the_arc.as_slice(), [Reference::SketchEntity { .. }]), "the arc: {the_arc:?}");
+    clear(cx);
+    // The line's view drawn and hovered, then the camera on the arc with its frame waiting for a slot.
+    let on_line = aim(cx, line, true);
+    pointer.move_to(cx, &view, on_line);
+    pointer.vp.update(cx, |vp, cx| vp.hold_frame_slots(true, cx));
+    let at = aim(cx, arc, false);
+    let position = pointer.window_point(cx, at);
+    let button = gpui_kit::MouseButton::Left;
+    cx.update_window(window, |_, w, cx| {
+        w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers: Modifiers::default(), click_count: 1, first_mouse: false }), cx);
+        w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers: Modifiers::default(), click_count: 1 }), cx);
+    })
+    .unwrap();
+    cx.run_until_parked();
+    pointer.vp.update(cx, |vp, cx| vp.hold_frame_slots(false, cx));
+    pointer.settle(cx, &view);
+    assert_eq!(selected(cx), the_arc, "the click, in the new view (the old one showed the plane there)");
+}
+
 /// live depth batch 3 split-face-ok step 7 (start overlap, 0.275 mm a px): at (40, 10, 12) on Part 2's front face, Part
 /// 1's top edge x 40 ends where it goes into Part 2, 6.3 px off: out of reach, the face lights.
 #[gpui::test]
