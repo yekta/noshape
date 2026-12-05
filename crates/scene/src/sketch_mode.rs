@@ -4099,6 +4099,16 @@ impl SketchEditor {
     fn trim_at(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>) -> EditOutcome {
         let r = self.world_per_px * 6.0;
         let id = hovered.or_else(|| data.sketch.pick_on_screen(p, r, self.screen_metric().as_ref()));
+        // A curve's end in reach gives the curve under the click: the end itself is never trimmed (live te150i-wf22-n:
+        // a click 7 px from a line's free end trims that piece).
+        let id = match id {
+            Some(e) if is_point(&data.sketch, e) && !data.sketch.users_of_point(e).is_empty() => {
+                let sk = &data.sketch;
+                let reach = self.world_per_px * 6.5;
+                sk.entities().filter(|x| x.kind() != EntityKind::Point).filter_map(|x| sk.distance_to(x.id, p).filter(|d| *d <= reach).map(|d| (d, x.id))).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
+            }
+            id => id,
+        };
         let Some(id) = id else { return EditOutcome::none() };
         let res = if is_point(&data.sketch, id) {
             // Standalone points are deleted.
@@ -16654,6 +16664,24 @@ mod tests {
         assert_eq!(count(&d, EntityKind::Line), 0, "both lines crossed by the path are trimmed away");
         click(&mut ed, &mut d, v(0.05, 0.05));
         assert!(d.sketch.entity(pt).is_none());
+    }
+
+    /// Live te150i-wf22-n (top view, 3.63 px/mm): a Trim click 7 px from a line's free end, its end point in reach,
+    /// trims the piece beyond the crossing; the line ends coincident on the crossing.
+    #[test]
+    fn a_trim_click_by_a_free_end_trims_its_piece() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Trim);
+        ed.world_per_px = 1e-3 / 3.63;
+        d.sketch.add_line(mm(0.0, -9.7755), mm(0.0, 30.1525));
+        let h = d.sketch.add_line(mm(-4.9566, 5.0943), mm(25.0582, 5.0943));
+        let start = d.sketch.endpoints(h).unwrap().0;
+        let p = mm(-3.0, 5.0);
+        ed.pointer_move(&mut d, p, false, false);
+        ed.tool_down(&mut d, p, Some(start), false, false);
+        ed.tool_up(&mut d, p);
+        let ends = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).filter_map(|e| d.sketch.endpoints(e.id)).map(|(a, b)| (d.sketch.point(a).unwrap() / 1e-3, d.sketch.point(b).unwrap() / 1e-3)).collect::<Vec<_>>();
+        assert!(ends.iter().any(|(a, b)| (*a - v(0.0, 5.0943)).length() < 1e-3 && (*b - v(25.0582, 5.0943)).length() < 1e-3), "{ends:?}");
     }
 
     #[test]
