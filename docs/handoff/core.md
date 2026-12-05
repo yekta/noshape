@@ -1,14 +1,20 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-05 17:3x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-05 20:2x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (lands up to 12-05, rail, gusset, BSURF, stale worktrees): archive/core.md.
  HALTER PARKED (lead 12-05 06:0x; bool told): numbers in TICKETS IMPELLER-HALTER-F29-MITRE. The V-corner rounds never
    fuse in OCCT. WIP core-hm a9263b063c (TMPDBG_HM_* switches) + f846754fa8 (Rust fuzzy retry); replay core-scratch/hm/fz.cpp.
- QUEUED (12-05): core-net 9c7bcf4d (P0 network drive 146fe219 + readers share the writer's connection; lead told);
-   core-wr 8df2d5b3 (qa P2 rows WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V, ROUTING-CURVE-TWO-VERTICES). On land: mark
-   the 3 TICKETS rows (BSURF s3/s16 stay psui's). vibex9 core-net/core-wr/core-nb targets already deleted 12-05 13:0x.
- NOW (lead 12-05 17:1x: survey count 1 <= 3 -> trimmed round PARKED, do chamfer speed): CHAMFER SPEED: knifehandle
-   Chamfer 1 196-514 ms vs live 34; impeller "Chamfer Stevenrohr Halterung" 287 vs 15 (TICKETS IMPELLER-CHAMFER-LENS-TOOL).
-   Bar: >=100 ms and >=2x (release builds). Impeller Halter fillet stays parked.
+ QUEUED (12-05 20:2x): core-net a5cac20e (9c7bcf4d failed 19:40 on its own test: the reader read the 4-byte first
+   values before the first commit; fixed 22277d8b69, 20/20 on vibex9; if it fails again it comes first). core-ch 3fe5f622
+   (blend cut skips the one-tool-at-a-time Boolean try when its edges share a face: knifehandle Chamfer 1 Mac release
+   187-205 -> 130-160 ms, live 34). core-wr 8df2d5b3 (qa P2 rows WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V,
+   ROUTING-CURVE-TWO-VERTICES). On land: mark the 3 TICKETS rows (BSURF s3/s16 stay psui's); remove worktrees + copies.
+ NOW (lead 12-05 20:2x): FILLET OCCT PATHS: impeller "Fillet Flansch zum Stroemungskanal" 1487 ms vs live 65 (no
+   Boolean; OCCT fillet 952: blend.overflows 339, retries 286, split_closed 198), then Bohrungssitz's OCCT-fillet share
+   (1060 of 2947 ms, live 246). Find why they reach OCCT's fillet fallback and its overflow/retry paths. bool takes the
+   Boolean shares. Mac release: NOSHAPE_KERNEL_PROFILE=1 parity run (core-scratch/ch/t1.sh pattern, worktree core-ch).
+ CHAMFER HALTERUNG (after the fillets): 144-152 ms vs live 15: Rust Booleans 67 (fuse 17, commons 7+7, cut 35: bool's),
+   is_valid 24, failing OCCT chamfer + section_blend tries 18, join 12, loft 10. Tried: dropping the slab Common and
+   one body is_valid: lost in the noise. A single loft over the chain fails (the wedges overlap where the chain turns).
  KNIFEHANDLE FILLET 1 TRIMMED ROUND PARKED 12-05 17:3x (survey on the Mac, 189 docs scored: only knifehandle Fillet 1
    declines for this cause; hunting-knife's jump decline is an open edge and builds by another path. Output
    core-scratch/kh/svmac-sv.out). WIP local commit e6d7c5a270 on branch core-kh (worktree core-kh; TMPDBG prints kept).
