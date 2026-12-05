@@ -1,5 +1,5 @@
 {
- "source": "live batch 54 (lead 12-01: Mirror in a Part Studio)",
+ "source": "live batch 54 (lead 12-01: Mirror in a Part Studio); live batch 228 (Mirror interaction feel)",
  "start": "block (tests/ui-parity/starts.json): 40 x 30 x 10 mm, x 0..40, y 0..30, z 0..10; Mirror planes: its right face (x 40), top face, front face, the Right plane (x 0)",
  "note": "volumes (mm³), faces, edges from FS reads; params from /features (patternType, operationType, defaultScope = Merge with all, fullFeaturePattern = Reapply features); dialogError lists the fields live drew red (an empty list: only the title)",
  "takes": {
@@ -1250,6 +1250,42 @@
      }
     }
    ]
+  },
+  "mi228-plane-twice": {
+   "about": "block (40 x 30 x 10, Part 1): Mirror, the front face (Part 1), Mirror plane the right face clicked twice (the field cleared?), Escape. Live: Part mirror: the front face click enters Part 1. Once Mirror plane holds the right face (chip 'Face of Extrude 1'), the tab switches from New to Add and Merge with all (off) and Merge scope (Part 1) appear. Clicking the right face a second time takes it out: Mirror plane turns empty (red) and the dialog shows the error state, with the tab still on Add. Escape leaves Part 1 alone."
+  },
+  "mi228-plane-replace": {
+   "about": "block (40 x 30 x 10, Part 1): Mirror, the front face, Mirror plane the right face, then the top face (replaces it? the tab), ✓. Live: With the right face in Mirror plane, a click on the top face replaces it: still one chip, 'Face of Extrude 1'. On ✓ the copy above merges into Part 1: z 0..20, volume 24000 mm³."
+  },
+  "mi228-hover-plane": {
+   "about": "block (40 x 30 x 10, Part 1): Mirror, the front face, Mirror plane active: the right face hovered (highlight), the top front edge hovered (not a plane: highlight?), Escape. Live: With Mirror plane active and empty, hovering the right face, then the top front edge, changes nothing in the dialog: Mirror plane stays empty and red, the tab New. Escape leaves Part 1 alone."
+  },
+  "mi228-escape-preview": {
+   "about": "block (40 x 30 x 10, Part 1): Mirror, the front face, Mirror plane the right face (the preview); Escape (no feature). Live: With the right face as Mirror plane the dialog is on Add, with Merge scope Part 1. Escape closes it without creating a feature, and Part 1 is unchanged."
+  },
+  "mi228-undo-in-dialog": {
+   "about": "block (40 x 30 x 10, Part 1): Mirror, the front face, Mirror plane the right face; Ctrl+Z in the dialog (the plane cleared?), Escape. Live: Ctrl+Z in the dialog takes the plane out: Mirror plane turns empty and red, the tab goes back to New and Merge with all and Merge scope disappear. Escape leaves Part 1 alone."
+  },
+  "mi228-plane-first": {
+   "about": "block (40 x 30 x 10, Part 1): Mirror, Mirror plane clicked first, the right face; then Entities to mirror clicked, the front face, ✓. Live: Mirror plane clicked first takes the right face, with Entities to mirror empty and red, the tab New. With the front face then clicked in Entities to mirror, the tab switches to Add. On ✓ Part 1 is one part, x 0..80, volume 24000 mm³."
+  },
+  "mi228-top-plane": {
+   "about": "block (40 x 30 x 10, Part 1): Mirror, the front face, Mirror plane the Top plane (the copy below, z -10..0, touching: the tab?), ✓. Live: The Top plane clicked in Mirror plane gives the chip 'Top plane' and the tab Add. On ✓ the touching copy merges: Part 1 is z -10..10, volume 24000 mm³."
+  },
+  "mi228-reedit-plane": {
+   "about": "block (40 x 30 x 10, Part 1): Mirror 1 (the front face about the right face) ✓; re-edit, Mirror plane clicked, the top face (replaces?), ✓. Live: Mirror 1 (the right face) gives Part 1 x 0..80. On re-edit the dialog is on Add with the right face. Mirror plane clicked, then the top face, replaces it. On ✓ Part 1 is z 0..20 (x 0..40)."
+  },
+  "mi228-vertex-plane": {
+   "about": "block (40 x 30 x 10, Part 1): Mirror, the front face, Mirror plane the vertex (40, 0, 10) clicked (refused?), Escape. Live: A click at the vertex (40, 0, 10) while Mirror plane is active doesn't enter the vertex: Mirror plane gets a face, 'Face of Extrude 1', and the tab switches to Add. Escape leaves Part 1 alone."
+  },
+  "mi228-remove-tab": {
+   "about": "block (40 x 30 x 10, Part 1): Mirror, the front face, Mirror plane the right face, Remove tab (the copy only touches: nothing removed?), ✓. Live: With the right face as Mirror plane, the Remove tab keeps Merge scope Part 1. On ✓ the copy only touches Part 1: the feature reports INFO and Part 1 is unchanged (x 0..40, 12000 mm³)."
+  },
+  "mi228-preselect-face": {
+   "about": "block (40 x 30 x 10, Part 1): the right face clicked first, then Mirror (Entities to mirror takes Part 1, or Mirror plane the face?), ✓. Live: With the right face selected before Mirror, the dialog opens with Part 1 in Entities to mirror (the face's part, not the plane), Mirror plane empty and red, tab New. On ✓ the feature is in error, MIRROR_NO_PLANE, and Part 1 is unchanged."
+  },
+  "mi228-part-list-twice": {
+   "about": "block (40 x 30 x 10, Part 1): Mirror, Part 1 clicked in the Parts list twice (in, then out?), Escape. Live: Part 1 clicked in the Parts list enters Entities to mirror, with Mirror plane empty and red. Clicking it again takes it out: Entities to mirror turns red and Mirror plane is no longer red. Escape leaves Part 1 alone."
   }
  }
 }
