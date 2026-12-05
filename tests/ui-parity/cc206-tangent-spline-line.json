@@ -1,6 +1,6 @@
 {
  "name": "cc206-tangent-spline-line",
- "about": "Sketch on Top, n: a spline (0, 0), (30, 20), (60, 0), Enter, and a line (0, 30)-(60, 30); the line (10, 30) then the spline (30, 20), Tangent: which moves (the line down, the spline up)?. Live:  Live: the pick at (30, 20) takes the spline's through point, not its curve, so Tangent is refused with 'A tangent constraint requires two curves, one of which must not be a line.'; nothing moves. Spline-curve tangency stays open (pick off the through points).",
+ "about": "Sketch on Top, n: a spline (0, 0), (30, 20), (60, 0), Enter, and a line (0, 30)-(60, 30); the line (10, 30) then the spline (30, 20), Tangent: which moves (the line down, the spline up)?. Live: the pick at (30, 20) takes the spline's through point, not its curve, so Tangent is refused with 'A tangent constraint requires two curves, one of which must not be a line.'; nothing moves. Spline-curve tangency stays open (pick off the through points).",
  "area": "sketch",
  "source": "live: depth batch 206 (sketch curve constraints, 4), 2026-12-05",
  "start": "empty",
