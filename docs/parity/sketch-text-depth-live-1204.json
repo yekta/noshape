@@ -12,6 +12,14 @@
   "tx161-undo": "one undo removes the whole text; mod+shift+z does not bring it back (the sketch stays empty)",
   "tx161-fix-drag": "Fix adds two FIX (the text and its corner point); the drag's effect on the text isn't read (text has no geometry in the sketch model)",
   "tx161-coincident-point": "the point moves onto the text's corner: Point at (0, 0), COINCIDENT added; the text stays",
-  "tx161-horizontal-mixed": "Horizontal on the text (2 items) plus the line adds two more HORIZONTALs and shows 'Sketch could not be solved.'"
+  "tx161-horizontal-mixed": "Horizontal on the text (2 items) plus the line adds two more HORIZONTALs and shows 'Sketch could not be solved.'",
+  "tx177-off-origin": "the text away from the origin has only a HORIZONTAL (no COINCIDENT); one text entity, isConstruction false",
+  "tx177-dialog": "the Text dialog shows Font 'Open Sans', Bold, Italic, Flip horizontal and Flip vertical (unticked) and Text 'Default text'; no entity exists until OK; 'AB' typed then OK makes one text with HORIZONTAL and COINCIDENT (its corner on the origin)",
+  "tx177-delete": "the click selects the text (1); Delete removes it with its HORIZONTAL and COINCIDENT (the sketch is empty)",
+  "tx177-empty": "with the Text field empty, OK does nothing: the Text dialog stays open with Text ''; Escape then closes it and no text is made",
+  "tx177-escape-dialog": "Escape with 'AB' typed closes the Text dialog and drops the text: no entity",
+  "tx177-drag": "the drag from (15, 5) to (25, 15) moves nothing (the before and after shots are identical); HORIZONTAL and COINCIDENT stay, nothing selected",
+  "tx178-rclick": "right-clicking the text (hovered, nothing selected) opens a menu: Confirm Sketch 1, Edit text, Extrude\u2026, Revolve\u2026, Section view\u2026, Clear selection, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, View normal to, View normal to sketch plane, Delete sketch entity",
+  "tx178-dblclick-read": "double-clicking the text opens nothing: no Text dialog (the sketch dialog stays), no menu, nothing selected"
  }
 }
