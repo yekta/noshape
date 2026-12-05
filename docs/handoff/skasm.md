@@ -1,13 +1,13 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-05 15:25 UTC. Read docs/DECISIONS.md
+Updated 2026-12-05 14:42 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-05 15:2x RESUME HERE (newest; replaces the 12:56 block).
+- 12-05 14:42 RESUME HERE (newest; replaces the 12:56 block).
   GLYPH STACK, worktree skasm-keyt (branch skasm-keyt), squashed on origin/main, UNQUEUED; backup branch
   skasm-keyt-presquash. Commits: Extend crossing ahead; arc drag (sc183-fillet-drag-arc); Origin 5 px + snap-matrix
   origin rows (live te152-origin); Transform value box keeps focus (tr171); glyph 4.5 px zone, decided on every move
