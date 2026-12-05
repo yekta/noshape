@@ -25,6 +25,12 @@
   "tr171-n-yarrow-empty": "top view, Y arrow drag (+9.9 mm), then {empty: true}: does NOT end Transform (tool Transform, line selected and unmoved); the sketch's check applies the move (y 10.05 -> 19.95).",
   "tr171-default-ring-empty": "default view (no n), 45 deg ring drag (box '45 deg' focused), then {empty: true}: does NOT end Transform; the sketch's check applies the turn (end (19.97, 10.46) -> (17.01, 17.61)).",
   "sk28-transform-shaft-drag-n": "in top view the screen-diff drag (40 px up-right from the found shaft px) moves the line by (8.30, 7.40) mm and shows no value box; the {\"empty\": true} click ends Transform and applies the move (line (5.23, 5.09)-(35.25, 5.09) -> (13.53, 12.49)-(43.55, 12.49)); Escape keeps it; undo restores it. So top view alone doesn't keep Transform on.",
-  "tr171-default-yarrow-empty": "in the default view the runner's Y arrow drag leaves the line unmoved until committed; the {\"empty\": true} click does not end Transform (tool still Transform); OK applies the move (y 10.46 -> 20.06)."
+  "tr171-default-yarrow-empty": "in the default view the runner's Y arrow drag leaves the line unmoved until committed; the {\"empty\": true} click does not end Transform (tool still Transform); OK applies the move (y 10.46 -> 20.06).",
+  "sk28-transform-runner-drag": "with the runner's held drag (press, 200 ms, 25 moves of 1.6 px at 40 ms, 400 ms held) from the shaft px (1128, 496) to (1158, 470) the box shows 16.5 mm; the {\"empty\": true} click does NOT end Transform (tool still Transform, box focused, line unmoved); Escape then ends it without the move.",
+  "tr171-default-jsdrag-empty": "with sk28's drag (700 ms rest, press, at once 10 moves of 4 px at 40 ms) the box shows 16.8 mm; the {\"empty\": true} click ends Transform and applies the move (y 10.46 -> 27.26).",
+  "tr171-default-jsdrag-pause": "sk28's drag with a 200 ms pause after the press: box 16.8 mm; the {\"empty\": true} click does NOT end Transform (tool still Transform, box focused); OK applies the move (y 10.46 -> 27.26).",
+  "tr171-default-jsdrag-fine": "sk28's drag as 25 moves of 1.6 px with 400 ms held after the last: box 16.8 mm; the {\"empty\": true} click does NOT end Transform; OK applies the move (y 10.46 -> 27.26).",
+  "tr171-default-jsdrag-again": "the same drag as tr171-default-jsdrag-empty (box 16.8 mm), same timings within 0.5 s; this time the {\"empty\": true} click does NOT end Transform (tool still Transform, box focused); OK applies the move (y 10.46 -> 27.26). The end on the empty click doesn't repeat.",
+  "tr171-default-jsdrag-again2": "the same drag again (other lane): the {\"empty\": true} click does NOT end Transform; OK applies the move (y 10.46 -> 27.26)."
  }
 }
