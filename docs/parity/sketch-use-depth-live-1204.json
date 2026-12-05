@@ -16,6 +16,16 @@
   "us172-line-snap": "the new line starts on the used line's midpoint: (10.05, -4.79)-(10.05, -19.74) with MIDPOINT (start on the used line) and VERTICAL; no COINCIDENT",
   "us172-dim-to-used": "the line is drawn (0, -20)-(20.21, -20) with HORIZONTAL and a VERTICAL (start under the origin); the dimension makes a DISTANCE 10 mm and the new line moves to y -14.79; the used line stays at -4.79",
   "us172-use-twice": "the second click on the same edge adds a second used line on top of the first ((-9.95, -4.79)-(30.06, -4.79) twice), its 3 PROJECTEDs plus two COINCIDENTs tying its ends to the first's",
-  "us172-face-undo": "the top face gives 4 used lines (12 constraints: 8 PROJECTED, 4 COINCIDENT); one mod+z removes all of them (the sketch is empty)"
+  "us172-face-undo": "the top face gives 4 used lines (12 constraints: 8 PROJECTED, 4 COINCIDENT); one mod+z removes all of them (the sketch is empty)",
+  "us189-equal": "the new line then the used line, Equal: the new line grows from its start to 40.00 ((0, -19.74)-(40.00, -19.74)), the used line's length; the used line stays.",
+  "us189-equal-rev": "the used line then the new line, Equal: the same result, the new line grows to 40.00; the used line never moves.",
+  "us189-parallel": "Parallel turns the new line about its start to horizontal ((0, -19.74)-(21.11, -19.74), length kept); the used line stays.",
+  "us189-perpendicular": "Perpendicular turns the new line vertical, length kept (17.8), and it moves: (62.66, -31.74)-(62.66, -13.95); the used line stays.",
+  "us189-horizontal-used": "Horizontal on the used line is added (HORIZONTAL listed with its 3 PROJECTED), no message, nothing moves.",
+  "us189-dim-used": "d on the used line and a click at (10, -15) places no dimension (dimensions empty after the click and after Enter).",
+  "us189-fillet-corner": "Fillet works at the used corner: an R5 arc, the used lines cut back to (25.05, -4.79) and (30.05, 0.20), RADIUS 5, 2 TANGENT, 3 more COINCIDENT; the lines stay used.",
+  "us189-select-all-delete": "with only the 4 used lines in the sketch, mod+a selects nothing (selection 0) and Delete removes nothing.",
+  "us189-select-all-click": "after an empty click at (-30, -30), mod+a again selects nothing (selection 0); Delete removes nothing: the 4 used lines and 12 constraints stay.",
+  "us189-q-twice": "the used line clicked (1 selected), q makes it construction, a second q makes it solid again (still selected)."
  }
 }
