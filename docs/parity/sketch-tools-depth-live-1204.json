@@ -1,17 +1,25 @@
 {
- "source": "live 2026-12-04 14:09-14:37 UTC, depth batch 149 (Sketch chamfer, Elliptical arc, Circumscribed polygon, Midpoint line on Top in an empty Part Studio; the open sketch's entities and constraints read from the sketch model after each step; chamfer takes re-recorded 14:31 with Sketch fillet › Chamfer, arcs 14:22 with four clicks)",
+ "source": "live 2026-12-04 14:09-14:37 UTC, depth batch 149 (Sketch chamfer, Elliptical arc, Circumscribed polygon, Midpoint line on Top in an empty Part Studio; the open sketch's entities and constraints read from the sketch model after each step; chamfer takes re-recorded 14:31 with Sketch fillet \u203a Chamfer, arcs 14:22 with four clicks)",
  "takes": {
-  "sc149-chamfer-escape": "Sketch fillet › Chamfer, the corner (30, 20) clicked, then Escape: nothing is added (4 lines)",
-  "sc149-chamfer-two": "a 5 × 5 chamfer at each corner, whatever is typed (5, then 3): the typed value is ignored and the default 5 used. Each corner keeps a point, two lines to it and the chamfer line, with two LENGTH constraints: 12 entities, 4 LENGTH",
-  "sc149-chamfer-undo": "the corner clicked, 5, Enter: a 5 × 5 chamfer (8 entities: the corner point, the two lines to it, the chamfer line (25, 20.18)-(30, 15.18), 2 LENGTH); Escape then Ctrl+Z leaves the chamfer as it was",
-  "sc149-chamfer-big": "25 typed (longer than the 20 mm side) is ignored too: the same 5 × 5 chamfer",
+  "sc149-chamfer-escape": "Sketch fillet \u203a Chamfer, the corner (30, 20) clicked, then Escape: nothing is added (4 lines)",
+  "sc149-chamfer-two": "a 5 \u00d7 5 chamfer at each corner, whatever is typed (5, then 3): the typed value is ignored and the default 5 used. Each corner keeps a point, two lines to it and the chamfer line, with two LENGTH constraints: 12 entities, 4 LENGTH",
+  "sc149-chamfer-undo": "the corner clicked, 5, Enter: a 5 \u00d7 5 chamfer (8 entities: the corner point, the two lines to it, the chamfer line (25, 20.18)-(30, 15.18), 2 LENGTH); Escape then Ctrl+Z leaves the chamfer as it was",
+  "sc149-chamfer-big": "25 typed (longer than the 20 mm side) is ignored too: the same 5 \u00d7 5 chamfer",
   "sc149-chamfer-inch": "typing '0.2 in' after the corner click leaves no chamfer (4 lines) and live shows 'A constraint must involve something from the sketch.'",
-  "sc149-ellarc": "Elliptical arc takes four clicks: after three there is nothing yet; centre (0, 0), major (20, 0), minor (0, 8), end (-20, 0) give one elliptical arc: major radius 19.84, minor 8.50, from 90° to 180°; COINCIDENT, 2 HORIZONTAL, VERTICAL",
-  "sc149-ellarc-below": "with the minor click at (0, -8) the arc runs from 180° to 270° (minor 7.89): still counter-clockwise, on the side of the minor click",
+  "sc149-ellarc": "Elliptical arc takes four clicks: after three there is nothing yet; centre (0, 0), major (20, 0), minor (0, 8), end (-20, 0) give one elliptical arc: major radius 19.84, minor 8.50, from 90\u00b0 to 180\u00b0; COINCIDENT, 2 HORIZONTAL, VERTICAL",
+  "sc149-ellarc-below": "with the minor click at (0, -8) the arc runs from 180\u00b0 to 270\u00b0 (minor 7.89): still counter-clockwise, on the side of the minor click",
   "sc149-ellarc-undo": "the four-click arc, Escape, Ctrl+Z: the sketch is empty",
   "sc149-cpoly-eight": "Circumscribed polygon, centre (0, 0), corner (10, 0): nothing until Enter; 8 typed then Enter gives an octagon: a construction circle r 9.97 and 8 lines (vertices on the circle), 2 CIRCULAR_PATTERN, 4 COINCIDENT, HORIZONTAL",
   "sc149-cpoly-undo": "Enter without a count gives a hexagon (the circle and 6 lines); Ctrl+Z removes all of it",
   "sc149-midline": "Midpoint line: the first click is the midpoint: (0, 0) and (20, 5) give a line (-19.79, -5.38)-(19.79, 5.38), MIDPOINT on the origin point",
-  "sc149-midline-chain": "Midpoint line doesn't chain: the third click (20, 10) starts a new midpoint line and the fourth (0, 20) ends it: (0, 20.12)-(39.69, 1.03) with its midpoint at (19.84, 10.57)"
+  "sc149-midline-chain": "Midpoint line doesn't chain: the third click (20, 10) starts a new midpoint line and the fourth (0, 20) ends it: (0, 20.12)-(39.69, 1.03) with its midpoint at (19.84, 10.57)",
+  "sc181-chamfer-preselect": "the selected corner point is dropped when the Chamfer tool opens (selection 0, tool Sketch chamfer); Enter adds nothing; the rectangle stays 4 lines. A preselected corner isn't used.",
+  "sc181-fillet-preselect": "the same with Shift+F: the selection clears as Sketch fillet opens; Enter adds nothing; 4 lines remain.",
+  "sc181-fillet-undo": "the R5 fillet adds the arc and a sharp-corner point (6 entities, 15 constraints); one Ctrl+Z restores the plain corner (4 lines, 9 constraints).",
+  "sc181-midline-drag-end": "the dragged end goes to (30, 20.2); the other end stays at (-14.6, 0.1) and the midpoint point moves with the line's middle, (5.2, 5.1) to (7.7, 10.2): the line isn't symmetric about its first click after a drag.",
+  "sc181-lpat-undo": "the committed pattern is the seed, copies at x 25 and 50 and a direction line (0, 10.1)-(25, 10.1); one Ctrl+Z removes the copies and the line, leaving the seed.",
+  "sc181-lpat-drag-seed": "dragging the seed's centre to (0, 20) moves the copies and the direction line with it (all at y 20.2); spacing 25 kept.",
+  "sc181-cpat-undo": "the committed pattern is 3 circles at 120 degrees about the origin (copies at (-10.1, +-17.4)) and a point at the origin; one Ctrl+Z leaves only the seed.",
+  "sc181-cpat-drag-seed": "dragging the seed's centre out to (30, 0) moves the copies out with it, to (-15, +-26): they keep their angles around the origin and follow the seed's distance."
  }
 }
