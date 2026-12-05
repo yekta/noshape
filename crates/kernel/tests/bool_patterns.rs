@@ -3817,6 +3817,14 @@ fn impeller_seats_on_its_free_form_wall_fuse_as_occt() {
     valid_as_occt("23c0c38476a63ecf", 1e-7);
 }
 
+/// c2-impeller-loft's Boolean 3 fuse (recorded): a straight edge of the object runs on from a free-form face's edge,
+/// over the face's surface 0.4 mm past the face's end, none of it in the face: noshape's Boolean takes it (it declined
+/// "an edge on another argument's free-form face"), valid, OCCT's counts and volume.
+#[test]
+fn an_edge_over_a_free_form_surface_past_its_face_is_not_on_the_face() {
+    valid_as_occt("9f5713b450447bee", 1e-7);
+}
+
 /// c2-impeller-loft's Chamfer Stevenrohr Halterung cut (recorded): OCCT built a section edge's curve on the free-form
 /// wall 0.2 mm off it and raised the edge's tolerance to 2.1e-4 (inputs 1.2e-5), every later Boolean on the part
 /// slower. Projected again from the edge: the result as tight as its inputs, valid, its volume kept.

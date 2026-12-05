@@ -2517,6 +2517,12 @@ impl Ctx<'_> {
             }
             let a = if start == 0 { Some((t0, None)) } else { self.edge_crossing(e, f, point, ts[start - 1], ts[start]).map(|(t, q, d)| (t, Some((q, d)))) };
             let b = if k > N { Some((t1, None)) } else { self.edge_crossing(e, f, point, ts[k], ts[k - 1]).map(|(t, q, d)| (t, Some((q, d)))) };
+            // (Over the surface only beyond the face's edges, none of it inside the face: not over the face (a straight
+            // edge running on along the surface past the face's end, its continuation the face's edge, c2-impeller-loft
+            // Boolean 3).)
+            if (a.is_none() || b.is_none()) && self.beyond_face(f, &ps[start..k], gap)? {
+                continue;
+            }
             let (Some(a), Some(b)) = (a, b) else { return Ok(None) };
             // (A vertex at a crossing only for a part kept.)
             if !keep(self, a.0, b.0) {
@@ -2527,6 +2533,15 @@ impl Ctx<'_> {
             parts.push((a.0, ea, b.0, eb));
         }
         Ok(Some(parts))
+    }
+
+    /// Whether no point of `ps` (on face `f`'s surface) is inside the face past `gap` from its boundary.
+    fn beyond_face(&self, f: usize, ps: &[DVec3], gap: f64) -> R<bool> {
+        let bound = self.bound(f)?;
+        Ok(ps.iter().all(|&p| {
+            let q = self.faces[f].to2(p);
+            !inside2(q, bound) || distance2(q, bound) <= gap
+        }))
     }
 
     /// Where edge `e` (its point at `t` from `point`) comes onto free-form face `f`'s surface between `off` (off it) and
