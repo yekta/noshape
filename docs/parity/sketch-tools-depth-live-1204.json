@@ -20,6 +20,10 @@
   "sc181-lpat-undo": "the committed pattern is the seed, copies at x 25 and 50 and a direction line (0, 10.1)-(25, 10.1); one Ctrl+Z removes the copies and the line, leaving the seed.",
   "sc181-lpat-drag-seed": "dragging the seed's centre to (0, 20) moves the copies and the direction line with it (all at y 20.2); spacing 25 kept.",
   "sc181-cpat-undo": "the committed pattern is 3 circles at 120 degrees about the origin (copies at (-10.1, +-17.4)) and a point at the origin; one Ctrl+Z leaves only the seed.",
-  "sc181-cpat-drag-seed": "dragging the seed's centre out to (30, 0) moves the copies out with it, to (-15, +-26): they keep their angles around the origin and follow the seed's distance."
+  "sc181-cpat-drag-seed": "dragging the seed's centre out to (30, 0) moves the copies out with it, to (-15, +-26): they keep their angles around the origin and follow the seed's distance.",
+  "sc183-chamfer-drag": "the 5 x 5 chamfer keeps its size (two LENGTH 5); the whole corner moves with the drag: width 60 to 52.6, height 40.1 to 32.6, the origin corner fixed.",
+  "sc183-chamfer-delete": "the chamfer line is selected and deleted; the sides don't grow back (top ends at 55, right at 35.1): a gap remains, with the sharp-corner point and its two construction lines left in place (7 entities, 2 COINCIDENT gone).",
+  "sc183-fillet-delete": "typing 20 after Enter makes R20 and widens the rectangle to 75 (the right edge moves out, the top keeps 55). The arc is selected and deleted with its 2 COINCIDENT, 2 TANGENT and RADIUS; the sides stay short (a gap) and the sharp-corner point remains.",
+  "sc183-fillet-drag-arc": "the radius stays 20 (RADIUS holds); the drag moves the corner instead: the right edge 75 to 79.5 and the top 40.1 to 35.2 (not the drag's direction in x)."
  }
 }
