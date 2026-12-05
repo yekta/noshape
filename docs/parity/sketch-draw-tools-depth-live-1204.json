@@ -25,6 +25,18 @@
   "dt186-line-zero": "two clicks on (10, 10) add nothing, and the third click (30, 10) adds nothing either: the line in progress is dropped.",
   "dt186-circle-zero": "two clicks on (10, 10) add no circle.",
   "dt186-line-close-loop": "the click back on (0, 0) closes the triangle (3 lines, 4 COINCIDENT) and ends the chain: a further click at (-10, 10) adds nothing while Line stays active.",
-  "dt186-rect-undo": "one Ctrl+Z removes the whole rectangle (4 lines and their constraints)."
+  "dt186-rect-undo": "one Ctrl+Z removes the whole rectangle (4 lines and their constraints).",
+  "dt196-line-chain-escape": "the chain keeps two lines (0, 0)-(20.10, 0)-(20.10, 15.01) joined by COINCIDENT (plus HORIZONTAL, VERTICAL); the first Escape ends the chain, the second ends the tool; nothing changes on either.",
+  "dt196-line-chain-undo": "one Ctrl+Z removes only the last segment (20.10, 15.01)-(0, 15.01) and its constraints; the first two lines stay.",
+  "dt196-circle-twice": "the circle tool stays on after the first circle: a second circle centre (30.01, 0) r 5.23 is drawn without re-picking the tool (HORIZONTAL from its centre snap).",
+  "dt196-circle-undo": "one Ctrl+Z removes the circle and its COINCIDENT: the sketch is empty.",
+  "dt196-center-rect-undo": "one Ctrl+Z removes the whole centre rectangle (4 sides, the construction diagonals, both MIDPOINTs).",
+  "dt196-aligned-rect-undo": "one Ctrl+Z removes all four sides of the aligned rectangle with their constraints.",
+  "dt196-3pt-circle-undo": "one Ctrl+Z removes the circle with its three construction points and their COINCIDENTs.",
+  "dt196-line-typed-length": "after the first click, typing 25 opens no value box (focus none) and Enter makes no line; Escape leaves the sketch empty.",
+  "dt196-circle-typed": "after the centre click, typing 15 opens no value box and Enter makes no circle; Escape leaves the sketch empty.",
+  "dt196-point-multi": "the Point tool stays on: three points at (10.19, 5.09), (20.10, 10.05), (30.01, 5.09); Escape keeps them all.",
+  "dt196-center-arc-escape": "centre and start clicked show nothing yet; Escape leaves the sketch empty.",
+  "dt196-tangent-arc-undo": "one Ctrl+Z removes only the tangent arc (centre (20.10, 9.91), r 9.91) and its TANGENT/COINCIDENT; the line stays."
  }
 }
