@@ -1,5 +1,5 @@
 {
- "source": "live 2026-12-04 04:29-05:27 UTC, depth batch 139 (drawing Cell panel on a 2 x 2 table placed with the Table tool at (150, 150) mm; cells picked at their centres, the top right one at (139.8, 146.3)); start block-drawing",
+ "source": "live 2026-12-04 04:29-05:27 UTC, depth batch 139 (drawing Cell panel on a 2 x 2 table placed with the Table tool at (150, 150) mm; cells picked at their centres, the top right one at (139.8, 146.3)); start block-drawing; live 2026-12-05 15:22-16:42 UTC, depth batch 217 (same table: alignment menus, Font field, Text height 1 / 0.1+0.1 / 3 mm, all four styles, two cells, typed Note, Delete key, reopen, right-click menu)",
  "takes": {
   "cell139-italic": "a click at the centre of a table cell selects it and opens the Cell panel (Font, Text height 0.1200, Bold/Italic/Underline/Strikethrough off). Italic turns on and the cell reads isItalic true, content '{\\fNoto Sans|b0|i1|c0|p0;}', textHeight 0.12, alignment kMiddleCenter.",
   "cell139-underline-strike": "Underline, then Strikethrough, both stay on. The cell reads isUnderlined and isStrikeThrough true, content '{\\L\\K}'.",
@@ -12,6 +12,18 @@
   "cell139-halign-right": "the Cell panel's Horizontal alignment menu lists Left, Center, Right, with Left checked, although the cell's alignment is kMiddleCenter. Escape closes the menu, and the Cell panel stays open.",
   "cell139-bold-undo": "Bold on, then Ctrl+Z with the Cell panel open: Bold stays on in the panel and the cell stays bold (isBold true).",
   "cell139-type-bold": "a double-click on a cell opens its text editor (the Note toolbar). After AB is typed and the click goes away, a click on the cell opens the Cell panel, and Bold makes the cell bold: content '{\\pxql;\\fNoto Sans|b1|i0|c0|p0;AB}', alignment kMiddleLeft.",
-  "cell139-escape-keeps": "Italic on, then Escape at once closes the Cell panel, and the cell stays italic (isItalic true)."
+  "cell139-escape-keeps": "Italic on, then Escape at once closes the Cell panel, and the cell stays italic (isItalic true).",
+  "cell217-halign-right": "The Cell panel opens with Font Noto Sans and B/I/U/S off. Horizontal alignment opens a menu: Left, Center, Right, with Left checked (the cell is still kMiddleCenter). After Right the cell reads kMiddleRight and its content is {\\pxqr;}. The panel stays open.",
+  "cell217-valign-menu": "Vertical alignment opens a menu: Top, Middle, Bottom, with Middle checked. Escape closes the menu, the Cell panel stays open, and the cell is unchanged (kMiddleCenter).",
+  "cell217-font-list": "Clicking the Font field (Noto Sans) shows no list in the recorded state: it is a native select inside the drawing frame. Escape leaves the Cell panel open, still Noto Sans, and the cell is unchanged.",
+  "cell217-height-1": "Text height reads 0.1200 at first. Typing 1 shows '1'; Enter makes it 1.0000. The cell is stored with textHeight 1 and content {\\H1;}.",
+  "cell217-height-expr": "Typing 0.1+0.1 shows the text as typed. Enter makes it 0.1000, not 0.2: only the first number is kept. The cell is stored with textHeight 0.1 and content {\\H0.1;}.",
+  "cell217-height-mm": "Typing '3 mm' shows the text as typed. Enter makes it 3.0000: the unit is dropped, not converted. The cell is stored with textHeight 3 and content {\\H3;}.",
+  "cell217-all-four": "Bold, Italic, Underline and Strikethrough turn on one after another. The cell is stored with all four true and content {\\fNoto Sans|b1|i1|c0|p0;\\L\\K}, at textHeight 0.12.",
+  "cell217-two-then-one": "Shift-click adds the second cell; Italic then applies to both cells (0,0) and (0,1), each {\\fNoto Sans|b0|i1|c0|p0;}. A click on empty sheet leaves the Cell panel open. Clicking the first cell alone shows Italic on.",
+  "cell217-type-italic": "Double-clicking the cell opens a Note panel (Font 'Noto Sans ( Note )'). Typing Note then Escape stores no text. Clicking the cell then gives the Cell panel; Italic stores {\\fNoto Sans|b0|i1|c0|p0;} with no text.",
+  "cell217-delete-key": "With Bold on in the Cell panel, the Delete key does nothing. The Cell panel stays open with Bold on, the table keeps its 4 cells, and the cell stays bold.",
+  "cell217-reopen": "After Bold, a click on empty sheet keeps the Cell panel open with Bold on, and the selection is empty. Clicking the cell again shows Bold on, and the cell is stored bold.",
+  "cell217-context-menu": "Right-clicking the cell opens the table menu: Table properties..., Copy, Paste as table, Move to, Bring to front, Send to back, Move to sheet..., Add comment, Clear selection, Zoom to fit, Delete. Escape closes it with no panel open."
  }
 }
