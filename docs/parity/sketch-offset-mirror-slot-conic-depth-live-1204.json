@@ -20,6 +20,18 @@
   "of156-fix-drag": "the fixed line still lengthens along its own direction: the end goes to (37.79, 12.65), not to (35, 20); FIX kept",
   "of156-fix-dim": "the DIAMETER 30 is added but the fixed circle keeps r 9.91 (the dimension doesn't drive it); FIX and DIAMETER 30",
   "of156-slot-width-type": "the typed 8 isn't used: a straight slot of the default width 20, two lines at y 20.05 and 0.05 and r 10 caps at the line's ends; DIAMETER 20, three OFFSETs, four TANGENTs, six COINCIDENTs",
-  "of156-mirror-follow": "the copy follows: dragging the original's edge to (25, 10) makes it r 9.91 and the mirrored copy r 9.91 too; one MIRROR"
+  "of156-mirror-follow": "the copy follows: dragging the original's edge to (25, 10) makes it r 9.91 and the mirrored copy r 9.91 too; one MIRROR",
+  "om190-offset-undo": "the copy 5 mm below ((1.58, -4.74)-(31.60, 5.30)) with OFFSET and DISTANCE 5; one mod+z removes the copy, the OFFSET and the dimension; the line stays.",
+  "om190-offset-delete-copy": "the click at (16.58, 0.26) on the copy selects no sketch entity (selection 0; it lands on the DISTANCE 5 text); Delete then removes the dimension only: the copy and the OFFSET stay.",
+  "om190-offset-rect": "only the clicked bottom side is offset: one line (0, -5)-(30.01, -5) outside the rectangle (the pointer inside isn't used), with OFFSET and DISTANCE 5; the other three sides are not.",
+  "om190-offset-spline": "the spline is offset: a many-point spline copy 5 mm to the lower side (starting (3.55, -3.51); the pointer above isn't used) with OFFSET and DISTANCE 5.",
+  "om190-offset-ellipse": "the ellipse is offset: the copy is a spline (not an ellipse) 5 mm outside (through (40.25, 15.00), the major end 35.24 + 5) with OFFSET and DISTANCE 5.",
+  "om190-mirror-line": "the copy is (-5.23, 0)-(-15.14, 10.05), mirrored about x 0, with three SYMMETRIC (the line and its two ends).",
+  "om190-mirror-drag-copy": "the copy and the original are tied by one SYMMETRIC: dragging the copy's centre to (-20, 15) puts it at (-19.82, 15.00) and the original follows to (19.82, 15.00); radii 4.95 kept.",
+  "om190-mirror-undo": "one mod+z removes the copy and its SYMMETRIC; the original circle and the axis stay.",
+  "om190-mirror-horizontal-axis": "the copy is at (10.18, -10.05), r 4.95, mirrored about the horizontal line y 0; one SYMMETRIC.",
+  "om190-slot-line": "Enter makes a straight slot of width 20 about the line: end arcs r 10 centred on its ends (0, 0) and (30.01, 0), lines y 10 and y -10, a DIAMETER 20, 3 OFFSET, 4 TANGENT, 7 COINCIDENT.",
+  "om190-slot-undo": "one mod+z removes the whole slot (both arcs, both lines, the DIAMETER and its constraints); the line stays.",
+  "om190-conic-undo": "the conic with RHO, 3 COINCIDENT and HORIZONTAL; one mod+z removes all of it (empty sketch)."
  }
 }

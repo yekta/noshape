@@ -1,0 +1,10136 @@
+{
+ "scenario": "om190-offset-ellipse",
+ "recorded": "2026-12-05T04:06:31.918Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "a9d344197378d17342699416",
+  "start": "empty",
+  "startElement": "2490137255f656eeab93562a",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": "Default geometry"
+  },
+  "parts": [],
+  "partsHeading": "Parts (0)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Sketch"
+    }
+   },
+   "ok": true,
+   "ti": 22894,
+   "tmove": 22945,
+   "moves": 2,
+   "tdown": 23234,
+   "at": [
+    155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 26129,
+   "te": 26129
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 26129,
+   "tmove": 29408,
+   "moves": 1,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 29879,
+   "te": 29879
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "plane": "Top"
+    }
+   },
+   "ok": true,
+   "ti": 29879,
+   "tmove": 29930,
+   "moves": 2,
+   "tdown": 30670,
+   "at": [
+    1083,
+    568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 32640,
+   "te": 32640
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 32640,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 35973,
+   "te": 35973
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "key",
+    "key": "n"
+   },
+   "ok": true,
+   "ti": 35973,
+   "pointer": {
+    "at": [
+     1082,
+     568
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 35979,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 37885,
+   "te": 37885
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 37885,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 40445,
+   "te": 40445
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Center point circle",
+     "menu": "Ellipse"
+    }
+   },
+   "ok": true,
+   "ti": 40445,
+   "tmove": 40489,
+   "moves": 3,
+   "tdown": 41589,
+   "at": [
+    328,
+    58
+   ],
+   "atExact": [
+    328,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Ellipse",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 45143,
+   "te": 45143
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 45143,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Ellipse",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 47900,
+   "te": 47900
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      20,
+      15
+     ]
+    },
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 47900,
+   "tmove": 47955,
+   "moves": 1,
+   "hover": [],
+   "at": [
+    1155,
+    465
+   ],
+   "atExact": [
+    1155,
+    465
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Ellipse",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 53467,
+   "te": 53467
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      20,
+      15
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 53467,
+   "tmove": 53543,
+   "moves": 2,
+   "hover": [],
+   "tdown": 57702,
+   "tup": 57815,
+   "at": [
+    1155,
+    465
+   ],
+   "atExact": [
+    1155,
+    465
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Ellipse",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 60037,
+   "te": 60037
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 60037,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Ellipse",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 62628,
+   "te": 62628
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      35,
+      15
+     ]
+    },
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 62628,
+   "tmove": 62720,
+   "moves": 1,
+   "hover": [],
+   "at": [
+    1210,
+    465
+   ],
+   "atExact": [
+    1210,
+    465
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Ellipse",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 68847,
+   "te": 68847
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      35,
+      15
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 68847,
+   "tmove": 68908,
+   "moves": 2,
+   "hover": [],
+   "tdown": 73501,
+   "tup": 73598,
+   "at": [
+    1210,
+    465
+   ],
+   "atExact": [
+    1210,
+    465
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Ellipse",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 75525,
+   "te": 75525
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 75525,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Ellipse",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 77948,
+   "te": 77948
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      20,
+      22
+     ]
+    },
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 77948,
+   "tmove": 77985,
+   "moves": 1,
+   "hover": [],
+   "at": [
+    1155,
+    439
+   ],
+   "atExact": [
+    1155,
+    439
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Ellipse",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 83413,
+   "te": 83413
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      20,
+      22
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 83413,
+   "tmove": 83445,
+   "moves": 2,
+   "hover": [],
+   "tdown": 88169,
+   "tup": 88268,
+   "at": [
+    1155,
+    439
+   ],
+   "atExact": [
+    1155,
+    439
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Ellipse",
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 90211,
+   "te": 90211
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 90211,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Ellipse",
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 92646,
+   "te": 92646
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 92646,
+   "pointer": {
+    "at": [
+     1155,
+     439
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 92653,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96049,
+   "te": 96049
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 96049,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 98619,
+   "te": 98619
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 98619,
+   "pointer": {
+    "at": [
+     1155,
+     439
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 98628,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 102001,
+   "te": 102001
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 102001,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 104550,
+   "te": 104550
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 104550,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 107638,
+   "te": 107638,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FDrVNnrzKRWQPCK_0",
+      "ents": [
+       {
+        "id": "0osuFNsP3alm",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.0151451,
+         "xCenter": 0.0201017,
+         "yCenter": 0.0150074,
+         "xDir": 1,
+         "yDir": 0,
+         "minorRadius": 0.0071595
+        },
+        "kind": "XE"
+       }
+      ],
+      "cons": [
+       {
+        "name": "HORIZONTAL",
+        "id": "0osuFNsP3alm.majorAxisSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "0osuFNsP3alm.majorAxisSnap0",
+         "entityId": "0osuFNsP3alm.majorAxisSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       }
+      ]
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "shot",
+    "name": "drawn"
+   },
+   "ok": true,
+   "ti": 111356,
+   "shot": "/root/live-scratch/uipshots/om190-offset-ellipse-drawn.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 113366,
+   "te": 113366
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "key",
+    "key": "o"
+   },
+   "ok": true,
+   "ti": 113366,
+   "pointer": {
+    "at": [
+     1155,
+     439
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 113372,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Offset",
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 115344,
+   "te": 115344
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 115344,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Offset",
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 117882,
+   "te": 117882
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      35,
+      15
+     ]
+    },
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 117882,
+   "tmove": 117924,
+   "moves": 1,
+   "hover": [
+    "JFB"
+   ],
+   "at": [
+    1210,
+    465
+   ],
+   "atExact": [
+    1210,
+    465
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Offset",
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 121010,
+   "te": 121010
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      35,
+      15
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 121010,
+   "tmove": 121052,
+   "moves": 2,
+   "hover": [
+    "JFB"
+   ],
+   "tdown": 122670,
+   "tup": 122769,
+   "at": [
+    1210,
+    465
+   ],
+   "atExact": [
+    1210,
+    465
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFB"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Offset",
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Min radius",
+       "value": "7.159",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 125064,
+   "te": 125064
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 125064,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFB"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Offset",
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Min radius",
+       "value": "7.159",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 127717,
+   "te": 127717
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      38,
+      15
+     ]
+    },
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 127717,
+   "tmove": 127763,
+   "moves": 1,
+   "hover": [],
+   "at": [
+    1220,
+    465
+   ],
+   "atExact": [
+    1220,
+    465
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFB"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Offset",
+     "entities": [
+      "ellipse"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Min radius",
+       "value": "7.159",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 133547,
+   "te": 133547
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "key",
+    "key": "Enter"
+   },
+   "ok": true,
+   "ti": 133547,
+   "pointer": {
+    "at": [
+     1220,
+     465
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 133552,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "5 mm",
+     "selection": [
+      0,
+      4
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse",
+      "spline"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "OFFSET"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 5,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      },
+      {
+       "kind": "spline",
+       "points": [
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ],
+        [
+         40.1937,
+         16.0248
+        ],
+        [
+         40.0814,
+         16.7389
+        ],
+        [
+         39.8643,
+         17.5658
+        ],
+        [
+         39.5738,
+         18.3536
+        ],
+        [
+         39.2196,
+         19.0966
+        ],
+        [
+         38.8112,
+         19.7926
+        ],
+        [
+         38.3568,
+         20.4417
+        ],
+        [
+         37.8631,
+         21.046
+        ],
+        [
+         37.3353,
+         21.6084
+        ],
+        [
+         36.8703,
+         22.0448
+        ],
+        [
+         36.4843,
+         22.3762
+        ],
+        [
+         36.0896,
+         22.6963
+        ],
+        [
+         35.5825,
+         23.0742
+        ],
+        [
+         34.9533,
+         23.4959
+        ],
+        [
+         34.0883,
+         24.0191
+        ],
+        [
+         32.9598,
+         24.606
+        ],
+        [
+         31.771,
+         25.1145
+        ],
+        [
+         30.7851,
+         25.4783
+        ],
+        [
+         30.0284,
+         25.7303
+        ],
+        [
+         29.3839,
+         25.9233
+        ],
+        [
+         28.8598,
+         26.0677
+        ],
+        [
+         28.3319,
+         26.205
+        ],
+        [
+         27.6653,
+         26.3635
+        ],
+        [
+         26.5852,
+         26.5895
+        ],
+        [
+         25.2115,
+         26.8214
+        ],
+        [
+         23.8115,
+         26.9871
+        ],
+        [
+         22.6791,
+         27.0801
+        ],
+        [
+         21.8244,
+         27.1301
+        ],
+        [
+         21.1083,
+         27.1552
+        ],
+        [
+         20.5336,
+         27.1652
+        ],
+        [
+         20.1017,
+         27.1677
+        ],
+        [
+         19.6697,
+         27.1652
+        ],
+        [
+         19.095,
+         27.1552
+        ],
+        [
+         18.3789,
+         27.1301
+        ],
+        [
+         17.5242,
+         27.0801
+        ],
+        [
+         16.3918,
+         26.9871
+        ],
+        [
+         14.9918,
+         26.8214
+        ],
+        [
+         13.6182,
+         26.5895
+        ],
+        [
+         12.538,
+         26.3635
+        ],
+        [
+         11.8714,
+         26.205
+        ],
+        [
+         11.3435,
+         26.0677
+        ],
+        [
+         10.8194,
+         25.9233
+        ],
+        [
+         10.1749,
+         25.7303
+        ],
+        [
+         9.4183,
+         25.4783
+        ],
+        [
+         8.4323,
+         25.1145
+        ],
+        [
+         7.2435,
+         24.606
+        ],
+        [
+         6.115,
+         24.0191
+        ],
+        [
+         5.25,
+         23.4959
+        ],
+        [
+         4.6208,
+         23.0742
+        ],
+        [
+         4.1138,
+         22.6963
+        ],
+        [
+         3.719,
+         22.3762
+        ],
+        [
+         3.333,
+         22.0448
+        ],
+        [
+         2.868,
+         21.6084
+        ],
+        [
+         2.3402,
+         21.046
+        ],
+        [
+         1.8466,
+         20.4417
+        ],
+        [
+         1.3921,
+         19.7926
+        ],
+        [
+         0.9837,
+         19.0966
+        ],
+        [
+         0.6295,
+         18.3536
+        ],
+        [
+         0.339,
+         17.5658
+        ],
+        [
+         0.1219,
+         16.7389
+        ],
+        [
+         0.0096,
+         16.0248
+        ],
+        [
+         -0.0358,
+         15.445
+        ],
+        [
+         -0.0472,
+         15.0074
+        ],
+        [
+         -0.0358,
+         14.5698
+        ],
+        [
+         0.0096,
+         13.99
+        ],
+        [
+         0.1219,
+         13.276
+        ],
+        [
+         0.339,
+         12.449
+        ],
+        [
+         0.6295,
+         11.6612
+        ],
+        [
+         0.9837,
+         10.9182
+        ],
+        [
+         1.3921,
+         10.2223
+        ],
+        [
+         1.8466,
+         9.5731
+        ],
+        [
+         2.3402,
+         8.9688
+        ],
+        [
+         2.868,
+         8.4064
+        ],
+        [
+         3.333,
+         7.97
+        ],
+        [
+         3.719,
+         7.6386
+        ],
+        [
+         4.1138,
+         7.3185
+        ],
+        [
+         4.6208,
+         6.9406
+        ],
+        [
+         5.25,
+         6.5189
+        ],
+        [
+         6.115,
+         5.9957
+        ],
+        [
+         7.2435,
+         5.4089
+        ],
+        [
+         8.4323,
+         4.9003
+        ],
+        [
+         9.4183,
+         4.5365
+        ],
+        [
+         10.1749,
+         4.2845
+        ],
+        [
+         10.8194,
+         4.0915
+        ],
+        [
+         11.3435,
+         3.9471
+        ],
+        [
+         11.8714,
+         3.8098
+        ],
+        [
+         12.538,
+         3.6514
+        ],
+        [
+         13.6182,
+         3.4253
+        ],
+        [
+         14.9918,
+         3.1934
+        ],
+        [
+         16.3918,
+         3.0277
+        ],
+        [
+         17.5242,
+         2.9347
+        ],
+        [
+         18.3789,
+         2.8847
+        ],
+        [
+         19.095,
+         2.8596
+        ],
+        [
+         19.6697,
+         2.8496
+        ],
+        [
+         20.1017,
+         2.8471
+        ],
+        [
+         20.5336,
+         2.8496
+        ],
+        [
+         21.1083,
+         2.8596
+        ],
+        [
+         21.8244,
+         2.8847
+        ],
+        [
+         22.6791,
+         2.9347
+        ],
+        [
+         23.8115,
+         3.0277
+        ],
+        [
+         25.2115,
+         3.1934
+        ],
+        [
+         26.5852,
+         3.4253
+        ],
+        [
+         27.6653,
+         3.6514
+        ],
+        [
+         28.3319,
+         3.8098
+        ],
+        [
+         28.8598,
+         3.9471
+        ],
+        [
+         29.3839,
+         4.0915
+        ],
+        [
+         30.0284,
+         4.2845
+        ],
+        [
+         30.7851,
+         4.5365
+        ],
+        [
+         31.771,
+         4.9003
+        ],
+        [
+         32.9598,
+         5.4089
+        ],
+        [
+         34.0883,
+         5.9957
+        ],
+        [
+         34.9533,
+         6.5189
+        ],
+        [
+         35.5825,
+         6.9406
+        ],
+        [
+         36.0896,
+         7.3185
+        ],
+        [
+         36.4843,
+         7.6386
+        ],
+        [
+         36.8703,
+         7.97
+        ],
+        [
+         37.3353,
+         8.4064
+        ],
+        [
+         37.8631,
+         8.9688
+        ],
+        [
+         38.3568,
+         9.5731
+        ],
+        [
+         38.8112,
+         10.2223
+        ],
+        [
+         39.2196,
+         10.9182
+        ],
+        [
+         39.5738,
+         11.6612
+        ],
+        [
+         39.8643,
+         12.449
+        ],
+        [
+         40.0814,
+         13.276
+        ],
+        [
+         40.1937,
+         13.99
+        ],
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ]
+       ],
+       "used": true
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 135489,
+   "te": 135489
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 135489,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "5 mm",
+     "selection": [
+      0,
+      4
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse",
+      "spline"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "OFFSET"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 5,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      },
+      {
+       "kind": "spline",
+       "points": [
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ],
+        [
+         40.1937,
+         16.0248
+        ],
+        [
+         40.0814,
+         16.7389
+        ],
+        [
+         39.8643,
+         17.5658
+        ],
+        [
+         39.5738,
+         18.3536
+        ],
+        [
+         39.2196,
+         19.0966
+        ],
+        [
+         38.8112,
+         19.7926
+        ],
+        [
+         38.3568,
+         20.4417
+        ],
+        [
+         37.8631,
+         21.046
+        ],
+        [
+         37.3353,
+         21.6084
+        ],
+        [
+         36.8703,
+         22.0448
+        ],
+        [
+         36.4843,
+         22.3762
+        ],
+        [
+         36.0896,
+         22.6963
+        ],
+        [
+         35.5825,
+         23.0742
+        ],
+        [
+         34.9533,
+         23.4959
+        ],
+        [
+         34.0883,
+         24.0191
+        ],
+        [
+         32.9598,
+         24.606
+        ],
+        [
+         31.771,
+         25.1145
+        ],
+        [
+         30.7851,
+         25.4783
+        ],
+        [
+         30.0284,
+         25.7303
+        ],
+        [
+         29.3839,
+         25.9233
+        ],
+        [
+         28.8598,
+         26.0677
+        ],
+        [
+         28.3319,
+         26.205
+        ],
+        [
+         27.6653,
+         26.3635
+        ],
+        [
+         26.5852,
+         26.5895
+        ],
+        [
+         25.2115,
+         26.8214
+        ],
+        [
+         23.8115,
+         26.9871
+        ],
+        [
+         22.6791,
+         27.0801
+        ],
+        [
+         21.8244,
+         27.1301
+        ],
+        [
+         21.1083,
+         27.1552
+        ],
+        [
+         20.5336,
+         27.1652
+        ],
+        [
+         20.1017,
+         27.1677
+        ],
+        [
+         19.6697,
+         27.1652
+        ],
+        [
+         19.095,
+         27.1552
+        ],
+        [
+         18.3789,
+         27.1301
+        ],
+        [
+         17.5242,
+         27.0801
+        ],
+        [
+         16.3918,
+         26.9871
+        ],
+        [
+         14.9918,
+         26.8214
+        ],
+        [
+         13.6182,
+         26.5895
+        ],
+        [
+         12.538,
+         26.3635
+        ],
+        [
+         11.8714,
+         26.205
+        ],
+        [
+         11.3435,
+         26.0677
+        ],
+        [
+         10.8194,
+         25.9233
+        ],
+        [
+         10.1749,
+         25.7303
+        ],
+        [
+         9.4183,
+         25.4783
+        ],
+        [
+         8.4323,
+         25.1145
+        ],
+        [
+         7.2435,
+         24.606
+        ],
+        [
+         6.115,
+         24.0191
+        ],
+        [
+         5.25,
+         23.4959
+        ],
+        [
+         4.6208,
+         23.0742
+        ],
+        [
+         4.1138,
+         22.6963
+        ],
+        [
+         3.719,
+         22.3762
+        ],
+        [
+         3.333,
+         22.0448
+        ],
+        [
+         2.868,
+         21.6084
+        ],
+        [
+         2.3402,
+         21.046
+        ],
+        [
+         1.8466,
+         20.4417
+        ],
+        [
+         1.3921,
+         19.7926
+        ],
+        [
+         0.9837,
+         19.0966
+        ],
+        [
+         0.6295,
+         18.3536
+        ],
+        [
+         0.339,
+         17.5658
+        ],
+        [
+         0.1219,
+         16.7389
+        ],
+        [
+         0.0096,
+         16.0248
+        ],
+        [
+         -0.0358,
+         15.445
+        ],
+        [
+         -0.0472,
+         15.0074
+        ],
+        [
+         -0.0358,
+         14.5698
+        ],
+        [
+         0.0096,
+         13.99
+        ],
+        [
+         0.1219,
+         13.276
+        ],
+        [
+         0.339,
+         12.449
+        ],
+        [
+         0.6295,
+         11.6612
+        ],
+        [
+         0.9837,
+         10.9182
+        ],
+        [
+         1.3921,
+         10.2223
+        ],
+        [
+         1.8466,
+         9.5731
+        ],
+        [
+         2.3402,
+         8.9688
+        ],
+        [
+         2.868,
+         8.4064
+        ],
+        [
+         3.333,
+         7.97
+        ],
+        [
+         3.719,
+         7.6386
+        ],
+        [
+         4.1138,
+         7.3185
+        ],
+        [
+         4.6208,
+         6.9406
+        ],
+        [
+         5.25,
+         6.5189
+        ],
+        [
+         6.115,
+         5.9957
+        ],
+        [
+         7.2435,
+         5.4089
+        ],
+        [
+         8.4323,
+         4.9003
+        ],
+        [
+         9.4183,
+         4.5365
+        ],
+        [
+         10.1749,
+         4.2845
+        ],
+        [
+         10.8194,
+         4.0915
+        ],
+        [
+         11.3435,
+         3.9471
+        ],
+        [
+         11.8714,
+         3.8098
+        ],
+        [
+         12.538,
+         3.6514
+        ],
+        [
+         13.6182,
+         3.4253
+        ],
+        [
+         14.9918,
+         3.1934
+        ],
+        [
+         16.3918,
+         3.0277
+        ],
+        [
+         17.5242,
+         2.9347
+        ],
+        [
+         18.3789,
+         2.8847
+        ],
+        [
+         19.095,
+         2.8596
+        ],
+        [
+         19.6697,
+         2.8496
+        ],
+        [
+         20.1017,
+         2.8471
+        ],
+        [
+         20.5336,
+         2.8496
+        ],
+        [
+         21.1083,
+         2.8596
+        ],
+        [
+         21.8244,
+         2.8847
+        ],
+        [
+         22.6791,
+         2.9347
+        ],
+        [
+         23.8115,
+         3.0277
+        ],
+        [
+         25.2115,
+         3.1934
+        ],
+        [
+         26.5852,
+         3.4253
+        ],
+        [
+         27.6653,
+         3.6514
+        ],
+        [
+         28.3319,
+         3.8098
+        ],
+        [
+         28.8598,
+         3.9471
+        ],
+        [
+         29.3839,
+         4.0915
+        ],
+        [
+         30.0284,
+         4.2845
+        ],
+        [
+         30.7851,
+         4.5365
+        ],
+        [
+         31.771,
+         4.9003
+        ],
+        [
+         32.9598,
+         5.4089
+        ],
+        [
+         34.0883,
+         5.9957
+        ],
+        [
+         34.9533,
+         6.5189
+        ],
+        [
+         35.5825,
+         6.9406
+        ],
+        [
+         36.0896,
+         7.3185
+        ],
+        [
+         36.4843,
+         7.6386
+        ],
+        [
+         36.8703,
+         7.97
+        ],
+        [
+         37.3353,
+         8.4064
+        ],
+        [
+         37.8631,
+         8.9688
+        ],
+        [
+         38.3568,
+         9.5731
+        ],
+        [
+         38.8112,
+         10.2223
+        ],
+        [
+         39.2196,
+         10.9182
+        ],
+        [
+         39.5738,
+         11.6612
+        ],
+        [
+         39.8643,
+         12.449
+        ],
+        [
+         40.0814,
+         13.276
+        ],
+        [
+         40.1937,
+         13.99
+        ],
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ]
+       ],
+       "used": true
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 138026,
+   "te": 138026
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 138026,
+   "pointer": {
+    "at": [
+     1220,
+     465
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 138029,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse",
+      "spline"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "OFFSET"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 5,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      },
+      {
+       "kind": "spline",
+       "points": [
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ],
+        [
+         40.1937,
+         16.0248
+        ],
+        [
+         40.0814,
+         16.7389
+        ],
+        [
+         39.8643,
+         17.5658
+        ],
+        [
+         39.5738,
+         18.3536
+        ],
+        [
+         39.2196,
+         19.0966
+        ],
+        [
+         38.8112,
+         19.7926
+        ],
+        [
+         38.3568,
+         20.4417
+        ],
+        [
+         37.8631,
+         21.046
+        ],
+        [
+         37.3353,
+         21.6084
+        ],
+        [
+         36.8703,
+         22.0448
+        ],
+        [
+         36.4843,
+         22.3762
+        ],
+        [
+         36.0896,
+         22.6963
+        ],
+        [
+         35.5825,
+         23.0742
+        ],
+        [
+         34.9533,
+         23.4959
+        ],
+        [
+         34.0883,
+         24.0191
+        ],
+        [
+         32.9598,
+         24.606
+        ],
+        [
+         31.771,
+         25.1145
+        ],
+        [
+         30.7851,
+         25.4783
+        ],
+        [
+         30.0284,
+         25.7303
+        ],
+        [
+         29.3839,
+         25.9233
+        ],
+        [
+         28.8598,
+         26.0677
+        ],
+        [
+         28.3319,
+         26.205
+        ],
+        [
+         27.6653,
+         26.3635
+        ],
+        [
+         26.5852,
+         26.5895
+        ],
+        [
+         25.2115,
+         26.8214
+        ],
+        [
+         23.8115,
+         26.9871
+        ],
+        [
+         22.6791,
+         27.0801
+        ],
+        [
+         21.8244,
+         27.1301
+        ],
+        [
+         21.1083,
+         27.1552
+        ],
+        [
+         20.5336,
+         27.1652
+        ],
+        [
+         20.1017,
+         27.1677
+        ],
+        [
+         19.6697,
+         27.1652
+        ],
+        [
+         19.095,
+         27.1552
+        ],
+        [
+         18.3789,
+         27.1301
+        ],
+        [
+         17.5242,
+         27.0801
+        ],
+        [
+         16.3918,
+         26.9871
+        ],
+        [
+         14.9918,
+         26.8214
+        ],
+        [
+         13.6182,
+         26.5895
+        ],
+        [
+         12.538,
+         26.3635
+        ],
+        [
+         11.8714,
+         26.205
+        ],
+        [
+         11.3435,
+         26.0677
+        ],
+        [
+         10.8194,
+         25.9233
+        ],
+        [
+         10.1749,
+         25.7303
+        ],
+        [
+         9.4183,
+         25.4783
+        ],
+        [
+         8.4323,
+         25.1145
+        ],
+        [
+         7.2435,
+         24.606
+        ],
+        [
+         6.115,
+         24.0191
+        ],
+        [
+         5.25,
+         23.4959
+        ],
+        [
+         4.6208,
+         23.0742
+        ],
+        [
+         4.1138,
+         22.6963
+        ],
+        [
+         3.719,
+         22.3762
+        ],
+        [
+         3.333,
+         22.0448
+        ],
+        [
+         2.868,
+         21.6084
+        ],
+        [
+         2.3402,
+         21.046
+        ],
+        [
+         1.8466,
+         20.4417
+        ],
+        [
+         1.3921,
+         19.7926
+        ],
+        [
+         0.9837,
+         19.0966
+        ],
+        [
+         0.6295,
+         18.3536
+        ],
+        [
+         0.339,
+         17.5658
+        ],
+        [
+         0.1219,
+         16.7389
+        ],
+        [
+         0.0096,
+         16.0248
+        ],
+        [
+         -0.0358,
+         15.445
+        ],
+        [
+         -0.0472,
+         15.0074
+        ],
+        [
+         -0.0358,
+         14.5698
+        ],
+        [
+         0.0096,
+         13.99
+        ],
+        [
+         0.1219,
+         13.276
+        ],
+        [
+         0.339,
+         12.449
+        ],
+        [
+         0.6295,
+         11.6612
+        ],
+        [
+         0.9837,
+         10.9182
+        ],
+        [
+         1.3921,
+         10.2223
+        ],
+        [
+         1.8466,
+         9.5731
+        ],
+        [
+         2.3402,
+         8.9688
+        ],
+        [
+         2.868,
+         8.4064
+        ],
+        [
+         3.333,
+         7.97
+        ],
+        [
+         3.719,
+         7.6386
+        ],
+        [
+         4.1138,
+         7.3185
+        ],
+        [
+         4.6208,
+         6.9406
+        ],
+        [
+         5.25,
+         6.5189
+        ],
+        [
+         6.115,
+         5.9957
+        ],
+        [
+         7.2435,
+         5.4089
+        ],
+        [
+         8.4323,
+         4.9003
+        ],
+        [
+         9.4183,
+         4.5365
+        ],
+        [
+         10.1749,
+         4.2845
+        ],
+        [
+         10.8194,
+         4.0915
+        ],
+        [
+         11.3435,
+         3.9471
+        ],
+        [
+         11.8714,
+         3.8098
+        ],
+        [
+         12.538,
+         3.6514
+        ],
+        [
+         13.6182,
+         3.4253
+        ],
+        [
+         14.9918,
+         3.1934
+        ],
+        [
+         16.3918,
+         3.0277
+        ],
+        [
+         17.5242,
+         2.9347
+        ],
+        [
+         18.3789,
+         2.8847
+        ],
+        [
+         19.095,
+         2.8596
+        ],
+        [
+         19.6697,
+         2.8496
+        ],
+        [
+         20.1017,
+         2.8471
+        ],
+        [
+         20.5336,
+         2.8496
+        ],
+        [
+         21.1083,
+         2.8596
+        ],
+        [
+         21.8244,
+         2.8847
+        ],
+        [
+         22.6791,
+         2.9347
+        ],
+        [
+         23.8115,
+         3.0277
+        ],
+        [
+         25.2115,
+         3.1934
+        ],
+        [
+         26.5852,
+         3.4253
+        ],
+        [
+         27.6653,
+         3.6514
+        ],
+        [
+         28.3319,
+         3.8098
+        ],
+        [
+         28.8598,
+         3.9471
+        ],
+        [
+         29.3839,
+         4.0915
+        ],
+        [
+         30.0284,
+         4.2845
+        ],
+        [
+         30.7851,
+         4.5365
+        ],
+        [
+         31.771,
+         4.9003
+        ],
+        [
+         32.9598,
+         5.4089
+        ],
+        [
+         34.0883,
+         5.9957
+        ],
+        [
+         34.9533,
+         6.5189
+        ],
+        [
+         35.5825,
+         6.9406
+        ],
+        [
+         36.0896,
+         7.3185
+        ],
+        [
+         36.4843,
+         7.6386
+        ],
+        [
+         36.8703,
+         7.97
+        ],
+        [
+         37.3353,
+         8.4064
+        ],
+        [
+         37.8631,
+         8.9688
+        ],
+        [
+         38.3568,
+         9.5731
+        ],
+        [
+         38.8112,
+         10.2223
+        ],
+        [
+         39.2196,
+         10.9182
+        ],
+        [
+         39.5738,
+         11.6612
+        ],
+        [
+         39.8643,
+         12.449
+        ],
+        [
+         40.0814,
+         13.276
+        ],
+        [
+         40.1937,
+         13.99
+        ],
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ]
+       ],
+       "used": true
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 141397,
+   "te": 141397
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 141397,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse",
+      "spline"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "OFFSET"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 5,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      },
+      {
+       "kind": "spline",
+       "points": [
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ],
+        [
+         40.1937,
+         16.0248
+        ],
+        [
+         40.0814,
+         16.7389
+        ],
+        [
+         39.8643,
+         17.5658
+        ],
+        [
+         39.5738,
+         18.3536
+        ],
+        [
+         39.2196,
+         19.0966
+        ],
+        [
+         38.8112,
+         19.7926
+        ],
+        [
+         38.3568,
+         20.4417
+        ],
+        [
+         37.8631,
+         21.046
+        ],
+        [
+         37.3353,
+         21.6084
+        ],
+        [
+         36.8703,
+         22.0448
+        ],
+        [
+         36.4843,
+         22.3762
+        ],
+        [
+         36.0896,
+         22.6963
+        ],
+        [
+         35.5825,
+         23.0742
+        ],
+        [
+         34.9533,
+         23.4959
+        ],
+        [
+         34.0883,
+         24.0191
+        ],
+        [
+         32.9598,
+         24.606
+        ],
+        [
+         31.771,
+         25.1145
+        ],
+        [
+         30.7851,
+         25.4783
+        ],
+        [
+         30.0284,
+         25.7303
+        ],
+        [
+         29.3839,
+         25.9233
+        ],
+        [
+         28.8598,
+         26.0677
+        ],
+        [
+         28.3319,
+         26.205
+        ],
+        [
+         27.6653,
+         26.3635
+        ],
+        [
+         26.5852,
+         26.5895
+        ],
+        [
+         25.2115,
+         26.8214
+        ],
+        [
+         23.8115,
+         26.9871
+        ],
+        [
+         22.6791,
+         27.0801
+        ],
+        [
+         21.8244,
+         27.1301
+        ],
+        [
+         21.1083,
+         27.1552
+        ],
+        [
+         20.5336,
+         27.1652
+        ],
+        [
+         20.1017,
+         27.1677
+        ],
+        [
+         19.6697,
+         27.1652
+        ],
+        [
+         19.095,
+         27.1552
+        ],
+        [
+         18.3789,
+         27.1301
+        ],
+        [
+         17.5242,
+         27.0801
+        ],
+        [
+         16.3918,
+         26.9871
+        ],
+        [
+         14.9918,
+         26.8214
+        ],
+        [
+         13.6182,
+         26.5895
+        ],
+        [
+         12.538,
+         26.3635
+        ],
+        [
+         11.8714,
+         26.205
+        ],
+        [
+         11.3435,
+         26.0677
+        ],
+        [
+         10.8194,
+         25.9233
+        ],
+        [
+         10.1749,
+         25.7303
+        ],
+        [
+         9.4183,
+         25.4783
+        ],
+        [
+         8.4323,
+         25.1145
+        ],
+        [
+         7.2435,
+         24.606
+        ],
+        [
+         6.115,
+         24.0191
+        ],
+        [
+         5.25,
+         23.4959
+        ],
+        [
+         4.6208,
+         23.0742
+        ],
+        [
+         4.1138,
+         22.6963
+        ],
+        [
+         3.719,
+         22.3762
+        ],
+        [
+         3.333,
+         22.0448
+        ],
+        [
+         2.868,
+         21.6084
+        ],
+        [
+         2.3402,
+         21.046
+        ],
+        [
+         1.8466,
+         20.4417
+        ],
+        [
+         1.3921,
+         19.7926
+        ],
+        [
+         0.9837,
+         19.0966
+        ],
+        [
+         0.6295,
+         18.3536
+        ],
+        [
+         0.339,
+         17.5658
+        ],
+        [
+         0.1219,
+         16.7389
+        ],
+        [
+         0.0096,
+         16.0248
+        ],
+        [
+         -0.0358,
+         15.445
+        ],
+        [
+         -0.0472,
+         15.0074
+        ],
+        [
+         -0.0358,
+         14.5698
+        ],
+        [
+         0.0096,
+         13.99
+        ],
+        [
+         0.1219,
+         13.276
+        ],
+        [
+         0.339,
+         12.449
+        ],
+        [
+         0.6295,
+         11.6612
+        ],
+        [
+         0.9837,
+         10.9182
+        ],
+        [
+         1.3921,
+         10.2223
+        ],
+        [
+         1.8466,
+         9.5731
+        ],
+        [
+         2.3402,
+         8.9688
+        ],
+        [
+         2.868,
+         8.4064
+        ],
+        [
+         3.333,
+         7.97
+        ],
+        [
+         3.719,
+         7.6386
+        ],
+        [
+         4.1138,
+         7.3185
+        ],
+        [
+         4.6208,
+         6.9406
+        ],
+        [
+         5.25,
+         6.5189
+        ],
+        [
+         6.115,
+         5.9957
+        ],
+        [
+         7.2435,
+         5.4089
+        ],
+        [
+         8.4323,
+         4.9003
+        ],
+        [
+         9.4183,
+         4.5365
+        ],
+        [
+         10.1749,
+         4.2845
+        ],
+        [
+         10.8194,
+         4.0915
+        ],
+        [
+         11.3435,
+         3.9471
+        ],
+        [
+         11.8714,
+         3.8098
+        ],
+        [
+         12.538,
+         3.6514
+        ],
+        [
+         13.6182,
+         3.4253
+        ],
+        [
+         14.9918,
+         3.1934
+        ],
+        [
+         16.3918,
+         3.0277
+        ],
+        [
+         17.5242,
+         2.9347
+        ],
+        [
+         18.3789,
+         2.8847
+        ],
+        [
+         19.095,
+         2.8596
+        ],
+        [
+         19.6697,
+         2.8496
+        ],
+        [
+         20.1017,
+         2.8471
+        ],
+        [
+         20.5336,
+         2.8496
+        ],
+        [
+         21.1083,
+         2.8596
+        ],
+        [
+         21.8244,
+         2.8847
+        ],
+        [
+         22.6791,
+         2.9347
+        ],
+        [
+         23.8115,
+         3.0277
+        ],
+        [
+         25.2115,
+         3.1934
+        ],
+        [
+         26.5852,
+         3.4253
+        ],
+        [
+         27.6653,
+         3.6514
+        ],
+        [
+         28.3319,
+         3.8098
+        ],
+        [
+         28.8598,
+         3.9471
+        ],
+        [
+         29.3839,
+         4.0915
+        ],
+        [
+         30.0284,
+         4.2845
+        ],
+        [
+         30.7851,
+         4.5365
+        ],
+        [
+         31.771,
+         4.9003
+        ],
+        [
+         32.9598,
+         5.4089
+        ],
+        [
+         34.0883,
+         5.9957
+        ],
+        [
+         34.9533,
+         6.5189
+        ],
+        [
+         35.5825,
+         6.9406
+        ],
+        [
+         36.0896,
+         7.3185
+        ],
+        [
+         36.4843,
+         7.6386
+        ],
+        [
+         36.8703,
+         7.97
+        ],
+        [
+         37.3353,
+         8.4064
+        ],
+        [
+         37.8631,
+         8.9688
+        ],
+        [
+         38.3568,
+         9.5731
+        ],
+        [
+         38.8112,
+         10.2223
+        ],
+        [
+         39.2196,
+         10.9182
+        ],
+        [
+         39.5738,
+         11.6612
+        ],
+        [
+         39.8643,
+         12.449
+        ],
+        [
+         40.0814,
+         13.276
+        ],
+        [
+         40.1937,
+         13.99
+        ],
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ]
+       ],
+       "used": true
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 143923,
+   "te": 143923
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 143923,
+   "pointer": {
+    "at": [
+     1220,
+     465
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 143927,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse",
+      "spline"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "OFFSET"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 5,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      },
+      {
+       "kind": "spline",
+       "points": [
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ],
+        [
+         40.1937,
+         16.0248
+        ],
+        [
+         40.0814,
+         16.7389
+        ],
+        [
+         39.8643,
+         17.5658
+        ],
+        [
+         39.5738,
+         18.3536
+        ],
+        [
+         39.2196,
+         19.0966
+        ],
+        [
+         38.8112,
+         19.7926
+        ],
+        [
+         38.3568,
+         20.4417
+        ],
+        [
+         37.8631,
+         21.046
+        ],
+        [
+         37.3353,
+         21.6084
+        ],
+        [
+         36.8703,
+         22.0448
+        ],
+        [
+         36.4843,
+         22.3762
+        ],
+        [
+         36.0896,
+         22.6963
+        ],
+        [
+         35.5825,
+         23.0742
+        ],
+        [
+         34.9533,
+         23.4959
+        ],
+        [
+         34.0883,
+         24.0191
+        ],
+        [
+         32.9598,
+         24.606
+        ],
+        [
+         31.771,
+         25.1145
+        ],
+        [
+         30.7851,
+         25.4783
+        ],
+        [
+         30.0284,
+         25.7303
+        ],
+        [
+         29.3839,
+         25.9233
+        ],
+        [
+         28.8598,
+         26.0677
+        ],
+        [
+         28.3319,
+         26.205
+        ],
+        [
+         27.6653,
+         26.3635
+        ],
+        [
+         26.5852,
+         26.5895
+        ],
+        [
+         25.2115,
+         26.8214
+        ],
+        [
+         23.8115,
+         26.9871
+        ],
+        [
+         22.6791,
+         27.0801
+        ],
+        [
+         21.8244,
+         27.1301
+        ],
+        [
+         21.1083,
+         27.1552
+        ],
+        [
+         20.5336,
+         27.1652
+        ],
+        [
+         20.1017,
+         27.1677
+        ],
+        [
+         19.6697,
+         27.1652
+        ],
+        [
+         19.095,
+         27.1552
+        ],
+        [
+         18.3789,
+         27.1301
+        ],
+        [
+         17.5242,
+         27.0801
+        ],
+        [
+         16.3918,
+         26.9871
+        ],
+        [
+         14.9918,
+         26.8214
+        ],
+        [
+         13.6182,
+         26.5895
+        ],
+        [
+         12.538,
+         26.3635
+        ],
+        [
+         11.8714,
+         26.205
+        ],
+        [
+         11.3435,
+         26.0677
+        ],
+        [
+         10.8194,
+         25.9233
+        ],
+        [
+         10.1749,
+         25.7303
+        ],
+        [
+         9.4183,
+         25.4783
+        ],
+        [
+         8.4323,
+         25.1145
+        ],
+        [
+         7.2435,
+         24.606
+        ],
+        [
+         6.115,
+         24.0191
+        ],
+        [
+         5.25,
+         23.4959
+        ],
+        [
+         4.6208,
+         23.0742
+        ],
+        [
+         4.1138,
+         22.6963
+        ],
+        [
+         3.719,
+         22.3762
+        ],
+        [
+         3.333,
+         22.0448
+        ],
+        [
+         2.868,
+         21.6084
+        ],
+        [
+         2.3402,
+         21.046
+        ],
+        [
+         1.8466,
+         20.4417
+        ],
+        [
+         1.3921,
+         19.7926
+        ],
+        [
+         0.9837,
+         19.0966
+        ],
+        [
+         0.6295,
+         18.3536
+        ],
+        [
+         0.339,
+         17.5658
+        ],
+        [
+         0.1219,
+         16.7389
+        ],
+        [
+         0.0096,
+         16.0248
+        ],
+        [
+         -0.0358,
+         15.445
+        ],
+        [
+         -0.0472,
+         15.0074
+        ],
+        [
+         -0.0358,
+         14.5698
+        ],
+        [
+         0.0096,
+         13.99
+        ],
+        [
+         0.1219,
+         13.276
+        ],
+        [
+         0.339,
+         12.449
+        ],
+        [
+         0.6295,
+         11.6612
+        ],
+        [
+         0.9837,
+         10.9182
+        ],
+        [
+         1.3921,
+         10.2223
+        ],
+        [
+         1.8466,
+         9.5731
+        ],
+        [
+         2.3402,
+         8.9688
+        ],
+        [
+         2.868,
+         8.4064
+        ],
+        [
+         3.333,
+         7.97
+        ],
+        [
+         3.719,
+         7.6386
+        ],
+        [
+         4.1138,
+         7.3185
+        ],
+        [
+         4.6208,
+         6.9406
+        ],
+        [
+         5.25,
+         6.5189
+        ],
+        [
+         6.115,
+         5.9957
+        ],
+        [
+         7.2435,
+         5.4089
+        ],
+        [
+         8.4323,
+         4.9003
+        ],
+        [
+         9.4183,
+         4.5365
+        ],
+        [
+         10.1749,
+         4.2845
+        ],
+        [
+         10.8194,
+         4.0915
+        ],
+        [
+         11.3435,
+         3.9471
+        ],
+        [
+         11.8714,
+         3.8098
+        ],
+        [
+         12.538,
+         3.6514
+        ],
+        [
+         13.6182,
+         3.4253
+        ],
+        [
+         14.9918,
+         3.1934
+        ],
+        [
+         16.3918,
+         3.0277
+        ],
+        [
+         17.5242,
+         2.9347
+        ],
+        [
+         18.3789,
+         2.8847
+        ],
+        [
+         19.095,
+         2.8596
+        ],
+        [
+         19.6697,
+         2.8496
+        ],
+        [
+         20.1017,
+         2.8471
+        ],
+        [
+         20.5336,
+         2.8496
+        ],
+        [
+         21.1083,
+         2.8596
+        ],
+        [
+         21.8244,
+         2.8847
+        ],
+        [
+         22.6791,
+         2.9347
+        ],
+        [
+         23.8115,
+         3.0277
+        ],
+        [
+         25.2115,
+         3.1934
+        ],
+        [
+         26.5852,
+         3.4253
+        ],
+        [
+         27.6653,
+         3.6514
+        ],
+        [
+         28.3319,
+         3.8098
+        ],
+        [
+         28.8598,
+         3.9471
+        ],
+        [
+         29.3839,
+         4.0915
+        ],
+        [
+         30.0284,
+         4.2845
+        ],
+        [
+         30.7851,
+         4.5365
+        ],
+        [
+         31.771,
+         4.9003
+        ],
+        [
+         32.9598,
+         5.4089
+        ],
+        [
+         34.0883,
+         5.9957
+        ],
+        [
+         34.9533,
+         6.5189
+        ],
+        [
+         35.5825,
+         6.9406
+        ],
+        [
+         36.0896,
+         7.3185
+        ],
+        [
+         36.4843,
+         7.6386
+        ],
+        [
+         36.8703,
+         7.97
+        ],
+        [
+         37.3353,
+         8.4064
+        ],
+        [
+         37.8631,
+         8.9688
+        ],
+        [
+         38.3568,
+         9.5731
+        ],
+        [
+         38.8112,
+         10.2223
+        ],
+        [
+         39.2196,
+         10.9182
+        ],
+        [
+         39.5738,
+         11.6612
+        ],
+        [
+         39.8643,
+         12.449
+        ],
+        [
+         40.0814,
+         13.276
+        ],
+        [
+         40.1937,
+         13.99
+        ],
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ]
+       ],
+       "used": true
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 147285,
+   "te": 147285
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 147285,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse",
+      "spline"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "OFFSET"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 5,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      },
+      {
+       "kind": "spline",
+       "points": [
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ],
+        [
+         40.1937,
+         16.0248
+        ],
+        [
+         40.0814,
+         16.7389
+        ],
+        [
+         39.8643,
+         17.5658
+        ],
+        [
+         39.5738,
+         18.3536
+        ],
+        [
+         39.2196,
+         19.0966
+        ],
+        [
+         38.8112,
+         19.7926
+        ],
+        [
+         38.3568,
+         20.4417
+        ],
+        [
+         37.8631,
+         21.046
+        ],
+        [
+         37.3353,
+         21.6084
+        ],
+        [
+         36.8703,
+         22.0448
+        ],
+        [
+         36.4843,
+         22.3762
+        ],
+        [
+         36.0896,
+         22.6963
+        ],
+        [
+         35.5825,
+         23.0742
+        ],
+        [
+         34.9533,
+         23.4959
+        ],
+        [
+         34.0883,
+         24.0191
+        ],
+        [
+         32.9598,
+         24.606
+        ],
+        [
+         31.771,
+         25.1145
+        ],
+        [
+         30.7851,
+         25.4783
+        ],
+        [
+         30.0284,
+         25.7303
+        ],
+        [
+         29.3839,
+         25.9233
+        ],
+        [
+         28.8598,
+         26.0677
+        ],
+        [
+         28.3319,
+         26.205
+        ],
+        [
+         27.6653,
+         26.3635
+        ],
+        [
+         26.5852,
+         26.5895
+        ],
+        [
+         25.2115,
+         26.8214
+        ],
+        [
+         23.8115,
+         26.9871
+        ],
+        [
+         22.6791,
+         27.0801
+        ],
+        [
+         21.8244,
+         27.1301
+        ],
+        [
+         21.1083,
+         27.1552
+        ],
+        [
+         20.5336,
+         27.1652
+        ],
+        [
+         20.1017,
+         27.1677
+        ],
+        [
+         19.6697,
+         27.1652
+        ],
+        [
+         19.095,
+         27.1552
+        ],
+        [
+         18.3789,
+         27.1301
+        ],
+        [
+         17.5242,
+         27.0801
+        ],
+        [
+         16.3918,
+         26.9871
+        ],
+        [
+         14.9918,
+         26.8214
+        ],
+        [
+         13.6182,
+         26.5895
+        ],
+        [
+         12.538,
+         26.3635
+        ],
+        [
+         11.8714,
+         26.205
+        ],
+        [
+         11.3435,
+         26.0677
+        ],
+        [
+         10.8194,
+         25.9233
+        ],
+        [
+         10.1749,
+         25.7303
+        ],
+        [
+         9.4183,
+         25.4783
+        ],
+        [
+         8.4323,
+         25.1145
+        ],
+        [
+         7.2435,
+         24.606
+        ],
+        [
+         6.115,
+         24.0191
+        ],
+        [
+         5.25,
+         23.4959
+        ],
+        [
+         4.6208,
+         23.0742
+        ],
+        [
+         4.1138,
+         22.6963
+        ],
+        [
+         3.719,
+         22.3762
+        ],
+        [
+         3.333,
+         22.0448
+        ],
+        [
+         2.868,
+         21.6084
+        ],
+        [
+         2.3402,
+         21.046
+        ],
+        [
+         1.8466,
+         20.4417
+        ],
+        [
+         1.3921,
+         19.7926
+        ],
+        [
+         0.9837,
+         19.0966
+        ],
+        [
+         0.6295,
+         18.3536
+        ],
+        [
+         0.339,
+         17.5658
+        ],
+        [
+         0.1219,
+         16.7389
+        ],
+        [
+         0.0096,
+         16.0248
+        ],
+        [
+         -0.0358,
+         15.445
+        ],
+        [
+         -0.0472,
+         15.0074
+        ],
+        [
+         -0.0358,
+         14.5698
+        ],
+        [
+         0.0096,
+         13.99
+        ],
+        [
+         0.1219,
+         13.276
+        ],
+        [
+         0.339,
+         12.449
+        ],
+        [
+         0.6295,
+         11.6612
+        ],
+        [
+         0.9837,
+         10.9182
+        ],
+        [
+         1.3921,
+         10.2223
+        ],
+        [
+         1.8466,
+         9.5731
+        ],
+        [
+         2.3402,
+         8.9688
+        ],
+        [
+         2.868,
+         8.4064
+        ],
+        [
+         3.333,
+         7.97
+        ],
+        [
+         3.719,
+         7.6386
+        ],
+        [
+         4.1138,
+         7.3185
+        ],
+        [
+         4.6208,
+         6.9406
+        ],
+        [
+         5.25,
+         6.5189
+        ],
+        [
+         6.115,
+         5.9957
+        ],
+        [
+         7.2435,
+         5.4089
+        ],
+        [
+         8.4323,
+         4.9003
+        ],
+        [
+         9.4183,
+         4.5365
+        ],
+        [
+         10.1749,
+         4.2845
+        ],
+        [
+         10.8194,
+         4.0915
+        ],
+        [
+         11.3435,
+         3.9471
+        ],
+        [
+         11.8714,
+         3.8098
+        ],
+        [
+         12.538,
+         3.6514
+        ],
+        [
+         13.6182,
+         3.4253
+        ],
+        [
+         14.9918,
+         3.1934
+        ],
+        [
+         16.3918,
+         3.0277
+        ],
+        [
+         17.5242,
+         2.9347
+        ],
+        [
+         18.3789,
+         2.8847
+        ],
+        [
+         19.095,
+         2.8596
+        ],
+        [
+         19.6697,
+         2.8496
+        ],
+        [
+         20.1017,
+         2.8471
+        ],
+        [
+         20.5336,
+         2.8496
+        ],
+        [
+         21.1083,
+         2.8596
+        ],
+        [
+         21.8244,
+         2.8847
+        ],
+        [
+         22.6791,
+         2.9347
+        ],
+        [
+         23.8115,
+         3.0277
+        ],
+        [
+         25.2115,
+         3.1934
+        ],
+        [
+         26.5852,
+         3.4253
+        ],
+        [
+         27.6653,
+         3.6514
+        ],
+        [
+         28.3319,
+         3.8098
+        ],
+        [
+         28.8598,
+         3.9471
+        ],
+        [
+         29.3839,
+         4.0915
+        ],
+        [
+         30.0284,
+         4.2845
+        ],
+        [
+         30.7851,
+         4.5365
+        ],
+        [
+         31.771,
+         4.9003
+        ],
+        [
+         32.9598,
+         5.4089
+        ],
+        [
+         34.0883,
+         5.9957
+        ],
+        [
+         34.9533,
+         6.5189
+        ],
+        [
+         35.5825,
+         6.9406
+        ],
+        [
+         36.0896,
+         7.3185
+        ],
+        [
+         36.4843,
+         7.6386
+        ],
+        [
+         36.8703,
+         7.97
+        ],
+        [
+         37.3353,
+         8.4064
+        ],
+        [
+         37.8631,
+         8.9688
+        ],
+        [
+         38.3568,
+         9.5731
+        ],
+        [
+         38.8112,
+         10.2223
+        ],
+        [
+         39.2196,
+         10.9182
+        ],
+        [
+         39.5738,
+         11.6612
+        ],
+        [
+         39.8643,
+         12.449
+        ],
+        [
+         40.0814,
+         13.276
+        ],
+        [
+         40.1937,
+         13.99
+        ],
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ]
+       ],
+       "used": true
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 149805,
+   "te": 149806
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 149806,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse",
+      "spline"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "OFFSET"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 5,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      },
+      {
+       "kind": "spline",
+       "points": [
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ],
+        [
+         40.1937,
+         16.0248
+        ],
+        [
+         40.0814,
+         16.7389
+        ],
+        [
+         39.8643,
+         17.5658
+        ],
+        [
+         39.5738,
+         18.3536
+        ],
+        [
+         39.2196,
+         19.0966
+        ],
+        [
+         38.8112,
+         19.7926
+        ],
+        [
+         38.3568,
+         20.4417
+        ],
+        [
+         37.8631,
+         21.046
+        ],
+        [
+         37.3353,
+         21.6084
+        ],
+        [
+         36.8703,
+         22.0448
+        ],
+        [
+         36.4843,
+         22.3762
+        ],
+        [
+         36.0896,
+         22.6963
+        ],
+        [
+         35.5825,
+         23.0742
+        ],
+        [
+         34.9533,
+         23.4959
+        ],
+        [
+         34.0883,
+         24.0191
+        ],
+        [
+         32.9598,
+         24.606
+        ],
+        [
+         31.771,
+         25.1145
+        ],
+        [
+         30.7851,
+         25.4783
+        ],
+        [
+         30.0284,
+         25.7303
+        ],
+        [
+         29.3839,
+         25.9233
+        ],
+        [
+         28.8598,
+         26.0677
+        ],
+        [
+         28.3319,
+         26.205
+        ],
+        [
+         27.6653,
+         26.3635
+        ],
+        [
+         26.5852,
+         26.5895
+        ],
+        [
+         25.2115,
+         26.8214
+        ],
+        [
+         23.8115,
+         26.9871
+        ],
+        [
+         22.6791,
+         27.0801
+        ],
+        [
+         21.8244,
+         27.1301
+        ],
+        [
+         21.1083,
+         27.1552
+        ],
+        [
+         20.5336,
+         27.1652
+        ],
+        [
+         20.1017,
+         27.1677
+        ],
+        [
+         19.6697,
+         27.1652
+        ],
+        [
+         19.095,
+         27.1552
+        ],
+        [
+         18.3789,
+         27.1301
+        ],
+        [
+         17.5242,
+         27.0801
+        ],
+        [
+         16.3918,
+         26.9871
+        ],
+        [
+         14.9918,
+         26.8214
+        ],
+        [
+         13.6182,
+         26.5895
+        ],
+        [
+         12.538,
+         26.3635
+        ],
+        [
+         11.8714,
+         26.205
+        ],
+        [
+         11.3435,
+         26.0677
+        ],
+        [
+         10.8194,
+         25.9233
+        ],
+        [
+         10.1749,
+         25.7303
+        ],
+        [
+         9.4183,
+         25.4783
+        ],
+        [
+         8.4323,
+         25.1145
+        ],
+        [
+         7.2435,
+         24.606
+        ],
+        [
+         6.115,
+         24.0191
+        ],
+        [
+         5.25,
+         23.4959
+        ],
+        [
+         4.6208,
+         23.0742
+        ],
+        [
+         4.1138,
+         22.6963
+        ],
+        [
+         3.719,
+         22.3762
+        ],
+        [
+         3.333,
+         22.0448
+        ],
+        [
+         2.868,
+         21.6084
+        ],
+        [
+         2.3402,
+         21.046
+        ],
+        [
+         1.8466,
+         20.4417
+        ],
+        [
+         1.3921,
+         19.7926
+        ],
+        [
+         0.9837,
+         19.0966
+        ],
+        [
+         0.6295,
+         18.3536
+        ],
+        [
+         0.339,
+         17.5658
+        ],
+        [
+         0.1219,
+         16.7389
+        ],
+        [
+         0.0096,
+         16.0248
+        ],
+        [
+         -0.0358,
+         15.445
+        ],
+        [
+         -0.0472,
+         15.0074
+        ],
+        [
+         -0.0358,
+         14.5698
+        ],
+        [
+         0.0096,
+         13.99
+        ],
+        [
+         0.1219,
+         13.276
+        ],
+        [
+         0.339,
+         12.449
+        ],
+        [
+         0.6295,
+         11.6612
+        ],
+        [
+         0.9837,
+         10.9182
+        ],
+        [
+         1.3921,
+         10.2223
+        ],
+        [
+         1.8466,
+         9.5731
+        ],
+        [
+         2.3402,
+         8.9688
+        ],
+        [
+         2.868,
+         8.4064
+        ],
+        [
+         3.333,
+         7.97
+        ],
+        [
+         3.719,
+         7.6386
+        ],
+        [
+         4.1138,
+         7.3185
+        ],
+        [
+         4.6208,
+         6.9406
+        ],
+        [
+         5.25,
+         6.5189
+        ],
+        [
+         6.115,
+         5.9957
+        ],
+        [
+         7.2435,
+         5.4089
+        ],
+        [
+         8.4323,
+         4.9003
+        ],
+        [
+         9.4183,
+         4.5365
+        ],
+        [
+         10.1749,
+         4.2845
+        ],
+        [
+         10.8194,
+         4.0915
+        ],
+        [
+         11.3435,
+         3.9471
+        ],
+        [
+         11.8714,
+         3.8098
+        ],
+        [
+         12.538,
+         3.6514
+        ],
+        [
+         13.6182,
+         3.4253
+        ],
+        [
+         14.9918,
+         3.1934
+        ],
+        [
+         16.3918,
+         3.0277
+        ],
+        [
+         17.5242,
+         2.9347
+        ],
+        [
+         18.3789,
+         2.8847
+        ],
+        [
+         19.095,
+         2.8596
+        ],
+        [
+         19.6697,
+         2.8496
+        ],
+        [
+         20.1017,
+         2.8471
+        ],
+        [
+         20.5336,
+         2.8496
+        ],
+        [
+         21.1083,
+         2.8596
+        ],
+        [
+         21.8244,
+         2.8847
+        ],
+        [
+         22.6791,
+         2.9347
+        ],
+        [
+         23.8115,
+         3.0277
+        ],
+        [
+         25.2115,
+         3.1934
+        ],
+        [
+         26.5852,
+         3.4253
+        ],
+        [
+         27.6653,
+         3.6514
+        ],
+        [
+         28.3319,
+         3.8098
+        ],
+        [
+         28.8598,
+         3.9471
+        ],
+        [
+         29.3839,
+         4.0915
+        ],
+        [
+         30.0284,
+         4.2845
+        ],
+        [
+         30.7851,
+         4.5365
+        ],
+        [
+         31.771,
+         4.9003
+        ],
+        [
+         32.9598,
+         5.4089
+        ],
+        [
+         34.0883,
+         5.9957
+        ],
+        [
+         34.9533,
+         6.5189
+        ],
+        [
+         35.5825,
+         6.9406
+        ],
+        [
+         36.0896,
+         7.3185
+        ],
+        [
+         36.4843,
+         7.6386
+        ],
+        [
+         36.8703,
+         7.97
+        ],
+        [
+         37.3353,
+         8.4064
+        ],
+        [
+         37.8631,
+         8.9688
+        ],
+        [
+         38.3568,
+         9.5731
+        ],
+        [
+         38.8112,
+         10.2223
+        ],
+        [
+         39.2196,
+         10.9182
+        ],
+        [
+         39.5738,
+         11.6612
+        ],
+        [
+         39.8643,
+         12.449
+        ],
+        [
+         40.0814,
+         13.276
+        ],
+        [
+         40.1937,
+         13.99
+        ],
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ]
+       ],
+       "used": true
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 152858,
+   "te": 152858,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FDrVNnrzKRWQPCK_0",
+      "ents": [
+       {
+        "id": "0osuFNsP3alm",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.0151451,
+         "xCenter": 0.0201017,
+         "yCenter": 0.0150074,
+         "xDir": 1,
+         "yDir": 0,
+         "minorRadius": 0.0071595
+        },
+        "kind": "XE"
+       },
+       {
+        "id": "Mg9RHjZ9eYVZ.0",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "degree": 3,
+         "controlPointCount": 131,
+         "dimension": 2
+        },
+        "kind": "XE"
+       }
+      ],
+      "cons": [
+       {
+        "name": "HORIZONTAL",
+        "id": "0osuFNsP3alm.majorAxisSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "0osuFNsP3alm.majorAxisSnap0",
+         "entityId": "0osuFNsP3alm.majorAxisSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "DISTANCE",
+        "id": "Mg9RHjZ9eYVZ.distance",
+        "props": {
+         "constraintType": 12,
+         "direction": 0,
+         "id": "Mg9RHjZ9eYVZ.distance",
+         "entityId": "Mg9RHjZ9eYVZ.distance",
+         "name": "DISTANCE",
+         "value": {
+          "_serializedByteLength": 0,
+          "nodeId": "Mbt+G4Zog5v/qrXSU",
+          "sourceParseTreeNodes": {},
+          "hasUserCode": false,
+          "parameterId": "length",
+          "libraryRelationType": 0,
+          "parameterName": "",
+          "units": "millimeter",
+          "value": 5,
+          "expression": "",
+          "isInteger": false
+         },
+         "parameterId": "length"
+        }
+       },
+       {
+        "name": "OFFSET",
+        "id": "Mg9RHjZ9eYVZ.0.offset",
+        "props": {
+         "constraintType": 18,
+         "direction": 0,
+         "id": "Mg9RHjZ9eYVZ.0.offset",
+         "entityId": "Mg9RHjZ9eYVZ.0.offset",
+         "name": "OFFSET",
+         "value": null
+        }
+       }
+      ]
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "shot",
+    "name": "off"
+   },
+   "ok": true,
+   "ti": 156584,
+   "shot": "/root/live-scratch/uipshots/om190-offset-ellipse-off.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "ellipse",
+      "spline"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "OFFSET"
+     ],
+     "dimensions": [
+      {
+       "kind": "LINEAR",
+       "value": 5,
+       "expression": null
+      }
+     ],
+     "geometry": [
+      {
+       "kind": "ellipse",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ]
+       ],
+       "major": [
+        15.1451,
+        0
+       ],
+       "minor": 7.1595
+      },
+      {
+       "kind": "spline",
+       "points": [
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ],
+        [
+         40.1937,
+         16.0248
+        ],
+        [
+         40.0814,
+         16.7389
+        ],
+        [
+         39.8643,
+         17.5658
+        ],
+        [
+         39.5738,
+         18.3536
+        ],
+        [
+         39.2196,
+         19.0966
+        ],
+        [
+         38.8112,
+         19.7926
+        ],
+        [
+         38.3568,
+         20.4417
+        ],
+        [
+         37.8631,
+         21.046
+        ],
+        [
+         37.3353,
+         21.6084
+        ],
+        [
+         36.8703,
+         22.0448
+        ],
+        [
+         36.4843,
+         22.3762
+        ],
+        [
+         36.0896,
+         22.6963
+        ],
+        [
+         35.5825,
+         23.0742
+        ],
+        [
+         34.9533,
+         23.4959
+        ],
+        [
+         34.0883,
+         24.0191
+        ],
+        [
+         32.9598,
+         24.606
+        ],
+        [
+         31.771,
+         25.1145
+        ],
+        [
+         30.7851,
+         25.4783
+        ],
+        [
+         30.0284,
+         25.7303
+        ],
+        [
+         29.3839,
+         25.9233
+        ],
+        [
+         28.8598,
+         26.0677
+        ],
+        [
+         28.3319,
+         26.205
+        ],
+        [
+         27.6653,
+         26.3635
+        ],
+        [
+         26.5852,
+         26.5895
+        ],
+        [
+         25.2115,
+         26.8214
+        ],
+        [
+         23.8115,
+         26.9871
+        ],
+        [
+         22.6791,
+         27.0801
+        ],
+        [
+         21.8244,
+         27.1301
+        ],
+        [
+         21.1083,
+         27.1552
+        ],
+        [
+         20.5336,
+         27.1652
+        ],
+        [
+         20.1017,
+         27.1677
+        ],
+        [
+         19.6697,
+         27.1652
+        ],
+        [
+         19.095,
+         27.1552
+        ],
+        [
+         18.3789,
+         27.1301
+        ],
+        [
+         17.5242,
+         27.0801
+        ],
+        [
+         16.3918,
+         26.9871
+        ],
+        [
+         14.9918,
+         26.8214
+        ],
+        [
+         13.6182,
+         26.5895
+        ],
+        [
+         12.538,
+         26.3635
+        ],
+        [
+         11.8714,
+         26.205
+        ],
+        [
+         11.3435,
+         26.0677
+        ],
+        [
+         10.8194,
+         25.9233
+        ],
+        [
+         10.1749,
+         25.7303
+        ],
+        [
+         9.4183,
+         25.4783
+        ],
+        [
+         8.4323,
+         25.1145
+        ],
+        [
+         7.2435,
+         24.606
+        ],
+        [
+         6.115,
+         24.0191
+        ],
+        [
+         5.25,
+         23.4959
+        ],
+        [
+         4.6208,
+         23.0742
+        ],
+        [
+         4.1138,
+         22.6963
+        ],
+        [
+         3.719,
+         22.3762
+        ],
+        [
+         3.333,
+         22.0448
+        ],
+        [
+         2.868,
+         21.6084
+        ],
+        [
+         2.3402,
+         21.046
+        ],
+        [
+         1.8466,
+         20.4417
+        ],
+        [
+         1.3921,
+         19.7926
+        ],
+        [
+         0.9837,
+         19.0966
+        ],
+        [
+         0.6295,
+         18.3536
+        ],
+        [
+         0.339,
+         17.5658
+        ],
+        [
+         0.1219,
+         16.7389
+        ],
+        [
+         0.0096,
+         16.0248
+        ],
+        [
+         -0.0358,
+         15.445
+        ],
+        [
+         -0.0472,
+         15.0074
+        ],
+        [
+         -0.0358,
+         14.5698
+        ],
+        [
+         0.0096,
+         13.99
+        ],
+        [
+         0.1219,
+         13.276
+        ],
+        [
+         0.339,
+         12.449
+        ],
+        [
+         0.6295,
+         11.6612
+        ],
+        [
+         0.9837,
+         10.9182
+        ],
+        [
+         1.3921,
+         10.2223
+        ],
+        [
+         1.8466,
+         9.5731
+        ],
+        [
+         2.3402,
+         8.9688
+        ],
+        [
+         2.868,
+         8.4064
+        ],
+        [
+         3.333,
+         7.97
+        ],
+        [
+         3.719,
+         7.6386
+        ],
+        [
+         4.1138,
+         7.3185
+        ],
+        [
+         4.6208,
+         6.9406
+        ],
+        [
+         5.25,
+         6.5189
+        ],
+        [
+         6.115,
+         5.9957
+        ],
+        [
+         7.2435,
+         5.4089
+        ],
+        [
+         8.4323,
+         4.9003
+        ],
+        [
+         9.4183,
+         4.5365
+        ],
+        [
+         10.1749,
+         4.2845
+        ],
+        [
+         10.8194,
+         4.0915
+        ],
+        [
+         11.3435,
+         3.9471
+        ],
+        [
+         11.8714,
+         3.8098
+        ],
+        [
+         12.538,
+         3.6514
+        ],
+        [
+         13.6182,
+         3.4253
+        ],
+        [
+         14.9918,
+         3.1934
+        ],
+        [
+         16.3918,
+         3.0277
+        ],
+        [
+         17.5242,
+         2.9347
+        ],
+        [
+         18.3789,
+         2.8847
+        ],
+        [
+         19.095,
+         2.8596
+        ],
+        [
+         19.6697,
+         2.8496
+        ],
+        [
+         20.1017,
+         2.8471
+        ],
+        [
+         20.5336,
+         2.8496
+        ],
+        [
+         21.1083,
+         2.8596
+        ],
+        [
+         21.8244,
+         2.8847
+        ],
+        [
+         22.6791,
+         2.9347
+        ],
+        [
+         23.8115,
+         3.0277
+        ],
+        [
+         25.2115,
+         3.1934
+        ],
+        [
+         26.5852,
+         3.4253
+        ],
+        [
+         27.6653,
+         3.6514
+        ],
+        [
+         28.3319,
+         3.8098
+        ],
+        [
+         28.8598,
+         3.9471
+        ],
+        [
+         29.3839,
+         4.0915
+        ],
+        [
+         30.0284,
+         4.2845
+        ],
+        [
+         30.7851,
+         4.5365
+        ],
+        [
+         31.771,
+         4.9003
+        ],
+        [
+         32.9598,
+         5.4089
+        ],
+        [
+         34.0883,
+         5.9957
+        ],
+        [
+         34.9533,
+         6.5189
+        ],
+        [
+         35.5825,
+         6.9406
+        ],
+        [
+         36.0896,
+         7.3185
+        ],
+        [
+         36.4843,
+         7.6386
+        ],
+        [
+         36.8703,
+         7.97
+        ],
+        [
+         37.3353,
+         8.4064
+        ],
+        [
+         37.8631,
+         8.9688
+        ],
+        [
+         38.3568,
+         9.5731
+        ],
+        [
+         38.8112,
+         10.2223
+        ],
+        [
+         39.2196,
+         10.9182
+        ],
+        [
+         39.5738,
+         11.6612
+        ],
+        [
+         39.8643,
+         12.449
+        ],
+        [
+         40.0814,
+         13.276
+        ],
+        [
+         40.1937,
+         13.99
+        ],
+        [
+         40.2391,
+         14.5698
+        ],
+        [
+         40.2506,
+         15.0074
+        ],
+        [
+         40.2391,
+         15.445
+        ]
+       ],
+       "used": true
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 158610,
+   "te": 158610
+  }
+ ],
+ "t0_epoch_ms": 1796443569123
+}
