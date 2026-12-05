@@ -935,6 +935,7 @@ impl Sketch {
             }
         if let ConstraintKind::Tangent { a, b } = kind {
             self.tangent_onto_arc_span(a, b);
+            self.second_round_to_tangency(a, b);
         }
         if let ConstraintKind::Midpoint { point, curve } = kind {
             self.midpoint_onto_arc(point, curve);
@@ -1040,6 +1041,33 @@ impl Sketch {
                 }
             }
             _ => {}
+        }
+    }
+
+    /// A free circle or arc picked second for Tangent with another keeps its radius and slides along the line of
+    /// centres to the nearer tangency, inside or out (live cc184-tangent-circle-inside: r 3.855 inside r 15.146 moves out
+    /// to touch it; cc184-tangent-arcs: the second arc moves in until the two touch).
+    fn second_round_to_tangency(&mut self, a: EntityId, b: EntityId) {
+        let round = |c: Option<Curve2>| match c {
+            Some(Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. }) => Some((center, radius)),
+            _ => None,
+        };
+        let (Some((ca, ra)), Some((cb, rb)), Some(e)) = (round(self.curve(a)), round(self.curve(b)), self.entity(b)) else { return };
+        let pts = e.point_refs();
+        if a == b || e.external || !self.constraints_on(b).is_empty() || pts.iter().any(|p| !self.constraints_on(*p).is_empty()) {
+            return;
+        }
+        let d = cb - ca;
+        let len = d.length();
+        if len < 1e-12 {
+            return;
+        }
+        let to = [ra + rb, (ra - rb).abs()].into_iter().min_by(|x, y| (x - len).abs().total_cmp(&(y - len).abs())).unwrap_or(len);
+        let shift = d / len * (to - len);
+        for p in pts {
+            if let Some(q) = self.point(p) {
+                let _ = self.set_point(p, q + shift);
+            }
         }
     }
 

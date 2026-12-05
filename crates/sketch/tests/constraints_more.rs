@@ -822,3 +822,22 @@ fn a_fixed_lines_new_length_keeps_its_midpoint() {
     let (a, b) = (sk.point(a).unwrap(), sk.point(b).unwrap());
     assert!((a - v(0.035, -0.02)).length() < 1e-9 && (b - v(0.065, -0.02)).length() < 1e-9, "{a} {b}");
 }
+
+/// Live cc184-tangent-circle-inside / -arcs: Tangent slides the free second circle or arc along the line of centres to
+/// the nearer tangency, its radius kept; the first stays.
+#[test]
+fn tangent_slides_the_second_round_to_touch_keeping_its_radius() {
+    let mut sk = Sketch::new();
+    let big = sk.add_circle(v(0.0, 0.0), 15.1457);
+    let small = sk.add_circle(v(5.2319, 3.1667), 3.8551);
+    sk.add_constraint(ConstraintKind::Tangent { a: big, b: small }).unwrap();
+    let Some(Curve2::Circle { center, radius }) = sk.curve(small) else { panic!("circle") };
+    assert!((center - v(9.6591, 5.8463)).length() < 1e-3 && (radius - 3.8551).abs() < 1e-9, "inside, moved out: {center} {radius}");
+    let mut sk = Sketch::new();
+    let first = sk.add_arc(v(10.0508, -5.0529), v(20.1017, 0.0), v(0.0, 0.0));
+    let second = sk.add_arc(v(40.0656, 1.6204), v(50.1165, 5.0943), v(30.0148, 5.0943));
+    sk.add_constraint(ConstraintKind::Tangent { a: first, b: second }).unwrap();
+    let (Some(Curve2::Arc { center: c1, .. }), Some(Curve2::Arc { center, radius, .. })) = (sk.curve(first), sk.curve(second)) else { panic!("arcs") };
+    assert!((c1 - v(10.0508, -5.0529)).length() < 1e-9, "the first stays: {c1}");
+    assert!((center - v(31.4129, -0.3034)).length() < 2e-3 && (radius - 10.6342).abs() < 1e-3, "moved in to touch: {center} {radius}");
+}
