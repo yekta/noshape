@@ -13432,6 +13432,41 @@ fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
     }));
 }
 
+/// Live tx186-edit-bold s45: a text right-clicked on a letter's outline (not inside it) has the curve's Curve/surface
+/// analysis… instead of Section view… and View normal to through its plane.
+#[gpui::test]
+fn a_text_right_clicked_on_a_letters_outline_has_curve_analysis(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-text-rclick-outline", Tool::Select);
+    let (feature, curve) = cx
+        .update_window(window, |_, _, cx| {
+            view.update(cx, |v, cx| {
+                let curve = v.with_sketch(cx, |_, data| {
+                    let id = data.add_text("NOSHAPE", "Open Sans", true, false, DVec2::new(0.005, 0.01), 0.01).unwrap();
+                    data.sketch.solve();
+                    data.sketch.entities().map(|e| e.id).find(|e| data.text_of_entity(*e) == Some(id) && data.sketch.curve(*e).is_some())
+                });
+                (v.sketch.as_ref().unwrap().feature, curve.flatten().expect("a letter's curve"))
+            })
+        })
+        .unwrap();
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.hover = Some(Reference::SketchEntity { sketch: feature, entity: curve.0 });
+            assert!(v.hovered_sketch_entity(cx).is_some(), "the outline lit");
+            v.open_sketch_context_menu(gpui_kit::point(px(600.), px(400.)), None, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let got: Vec<String> = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default()).into_iter().filter(|l| l != "———").collect();
+    let live = [
+        "Confirm Sketch 1", "Edit text", "Extrude…", "Revolve…", "Curve/surface analysis…", "Clear selection", "Select", "Select other…", "Add comment",
+        "Zoom to fit", "Zoom to selection", "View normal to sketch plane", "Delete sketch entity",
+    ];
+    // (Add comment is collaboration, cloud.)
+    assert_eq!(got, live.iter().filter(|l| **l != "Add comment").map(|l| l.to_string()).collect::<Vec<_>>());
+}
+
 /// Live text23-delete s22 / text23-box-select s22 (NOSHAPE's 64.95 x 10.133 mm box at (5.155, 10.044)): the text picked
 /// by a press inside the O measures as the O's counter, "Area 46.430 mm2"; its left side and middle line as lines,
 /// "Parallel dist 32.475 mm".

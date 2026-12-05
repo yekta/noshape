@@ -6938,6 +6938,8 @@ impl PartStudioView {
         let own = self.hovered_sketch_entity(cx);
         let used = own.is_none().then(|| self.used_curve_under_cursor(cx)).flatten();
         let hovered = own.or(used).filter(|_| dim.is_none());
+        // A letter's outline under the pointer, not its inside (a text's region).
+        let on_outline = hovered.is_some() && !matches!(self.hover, Some(Reference::SketchRegion { .. }));
         // A constraint glyph's menu has no dimension items.
         let dim_is_dimension = dim.and_then(|cid| Some(self.sketch_data(cx)?.sketch.constraint(cid)?.is_dimension())).unwrap_or(true);
         let dim_items: Vec<(String, String)> = dim.filter(|_| dim_is_dimension).map(|cid| self.dimension_menu_items(cid, cx)).unwrap_or_default();
@@ -7046,8 +7048,10 @@ impl PartStudioView {
         };
         // A selected sketch text's menu (live text23-edit-rclick s22): Edit text, Extrude…, Revolve…, the sketches'
         // Hide, Section view… and View normal to through its plane; no Copy / Transform, Construction or analysis.
+        // Right-clicked on a letter's outline (live tx186-edit-bold s45): Curve/surface analysis… in their place.
         let is_text = text_menu.is_some();
-        let text_plane = self.edit.as_ref().filter(|_| is_text).and_then(|e| e.dialog.read(cx).feature.params.query("sketchPlane").first().cloned());
+        let text_face = is_text && !on_outline;
+        let text_plane = self.edit.as_ref().filter(|_| text_face).and_then(|e| e.dialog.read(cx).feature.params.query("sketchPlane").first().cloned());
         let view = cx.entity();
         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, window, cx| {
             let v = view.clone();
@@ -7332,7 +7336,7 @@ impl PartStudioView {
             if let Some(r) = text_plane.clone().filter(|_| !tool_active) {
                 m = m.item(item("Section view…", Box::new(move |this, w, cx| this.section_through(r.clone(), w, cx))).icon_name("menu-section-view"));
             }
-            if !tool_active && !is_text && (n == 0 || curves_selected) {
+            if !tool_active && !text_face && (n == 0 || curves_selected) {
                 m = m.item(item("Curve/surface analysis…", Box::new(|this, w, cx| this.toggle_analysis(super::analysis::Analysis::Curvature, w, cx))));
             }
             if n > 0 {
@@ -7402,7 +7406,7 @@ impl PartStudioView {
                     this.selection = prev;
                 })
             };
-            if is_text {
+            if text_face {
                 m = m.item(item("View normal to", normal()));
             }
             m = m.item(item("View normal to sketch plane", normal()));
