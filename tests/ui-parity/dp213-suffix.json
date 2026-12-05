@@ -1,0 +1,102 @@
+{
+ "name": "dp213-suffix",
+ "about": "Dimension palette (block-drawing's 1.575 in Front-view dimension, double-clicked): Suffix typed ' TYP', Enter, click away. Live: Suffix ' TYP' typed with Enter shows in the field, but after the click away the dimension has no suffix (dimpost '', displayedValue 1.575): a suffix alone was not stored",
+ "area": "drawing",
+ "source": "live: depth batch 213 (Dimension palette, 2), 2026-12-05",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      18
+     ]
+    }
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "annotation": "1.575"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "palette"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Suffix"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": " TYP"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     20,
+     200
+    ]
+   }
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
