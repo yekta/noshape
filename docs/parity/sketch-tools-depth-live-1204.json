@@ -24,6 +24,18 @@
   "sc183-chamfer-drag": "the 5 x 5 chamfer keeps its size (two LENGTH 5); the whole corner moves with the drag: width 60 to 52.6, height 40.1 to 32.6, the origin corner fixed.",
   "sc183-chamfer-delete": "the chamfer line is selected and deleted; the sides don't grow back (top ends at 55, right at 35.1): a gap remains, with the sharp-corner point and its two construction lines left in place (7 entities, 2 COINCIDENT gone).",
   "sc183-fillet-delete": "typing 20 after Enter makes R20 and widens the rectangle to 75 (the right edge moves out, the top keeps 55). The arc is selected and deleted with its 2 COINCIDENT, 2 TANGENT and RADIUS; the sides stay short (a gap) and the sharp-corner point remains.",
-  "sc183-fillet-drag-arc": "the radius stays 20 (RADIUS holds); the drag moves the corner instead: the right edge 75 to 79.5 and the top 40.1 to 35.2 (not the drag's direction in x)."
+  "sc183-fillet-drag-arc": "the radius stays 20 (RADIUS holds); the drag moves the corner instead: the right edge 75 to 79.5 and the top 40.1 to 35.2 (not the drag's direction in x).",
+  "sc194-fillet-two-corners": "both corners take the fillet when Enter is pressed: two R5 arcs with an EQUAL between them and one RADIUS 5 dimension (4 TANGENT); nothing appears before Enter.",
+  "sc194-fillet-two-lines": "picking the top line then the right line fillets their shared corner like a corner click: one R5 arc, two TANGENT, RADIUS 5.",
+  "sc194-fillet-escape": "the corner click adds nothing yet and Escape leaves no fillet: the rectangle's 4 lines stay as they were.",
+  "sc194-chamfer-two-lines": "picking the two lines chamfers their corner: a 5 x 5 chamfer (two LENGTH 5), the top line now ends at x 25.01.",
+  "sc194-lpat-count": "typing 4 then Enter changes nothing: after the empty click the pattern has the default 3 instances (copies at x 25 and 50, spacing 25).",
+  "sc194-cpat-count": "typing 6 then Enter changes nothing: the committed pattern has the default 3 instances at 120 degrees (copies at (-10.05, +-17.41)).",
+  "sc194-lpat-delete-copy": "Delete removes the clicked last copy (x 50) only; the seed, the x 25 copy, the direction line, LENGTH 25 and both LINEAR_PATTERN constraints stay.",
+  "sc194-cpat-delete-seed": "the click on the seed at (25, 0) shows no selection in the state, but Delete then removes the two CIRCULAR_PATTERN constraints; all three circles and the construction centre point stay.",
+  "sc194-midline-escape": "one Midpoint line click shows nothing yet; Escape leaves the sketch empty.",
+  "sc194-midline-undo": "one Ctrl+Z removes the midpoint line (-20.10, -5.09)-(20.10, 5.09) with its midpoint point and its COINCIDENT/MIDPOINT: the sketch is empty.",
+  "sc194-ellarc-escape": "three Elliptical arc clicks show nothing yet; Escape leaves the sketch empty.",
+  "sc194-cpoly-escape": "centre and corner clicked show nothing yet; Escape instead of Enter leaves the sketch empty (no hexagon)."
  }
 }
