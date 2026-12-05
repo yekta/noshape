@@ -12,7 +12,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 cut lines and suites/uipdepq-1204/run.log. Done 12-05: v0.4.85 GO on 4ccf26879b (sent 04:25; the 04:50 timer agrees: SPEED OK 195
 docs, user docs as 0.4.84); gpf re-check (compat/gpffix.txt: Shell 3 3885 ms vs 0.4.83 3888, Shell 4 now Ok ~4 s; core + lead told);
 depth 137-158 filed (130/203, TICKETS 48d1f00473; skasm, core, live told; psui's rows via the lead, psui was >200k); TAKES-127-136
-verified 6/6. The 02:00 nightly speed window FAILED (vibex7 unreachable). (a) qa-depq run-0452: 181 takes on green 30e3d19d4 (regex
+verified 6/6. The 02:00 nightly speed window FAILED (vibex7 unreachable). (a) qa-dep0452 (bin/dep0452.sh) resumes run-0452 (cut 06:07:52 by a host-wide unit restart; 106 of 181 left), then starts qa-depq again. run-0452: 181 takes on green 30e3d19d4 (regex
 now 137-199, done.txt skips run takes) on vibex9 -> score (bin/uipwhy.py; bin/uipat.py, W=20000 for wide output), TICKETS, owners.
 (b) qa-retake56 (bin/retake56.sh): on the green with live 3624afed (vi145) + 56a4d59a (Show constraints in 289 takes) and after run-0452, drops the changed takes from done.txt so qa-depq re-runs them; score run-0452 only on unchanged takes (redo-56.txt). (c) Re-check REVOLVE-AXIS-NORMAL when core lands it. (c) 16:50 cut verdict by the qa-cut timers.
 
