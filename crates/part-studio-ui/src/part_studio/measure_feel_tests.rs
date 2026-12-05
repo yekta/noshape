@@ -504,6 +504,20 @@ fn a_clicked_mass_value_toggles_the_highest_precision(cx: &mut TestAppContext) {
     assert!(precise.0 > before.0 && precise.0 <= 8 && back == before, "the volume: {before:?}, clicked {precise:?}, again {back:?} (state {state:?})");
 }
 
+/// Live cf137-cell-text s27: a click on Mass properties takes the keyboard from a field.
+#[gpui::test]
+fn a_mass_properties_click_takes_the_keyboard(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "mass-focus", 1.0);
+    draw(cx, b.window);
+    let other = cx.update(|cx| cx.focus_handle());
+    cx.update_window(b.window, |_, w, cx| w.focus(&other, cx)).unwrap();
+    let at = gpui_kit::VisualTestContext::from_window(b.window, cx).debug_bounds("ps-mass-button").expect("the Mass properties button").center();
+    gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, b.window);
+    let (shown, own) = cx.update_window(b.window, |_, w, cx| (b.view.read(cx).show_mass, b.view.read(cx).focus.is_focused(w))).unwrap();
+    assert_eq!((shown, own), (true, true), "(the panel, the studio's keyboard)");
+}
+
 /// live2 measure-mass-1118: while Mass properties is open the bottom-right summary is gone, a click on empty graphics
 /// keeps the measured parts, and Esc closes the panel keeping the selection.
 #[gpui::test]

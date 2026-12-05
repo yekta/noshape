@@ -9987,6 +9987,46 @@ fn typing_on_a_framed_cell_edited_before_keeps_the_first_key(cx: &mut TestAppCon
     assert_eq!((first.contains("\"20 mm\""), second.contains("\"30 mm\"")), (true, true), "({first}, {second})");
 }
 
+/// Live cf137-row-name-empty s20: Backspace on a framed row name opens its editor, empty and with the keyboard.
+#[gpui::test]
+fn backspace_on_a_framed_row_name_opens_it_empty(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "cfg-name-backspace", &[("width", "30 mm")]);
+    let cell = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.edit_config("Configure", cx, |ps| {
+                let input = noshape_ops::config::add_input(ps, "List");
+                noshape_ops::config::add_option(ps, &input, "Large".into());
+            });
+            v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Configurations);
+            let input = v.studio(cx).and_then(|s| s.configuration.inputs.first()).expect("the list");
+            match &input.kind {
+                noshape_model::configuration::ConfigInputKind::List { options, .. } => format!("opt-{}-{}", input.id, options[1].id),
+                _ => String::new(),
+            }
+        })
+    });
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let f = cx.focus_handle();
+            w.focus(&f, cx);
+            v.ui.cfg_framed = Some((cell.clone(), f));
+            cx.notify();
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    keys(cx, window, &["backspace"]);
+    let (editing, text, focused) = cx
+        .update_window(window, |_, w, cx| {
+            let v = view.read(cx);
+            let input = v.panel_inputs.get(&cell).map(|(st, _)| st.read(cx));
+            (v.ui.cfg_editing.clone(), input.map(|s| s.value().to_string()), input.is_some_and(|s| s.focus_handle(cx).is_focused(w)))
+        })
+        .unwrap();
+    assert_eq!((editing.as_deref(), text.as_deref(), focused), (Some(cell.as_str()), Some(""), true));
+}
+
 /// Live cfg45-list-checkbox s17: "40 mm" typed on a framed length cell lists mm, max(, min( as a field does; Enter
 /// takes "mm" and commits 40 mm.
 #[gpui::test]

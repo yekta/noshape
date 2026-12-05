@@ -5613,10 +5613,8 @@ fn configure_items(m: crate::os_menu::OsMenu, view: &Entity<FeatureDialog>, para
     let (v, p) = (view.clone(), param.to_string());
     m.item(crate::os_menu::OsMenuItem::new(if configured { "Unconfigure" } else { "Configure" }).on_click(move |_, window, cx| {
         v.update(cx, |_, cx| cx.emit(if configured { DialogEvent::UnconfigureParam(p.clone()) } else { DialogEvent::ConfigureParam(p.clone()) }));
-        // Live (ui-parity config-depth-configure): Configure leaves the keyboard to the page.
-        if !configured {
-            FeatureDialog::leave_keyboard_after_menu(&v, window, cx);
-        }
+        // Both leave the keyboard to the page (live config-depth-configure, cf137-unconfigure s30).
+        FeatureDialog::leave_keyboard_after_menu(&v, window, cx);
     }))
 }
 

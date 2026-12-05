@@ -1664,9 +1664,13 @@ impl PartStudioView {
         ];
         if mass {
             out.push(
-                stop(div().id(id("mass-tip")), 2)
+                stop(div().id(id("mass-tip")).debug_selector(|| "ps-mass-button".into()), 2)
                     .child(btn(id("mass"), "mass-properties", mass_on, cx))
-                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_mass(cx)))
+                    // The click takes the keyboard from a field (live cf137-cell-text s27: a configuration's search box).
+                    .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                        window.focus(&this.focus, cx);
+                        this.open_mass(cx);
+                    }))
                     .tip("Display mass and section properties", TipSide::Above)
                     .into_any_element(),
             );

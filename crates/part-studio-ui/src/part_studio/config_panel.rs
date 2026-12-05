@@ -2002,6 +2002,8 @@ impl PartStudioView {
                                 this.ui.cfg_focus_new_row = Some(list.clone());
                             }
                         },
+                        // Backspace opens it empty (live cf137-row-name-empty s20).
+                        "backspace" => this.type_into_framed(&c1, "", window, cx),
                         _ => match k.key_char.clone().filter(|_| plain) {
                             Some(ch) => this.type_into_framed(&c1, &ch, window, cx),
                             None => return,
@@ -2256,6 +2258,8 @@ impl PartStudioView {
                     } else if k.key == "enter" {
                         this.ui.cfg_editing = Some(c1.clone());
                         this.ui.cfg_editing_focus = true;
+                    } else if k.key == "backspace" {
+                        this.type_into_framed(&c1, "", window, cx);
                     } else if let Some(ch) = k.key_char.clone().filter(|_| plain) {
                         this.type_into_framed(&c1, &ch, window, cx);
                     } else {
