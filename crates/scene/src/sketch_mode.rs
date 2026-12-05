@@ -3527,14 +3527,20 @@ impl SketchEditor {
         if t <= (b - a).length() {
             return Some((q, None));
         }
-        let path = Curve2::Line { a: b, b: q };
+        // A crossing just ahead of the pointer takes the end too (live te150-ext-twice: 6.6 px short of it; not 10.6 px
+        // short, sketch-tools t4-ext).
+        let reach = self.world_per_px * INFERENCE_PX;
+        let metric = self.screen_metric();
+        let ahead = metric.as_ref().map_or(reach, |m| m.reach(reach));
+        let path = Curve2::Line { a: b, b: q + d * ahead };
         let near_end = self.world_per_px * 0.5;
+        let on_screen = |v: DVec2| metric.as_ref().map_or(v.length(), |m| m.len(v));
         let hit = sk
             .entities()
             .filter(|x| x.id != line && x.kind() != EntityKind::Point && x.handle_of.is_none())
             .filter_map(|x| sk.curve(x.id).map(|c| (x.id, c)))
             .flat_map(|(id, c)| noshape_sketch::intersect::intersect(&path, &c, self.world_per_px * 0.01).into_iter().map(move |h| (h.point, id)))
-            .filter(|(at, _)| at.distance(b) > near_end)
+            .filter(|(at, _)| at.distance(b) > near_end && ((*at - a).dot(d) <= t || on_screen(*at - p) <= reach))
             .min_by(|x, y| x.0.distance(b).total_cmp(&y.0.distance(b)));
         Some(match hit {
             Some((at, id)) => (at, Some(id)),
@@ -12977,6 +12983,9 @@ mod tests {
         let end = data.sketch.endpoints(l).unwrap().1;
         assert_eq!(ed.extend_end, Some(end), "the nearer end");
         assert_eq!(ed.extend_target(&data.sketch, v(0.04, 0.065)), Some((v(0.04, 0.06), None)), "short of the crossing: at the pointer's foot");
+        // Live te150-ext-twice: 6.6 px short of the crossing it stops there; 10.6 px short (t4-ext) at the pointer.
+        assert_eq!(ed.extend_target(&data.sketch, v(0.05 - 6.6 * PX, 0.06)).map(|t| t.1), Some(Some(x)), "just short: on the crossing");
+        assert_eq!(ed.extend_target(&data.sketch, v(0.05 - 10.6 * PX, 0.06)).map(|t| t.1), Some(None), "10.6 px short: at the pointer");
         // Live mc-reach-1122 R6: the preview runs past the boundary to the pointer, onto it only while the pointer is on
         // it; passing over it turns the picked line selected.
         let (past, _) = ed.extend_preview(&data.sketch, v(0.05 + 42.0 * PX, 0.062)).unwrap();
