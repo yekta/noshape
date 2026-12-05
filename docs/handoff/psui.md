@@ -32,7 +32,33 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-59 (12-05 08:15)
+## RESUME HERE: NOW-60 (12-05 08:42)
+FIRST (P0, lead 08:41): Windows CI on bcfccbca94 (has the stale-pick fix ed1d4f97ce) still fails the arc-reach test, now
+"arc side 1 5.89 px at [502, 384]: ours [], live true" (nothing picked; before it was Plane(Top)). Log
+/tmp/lead/win-bcf.log (local). Next: dispatch ci.yml on my branch (as before) running that test alone on Windows with
+pick logging, to see what the GPU pick returns there.
+
+In flight (worktree /root/projects/noshape-wt/psui, not landed):
+- 838716e7a7 committed: fa113 s8, a face clicked with the face Appearance dialog open goes in/out of its faces
+  (appearance_takes_picks after a viewport Click/BoxSelect) and Undo turns on (AppearanceEdit::undoable, initial_target).
+  Test a_face_clicked_with_the_appearance_dialog_open_changes_its_faces passes, fails without the change.
+- UNCOMMITTED crates/assembly/src/assembly/eval.rs mate_limits skips a crossed min > max pair (pl134/sl134-limits-
+  inverted s22: live keeps the pose; ours moved -45 -> -50) + test crossed_limits_leave_the_part_where_it_was in
+  assembly_ui_tests.rs. Run b38chtaeh on vibex8 (cargo test -p noshape-assembly-ui --lib -- limit) pending: check it,
+  confirm the test fails without the change, commit "psui: crossed mate limits hold nothing ...".
+- UNCOMMITTED tools/ui-parity/run.py live_pointer_from: a key step's pointer.at is ignored when focus tag is "iframe"
+  (drawings: the recorder's top-window mousemove never sees moves inside the iframe; dp142-tol-back-none s14 jumped to
+  live's stale (830,33) navbar point and our palette closed on the >100 px check, backtrace r96: close_palette from
+  DrawingEditor::on_mouse_move). 177 takes change start points (list /root/psui-scratch/list-iframe.txt; vibex9
+  ~/tmp/psui/list-if0..2.txt). r97 (log /root/psui-scratch/r97.log, out ~/tmp/psui/r63-if0..2 on vibex9) replays them;
+  compare per take with qa's last scores before committing.
+- cf137 test verified: fails without the fix (focus "field").
+- lf115-surface-normal s7: live nondeterministic (lfq-thin-one-t1 vs -t2, same action 3 min apart: Profiles vs none;
+  sw93 Solid tab split too): no change; tell the lead.
+- tg166-tag-reedit / -transform-rolled-back s1: live opens Tag as Form after earlier takes picked Form (carry-over).
+  Asked live: REQUESTS TAG-TYPE-REMEMBERED (08:37).
+- vibex8 disk hit 100% 07:50; I cleared my own incremental + 6 test binaries; told the lead.
+
 QUEUED 2551d2ac (13 commits: + 9c80bee7a7 cf137-switch-dialog-open, the state reporter checks the config select's
 focus before the dialog's active-field fallback; test a_configuration_pick_keeps_the_keyboard_with_a_dialog_open; worktree /root/projects/noshape-wt/psui): qa's six rows (TICKETS 48d1f00473): cell139
 names/height/Ctrl+Z, dp142 fields + recorded text (main value only), fa143 key refusal, vi145 Insert VS unticked +
@@ -44,7 +70,7 @@ variable-studio-ui 16, app bin 59, part-studio-ui 974 at 06:45 + new tests. Lead
 If it fails: fix forward from that worktree, land.sh again.
 
 Open:
-- dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
+- (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
   Symmetrical" (996,603) after field click (809,693), mod+a, .01, Enter; live opens its list. The unit test
   the_tolerance_button_opens_its_list_after_a_tolerance_entered PASSES (it focuses tol_a in code, no real click
   into the field, no pointer path), so it doesn't reproduce. Ruled out: the palette's `at` is pinned; touched is
