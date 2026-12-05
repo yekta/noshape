@@ -32,18 +32,38 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-55 (12-05 04:55)
-- LANDING (land.sh started 04:51 from worktree psui; if it didn't queue, rerun it): abdf516297 (crossed mate limits),
-  45f804fdbe (Tag Sketch profile), d91c13475d (Tag row tooltip, tg130 s19), 9b9e79187a (TICKETS: rows the replays
-  match marked to verify, FIELD-FOCUS narrowed), 3934d45183 P0 Windows arc-reach stale pick (app-core viewport.rs):
-  clicks/context menus made while camera or scene is ahead of the last sent frame wait for it (picks_after_frame,
-  frame_behind), and a click answer whose layout epoch is stale is asked again. Test a_click_after_a_camera_move_picks_in_
-  the_new_view (hold_frame_slots test hook) gives [Plane(Top)] like CI without the fix; with both parts 36/36 green
-  (2/5 with the click_at part only; the re-ask branch never printed in traced runs, so the exact path is unproven).
-  If CI Windows fails again: trace on_pick Click (layout_epoch, frame cache adopt path, shown_sketch_hover_id's
-  pick_at_pointer_without on the stale pick_cache).
-- NEXT (qa depth 137-158, TICKETS 48d1f00473): DRW-CELL-FIELDS-HIDDEN P2, DRW-DIM-PALETTE-FIELDS P2,
-  DELETE-FACE-FILLET-TOOLTIP P2, CONFIG-FOCUS P3, VARIABLE-STUDIO-INSERT P3, sp147-presel P3.
+## RESUME HERE: NOW-56 (12-05 05:12)
+- QUEUED 02e0fdb6 (05:0x, 5 commits): abdf516297 crossed mate limits, 45f804fdbe Tag Sketch profile, d91c13475d Tag row
+  tooltip, 9b9e79187a TICKETS, 3934d45183 P0 Windows arc-reach stale pick (viewport.rs picks_after_frame/frame_behind +
+  on_pick re-ask on stale layout; test a_click_after_a_camera_move_picks_in_the_new_view: [Plane(Top)] without the fix
+  as CI, 36/36 with it; the re-ask branch never printed in traces). Lead told. If Windows CI fails again: trace on_pick
+  Click (layout_epoch, adopt path, shown_sketch_hover_id's pick_at_pointer_without on the stale pick_cache).
+- UNCOMMITTED in worktree psui (on top of the queued stack), qa rows (TICKETS 48d1f00473):
+  - DRW-CELL-FIELDS-HIDDEN: drawing_cell_panel.rs marks "field:Text height" and "button:Horizontal/Vertical alignment"
+    (the runner found none); drawing_view.rs: Undo does nothing while Panel::Cell is open (live cell139-bold-undo s9,
+    the only live take with Ctrl+Z there) + test ctrl_z_with_a_cells_panel_open_changes_nothing (drawing_ui_tests.rs,
+    PASSES, fx20); tools/ui-parity/run.py strips \L\l\O\o\K\k from live's table text (cell139-underline-strike:
+    "{\L\K}" is codes only), test_compare.py OK.
+  - DRW-DIM-PALETTE-FIELDS: drawing_palette.rs marks field:Prefix/Suffix/Quantity/Text above/Text below;
+    drawing_ui_state.rs leaves a dimension's symmetric "±…" out of its dumped text (live
+    drw-dimension-tolerance-symmetrical reads "1.57" with ±.01 on). Open: the "(in) units panel open over it",
+    dp142-tol-back-none s14 (Tolerance menu None closes ours' palette), sym-abc/-negative behaviour: see r94.
+  - CONFIG-FOCUS fa143: appearance.rs refilter_colour/put_colour_field + AppearanceEdit.typed: a refused key leaves the
+    text before it with its selection (abc over 157 -> 157 selected; GGGGGG -> hex stays), a paste keeps its allowed
+    chars; test a_colour_field_refuses_a_key_it_cannot_take (sketch_ui_tests.rs). fx21 (appearance tests, vibex8,
+    ~/tmp/psui/fx21.txt, log /root/psui-scratch/fx21.log) was running at 05:12: check it first.
+  - Not started: VARIABLE-STUDIO-INSERT vs-insert-twice: live reopens the Insert dialog with Variable Studio 1
+    unticked (vs-insert-twice s10, vs-chain s20: 2/2), ours ticks from current_ref (variable_insert.rs:76); before
+    changing InsertTarget::Studio rows to open unticked, check the row click handler doesn't insert twice.
+    vi145-tab-delete: ours' tab_users covers insert_into_all, so why no modal: see r94.
+  - DELETE-FACE-FILLET-TOOLTIP: live REQUESTS 12-05 05:06 filed (pointer left on the row after Type > Heal; no other
+    checkbox shows one). df144-pick-twice s11: live's 2nd click on the deleted face empties the field, ours adds a
+    face of the healed preview (picks against the preview): not started.
+  - sp147-presel: ours' face click right after "f" selects nothing (s3): likely the stale pick the P0 fixes; see r94.
+  - cf137 focus rows: need r94 output.
+- r94 replay running (bg, started ~05:05, vibex9; lists ~/tmp/psui/list-q6a.txt = cell139+dp142, list-q6b.txt =
+  df144, sp147-presel, vi145 x2, cf137 x5, fa143 x3): /root/psui-scratch/r94.log, vibex9 ~/tmp/psui/r63-q6a|q6b/.
+  It synced before the appearance change (fa143 there = old code). Then commit per row, fx16 full libs, land.sh.
 - r93 replay (fy, build of the stack minus the P0): 20/32. pl134/sl134-limits-inverted s22 STILL differ
   (transform live -45 / ours -50; live 30 / ours 10): abdf516297 doesn't give live's pose, look again. fz part's score
   in /root/psui-scratch/r93.log / vibex9 ~/tmp/psui/r63-fz/score.log.
