@@ -183,12 +183,20 @@ enum PickPurpose {
 /// Half size (device pixels) of the pick rectangle read around the cursor:
 /// small cursor moves are answered from the cached rectangle.
 const PICK_HALF: i32 = 40;
+/// A click's failed pick is asked again this many times (one frame each) before the click goes to nothing.
+const CLICK_PICK_RETRIES: u32 = 30;
 /// Half the pick square around the pointer, CSS px (live's MOUSE_PICK_RADIUS_PX).
 const PICK_RADIUS: f64 = 5.0;
 
 /// The pick square's half size in device px: live's `_PX` rule, round(value × DPR) (5 at 1, 8 at 1.5, 10 at 2).
 fn pick_radius_px(scale: f32) -> i32 {
     (PICK_RADIUS * f64::from(scale)).round() as i32
+}
+
+/// How far round the pointer a pick reads, device px: the line scan's reach past the pick square (a cached rectangle
+/// that ends nearer misses the arcs and lines there).
+fn pick_read_px(scale: f32) -> i32 {
+    pick_radius_px(scale).max((LINE_EXACT * f64::from(scale)).ceil() as i32)
 }
 
 /// How far across its axis a manipulator handle grabs, CSS px (live feel/dialogs.json "grabReach": an arrow, 14).
@@ -376,6 +384,8 @@ pub struct Viewport {
     /// picks in that frame's view, so they are asked once the next one is sent (Windows CI 12-05: a click after a camera
     /// move took the plane the old view showed there).
     picks_after_frame: Vec<(DVec2, PickPurpose)>,
+    /// Click picks failed in a row (each asked again after the next frame, up to [`CLICK_PICK_RETRIES`]).
+    click_pick_failures: u32,
     /// A hover query is outstanding / another one is wanted when it returns.
     hover_query: bool,
     hover_query_again: bool,
@@ -808,6 +818,7 @@ impl Viewport {
             next_pick_token: 1,
             pick_requests: HashMap::new(),
             picks_after_frame: Vec::new(),
+            click_pick_failures: 0,
             hover_query: false,
             hover_query_again: false,
             hover_query_newest: (0, (0, 0)),
@@ -1568,8 +1579,7 @@ impl Viewport {
     pub fn pick_at_pointer_without(&self, skip: &dyn Fn(u32) -> bool) -> Option<Option<u32>> {
         let pick = self.pick_cache.as_ref()?;
         let (x, y) = self.device_px(self.last_pos);
-        let r = pick_radius_px(self.scale);
-        if !pick.covers(x, y, r) {
+        if !pick.covers(x, y, pick_read_px(self.scale)) {
             return None;
         }
         Some(self.pick_rules().pick(pick, self.last_pos, skip))
@@ -1625,8 +1635,7 @@ impl Viewport {
     fn pick_at(&self, local: DVec2) -> Option<Option<u32>> {
         let pick = self.pick_cache.as_ref()?;
         let (x, y) = self.device_px(local);
-        let r = pick_radius_px(self.scale);
-        if !pick.covers(x, y, r) {
+        if !pick.covers(x, y, pick_read_px(self.scale)) {
             return None;
         }
         Some(self.pick_rules().pick(pick, local, |_| false))
@@ -1650,8 +1659,8 @@ impl Viewport {
             return;
         }
         let (x, y) = self.device_px(self.last_pos);
-        let half = PICK_HALF.max(pick_radius_px(self.scale) + 1);
-        let reach = half - pick_radius_px(self.scale);
+        let half = PICK_HALF.max(pick_read_px(self.scale) + 1);
+        let reach = half - pick_read_px(self.scale);
         let (_, (ax, ay)) = self.hover_query_newest;
         // One in flight while the pointer stays in its rectangle; past it, latest wins: asked again where it is now (the
         // older answer then counts only where it still covers the pointer).
@@ -1682,20 +1691,26 @@ impl Viewport {
             }
         };
         let current = epoch == self.pick_epoch;
+        let click = matches!(purpose, PickPurpose::Click { .. } | PickPurpose::ContextMenu { .. });
+        let retry_failed = click && buf.is_none() && self.click_pick_failures < CLICK_PICK_RETRIES;
+        if click {
+            self.click_pick_failures = if retry_failed { self.click_pick_failures + 1 } else { 0 };
+        }
         if current
             && let Some(b) = &buf
             && !matches!(purpose, PickPurpose::DepthPivot)
         {
             self.pick_cache = Some(b.clone());
         }
-        let r = pick_radius_px(self.scale);
+        let r = pick_read_px(self.scale);
         let rules = self.pick_rules();
         let pick_in = |b: &Option<Arc<PickBuffer>>, p: DVec2| -> Option<u32> { rules.pick(b.as_ref()?, p, |_| false) };
         let s = self.scale as f64;
         // A click's ids read through tables of a scene or view it wasn't drawn in take something else (a plane): asked
-        // again in the current one.
+        // again in the current one. A failed pick (no frame for the target yet, a lost readback) is asked again after
+        // the next frame, never answered as a click on nothing.
         if let PickPurpose::Click { position, .. } | PickPurpose::ContextMenu { position, .. } = &purpose
-            && (layout_epoch != self.pick_layout_epoch || self.frame_behind())
+            && (layout_epoch != self.pick_layout_epoch || self.frame_behind() || retry_failed)
         {
             let p = *position;
             return self.pick_after_frame(p, purpose, cx);
@@ -3902,6 +3917,9 @@ mod prehighlight_tests {
     #[::core::prelude::v1::test]
     fn pick_reach_scales_with_the_device_pixel_ratio_as_live() {
         assert_eq!([1.0, 2.0, 1.5].map(super::pick_radius_px), [5, 10, 8]);
+        // A cached rectangle answers only where it holds all the pick reads: the line scan past the square.
+        assert_eq!([1.0, 2.0, 1.5].map(super::pick_read_px), [7, 14, 11]);
+        assert!([1.0, 2.0, 1.5].iter().all(|&s| f64::from(super::pick_read_px(s)) >= super::edge_reach_px(s)));
     }
 }
 

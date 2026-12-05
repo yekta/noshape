@@ -1626,3 +1626,50 @@ fn an_edge_ending_in_another_part_stays_out_of_reach_in_a_split_dialog(cx: &mut 
     let hover = cx.update(|cx| view.read(cx).hover.clone());
     assert!(matches!(hover, Some(Reference::Face(_))), "Part 2's face, got {hover:?}");
 }
+
+/// A click whose GPU pick fails (the render thread has no frame for the target yet, a lost readback: Windows CI under
+/// load, bcfccbca94 "ours []") is picked again after the next frame: it selects what is under the pointer, never nothing.
+#[gpui::test]
+fn a_click_whose_pick_fails_is_picked_again(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _, _) = block_part(cx, "click-pick-fails");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.settle(cx, &view);
+    // The middle of the block's top face.
+    let at = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let top_z = b.mesh.positions.iter().map(|p| p[2]).fold(f32::MIN, f32::max);
+        let top: Vec<glam::DVec3> = b.mesh.positions.iter().filter(|p| (p[2] - top_z).abs() < 1e-7).map(|p| glam::DVec3::new(p[0] as f64, p[1] as f64, p[2] as f64)).collect();
+        v.viewport.read(cx).project(top.iter().sum::<glam::DVec3>() / top.len() as f64).unwrap()
+    });
+    // The view turned a little: the click waits for that frame and asks the GPU (not the cached pick), which fails.
+    let height = cx.update(|cx| pointer.vp.read(cx).size().y);
+    cx.update(|cx| {
+        pointer.vp.update(cx, |v, cx| {
+            v.camera.orbit(DVec2::new(1.0, 0.0), height);
+            v.request_frame(cx);
+        })
+    });
+    let position = pointer.window_point(cx, at);
+    let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+    cx.update_window(window, |_, w, cx| {
+        w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 1, first_mouse: false }), cx);
+        w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 1 }), cx);
+    })
+    .unwrap();
+    let t = std::time::Instant::now();
+    let mut failed = 0;
+    while failed == 0 && t.elapsed() < HUNG {
+        cx.run_until_parked();
+        draw(cx, window);
+        failed += cx.update(|cx| view.read(cx).gpu.fail_picks());
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert!(failed > 0, "the click's pick answered as failed");
+    pointer.settle(cx, &view);
+    let selection = cx.update(|cx| view.read(cx).selection.clone());
+    assert!(matches!(selection.as_slice(), [Reference::Face(_)]), "the top face selected, got {selection:?}");
+}

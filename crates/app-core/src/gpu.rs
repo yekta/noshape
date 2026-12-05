@@ -131,6 +131,21 @@ impl Gpu {
         }
     }
 
+    /// [`Self::deliver_picks`], each pick answered as failed (tests: a renderer with no frame for the target yet).
+    /// How many were answered.
+    pub fn fail_picks(&self) -> usize {
+        let Some(held) = &self.held else { return 0 };
+        let (picks, frames): (Vec<Completed>, Vec<Completed>) = std::mem::take(&mut *held.lock()).into_iter().partition(|c| matches!(c, Completed::Pick { .. }));
+        held.lock().splice(0..0, frames);
+        let route = route_frames(self.routes.clone());
+        let n = picks.len();
+        for c in picks {
+            let Completed::Pick { target, token, .. } = c else { continue };
+            route(Completed::Pick { target, token, result: Err(noshape_render::RenderError::Readback("no frame rendered for this target yet".into())) });
+        }
+        n
+    }
+
     /// The renderer draws on a software rasteriser (known once it is up): frames take [`noshape_render::Style::software`].
     pub fn is_software(&self) -> bool {
         self.worker.get().and_then(|w| w.as_ref().ok()).is_some_and(|w| w.0.is_software())
