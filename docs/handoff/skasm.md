@@ -7,20 +7,25 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-05 06:4x RESUME HERE (newest; replaces the 05:5x block).
-  QUEUED e66ed3ec from skasm-keyt (14 commits, folds a8315df4): everything a8315df4 had (ring press, Coincident/Trim
-  fixes, Replicate rp133, held trimmed end stays a Point, sc149-chamfer-inch Enter message, Tangent slides a free 2nd
-  round to touch, sc149-ellarc Horizontals, white-space click leaves Transform on: sk28 x3 + tr171-default-jsdrag-empty
-  red by design, live is random) plus: Coincident drops a lone Point of ours onto a line's extension (cn180-coincident-
-  point-line; never externals or fillet/chamfer sharps), Tangent grows a circle held at its centre to the line
-  (cn180-tangent-circle-line), Fillet/Chamfer open with nothing selected. Mac green (sketch, scene, clippy).
-  Failure -> fix forward from skasm-keyt. Mac scripts: skasm-scratch/bin/macss.sh (sketch, scene, clippy), macfin3.sh.
-  GLYPHS: live's 56a4d59a landed as 5ef62ac64f (Show constraints ticked in 289 takes). The 47 te150/te151 takes it
-  re-recorded are copied to skasm-scratch/glyph2 (vibex8 ~/tmp/skasm/glyph2) and replaying from skasm-keyt (output
-  /root/tmp/skasm/gl2.out, parts gl2a te150*, gl2b te151*): re-judge every glyph-blamed diff from them.
-  OPEN: sc183-chamfer-delete/-drag (click at chamfer middle selects nothing in ours), sc181-lpat-drag-seed (live adds a
-  2nd VERTICAL), cn180-horizontal-points (live shifts point 2 x 20.10 -> 21.15). x8g3 not read; x8g6 (sn187) and g7
-  (sp154q/r, names /root/tmp/skasm/g7.names) not run.
+- 12-05 09:2x RESUME HERE (newest; replaces the 06:4x block).
+  e66ed3ec LANDED 08:07. QUEUED 7dee9433 from skasm-keyt: cn180-horizontal-points (Horizontal/Vertical on two lone
+  points swings the 2nd about the 1st, distance kept) + sd198 (a drag up the Origin's axis ties the point coincident
+  with the held one; points coincident with the dragged one are no merge targets). Mac green (sketch, scene 345, psui
+  972, clippy). Failure -> fix forward from skasm-keyt. Mac: skasm-mac, scripts skasm-scratch/bin/macss.sh,
+  macsc.sh (scene), macps.sh (psui + clippy), macall2.sh; the Mac can't replay (no Xvfb).
+  sc181 rules kept (lead): level_before (non-Origin only now) and level_tied stay; live sd198 3/3 confirmed.
+  sc183-chamfer-delete/-drag STILL RED on replay (click at chamfer middle selects nothing, drag moves nothing) but
+  scene + app tests select it (a_click_at_a_chamfers_middle_selects_it[_in_the_app]): the bug is in the real GPU
+  pick path. Regions skip construction, so not a region. PROBE running: replay probe1 on vibex8 from skasm-keyt
+  (scenario skasm-scratch/sc183r/sc183p-chamfer-hover.json: shots hv after the hover, ck after the click; diff them
+  against ch by script, never Read PNGs; output /root/tmp/skasm/probe1.out, host ~/tmp/skasm/uip-probe1).
+  sc183-fillet-drag-arc also red (ours 50.35 vs live 59.48 at step 37).
+  GLYPHS (5ef62ac64f re-recorded 47 te150/te151): te150 30/37; reds are not glyphs: te150-ext-twice,
+  te150b-ext-twice, te150e-r2b (ours 3 entities, live 2); te150g-p2 (line start 2 mm off the Origin: ours COINCIDENT
+  on it, live VERTICAL at (0, 0.25)), te150e-t7, te150h-c7-glyphs (constraint lists); te150-trim-arc (x 9.92 vs 0).
+  te151: 8 of 10 match; te151-trim-end-hover/-plain run in probe1. Scenario dirs: skasm-scratch/glyph2, sc183r.
+  OPEN next: the te150 reds above, sc183, x8g3 not read; x8g6 (sn187) and g7 (sp154q/r, names
+  /root/tmp/skasm/g7.names) not run. vibex8 disk tight: drop incremental dirs after runs; skasm-rep target removed.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
