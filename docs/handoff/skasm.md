@@ -7,34 +7,28 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-05 04:26 RESUME HERE (newest; replaces the 00:41 block).
-  - LANDED 30910774 at 01:53 (Replicate focus/related/suppressed, explode Undo, Trim dead zone dropped, ...).
-  - skasm-keyt (rebased on main) NOT queued yet, 4 commits: 35b98aecc1 ring press along its whole turning-circle
-    piece (XF_RING_ARC_HALF_PX 23, radial 9 px; live tr171 18x48 px); 807a21a41a Coincident on two lines moves the
-    LATER-DRAWN line (by EntityId), either pick order, a fixed/used later line stays (coincident_lines_by_drawing in
-    solve_after_constraint; live cn185-coincident-lines/-rev: (10.19,10.05)-(40.20,20.24) -> (12.90,-7.65)-(44.17,-2.48));
-    b2db28aea4 Trim click by a free end in a point's reach trims the piece (trim_at falls back to the curve; live
-    te150i-wf22-n); f4a36c0ced ring drag focuses the angle box while held (xf_arrow_dragged) + a turn drops the
-    Horizontal/Vertical it breaks (drop_turned_levels; live tr171 s59). Mac (skasm-mac): 807a scene 337 / psui 968 /
-    clippy clean; b2db scene 338, psui was running (/root/tmp/skasm/macfin-b2db.out); f4a3 untested -> run macfin.sh
-    on skasm-mac at f4a3, then requeue land.sh from skasm-keyt.
-  - Collinear: ours has no Collinear tool (only the solver kind, listed "Coincident"); refused pairs (Perp line+circle,
-    Parallel line+ellipse, Horizontal circles) are already filtered by constraint_applicable. Replay cc184 to confirm.
-  - REPLAYS: scenarios staged in ~/tmp/skasm/scn51 on vibex8 + vibex9 (takes + live/ + starts.json + files/; local
-    copy /root/tmp/skasm/scn51; groups /root/tmp/skasm/g1..g6.names: g1 te150+tr171, g2 rp133, g3 ex135 (21),
-    g4 cn185/cc184/tr185, g5 cn180/sc181/sc183, g6 sn187). Out: /root/tmp/skasm/x8<g>.out, states vibex8
-    ~/tmp/skasm/uip-x8<g>/<take>.json. g1 done at 35b98: 6/16 (565/640). vibex8 loops in flight: skasm-keyt g2,g4
-    (at 35b98); skasm-rep g3,g5,g6 (at b2db). vibex9 run died (2 h limit, never got a slot). If gone: rerun via
-    rb.sh uipr3.sh x8<g> /home/ngyekta/tmp/skasm/scn51 $(cat /root/tmp/skasm/<g>.names); touch -c the files changed since
-    the worktree's last sync first (stale remote renderer.rs broke one build).
-  - g1 gaps: (a) te150g-p1/p2/p4e, te150h-c7..c10 (Show constraints on): live doesn't trim (a glyph takes it), ours
-    trims; our glyph row is 20.5 px off a line's middle, nothing at the click. Asked live 04:2x for the glyph rects.
-    (b) te150g-p2b: trimming an end with a point Horizontal to the origin leaves a Point there in live (2nd COINCIDENT
-    on the line); ours drops it. Not fixed. (c) tr171 s47: live's click at (-45,-30) after the ring drag kept
-    Transform on (box focused, line unturned until the sketch check); sk28 s22 {"empty":true} ended it. Asked live for
-    retakes; don't change until then.
-  - NEXT: Mac tests at f4a3 -> requeue; read g2/g4/g3/g5/g6 results and fix; live's glyph rects and tr171 retakes;
-    sp154 tip-drag / R-to-L box replays; equal-arcs policy.
+- 12-05 05:05 RESUME HERE (newest; replaces the 04:26 block).
+  skasm-keyt: 8 commits NOT queued, on origin/main of ~01:53: 35b98aecc1 ring press, 807a21a41a Coincident moves
+  the later-drawn line, b2db28aea4 Trim by a free end, f4a36c0ced ring box focus + turn drops a broken Horizontal
+  (these 4 Mac-green: scene 339, psui 968, clippy clean), 2689a67f08 Replicate (copy stays on Delete, suppressed
+  copies leave ui_state instances, unscoped/unmatched re-edit previews no copies; rp133-delete-copy/-suppress/
+  -reedit-individual), 7626bb50bd trimmed-off end held by a relation stays a Point (te150g-p2b), 7cea34b754 qa
+  SKETCH-CONSTRAINT-COMBOS (place_second_curve: Concentric/Equal arc/Coincident point; Tangent ellipse; Symmetric
+  light = 2nd; elliptical arc takes click-2 Horizontal; Enter in a constraint tool -> CONSTRAINT_NEEDS_SKETCH).
+  Mac run of all 8 in flight: /root/tmp/skasm/macfin-7cea.out (script skasm-scratch/bin/macfin2.sh: sketch,
+  assembly-ui, scene, psui, clippy). Green -> touch -c, land.sh from skasm-keyt, tell qa (SKETCH-CONSTRAINT-COMBOS).
+  Red -> fix. The elliptical-arc test may still miss the 2nd HORIZONTAL (click 4 at (-20,0)): debug the inference.
+  Replays (vibex8, loops from skasm-keyt and skasm-rep): x8g1 6/16, x8g2 9/12 (fixed by 2689a67f08); x8g3 (explode),
+  x8g4 (cn185/cc184/tr185), x8g5 (cn180/sc181/sc183), x8g6 (sn187) pending in /root/tmp/skasm/x8g*.out; g7 (sp154q/r,
+  staged in scn51 on vibex8) not run yet. Names in /root/tmp/skasm/g*.names; ours' states vibex8 ~/tmp/skasm/uip-x8g*/.
+  GLYPHS: live's account had Show constraints ON since 12-04 ~12:00; 289 takes now tick it (queued 56a4d59a). Every
+  diff blamed on glyphs (te150g/te150h/te150/te151 Trim, te150-ext-twice x 40 line, tr171?) must be re-checked once
+  56a4d59a lands: replay them with the checkbox step. Live glyph rects (te150h-c7): a vertical line's glyph box
+  21.5 px right of its middle, a horizontal's 21 px below; hit zone box + ~5 px (ours tile + 4: fine).
+  tr171 (live 12-05): in top view neither the empty click nor (-45,-30) ends Transform; sk28 default view still does.
+  Asked live to isolate n + Y arrow vs default view + ring. Read /root/live2-scratch/l24/b290/answer-skasm.txt first.
+  qa depth 137-158 rows still open after 7cea: cc153-midpoint-arc (point and arc start both move), cc153-ellipse-dim-
+  edge (minor dimension scales the whole ellipse, ratio kept), te151-ext-reopen, te150-trim-arc (glyph?).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
