@@ -177,7 +177,7 @@ arrows: live's graphics area starts at x 627, ours at 246, so the same window pi
 
 ### TARGET (by name, never by pixel)
 - `{"tool": "Extrude"}`: a toolbar tool by its tooltip name; `{"tool": "Fillet", "menu": "Chamfer"}` in a dropdown.
-- `{"field": "Depth"}` (`"index": n` when a label repeats; `{"field": "", "index": n}` is the n-th number box with no label, e.g. a mate's X / Y / Z offset boxes), `{"checkbox": "Symmetric"}`, `{"tab": "Remove"}`,
+- `{"field": "Depth"}` (`"index": n` when a label repeats; `{"field": "", "index": n}` is the n-th number box with no label, e.g. a mate's X / Y / Z offset boxes), `{"checkbox": "Symmetric"}`, `{"group": "Position"}` (a collapsible group title without a checkbox: its expander), `{"tab": "Remove"}`,
   `{"dropdown": "Blind", "pick": "Up to next"}`, `{"button": "ok" | "cancel" | "?"}`, a chip's ×
   `{"button": "x", "field": "Entities to fillet"}`, other buttons by tooltip, a row's eye
   `{"button": "eye", "feature": "Sketch 1"}`.

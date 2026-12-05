@@ -6680,9 +6680,13 @@ impl PartStudioView {
 
     /// The existing feature being edited uses feature `id` (its sketch, a plane): rolled back to before it, the
     /// model doesn't consume such a hidden sketch and live shows it (ui-parity extrude-surface-tab); a new
-    /// feature's picks leave it hidden (extrude-new-sketch-row-selected).
+    /// feature's picks leave it hidden (extrude-new-sketch-row-selected). A sketch it held when opened stays shown
+    /// after a pick drops it (bs146-reedit-escape s19: Sketch 2).
     fn edit_uses(&self, id: FeatureId, cx: &App) -> bool {
         let Some(e) = self.edit.as_ref().filter(|e| !e.is_new) else { return false };
+        if self.ui.edit_sketches.contains(&id) {
+            return true;
+        }
         fn uses(values: &noshape_model::params::ParamValues, id: FeatureId) -> bool {
             values.0.values().any(|v| match v {
                 ParamValue::Query(q) => q.iter().any(|r| r.depends_on() == Some(id)),

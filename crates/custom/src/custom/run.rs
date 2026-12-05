@@ -628,20 +628,22 @@ fn editing_value(i: &mut Interp, cx: &Arc<FsContext>, d: &ParamDecl, v: &Value, 
         ParamKindFs::Query { .. } => ParamValue::Query(host::query::evaluate_refs(i, cx, v).ok()?),
         ParamKindFs::FeatureList { .. } => ParamValue::Query(host::feature_list_refs(v)),
         ParamKindFs::Bool { .. } => ParamValue::Bool(v.as_bool()?),
-        // A count or real reads as JavaScript writes it, every digit (live hole-tapped-blind-ok s11: Tap clearance
-        // "1.8897637795275588").
-        ParamKindFs::Num { kind: NumKind::Integer | NumKind::Real, .. } => {
+        // A count or real reads as Java writes it, every digit and a whole real with ".0" (live hole-tapped-blind-ok
+        // s11: Tap clearance "1.8897637795275588"; rc138-magnitude-0: a point's Magnitude "1.0").
+        ParamKindFs::Num { kind: kind @ (NumKind::Integer | NumKind::Real), .. } => {
             let n = v.as_number()? + 0.0;
-            ParamValue::Expr(noshape_units::ExprValue { text: format!("{n}"), cached: Some(noshape_units::Quantity::new(n, noshape_units::Dim::UNITLESS)) })
+            let whole_real = matches!(kind, NumKind::Real) && n.fract() == 0.0 && n.abs() < 1e7;
+            let text = if whole_real { format!("{n}.0") } else { format!("{n}") };
+            ParamValue::Expr(noshape_units::ExprValue { text, cached: Some(noshape_units::Quantity::new(n, noshape_units::Dim::UNITLESS)) })
         }
         // A length or angle in the document's units, even in its box (live fv51-variable-too-big s17: the vertex Radius
-        // filletEditLogic fills reads "3 mm" focused; rc68-target-length: "91.693 mm").
-        ParamKindFs::Num { kind, .. } => {
-            let q = match kind {
-                NumKind::Angle => noshape_units::Quantity::new(host::angle_of(v)?, noshape_units::Dim::ANGLE),
-                _ => noshape_units::Quantity::new(host::length_of(v)?, noshape_units::Dim::LENGTH),
-            };
-            ParamValue::Expr(noshape_units::ExprValue::from_quantity(q, units))
+        // filletEditLogic fills reads "3 mm" focused). A length to 5 decimals (rc138-target-abc: "91.69259 mm" focused).
+        ParamKindFs::Num { kind: NumKind::Angle, .. } => {
+            ParamValue::Expr(noshape_units::ExprValue::from_quantity(noshape_units::Quantity::new(host::angle_of(v)?, noshape_units::Dim::ANGLE), units))
+        }
+        ParamKindFs::Num { .. } => {
+            let q = noshape_units::Quantity::new(host::length_of(v)?, noshape_units::Dim::LENGTH);
+            ParamValue::Expr(noshape_units::ExprValue { text: noshape_units::delocalize(&noshape_units::format_quantity_with(q, units, 5)), cached: Some(q) })
         }
         ParamKindFs::Enum { tag, .. } => match v {
             Value::Enum(t, o) if t == tag => ParamValue::Enum(type_info(*tag).members.get(*o as usize)?.to_string()),

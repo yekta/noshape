@@ -85,9 +85,10 @@
    "ms": 1200
   },
   {
-   "do": "wait",
-   "until": "ms",
-   "ms": 1200
+   "do": "click",
+   "on": {
+    "group": "Position"
+   }
   },
   {
    "do": "click",

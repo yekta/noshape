@@ -2759,14 +2759,18 @@ fn boundary_one_u_one_v_as_live() {
         });
         let r = s.regen();
         let st = r.display.features.last().unwrap().clone();
-        (st.status, st.message, r.context.bodies.iter().position(|b| b.kind == BodyKind::Surface).map(|i| surface_area(&r, i)))
+        (st.status, st.message, r.context.bodies.iter().position(|b| b.kind == BodyKind::Surface).map(|i| surface_area(&r, i)), st.faulty)
     };
-    let (st, msg, area) = run(&[((0.0, 0.0), (0.04, 0.0))], &[((0.0, 0.0), (0.0, 0.02))]);
+    let (st, msg, area, _) = run(&[((0.0, 0.0), (0.04, 0.0))], &[((0.0, 0.0), (0.0, 0.02))]);
     assert_eq!(st, FeatureStatus::Ok, "{msg:?}");
     assert!(near(area.unwrap(), 0.04 * 0.02, 1e-9), "{area:?}");
-    let (st, msg, _) = run(&[((0.0, 0.0), (0.04, 0.0)), ((0.0, 0.02), (0.04, 0.02))], &[((0.02, -0.005), (0.02, 0.025))]);
+    let (st, msg, _, _) = run(&[((0.0, 0.0), (0.04, 0.0)), ((0.0, 0.02), (0.04, 0.02))], &[((0.02, -0.005), (0.02, 0.025))]);
     assert_eq!(st, FeatureStatus::Error);
     assert_eq!(msg.as_deref(), Some("Could not extract boundary profiles matching at end points."));
+    // Live bs146-u-v-one-each: one U and one V that don't meet fail BSURF_PROFILE_MISMATCH with both fields ok.
+    let (st, msg, area, faulty) = run(&[((0.0, 0.0), (0.04, 0.0))], &[((0.01, 0.005), (0.01, 0.02))]);
+    assert_eq!((st, msg.as_deref(), area), (FeatureStatus::Error, Some("Could not extract boundary profiles matching at end points."), None));
+    assert!(faulty.is_empty(), "{faulty:?}");
 }
 
 /// Two U profiles meeting at a point and one V profile across their other ends: a three-sided sheet, 1/3/3 and valid

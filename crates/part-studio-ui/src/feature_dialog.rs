@@ -3407,6 +3407,7 @@ impl FeatureDialog {
                 let color = if error { gpui_kit::rgb(0xaa252d) } else { gpui_kit::rgb(0x666666) };
                 h_flex()
                     .id(SharedString::from(format!("grp-{path}")))
+                    .map(|d| crate::ui_script::mark(d, || format!("group:{}", crate::i18n::spec(s.label))))
                     .w_full()
                     .ml(px(-2.))
                     // Live: 17.33 px line + 5 px padding each side.
@@ -3414,6 +3415,7 @@ impl FeatureDialog {
                     .cursor_pointer()
                     .child(div().w(px(20.)).flex_none().flex().justify_center().child(crate::ui::glyph(if on { "expander-down" } else { "expander-right" }, 14., if error { color } else { gpui_kit::rgb(0x555555) })))
                     .child(div().px(px(4.)).py(px(5.)).text_size(px(13.33)).line_height(px(17.33)).text_color(color).child(crate::ui::spec_text(s.label)))
+                    .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.keyboard_left = true))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_value(&path_s, ParamValue::Bool(!on), cx)))
                     .into_any_element()
             }
