@@ -154,7 +154,7 @@ jobs:
       - name: Test (T1 core, Windows)
         if: inputs.tier == 't1' && runner.os == 'Windows'
         shell: pwsh
-        run: cargo test --locked --workspace --no-fail-fast
+        run: cargo test --locked -p noshape-part-studio-ui --lib -- a_shown_sketch_curve_reaches_6_75_px a_click_after_a_camera_move --nocapture --test-threads=1
 
       - name: Test (T2 deep; never blocks)
         if: inputs.tier == 't2' && runner.os != 'Windows'
@@ -211,6 +211,7 @@ jobs:
   # parallel codegen, so it takes minutes, not the shipped binary's 30-45 (release.yml builds that, as shipped).
   release:
     name: Release build
+    if: false
     needs: occt
     runs-on: ${{ inputs.os }}
     timeout-minutes: 240

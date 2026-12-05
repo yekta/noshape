@@ -1487,7 +1487,9 @@ fn a_shown_sketch_curve_reaches_6_75_px_to_its_polyline_as_live(cx: &mut TestApp
         // (Live: an empty click between, the pointer moving in and clicking with nothing lit before the press.)
         pointer.move_to(cx, &view, DVec2::new(8.0, 8.0));
         pointer.move_to(cx, &view, at);
+        eprintln!("PICKDBG case {curve} {side} want {want} got {got:.3} at {at}");
         pointer.click(cx, &view, at);
+        eprintln!("PICKDBG case done sel {:?}", cx.update(|cx| format!("{:?}", view.read(cx).selection)));
         let (taken, sel) = cx.update(|cx| {
             let v = view.read(cx);
             (v.selection.iter().any(|r| matches!(r, Reference::SketchEntity { .. })), format!("{:?}", v.selection).chars().take(80).collect::<String>())

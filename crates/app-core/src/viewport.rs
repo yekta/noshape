@@ -82,6 +82,29 @@ struct PickRules {
 }
 
 impl PickRules {
+    /// (Windows CI debug) ids within 8 device px of the pointer: count, class, priority, exact.
+    fn dump(&self, b: &PickBuffer, local: DVec2) -> String {
+        let project = |p: DVec3| self.camera.project(p, self.size, self.radius);
+        let at = ((local.x * self.scale) as i32, (local.y * self.scale) as i32);
+        let centre = local.floor() + 0.5;
+        let mut ids: Vec<(u32, u32, i32)> = vec![];
+        for dy in -8..=8 {
+            for dx in -8..=8 {
+                let Some(id) = b.id_at(at.0 + dx, at.1 + dy) else { continue };
+                if id == 0 { continue; }
+                let d2 = dx * dx + dy * dy;
+                match ids.iter_mut().find(|e| e.0 == id) { Some(e) => { e.1 += 1; e.2 = e.2.min(d2); } None => ids.push((id, 1, d2)) }
+            }
+        }
+        let mut out = format!("PICKDBG at {at:?} local {local:?} scale {} size {:?} reach {:?} buf {}x{}@{},{} frame {}x? ", self.scale, self.size, self.reach, b.width, b.height, b.x0, b.y0, b.frame_width);
+        for (id, n, d2) in ids {
+            let c = (self.class)(id);
+            let ex = (self.edge)(id, if c == noshape_render::PickClass::Line { centre } else { local }, &project);
+            out += &format!("[id {id} n {n} near {:.2} {c:?} prio {} exact {ex:?}] ", f64::from(d2).sqrt(), (self.prio)(id));
+        }
+        out
+    }
+
     /// The pick at viewport-local `local`, the ids `skip` holds never picked.
     fn pick(&self, b: &PickBuffer, local: DVec2, skip: impl Fn(u32) -> bool) -> Option<u32> {
         let project = |p: DVec3| self.camera.project(p, self.size, self.radius);
@@ -1688,6 +1711,7 @@ impl Viewport {
             && (layout_epoch != self.pick_layout_epoch || self.frame_behind())
         {
             let p = *position;
+            eprintln!("PICKDBG on_pick re-ask: layout {} vs {} dirty {} view-behind {}", layout_epoch, self.pick_layout_epoch, self.pick_dirty, self.last_submitted_view.is_some_and(|v| v.0 != self.camera));
             return self.pick_after_frame(p, purpose, cx);
         }
         match purpose {
@@ -1751,6 +1775,7 @@ impl Viewport {
             }
             PickPurpose::Click { position, modifiers, click_count } => {
                 let pick = pick_in(&buf, position);
+                eprintln!("PICKDBG on_pick click -> {pick:?} cur {current} {}", buf.as_ref().map_or("no buffer".into(), |b| rules.dump(b, position)));
                 self.left_click_count = click_count;
                 cx.emit(ViewportEvent::Click { pick, position, modifiers });
             }
@@ -3094,8 +3119,12 @@ impl Viewport {
     /// A click (left button, or a one-finger tap) at a viewport point.
     /// `click_count`: the OS's (2 for a double-click), handed with the click's event however late its pick comes back.
     fn click_at(&mut self, p: DVec2, modifiers: Modifiers, click_count: usize, cx: &mut Context<Self>) {
+        eprintln!("PICKDBG click_at {p:?} behind {} dirty {} cached {:?}", self.frame_behind(), self.pick_dirty, self.pick_at(p));
         if self.frame_behind() {
             return self.pick_after_frame(p, PickPurpose::Click { position: p, modifiers, click_count }, cx);
+        }
+        if let Some(b) = self.pick_cache.clone() {
+            eprintln!("PICKDBG cache {}", self.pick_rules().dump(&b, p));
         }
         match self.pick_at(p) {
             Some(pick) => {

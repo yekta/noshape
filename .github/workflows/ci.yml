@@ -49,6 +49,7 @@ jobs:
   # Each OS's chain (ci-os.yml). Scheduled T1 runs test the current last-green (the watcher's newest green main commit).
   linux:
     name: Linux x86_64
+    if: false
     uses: ./.github/workflows/ci-os.yml
     with:
       os: ubuntu-24.04 # validated image; ubuntu-latest moves to 26.04 from 2026-10-19
@@ -59,6 +60,7 @@ jobs:
 
   macos:
     name: macOS arm64
+    if: false
     uses: ./.github/workflows/ci-os.yml
     with:
       os: macos-latest
