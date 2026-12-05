@@ -32,34 +32,23 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-62 (12-05 11:2x)
-FIRST (P0): Windows arc-reach "arc side 1 5.89 px: ours [], live true" (bcfccbca94, /tmp/lead/win-bcf.log).
-- Run 47508426139 (the 2 tests alone, Windows): PASSES, all 8 cases as live (arc 1 exact 5.95 -> taken). So it fails
-  only under the full suite's load: likely the click's pick came back Err ("no frame rendered for this target yet",
-  renderer.rs submit_picks) or with no buffer -> pick None -> selection cleared.
-- Run 47513689836 (11:17): whole part-studio-ui lib on Windows, PICKDBG only for that test's viewport (Viewport.pick_debug,
-  set in the test) incl. "PICKDBG pick failed". Background task greps it into /root/psui-scratch/wci-arc2.log.
-  Branch psui-wci-arc / worktree /root/projects/noshape-wt/psui-wci: debug only, delete both after.
-- Side finding (not the cause here): pick_at's covers() checks pick_radius_px (10 device px) but the line scan reads
-  line_scan = 14 device px; near a buffer edge the arc's pixels would be missed.
-- Fix idea once confirmed: a click whose pick fails is asked again (not emitted as an empty click).
-
-Queued: 504f20e0 (10:2x) + 361e8d7dae cfg46 (one note per unconfigured input, List hint only alone; 10:4x): 838716e7a7 fa113 s8 (Appearance face click toggles faces, Undo on) + b8ebf86b68 crossed mate
-limits keep the preview's pose (assembly_view.rs: a crossed pair's hold value = the last solved mate value; the preview
-held new-mate free values at 0, so Planar X jumped -45 -> -50). Test crossed_limits_leave_the_part_where_it_was (Planar
-x 5/-5 + Revolute rz 30/10) fails without it.
-
-In flight (worktree /root/projects/noshape-wt/psui):
-- Queued 240f6413: run.py iframe-pointer fix (177 takes: 156 pass, the 21 failures not pointer-related).
-- sp147-presel passes now (12:37); SPLIT-SWEEP's psui half done.
-- Windows run 47513689836 (whole part-studio-ui lib, loaded): 977 passed, arc-reach ok, no "pick failed" line: not
-  reproduced. Lead 12:4x: fix anyway: a click/context-menu pick that errs or has no buffer is asked again after the next
-  frame (pick_after_frame), never emitted as an empty click (viewport.rs on_pick, the Err/None buf branch). Test with
-  a pick answered Err. Then delete branch psui-wci-arc + worktree psui-wci. Then the next interaction-feel item.
-- lf115-surface-normal s7: live nondeterministic (lfq-thin-one-t1 vs -t2: Profiles vs none): no change.
-- tg166 s1: live carry-over (Tag opens as Form after earlier takes): REQUESTS TAG-TYPE-REMEMBERED (08:37).
-- de49-offset-thicken s15 (live Offset surface opens 2 mm, ours 5): looks like a carried-over value too; not changed.
-- vibex8 disk hit 100% 07:50; I cleared my own incremental + 6 test binaries; told the lead.
+## RESUME HERE: NOW-63 (12-05 14:51)
+QUEUED e48508b3 (folds 77487642; worktree /root/projects/noshape-wt/psui; on top of the earlier queued 240f6413 stack:
+fa113 s8, crossed mate limits, cfg46, run.py iframe pointer):
+- 4d07019174 Windows arc-reach P0 (not reproduced on Windows: runs 47508426139 + 47513689836 pass): a click/menu pick
+  that errs is asked again after the next frame (up to CLICK_PICK_RETRIES 30), never an empty click; Gpu::fail_picks
+  (headless test hook); test a_click_whose_pick_fails_is_picked_again fails without it ("got []"). Cached picks now
+  cover the line scan's reach (pick_read_px: 7/14/11 px at 1/2/1.5x, was the 5/10/8 square).
+- 58bc3c33ac + 5e6eb465a6 tx186-edit-bold s45 (qa row in SKETCH-TEXT-STYLE-MEMORY, TICKETS 06d68fb6cf): a text
+  right-clicked within 6 px of a letter's outline (text_outline_near, display glyph curves) has Curve/surface analysis…,
+  no Section view… / View normal to; farther (the O's hole, 8.9 px off in regular at (15,5) mm, text 64 mm wide) the
+  plane items. 58bc alone keyed on the hover and broke s31 of 10 takes (ours' hover is always the glyph); 5e6e fixes.
+  Tests a_text_right_clicked_inside_a_letter_has_edit_text + _on_a_letters_outline_has_curve_analysis.
+- Replay r65 10 tx (vibex9, list-tx.txt: 42 tx186/tx187/text23 takes) running for 5e6e. Before 5e6e: 33/42; others
+  open: tx186-new-italic/tx187 Italic memory (skasm's half), text23-move-drag message, text23-off-face FACE vs
+  SKETCH_ENTITY s27, text23-dim-corner measure 10.044 vs 11.289, area 46.430 vs 46.429 (rounding).
+- Debug branch psui-wci-arc + worktree deleted.
+Next: the replay result; then the other interaction-feel items below (cs105, fa143-r-neg s5); q6a/q6b rerun after land.
 
 QUEUED 2551d2ac (13 commits: + 9c80bee7a7 cf137-switch-dialog-open, the state reporter checks the config select's
 focus before the dialog's active-field fallback; test a_configuration_pick_keeps_the_keyboard_with_a_dialog_open; worktree /root/projects/noshape-wt/psui): qa's six rows (TICKETS 48d1f00473): cell139
