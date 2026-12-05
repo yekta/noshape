@@ -11867,6 +11867,34 @@ fn a_corner_after_a_fillets_box_closed_is_picked(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "and the box closes");
 }
 
+/// Live sc183-chamfer-delete: with the tool ended and Show constraints off, a click at a chamfer's middle selects it.
+#[gpui::test]
+fn a_click_at_a_chamfers_middle_selects_it_in_the_app(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "chamfer-mid-click", Tool::CornerRect);
+    click(cx, window, &view, (300., 400.));
+    click(cx, window, &view, (500., 300.));
+    keys(cx, window, &["escape", "escape"]);
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Chamfer);
+    click(cx, window, &view, (500., 300.));
+    keys(cx, window, &["enter", "2", "0", "enter", "2", "0", "enter", "escape", "escape", "escape"]);
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().set_show_constraints(false)));
+    draw(cx, window);
+    let (mid, chamfer, tool) = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let lines: Vec<_> = d.sketch.entities().filter(|e| !e.construction).filter_map(|e| match d.sketch.curve(e.id) { Some(noshape_sketch::Curve2::Line { a, b }) => Some((e.id, a, b)), _ => None }).collect();
+        let shared = |q: DVec2, own: noshape_sketch::EntityId| lines.iter().any(|l| l.0 != own && ((l.1 - q).length() < 1e-9 || (l.2 - q).length() < 1e-9));
+        let chamfer = lines.iter().find(|l| shared(l.1, l.0) && shared(l.2, l.0)).copied().expect("the chamfer line");
+        let ed = v.sketch.as_ref().unwrap();
+        let mid = v.viewport.read(cx).project(ed.frame.to_world((chamfer.1 + chamfer.2) * 0.5)).expect("on screen");
+        (mid, chamfer.0, ed.tool)
+    });
+    assert_eq!(tool, Tool::Select, "the tool ended");
+    click(cx, window, &view, (mid.x, mid.y));
+    let sel = cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| s.selection.clone()));
+    assert_eq!(sel, Some(vec![chamfer]), "the click at {mid:?} selects the chamfer");
+}
+
 /// Live sk28-chamfer-corner-typed-drag s23-24: Escape on a new chamfer's first distance box goes on to the second's,
 /// focused; the next Escape leaves it. The chamfer stays.
 #[gpui::test]

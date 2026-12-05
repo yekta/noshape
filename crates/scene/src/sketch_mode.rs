@@ -10882,6 +10882,23 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
         ConstraintTool::Vertical => DVec2::Y,
         _ => return,
     };
+    // Two lone points: the second swings about the first onto its level, their distance kept (live
+    // cn180-horizontal-points: (20.10, 18.04) -> (21.15, 10.05) about (-9.91, 10.05)).
+    let lone = |p: EntityId| {
+        sk.kind(p) == Some(EntityKind::Point)
+            && !sk.entity(p).is_some_and(|e| e.external)
+            && !sk.entities().any(|e| e.point_refs().contains(&p))
+            && sk.constraints().all(|k| matches!(k.kind, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }) || !k.kind.entities().contains(&p))
+    };
+    if let [p, q] = *ids
+        && lone(p)
+        && lone(q)
+        && let (Some(a), Some(b)) = (sk.point(p), sk.point(q))
+    {
+        let d = b - a;
+        let _ = sk.set_point(q, a + if want.dot(d) >= 0.0 { want } else { -want } * d.length());
+        return;
+    }
     for &l in ids {
         let (Some(Curve2::Line { a, b }), Some((s, e))) = (sk.curve(l), sk.endpoints(l)) else { continue };
         let own = |k: &ConstraintKind| matches!(k, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }) && k.entities().as_slice() == [l];
@@ -14526,6 +14543,25 @@ mod tests {
         assert_eq!(values, vec![4000, 4000, 6000, 6000], "both chamfers' distances (µm)");
     }
 
+    /// Live sc183-chamfer-delete: after the tool ends, a click at the chamfer's middle selects the chamfer line.
+    #[test]
+    fn a_click_at_a_chamfers_middle_selects_it() {
+        let (mut ed, mut d) = editor(Tool::CornerRect);
+        ed.apply_unit_defaults(noshape_units::LengthUnit::Millimeter);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(0.06, 0.04));
+        ed.set_tool(Tool::Chamfer);
+        click(&mut ed, &mut d, v(0.06, 0.04));
+        assert!(ed.commit_corner(&mut d).changed);
+        ed.dim_edit = None;
+        ed.value_box_next = None;
+        ed.set_tool(Tool::Select);
+        let chamfer = d.sketch.entities().find(|e| matches!(d.sketch.curve(e.id), Some(Curve2::Line { a, b }) if (a - b).x.abs() > 1e-4 && (a - b).y.abs() > 1e-4)).map(|e| e.id).expect("the chamfer line");
+        assert_eq!(d.sketch.pick(v(0.0575, 0.0375), PX * 4.0), Some(chamfer), "the pick");
+        click(&mut ed, &mut d, v(0.0575, 0.0375));
+        assert_eq!(ed.selection, vec![chamfer]);
+    }
+
     /// Live sketch-tools-1123 fillet.md: pressed on a corner and dragged, the radius follows the pointer (the arc's
     /// middle under it, r (√2 − 1) from a square corner) and the release makes it; dragged too far it is red and the
     /// release makes nothing.
@@ -16178,6 +16214,20 @@ mod tests {
         let (mut ed, mut d) = fresh();
         ed.constraint_command(&mut d, ConstraintTool::Symmetric);
         assert!(ed.tool == Tool::Constraint(ConstraintTool::Symmetric) && ed.selection.len() == 2 && d.sketch.constraints().count() == 0, "Symmetric arms");
+    }
+
+    /// Live cn180-horizontal-points: Horizontal on two points swings the second about the first, their distance kept.
+    #[test]
+    fn horizontal_swings_the_second_point_about_the_first() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let mut sk = Sketch::new();
+        let p = sk.add_point(mm(-9.913, 10.051));
+        let q = sk.add_point(mm(20.102, 18.036));
+        let c = ConstraintTool::Horizontal;
+        assert!(apply_constraint(&mut sk, c, &[p, q]).is_ok());
+        assert!(solve_after_constraint(&mut sk, c, &[p, q]));
+        assert!((sk.point(p).unwrap() - mm(-9.913, 10.051)).length() < 1e-9, "the first stays");
+        assert!((sk.point(q).unwrap() - mm(21.146, 10.051)).length() < 0.01e-3, "{:?}", sk.point(q));
     }
 
     /// Live2 11-17 part 2b: Horizontal / Vertical on two lines, one each; both turn about their midpoints.
