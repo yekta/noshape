@@ -244,7 +244,18 @@ impl DrawingEditor {
                 format!("{}{}", &t[..i], &t[end..])
             };
             let parts: Vec<String> = b.geometry.texts.iter().filter(|t| matches!(b.picks.get(t.pick as usize), Some(PickTarget::Annotation(x)) if *x == id)).map(|t| t.text.as_str()).filter(|t| !dual(t.trim())).map(untoleranced).collect();
-            parts.join(" ").split_whitespace().collect::<Vec<_>>().join(" ")
+            let mut words: Vec<&str> = parts.iter().flat_map(|p| p.split_whitespace()).collect();
+            // Nor a dimension's own texts round its value: Text above / below, Prefix, Suffix (live
+            // drw-dimension-prefix-suffix, -text-above-below, dp142-prefix-blur: "1.575" with "2X " and " TYP").
+            if let Some(f) = sheet.annotations.iter().find(|a| a.id == id && a.kind.is_dimension()).map(|a| &a.format) {
+                for own in [&f.above, &f.prefix, &f.suffix, &f.below] {
+                    let own: Vec<&str> = own.split_whitespace().collect();
+                    if let Some(at) = (!own.is_empty()).then(|| words.windows(own.len()).position(|w| w == own.as_slice())).flatten() {
+                        words.drain(at..at + own.len());
+                    }
+                }
+            }
+            words.join(" ")
         };
         // The ordinate group being placed is listed once the tool ends (live drw-ordinate-dimension); one being added
         // to stays listed (live2 drw-ordinate-add-to-group).

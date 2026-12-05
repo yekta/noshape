@@ -499,6 +499,40 @@ fn the_dimension_palette_stays_open_on_enter_and_closes_on_a_click_away(cx: &mut
     assert!(cx.update(|cx| editor.read(cx).palette.is_none()), "Esc closes it");
 }
 
+/// Live dp142-tol-back-none s14: with a Symmetrical tolerance typed and entered, a click on the palette's Tolerance
+/// button opens its list over the palette, which stays.
+#[gpui::test]
+fn the_tolerance_button_opens_its_list_after_a_tolerance_entered(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    DIMENSIONED.set(true);
+    let (window, editor) = drawing(cx, "palette-tol-back");
+    DIMENSIONED.set(false);
+    real_sheet(cx, window, &editor);
+    let id = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| a.kind.is_dimension()).map(|a| a.id)).expect("a dimension");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_dim_palette(id, w, cx))).unwrap();
+    draw(cx, window);
+    let click = |cx: &mut TestAppContext| {
+        let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("dp-tol-tip").expect("the Tolerance button");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(b.center(), Modifiers::default());
+        draw(cx, window);
+    };
+    cx.update(|cx| editor.update(cx, |e, cx| e.edit_palette(|d| d.tol = "Symmetrical", cx)));
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| {
+        let st = editor.read(cx).palette.as_ref().map(|d| d.tol_a.clone()).expect("the palette");
+        st.update(cx, |s, cx| s.focus(w, cx));
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_input(".01");
+    vcx.simulate_keystrokes("enter");
+    draw(cx, window);
+    click(cx);
+    let (open, list) = cx.update(|cx| (editor.read(cx).palette.is_some(), crate::os_menu::is_open(cx)));
+    assert_eq!((open, list), (true, true), "(palette, its list) after the click");
+}
+
 /// Live2 drw-dimension-dblclick-precision: the palette's untyped value follows a precision picked (1.575 -> 1.6;
 /// here 40,00 -> 40,0000),
 /// and isn't made an override by it.
@@ -2635,6 +2669,28 @@ fn with_styles_open_a_clicked_dimension_reads(cx: &mut TestAppContext) {
     assert_ne!(read, json!([]), "selection {sel:?}, hover {hover:?}");
 }
 
+/// Live drw-dimension-prefix-suffix, -text-above-below, dp142-prefix-blur: a dimension reads as its value alone, without
+/// its Prefix, Suffix or Text above / below.
+#[gpui::test]
+fn a_dimensions_own_texts_are_not_in_its_reading(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    DIMENSIONED.set(true);
+    let (window, editor) = drawing(cx, "dim-own-texts");
+    DIMENSIONED.set(false);
+    real_sheet(cx, window, &editor);
+    let read = |cx: &mut TestAppContext, own: [&'static str; 4]| cx.update(|cx| editor.update(cx, |e, cx| {
+        let id = e.current_sheet().annotations.iter().find(|a| a.kind.is_dimension()).map(|a| a.id).expect("a dimension");
+        e.edit_sheet("Dimension text", cx, |s| {
+            let f = &mut s.annotations.iter_mut().find(|a| a.id == id).expect("the dimension").format;
+            [f.above, f.prefix, f.suffix, f.below] = own.map(String::from);
+        });
+        e.redraw(cx);
+        e.ui_annotation_text(id).expect("its text")
+    }));
+    let plain = read(cx, [""; 4]);
+    assert_eq!(read(cx, ["TOP", "2X ", " TYP", "BOTTOM"]), plain, "with its own texts");
+}
+
 /// Live drw-triage-1126 (1; drw-dimension-pick-esc-thrice, drw-dimension-esc-then-pick): one Esc ends a dimension tool,
 /// a pick pending or not, and Ordinate, Datum and Surface finish alike (their panels close); nothing gets selected.
 #[gpui::test]
@@ -2811,19 +2867,18 @@ fn ctrl_z_with_a_cells_panel_open_changes_nothing(cx: &mut TestAppContext) {
         .unwrap();
         undone.get()
     };
-    cx.update_window(window, |_, w, cx| {
+    cx.update_window(window, |_, _, cx| {
         editor.update(cx, |e, cx| {
             let id = e.current_sheet().next_table_id();
             e.edit_sheet("Table", cx, |s| s.tables.push(Table::new(id, TableKind::General { cells: vec![vec!["a".into()]], title: None, header: false }, [200.0, 200.0])));
             e.cell_sel = Some(crate::drawing_cells::CellSel { table: id, a: (0, 0), b: (0, 0) });
-            e.open_cell_panel(id, w, cx);
         })
     })
     .unwrap();
     draw(cx, window);
-    assert!(cx.update(|cx| matches!(editor.read(cx).panel, Some(crate::drawing_view::Panel::Cell { .. }))), "the cell's panel is open");
+    assert!(cx.update(|cx| editor.read(cx).cell_panel_sel().is_some()), "the cell's format panel is open");
     assert!(!undo(cx), "Ctrl+Z with the panel open: nothing undone");
-    cx.update(|cx| editor.update(cx, |e, _| e.panel = None));
+    cx.update(|cx| editor.update(cx, |e, _| e.cell_sel = None));
     assert!(undo(cx), "Ctrl+Z with the panel closed: the document's Undo");
 }
 
