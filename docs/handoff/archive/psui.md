@@ -4946,3 +4946,36 @@ THEN:
   alone after r66 (vibex9 ~/tmp/psui/list-sh.txt = sh124-block-top; `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c
   "$(cat /root/psui-scratch/resp/r65.sh)" r65 10 sh`, run_in_background) and read its shard log for why the row isn't
   found (suspects: clip_of picks a clip that isn't the list's; the new row's name; wheel position off the list).
+## RESUME HERE: NOW-65 (12-05 19:30)
+Landed (all of the earlier queue): 34d235315d click pick retry, 2559034f03 + a278529e3f tx186 text outline menu,
+75782c6ed5 bs146 sketch-line midpoint jump, 0b862cc83f run.py iframe pointer, the 2551d2ac stack.
+QUEUED 23347e0e (worktree /root/projects/noshape-wt/psui-p0, lead's Windows P0 (1)): asm-ui test docs
+`noshape-asm-ui-{name}-{pid}-{scratch_n()}` (crossed_limits_leave_the_part_where_it_was opened one path twice).
+(2) clicks_in_3d_* "click the top again": the Click path e48508b3 retries; red runs 6b61d11509/6ffaf7cacf predate it.
+Check the next Windows run (gh run list --workflow ci.yml) for both.
+QUEUED 2507afee (worktree psui): text23-move-drag, DragState::Text gets `letters` (press out of 7 px of every box
+line = on the letters: held still + TEXT_DRAG_HINT, move on release); the app passed the box line, so the hint never
+showed. Test a_drag_from_a_texts_letters_holds_it_with_a_message (fails without: "held false").
+BUT replay r65 tx (vibex9, 18:46, with 2507afee) still has text23-move-drag s22 message null: the runner presses ~20 ms
+after its 3 moves (live 336 ms); find what the app's press takes there (stderr eprintln on ToolDown hovered/near,
+NOSHAPE_UIP_LOGS=1, r65 10 on a one-take list), fix, replay.
+Replay scores: tx 35/42 (tx186-edit-bold passes now); bs 8/12.
+Open, tx: text23-off-face s27 (live 1 of 3 pieces of the F the block's edge splits is FACE, ours all SKETCH_ENTITY;
+regions/parts match; one take can't tell which piece: left), text23-dim-corner 10.044 vs 11.289, area 46.430/46.429
+(rounding), tx186-new-italic/tx187 Italic memory (skasm's half).
+Open, bs: bs146-presel s3 live EDGE / ours SKETCH_ENTITY (after the jump fix: check the replay's step 3 hover/selection),
+bs146-reedit-escape s19 hidden, bs146-suppress s16 "Edit sketches" vs "Edit Sketch 2…", bs146-u-v-one-each s12 state.
+Then: TICKETS marks (SKETCH-TEXT-STYLE-MEMORY psui half fixed: tx186 passes), q6a/q6b rerun, fa143-r-neg s5.
+Incident 19:06: a stray rm removed local /dev/null; restored (mknod c 1 3, 666); lead told.
+Old worktree psui-p0 reused for 23347e0e: remove it after it lands.
+
+QUEUED 2551d2ac (13 commits: + 9c80bee7a7 cf137-switch-dialog-open, the state reporter checks the config select's
+focus before the dialog's active-field fallback; test a_configuration_pick_keeps_the_keyboard_with_a_dialog_open; worktree /root/projects/noshape-wt/psui): qa's six rows (TICKETS 48d1f00473): cell139
+names/height/Ctrl+Z, dp142 fields + recorded text (main value only), fa143 key refusal, vi145 Insert VS unticked +
+Undo held (undo_held in open()), Delete tabs modal overlay_closable(false), df144 reclick + checkbox tooltips,
+cf137 Backspace opens a framed config cell empty / Unconfigure + Mass properties take the keyboard, ui_script: an
+already-set checkbox step hovers the box (live's runner: df144 tooltip at exactly that step in 9/12 takes).
+Suites: drawing-ui 218 + the tol test (it failed only for its missing selector, committed in 8f87cee993),
+variable-studio-ui 16, app bin 59, part-studio-ui 974 at 06:45 + new tests. Lead told (07:31).
+If it fails: fix forward from that worktree, land.sh again.
+

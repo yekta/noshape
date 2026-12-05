@@ -32,38 +32,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-65 (12-05 19:30)
-Landed (all of the earlier queue): 34d235315d click pick retry, 2559034f03 + a278529e3f tx186 text outline menu,
-75782c6ed5 bs146 sketch-line midpoint jump, 0b862cc83f run.py iframe pointer, the 2551d2ac stack.
-QUEUED 23347e0e (worktree /root/projects/noshape-wt/psui-p0, lead's Windows P0 (1)): asm-ui test docs
-`noshape-asm-ui-{name}-{pid}-{scratch_n()}` (crossed_limits_leave_the_part_where_it_was opened one path twice).
-(2) clicks_in_3d_* "click the top again": the Click path e48508b3 retries; red runs 6b61d11509/6ffaf7cacf predate it.
-Check the next Windows run (gh run list --workflow ci.yml) for both.
-QUEUED 2507afee (worktree psui): text23-move-drag, DragState::Text gets `letters` (press out of 7 px of every box
-line = on the letters: held still + TEXT_DRAG_HINT, move on release); the app passed the box line, so the hint never
-showed. Test a_drag_from_a_texts_letters_holds_it_with_a_message (fails without: "held false").
-BUT replay r65 tx (vibex9, 18:46, with 2507afee) still has text23-move-drag s22 message null: the runner presses ~20 ms
-after its 3 moves (live 336 ms); find what the app's press takes there (stderr eprintln on ToolDown hovered/near,
-NOSHAPE_UIP_LOGS=1, r65 10 on a one-take list), fix, replay.
-Replay scores: tx 35/42 (tx186-edit-bold passes now); bs 8/12.
-Open, tx: text23-off-face s27 (live 1 of 3 pieces of the F the block's edge splits is FACE, ours all SKETCH_ENTITY;
-regions/parts match; one take can't tell which piece: left), text23-dim-corner 10.044 vs 11.289, area 46.430/46.429
-(rounding), tx186-new-italic/tx187 Italic memory (skasm's half).
-Open, bs: bs146-presel s3 live EDGE / ours SKETCH_ENTITY (after the jump fix: check the replay's step 3 hover/selection),
-bs146-reedit-escape s19 hidden, bs146-suppress s16 "Edit sketches" vs "Edit Sketch 2…", bs146-u-v-one-each s12 state.
-Then: TICKETS marks (SKETCH-TEXT-STYLE-MEMORY psui half fixed: tx186 passes), q6a/q6b rerun, fa143-r-neg s5.
-Incident 19:06: a stray rm removed local /dev/null; restored (mknod c 1 3, 666); lead told.
-Old worktree psui-p0 reused for 23347e0e: remove it after it lands.
-
-QUEUED 2551d2ac (13 commits: + 9c80bee7a7 cf137-switch-dialog-open, the state reporter checks the config select's
-focus before the dialog's active-field fallback; test a_configuration_pick_keeps_the_keyboard_with_a_dialog_open; worktree /root/projects/noshape-wt/psui): qa's six rows (TICKETS 48d1f00473): cell139
-names/height/Ctrl+Z, dp142 fields + recorded text (main value only), fa143 key refusal, vi145 Insert VS unticked +
-Undo held (undo_held in open()), Delete tabs modal overlay_closable(false), df144 reclick + checkbox tooltips,
-cf137 Backspace opens a framed config cell empty / Unconfigure + Mass properties take the keyboard, ui_script: an
-already-set checkbox step hovers the box (live's runner: df144 tooltip at exactly that step in 9/12 takes).
-Suites: drawing-ui 218 + the tol test (it failed only for its missing selector, committed in 8f87cee993),
-variable-studio-ui 16, app bin 59, part-studio-ui 974 at 06:45 + new tests. Lead told (07:31).
-If it fails: fix forward from that worktree, land.sh again.
+## RESUME HERE: NOW-66 (12-05 20:56)
+QUEUED 23347e0e (worktree /root/projects/noshape-wt/psui-p0): Windows P0 (1) asm-ui scratch docs pid + scratch_n().
+Windows CI 47553399415 (4190b61bc4, has e48508b3): clicks_in_3d_* PASSES; only crossed_limits failed (23347e0e fixes it).
+Lead told. After it lands: check the next ci.yml Windows run; remove worktree psui-p0.
+QUEUED 7a411988 (worktree psui; folds 2507afee text-letters drag + b90c99acd8): a feature on two sketches has
+"Edit sketches" (submenu, one "Edit Sketch N…" per sketch; rows a guess) in its row menu, live bs146-suppress s16.
+Test list_feel a_feature_on_two_sketches_has_edit_sketches; part-studio-ui 985 green. REQUESTS EDIT-SKETCHES-SUBMENU
+(20:05) asks live for the submenu rows: adjust when answered.
+UNCOMMITTED in worktree psui (on top of 7a411988's stack): text23-move-drag s22 real cause: the replay's press comes
+before the GPU hover answers (PSUI_DBG: "down hover None hovered None p (20.18, 15.02)") -> Box drag. Fix in
+crates/scene/src/sketch_mode.rs: Select press with hovered None -> `text_letters_under(data, p)` (point inside any
+glyph contour of a text, counter included: even-odd per contour of t.layout().polylines(8) mapped by text_placement)
+-> DragState::Text { letters: true }; else image_under / Box. Test a_press_on_a_texts_letters_before_its_hover_holds_it;
+scene 346 green. RUNNING: part-studio-ui suite (vibex8, task b09nc8k54) and r65 10 tmd replay with the fix (vibex9,
+list-tmd.txt = text23-move-drag; out ~/tmp/psui/r63-tmd/score.log). If both green: commit "psui: a press on a text's
+letters before its hover arrives holds the text with the message, as live text23-move-drag", touch -c, land.sh.
+(No-build replay helper: /root/psui-scratch/resp/r65run.sh <list>, ssh vibex9 "bash -s <list>" < it.)
+Done elsewhere: bs146-u-v-one-each + bs146-reedit-escape fixed by core 925fbec04b (19:40).
+bs146-presel s3: live EDGE owner null for a preselected sketch line, but pc61-preselect/ec67-preselect report
+SKETCH_ENTITY with owner: recorder artefact, left.
+Open, tx: text23-off-face s27 (one of 3 F pieces FACE in live; left), text23-dim-corner 10.044 vs 11.289,
+tx186-new-italic/tx187 Italic memory (skasm's half). Scores at 18:4x: tx 35/42, bs 8/12 (now ~11/12 expected).
+Next: TICKETS mark (SKETCH-TEXT-STYLE-MEMORY psui half fixed, tx186 passes) docs-only; q6a/q6b rerun; fa143-r-neg s5;
+then more interaction-feel items (docs/parity/interaction-feel.md).
+Incident 19:06: a stray rm removed local /dev/null; restored; never rm -rf a variable/device path.
 
 Open:
 - (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
