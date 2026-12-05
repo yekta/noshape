@@ -8,15 +8,15 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
-**STATE 12-05 10:2x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq, cut lines and
-suites/uipdepq-1204/run.log. Done 12-05: v0.4.85 GO (4ccf26879b) and PUBLISHED 06:44; qa-rel-0485: CLI SHA256 ok, compat baseline
--> 0.4.85, Mac smoke ok (compat/macsmoke-0.4.85-2.log, STEP colours as live; private copies deleted). gpf fix verified. Depth
-137-158 filed (TICKETS 48d1f00473). A host-wide unit restart at 06:07:52 cut run-0452; qa-dep0452 resumed it (69/181), but all
-181 takes were re-recorded by live 56a4d59a (Show constraints), so run-0452 is void. qa-retake56 dropped 423 changed takes from
-done.txt (redo-56.txt, incl. the failing cc153/sc149 for skasm's fixes 2a38c2cf2a / c70fa7a4). (a) qa-depq (regex 137-299 from its restart by qa-depq-rx after run-0842; live's tf203, sp202 and font takes join once on a green: check the font takes match the regex):
-run-0842 = 117 new takes on green 94411024f, then the next pass re-runs the redo takes -> score (bin/uipwhy.py; bin/uipat.py with
-W=20000), TICKETS, owners; verify DELETE-FACE-REMEMBERED, TAKES-VI145-VARIABLES, SKETCH-CONSTRAINT-COMBOS, TRIM-EXTEND-ARC. Expected
-red, not gaps: sk28-transform-*, tr171-default-jsdrag-empty (live random). (b) Re-check REVOLVE-AXIS-NORMAL when core lands it.
+**STATE 12-05 12:5x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq + qa-tabrel-42c8, cut lines
+and suites/uipdepq-1204/run.log. Done 12-05: v0.4.85 GO + PUBLISHED 06:44, qa-rel-0485 (SHA256 ok, compat baseline 0.4.85, Mac smoke
+ok: compat/macsmoke-0.4.85-2.log); gpf fix verified; depth 137-158 filed (48d1f00473); run-0452 void (live re-recorded its takes);
+depth 171-191 run-0842 77/117 filed (06d68fb6cf, skasm told; psui's tx186-edit-bold menu row via the lead). (a) qa-depq (regex
+137-299) run-1246: 347 takes on green 7b7330000 = live's Show constraints re-runs (redo-56.txt) + new batches (tf203, sp202, fonts
+when on a green) -> score (bin/uipwhy.py; bin/uipat.py with W=20000), TICKETS, owners; verify DELETE-FACE-REMEMBERED,
+TAKES-VI145-VARIABLES, SKETCH-CONSTRAINT-COMBOS, TRIM-EXTEND-ARC. Live-random, not gaps: sk28-transform-*, tr171-default-jsdrag-empty.
+(b) qa-tabrel-42c8: tab-return A/B of psui 24df01d947 (green 42c80259) vs v0.4.53 (qa-speed worktree recreated 12:35; qa-night,
+qa-t2, qa-footer are gone too: recreate on demand). (c) Re-check REVOLVE-AXIS-NORMAL when core lands it.
 
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
