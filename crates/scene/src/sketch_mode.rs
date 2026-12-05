@@ -1177,6 +1177,8 @@ const XF_ARROW_HALF_W_PX: f64 = 11.0;
 const XF_SQUARE_PX: (f64, f64) = (20.0, 45.0);
 const XF_RING_AT_PX: f64 = 108.0;
 const XF_RING_R_PX: f64 = 9.0;
+/// The ring's turning-circle ticks reach this far either side of the X axis.
+const XF_RING_ARC_HALF_PX: f64 = 23.0;
 const XF_SCALE_BASE_PX: f64 = 84.85;
 const XF_SCALE_HEAD_PX: f64 = 30.0;
 const XF_SCALE_HALF_W_PX: f64 = 16.0;
@@ -6723,10 +6725,18 @@ impl SketchEditor {
             let along = (p - a).dot(d).clamp(0.0, len);
             (p - (a + d * along)).length() / XF_ARROW_SHAFT_REACH_PX
         };
+        // The rotation ring is grabbed along its whole turning-circle piece (live tr171-ring-x: 18 x 48 px).
+        let ring_arc = |q: DVec2| {
+            let a = DVec2::from_angle(-self.xf_angle).rotate(q - m);
+            let half = (XF_RING_ARC_HALF_PX / XF_RING_AT_PX).asin();
+            let on = m + DVec2::from_angle(self.xf_angle + a.to_angle().clamp(-half, half)) * self.world_per_px * XF_RING_AT_PX;
+            (q - on).length() / XF_RING_R_PX
+        };
         self.pattern_handles(sk)
             .into_iter()
             .map(|(h, q)| match h {
                 PatternHandle::MoveX | PatternHandle::MoveY => (h, ((q - p).length() / reach(h)).min(shaft(q))),
+                PatternHandle::Rotate if self.tool == Tool::Transform => (h, ((q - p).length() / reach(h)).min(ring_arc(p))),
                 _ => (h, (q - p).length() / reach(h)),
             })
             .filter(|x| x.1 <= self.world_per_px)
@@ -8343,7 +8353,7 @@ impl SketchEditor {
                         push_hollow(&mut wide, circle_pts(q, px * XF_RING_R_PX, 32));
                         // Two short ticks of the turning circle above and below the ring.
                         let r = px * XF_RING_AT_PX;
-                        let (a0, a1) = (((XF_RING_R_PX + 1.0) / XF_RING_AT_PX).asin(), (23.0 / XF_RING_AT_PX).asin());
+                        let (a0, a1) = (((XF_RING_R_PX + 1.0) / XF_RING_AT_PX).asin(), (XF_RING_ARC_HALF_PX / XF_RING_AT_PX).asin());
                         for side in [1.0, -1.0] {
                             let arc: Vec<DVec2> = (0..=6).map(|i| m + DVec2::from_angle(self.xf_angle + side * (a0 + (a1 - a0) * i as f64 / 6.0)) * r).collect();
                             push_hollow(&mut wide, arc);
@@ -12113,6 +12123,9 @@ mod tests {
         assert_eq!(ed.handle_at(&d.sketch, v(40., 3.) * px), Some(PatternHandle::MoveX), "and one on its shaft, over the line");
         assert_eq!(ed.handle_at(&d.sketch, v(3., 40.) * px), Some(PatternHandle::MoveY), "the Y shaft too");
         assert_eq!(ed.handle_at(&d.sketch, v(40., 9.) * px), None, "6 px either side of a shaft");
+        assert_eq!(ed.handle_at(&d.sketch, v(108., 23.) * px), Some(PatternHandle::Rotate), "the ring's turning-circle tick takes a press");
+        assert_eq!(ed.handle_at(&d.sketch, v(99., -20.) * px), Some(PatternHandle::Rotate), "7 px inside its circle");
+        assert_eq!(ed.handle_at(&d.sketch, v(106., 34.) * px), None, "past the tick's end");
         ed.drag_handle(&d.sketch.clone(), PatternHandle::MoveX, v(82. + 50., 30.) * px);
         assert!(near(ed.xf_offset / px, v(50., 0.)), "the X arrow moves along X only: {}", ed.xf_offset / px);
         ed.drag_handle(&d.sketch.clone(), PatternHandle::Center, mm(5., 5.));
