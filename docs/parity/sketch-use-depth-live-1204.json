@@ -26,6 +26,18 @@
   "us189-fillet-corner": "Fillet works at the used corner: an R5 arc, the used lines cut back to (25.05, -4.79) and (30.05, 0.20), RADIUS 5, 2 TANGENT, 3 more COINCIDENT; the lines stay used.",
   "us189-select-all-delete": "with only the 4 used lines in the sketch, mod+a selects nothing (selection 0) and Delete removes nothing.",
   "us189-select-all-click": "after an empty click at (-30, -30), mod+a again selects nothing (selection 0); Delete removes nothing: the 4 used lines and 12 constraints stay.",
-  "us189-q-twice": "the used line clicked (1 selected), q makes it construction, a second q makes it solid again (still selected)."
+  "us189-q-twice": "the used line clicked (1 selected), q makes it construction, a second q makes it solid again (still selected).",
+  "us201-mirror-about-used": "Mirror works with the used line as the axis: the copy lands at (0, 10.16)-(20.21, 10.16) (the line at y -19.74 mirrored about y -4.79) with 3 SYMMETRIC.",
+  "us201-mirror-the-used": "the used line can be mirrored: a copy (50.43, -4.79)-(90.44, -4.79) about the axis x 40.24, with 3 SYMMETRIC; the copy is a plain line (no PROJECTED added; still 3). The axis line came out PERPENDICULAR (to the used line), not VERTICAL.",
+  "us201-tangent-arc": "the tangent arc starts on the used line's end (30.06, -4.79) with COINCIDENT and TANGENT: centre (30.06, -14.98), r 10.19, end (40.24, -14.81).",
+  "us201-extend-to-used": "after Extend the sketch holds only the used line: the line (10, -20)-(10, -10) is not there (no shot before Extend shows whether it was drawn), so Extend to a used line is unsettled.",
+  "us201-end-snap": "the start snaps onto the used line's end (30.06, -4.79) with a COINCIDENT; the line runs to (40.24, -19.74).",
+  "us201-q-then-face": "construction mode reaches a used face: the 4 used lines come in construction (x -9.95..30.06, y -4.79..15.13), 8 PROJECTED and 4 COINCIDENT.",
+  "us201-copy-paste": "mod+c, mod+v and the click place a copy, but at (-9.95, -4.65)-(30.06, -4.65), 0.15 mm above the used line, not at the click; the copy is a plain line (constraints stay the original's 3 PROJECTED).",
+  "us201-midpoint": "Midpoint moves the Point onto the used line's middle (10.05, -4.79).",
+  "us201-symmetric": "the first point moves: the Point at (15.28, 0) stays (HORIZONTAL to the Origin) and the one from (5, -15) goes to (15.28, -9.58), its mirror about y -4.79; SYMMETRIC added.",
+  "us201-tangent-circle": "Tangent shows 'A tangent constraint requires two curves, one of which must not be a line.'; the circle stays (centre (10.05, -19.74), r 5.23). The sketch also holds a Point (10.05, -4.79) with MIDPOINT and a VERTICAL that this take did not ask for, so the circle pick likely did not register: unsettled.",
+  "us201-undo-q": "q makes the used line construction (it stays selected); one Ctrl+Z makes it solid again and keeps the Use (3 PROJECTED).",
+  "us201-construction-dim": "d on the construction used line places no dimension (dimensions empty), as on a solid used line."
  }
 }
