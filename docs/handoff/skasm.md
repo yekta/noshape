@@ -24,8 +24,15 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   2 px off on the arc (no trim): glyph_yields_to no longer yields to a curve whose END is the owner.
   Mac before 1eb394424c: psui 981, scene 351, sketch 50+228, clippy clean. gl5 (before it): 38/47; trim-middle/-twice,
   te151-trim-again (first trim at (20,0) ate by line 10's tile), trim-arc, te151-trim-arc-plain failed; t7/r2b match.
-  RUNNING at 17:50: Mac psui+clippy on 1eb394424c (log skasm-scratch/macps6b.log), gl6 replay of all glyph2 (log
-  skasm-scratch/gl6.log). NEXT: if both agree, squash tail, land.sh from skasm-keyt, report; clear vibex8 uip-* dirs.
+  Then 5aff76635d (held margin 6 px all round; only a FRESH margin is a pixel less below/right; glyph tests on whole
+  pixels) + "glyph reach test from the tile's centre" (wrapper centre is 0.5 px off the tile's while unlit).
+  gl6 (1eb394424c): 42/47: trim-middle/-twice, te151-trim-again, te150d-perp-p4 FIXED; t7/r2b match. Still failing:
+  te150-ext-twice/te150b-ext-twice (allowance), te150g-p2 (old), te150-trim-arc + te151-trim-arc-plain (REGRESSION vs
+  main's gl3: ours trims at (3,3.58) = screen (1098,516), 1 px right of the tile x1077-1096 y509-528 at the Origin,
+  which never lights in ours (shots gs1/shots-te150-trim-arc/32,33). The end-not-centre yield change didn't fix it:
+  NEXT find what keeps that tile's margin off (print glyph_margin_under / glyph_yields_to / the trim click path for
+  that tile; its owner/constraint), fix, replay trim-arc takes (uipr4.sh with shots), then Mac psui full
+  (macps6.sh) + gl replay, squash tail, land.sh, report. RUNNING 18:20: Mac tglyph.sh on HEAD (log tglyph3.log).
   qa172 (HEAD before 1eb394424c): tr171 focus "other"/ours "none" rows and tr171-*-yarrow-empty (ours 10.46 vs live
   20.06: pending transform still not applied) still FAIL; tr185-dim-line matches. Those are qa171 rows to fix next.
   WORKTREES (DECISIONS 7a03c9a052): removed 17 landed ones + host copies (vibex8/vibex9/Mac). Kept skasm-main (15
