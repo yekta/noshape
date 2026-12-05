@@ -1,0 +1,64 @@
+{
+ "name": "df207-delete-key",
+ "about": "maker-plate (60 x 40 x 10, vertical corners R8): the front right fillet face clicked, then the Delete key: what happens (Delete face opens, a message, the part deleted)?. Live:  Live: the Delete key on a selected fillet face deletes Fillet 1 itself, with no dialog or message: the feature list is Extrude 1 only and Part 1 is the sharp box (6 faces, 12 edges, 24000 mm\u00b3); Escape changes nothing",
+ "area": "part-studio",
+ "source": "live: depth batch 207 (Delete face, 2), 2026-12-05",
+ "start": "maker-plate",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     57.657,
+     2.343,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Delete"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "del"
+  },
+  {
+   "do": "shot",
+   "name": "del"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
