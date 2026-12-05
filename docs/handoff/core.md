@@ -24,6 +24,8 @@
    mirror -> 0.574; tube 1 Cut round 0 unchanged 0.893. NEXT: TUBER 1.0001 / 0.9999 (ab.sh), else trim the uncapped
    run-ons by the other round's surface (extend_face_part_over of its round face) instead of the tube solid; then
    the chamfer clip of what's left near the corner; land only with a fallback to today's tools if the fuse declines.
+   IN FLIGHT 03:1x: cli-hm rebuild with _TUBER (b.log core-scratch/hm/b.log); then ssh vibex9 bash ~/tmp/core-ud/ab.sh
+   (copied there) runs TUBER 1.0001 and 0.9999 with tedges. core-hm edits are uncommitted: commit WIP first.
    Old bool cases: vibex8 ~/agents/core-keep/halter/. Gates before land: fillet suites, user-docs A/B, g++-13 (kernel).
  TOOL-BUILD SPEED (next): impeller Fillet 1 3.16 s in closed_run_on (blend_section.rs ~844). TMPDBG_RT prints (core-hm):
    per tool 'touching' distances 300 ms (6 faces, threads), cut_by splits 60-240 ms, a 2nd split by the same face
