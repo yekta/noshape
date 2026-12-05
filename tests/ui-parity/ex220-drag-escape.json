@@ -1,0 +1,128 @@
+{
+ "name": "ex220-drag-escape",
+ "about": "block (40 x 30 x 10, Part 1): Extrude, Solid tab, top face; arrow dragged up 15 mm, released; Escape (no feature, the part). Live: Solid tab clicked (the dialog had opened on Surface), top face; the drag shows Depth 39.9 mm held and released; Escape closes the dialog with no Extrude 2, and Part 1 stays 12000 mm\u00b3.",
+ "area": "part-studio",
+ "source": "live: depth batch 220 (Extrude interaction), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Solid"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     40
+    ]
+   },
+   "to": {
+    "world": [
+     20,
+     15,
+     55
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "drag-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "drag"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ],
+ "remembered": {
+  "extrude": {
+   "": {
+    "bodyType": "SURFACE"
+   }
+  }
+ }
+}
