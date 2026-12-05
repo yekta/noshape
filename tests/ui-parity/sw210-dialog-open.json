@@ -1,0 +1,95 @@
+{
+ "name": "sw210-dialog-open",
+ "about": "block (40x30x10 at the origin): Sweep opened, nothing picked (Solid tab fields and defaults), then the Surface tab, then the Thin tab; Escape. Live:  Live: Solid tab (New, Add, Remove, Intersect; New on while nothing is picked): Faces and sketch regions to sweep, Sweep path (red), Extend to full path off, Profile control None, Twist off, Scale off. Surface tab: New and Add only, Edges and sketch curves to sweep. Thin tab: Mid plane off, Thickness 1 5 mm, Thickness 2 0 mm, Trim ends on",
+ "area": "part-studio",
+ "source": "live: depth batch 210 (Sweep, 2), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sweep"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "solid"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "surface"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Thin"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "thin"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

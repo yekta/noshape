@@ -1,17 +1,29 @@
 {
- "source": "live 2026-12-04 13:53-14:07 UTC, depth batch 148 (Sweep on block: the 40x30x10 block's front face (y 0) along the top right edge (x 40, z 10, y 0..30) unless noted; after ✓ the bodies by API)",
+ "source": "live 2026-12-04 13:53-14:07 UTC, depth batch 148 (Sweep on block: the 40x30x10 block's front face (y 0) along the top right edge (x 40, z 10, y 0..30) unless noted; after \u2713 the bodies by API); depth batch 210 live 2026-12-05 12:38-13:08 UTC (sw210-*: the three tabs, a surface from an edge, Thin, Profile control, Intersect, Merge with all off, a path away from the profile (curves), the L path reversed, top face down, re-edit, a face in the Surface tab, Keep profile orientation; restore takes put back Add, Merge with all and Profile control None)",
  "takes": {
-  "sw148-escape": "Escape before ✓ adds nothing: Part 1 only",
-  "sw148-undo": "✓ with New gives Part 2, the same 40x30x10 box as Part 1 (12000 mm³); Ctrl+Z removes it",
-  "sw148-enter": "Enter commits like ✓: Part 2 (12000 mm³)",
+  "sw148-escape": "Escape before \u2713 adds nothing: Part 1 only",
+  "sw148-undo": "\u2713 with New gives Part 2, the same 40x30x10 box as Part 1 (12000 mm\u00b3); Ctrl+Z removes it",
+  "sw148-enter": "Enter commits like \u2713: Part 2 (12000 mm\u00b3)",
   "sw148-path-twice": "the second click on the top right edge takes it out of Sweep path (empty, in error)",
-  "sw148-presel": "a preselected front face fills Faces and sketch regions to sweep (Sweep path empty and in error); with the path and New, ✓ gives Part 2",
+  "sw148-presel": "a preselected front face fills Faces and sketch regions to sweep (Sweep path empty and in error); with the path and New, \u2713 gives Part 2",
   "sw148-suppress": "Suppress removes Part 2 and Unsuppress brings it back",
   "sw148-reedit-escape": "on re-edit, Remove is only a preview (the API still reads 2 parts); Escape keeps Part 2",
-  "sw148-chain": "the L path (top right edge, then top back edge) is accepted in Sweep path, but the dialog is in error and ✓ fails with SWEEP_FAILED",
-  "sw148-disjoint": "the two unconnected edges are both listed in Sweep path; ✓ fails with SWEEP_INVALID_PATH",
-  "sw148-add": "the default operation is Add (Solid); sweeping the front face over the block adds nothing new: Sweep 1 shows INFO and Part 1 is unchanged (12000 mm³)",
+  "sw148-chain": "the L path (top right edge, then top back edge) is accepted in Sweep path, but the dialog is in error and \u2713 fails with SWEEP_FAILED",
+  "sw148-disjoint": "the two unconnected edges are both listed in Sweep path; \u2713 fails with SWEEP_INVALID_PATH",
+  "sw148-add": "the default operation is Add (Solid); sweeping the front face over the block adds nothing new: Sweep 1 shows INFO and Part 1 is unchanged (12000 mm\u00b3)",
   "sw148-remove": "Remove sweeps the whole block away: no parts are left, and Sweep 1 shows no error",
-  "sw148-vertical-path": "a path in the profile's own plane (the front right vertical edge) fails with SWEEP_FAILED"
+  "sw148-vertical-path": "a path in the profile's own plane (the front right vertical edge) fails with SWEEP_FAILED",
+  "sw210-dialog-open": "Solid tab (New, Add, Remove, Intersect; New on while nothing is picked): Faces and sketch regions to sweep, Sweep path (red), Extend to full path off, Profile control None, Twist off, Scale off. Surface tab: New and Add only, Edges and sketch curves to sweep. Thin tab: Mid plane off, Thickness 1 5 mm, Thickness 2 0 mm, Trim ends on",
+  "sw210-surface-edge": "the top front edge swept along the top right edge gives Surface 1, one flat 1200 mm\u00b2 face on the top (z 10)",
+  "sw210-thin": "Thin with the defaults (Thickness 1 5 mm) on the front face along the top right edge: the dialog title is red and \u2713 commits ERROR THIN_SWEEP_THICKEN_FAILED, no new body",
+  "sw210-profile-control-list": "with a face of Part 1 as the profile the operation reads Add (Merge with all off, Merge scope Part 1); the Profile control list is None, Keep profile orientation, Lock profile faces, Lock profile direction",
+  "sw210-intersect": "Intersect of the sweep (the whole block) with Part 1 keeps Part 1 whole: 12000 mm\u00b3, no INFO",
+  "sw210-merge-off": "Merge with all already reads off; Add with Merge scope Part 1 gives Sweep 1 INFO (the swept block is Part 1 itself), Part 1 unchanged",
+  "sw210-path-apart": "the right face (x 40) swept along Sketch 2's line (y -20, x -10..50) goes from the face to x -10: Part 2 is 50 x 30 x 10, 15000 mm\u00b3, bbox x -10..40",
+  "sw210-reverse-chain": "the L path clicked top back edge first then top right edge reads the same two edges; the title turns red and \u2713 commits ERROR SWEEP_FAILED, as in the clicked-in-order take",
+  "sw210-top-down": "the top face swept along the front right vertical edge goes down through the block: Part 2 is a copy of the block, 12000 mm\u00b3, bbox 0..40 x 0..30 x 0..10",
+  "sw210-reedit-add-path": "the first \u2713 gives Part 2 (12000 mm\u00b3); the re-edit's top back edge joins the path, the title turns red and \u2713 commits ERROR SWEEP_FAILED: Part 2 is gone",
+  "sw210-surface-face": "in the Surface tab a click on the front face is not taken (the profile field stays empty); with only the path \u2713 commits ERROR SWEEP_SURF_NO_CURVE_PROFILE",
+  "sw210-keep-orientation": "with Keep profile orientation the L path (top right then top back edge) turns the path field red and \u2713 commits ERROR SWEEP_INVALID_PATH"
  }
 }
