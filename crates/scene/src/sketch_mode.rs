@@ -10518,6 +10518,8 @@ pub fn constraint_applicable(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -
 /// a constraint the sketch can't be solved with is kept, the shape stays as
 /// it was and Onshape says "Sketch could not be solved."; returns false then.
 pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) -> bool {
+    let drawn = coincident_lines_by_drawing(sk, c, ids);
+    let ids = drawn.as_ref().map_or(ids, |x| &x[..]);
     let centers: Vec<EntityId> = if c == ConstraintTool::Tangent && ids.iter().any(|e| sk.kind(*e) == Some(EntityKind::Line)) {
         ids.iter().filter(|e| sk.kind(**e) == Some(EntityKind::Circle)).filter_map(|e| sk.entity(*e).and_then(|x| x.center())).collect()
     } else {
@@ -10537,6 +10539,18 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
         return false;
     }
     true
+}
+
+/// Coincident on two lines moves the later-drawn one onto the other's line, whichever was picked first (live
+/// cn185-coincident-lines, -rev); a used or fixed later line stays and the earlier one moves.
+fn coincident_lines_by_drawing(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Option<[EntityId; 2]> {
+    let &[x, y] = ids else { return None };
+    if c != ConstraintTool::Coincident || ids.iter().any(|e| sk.kind(*e) != Some(EntityKind::Line)) {
+        return None;
+    }
+    let pinned = |e: EntityId| sk.entity(e).is_some_and(|k| k.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: e });
+    let (old, new) = (x.min(y), x.max(y));
+    Some(if pinned(new) && !pinned(old) { [new, old] } else { [old, new] })
 }
 
 /// Symmetric on two lines (a lines-only mirror): the second line moves onto the first's mirror image, keeping its
@@ -15567,6 +15581,26 @@ mod tests {
         assert!(solve_after_constraint(&mut sk, ConstraintTool::Symmetric, &ids));
         let Some(Curve2::Line { a: b0, b: b1 }) = sk.curve(b) else { panic!("a line") };
         assert!((b0 - v(0.081538, 0.002692)).length() < 1e-6 && (b1 - v(0.067671, 0.023494)).length() < 1e-6, "{b0} {b1}");
+    }
+
+    /// Live cn185-coincident-lines and -rev: Coincident on two lines lays the later-drawn one on the earlier's line
+    /// (turned about its midpoint, then straight across, its length kept), picked in either order; one constraint.
+    #[test]
+    fn coincident_on_two_lines_moves_the_later_drawn_one_either_order() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for first_picked_later in [false, true] {
+            let mut sk = Sketch::new();
+            let l1 = sk.add_line(mm(0.0, -9.7755), mm(30.0148, -4.8189));
+            let l2 = sk.add_line(mm(10.1885, 10.0508), mm(40.2033, 20.2393));
+            let ids = if first_picked_later { [l2, l1] } else { [l1, l2] };
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Coincident, &ids), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Coincident, &ids));
+            let ends = |l: EntityId| sk.endpoints(l).map(|(a, b)| (sk.point(a).unwrap() / 1e-3, sk.point(b).unwrap() / 1e-3)).unwrap();
+            let near = |p: DVec2, x: f64, y: f64| (p - v(x, y)).length() < 0.05;
+            let ((a1, b1), (a2, b2)) = (ends(l1), ends(l2));
+            assert!(near(a1, 0.0, -9.7755) && near(b1, 30.0148, -4.8189), "{first_picked_later}: the first-drawn line stays: {a1} {b1}");
+            assert!(near(a2, 12.8964, -7.6458) && near(b2, 44.1698, -2.4814), "{first_picked_later}: the second-drawn moves on it: {a2} {b2}");
+        }
     }
 
     /// Live (c2-surf-intro-mutualtrim's Title, live title-frame-1118): a text box's corner made coincident with a fixed
