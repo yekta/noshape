@@ -32,6 +32,20 @@
   "om190-mirror-horizontal-axis": "the copy is at (10.18, -10.05), r 4.95, mirrored about the horizontal line y 0; one SYMMETRIC.",
   "om190-slot-line": "Enter makes a straight slot of width 20 about the line: end arcs r 10 centred on its ends (0, 0) and (30.01, 0), lines y 10 and y -10, a DIAMETER 20, 3 OFFSET, 4 TANGENT, 7 COINCIDENT.",
   "om190-slot-undo": "one mod+z removes the whole slot (both arcs, both lines, the DIAMETER and its constraints); the line stays.",
-  "om190-conic-undo": "the conic with RHO, 3 COINCIDENT and HORIZONTAL; one mod+z removes all of it (empty sketch)."
+  "om190-conic-undo": "the conic with RHO, 3 COINCIDENT and HORIZONTAL; one mod+z removes all of it (empty sketch).",
+  "om204-offset-twice": "the second offset of the original lands on the first copy: two identical copies (1.59, -4.74)-(31.60, 5.31), each with its own OFFSET and DISTANCE 5 (stored after OK).",
+  "om204-offset-construction": "the offset copy of a construction line is solid (not construction): (1.59, -4.74)-(31.60, 5.31) with OFFSET and DISTANCE 5.",
+  "om204-offset-arc-inside": "the pointer inside is ignored: the copy is the outside concentric arc, r 22.92 (17.92 + 5), centre (15.01, -9.80), ends (34.20, 2.73) and (-4.19, 2.73); OFFSET and DISTANCE 5.",
+  "om204-offset-conic": "the conic is offset as a spline (BTCurveGeometrySpline) 5 mm towards the chord (through (15.08, 5.13), below the shoulder (15, 10)), the pointer above ignored; OFFSET and DISTANCE 5.",
+  "om204-mirror-two": "both circles are mirrored in one pick sequence: copies (-15.15, 10.05) r 4.96 and (-10.19, 25.20) r 3.03, one SYMMETRIC each.",
+  "om204-mirror-diag": "about the diagonal line (0, 0)-(30.01, 30.15) the circle (20.10, 5.09) r 3.03 is copied to (5.00, 20.12), r kept, one SYMMETRIC.",
+  "om204-mirror-across": "no circle was drawn (its centre click at (2, 10) beside the line made nothing), so Mirror had only the line. See om204-mirror-across2.",
+  "om204-mirror-delete-axis": "deleting the axis line removes its SYMMETRIC (and its VERTICALs); both circles stay where they are, (15.15, 10.05) and (-15.15, 10.05), no constraints left.",
+  "om204-mirror-point": "a Point is mirrored: the copy Point at (-10.19, 10.05) with one SYMMETRIC.",
+  "om204-slot-chain": "only the clicked line is slotted: end arcs r 10 on (0, 0) and (30.01, 0), side lines y 10 and y -10 from x 0 to 30.01, DIAMETER 20, 3 OFFSET, 4 TANGENT; the vertical line is not included and both lines stay solid.",
+  "om204-slot-spline": "a spline is slotted: end caps r 10 on its ends and two offset splines (BTCurveGeometrySpline) as sides, DIAMETER 20, 3 OFFSET, 4 TANGENT.",
+  "om204-conic-apex-drag": "the sketch read doesn't hold conic geometry; constraints unchanged by the drag (3 COINCIDENT, HORIZONTAL, RHO). See om204-conic-apex-drag2.",
+  "om204-conic-apex-drag2": "the stored conic (BTCurveGeometryConic, rho 0.5) has points start (0, 0), apex (15.15, 20.24), end (30.01, 0); dragging the apex to (15, 30) moves only the apex to (15.15, 30.15), rho 0.5 and the constraints (3 COINCIDENT, HORIZONTAL, RHO) kept.",
+  "om204-mirror-across2": "the circle (3.03, 10.05) r 5.23 crossing the axis is not mirrored: after the axis pick (count 1, 'Select entities to be mirrored') the click on its rim (8, 10) leaves the selection at 0, no copy, no SYMMETRIC, no message."
  }
 }
