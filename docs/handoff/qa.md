@@ -8,15 +8,17 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
-**STATE 12-05 12:5x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq + qa-tabrel-42c8, cut lines
-and suites/uipdepq-1204/run.log. Done 12-05: v0.4.85 GO + PUBLISHED 06:44, qa-rel-0485 (SHA256 ok, compat baseline 0.4.85, Mac smoke
-ok: compat/macsmoke-0.4.85-2.log); gpf fix verified; depth 137-158 filed (48d1f00473); run-0452 void (live re-recorded its takes);
-depth 171-191 run-0842 77/117 filed (06d68fb6cf, skasm told; psui's tx186-edit-bold menu row via the lead). (a) qa-depq (regex
-137-299) run-1246: 347 takes on green 7b7330000 = live's Show constraints re-runs (redo-56.txt) + new batches (tf203, sp202, fonts
-when on a green) -> score (bin/uipwhy.py; bin/uipat.py with W=20000), TICKETS, owners; verify DELETE-FACE-REMEMBERED,
-TAKES-VI145-VARIABLES, SKETCH-CONSTRAINT-COMBOS, TRIM-EXTEND-ARC. Live-random, not gaps: sk28-transform-*, tr171-default-jsdrag-empty.
-(b) qa-tabrel-42c8: tab-return A/B of psui 24df01d947 (green 42c80259) vs v0.4.53 (qa-speed worktree recreated 12:35; qa-night,
-qa-t2, qa-footer are gone too: recreate on demand). (c) Re-check REVOLVE-AXIS-NORMAL when core lands it.
+**STATE 12-05 16:3x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq + qa-tabrel-42c8b, cut
+lines and suites/uipdepq-1204/run.log. Done 12-05: v0.4.85 GO + PUBLISHED 06:44, qa-rel-0485 (SHA256 ok, compat baseline 0.4.85,
+Mac smoke ok); depth 137-158 filed (48d1f00473), 171-191 run-0842 filed (06d68fb6cf, skasm told); compat 1271924c: user docs
+ALL-SAME vs 0.4.85, SPEED OK. 17:00 cut advice sent 16:27: GO on 1271924c7e, HOLD 637d24ea4 (no 3-platform CI; crates/store
+save/load changes). (a) qa-depq (regex 137-299) run-1246: 347 takes on green 7b7330000 (live's Show constraints re-runs +
+new batches), part 2 of 5 since 15:05 on vibex9 -> score (bin/uipwhy.py; bin/uipat.py with W=20000), TICKETS, owners (psui >200k:
+its rows via the lead); verify DELETE-FACE-REMEMBERED, TAKES-VI145-VARIABLES, SKETCH-CONSTRAINT-COMBOS, TRIM-EXTEND-ARC.
+Live-random, not gaps: sk28-transform-*, tr171-default-jsdrag-empty. tf203, sp202, font takes join once on a green (check names).
+(b) qa-tabrel-42c8b: tab-return A/B of psui 24df01d947 (green 42c80259) vs v0.4.53 on vibex8 (tabrel.sh now TH=vibex8:
+vibex7 is down; ~/lead-private on vibex8 has the dock doc), release build in vibex8's slot since 14:52 -> speed/tab-42c80259.txt
++ qa-alerts -> lead/psui. qa-night, qa-t2, qa-footer worktrees are gone: recreate on demand. (c) REVOLVE-AXIS-NORMAL when core lands it.
 
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
