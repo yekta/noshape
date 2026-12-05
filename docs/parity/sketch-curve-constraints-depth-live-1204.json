@@ -35,6 +35,18 @@
   "cc192-equal-arc-first-circle": "EQUAL added; the arc takes the circle's r 4.96 although picked first (as when picked second, cc153): its centre (60.17, 4.74) stays and its ends move in to (64.55, 7.06) and (55.78, 7.06); the circle stays.",
   "cc192-symmetric-arcs": "SYMMETRIC added; the right arc (picked second) moves: centre (15.15, -0.53) to (14.87, -3.49), the left's mirrored, and r 10.58 to 10.51 (the left's); its ends land at y 0.18, not the mirror's y 0; the left arc stays.",
   "cc192-dim-point-circle": "a LINEAR 26.18 from the point to the circle's FAR side (centre distance 21.22 + r 4.96), neither the centre nor the near side.",
-  "cc192-dim-arcs": "a LINEAR 30.13 from the first arc's near side to the second arc's far side (centre distance 30.75 - 11.25 + 10.63), as cc153's circle-circle; nothing moves."
+  "cc192-dim-arcs": "a LINEAR 30.13 from the first arc's near side to the second arc's far side (centre distance 30.75 - 11.25 + 10.63), as cc153's circle-circle; nothing moves.",
+  "cc206-tangent-spline-line": "the pick at (30, 20) takes the spline's through point, not its curve, so Tangent is refused with 'A tangent constraint requires two curves, one of which must not be a line.'; nothing moves. Spline-curve tangency stays open (pick off the through points).",
+  "cc206-tangent-spline-circle": "as with the line, (30, 20) picks the spline's through point; Tangent is refused with 'A tangent constraint requires two curves, one of which must not be a line.'; nothing moves.",
+  "cc206-coincident-point-spline": "(30, 20) picks the spline's through point, so the Point (45.16, 20.24) moves onto it at (30.01, 20.24) (a point-point COINCIDENT); the spline is unchanged.",
+  "cc206-concentric-arcs": "CONCENTRIC added; the second arc (picked second) moves whole onto the first's centre (10.05, -5.05), its r 10.63 kept (ends (0, -1.58) and (20.10, -1.58)); the first stays.",
+  "cc206-tangent-arc-circle": "TANGENT added; the circle (picked second) moves straight down from (10.19, 20.24) to (10.13, 10.05), touching the arc's top from outside (11.25 - 5.05 + 3.86 = 10.05); r kept.",
+  "cc206-equal-dimensioned-first": "EQUAL added; the free circle takes the dimensioned one's r 10 although picked first (the DIAMETER 20 holds); its centre (40.20, 15.01) stays.",
+  "cc206-concentric-fixed-second": "CONCENTRIC added; the free circle (picked first) moves onto the fixed one's centre (40.20, 20.24), r 4.96 kept; the fixed circle doesn't move.",
+  "cc206-symmetric-points": "SYMMETRIC added; the first Point picked moves: (10.19, 10.05) to (4.96, 20.24), the mirror of the second (-4.96, 20.24) across the line.",
+  "cc206-coincident-point-ellipse-centre": "COINCIDENT added; the Point moves onto the ellipse centre (20.10, 15.01); the ellipse stays.",
+  "cc206-dim-circle": "a DIAMETER dimension (9.91) on a circle, unlike the RADIUS an arc gets.",
+  "cc206-parallel-line-arc": "refused with a message, 'A parallel constraint requires two lines.' (unlike line-ellipse, where nothing showed); nothing changes.",
+  "cc206-midpoint-point-circle": "refused with 'Midpoint constraint requires a point and a line or arc.'; nothing moves."
  }
 }
