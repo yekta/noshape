@@ -7,8 +7,8 @@
   "sn152-circle-centre": "the start, 1 mm off the centre, snaps onto the centre (20.13, 20.21): one COINCIDENT",
   "sn152-on-circle": "the start, 0.75 mm outside the circle, lands on it at (27.07, 27.22) (r 9.87 from the centre) with a COINCIDENT",
   "sn152-quadrant": "near the top, the start lands on the circle at (20.31, 30.08) with a COINCIDENT, not on the quadrant point (x 20.13); the line comes out VERTICAL",
-  "sn152-perpendicular": "the second line from the first line's end, 2° off perpendicular, gets COINCIDENT and PERPENDICULAR; its end moves to (19.81, 25.16)",
-  "sn152-parallel": "a separate line about 1.5° off parallel gets no PARALLEL, and no constraint at all (its slope 0.514 against 0.513)",
+  "sn152-perpendicular": "the second line from the first line's end, 2\u00b0 off perpendicular, gets COINCIDENT and PERPENDICULAR; its end moves to (19.81, 25.16)",
+  "sn152-parallel": "a separate line about 1.5\u00b0 off parallel gets no PARALLEL, and no constraint at all (its slope 0.514 against 0.513)",
   "sn152-near-horizontal": "all three lines (rises of 0.8, 1.6 and 3.2 mm over 30 mm in the sketch) come out HORIZONTAL; the view is the default isometric one, so the on-screen angles are not the sketch angles",
   "sn152-align": "a start 0.8 mm right of the line end's x is not aligned to it: (25.80, 20.30), the line HORIZONTAL only",
   "sn152-rect-corner": "the rectangle's corner snaps onto the line's end (24.98, 5.11); its bottom edge runs on from the line: 5 COINCIDENT, 2 HORIZONTAL, 2 PARALLEL, 1 PERPENDICULAR",
@@ -16,6 +16,16 @@
   "te150d-perp-p1": "the only vertical line gets PERPENDICULAR (to the horizontal line)",
   "te150d-perp-p2": "the first vertical line (x 10) gets PERPENDICULAR; the second (x 30) gets VERTICAL, the hover on (30, -25) before it changing nothing",
   "te150d-perp-p3": "the unrelated line gets no constraint; the vertical line (x 10) drawn after it gets PERPENDICULAR",
-  "te150d-perp-p4": "the first vertical line gets PERPENDICULAR; after the click on the horizontal line and Esc, the second gets VERTICAL"
+  "te150d-perp-p4": "the first vertical line gets PERPENDICULAR; after the click on the horizontal line and Esc, the second gets VERTICAL",
+  "sn187-origin": "the line started at (0.8, 0.6) snaps onto the origin: it starts at (0, 0) with one COINCIDENT.",
+  "sn187-arc-end": "the line started at (30.8, 10.6) snaps onto the arc's end (30, 10): one COINCIDENT.",
+  "sn187-arc-centre": "the line started at (20.8, 5.3) snaps onto the arc's centre (20.1, 5.0): one COINCIDENT.",
+  "sn187-arc-top": "the line started at (20.8, 16.6) snaps onto the arc's midpoint (20.1, 16.1): a MIDPOINT, not a COINCIDENT on the arc.",
+  "sn187-ellipse-centre": "the line started at (20.8, 15.6) snaps onto the ellipse's centre (20.1, 15.0): a COINCIDENT (the HORIZONTAL is the ellipse's own axis).",
+  "sn187-point": "the line started at (20.8, 20.6) snaps onto the Point (20.1, 20.2): one COINCIDENT.",
+  "sn187-intersection": "the line started at (25.8, 20.6) by the crossing (25, 20) takes a MIDPOINT of one crossing line (the crossing is both lines' midpoint), not two COINCIDENTs; drawn straight up it adds VERTICAL.",
+  "sn187-shift-no-snap": "with Shift held the line starts where clicked, (30.8, 10.6), not on the end (30, 10): no constraint (the HORIZONTAL is the first line's).",
+  "sn187-tangent-from-arc": "the line from the arc's end to about 1 degree off its tangent is pulled onto the tangent: COINCIDENT + TANGENT, its end moves from (39.8, -7.4) to (39.1, -7.7).",
+  "sn187-spline-end": "the line started at (40.8, 10.6) snaps onto the spline's end (40, 10): a COINCIDENT (the other two are the spline's own)."
  }
 }
