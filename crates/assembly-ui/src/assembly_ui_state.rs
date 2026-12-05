@@ -327,11 +327,13 @@ impl AssemblyView {
         // asm-insert-place-twice-ok s3), then where it follows the pointer (asm41-insert-drop-fastened s6).
         let identity = Placement { translation: [0.0; 3], rotation: [0.0, 0.0, 0.0, 1.0] };
         let on_pointer = |i: &noshape_model::assembly::Instance| (!self.ui.place_moved && self.placing.as_ref().is_some_and(|ids| ids.contains(&i.id))).then_some(&identity);
-        // (A suppressed instance isn't among them: live asm43-suppress s3.)
+        // (A suppressed instance isn't among them, nor a suppressed pattern's copy: live asm43-suppress s3,
+        // rp133-suppress s24.)
+        let copy_off = |i: &noshape_model::assembly::Instance| asm.patterns.iter().any(|p| p.suppressed && p.generated.iter().any(|g| g.instance == i.id));
         let instances: Vec<Value> = asm
             .instances
             .iter()
-            .filter(|i| !i.suppressed)
+            .filter(|i| !i.suppressed && !copy_off(i))
             .map(|i| {
                 let at = on_pointer(i).or_else(|| placed.get(&i.id)).unwrap_or(&i.placement);
                 // Where an exploded view shows it (live ex135: a held explode drag, the step after it).

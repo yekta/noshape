@@ -974,8 +974,9 @@ impl AssemblyView {
         }
         // A pattern dialog previews its pattern while open (live qa5 6: the
         // pattern's copies appear as soon as it opens; qa5 A8).
+        // A Replicate with no scope or no match shows no copies (live rp133-reedit-individual s26).
         if let Some(s) = &self.pattern
-            && let Ok(pat) = self.pattern_from_session(s, cx)
+            && let Some(pat) = self.pattern_from_session(s, cx).ok().or_else(|| self.unscoped_replicate(s, cx))
         {
             let id = pat.id;
             match asm.patterns.iter().position(|p| p.id == id) {
@@ -983,8 +984,10 @@ impl AssemblyView {
                 None => asm.patterns.push(pat.clone()),
             }
             if s.kind.matched() {
-                if let Ok(t) = analysis::matched_targets(&self.result, &asm, &pat, &self.units(cx)) {
-                    asm.sync_matched_pattern(id, t);
+                match analysis::matched_targets(&self.result, &asm, &pat, &self.units(cx)) {
+                    Ok(t) => asm.sync_matched_pattern(id, t),
+                    Err(_) if s.kind == PatternDialogKind::Replicate => asm.sync_matched_pattern(id, Vec::new()),
+                    Err(_) => {}
                 }
             } else {
                 asm.sync_pattern(id);
@@ -8194,7 +8197,9 @@ impl AssemblyView {
                 } else if let Some(m) = this.selected_mate {
                     this.delete_mate(m, cx);
                 } else {
-                    let ids = this.selected.clone();
+                    // A pattern's or Replicate's copy stays, selected (live rp133-delete-copy s25).
+                    let copies: Vec<InstanceId> = this.assembly(cx).map(|a| a.patterns.iter().flat_map(|p| p.generated.iter().map(|g| g.instance)).collect()).unwrap_or_default();
+                    let ids = this.selected.iter().copied().filter(|i| !copies.contains(i)).collect();
                     this.delete_instances(ids, cx);
                 }
             }))

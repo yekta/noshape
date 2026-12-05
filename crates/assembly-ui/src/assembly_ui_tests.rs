@@ -1335,6 +1335,53 @@ fn an_open_replicate_dialog_stops_evaluating_once_its_preview_is_in(cx: &mut Tes
     assert_eq!(preview, Some(Ok(1)), "the preview's match");
 }
 
+/// A pinned Replicate (Part 2 on Part 1's top, scope Part 1): its one copy.
+fn replicated_document(cx: &mut TestAppContext, name: &str) -> std::path::PathBuf {
+    two_parts_document(cx, name, |ctx| {
+        let face = |ctx: &mut Ctx, instance: &str, z: f64| call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": instance, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+        let (top, bottom) = (face(ctx, "Part 1 <1>", 1.0), face(ctx, "Part 2 <1>", -1.0));
+        call(ctx, "assembly_mate_connector", json!({ "tab": "Assembly 1", "on": { "instance": "Part 1 <1>", "entity": top } }));
+        call(ctx, "assembly_mate", json!({ "tab": "Assembly 1", "type": "fastened", "a": { "instance": "Part 2 <1>", "entity": bottom }, "b": { "connector": "Mate connector 1" } }));
+        call(ctx, "assembly_pattern", json!({ "tab": "Assembly 1", "kind": "replicate", "seeds": ["Part 2 <1>"], "scope_refs": [{ "instance": "Part 1 <1>" }] }));
+    })
+}
+
+/// Live rp133-delete-copy s25: Delete with a Replicate's copy selected leaves it, still selected; rp133-suppress s24:
+/// a suppressed Replicate's copies leave the instances.
+#[gpui::test]
+fn a_replicates_copy_stays_on_delete_and_goes_when_suppressed(cx: &mut TestAppContext) {
+    let path = replicated_document(cx, "replicate-copy-delete");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let copy = cx.update(|cx| view.read(cx).assembly(cx).unwrap().patterns[0].generated[0].instance);
+    cx.update(|cx| view.update(cx, |v, _| v.selected = vec![copy]));
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| w.dispatch_action(Box::new(crate::actions::DeleteSelection), cx)).unwrap();
+    cx.run_until_parked();
+    let (count, selected) = cx.update(|cx| (view.read(cx).assembly(cx).unwrap().instances.len(), view.read(cx).selected.clone()));
+    assert_eq!((count, selected), (3, vec![copy]));
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Suppress Replicate 1", cx, |a| a.patterns[0].suppressed = true)));
+    let names: Vec<String> = cx.update(|cx| view.read(cx).ui_state(cx))["assembly"]["instances"].as_array().unwrap().iter().map(|i| i["name"].as_str().unwrap().to_string()).collect();
+    assert_eq!(names, ["Part 1 <1>", "Part 2 <1>"]);
+}
+
+/// Live rp133-reedit-individual s26: a re-edited Replicate whose scope is cleared (another match mode) shows no copies.
+#[gpui::test]
+fn a_reedited_replicate_without_its_scope_previews_no_copies(cx: &mut TestAppContext) {
+    let path = replicated_document(cx, "replicate-reedit-unscoped");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let pat = v.assembly(cx).unwrap().patterns[0].clone();
+            v.open_pattern_edit(pat, w, cx);
+        })
+    })
+    .unwrap();
+    let count = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).effective(cx).unwrap().0.instances.len());
+    assert_eq!(count(cx), 3);
+    cx.update(|cx| view.update(cx, |v, _| v.pattern.as_mut().unwrap().scope_refs.clear()));
+    assert_eq!(count(cx), 2);
+}
+
 /// Live mistake-asm-mate-connector-realign-edge s11 (ASM-MISTAKE-ERRORS): a connector realigned onto another instance
 /// is red, and its row's tooltip is live's flyout: the error, then "On entity", "Realign", "Move".
 #[gpui::test]

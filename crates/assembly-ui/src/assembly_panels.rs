@@ -1655,7 +1655,7 @@ impl AssemblyView {
 
     /// A Replicate with its seed and mate but no target scope: ✓ adds it in error (live mistake-asm-replicate-features-nothing,
     /// "A target scope must be selected.").
-    fn unscoped_replicate(&self, s: &PatternSession, cx: &App) -> Option<InstancePattern> {
+    pub(super) fn unscoped_replicate(&self, s: &PatternSession, cx: &App) -> Option<InstancePattern> {
         let asm = self.assembly(cx)?;
         let mate = s.mate.filter(|_| s.kind == PatternDialogKind::Replicate && s.scope_refs.is_empty() && !s.seeds.is_empty())?;
         let generated = s.editing.and_then(|id| asm.pattern(id)).map(|p| p.generated.clone()).unwrap_or_default();
