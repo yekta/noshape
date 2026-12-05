@@ -1471,6 +1471,9 @@ fn network_drive_reads_never_run_through_a_commit() {
     let path = dir.file("doc.noshape");
     force_volume(&path, Some(Volume::Network("//nas/projects".into())));
     let (mut doc, main) = new_doc(&dir);
+    // Big enough that a commit writes many pages; both values start with the same 8 bytes in every commit.
+    let value = |i: u32| format!("v{i:07}").into_bytes().into_iter().chain((0..200_000u32).map(|k| (k * 7 + i) as u8)).collect::<Vec<u8>>();
+    doc.commit(main, &[set("tab/a", &value(0)), set("tab/b", &value(0))], "Edit").unwrap();
     let reader = Document::open_read_only(&path).unwrap();
     let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let reading = {
@@ -1486,9 +1489,8 @@ fn network_drive_reads_never_run_through_a_commit() {
         })
     };
     let mut last = None;
-    for i in 0..40 {
-        // Big enough that a commit writes many pages.
-        let v = format!("v{i:07}").into_bytes().into_iter().chain((0..200_000u32).map(|k| (k * 7 + i) as u8)).collect::<Vec<u8>>();
+    for i in 1..40 {
+        let v = value(i);
         last = Some(doc.commit(main, &[set("tab/a", &v), set("tab/b", &v)], "Edit").unwrap());
     }
     stop.store(true, std::sync::atomic::Ordering::Relaxed);
