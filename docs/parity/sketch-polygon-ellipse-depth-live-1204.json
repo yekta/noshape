@@ -33,6 +33,20 @@
   "pg191-ipoly-mod-a-delete": "mod+a selects nothing (selection 0, as in sketch-mod-a on 11-28); Delete then removes nothing.",
   "pg191-ell-mod-a-delete": "mod+a selects nothing; Delete then removes nothing.",
   "pg191-ellarc-delete": "the click at (0, 8) selects one sketch entity (IF, the arc's minor-axis point at (0, 8.12) by its position); Delete clears the selection and removes nothing: the arc and its 4 constraints stay.",
-  "pg191-ipoly-circle-drag": "hovering at (7.07, 7.07) on the construction circle (r 10.19) highlights nothing, and the drag to (10, 10) changes nothing."
+  "pg191-ipoly-circle-drag": "hovering at (7.07, 7.07) on the construction circle (r 10.19) highlights nothing, and the drag to (10, 10) changes nothing.",
+  "pg205-ipoly-count-8": "8 typed gives an octagon round the construction circle r 10.19 (sides tangent, the right side vertical at x 10.19 from y -4.22 to 4.22), with 2 CIRCULAR_PATTERN, 3 COINCIDENT, HORIZONTAL, MIDPOINT, TANGENT.",
+  "pg205-cpoly-count-5": "5 typed gives a pentagon with its corners on the construction circle r 10.19, one corner at the click (10.19, 0), the left side vertical at x -8.24 (corners (3.15, +-9.69), (-8.24, +-5.99)); 2 CIRCULAR_PATTERN, 4 COINCIDENT, HORIZONTAL (seed end to the Origin).",
+  "pg205-ipoly-rotated": "the corner click at 45 deg turns the hexagon: its construction point (side midpoint) at (7.16, 7.30) on the circle r 10.22, sides tangent; no HORIZONTAL (2 CIRCULAR_PATTERN, 3 COINCIDENT, MIDPOINT, TANGENT).",
+  "pg205-ipoly-q-side": "the pick at (7.64, 4.41) is inside the hexagon (its sides are tangent to the circle r 10.19, right side at x 10.19), so q changed nothing: all sides stay solid. See pg205-ipoly-q-side2.",
+  "pg205-ipoly-dim-vertex": "(10.19, 0) is the hexagon's construction point (the right side's midpoint), so the dimension is centre to side midpoint; 15 typed grows it: circle r 15, right side x 15 from y -8.66 to 8.66, corners (0, +-17.32); LINEAR 15 with expression 15 mm.",
+  "pg205-ipoly-count-before-corner": "with only the centre clicked, typing 5 and Enter does nothing visible (no focus, nothing placed); Escape ends the tool and the sketch stays empty.",
+  "pg205-ell-dim": "the Dimension pick on the ellipse at its major vertex (35, 15), placed at (42, 20), adds a MINOR_DIAMETER (kept after OK and reopen); the ellipse is unchanged (major 15.15, minor 7.16).",
+  "pg205-ell-rotated": "the major click at (30, 25) turns the ellipse: major vector (9.91, 10.19) from the centre (20.10, 15.01), minor 7.20; no constraint at all (no HORIZONTAL).",
+  "pg205-ell-minor-larger": "the axes don't swap and the minor isn't capped: major (9.91, 0), minor 15.15 (longer than the major), HORIZONTAL.",
+  "pg205-ell-tangent-line": "Tangent moves the ellipse, not the line: the centre goes from (20.10, 15.01) to (19.36, 22.78) so its top touches the line (0, 28.22)-(40.20, 32.08); axes kept; TANGENT added.",
+  "pg205-ell-origin": "a centre click on the Origin gives COINCIDENT with it plus HORIZONTAL: centre (0, 0), major 15.15, minor 7.02.",
+  "pg205-ellarc-other-way": "the arc runs from (0, 8.12) to (0, -8.12) about the centre on the Origin (major 20.10, minor 8.12) with COINCIDENT, HORIZONTAL and 2 VERTICAL; the stored params (pg205-ellarc-other-way2) show the left half.",
+  "pg205-ipoly-q-side2": "the pick at (10.19, 3) on the right side selects the construction circle (it touches that side at (10.19, 0)), so q turns the circle solid; all 6 sides stay solid; kept after OK and reopen.",
+  "pg205-ellarc-other-way2": "the left half comes out: stored as BTCurveGeometryEllipse (radius 20.10, minor 8.12, centre (0, 0), clockwise true), startParam 3pi/2 to endParam pi/2, i.e. counter-clockwise from (0, 8.12) through (-20.10, 0) to (0, -8.12), as ea167's quarter went left; COINCIDENT, HORIZONTAL, 2 VERTICAL."
  }
 }
