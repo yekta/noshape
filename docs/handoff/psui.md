@@ -32,32 +32,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-60 (12-05 08:42)
+## RESUME HERE: NOW-61 (12-05 10:3x)
 FIRST (P0, lead 08:41): Windows CI on bcfccbca94 (has the stale-pick fix ed1d4f97ce) still fails the arc-reach test, now
 "arc side 1 5.89 px at [502, 384]: ours [], live true" (nothing picked; before it was Plane(Top)). Log
-/tmp/lead/win-bcf.log (local). Next: dispatch ci.yml on my branch (as before) running that test alone on Windows with
-pick logging, to see what the GPU pick returns there.
+/tmp/lead/win-bcf.log. Not a hang (no 60 s warning), so the pick came back empty. Debug run dispatched 10:15: branch
+psui-wci-arc (worktree /root/projects/noshape-wt/psui-wci, off main f23de8352f; NOT for main): ci.yml Windows only,
+ci-os.yml runs just a_shown_sketch_curve_reaches_6_75_px + a_click_after_a_camera_move with --nocapture, viewport.rs
+eprintln "PICKDBG" in click_at / on_pick (re-ask reason, ids within 8 device px: count, class, priority, exact distance).
+Run https://github.com/yekta/noshape/actions/runs/47508426139: `gh run view 47508426139 --log | grep PICKDBG`.
+Delete the branch and worktree after.
 
-In flight (worktree /root/projects/noshape-wt/psui, not landed):
-- 838716e7a7 committed: fa113 s8, a face clicked with the face Appearance dialog open goes in/out of its faces
-  (appearance_takes_picks after a viewport Click/BoxSelect) and Undo turns on (AppearanceEdit::undoable, initial_target).
-  Test a_face_clicked_with_the_appearance_dialog_open_changes_its_faces passes, fails without the change.
-- UNCOMMITTED crates/assembly/src/assembly/eval.rs mate_limits skips a crossed min > max pair (pl134/sl134-limits-
-  inverted s22: live keeps the pose; ours moved -45 -> -50) + test crossed_limits_leave_the_part_where_it_was in
-  assembly_ui_tests.rs. The test FAILS with it (08:43): Revolute min 30 Enter -> 30 deg, max 10 Enter -> 0 deg (the
-  dropped limits send it home), live keeps the pose. Needs "crossed limits keep the last pose" instead (not skipping);
-  rework before committing.
+Queued: 504f20e0 (10:2x): 838716e7a7 fa113 s8 (Appearance face click toggles faces, Undo on) + b8ebf86b68 crossed mate
+limits keep the preview's pose (assembly_view.rs: a crossed pair's hold value = the last solved mate value; the preview
+held new-mate free values at 0, so Planar X jumped -45 -> -50). Test crossed_limits_leave_the_part_where_it_was (Planar
+x 5/-5 + Revolute rz 30/10) fails without it.
+
+In flight (worktree /root/projects/noshape-wt/psui):
 - UNCOMMITTED tools/ui-parity/run.py live_pointer_from: a key step's pointer.at is ignored when focus tag is "iframe"
   (drawings: the recorder's top-window mousemove never sees moves inside the iframe; dp142-tol-back-none s14 jumped to
   live's stale (830,33) navbar point and our palette closed on the >100 px check, backtrace r96: close_palette from
   DrawingEditor::on_mouse_move). 177 takes change start points (list /root/psui-scratch/list-iframe.txt; vibex9
   ~/tmp/psui/list-if0..2.txt). r97 (log /root/psui-scratch/r97.log, out ~/tmp/psui/r63-if0..2 on vibex9) replays them;
   compare per take with qa's last scores before committing.
-- cf137 test verified: fails without the fix (focus "field").
-- lf115-surface-normal s7: live nondeterministic (lfq-thin-one-t1 vs -t2, same action 3 min apart: Profiles vs none;
-  sw93 Solid tab split too): no change; tell the lead.
-- tg166-tag-reedit / -transform-rolled-back s1: live opens Tag as Form after earlier takes picked Form (carry-over).
-  Asked live: REQUESTS TAG-TYPE-REMEMBERED (08:37).
+- lf115-surface-normal s7: live nondeterministic (lfq-thin-one-t1 vs -t2: Profiles vs none): no change.
+- tg166 s1: live carry-over (Tag opens as Form after earlier takes): REQUESTS TAG-TYPE-REMEMBERED (08:37).
+- de49-offset-thicken s15 (live Offset surface opens 2 mm, ours 5): looks like a carried-over value too; not changed.
 - vibex8 disk hit 100% 07:50; I cleared my own incremental + 6 test binaries; told the lead.
 
 QUEUED 2551d2ac (13 commits: + 9c80bee7a7 cf137-switch-dialog-open, the state reporter checks the config select's
@@ -86,4 +85,4 @@ Open:
   10 others Heal): told the lead, no change.
 - fa143-r-neg s5 (live focus none right after the menu click, field 1.5 s later): timing, low.
 Then: rerun q6a + q6b (r65 10 q6a / q6b on vibex9) after the land; r95 q6b was 6/23, 527/577 before these fixes.
-Older: pl134/sl134 s22 pose, fa113 face-click toggle, tg166 s1 focus, lf115, cs105, cfg46.
+Older: cs105, cfg46.
