@@ -7936,7 +7936,8 @@ impl PartStudioView {
             // dialog's own info for as long as it reports it (live
             // plane-line-angle: 12 s, through an edit and its regeneration).
             let key = (st, msg.clone());
-            let dialogs = msg == NO_SKETCH_PLANE_BUBBLE || self.ui.dialog_info.as_ref() == Some(&msg) || crate::doc_model::notice_stays_until_closed(&msg);
+            // (Zoom to window's prompt stays while the mode is armed: live vw388-zoom-window, 3 s on and still there.)
+            let dialogs = msg == NO_SKETCH_PLANE_BUBBLE || msg == behaviors::ZOOM_WINDOW_PROMPT || self.ui.dialog_info.as_ref() == Some(&msg) || crate::doc_model::notice_stays_until_closed(&msg);
             if st == FeatureStatus::Info && !dialogs && self.ui.message_timed.as_ref() != Some(&key) {
                 self.ui.message_timed = Some(key.clone());
                 // A notice with a link stays as long as it says (live 2351: Merge ≈ 35 s; ws-1118: Deleted workspace ≈ 30 s).
@@ -8899,6 +8900,8 @@ impl Render for PartStudioView {
                     return;
                 }
                 if this.ui.material_panel.take().is_some() {
+                    // The S toolbar typing opened goes with it (live pl383-material-search s15).
+                    this.ui.mini_toolbar = None;
                     cx.notify();
                     return;
                 }

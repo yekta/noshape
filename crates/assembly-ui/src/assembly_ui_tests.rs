@@ -250,6 +250,33 @@ fn a_mate_gets_its_heads_up_check_after_the_second_pick(cx: &mut TestAppContext)
     .unwrap();
 }
 
+/// Live asm371-chip-x-repick: a new Fastened with both connectors, one chip's × keeps ✓ enabled; a repick on the
+/// other connector's instance leaves it enabled and ✓ makes the mate in error.
+#[gpui::test]
+fn a_complete_new_mate_keeps_its_check_after_a_chip_x(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "mate-chip-x");
+    let ok = |v: &AssemblyView, cx: &gpui_kit::App| v.ui_state(cx)["dialog"]["ok"].clone();
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Fastened, w, cx);
+            let (a, b) = (face_connector(v, "Part 2 <1>", true, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.deliver_connector(a, w, cx);
+            assert_eq!(ok(v, cx), json!("disabled"), "one pick");
+            v.deliver_connector(b, w, cx);
+            let dialog = v.mate.as_ref().unwrap().dialog.clone();
+            dialog.update(cx, |d, cx| d.clear_slot(0, cx));
+            assert_eq!(ok(v, cx), json!("enabled"), "after the ×");
+            v.deliver_connector(face_connector(v, "Part 1 <1>", false, cx), w, cx);
+            assert!(dialog.read(cx).same_instance() && !dialog.read(cx).accept_pale(cx));
+            assert_eq!(ok(v, cx), json!("enabled"), "both on Part 1");
+            v.accept_mate(w, cx);
+            assert!(v.mate.is_none(), "✓ closes the dialog");
+            assert_eq!(v.assembly(cx).unwrap().mates.len(), 1);
+        });
+    })
+    .unwrap();
+}
+
 /// Live B373 hs373-asm-preselected: the pin clicked, then Fastened opened: the selection goes (0) and the dialog opens
 /// empty, the instance not taken as a pick.
 #[gpui::test]

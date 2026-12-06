@@ -552,6 +552,23 @@ fn esc_in_a_tab_rename_keeps_the_name(cx: &mut TestAppContext) {
     }
 }
 
+/// Live tab378-rename-escape s21: Enter on an emptied name keeps the field open, empty, with "Tab name cannot be
+/// empty."; the name is kept.
+#[gpui::test]
+fn enter_on_an_empty_tab_name_keeps_the_field(cx: &mut TestAppContext) {
+    let (w, ws, [_, a, ..]) = workspace(cx, "tab-rename-empty");
+    let name = |cx: &mut TestAppContext| ws.read_with(cx, |ws, cx| ws.doc.read(cx).session.doc.tab(a).map(|t| t.name.clone()));
+    let before = name(cx);
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.start_tab_rename(a, window, cx))).unwrap();
+    draw(cx, w);
+    let mut vcx = VisualTestContext::from_window(w, cx);
+    vcx.simulate_keystrokes("backspace enter");
+    draw(cx, w);
+    assert_eq!(ws.read_with(cx, |ws, _| ws.tab_drag_and_rename().1), Some(a), "still renaming");
+    assert_eq!(ws.read_with(cx, |ws, _| ws.toast().map(|t| t.1.clone())), Some("Tab name cannot be empty.".into()));
+    assert_eq!(name(cx), before, "the name kept");
+}
+
 /// Live ws-1118 r0: ☰ › Restore deleted workspaces… lists a deleted workspace under Name | Deleted by | Deleted at, the
 /// time it was deleted kept.
 #[gpui::test]

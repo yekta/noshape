@@ -119,6 +119,10 @@ def remembered_export(seed):
         own = seed if fmt == f else seed.get(f)
         if own:
             out[f.lower()] = version(own, f)
+    for f in ("GLTF", "GLB"):
+        own = seed if fmt == f else seed.get(f) or {}
+        if "Compress" in own:
+            out[f.lower() + "_compress"] = bool(own["Compress"])
     return out
 
 
@@ -1707,6 +1711,34 @@ def unnamed_at_open(a, b, at_tool):
         f["dialog"] = t
 
 
+def steps_after_split(live, steps):
+    """The steps from a Split's ✓ on: live's recorder keeps the owner names parts had before the Split renamed them
+    (live core/split-names-1206: the tool, "Part 1" in the Parts list, read as "Part 2"; sp209-split-twice s29)."""
+    out, split, prev = set(), False, live.get("start")
+    for s in steps:
+        do = s.get("do") if isinstance(s.get("do"), dict) else {}
+        on = do.get("on") if isinstance(do.get("on"), dict) else {}
+        title = str(((prev or {}).get("dialog") or {}).get("title") or "")
+        ok = (do.get("do") == "click" and on.get("button") == "ok") or (do.get("do") == "key" and do.get("key") == "Enter")
+        split = split or (ok and re.fullmatch(r"Split \d+", title) is not None)
+        if split:
+            out.add(f"step {s.get('step')}")
+        prev = s.get("state") if "state" in s else prev
+    return out
+
+
+def unowned_selection(a, b):
+    """The selection's items compared by kind, their owners blanked (see steps_after_split)."""
+    for side in (a, b):
+        if not isinstance(side, dict) or side.get("selection") is None:
+            continue
+        side["selection"] = sel = json.loads(json.dumps(side["selection"]))
+        items = sel.get("items") if isinstance(sel, dict) else sel
+        for it in items if isinstance(items, list) else []:
+            if isinstance(it, dict) and "owner" in it:
+                it["owner"] = None
+
+
 def created_feature_owner(a, b):
     """A feature picked in the list that the take created: live's reader names no owner for it (its names come from the
     document as opened: mistake-extrude-open-sketch s12, mistake-sketch-gap-profile-extrude s13; features there before
@@ -2212,6 +2244,7 @@ def compare(live, ours, whole_document=True):
         if on_field:
             field_late[f"step {s.get('step')}"] = on_field
     tool_clicks = {f"step {s.get('step')}" for s in steps if isinstance(s.get("do"), dict) and s["do"].get("do") == "click" and isinstance(s["do"].get("on"), dict) and "tool" in s["do"]["on"]}
+    after_split = steps_after_split(live, steps)
     # (A drag's free end too: hist25-ver-history-entries drags a circle's centre to a sketch_point.)
     free_clicks = any(isinstance((st.get("do") or {}).get(k), dict) and "sketch_point" in st["do"][k] for st in steps for k in ("on", "to"))
     plane_normal = sketch_plane_normal(steps)
@@ -2330,6 +2363,8 @@ def compare(live, ours, whole_document=True):
         button_focused(a, b, name in button_late)
         unnamed_at_open(a, b, name in tool_clicks)
         created_feature_owner(a, b)
+        if name in after_split:
+            unowned_selection(a, b)
         # A native <select> picked from: live's pointer stays on it and its title (the picked value) shows as a
         # tooltip; ours' pointer is on the list's row it picked (ver-filter-tab).
         pick = ((step or {}).get("on") or {}).get("pick") if isinstance(step, dict) else None

@@ -1,5 +1,6 @@
 {
  "name": "er387-rollback-above",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "about": "block (40x30x10; Sketch 1, Extrude 1): failing Fillet 1 \u2713; drag the rollback bar to just below Extrude 1 (above the failure): the rows and message; then roll to end from Fillet 1's menu. Live: The r 20 mm Fillet does not fail, because Allow edge overflow is on by default, so this records a rollback over a good feature. Dragging the rollback bar to below Extrude 1 gives the Fillet 1 row state rolled-back (class not-computed). Its hover shows only the name. Its right-click menu is Rename, Add selection to folder\u2026, Suppress, Dynamic suppression, Add comment, Roll to here, Roll to end, Delete (no Edit\u2026). Roll to end recomputes Fillet 1.",
  "area": "errors",
  "source": "live: errors and messages, batch 387, 2026-12-06",

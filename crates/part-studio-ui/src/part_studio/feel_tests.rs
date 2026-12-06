@@ -1070,7 +1070,8 @@ fn a_click_beside_an_open_context_menu_only_closes_it(cx: &mut TestAppContext) {
     vcx.simulate_mouse_up(at, gpui_kit::MouseButton::Right, Modifiers::default());
     pointer.settle(cx, &view);
     let opened = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|m| m.0));
-    // Live sketch-used-ctrl-multiselect s81-s84: a Ctrl+click beside it opens the menu there instead, selecting nothing.
+    // Live sv382-ctrl-toggle s15: on the model a Ctrl+click beside it only closes it, selecting nothing (in a sketch it
+    // opens the menu there: sketch-used-ctrl-multiselect s81-s84).
     let at_plane = pointer.window_point(cx, plane_spot);
     let ctrl = Modifiers { control: true, ..Default::default() };
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
@@ -1078,7 +1079,7 @@ fn a_click_beside_an_open_context_menu_only_closes_it(cx: &mut TestAppContext) {
     vcx.simulate_mouse_up(at_plane, gpui_kit::MouseButton::Left, ctrl);
     pointer.settle(cx, &view);
     let (moved, selected) = cx.update(|cx| (view.read(cx).context_menu.as_ref().map(|m| m.0), view.read(cx).selection.clone()));
-    assert!(opened.is_some() && moved.is_some() && moved != opened && selected.is_empty(), "a Ctrl+click beside the face's menu ({opened:?}): menu at {moved:?}, selection {selected:?}");
+    assert!(opened.is_some() && moved.is_none() && selected.is_empty(), "a Ctrl+click beside the face's menu ({opened:?}): menu at {moved:?}, selection {selected:?}");
     cx.update(|cx| view.update(cx, |v, cx| v.close_context_menu(cx)));
     pointer.move_to(cx, &view, face_at);
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);

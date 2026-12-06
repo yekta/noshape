@@ -1059,7 +1059,7 @@ fn a_tags_sketch_profile_takes_a_faces_feature_beside_its_sketch(cx: &mut TestAp
 
 /// Live pl383-rename-dblclick s7 and pl383-material-search s6: S over the Parts list opens the shortcut toolbar at the
 /// pointer (over the toolbar above the graphics it doesn't), and with the Material dialog open Shift+S opens it too
-/// instead of a sketch.
+/// instead of a sketch; Escape closes the dialog and the toolbar together.
 #[gpui::test]
 fn s_opens_the_shortcut_toolbar_over_the_lists_and_in_the_material_dialog(cx: &mut TestAppContext) {
     let doc = serde_json::json!({ "units": "mm", "features": [
@@ -1093,6 +1093,10 @@ fn s_opens_the_shortcut_toolbar_over_the_lists_and_in_the_material_dialog(cx: &m
     .unwrap();
     let (bar, sketch) = key(cx, gpui_kit::point(origin.x + px(300.), origin.y + px(300.)), Box::new(crate::actions::NewSketch));
     assert_eq!((bar.is_some(), sketch), (true, false), "Shift+S with the Material dialog open: (toolbar, sketch)");
+    // Live pl383-material-search s15: Escape closes the Material dialog and the S toolbar with it.
+    let (bar, _) = key(cx, gpui_kit::point(origin.x + px(300.), origin.y + px(300.)), Box::new(crate::actions::Cancel));
+    let panel = cx.update(|cx| view.read(cx).ui.material_panel.is_some());
+    assert_eq!((panel, bar.is_some()), (false, false), "Escape: (Material dialog, toolbar)");
 }
 
 /// Live tg216-form-remove-same s12, tg219-switch-purpose s11, tg219-two-tags s25: the edited Tag's row isn't lit when

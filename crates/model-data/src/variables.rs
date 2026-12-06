@@ -666,6 +666,48 @@ fn names_at(doc: &crate::Document, studio: TabId, visiting: &mut Vec<TabId>, out
     visiting.pop();
 }
 
+/// The variables a Variable Studio passes on from the tables inserted into it and doesn't define itself, in table
+/// order (live vi145-vs-chain: a Part Studio's table of Variable Studio 2 lists Variable Studio 1's height and count
+/// above its own depth and width; width, redefined, only once).
+pub fn passed_on_variables(doc: &crate::Document, studio: TabId) -> Vec<VariableDef> {
+    let Some(vs) = studio_of(doc, studio) else { return Vec::new() };
+    let mut all = Vec::new();
+    chained_at(doc, studio, &mut Vec::new(), &mut all);
+    all.into_iter().filter(|v| !vs.variables.iter().any(|o| o.name == v.name)).collect()
+}
+
+/// A studio's variables in table order, those of its inserted tables first; a later definition replaces an earlier one
+/// and takes its place.
+fn chained_at(doc: &crate::Document, studio: TabId, visiting: &mut Vec<TabId>, out: &mut Vec<VariableDef>) {
+    let Some(vs) = studio_of(doc, studio) else { return };
+    if visiting.contains(&studio) {
+        return;
+    }
+    visiting.push(studio);
+    let put = |v: VariableDef, out: &mut Vec<VariableDef>| {
+        out.retain(|o| o.name != v.name);
+        out.push(v);
+    };
+    for r in &vs.inserted {
+        let mut inner = Vec::new();
+        match &r.external {
+            Some(e) => {
+                if let Some(ext) = external_document(e) {
+                    chained_at(&ext, r.studio, &mut Vec::new(), &mut inner);
+                }
+            }
+            None => chained_at(doc, r.studio, visiting, &mut inner),
+        }
+        for v in inner.into_iter().filter(|v| r.keep(&v.name)) {
+            put(v, out);
+        }
+    }
+    for v in vs.variables.iter().filter(|v| !v.name.is_empty()) {
+        put(v.clone(), out);
+    }
+    visiting.pop();
+}
+
 /// The evaluation of a Variable Studio's own table (results per row), with
 /// the tables inserted into it in scope.
 pub fn studio_evaluation(doc: &crate::Document, studio: TabId) -> noshape_units::TableEvaluation {
@@ -832,6 +874,17 @@ mod studio_scope_tests {
         let (doc, _, ids) = doc_with(vec![vs(&[("count", "3"), ("height", "20 mm")], false), vs2]);
         assert_eq!(studio_variable_names(&doc, ids[1]), ["depth", "width", "count", "height"]);
         assert_eq!(studio_variable_names(&doc, ids[0]), ["count", "height"]);
+    }
+
+    /// Live vi145-vs-chain s24: Variable Studio 2 passes on Variable Studio 1's rows it doesn't redefine, in order.
+    #[test]
+    fn a_studio_passes_on_its_inserted_studios_variables_it_doesnt_define() {
+        let mut vs2 = vs(&[("depth", "#height / 2"), ("width", "60 mm")], false);
+        vs2.inserted.push(StudioRef::whole(TabId(10)));
+        let (doc, _, ids) = doc_with(vec![vs(&[("width", "40 mm"), ("height", "30 mm"), ("count", "4")], false), vs2]);
+        let names = |vars: Vec<VariableDef>| vars.into_iter().map(|v| v.name).collect::<Vec<_>>();
+        assert_eq!(names(passed_on_variables(&doc, ids[1])), ["height", "count"]);
+        assert!(passed_on_variables(&doc, ids[0]).is_empty());
     }
 
     /// Live mistake-vs-circular s5: a variable sees only the rows above it; `#height` above height is an error.

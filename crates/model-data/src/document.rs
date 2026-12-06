@@ -315,13 +315,18 @@ impl Document {
 
     /// Tabs and folders directly inside `folder` (None: the root), in order.
     pub fn children(&self, folder: Option<TabId>) -> Vec<TabId> {
+        self.children_order().into_iter().filter(|id| self.parent_of(*id) == folder).collect()
+    }
+
+    /// Tabs and folders in display order (tabs missing from the saved order go last).
+    fn children_order(&self) -> Vec<TabId> {
         let mut ids: Vec<TabId> = self.settings.tab_order.iter().copied().filter(|id| self.tab(*id).is_some() || self.is_folder(*id)).collect();
         for t in &self.tabs {
             if !ids.contains(&t.id) {
                 ids.push(t.id);
             }
         }
-        ids.into_iter().filter(|id| self.parent_of(*id) == folder).collect()
+        ids
     }
 
     /// Every tab inside `folder`, at any depth.
@@ -366,6 +371,14 @@ impl Document {
         order.retain(|t| *t != id);
         let at = before.and_then(|b| order.iter().position(|t| *t == b)).unwrap_or(order.len());
         order.insert(at, id);
+    }
+
+    /// Put `id` after every other tab in the order: a tab moved into a folder goes last in it (live
+    /// tab378-move-into-folder-undo: Part Studio 2 dropped on Folder 1 comes after its Part Studio 3).
+    pub fn move_to_end_of_order(&mut self, id: TabId) {
+        let mut order: Vec<TabId> = self.children_order().into_iter().filter(|t| *t != id).collect();
+        order.push(id);
+        self.settings.tab_order = order;
     }
 
     /// Tabs in display order.
@@ -507,5 +520,19 @@ mod folder_tests {
         assert!(!json.contains("folders") && !json.contains("parents"));
         let s: DocumentSettings = serde_json::from_str(&json).unwrap();
         assert!(s.folders.is_empty() && s.parents.is_empty());
+    }
+
+    /// Live tab378-move-into-folder-undo: a tab moved into a folder goes after the tabs already in it, and the root
+    /// keeps its order.
+    #[test]
+    fn a_tab_moved_into_a_folder_goes_last_in_it() {
+        let mut d = Document::new();
+        let (ps, asm) = (d.tabs[0].id, d.tabs[1].id);
+        let f = d.add_folder("Folder 1", None);
+        assert!(d.set_parent(asm, Some(f)));
+        assert!(d.set_parent(ps, Some(f)));
+        d.move_to_end_of_order(ps);
+        assert_eq!(d.children(Some(f)), vec![asm, ps]);
+        assert_eq!(d.children(None), vec![f]);
     }
 }

@@ -13931,3 +13931,20 @@ fn a_fixed_circle_shift_clicked_on_its_rim_joins_the_selection(cx: &mut TestAppC
     let rim = on_screen(cx, &view, DVec2::new(0.048, 0.020));
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone()), vec![free, fixed], "glyphs {glyphs:?}, the rim at {rim:?}");
 }
+
+/// Live vw388-zoom-window: Zoom to window's "Drag to create zoom bounding box." stays while the mode is armed (past
+/// info messages' 5 s) and goes with it.
+#[gpui::test]
+fn zoom_window_prompt_stays_while_armed(cx: &mut TestAppContext) {
+    let (w, v) = part_studio_from(cx, "zoom-window-prompt", None);
+    let prompt = |cx: &mut TestAppContext| v.read_with(cx, |v, _| v.message.as_ref().map(|m| m.1.clone()));
+    v.update(cx, |v, cx| v.toggle_zoom_window(cx));
+    for _ in 0..70 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(100));
+        draw(cx, w);
+    }
+    assert_eq!(prompt(cx).as_deref(), Some(super::super::behaviors::ZOOM_WINDOW_PROMPT), "7 s armed");
+    v.update(cx, |v, cx| v.toggle_zoom_window(cx));
+    draw(cx, w);
+    assert_eq!(prompt(cx), None, "disarmed");
+}

@@ -882,6 +882,11 @@ impl Workspace {
         let sub = cx.subscribe_in(&st, window, move |this: &mut Self, st, ev: &InputEvent, _, cx| {
             if matches!(ev, InputEvent::PressEnter { .. } | InputEvent::Blur) && this.renaming_tab.is_some() {
                 let name = st.read(cx).value().trim().to_string();
+                // Live tab378-rename-escape: Enter on an empty name keeps the field, with Onshape's error.
+                if name.is_empty() && matches!(ev, InputEvent::PressEnter { .. }) {
+                    this.doc.update(cx, |_, cx| cx.emit(DocEvent::Error("Tab name cannot be empty.".into())));
+                    return;
+                }
                 this.renaming_tab = None;
                 if !name.is_empty() {
                     // Live (qa5 TABS5): Ctrl+Z doesn't undo a tab rename.
@@ -1992,6 +1997,9 @@ impl Workspace {
                             }));
                         let menu = if kind == "partstudio" {
                             menu.item(I::new("Show code").on_click(move |_, w, cx| v7.update(cx, |t, cx| t.show_code(id, w, cx))))
+                        } else if kind == "featurestudio" {
+                            // Live tab378-menus-types (12-06): a Feature Studio's Where used… after Properties….
+                            menu.item(I::new("Where used…").on_click(move |_, w, cx| v7.update(cx, |t, cx| t.open_where_used(id, w, cx))))
                         } else {
                             menu
                         };
@@ -3093,7 +3101,9 @@ impl Workspace {
         self.doc.update(cx, |doc, cx| {
             if doc.session.doc.parent_of(id) != folder {
                 doc.edit_document("Move to folder", cx, |d| {
-                    d.set_parent(id, folder);
+                    if d.set_parent(id, folder) && folder.is_some() {
+                        d.move_to_end_of_order(id);
+                    }
                 });
             }
         });

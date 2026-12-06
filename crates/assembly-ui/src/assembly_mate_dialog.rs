@@ -790,10 +790,14 @@ impl MateDialog {
     }
 
     /// The mate ✓ makes: [`Self::to_mate`], or a Tangent with one entity picked, made in error (live
-    /// tangent-one-entity-1123: ✓ enabled after one pick, "Tangent mate needs two entities.").
+    /// tangent-one-entity-1123: ✓ enabled after one pick, "Tangent mate needs two entities."), or an edited mate's
+    /// connectors on one instance, made in error (live asm371-chip-x-repick: Fastened 1 red in the list).
     pub fn to_committed_mate(&self, cx: &App) -> Option<Mate> {
         if let Some(m) = self.to_mate(cx) {
             return Some(m);
+        }
+        if self.touched && self.same_instance() {
+            return self.mate_with(self.a.clone()?, self.b.clone()?, cx);
         }
         let one = self.a.clone().or_else(|| self.b.clone()).filter(|_| self.mate_type == MateType::Tangent)?;
         self.mate_with(one.clone(), one, cx)
@@ -942,9 +946,11 @@ impl MateDialog {
         }
     }
 
-    /// A chip's ×: live rule 6 makes that field the active one, its refill not advancing. On an edited mate it is an
-    /// edit: ✓ stays enabled, the title red "Mate needs two mate connectors." (live qa/mistakes-1125).
+    /// A chip's ×: live rule 6 makes that field the active one, its refill not advancing. On an edited mate, or a new
+    /// one that had all its connectors, it is an edit: ✓ stays enabled, the title red "Mate needs two mate connectors."
+    /// (live qa/mistakes-1125, asm371-chip-x-repick s8).
     pub fn clear_slot(&mut self, field: usize, cx: &mut Context<Self>) {
+        let was_complete = self.connectors_complete();
         // An Undo step too (live mistake-asm-mate-one-connector s8).
         let before = self.pick_state();
         self.picks_undo.push(before);
@@ -952,7 +958,7 @@ impl MateDialog {
         *self.slot_mut(field) = None;
         self.active = Some(field);
         self.advance_disarmed = Some(self.field_of(field));
-        self.touched |= !self.is_new;
+        self.touched |= !self.is_new || was_complete;
         cx.emit(MateDialogEvent::Changed);
         cx.notify();
     }

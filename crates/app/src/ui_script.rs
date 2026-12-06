@@ -179,7 +179,9 @@ fn opens_on_tab() -> Option<String> {
         || ["tabs", "files"].iter().any(|k| start.get(*k).is_some_and(|t| t.as_array().is_some_and(|a| !a.is_empty())))
         || start.get("feature_studio").is_some()
         || start.get("linked").is_some();
-    if let Some(tab) = scenario["steps"].get(0).and_then(|s| s["on"]["doc_tab"].as_str()).filter(|_| !whole) {
+    let first = &scenario["steps"][0];
+    let tab_first = first["on"]["doc_tab"].as_str().filter(|_| !whole);
+    if let Some(tab) = tab_first.filter(|_| first["do"] != "rclick") {
         return Some(tab.to_string());
     }
     // A drawing made before the start's workspaces (`"first": true`, start merge-drawing): a whole document, opening on
@@ -195,6 +197,10 @@ fn opens_on_tab() -> Option<String> {
             d["part"].as_str().unwrap_or("Part 1").to_string()
         };
         return Some(format!("{of} Drawing 1"));
+    }
+    // A right-clicked tab is not opened: live's runner starts on the Part Studio (exp377-asm-tab's Assembly 1 menu).
+    if tab_first.is_some() {
+        return None;
     }
     // Live2's runner opens a Part Studio scenario on the start's Part Studio (its studioOnly, 12-01); the older ones that
     // click an instance (mass-properties-asm-two-instances) were recorded on the assembly.

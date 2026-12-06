@@ -61,6 +61,7 @@ assert "mesh_resolution" not in run.remembered_export({"Format": "STL", "Resolut
 got = run.remembered_export({"Format": "OBJ", "STEP": {"Version": "AP214", "Use latest version": False, "Include derived tolerances in export": True}})
 assert got["step"] == {"version": {"latest": False, "version": 1}, "derived_tolerances": True}, got
 assert run.remembered_export({"Format": "PARASOLID", "Version": "37.1", "Use latest version": False})["parasolid"] == {"latest": False, "version": 1}
+assert run.remembered_export({"Format": "STL", "GLB": {"Resolution": "Fine", "Compress": True}})["glb_compress"] is True, "GLB keeps its own Compress"
 # Live's export toast names the start copy's file as its File name does.
 for live_msg, ours in (("start spline-fillet-asm Copy 1 - Part 1 is being prepared for export. You will receive a notification with its status.", "Part Studio 1 - Part 1"),
                        ("start spline-fillet-asm asm Copy 1 is being prepared for export. You will receive a notification with its status.", "start spline-fillet-asm asm")):
@@ -198,3 +199,12 @@ assert b["list"] is None, b
 a, b = {"dialog": dict(cell), "list": None}, {"dialog": dict(cell), "list": {"kind": "dropdown", "rows": ["Noto Sans"]}}
 run.select_unread(a, b, {"do": "wait"}, "Text height")
 assert b["list"] is not None, b
+
+# sp209-split-twice: from a Split's ✓ on, selection owners aren't compared (live core/split-names-1206).
+split_steps = [{"step": 1, "do": {"do": "click", "on": {"tool": "Split"}}, "state": {"dialog": {"title": "Split 1"}}},
+               {"step": 2, "do": {"do": "click", "on": {"button": "ok"}}, "state": {"dialog": None}},
+               {"step": 3, "do": {"do": "click", "on": {"face": [1, 2, 3]}}, "state": {}}]
+assert run.steps_after_split({"start": {}}, split_steps) == {"step 2", "step 3"}
+sa, sb = {"selection": {"count": 1, "items": [{"kind": "BODY", "owner": "Part 2"}]}}, {"selection": {"count": 1, "items": [{"kind": "BODY", "owner": "Part 1"}]}}
+run.unowned_selection(sa, sb)
+assert sa == sb and sa["selection"]["items"][0] == {"kind": "BODY", "owner": None}

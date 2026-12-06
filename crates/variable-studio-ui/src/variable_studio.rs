@@ -1168,6 +1168,34 @@ impl VariableStudioView {
         let mut place = 0usize;
         // A row not built still has its cells' places named for the ui-parity driver, which scrolls to them.
         let mut ghosts: Vec<(usize, String)> = Vec::new();
+        // In a Part Studio's or Assembly's table, the variables this studio passes on from the tables inserted into it
+        // come first, read-only (live vi145-vs-chain s24).
+        let passed_on = match host_refs.as_ref().map(|(t, _)| t) {
+            Some(crate::variable_insert::InsertTarget::Element(_)) => noshape_model::variables::passed_on_variables(&self.doc.read(cx).session.doc, self.tab),
+            _ => Vec::new(),
+        };
+        for v in passed_on.iter().filter(|v| only.as_ref().is_none_or(|o| o.contains(&v.name))) {
+            place += 1;
+            let kind = kind_label(v.kind.unwrap_or(VarKind::Any));
+            let value = noshape_units::localize(&v.expr.text);
+            if crate::ui_script::active() {
+                drawn.push(serde_json::json!({ "name": v.name, "type": kind, "value": value, "description": v.description }));
+            }
+            let text = |c: usize, t: String| cell_div(c).px(px(7.)).truncate().child(crate::ui::user_text(t));
+            rows.push(
+                h_flex()
+                    .border_l_1()
+                    .border_color(rgb(RULE))
+                    .bg(rgb(0xffffff))
+                    .text_size(px(14.))
+                    .text_color(pal.text_muted)
+                    .child(text(0, v.name.clone()))
+                    .child(text(1, kind.to_string()))
+                    .child(text(2, value))
+                    .child(text(3, v.description.clone()))
+                    .into_any_element(),
+            );
+        }
         for (i, v) in studio.variables.iter().enumerate() {
             if only.as_ref().is_some_and(|o| !o.contains(&v.name)) {
                 continue;

@@ -939,6 +939,7 @@ impl Render for OsMenu {
                     // Ctrl+click is Onshape's context-menu gesture: beside an open context menu it opens the menu there
                     // (live sketch-used-ctrl-multiselect s81-s84: the rows change, the next Ctrl+click lands on a row).
                     if plain_menu && !camera && crate::viewport::is_ctrl_click(e) {
+                        cx.set_global(CtrlPressClosedMenu(Some(e.position)));
                         return;
                     }
                     cx.set_global(PressClosedMenu(Some(e.position)));
@@ -1176,6 +1177,18 @@ pub fn press_closed_menu(position: Point<Pixels>, cx: &mut App) -> bool {
         return true;
     }
     false
+}
+
+/// Where a Ctrl press beside the open context menu last closed it (elements open their menu there; the model's
+/// graphics take nothing from it).
+#[derive(Default)]
+struct CtrlPressClosedMenu(Option<Point<Pixels>>);
+
+impl Global for CtrlPressClosedMenu {}
+
+/// Whether a Ctrl press at `position` just closed an open context menu (beside it).
+pub fn ctrl_press_closed_menu(position: Point<Pixels>, cx: &mut App) -> bool {
+    cx.default_global::<CtrlPressClosedMenu>().0.take() == Some(position)
 }
 
 /// Where the keyboard goes back to when `menu` (or the menu it is a submenu of) closes.

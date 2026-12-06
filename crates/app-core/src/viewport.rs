@@ -2837,6 +2837,12 @@ impl Viewport {
             self.drag = Drag::None;
             return;
         }
+        // A Ctrl+click beside it too, on the model (live sv382-ctrl-toggle s15: the menu closes, the selection stays); a
+        // tool's (the sketch's) opens its menu there.
+        if e.button == MouseButton::Left && crate::os_menu::ctrl_press_closed_menu(e.position, cx) && !self.tool_captures_left {
+            self.drag = Drag::None;
+            return;
+        }
         // A real mouse press: no touch is in progress (the platforms don't
         // emulate presses for touches), so drop any whose end was missed.
         self.touch_ids.clear();

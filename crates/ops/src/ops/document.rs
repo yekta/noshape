@@ -281,7 +281,13 @@ fn tab_move(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         a.opt_str("folder")?.map(|f| find_folder(od.doc(), f, "folder")).transpose()?
     };
     if od.doc().parent_of(id) != target {
-        let moved = od.session.edit_document("Move to folder", |d| d.set_parent(id, target))?;
+        let moved = od.session.edit_document("Move to folder", |d| {
+            let moved = d.set_parent(id, target);
+            if moved && target.is_some() {
+                d.move_to_end_of_order(id);
+            }
+            moved
+        })?;
         if !moved {
             return Err(OpError::invalid("a folder can't go into itself or nest deeper than Onshape allows").with_param("folder"));
         }
