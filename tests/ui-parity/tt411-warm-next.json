@@ -1,0 +1,64 @@
+{
+ "name": "tt411-warm-next",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): hover Extrude 2.5 s, then straight to Revolve 2.5 s, then Sweep 2.5 s (warm neighbours: shown at once?): the tooltip sampler log (ms after the pointer left empty space ~600 ms before the hover; 20 ms samples; the pointer moves are logged too, so delays count from the last move): when it shows, when it expands, its text and look; then the pointer moves away and when it hides. Live: pointer logged: Extrude's tooltip appears 104 ms after the pointer arrives and expands 2.23 s after. Moving on hides it within 30 ms; Revolve's appears 36 ms after the pointer reaches it and expands 2.18 s after; Sweep likewise (28 ms, 2.19 s). Leaving hides it in 128 ms.",
+ "area": "part-studio",
+ "source": "live: tooltips with pointer timing, batch 411, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     219,
+     58
+    ]
+   },
+   "ms": 2500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     253,
+     58
+    ]
+   },
+   "ms": 2500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     287,
+     58
+    ]
+   },
+   "ms": 2500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "name": "tt409-short-hover",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): hover Extrude 300 ms, away 1 s, then Extrude 800 ms, away: the tooltip sampler log (ms after the pointer left empty space ~600 ms before the hover; 20 ms samples): when it shows, when it expands, its text and look; then the pointer moves away and when it hides. Live: a 300 ms hover over Extrude already shows its tooltip (within the 300 ms); it hides when the pointer leaves, before expanding. Back on Extrude about 2.5 s later, the tooltip shows again (75 ms after arrival in tt411) and expands after 2.14 s.",
+ "area": "part-studio",
+ "source": "live: tooltips, batch 409, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     219,
+     58
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     219,
+     58
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 1500
+  }
+ ]
+}

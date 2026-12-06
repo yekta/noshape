@@ -1,0 +1,34 @@
+{
+ "name": "tb408-edge",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): top front edge (20,0,10) selected: toolbar and dropdown rows. Live: with an edge selected, the toolbar and dropdown rows are unchanged: only Undo and Redo are disabled.",
+ "area": "part-studio",
+ "source": "live: Part Studio toolbar, batch 408, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  }
+ ]
+}

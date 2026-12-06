@@ -1,0 +1,37 @@
+{
+ "name": "dc411-tab-active",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): double-click the active Part Studio tab with the real mouse: a rename input focused (value, selected text)?; Escape. Live: double-clicking the active Part Studio tab opens nothing: no rename input, no dialog, and focus stays on the page body. The tab stays active.",
+ "area": "part-studio",
+ "source": "live: double-click retakes, batch 411, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

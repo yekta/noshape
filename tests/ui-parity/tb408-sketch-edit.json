@@ -1,0 +1,150 @@
+{
+ "name": "tb408-sketch-edit",
+ "about": "empty; Sketch on Top, n: the sketch toolbar's tools (disabled?) and every sketch dropdown's rows; then a line (0,0)-(30,0), Escape, the line clicked: tools; Escape twice. Live: in sketch edit the toolbar holds 48 tools: Undo, Redo (disabled), Extrude, Revolve, then the sketch tools (Line, Corner rectangle, Center point circle, 3 point arc, Inscribed polygon, Spline, Point, Text, Use, Construction, Sketch fillet, Trim, Offset, Mirror, Linear pattern, Insert DXF or DWG) and the constraints (Dimension, Coincident, Concentric, Parallel, Tangent, Horizontal, Vertical, Perpendicular, Equal, Midpoint, Normal, Pierce, Symmetric, Fix, Curvature, Flow). Undo is enabled. Dropdown rows: Line, Midpoint line | Corner rectangle, Center point rectangle, Aligned rectangle | Center point circle, 3 point circle, Ellipse | 3 point arc, Tangent arc, Center point arc, Elliptical arc, Conic | Inscribed polygon, Circumscribed polygon | Spline, Bezier, Spline control point | Use, Intersection | Sketch fillet, Sketch chamfer | Trim, Extend, Split | Offset, Slot | Linear pattern, Circular pattern, Transform | Insert DXF or DWG, Insert image. With a sketch line selected, the tools are unchanged.",
+ "area": "part-studio",
+ "source": "live: Part Studio toolbar, batch 408, 2026-12-06",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "sketch"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "line-sel"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

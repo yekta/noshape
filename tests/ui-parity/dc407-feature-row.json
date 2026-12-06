@@ -1,0 +1,64 @@
+{
+ "name": "dc407-feature-row",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): double-click the Extrude 1 row: what opens (dialog, values, selection, rollback)?; Escape. Live: double-clicking the Extrude 1 row opens Extrude 1 for editing. The row is selected and edited, Sketch 1 has the related highlight, the Part 1 row is marked edited, Sketch 1's region is the one selection, and focus is in 'Faces and sketch regions to extrude'. The camera does not move. Escape closes the dialog and clears the selection.",
+ "area": "part-studio",
+ "source": "live: double-click everywhere, batch 407, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 600
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

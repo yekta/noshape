@@ -1,0 +1,38 @@
+{
+ "name": "tb408-dialog-open",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): Extrude open (no selection): toolbar tools disabled while a dialog is open?; Escape. Live: with Extrude open, no tool is disabled (only Undo and Redo) and the Extrude tool shows as active.",
+ "area": "part-studio",
+ "source": "live: Part Studio toolbar, batch 408, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "extrude"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}
