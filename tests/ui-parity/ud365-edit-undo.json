@@ -1,0 +1,102 @@
+{
+ "name": "ud365-edit-undo",
+ "about": "block (40 x 30 x 10, Part 1), f: re-edit Extrude 1, Depth 25, \u2713; Ctrl+Z: depth back to 10 with no dialog open? Ctrl+Y. Live: after the re-edit \u2713 with Depth 25, Ctrl+Z reverts it with no dialog opening (Extrude 1 stays in the list; undo greys out, redo enabled); Ctrl+Y re-applies it.",
+ "area": "part-studio",
+ "source": "live: undo/redo batch 365, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "25"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "redo"
+  }
+ ]
+}

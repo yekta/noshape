@@ -1,0 +1,85 @@
+{
+ "name": "ud365-escape-then-undo",
+ "about": "block (40 x 30 x 10, Part 1), f: Fillet open, an edge picked, Escape (cancelled); then Ctrl+Z: what does it undo (nothing, or Extrude 1)?. Live: Fillet cancelled with Escape leaves no undo step: undo and redo are both greyed out, and Ctrl+Z changes nothing (Sketch 1, Extrude 1, Part 1).",
+ "area": "part-studio",
+ "source": "live: undo/redo batch 365, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ],
+ "remembered": {
+  "fillet": {
+   "": {
+    "blendControlType": "RADIUS"
+   },
+   "length:Millimeter": {
+    "radius": "0.024 mm"
+   }
+  }
+ }
+}

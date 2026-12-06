@@ -1,0 +1,180 @@
+{
+ "name": "ud365-undo-redo-twice-features",
+ "about": "block (40 x 30 x 10, Part 1), f: Fillet on (20, 0, 10) \u2713, Chamfer on (40, 15, 10) \u2713; Ctrl+Z twice, Ctrl+Y twice: in order?. Live: (Chamfer remembered Equal distance 1.5 mm; Chamfer 1 was in error after its \u2713, next to the filleted edge) two Ctrl+Z remove Chamfer 1 then Fillet 1; two Ctrl+Y restore Fillet 1 then Chamfer 1, still in error.",
+ "area": "part-studio",
+ "source": "live: undo/redo batch 365, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Chamfer"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "undo1"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "undo2"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "redo1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "redo2"
+  }
+ ],
+ "remembered": {
+  "fillet": {
+   "": {
+    "blendControlType": "RADIUS"
+   },
+   "length:Millimeter": {
+    "radius": "0.024 mm"
+   }
+  },
+  "chamfer": {
+   "": {
+    "chamferMethod": "FACE_OFFSET",
+    "chamferType": "EQUAL_OFFSETS"
+   },
+   "length:Millimeter": {
+    "width": "1.5 mm"
+   }
+  }
+ }
+}

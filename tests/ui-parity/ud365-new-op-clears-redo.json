@@ -1,0 +1,154 @@
+{
+ "name": "ud365-new-op-clears-redo",
+ "about": "block (40 x 30 x 10, Part 1), f: Fillet \u2713, Ctrl+Z, then a Chamfer on the edge (40, 15, 10) \u2713, then Ctrl+Y: the redo of Fillet gone?. Live: a Chamfer \u2713 after the undo clears the redo: Ctrl+Y then does nothing, the list is Sketch 1, Extrude 1, Chamfer 1 (no Fillet 1), redo greyed out.",
+ "area": "part-studio",
+ "source": "live: undo/redo batch 365, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Chamfer"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "redo"
+  }
+ ],
+ "remembered": {
+  "fillet": {
+   "": {
+    "blendControlType": "RADIUS"
+   },
+   "length:Millimeter": {
+    "radius": "0.024 mm"
+   }
+  },
+  "chamfer": {
+   "": {
+    "chamferMethod": "FACE_OFFSET",
+    "chamferType": "EQUAL_OFFSETS"
+   },
+   "length:Millimeter": {
+    "width": "1.5 mm"
+   }
+  }
+ }
+}
