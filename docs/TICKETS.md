@@ -28,8 +28,13 @@ Drawings and Variable Studio go to psui while studios is parked.
 - [ ] P2 **FEATURES-208-215 (core)** (bs208-reedit-swap s19 Boundary surface re-edit, the edge (20, -20, 0) swapped: live error, ours
   ok; ex220-two-faces s8 Extrude of the top face and the side face (40, 15, 5): live error, ours ok; rc215-target-150 s17, -target-short
   s17 focus "Routing curve (150 mm)" / "(0 mm)", ours "(91.693 mm)"; sp209-face-extends s16, -face-two-tools s16 Split by a face: live
-  ok, ours error; sp209-split-twice s29 the picked part "Part 2"/"Part 1").
+  ok, ours error; sp209-split-twice s29 the picked part "Part 2"/"Part 1"). core 12-06: sp209-face-extends, -face-two-tools fixed in
+  07fd7061 (queued; a face Split that splits nothing is INFO), to verify once it lands; sp209-split-twice is live's data conflict (the
+  take's about and split-default-names-1123 say the tool becomes "Part 1", as ours): live request split-names-1206.
 - [ ] P2 **WRAP-212 (core)** (wr212-target-top s16 field[1] items 0/1; wr212-ushift-5, -vshift-5 s19 dialog fields 11/5).
+  core 12-06: wr212-target-top fixed in 07fd7061 (queued; Wrap's Target takes a cylinder or cone only), to verify once it lands;
+  wr212-ushift-5, -vshift-5 were a take artefact (live's step 18 clicked the Position group open in a hidden read): the takes now click it
+  (qa, queued).
 - [ ] P2 **TAG-216-219 (psui; tg216-form-mc to core)** (feature list after a Tag: tg216-frame-texts s23, tg219-frame-reedit-escape
   s17, -reedit-sketch-off s18 Sketch 1 row hidden true/false; tg216-form-remove-same s12, tg219-switch-purpose s11, -two-tags s25 a row
   related false/true; Tag's context menu row 3: tg216-delete, tg219-rename, -suppress s18 "Hide"/"Suppress"; tg219-presel-part s5 focus
