@@ -59,6 +59,17 @@ pub fn parse_note_height(s: &str, units_mm: bool) -> Option<f64> {
     num.trim().parse::<f64>().ok().map(|v| v * mm_per).filter(|v| *v > 0.1)
 }
 
+/// A Cell panel's typed Text height in mm: its leading number in drawing units, the rest ignored (live
+/// cell217-height-expr: "0.1+0.1" is 0.1; cell217-height-mm: "3 mm" is 3 in an inch drawing).
+pub fn parse_cell_height(s: &str, units_mm: bool) -> Option<f64> {
+    let t = s.trim_start();
+    let sign = usize::from(t.starts_with(['+', '-']));
+    let mut dot = false;
+    let len = sign + t[sign..].chars().take_while(|c| c.is_ascii_digit() || (*c == '.' && !std::mem::replace(&mut dot, true))).count();
+    let v = t[..len].parse::<f64>().ok()?;
+    Some(v * if units_mm { 1.0 } else { 25.4 }).filter(|v| *v > 0.1)
+}
+
 /// The `{key|format}` property codes of `text`: their byte ranges.
 pub fn field_codes(text: &str) -> Vec<std::ops::Range<usize>> {
     let mut out = Vec::new();
@@ -575,7 +586,15 @@ impl DrawingEditor {
 
 #[cfg(test)]
 mod tests {
-    use super::field_codes;
+    use super::{field_codes, parse_cell_height};
+
+    /// Live cell217-height-1/-expr/-mm, cell139-height-*: the Cell panel's Text height takes the leading number.
+    #[test]
+    fn a_cells_text_height_takes_its_leading_number() {
+        let inch = |s: &str| parse_cell_height(s, false).map(|mm| (mm / 25.4 * 1e4).round() / 1e4);
+        let got = ["1", "0.1+0.1", "3 mm", "0", "abc", "-1", ".5x"].map(inch);
+        assert_eq!(got, [Some(1.), Some(0.1), Some(3.), None, None, None, Some(0.5)]);
+    }
 
     #[test]
     fn field_codes_find_property_tokens() {

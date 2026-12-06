@@ -190,6 +190,8 @@ type FaceAnchors = (Arc<noshape_model::regen::context::Context>, std::collection
 type FeatureFaces = std::collections::HashMap<FeatureId, Vec<Reference>>;
 
 pub struct UiState {
+    /// The inserted Variable Studios' variables the last regeneration used.
+    pub(super) regen_vars: std::collections::BTreeMap<String, noshape_units::Quantity>,
     /// Edit in context: the assembly shown around the part.
     pub(super) in_context: Option<super::in_context::InContextUi>,
     /// Assembly contexts › ⋯ › Rename…: the context and its name field.
@@ -913,6 +915,7 @@ pub struct UiState {
 impl UiState {
     pub fn new(cx: &mut App) -> Self {
         Self {
+            regen_vars: Default::default(),
             in_context: None,
             context_rename: None,
             context_arrow_hover: None,
@@ -1618,10 +1621,21 @@ impl PartStudioView {
         // (live tg166-form-part, tg166-tag-reedit).
         let tag_pick = |e: &super::EditSession| e.tag_part_at_open.is_none() && e.dialog.read(cx).active_field() == Some(super::TAG_PART);
         let picked = cs_picks.or_else(|| self.edit.as_ref().map(|e| if tag_pick(e) { Vec::new() } else { e.dialog.read(cx).active_refs() }));
-        if let Some(e) = &self.edit
-            && matches!(e.dialog.read(cx).feature.params.0.get(super::TAG_PART), Some(ParamValue::Query(q)) if !q.is_empty())
-        {
-            out.insert(e.dialog.read(cx).feature.id);
+        // Only a Form Tag that works and is the part's first (live tg216-form-remove-same s12: an error, tg219-switch-purpose
+        // s11: back on Frame, tg219-two-tags s25: a second Tag on Part 1, light nothing).
+        if let Some(e) = &self.edit {
+            let d = e.dialog.read(cx);
+            let f = &d.feature;
+            let parts = f.params.query(super::TAG_PART);
+            let failed = matches!(d.status, Some((FeatureStatus::Error, _)));
+            let tagged_before = self.studio(cx).is_some_and(|s| {
+                s.features.iter().take_while(|g| g.id != f.id).any(|g| {
+                    g.type_id == "tag" && !g.suppressed && g.params.is("tagPurpose", "FORM") && g.params.query(super::TAG_PART).iter().any(|r| parts.contains(r))
+                })
+            });
+            if f.params.is("tagPurpose", "FORM") && !parts.is_empty() && !failed && !tagged_before {
+                out.insert(f.id);
+            }
         }
         // A part's creators as before the edited feature (live ui-parity boolean-subtract: Part 1 in Targets lights up
         // Extrude 1 only, not Extrude 2 whose cut the preview shows on it).
@@ -4526,6 +4540,24 @@ impl PartStudioView {
     /// S: the shortcut toolbar at the cursor (feature tools; sketch tools
     /// in a sketch). In a sketch S re-opens it at the cursor (live
     /// sketch/38–39); elsewhere S again closes it. Esc closes it too.
+    /// The S key: live opens the toolbar at the pointer over the graphics and over the lists beside them
+    /// (pl383-rename-dblclick), not over the tab bar or the toolbar above.
+    pub(super) fn shortcut_toolbar_key(&mut self, window: &Window, cx: &mut Context<Self>) {
+        if self.edit.is_some() && self.sketch.is_none() {
+            return;
+        }
+        let vp = self.viewport.read(cx);
+        if !vp.pointer_inside() {
+            let (origin, size, mouse) = (vp.origin(), vp.size(), window.mouse_position());
+            let rel = DVec2::new(f64::from(f32::from(mouse.x - origin.x)), f64::from(f32::from(mouse.y - origin.y)));
+            if rel.y < 0. || rel.y > size.y || rel.x > size.x {
+                return;
+            }
+            self.ui.pointer = Some(rel);
+        }
+        self.toggle_mini_toolbar(cx);
+    }
+
     pub(super) fn toggle_mini_toolbar(&mut self, cx: &mut Context<Self>) {
         // Its tools may have changed in Preferences › Shortcut toolbars.
         self.ui.toolbar = super::toolbar_prefs::ToolbarPrefs::load();

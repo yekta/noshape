@@ -3143,3 +3143,24 @@ fn two_callouts_menu_removes_both_leaders(cx: &mut TestAppContext) {
     let after = callouts(cx);
     assert!(after.iter().all(|(_, free, n)| *free && *n == 0), "both stand free: {after:?}");
 }
+
+/// Live cell217-delete-key s12: Delete with a table's cell selected keeps the table (the Cell panel stays open).
+#[gpui::test]
+fn delete_with_a_cell_selected_keeps_the_table(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{Table, TableKind};
+    use noshape_scene::drawing_tools::Sel;
+    let (window, editor) = drawing(cx, "cell-delete-key");
+    cx.update_window(window, |_, _, cx| {
+        editor.update(cx, |e, cx| {
+            let id = e.current_sheet().next_table_id();
+            e.edit_sheet("Table", cx, |s| s.tables.push(Table::new(id, TableKind::General { cells: vec![vec!["".into()]], title: None, header: false }, [200.0, 200.0])));
+            e.selection = vec![Sel::Table(id)];
+            e.cell_sel = Some(crate::drawing_cells::CellSel { table: id, a: (0, 0), b: (0, 0) });
+            e.delete_selection(cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let (tables, panel) = cx.update(|cx| (editor.read(cx).current_sheet().tables.len(), editor.read(cx).cell_panel_sel().is_some()));
+    assert_eq!((tables, panel), (1, true), "(tables, the Cell panel open) after Delete");
+}

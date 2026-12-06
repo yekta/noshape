@@ -1032,3 +1032,127 @@ fn a_tags_sketch_profile_takes_a_faces_feature_beside_its_sketch(cx: &mut TestAp
         (vec![Reference::Sketch(sketch), Reference::Feature(extrude)], serde_json::json!(["Sketch 1", "Extrude 1"]), serde_json::json!("error"))
     );
 }
+
+/// Live pl383-rename-dblclick s7 and pl383-material-search s6: S over the Parts list opens the shortcut toolbar at the
+/// pointer (over the toolbar above the graphics it doesn't), and with the Material dialog open Shift+S opens it too
+/// instead of a sketch.
+#[gpui::test]
+fn s_opens_the_shortcut_toolbar_over_the_lists_and_in_the_material_dialog(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-s-toolbar-lists", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    draw(cx, window);
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    let key = |cx: &mut TestAppContext, at: gpui_kit::Point<gpui_kit::Pixels>, action: Box<dyn gpui_kit::Action>| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+        cx.update_window(window, |_, w, cx| {
+            let focus = view.read(cx).focus.clone();
+            w.focus(&focus, cx);
+            w.dispatch_action(action, cx);
+        })
+        .unwrap();
+        draw(cx, window);
+        cx.update(|cx| (view.read(cx).ui.mini_toolbar, view.read(cx).edit.is_some()))
+    };
+    let above = key(cx, gpui_kit::point(origin.x + px(200.), origin.y - px(5.)), Box::new(crate::actions::ShortcutToolbar));
+    assert_eq!(above, (None, false), "S over the toolbar above the graphics");
+    let (bar, _) = key(cx, gpui_kit::point(origin.x - px(60.), origin.y + px(300.)), Box::new(crate::actions::ShortcutToolbar));
+    assert!(bar.is_some_and(|at| at.x < 0. && (at.y - 300.).abs() < 1.), "S over the list opens it at the pointer: {bar:?}");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.ui.mini_toolbar = None;
+        let body = v.display.bodies[0].id.clone();
+        v.open_material_panel(vec![body], w, cx);
+    }))
+    .unwrap();
+    let (bar, sketch) = key(cx, gpui_kit::point(origin.x + px(300.), origin.y + px(300.)), Box::new(crate::actions::NewSketch));
+    assert_eq!((bar.is_some(), sketch), (true, false), "Shift+S with the Material dialog open: (toolbar, sketch)");
+}
+
+/// Live tg216-form-remove-same s12, tg219-switch-purpose s11, tg219-two-tags s25: the edited Tag's row isn't lit when
+/// its part is also in Part to remove (an error), when it went back to Frame, or when an earlier Tag forms that part.
+#[gpui::test]
+fn a_form_tag_row_isnt_lit_on_an_error_on_frame_or_as_the_parts_second_tag(cx: &mut TestAppContext) {
+    use noshape_model::ParamValue;
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "circle": [[0, 10], [15, 10]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-tag-form-unlit", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let part = cx.update(|cx| Reference::Body(view.read(cx).display.bodies[0].id.clone()));
+    let open = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+        cx.update(|cx| d.update(cx, |d, cx| d.set_value("tagPurpose", ParamValue::Enum("FORM".into()), cx)));
+        cx.update(|cx| d.update(cx, |d, cx| d.set_value("positivePart", ParamValue::Query(vec![part.clone()]), cx)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        d
+    };
+    let lit = |cx: &mut TestAppContext, d: &Entity<crate::feature_dialog::FeatureDialog>| {
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| view.read(cx).related_features(cx).contains(&d.read(cx).feature.id))
+    };
+    let d = open(cx);
+    let mut got = vec![lit(cx, &d)];
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("negativePart", ParamValue::Query(vec![part.clone()]), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && d.read(cx).status.as_ref().is_some_and(|s| s.0 == noshape_model::display::FeatureStatus::Error));
+    got.push(lit(cx, &d));
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("negativePart", ParamValue::Query(vec![]), cx)));
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("tagPurpose", ParamValue::Enum("FRAME".into()), cx)));
+    got.push(lit(cx, &d));
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("tagPurpose", ParamValue::Enum("FORM".into()), cx)));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    let d2 = open(cx);
+    got.push(lit(cx, &d2));
+    assert_eq!(got, vec![true, false, false, false], "(Form with Part 1, the same part in Part to remove, Frame, a second Tag) lit");
+}
+
+/// Live vi214-tab-delete-confirm s22: Extrude 1's Depth "#height" from Variable Studio 1; that tab deleted, Extrude 1
+/// fails at once.
+#[gpui::test]
+fn deleting_the_variable_studio_fails_the_feature_using_it(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-vs-tab-delete", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let model = cx.update(|cx| view.read(cx).doc.clone());
+    let mut vs_tab = None;
+    cx.update(|cx| model.update(cx, |d, cx| d.edit_document_not_undoable("Insert tab", cx, |doc| {
+        let height = noshape_model::variables::VariableDef { name: "height".into(), expr: noshape_units::ExprValue::new("30 mm"), kind: Some(noshape_model::variables::VarKind::Length), description: String::new(), description_expr: false, import: None, other_values: Default::default() };
+        let vs = noshape_model::variables::VariableStudio { variables: vec![height], insert_into_all: true, ..Default::default() };
+        vs_tab = Some(doc.add_tab("Variable Studio 1", noshape_model::document::TabContent::VariableStudio(vs)));
+    })));
+    let region = cx.update(|cx| {
+        let v = view.read(cx);
+        let s = &v.display.sketches[0];
+        Reference::SketchRegion { sketch: s.feature, key: s.regions[0].key.clone() }
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| d.update(cx, |d, cx| {
+        d.set_value("entities", noshape_model::ParamValue::Query(vec![region]), cx);
+        d.set_value("depth", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("#height")), cx);
+    }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    let failed = |cx: &mut TestAppContext| {
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let f = v.studio(cx).expect("the studio").features.iter().find(|f| f.type_id == "extrude").map(|f| f.id).expect("Extrude 1");
+            (v.display.feature_state(f).is_some_and(|s| s.shown_status() == noshape_model::display::FeatureStatus::Error), v.display.bodies.len())
+        })
+    };
+    assert_eq!(failed(cx), (false, 1), "(Extrude 1 failing, parts) with #height");
+    let vs_tab = vs_tab.expect("Variable Studio 1");
+    cx.update(|cx| model.update(cx, |d, cx| d.edit_document_not_undoable("Delete tab : Variable Studio 1", cx, |doc| {
+        doc.remove_tab(vs_tab);
+    })));
+    assert_eq!(failed(cx), (true, 0), "(Extrude 1 failing, parts) once Variable Studio 1 is deleted");
+}
