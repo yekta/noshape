@@ -1176,14 +1176,20 @@ pub fn partial_point(shape: &Shape, edges: &[usize], fraction: f64) -> Option<(D
     None
 }
 
-/// Per chain edge, the face a cliff round's ball is wider than at the edge's middle (lines and circles: none).
-fn cliff_faces(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shape], spec: &BlendSpec, scale: f64) -> FResult<Vec<Option<usize>>> {
+/// Per chain edge, the face a cliff round's ball is wider than at the edge's middle (lines, and circles unless `circles`:
+/// none).
+fn cliff_faces(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shape], spec: &BlendSpec, scale: f64, circles: bool) -> FResult<Vec<Option<usize>>> {
     chain
         .iter()
         .map(|c| -> FResult<Option<usize>> {
             let info = c.shape.edge_info()?;
             let fs = ef.get(c.index).filter(|f| f.len() == 2);
-            let (Some(fs), false) = (fs, matches!(info.curve, k::Curve::Line { .. } | k::Curve::Circle { .. })) else { return Ok(None) };
+            let skipped = match info.curve {
+                k::Curve::Line { .. } => true,
+                k::Curve::Circle { .. } => !circles,
+                _ => false,
+            };
+            let (Some(fs), false) = (fs, skipped) else { return Ok(None) };
             let m = 0.5 * (info.first_param + info.last_param);
             let (p, ff) = (c.shape.point_at(m)?, [&faces[fs[0] as usize], &faces[fs[1] as usize]]);
             let fr = frame_at(shape, ff, p, c.shape.tangent_at(m)?.normalize(), scale)?;
@@ -1194,9 +1200,11 @@ fn cliff_faces(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Sha
         .collect()
 }
 
-/// Whether a round of radius `r` along curved `edges`, overflow off, rests on a face's far edge somewhere (a cliff round).
+/// Whether a round of radius `r` along curved `edges` (circles too), overflow off, rests on a face's far edge somewhere
+/// (a cliff round).
 pub fn cliff_ahead(shape: &Shape, edges: &[usize], r: f64) -> bool {
-    let curved = |e: &usize| shape.sub_shape(ShapeType::Edge, *e).and_then(|e| e.edge_info()).is_ok_and(|i| !matches!(i.curve, k::Curve::Line { .. } | k::Curve::Circle { .. }));
+    // (Circles too: OCCT's failing fillet tries took 1 s of c2-impeller-loft's Bohrungssitz before the section blend.)
+    let curved = |e: &usize| shape.sub_shape(ShapeType::Edge, *e).and_then(|e| e.edge_info()).is_ok_and(|i| !matches!(i.curve, k::Curve::Line { .. }));
     if !edges.iter().all(curved) {
         return false;
     }
@@ -1205,7 +1213,7 @@ pub fn cliff_ahead(shape: &Shape, edges: &[usize], r: f64) -> bool {
         let (ef, faces) = (shape.edge_faces()?, shape.faces());
         let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
         let chain = chain_from(shape, edges, false, None)?;
-        Ok(cliff_faces(shape, &chain, &ef, &faces, &spec, scale)?.iter().any(Option::is_some))
+        Ok(cliff_faces(shape, &chain, &ef, &faces, &spec, scale, true)?.iter().any(Option::is_some))
     })()
     .unwrap_or(false)
 }
@@ -1353,7 +1361,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     };
     // A cliff round along a curved edge: the face the ball is wider than, at the edge's middle (at its ends the other
     // face may turn away too: the round's ends are trimmed by the faces there).
-    let cliff_faces = if spec.cliff { cliff_faces(shape, &chain, &ef, &faces, spec, scale)? } else { Vec::new() };
+    let cliff_faces = if spec.cliff { cliff_faces(shape, &chain, &ef, &faces, spec, scale, false)? } else { Vec::new() };
     let curved = |c: &ChainEdge| c.shape.edge_info().is_ok_and(|i| !matches!(i.curve, k::Curve::Line { .. } | k::Curve::Circle { .. }));
     if spec.cliff && chain.iter().any(curved) && cliff_faces.iter().all(Option::is_none) {
         return Err(fail("the ball fits both faces"));
