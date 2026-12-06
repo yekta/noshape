@@ -1,0 +1,144 @@
+{
+ "what": "Live Onshape assembly timings (lead 12-06 list 2, batch 435): cold open (first and settled draw), a part drag (frame rate, pointer lag, settle), Ctrl+Z after a drag, and a mate edit (dialog open, Flip to resolved, OK to resolved, Ctrl+Z); on the scissor-lift document's Drive (19 instances, 19 mates) and Assembly 3 (49 instances, 53 mates)",
+ "recorded": "2026-12-06 23:08-23:36 UTC, live Onshape in Chrome (CDP), on a fresh copy of the document each run (deleted after); nothing else running on the lanes",
+ "method": "WebGL draw calls hooked in the page (each draw stamped with performance.now(); a frame = draws within 8 ms); input events stamped in the capture phase. first_ms = first draw after the input; settled_ms = last draw before 900 ms without draws. Drag: 120 awaited CDP pointer moves with 16 ms pauses (50x30 px back and forth), held; fps = frames during the drag / its duration; med_gap/max_gap = gaps between frames; move_lag = median from a pointermove to the next draw; per_move_ms = drag duration / 120 (how long the page took to accept each move); settle_ms = last draw after the release. Part motion checked over REST (occurrence transforms before/after). Medians: open 3 runs, drag 6 runs, mate edit 6 runs (3 cancelled with Esc, 3 OK then Ctrl+Z).",
+ "software_rendering": "The capture machine has no GPU: Chrome draws with SwiftShader software WebGL, so graphics times are a ceiling for live, not a target. Compare shapes (which actions are slow, how they scale with the model), not absolute numbers.",
+ "notes": [
+  "Drive: a drag on a part that can't move (Fastened, first run) draws at the same 4.5 fps as a drag that moves 4 parts (4.3 fps): the rate is set by redrawing the model, not by solving.",
+  "Assembly 3: the drag moves 3 parts. Each move takes 667 ms to be accepted (80 s for 120 moves). Frames come in bursts (median gap 77 ms) with 1.3 s stalls (max gap). The lag from a move to its draw is either ~15 ms or ~490 ms (3 runs each).",
+  "Mate edit on Drive (Fastened 1): Flip changes the preview without changing the server's occurrence transforms (0 parts moved until OK); OK moves 1 part; Esc and Ctrl+Z leave nothing changed.",
+  "Assembly 3's mate edit was not measured: the mates sit in a 'Mate features (45)' folder, and after expanding it (and scrolling) no Revolute/Slider/Cylindrical/Fastened row was found by name in the list (3 tries)."
+ ],
+ "models": {
+  "drive": "scissor-lift copy, assembly tab 'Drive': 19 instances, 19 mates",
+  "asm3": "scissor-lift copy, assembly tab 'Assembly 3': 49 instances, 53 mates (in folders)"
+ },
+ "actions": [
+  {
+   "key": "open",
+   "action": "cold open of the assembly tab (about:blank, then the tab URL)",
+   "results": {
+    "drive": {
+     "runs": 3,
+     "first_ms": 6733,
+     "settled_ms": 9881,
+     "per_run": [
+      [
+       6841,
+       9898
+      ],
+      [
+       6733,
+       9881
+      ],
+      [
+       6221,
+       9272
+      ]
+     ]
+    },
+    "asm3": {
+     "runs": 3,
+     "first_ms": 6539,
+     "settled_ms": 20709,
+     "per_run": [
+      [
+       5961,
+       19597
+      ],
+      [
+       7766,
+       22243
+      ],
+      [
+       6539,
+       20709
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "drag",
+   "action": "part drag, 120 moves held, then release",
+   "results": {
+    "drive": {
+     "runs": 5,
+     "parts_moved": 4,
+     "fps": 4.3,
+     "med_gap_ms": 235,
+     "max_gap_ms": 299,
+     "move_lag_ms": 216,
+     "per_move_ms": 236,
+     "settle_ms": 1242
+    },
+    "drive_unmoved": {
+     "runs": 6,
+     "parts_moved": 0,
+     "fps": 4.55,
+     "med_gap_ms": 226,
+     "max_gap_ms": 414,
+     "move_lag_ms": 208,
+     "per_move_ms": 228,
+     "settle_ms": 1694
+    },
+    "asm3": {
+     "runs": 6,
+     "parts_moved": 3,
+     "fps": 2.9,
+     "med_gap_ms": 77,
+     "max_gap_ms": 1324,
+     "move_lag_ms": 248,
+     "per_move_ms": 667,
+     "settle_ms": 2100
+    }
+   }
+  },
+  {
+   "key": "drag_undo",
+   "action": "Ctrl+Z after a part drag (the parts go back)",
+   "results": {
+    "drive": {
+     "runs": 1,
+     "first_ms": 101,
+     "settled_ms": 631
+    },
+    "asm3": {
+     "runs": 1,
+     "first_ms": 101,
+     "settled_ms": 839
+    }
+   }
+  },
+  {
+   "key": "mate_edit",
+   "action": "double-click a mate row: dialog open; Flip primary axis; OK; Ctrl+Z",
+   "results": {
+    "drive": {
+     "mate": "Fastened 1",
+     "open": {
+      "runs": 6,
+      "first_ms": 188,
+      "dom_ms": 335,
+      "settled_ms": 1111
+     },
+     "flip": {
+      "runs": 6,
+      "first_ms": 221,
+      "settled_ms": 722
+     },
+     "ok": {
+      "runs": 3,
+      "first_ms": 84,
+      "settled_ms": 734
+     },
+     "undo": {
+      "runs": 3,
+      "first_ms": 94,
+      "settled_ms": 625
+     }
+    }
+   }
+  }
+ ]
+}
