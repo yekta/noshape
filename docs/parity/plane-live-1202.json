@@ -1,5 +1,5 @@
 {
- "source": "live batch 94 (standing approval: Plane)",
+ "source": "live batch 94 (standing approval: Plane); depth batch 230 (Plane interaction feel, start block), 12-05 21:29-21:41 UTC",
  "start": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10); edges top front (20, 0, 10), top right (40, 15, 10); vertices (40, 0, 10), (0, 0, 10), (40, 30, 10), (40, 0, 0). Construction planes are read separately (the topology read skips them); Top, Front and Right are left out.",
  "note": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10); edges top front (20, 0, 10), top right (40, 15, 10); vertices (40, 0, 10), (0, 0, 10), (40, 30, 10), (40, 0, 0). Construction planes are read separately (the topology read skips them); Top, Front and Right are left out. Plane remembers its type but not Offset distance: after an Offset plane at 10 mm the next dialog opened at 25 mm; after pl94-plane-point (✓) the following Plane dialogs opened on Plane point, and after pl94-reedit-change (Offset, ✓) on Offset again. Offset is where the batch started, and pl94-none and a final peek opened on it. A click on an edge in Entities gives the chip Edge point.",
  "takes": {
@@ -2652,6 +2652,42 @@
      "ok": "disabled"
     }
    ]
+  },
+  "pl230-drag-up": {
+   "about": "block (40 x 30 x 10, Part 1): Plane, Offset, the top face (25 mm: the plane at z 35); a drag from the plane's centre (20, 15, 35) 10 mm up (an offset manipulator? held: Offset distance; released), ✓. Live: Plane, Offset: the top face (chip 'Face of Extrude 1') gives Offset distance 25 mm (the plane at z 35). A drag from the plane's centre (20, 15, 35) 10 mm up changes Offset distance while held: 34.9 mm, and it stays 34.9 mm on release (not rounded to whole millimetres). ✓ commits Plane 1."
+  },
+  "pl230-drag-through": {
+   "about": "block (40 x 30 x 10, Part 1): the same set-up; a drag from (20, 15, 35) down through the part to z -5 (flips? held; released), ✓. Live: A drag from the plane's centre (20, 15, 35) down through the part to z -5 changes nothing: Offset distance stays 25 mm and the flip icon stays as it was, both held and released."
+  },
+  "pl230-drag-from-face": {
+   "about": "block (40 x 30 x 10, Part 1): the same set-up; a drag from the top face's centre (20, 15, 10) 10 mm up (the arrow there, or nothing?), ✓. Live: A drag from the top face's centre (20, 15, 10) 10 mm up changes nothing: Offset distance stays 25 mm, both held and released."
+  },
+  "pl230-drag-escape": {
+   "about": "block (40 x 30 x 10, Part 1): the same set-up; a drag 10 mm up; Escape (no feature). Live: The drag 10 mm up gives Offset distance 34.9 mm. Escape closes the dialog without creating a feature: no plane is added."
+  },
+  "pl230-drag-then-type": {
+   "about": "block (40 x 30 x 10, Part 1): the same set-up; a drag 10 mm up, then Offset distance typed 5 (the preview), ✓. Live: After the drag (34.9 mm), Offset distance typed 5 replaces it: 5 mm. ✓ commits Plane 1."
+  },
+  "pl230-face-twice": {
+   "about": "block (40 x 30 x 10, Part 1): Plane, Offset, the top face clicked twice (in, then out?), Escape. Live: The top face clicked once enters Entities ('Face of Extrude 1'); clicked again it is taken out and Entities turns empty and red. Escape closes the dialog."
+  },
+  "pl230-face-add": {
+   "about": "block (40 x 30 x 10, Part 1): Plane, Offset, the top face then the front face (two faces for Offset: an error?), ✓. Live: With the top face in Entities, a click on the front face adds a second chip (both 'Face of Extrude 1') and the dialog shows the error state. On ✓ Plane 1 is in error, TOO_MANY_ENTITIES_SELECTED."
+  },
+  "pl230-preselect": {
+   "about": "block (40 x 30 x 10, Part 1): the top face clicked first, then Plane (the field holds it? the type), Offset, ✓. Live: With the top face selected before Plane, the dialog opens with it in Entities, type Offset, Offset distance 25 mm, no error. Offset picked again changes nothing. ✓ commits Plane 1."
+  },
+  "pl230-hover": {
+   "about": "block (40 x 30 x 10, Part 1): Plane, Offset, nothing picked: the top face hovered, the top front edge hovered, the vertex (40, 0, 10) hovered (highlights), Escape. Live: With Entities empty, hovering the top face, the top front edge and the vertex (40, 0, 10) changes nothing in the dialog: Entities stays empty and red. Escape closes the dialog."
+  },
+  "pl230-reedit-drag": {
+   "about": "block (40 x 30 x 10, Part 1): Plane 1 (Offset 25 from the top face) ✓; re-edit, a drag from (20, 15, 35) 10 mm up, ✓. Live: Plane 1 (Offset 25 mm from the top face) re-opens with its values. A drag from (20, 15, 35) 10 mm up gives 34.9 mm, held and released. ✓ commits the change."
+  },
+  "pl230-top-plane": {
+   "about": "block (40 x 30 x 10, Part 1): Plane, Offset, the Top plane picked (the plane at z 25); a drag from (0, 0, 25) 10 mm up, ✓. Live: The Top plane picked gives the chip 'Top plane', Offset distance 25 mm (the plane at z 25). A drag from (0, 0, 25) 10 mm up gives 35.2 mm, held and released. ✓ commits Plane 1."
+  },
+  "pl230-drag-undo": {
+   "about": "block (40 x 30 x 10, Part 1): the same set-up; a drag 10 mm up; Ctrl+Z in the dialog (back to 25 mm?), ✓. Live: After the drag (34.9 mm), Ctrl+Z in the dialog doesn't undo it: Offset distance stays 34.9 mm. ✓ commits Plane 1."
   }
  }
 }

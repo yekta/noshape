@@ -1,0 +1,143 @@
+{
+ "name": "pl230-drag-up",
+ "about": "block (40 x 30 x 10, Part 1): Plane, Offset, the top face (25 mm: the plane at z 35); a drag from the plane's centre (20, 15, 35) 10 mm up (an offset manipulator? held: Offset distance; released), \u2713. Live: Plane, Offset: the top face (chip 'Face of Extrude 1') gives Offset distance 25 mm (the plane at z 35). A drag from the plane's centre (20, 15, 35) 10 mm up changes Offset distance while held: 34.9 mm, and it stays 34.9 mm on release (not rounded to whole millimetres). \u2713 commits Plane 1.",
+ "area": "part-studio",
+ "source": "live: depth batch 230 (Plane interaction), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Plane"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Offset"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     35
+    ]
+   },
+   "to": {
+    "world": [
+     20,
+     15,
+     45
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "drag-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "drag"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ],
+ "remembered": {
+  "cPlane": {
+   "": {
+    "cplaneType": "OFFSET"
+   }
+  }
+ }
+}
