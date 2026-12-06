@@ -2330,6 +2330,34 @@ fn a_sketch_above_the_extrude_of_its_face_misses_its_plane() {
     assert_eq!(s.missing, 1);
 }
 
+/// Live (B387 er387-sketch-ref-gone): with the Extrude that makes its face deleted, a sketch on the block's top face
+/// fails with "Select a sketch plane." and one missing selection, not on the face's old plane.
+#[test]
+fn a_sketch_on_a_deleted_extrudes_face_misses_its_plane() {
+    let mut t = T::new();
+    let (_, x) = t.block(0.0, 0.0, 0.04, 0.04, "10 mm");
+    let r = t.ok();
+    let part = r.context.bodies[0].clone();
+    let top = part
+        .shape
+        .faces()
+        .iter()
+        .enumerate()
+        .find(|(_, f)| (f.centroid().unwrap().z - 0.01).abs() < 1e-6)
+        .map(|(i, _)| Reference::Face((*part.faces[i]).clone()))
+        .expect("top face");
+    let s2 = t.sketch(top, rect(0.01, 0.01, 0.02, 0.02));
+    let st = |r: &RegenResult| r.display.features.iter().find(|st| st.id == s2).unwrap().clone();
+    assert_eq!(st(&t.regen()).status, FeatureStatus::Ok);
+    t.ps.features.retain(|f| f.id != x);
+    let r = t.regen();
+    let s = st(&r);
+    assert_eq!(s.status, FeatureStatus::Error);
+    assert_eq!(s.message.as_deref(), Some("Select a sketch plane."));
+    assert_eq!(s.missing, 1);
+    assert!(r.context.bodies.iter().all(|b| b.kind != BodyKind::Solid), "no parts left");
+}
+
 /// A counterbored hole on a bore already there (asm-infento-subs' 1dc32b Hole 2, live OK): its Ø1 axis meets nothing,
 /// its Ø12 counterbore cuts the bore's mouth. A 100 × 50 × 25 block with a Ø6 hole through it, then a Ø1 hole 9 mm
 /// deep with a Ø12 × 4 counterbore on the same axis: the ring around the bore removed.

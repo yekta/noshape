@@ -636,7 +636,9 @@ impl Regenerator {
                         // selection: left out, so the feature reports its own
                         // empty-input message ("Select face or sketch region to
                         // extrude.") with "1 missing selection".
-                        let own = |id: FeatureId| studio.features.iter().any(|g| g.id == id);
+                        // This studio's features, and one no body is named after (deleted: live B387, a sketch on a
+                        // deleted Extrude's face misses its plane); a derived part keeps its source studio's names.
+                        let own = |id: FeatureId| studio.features.iter().any(|g| g.id == id) || !base.bodies.untracked().iter().any(|b| b.faces.iter().any(|n| named_after(n, id)));
                         let (pruned, missing) = eval::drop_missing_regions(params, &base, &own);
                         let params = pruned.as_ref().unwrap_or(params);
                         let specs = f.feature_type().filter(|_| !crate::custom::is_custom(&f.type_id)).map(|t| t.params.as_slice()).unwrap_or(&[]);
@@ -987,4 +989,13 @@ fn drop_sub_features(ctx: &mut Context, f: &crate::partstudio::Feature) {
     let sub = |id: &crate::reference::BodyId| f.sub_features.iter().any(|s| s.id == id.feature);
     ctx.bodies.retain(|b| !sub(&b.id));
     ctx.points.retain(|p| !matches!(&p.reference, crate::reference::Reference::Body(id) if sub(id)));
+}
+
+/// Whether face name `n` is a face of feature `id` (or a piece of one).
+fn named_after(n: &crate::reference::TopoName, id: FeatureId) -> bool {
+    match n {
+        crate::reference::TopoName::Face { feature, .. } => *feature == id,
+        crate::reference::TopoName::Split { parent, .. } => named_after(parent, id),
+        _ => false,
+    }
 }
