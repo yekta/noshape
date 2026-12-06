@@ -82,6 +82,7 @@ impl PartStudioView {
         let creator_name = creator.and_then(|id| studio.and_then(|s| s.feature(id)).map(|f| f.name.clone()));
         let sketch_swatch = creator.map(|id| self.sketch_swatch(id, cx));
         let source_sketch = creator.and_then(|id| studio.and_then(|s| s.feature(id).and_then(|f| noshape_model::interaction::source_sketch(&s.features, f)).and_then(|sid| s.feature(sid).map(|g| (sid, g.name.clone())))));
+        let edit_sketches = creator.and_then(|id| studio.and_then(|s| s.feature(id).map(|f| super::edit_sketches(&s.features, f)))).unwrap_or_default();
         let has_selection = !self.selection.is_empty() || !self.selected_features.is_empty();
         let target_selected = target_ref.as_ref().is_some_and(|r| self.selection.contains(r));
         let isolate = self.ui.isolate.as_ref().map(|i| i.mode);
@@ -492,9 +493,12 @@ impl PartStudioView {
                     if let (Some(id), Some(name)) = (creator, creator_name.clone()) {
                         m = m.item(item(&format!("Edit {name}…"), Box::new(move |this, w, cx| this.edit_feature(id, w, cx))));
                         if let Some((sid, sname)) = source_sketch.clone() {
-                            m = m
-                                .item(item(&format!("Edit {sname}…"), Box::new(move |this, w, cx| this.edit_feature(sid, w, cx))))
-                                .item(item("Show dimensions", Box::new(move |this, w, cx| this.show_dimensions(sid, Some(id), w, cx))));
+                            m = if edit_sketches.len() > 1 {
+                                super::edit_sketches_submenu(m, edit_sketches.clone(), v.clone(), Self::close_context_menu_in, window, cx)
+                            } else {
+                                m.item(item(&format!("Edit {sname}…"), Box::new(move |this, w, cx| this.edit_feature(sid, w, cx))))
+                            };
+                            m = m.item(item("Show dimensions", Box::new(move |this, w, cx| this.show_dimensions(sid, Some(id), w, cx))));
                         }
                         m = m
                             .item(item(&format!("Show dependencies of {name}…"), Box::new(move |this, _, cx| {
@@ -619,9 +623,12 @@ impl PartStudioView {
                     if let (Some(id), Some(name)) = (creator, creator_name.clone()) {
                         m = m.item(item(&format!("Edit {name}…"), Box::new(move |this, w, cx| this.edit_feature(id, w, cx))));
                         if let Some((sid, sname)) = source_sketch.clone() {
-                            m = m
-                                .item(item(&format!("Edit {sname}…"), Box::new(move |this, w, cx| this.edit_feature(sid, w, cx))))
-                                .item(item("Show dimensions", Box::new(move |this, w, cx| this.show_dimensions(sid, Some(id), w, cx))));
+                            m = if edit_sketches.len() > 1 {
+                                super::edit_sketches_submenu(m, edit_sketches.clone(), v.clone(), Self::close_context_menu_in, window, cx)
+                            } else {
+                                m.item(item(&format!("Edit {sname}…"), Box::new(move |this, w, cx| this.edit_feature(sid, w, cx))))
+                            };
+                            m = m.item(item("Show dimensions", Box::new(move |this, w, cx| this.show_dimensions(sid, Some(id), w, cx))));
                         }
                         m = m
                             .item(item(&format!("Show dependencies of {name}…"), Box::new(move |this, _, cx| {

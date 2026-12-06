@@ -7389,7 +7389,7 @@ impl PartStudioView {
         // tg110-suppress s17).
         let tag = f.type_id == "tag";
         let source_sketch = self.studio(cx).filter(|_| !tag).and_then(|s| noshape_model::interaction::source_sketch(&s.features, f).and_then(|sid| s.feature(sid).map(|g| (sid, typed_name(g)))));
-        let used_sketches: Vec<(FeatureId, String)> = self.studio(cx).filter(|_| !tag).map(|s| noshape_model::interaction::used_sketches(&s.features, f).into_iter().filter_map(|sid| s.feature(sid).map(|g| (sid, typed_name(g)))).collect()).unwrap_or_default();
+        let used_sketches: Vec<(FeatureId, String)> = self.studio(cx).filter(|_| !tag).map(|s| edit_sketches(&s.features, f)).unwrap_or_default();
         let linked_doc = noshape_ops::workspace_update::linked_feature(&f.type_id).map(|(x, _)| x.path);
         let linked_outdated = self.ui.outdated_linked.contains(&id);
         let feature_name = f.name.clone();
@@ -7656,15 +7656,11 @@ impl PartStudioView {
                 })));
             }
             if used_sketches.len() > 1 {
-                // Live bs146-suppress s16: a feature on two sketches' edges has "Edit sketches", one item per sketch.
-                let (sketches, v) = (used_sketches.clone(), view.clone());
-                m = m.submenu("Edit sketches", window, cx, move |mut sm, _, _| {
-                    for (sid, sname) in sketches.iter().cloned() {
-                        let v = v.clone();
-                        sm = sm.item(crate::os_menu::OsMenuItem::new(format!("Edit {sname}…")).on_click(move |_, w, cx| v.update(cx, |this, cx| this.edit_feature(sid, w, cx))));
-                    }
-                    sm
-                });
+                m = edit_sketches_submenu(m, used_sketches.clone(), view.clone(), |this, _, cx| {
+                    this.ui.list_menu = None;
+                    this.ui.menu_left = None;
+                    this.refresh_scene(false, cx);
+                }, window, cx);
             } else if let Some((sid, sname)) = source_sketch.clone() {
                 // Live (de-sc-4): „Sketch 1 [Skizze]“ bearbeiten …, the sketch's
                 // type in brackets unless its name contains it (in the UI
@@ -9273,6 +9269,31 @@ pub(crate) fn only_missing_selections(status: FeatureStatus, message: &str) -> b
 /// .toLowerCase())`), the type as named in the UI language. Live: "Mount
 /// [Extrude]", "<- Path [Sketch]", but "<- Boss sketch 2" (qa4 r5 s8);
 /// German "Sketch 1 [Skizze]"; default names ("Draft 1") stay as they are.
+/// The sketches a feature's "Edit sketches ▸" lists, in live's order (es233): its references' order, a loft's
+/// reversed (Sketch 1's then Sketch 2's profile: "Edit Sketch 2…", "Edit Sketch 1…"; with Sketch 3's guides: 3, 2, 1).
+pub fn edit_sketches(features: &[noshape_model::partstudio::Feature], f: &noshape_model::partstudio::Feature) -> Vec<(FeatureId, String)> {
+    let mut out: Vec<(FeatureId, String)> = noshape_model::interaction::used_sketches(features, f).into_iter().filter_map(|sid| features.iter().find(|g| g.id == sid).map(|g| (sid, typed_name(g)))).collect();
+    if f.type_id == "loft" {
+        out.reverse();
+    }
+    out
+}
+
+/// "Edit sketches ▸" (a feature on several sketches, live bs146-suppress s16, es233): one "Edit Sketch N…" per sketch,
+/// each opening that sketch; `close` closes the menu it hangs from.
+pub(crate) fn edit_sketches_submenu(m: crate::os_menu::OsMenu, sketches: Vec<(FeatureId, String)>, view: Entity<PartStudioView>, close: fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>), window: &mut Window, cx: &mut Context<crate::os_menu::OsMenu>) -> crate::os_menu::OsMenu {
+    m.submenu("Edit sketches", window, cx, move |mut sm, _, _| {
+        for (sid, sname) in sketches {
+            let v = view.clone();
+            sm = sm.item(crate::os_menu::OsMenuItem::new(format!("Edit {sname}…")).on_click(move |_, w, cx| v.update(cx, |this, cx| {
+                close(this, w, cx);
+                this.edit_feature(sid, w, cx);
+            })));
+        }
+        sm
+    })
+}
+
 pub fn typed_name(f: &noshape_model::partstudio::Feature) -> String {
     match f.feature_type().map(|t| crate::i18n::type_name(t.name)) {
         Some(t) if needs_type_tag(&f.name, &t) => format!("{} [{t}]", f.name),

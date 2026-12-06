@@ -1882,10 +1882,32 @@ fn a_feature_on_two_sketches_has_edit_sketches(cx: &mut TestAppContext) {
     let (window, view) = part_studio_from(cx, "edit-sketches", Some(serde_json::json!({ "units": "mm", "features": [rect(1, 0.0), rect(2, 40.0), extrude] })));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 2);
     draw(cx, window);
+    assert_eq!(edit_sketches_of(cx, &view, "Extrude 1"), names(&["Sketch 1", "Sketch 2"]));
+    // Live es233-loft2-hover: a loft of Sketch 1's then Sketch 2's profile lists "Edit Sketch 2…", "Edit Sketch 1…".
+    let lofted = cx.update(|cx| {
+        use noshape_model::params::{ParamValue, ParamValues};
+        let s = view.read(cx).studio(cx).expect("studio");
+        let mut loft = s.features.iter().find(|f| f.name == "Extrude 1").expect("Extrude 1").clone();
+        let sketch = |n: &str| s.features.iter().find(|f| f.name == n).expect("sketch").id;
+        let profile = |n: &str| ParamValues([("sheetProfileEntities".to_string(), ParamValue::Query(vec![noshape_model::reference::Reference::SketchRegion { sketch: sketch(n), key: vec![0] }]))].into_iter().collect());
+        loft.type_id = "loft".into();
+        loft.params = ParamValues([("sheetProfilesArray".to_string(), ParamValue::Array(vec![profile("Sketch 1"), profile("Sketch 2")]))].into_iter().collect());
+        crate::part_studio::edit_sketches(&s.features, &loft).into_iter().map(|(_, n)| n).collect::<Vec<_>>()
+    });
+    assert_eq!(lofted, names(&["Sketch 2", "Sketch 1"]));
     let l = List { window, view };
     l.right_click(cx, "feature:Extrude 1");
     let rows = l.menu(cx);
     assert_eq!(rows.iter().take(4).cloned().collect::<Vec<_>>(), names(&["Rename", "Edit…", "Edit sketches", "Show dimensions"]), "rows {rows:?}");
+}
+
+fn edit_sketches_of(cx: &mut TestAppContext, view: &Entity<PartStudioView>, name: &str) -> Vec<String> {
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let s = v.studio(cx).expect("studio");
+        let f = s.features.iter().find(|f| f.name == name).expect("feature");
+        crate::part_studio::edit_sketches(&s.features, f).into_iter().map(|(_, n)| n).collect()
+    })
 }
 
 #[gpui::test]
