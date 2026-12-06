@@ -13,7 +13,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-06 03:5x: network drive check of the 05:00 cut (6c11ff727f vs 0.4.86, compat/6c11ff72.txt)
 
-- [x] fixed, to verify (881051cf39 12-06) P2 **NETSTORE-SECOND-OPENER-SSHFS (core)** (qa netstore.py on a real user-space fuse.sshfs mount, vibex9; 2ec7414931 +
+- [x] verified 12-06 compat/a5702142 (881051cf39: NETSTORE PASS 7/7 on vibex9, the second opener is told "This document is open on another computer.") P2 **NETSTORE-SECOND-OPENER-SSHFS (core)** (qa netstore.py on a real user-space fuse.sshfs mount, vibex9; 2ec7414931 +
   410286ba59): one CLI process opens ns-net.noshape on the share and edits it; a second CLI process on the same machine and mount
   then opens it too, where 2ec7414931 says a second opener is told "This document is open on another computer.". The other 6 steps
   pass (open, no -wal/-shm on the share, edit kept, journal DELETE there and WAL locally, the release opens the edited file). Not a
