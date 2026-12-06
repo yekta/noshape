@@ -231,7 +231,7 @@ impl<'a> Facts<'a> {
             t += &format!("len {x:?}\n");
         }
         if let Some(u) = self.unified.get() {
-            t += &format!("unified {}\n", u.map_or("none".into(), |u| format!("{} {} {} {:?}", u.0, u.1, u.2 as u8, u.3)));
+            t += &format!("unify {}\n", u.map_or("none".into(), |u| format!("{} {} {} {:?}", u.0, u.1, u.2 as u8, u.3)));
         }
         if let Some(rs) = self.records.get() {
             for (k, p) in rs {
@@ -256,8 +256,8 @@ impl<'a> Facts<'a> {
                 "volume" => drop(self.volume.set(f(rest))),
                 "area" => drop(self.area.set(f(rest))),
                 "len" => drop(self.len.set(f(rest).unwrap_or(0.0))),
-                "unified" if rest == "none" => drop(self.unified.set(None)),
-                "unified" if w.len() == 4 => drop(self.unified.set(Some((w[0].parse().unwrap_or(0), w[1].parse().unwrap_or(0), w[2] == "1", f(w[3]).unwrap_or(0.0))))),
+                "unify" if rest == "none" => drop(self.unified.set(None)),
+                "unify" if w.len() == 4 => drop(self.unified.set(Some((w[0].parse().unwrap_or(0), w[1].parse().unwrap_or(0), w[2] == "1", f(w[3]).unwrap_or(0.0))))),
                 "rec" if w.len() > 3 => recs.push((w[3..].join(" "), [w[0].parse().unwrap_or(0), w[1].parse().unwrap_or(0), w[2].parse().unwrap_or(0)])),
                 _ => {}
             }
@@ -338,8 +338,12 @@ fn median(v: &mut [f64]) -> f64 {
 fn occt_result(c: &Case) -> (Result<OpResult>, f64, Option<PathBuf>) {
     let direct = c.path.starts_with("direct");
     let cached = std::env::var_os("NOSHAPE_BREP_OCCT_CACHE").map(|d| Path::new(&d).join(format!("{}{}", c.name, if direct { "-direct" } else { "" })));
+    // (Only with its unify kept beside, "unify" ("unified" was once worked out of a result read back): a result read
+    // back has lost its inputs' vertices, which the unify keeps, so it unifies otherwise than OCCT's result as made
+    // (1e482ce7: 57 edges, not 59).)
     if let Some(base) = &cached
         && let (Ok(bin), Ok(hist)) = (std::fs::read(base.with_extension("bin")), std::fs::read_to_string(base.with_extension("hist")))
+        && std::fs::read_to_string(base.with_extension("facts")).is_ok_and(|f| f.lines().any(|l| l.starts_with("unify ")))
         && let Ok(shape) = Shape::from_bin_bytes(&bin)
     {
         let mut lines = hist.lines();
@@ -483,6 +487,10 @@ fn replay(dir: &Path) -> (usize, usize, Vec<String>, String) {
         let known = kept.as_ref().and_then(|k| std::fs::read_to_string(k.with_extension("facts")).ok()).unwrap_or_default();
         if let Some(t) = &theirs {
             t.load(&known);
+            // (Worked out of the result as made, before it is kept: see occt_result.)
+            if kept.is_some() {
+                t.unified();
+            }
         }
         // (A corpus recorded with this Boolean on: against OCCT run here.)
         let mut d = match (&theirs, std::env::var_os("NOSHAPE_BREP_VS_OCCT")) {
