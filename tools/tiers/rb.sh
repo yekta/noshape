@@ -12,7 +12,7 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 name=$(basename "$PWD"); dir="agents/$name"
-# The host: NOSHAPE_RB_HOST, else this worktree's line in tools/tiers/rb-hosts, else vibex7 (also when that one is down).
+# The host: NOSHAPE_RB_HOST, else this worktree's line in tools/tiers/rb-hosts, else vibex9 (also when that one is down; vibex7 gone 12-06).
 host=${NOSHAPE_RB_HOST:-}
 if [ -z "$host" ]; then
   while read -r pat h; do
@@ -21,8 +21,8 @@ if [ -z "$host" ]; then
     case "$name" in $pat) host=$h; break;; esac
   done < tools/tiers/rb-hosts 2>/dev/null
 fi
-host=${host:-vibex7}
-[ "$host" != vibex7 ] && ! ssh -o BatchMode=yes -o ConnectTimeout=5 "$host" true 2>/dev/null && { echo "== rb: $host unreachable, using vibex7" >&2; host=vibex7; }
+host=${host:-vibex9}
+[ "$host" != vibex9 ] && ! ssh -o BatchMode=yes -o ConnectTimeout=5 "$host" true 2>/dev/null && { echo "== rb: $host unreachable, using vibex9" >&2; host=vibex9; }
 # On the user's Mac everything of ours lives in ~/noshape-host (no links in its home folder).
 env=noshape-env.sh; [ "$host" = mac ] && { dir="noshape-host/$dir"; env=noshape-host/env.sh; }
 get=()
