@@ -9113,7 +9113,11 @@ fn fillet_legs(sk: &Sketch, arc: EntityId) -> Vec<(EntityId, DVec2)> {
 /// The point a drop level (`h`) or plumb with `other` ties: the dragged point, or, when that one is tied already, a
 /// point coincident with it that isn't tied but through it (live sd198-drag-up-api: a pattern seed's centre held
 /// VERTICAL to the Origin, dragged up it: the pattern direction's start on it takes its own VERTICAL).
+/// A polygon's corner, placed by its circular pattern, takes none (live pg164-cpoly-drag-corner).
 fn level_partner(sk: &Sketch, id: EntityId, other: EntityId, h: bool) -> Option<EntityId> {
+    if sk.constraints().any(|c| matches!(c.kind, ConstraintKind::CircularPatternLink { seed, inst, .. } if seed == id || inst == id)) {
+        return None;
+    }
     if !level_tied(sk, id, other, h, None) {
         return Some(id);
     }
@@ -13018,6 +13022,22 @@ mod tests {
         ed.set_tool(Tool::Select);
         drag(&mut ed, &mut data, v(0.02, 0.0), v(0.025, 0.005));
         assert_eq!((mids(&data), data.sketch.constraints().count()), before, "no constraint added on release");
+    }
+
+    /// Live pg164-cpoly-drag-corner: a circumscribed polygon's corner on the Origin's level dragged out and back to that
+    /// level adds no HORIZONTAL (the corner is held there through the pattern).
+    #[test]
+    fn a_dragged_circumscribed_polygon_corner_adds_no_horizontal() {
+        let (mut ed, mut data) = editor(Tool::CircumPolygon);
+        click(&mut ed, &mut data, v(0.0, 0.0));
+        click(&mut ed, &mut data, v(0.01, 0.0));
+        assert!(ed.finish_polygon(&mut data).changed);
+        let corner = data.sketch.entities().filter(|e| e.kind() == EntityKind::Point && !e.external).filter_map(|e| data.sketch.point(e.id)).find(|p| p.y.abs() < 1e-9 && p.x > 0.005).expect("the corner");
+        let before: Vec<_> = data.sketch.constraints().map(|c| c.id).collect();
+        ed.set_tool(Tool::Select);
+        drag(&mut ed, &mut data, corner, v(0.015, 0.005));
+        let added: Vec<_> = data.sketch.constraints().filter(|c| !before.contains(&c.id)).map(|c| c.kind.clone()).collect();
+        assert!(added.is_empty(), "no constraint added on release: {added:?} (corner {corner})");
     }
 
     #[test]

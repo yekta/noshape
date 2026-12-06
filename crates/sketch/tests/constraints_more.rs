@@ -872,3 +872,19 @@ fn tangent_grows_a_circle_held_at_its_centre_to_the_line() {
         assert!(center.length() < 1e-9 && (radius - 22.1533).abs() < 1e-3, "circle first {circle_first}: {center} {radius}");
     }
 }
+
+/// Live pg164-ipoly-delete-side: a polygon's first side deleted, its circular pattern stays on the other sides.
+#[test]
+fn a_polygons_seed_side_deleted_keeps_the_pattern() {
+    let mut sk = Sketch::new();
+    let ids = sk.polygon(v(0.0, 0.0), v(0.04, 0.0), 6, true).unwrap();
+    solved(&mut sk);
+    sk.remove_entity(ids.curves[0]);
+    let links: Vec<_> = sk.constraints().filter_map(|c| match c.kind { ConstraintKind::CircularPatternLink { seed, inst, center, angle } => Some((seed, inst, center, angle)), _ => None }).collect();
+    assert_eq!(links.len(), 8);
+    solved(&mut sk);
+    for (seed, inst, center, angle) in links {
+        let (s, i, c) = (sk.point(seed).unwrap(), sk.point(inst).unwrap(), sk.point(center).unwrap());
+        assert!((c + DVec2::from_angle(angle).rotate(s - c) - i).length() < 1e-9, "{s} {i} {angle}");
+    }
+}

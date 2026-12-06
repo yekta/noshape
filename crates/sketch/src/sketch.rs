@@ -829,6 +829,7 @@ impl Sketch {
                 set.insert(p);
             }
         }
+        self.reseed_circular_patterns(&set);
         for id in &set {
             if self.entities.shift_remove(id).is_some() {
                 removed.push(*id);
@@ -837,6 +838,31 @@ impl Sketch {
         self.constraints.retain(|_, c| !c.kind.entities().iter().any(|e| set.contains(e)));
         self.touch();
         removed
+    }
+
+    /// A circular pattern whose seed point goes keeps holding its other instances, seeded on the first of them (live
+    /// pg164-ipoly-delete-side: a polygon's first side deleted, the pattern stays).
+    fn reseed_circular_patterns(&mut self, gone: &std::collections::BTreeSet<EntityId>) {
+        for &seed in gone {
+            let links: Vec<(ConstraintId, EntityId, f64)> = self
+                .constraints
+                .values()
+                .filter_map(|c| match c.kind {
+                    ConstraintKind::CircularPatternLink { seed: s, inst, center, angle } if s == seed && !gone.contains(&inst) && !gone.contains(&center) => Some((c.id, inst, angle)),
+                    _ => None,
+                })
+                .collect();
+            let Some(&(_, new_seed, base)) = links.iter().min_by(|a, b| a.2.total_cmp(&b.2)) else { continue };
+            for (id, inst, angle) in links {
+                if inst == new_seed {
+                    continue;
+                }
+                if let Some(ConstraintKind::CircularPatternLink { seed: s, angle: a, .. }) = self.constraints.get_mut(&id).map(|c| &mut c.kind) {
+                    *s = new_seed;
+                    *a = angle - base;
+                }
+            }
+        }
     }
 
     pub fn remove_entity(&mut self, id: EntityId) -> Vec<EntityId> {
