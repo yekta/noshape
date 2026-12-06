@@ -7,31 +7,20 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-06 09:50 RESUME HERE (newest; replaces the 12-06 08:52 block).
-  QUEUED: fcbc06b2 picks (squashed), 19e58cf5 intersect (squashed; int3 10/11, left pi175-pierce-line-body: live keeps
-  the line's length). Both reported. After each lands: remove its worktree (skasm-picks / skasm-int) + vibex9
-  ~/agents copy; tick TICKETS: SKETCH-CONSTRAINT-PICKS parts, TAKES-CENTER-ARC-SHOW-CONSTRAINTS, SKETCH-INTERSECT-CONSTRAINT.
-  CONSTRUCTION skasm-cq (HEAD 735766642b). Holds the old picks wip commits (tip 94fe463c4d) below its own: after picks
-  lands, `git rebase --onto origin/main 94fe463c4d` (skip d7b87cc6b6 "centre arc end test", already in the picks squash),
-  check diff --stat (three dots), squash, touch -c, land.sh, report. Its own commits: construction q (construction_picked
-  / construction_refused, Offset/Transform/patterns hide it), text fixes, 3pt circle refused, conic points, offset arc
-  centre, mirror twice, ellarc delete test, use end-on edge through the plane + its midpoint refused (us162-vertical-
-  edge), used line no perpendicular, extend clears selection, trim on end point, e2e fplane id, Trim click unselects
-  only a selected CONSTRUCTION curve, polygon seed side deleted re-seeds its circular pattern (sketch.rs
-  reseed_circular_patterns), a polygon corner (any CircularPatternLink point) takes no level tie on a drop
-  (level_partner -> None; pg164-cpoly-drag-corner). Mac GREEN at 735766642b: sketch 230, scene 365, psui polygon, clippy
-  (macpg2.log); earlier maccq2/maccq3 green (ops e2e, psui 988, trim).
-  Replays: cq2 first 30/30 match; use1 35/40; cq3 (other 38 + pg164-ipoly-delete-side, -cpoly-drag-corner) RUNNING on
-  vibex8 from skasm-cq synced at 75b0c9563f (BEFORE the level_partner fix: cpoly-drag-corner may still fail there).
-  When cq3 is in: land as above unless a regression vs cq1/qa run-1246.
-  TRIM REGRESSION (vs qa run-1246 on 7b7330000, use1 on the cq stack): te150-trim-twice s45, te151-trim-again s47: after
-  a first trim at (20,0) leaves pieces (0..10.1,0) and (30.1..39.8,0), a Trim click at (35,0) on the end piece trims
-  NOTHING in live (entities stay 4, selection 0, no hover recorded); ours trims the piece (4 -> 3). Ruled out: trim-on-
-  end-point rule (35 is far from ends), selected-construction rule (nothing selected). Suspect the landed glyph stack
-  (eb9d39760b/c84dd2372f: glyph reach 5 px on whole pixels; a Trim click on a lit glyph does nothing): in qa's run a
-  glyph near the piece probably caught the click. Next: replay te150-trim-twice + te151-trim-again on main to confirm,
-  then find which glyph (HORIZONTAL on the new piece? live may move the line's HORIZONTAL to the right piece) sits at
-  (35,0) in live.
+- 12-06 11:05 RESUME HERE (newest; replaces the 12-06 09:50 block).
+  QUEUED: ce194706 picks (requeued after the 09:53 fail parity::lives_ellipse_mirror_and_handle_constraints_translate:
+  picks reads an elliptical arc's direction from the cursor's turn; ops sketch_draw now steers it halfway like a centre
+  arc's; Mac ops 536/536), 19e58cf5 intersect, 6acc1aff polygon (skasm-pg: seed side delete re-seeds the circular
+  pattern, a pattern corner takes no level tie on a drop). All reported. After each lands: remove its worktree
+  (skasm-picks / skasm-int / skasm-pg) + host ~/agents copies; tick TICKETS: SKETCH-CONSTRAINT-PICKS parts,
+  TAKES-CENTER-ARC-SHOW-CONSTRAINTS, SKETCH-INTERSECT-CONSTRAINT, SKETCH-POLYGON parts.
+  CONSTRUCTION skasm-cq: rebased onto the picks squash (fcbc06b2; old head kept as branch skasm-cq-pre-rebase). After
+  picks + intersect land: rebase onto origin/main (the polygon commits drop as already upstream or conflict trivially),
+  conflict with intersect in scene sketch_mode.rs: USE_NOT_PROJECTED vs INTERSECT_MISSES consts and the Escape-kept
+  message list: keep BOTH. Squash, diff --stat three dots, touch -c, land.sh, report.
+  Replays of cq + intersect (trim2, vibex8): 12/12 incl. te150-trim-twice, te151-trim-again, pi175-pierce-circle-centre,
+  pg164 x2, 7 trim guards. cq3 (pre-rebase) 30/40, same fails as cq1 except progress.
+  TRIM REGRESSION closed: main 2/2 (trim1); it was the cq stack's stale pre-land glyph commits.
   POLYGON row left: pg164 ipoly drags (parked), pg164-ell-drag-rim / -ell-trim, ea167, dt157-aligned-rect-drag.
   Also open: te150-ext-twice, us162-trim / us172-trim-top (capture anomalies), pi193-pierce-circle-body, tx161-
   horizontal-mixed, us201/cn195 focus, sketch-mirror-construction-line, picks solver items (cn163-midpoint-end-line,
@@ -40,8 +29,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   Gotchas: local bg tasks die at 2 h INCLUDING slot wait and kill the remote run (cq2 died at 30/68); a foreground
   command moved to background gets 30 min. Scenario dirs need the scenario json files AND live/ AND starts.json.
   Mac runs: reuse skasm-mac (fetch the worktree's HEAD, touch changed files), scripts skasm-scratch/bin/mac*.sh.
-  Worktrees: skasm-int, skasm-picks, skasm-cq, skasm-handoff, skasm-mac. Host scenario dirs: vibex9 ~/tmp/skasm/{cq2,
-  int1,picks1,use1}, vibex8 ~/tmp/skasm/{use1,cq3} (+ uip-use1, uip-cq3 to clear).
+  Worktrees: skasm-int, skasm-picks, skasm-pg, skasm-cq, skasm-handoff, skasm-mac. Host scenario dirs: vibex9
+  ~/tmp/skasm/{cq2,int1,picks1,use1}, vibex8 ~/tmp/skasm/{use1,cq1,cq3,trim2}.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
