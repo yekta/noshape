@@ -1,43 +1,43 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-06 05:27 UTC. Read docs/DECISIONS.md
+Updated 2026-12-06 08:52 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-06 05:27 RESUME HERE (newest; replaces the 12-06 03:50 block).
-  GLYPH STACK skasm-keyt: QUEUED 03295788 (10 commits; the yield fix stays its own commit: folding conflicted). gl9 44/47
-  as expected; vibex8 uip-gl* cleared. After its land: remove worktree skasm-keyt + its host copies.
-  INTERSECT skasm-int (wip int, wip int2, wip int2 borrow): Mac GREEN (ops e2e::sketch_use, model-core sketch 11, scene
-  345, psui 986; macint.log); clippy psui/scene/model-core clean (vibex9 tint2.log). Fixes: a straight section line runs
-  from the sketch's right end (section_line_from_right in model-core sketch.rs; 2 live samples, both one box), INTERSECT_MISSES
-  kept through Esc, Pierce on a preselected face -> PIERCE_NEEDS_EDGE, on an edge along the plane -> ENTITIES_NOT_USED
-  (psui constraint()), Intersection chosen with faces preselected sections them (intersect_preselection). int2 replay
-  (vibex9, skasm-scratch/int2.log, scenario ~/tmp/skasm/int1) running: expect >=9/11 (open: pi175-pierce-line-body = live
-  keeps the line's length turning it about the origin; ours stretches). Then squash + land.sh from skasm-int, report.
-  PICKS skasm-picks (HEAD 94fe463c4d "wip centre arc end stores nothing": the 3rd click keeps only Coincident/OnCurve).
-  picks1 39/51; left (pre-existing, qa's run differs too): cn163-midpoint-end-line + sp154-equal-arcs (solver: live moves
-  the other entity rigidly), of156-mirror-follow, cc192/cn163-sym-lines, cn195 focus, dt157-aligned-rect-drag. The new
-  commit is tested via skasm-cq's Mac run; its takes ride in cq2. Then squash + land, tick SKETCH-CONSTRAINT-PICKS parts +
-  TAKES-CENTER-ARC-SHOW-CONSTRAINTS.
-  CONSTRUCTION skasm-cq (rebased onto 94fe463c4d, HEAD ebc0a51095): cq1 48/62 found 3 regressions vs qa's run, fixed:
-  q's mode shows only while the selection equals the one q acted on (construction_picked; the tool-change drop uses it
-  too), Offset/Transform/patterns hide Construction, a refused q on a text hides it for that selection
-  (construction_refused), a Trim click on a selected curve only unselects it (tool_down). Also wip e2e plane id (fplane:).
-  RUNNING: Mac maccq2 (ops e2e, sketch, scene, psui, clippy; skasm-scratch/maccq2.log, skasm-mac at ebc0a51095) and vibex9
-  cq2 replay (68 takes = cq1 + dt157/dt158 centre arcs + sc149 + dt157-3pt; skasm-scratch/cq2.log). Then squash + land
-  after picks. Still open in cq: pi193-pierce-circle-body (rim click picks the centre?), tx161-horizontal-mixed, us201
-  focus, sketch-mirror-construction-line (old take, Mirror keeps Construction lit), live's text refusal clears itself after
-  ~1.5 s (1 sample, not done).
-  NOT reproduced in tests (need an app trace): tx161-fix-drag, ea167-delete, tx161-click-q/tx177-delete/tx177-drag,
-  tx199-font-pick, us162-trim, us172-trim-top, pg164 drags. te150-ext-twice + us162-trim: live capture anomalies.
-  Left in the polygon row: pg164 polygon drags, cpoly constraints, ipoly-delete-side, ellipse rim drag/trim.
-  Then SKETCH-USE-PROJECT-162-197, TRIM-EXTEND-ARC. Takes in tests/ui-parity, qa outs in
-  /root/qa-scratch/suites/uipdepq-1204/run-1246/out; replay outs fetched to skasm-scratch/<run>out (rsync from the host).
-  Mac runs: reuse skasm-mac (fetch the worktree's HEAD, touch changed files), scripts skasm-scratch/bin/mac*.sh, tcq*.sh.
-  Worktrees: skasm-keyt, skasm-int, skasm-picks, skasm-cq, skasm-handoff, skasm-mac.
+- 12-06 08:52 RESUME HERE (newest; replaces the 12-06 05:27 block).
+  LANDED: glyph stack (eb9d39760b); skasm-keyt + host copies removed. QUEUED fcbc06b2 (skasm-picks squashed: constraint
+  picks cn163/cn195/cc192/sc149/of156 + centre-point arc sweep click stores nothing). After its land: remove skasm-picks
+  + vibex9 ~/agents/skasm-picks; tick SKETCH-CONSTRAINT-PICKS parts + TAKES-CENTER-ARC-SHOW-CONSTRAINTS in TICKETS.
+  INTERSECT skasm-int (HEAD c8fdb4904f "wip int3"): int2 7/11 -> fixes: Intersection keeps its tool after sectioning
+  preselected faces (activate_tool), the same face again adds nothing (intersect_face -> Result<bool>, e2e assert),
+  Pierce maps a picked edge midpoint to its edge (live picked the EDGE where ours picks POINT-of-EDGE; hover rule is
+  psui's, untouched). tint3 GREEN (ops e2e, psui sketch 924, clippy). int3 replay (vibex9, skasm-scratch/int3.log,
+  scenario ~/tmp/skasm/int1) running -> if >=10/11 squash + land.sh, report. Open: pi175-pierce-line-body (live keeps
+  the line's length). NOTE: local bg tasks die at 2 h incl. slot wait and kill the remote run (cq2 died 08:50 at 30/68).
+  CONSTRUCTION skasm-cq (HEAD 75b0c9563f + uncommitted test-message edit in the cq polygon drag test): commits since
+  ebc0a51095: use end-on edge midpoint refused (us162-vertical-edge), centre-arc test no Vertical (also cherry-picked
+  into picks), Trim click unselects only a selected CONSTRUCTION curve (§3 of psui hover-tool-state-1203 trims a
+  selected plain line; capture request still to file: Trim on a selected line, toolbar vs m, construction vs not),
+  polygon seed side deleted re-seeds its circular pattern (sketch.rs reseed_circular_patterns, test constraints_more),
+  polygon corner drag: points sitting on the dragged one count as tied in level_tied (scene test
+  a_dragged_circumscribed_polygon_corner_adds_no_horizontal FAILS on the Mac: something is still added; a Mac rerun with
+  the added kinds printed is in flight, skasm-scratch task output). maccq3 GREEN (scene, ops e2e, psui trim, clippy) at
+  68e2a1dfd3. Replays: cq2 first 30/30 match (vibex9); use1 35/40 (vibex8, us162-vertical-edge, us172-line-snap,
+  te150-trim-arc, te151-trim-end-hover, cq197-extend now match); cq3 = the other 38 + pg164-ipoly-delete-side,
+  -cpoly-drag-corner on vibex8 (skasm-scratch/cq3.log). Then squash + land after picks.
+  REGRESSED vs qa run-1246 (7b7330000): te150-trim-twice, te151-trim-again: the 2nd Trim click on the end piece at (35,0)
+  trims nothing in live, ours trims it. Not the trim-on-end-point or selected-construction rules; suspect the landed glyph
+  stack's smaller glyph reach (a Trim click on a glyph does nothing). Check with a replay on main.
+  Still open: te150-ext-twice, us162-trim / us172-trim-top (capture anomalies), pi193-pierce-circle-body, tx161-
+  horizontal-mixed, us201/cn195 focus, sketch-mirror-construction-line, picks solver items (cn163-midpoint-end-line,
+  sp154-equal-arcs, of156, cc192/cn163-sym-lines, dt157-aligned-rect-drag), polygon: pg164 ipoly drags (parked),
+  pg164-ell-drag-rim/-ell-trim, ea167.
+  Scenario dirs: scenario json files AND live/ AND starts.json (cq2 first ran with live/ only = nothing ran).
+  Mac runs: reuse skasm-mac (fetch the worktree's HEAD, touch changed files), scripts skasm-scratch/bin/mac*.sh.
+  Worktrees: skasm-int, skasm-picks, skasm-cq, skasm-handoff, skasm-mac.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
