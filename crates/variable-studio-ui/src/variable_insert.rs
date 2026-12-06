@@ -499,7 +499,8 @@ fn end_preview(doc: &Entity<DocModel>, cx: &mut App) {
 /// Edit reference… on `studio`'s table in `target`: the dialog as "Update Variable Studio", the studio's table a
 /// preview until ✓, Undo held while it's open (live 2323, vs-inserted-edit-reference).
 pub fn open_update(doc: Entity<DocModel>, target: InsertTarget, studio: TabId, window: &mut Window, cx: &mut App) {
-    open_with(doc.clone(), target, DialogState { update: true, ..Default::default() }, window, cx);
+    // Only the edited studio, its variables listed (live vi214-edit-reference s15).
+    open_with(doc.clone(), target, DialogState { update: true, drilled: Some((None, studio)), ..Default::default() }, window, cx);
     PREVIEW.with(|p| {
         if let Some((_, before)) = p.borrow_mut().as_mut() {
             before.retain(|s| *s != studio);

@@ -6151,8 +6151,8 @@ fn where_used_has_its_icon(cx: &mut TestAppContext) {
 }
 
 /// Live2 nav-feel-1119 L3-line: a shown sketch's line right-clicked a quarter along has Copy sketch entities, Curve/surface
-/// analysis…, Select other… alone, Zoom to selection and Align view; on its midpoint (within 4 px) none of those but
-/// Select ▸ with Select other…; both have Create Drawing and the hide rows.
+/// analysis…, Zoom to selection and Align view; on its midpoint (within 4 px) none of those; both have Select ▸ with
+/// Select other… (live msr391-sketch-line-fresh s17) and Create Drawing, and no hide rows, the sketch being the only one.
 #[gpui::test]
 fn a_sketch_lines_menu_and_its_midpoints(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "line-midpoint-menu", Tool::CornerRect);
@@ -6186,8 +6186,8 @@ fn a_sketch_lines_menu_and_its_midpoints(cx: &mut TestAppContext) {
     let line = menu(cx, 0.25);
     let mid = menu(cx, 0.5);
     let select = |rows: &[String]| rows.iter().any(|r| r == "Select");
-    assert_eq!((marks(&line), select(&line)), (vec![true; 7], false), "a quarter along: {line:?}");
-    assert_eq!((marks(&mid), select(&mid)), (vec![false, false, false, false, true, true, true], true), "the midpoint: {mid:?}");
+    assert_eq!((marks(&line), select(&line)), (vec![true, true, true, true, true, true, false], true), "a quarter along: {line:?}");
+    assert_eq!((marks(&mid), select(&mid)), (vec![false, false, false, false, true, true, false], true), "the midpoint: {mid:?}");
 }
 
 /// Live fa113-reopen-menus s18: a face already in a face appearance reads "Edit face appearance…" in its menu, and
