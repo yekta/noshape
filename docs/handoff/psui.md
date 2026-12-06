@@ -32,21 +32,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-68 (12-06 06:04)
-LANDED: c90958ea (25a955790b etc.: Edit sketches order + graphics submenu, origin-covered vertex, text press).
-QUEUED 49993549 (worktree psui, 2 commits; part-studio-ui lib suite green on the Mac 988/0): GPU test
-feel the_dimension_tool_on_the_origin_corner_takes_the_x_edge (live dov357: ours already takes the x edge); a parts
-field (BODY in the filter: Transform, Delete part…) offers no edge midpoint, the part lights (live B363
-hs363-transform-field; behaviors.rs field_takes_points; GPU test feel what_lights_under_each_dialogs_first_field_as_live
-covers B363's whole dialog table: Fillet vertex -> vertical edge, Plane vertex as a point, Shell faces, Transform part,
-Extrude on Surface nothing; fails without the fix).
-B363 others already match: preselected edge into Fillet = its midpoint (ps_audit a_preselected_edge_carries_into_fillet…),
-selected face / sketch line hovered unchanged (hover_matrix *_selected_hovered), selected edge's middle = its point.
-Asked live SEL-FACE-EDGE-MID (REQUESTS 05:28): top face selected, the edge's middle lit the whole edge (640 px).
-RUNNING 05:33: r65 10 nw on vibex9 (the first run's slot wait hit the 2 h task limit; list-nw.txt: dov357, es233,
-tg166, text23, 62 takes; out ~/tmp/psui/r63-nw/score.log). Live's dov357/es233 recordings aren't in git: copied
-untracked into worktree psui's tests/ui-parity/live. Read: dov357, es233 rows, tg166 retakes (batch 362, TAG-FIRST-FIELD).
-After: check the next ci.yml Windows run; remove worktree psui-p0. Next: q6a/q6b rerun, fa143-r-neg s5, feel items.
+## RESUME HERE: NOW-69 (12-06 07:11)
+QUEUED 49993549 (origin-corner x-edge test; parts field offers no edge midpoint, B363). Lead reports lands.
+RUNNING: r65 10 nw on vibex9 (restarted 05:33, slot queue; out ~/tmp/psui/r63-nw/score.log): read dov357, es233 rows,
+tg166 retakes (TAG-FIRST-FIELD), text23.
+IN WORK (worktree psui, UNCOMMITTED; lead's B373/B375 list; tests run on vibex8, suite on the Mac before land.sh):
+- B375 right-click: feel a_right_click_keeps_the_selection_and_its_menu_takes_it_in (planes hidden; cases 1-2 pass).
+  FIX in mod.rs ViewportEvent::ContextMenu: empty space with a selected face/edge/vertex (no dialog, no sketch) opens
+  the selection's menu (was the empty menu + Clear selection). Rerun bb10ybntw (+ graphics_menus_over_a_selection).
+- B373 Dimension: sketch_ui_tests the_dimension_tool_previews_what_its_second_pick_would_make FAILS: after the first
+  line picked, hovering the other line still previews Length (live: the angle; a point / model edge: distance; empty
+  space: the length again). d with a line selected already matches (clears it, no pick). Fix: scene sketch_mode.rs
+  dimension_preview (7020) uses only self.picks; add self.hover as the second id when it can be dimensioned.
+- B373 mate: assembly_ui_tests a_new_mate_drops_the_selection (start_mate_inner must clear self.selected; not run yet).
+Already covered (no change): selected sketch point/circle hovered (hover_matrix sk_*_selected_hovered), glyph lights
+with its line (sketch_glyph_feel a_hovered_lines_glyphs_wait_by_the_pointer). Still to check: mate dialog planar face =
+connector triad only (no fill), instance row hover lights the part with a mate open (assembly_ui_tests 5066 is idle).
+After: check the next ci.yml Windows run; remove worktree psui-p0. Next: q6a/q6b rerun, fa143-r-neg s5, core's TICKETS
+row "cap-face sketch origin is live picking Mate connector 1" (0b5b8c4a11, to psui).
 
 Open:
 - (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
