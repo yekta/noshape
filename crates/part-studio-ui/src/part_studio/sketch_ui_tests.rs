@@ -6317,6 +6317,31 @@ fn graphics_menus_over_a_selection_as_live(cx: &mut TestAppContext) {
     assert_eq!(corner, live("Edit Extrude 1… · Edit Sketch 1… · Show dimensions · Show dependencies of Extrude 1… · Hide Part 1 · Isolate… · Make transparent… · Copy Part 1 · Create Drawing of Part 1… · Export… · Where used for Part 1… · Select · Select other… · Zoom to fit · Delete Part 1… · Delete Extrude 1 · Assign material for Part 1… · Edit appearance for Part 1…"), "a vertex");
 }
 
+/// Live tg216-form-mc s16: a field taking only mate connectors (Tag's Form origin mate connector) makes one inside the
+/// feature from a picked face, edge or vertex: chip "Mate connector", the Tag fine.
+#[gpui::test]
+fn a_mate_connector_field_makes_one_from_a_pick(cx: &mut TestAppContext) {
+    let (window, view, top, _) = block_part(cx, "tag-form-mc");
+    view.update(cx, |v, _| v.selection.clear());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Tag dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| {
+        d.set_value("tagPurpose", noshape_model::ParamValue::Enum("FORM".into()), cx);
+        d.active_query = Some("cSysMateConnector".into());
+    }));
+    assert!(cx.update(|cx| dialog.read(cx).takes_inference()), "the field takes inference points");
+    cx.update(|cx| dialog.update(cx, |d, cx| { d.add_pick(top, cx); }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (subs, chips) = cx.update_window(window, |_, w, cx| {
+        let d = dialog.read(cx);
+        let state = d.ui_state(w, cx);
+        let chips = state["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Form origin mate connector").map(|f| f["items"].clone()).unwrap_or_default();
+        (d.feature.sub_features.len(), chips)
+    }).unwrap();
+    assert_eq!((subs, chips), (1, serde_json::json!(["Mate connector"])));
+}
+
 /// IN-FEATURE-MATE-CONNECTOR (live 1851): with "Sketch points to place holes"' mate connector button on, a face
 /// picked makes a mate connector inside the Hole: chip "Mate connector", the hole at it, no Mate connector feature.
 #[gpui::test]

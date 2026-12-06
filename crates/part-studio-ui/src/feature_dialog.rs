@@ -1023,15 +1023,17 @@ impl FeatureDialog {
     /// Whether the active field takes mate connector inference points: a Mate connector's Origin entity, or a
     /// field with its mate connector button on.
     pub fn takes_inference(&self) -> bool {
-        let Some((path, _, _)) = self.active_filter() else { return false };
-        self.mc_mode.as_deref() == Some(path.as_str()) || (self.feature.type_id == "mateConnector" && path == "originQuery")
+        let Some((path, filter, _)) = self.active_filter() else { return false };
+        self.mc_mode.as_deref() == Some(path.as_str()) || filter == QueryFilter::MATE_CONNECTOR || (self.feature.type_id == "mateConnector" && path == "originQuery")
     }
 
     /// A hovered inference point picked into the active field ([`Self::takes_inference`]): a new in-feature mate
     /// connector there, or the Mate connector's origin (the same entity again with another point moves it there).
     pub fn pick_connector(&mut self, origin: ConnectorOrigin, cx: &mut Context<Self>) -> bool {
-        let Some((path, _, _)) = self.active_filter() else { return false };
-        if self.mc_mode.as_deref() == Some(path.as_str()) {
+        let Some((path, filter, _)) = self.active_filter() else { return false };
+        // A field taking only mate connectors makes one in the feature at the point (live tg216-form-mc s16: Tag's Form
+        // origin mate connector, the block's corner clicked, reads "Mate connector").
+        if self.mc_mode.as_deref() == Some(path.as_str()) || filter == QueryFilter::MATE_CONNECTOR {
             let Some(sub) = Feature::in_feature_connector(&origin, &self.units) else { return false };
             let r = Reference::MateConnector { feature: sub.id, index: 0 };
             self.feature.sub_features.push(sub);
@@ -1063,10 +1065,11 @@ impl FeatureDialog {
     /// Returns false if no field is active.
     pub fn add_picks(&mut self, refs: impl IntoIterator<Item = Reference>, cx: &mut Context<Self>) -> bool {
         self.auto_activated = None;
-        let Some((path, _filter, max)) = self.active_filter() else { return false };
-        // The field's mate connector button on: each pick (a face, an edge, a vertex, an inference point) becomes a
-        // mate connector made inside the feature, the field naming it (live 1851: chip "Mate connector").
-        let mc_mode = self.mc_mode.as_deref() == Some(path.as_str());
+        let Some((path, filter, max)) = self.active_filter() else { return false };
+        // The field's mate connector button on, or a field taking only mate connectors: each pick (a face, an edge, a
+        // vertex, an inference point) becomes a mate connector made inside the feature, the field naming it (live 1851:
+        // chip "Mate connector"; tg216-form-mc s16).
+        let mc_mode = self.mc_mode.as_deref() == Some(path.as_str()) || filter == QueryFilter::MATE_CONNECTOR;
         let units = self.units;
         let mut made = Vec::new();
         let refs: Vec<Reference> = refs
