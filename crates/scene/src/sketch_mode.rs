@@ -767,6 +767,10 @@ pub struct SketchEditor {
     /// `construction` came from `q` on a selection: the button follows the selection, and the next drawing tool keeps
     /// the mode only while the selection is still there.
     construction_from_selection: bool,
+    /// The selection `q` turned into construction: another selection drops the mode (live cq197-construction-equal).
+    construction_picked: Vec<EntityId>,
+    /// A selection `q` was refused on (a text's box): the button stays off for it.
+    construction_refused: Vec<EntityId>,
     /// The text whose glyphs were last clicked within reach of its middle line: live picks that construction line, so the
     /// Construction button shows (live construction-btn-1203: HH's crossbar, not a NOSHAPE stroke).
     text_middle_click: Option<u32>,
@@ -1443,6 +1447,7 @@ pub const SPLIT_SECOND_POINT: &str = "Select a second point to split closed curv
 pub const CONSTRAINT_NEEDS_SKETCH: &str = "A constraint must involve something from the sketch.";
 /// Slot on a closed curve (live sketch-slot-on-circle).
 pub const SLOT_REFUSED: &str = "A slot could not be created for the selected curve.";
+pub const CIRCLE_REFUSED: &str = "The circle could not be created with selected points.";
 pub const DIM_NOT_NEGATIVE: &str = "This dimension can't be negative";
 /// Live's warning when the picked items can't be dimensioned.
 pub const DIMENSION_FAILED: &str = "A dimension cannot be created between these items.";
@@ -1558,6 +1563,7 @@ const CIRCLE_TANGENT_PX: f64 = 2.5;
 /// What the Use tool reports when a face's edges were used but not all of them (live used22); it stays when the
 /// tool changes, Escape too (used22-use-face-side s9).
 pub const USE_FACE_PARTLY: &str = "Some of the face edges could not be used in the sketch.";
+pub const USE_NOT_PROJECTED: &str = "Could not project the selected entities into the current sketch.";
 /// Intersection on a face that misses the sketch plane (live pi160-int-parallel).
 pub const INTERSECT_MISSES: &str = "Could not intersect the selected face.";
 /// Sketch fillet's and chamfer's refusals of a picked point: they stay after Escape ends the tool, till an undo (live
@@ -1704,6 +1710,8 @@ impl SketchEditor {
             value_box_next: None,
             construction: false,
             construction_from_selection: false,
+            construction_picked: Vec::new(),
+            construction_refused: Vec::new(),
             text_middle_click: None,
             show_constraints: opened_options.show_constraints,
             show_expressions: opened_options.show_expressions,
@@ -1855,8 +1863,9 @@ impl SketchEditor {
         // Insert spline points too (live sketch-spline-insert-points s14: the right-clicked spline unselected), and
         // Fillet / Chamfer, a selected corner point not taken (live sc181-fillet-preselect, -chamfer-preselect).
         let left_pattern = self.tool != previous && matches!(previous, Tool::LinearPattern | Tool::CircularPattern);
-        if self.tool.draws() || matches!(self.tool, Tool::Dimension | Tool::SplinePoint | Tool::Fillet | Tool::Chamfer) || left_pattern {
-            if std::mem::take(&mut self.construction_from_selection) && self.selection.is_empty() {
+        // Extend too (live cq197-extend-to-construction: nothing selected; Trim keeps it, cq173-trim-construction).
+        if self.tool.draws() || matches!(self.tool, Tool::Dimension | Tool::SplinePoint | Tool::Fillet | Tool::Chamfer | Tool::Extend) || left_pattern {
+            if std::mem::take(&mut self.construction_from_selection) && (self.selection.is_empty() || self.selection != self.construction_picked) {
                 self.construction = false;
             }
             self.selection.clear();
@@ -1916,9 +1925,9 @@ impl SketchEditor {
         // over the measure readout); Mirror's prompt is live's i18n text.
         self.message = match self.tool {
             Tool::Mirror => Some(MIRROR_LINE_PROMPT.into()),
-            // Live sketch-slot-on-circle s10: Esc leaves the slot refusal's toast up; a fillet's or chamfer's too, and an
-            // Intersection's miss (pi160-int-parallel).
-            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, SLOT_REFUSED, FILLET_REFUSED, CHAMFER_REFUSED, INTERSECT_MISSES].contains(&m.as_str())),
+            // Live sketch-slot-on-circle s10: Esc leaves the slot refusal's toast up; a fillet's, chamfer's or 3 point circle's too,
+            // and an Intersection's miss (pi160-int-parallel).
+            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, USE_NOT_PROJECTED, SLOT_REFUSED, FILLET_REFUSED, CHAMFER_REFUSED, CIRCLE_REFUSED, INTERSECT_MISSES].contains(&m.as_str())),
         };
     }
 
@@ -2931,8 +2940,10 @@ impl SketchEditor {
     }
 
     fn finish_create(&mut self, data: &mut SketchData, created: &[EntityId]) {
+        // (A point drawn on its own stays solid: live cq173-q-mode-point.)
         if self.construction {
-            for id in created {
+            let lone_point = created.len() == 1 && is_point(&data.sketch, created[0]);
+            for id in created.iter().filter(|_| !lone_point) {
                 let _ = data.sketch.set_construction(*id, true);
             }
         }
@@ -3132,8 +3143,10 @@ impl SketchEditor {
         }
         match self.tool {
             Tool::Select => {
-                // Double-clicking a text reopens it in the Text dialog.
+                // Double-clicking a text reopens it in the Text dialog; not inside a letter, which only toggles it (live
+                // tx178-dblclick-read: nothing selected, no dialog).
                 if double_click
+                    && self.pressed_region.is_none()
                     && let Some(id) = hovered.and_then(|e| data.text_of_entity(e))
                 {
                     self.drag = None;
@@ -3213,6 +3226,12 @@ impl SketchEditor {
             }
             Tool::Fillet | Tool::Chamfer => self.corner_click(data, p, hovered),
             Tool::Trim => {
+                // A click on a construction curve kept selected into Trim only unselects it (live cq173-trim-construction);
+                // a selected line is trimmed (hover-tool-state-1203 §3).
+                if let Some(e) = hovered.filter(|e| self.selection.contains(e) && data.sketch.entity(*e).is_some_and(|x| x.construction) && !is_point(&data.sketch, *e)) {
+                    self.selection.retain(|x| *x != e);
+                    return EditOutcome::none();
+                }
                 self.trimmed_pieces.clear();
                 self.drag = Some(DragState::TrimPath { points: vec![p] });
                 self.trim_at(data, p, hovered)
@@ -3430,6 +3449,15 @@ impl SketchEditor {
                             return EditOutcome::redraw();
                         }
                         let Some(e) = hovered else { return EditOutcome::none() };
+                        // A text isn't mirrored, nor a curve mirrored about this line already (live om155-mirror-arc-twice);
+                        // the mirror line goes unselected (tx161-mirror).
+                        let symmetric = |q: EntityId| data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Symmetric { a, b, axis: x } if x == axis && (a == q || b == q)));
+                        let refs: Vec<EntityId> = data.sketch.entity(e).map(|x| x.point_refs().to_vec()).unwrap_or_default();
+                        let mirrored = symmetric(e) || (!refs.is_empty() && refs.iter().all(|q| symmetric(*q)));
+                        if data.text_of_entity(e).is_some() || mirrored {
+                            self.selection.retain(|x| *x != axis);
+                            return EditOutcome::redraw();
+                        }
                         self.mirror_entities(data, &[e])
                     }
                 }
@@ -4142,7 +4170,12 @@ impl SketchEditor {
         let r = self.world_per_px * 6.0;
         let id = hovered.or_else(|| data.sketch.pick_on_screen(p, r, self.screen_metric().as_ref()));
         // A curve's end in reach gives the curve under the click: the end itself is never trimmed (live te150i-wf22-n:
-        // a click 7 px from a line's free end trims that piece).
+        // a click 7 px from a line's free end trims that piece); within the point's own square nothing is (te151-trim-
+        // end-hover: 4.8 px off).
+        let on_end = |e: EntityId| data.sketch.point(e).is_some_and(|q| self.screen_metric().map_or((q - p).length(), |m| m.len(q - p)) <= self.world_per_px * 5.5);
+        if id.is_some_and(|e| is_point(&data.sketch, e) && !data.sketch.users_of_point(e).is_empty() && on_end(e)) {
+            return EditOutcome::none();
+        }
         let id = match id {
             Some(e) if is_point(&data.sketch, e) && !data.sketch.users_of_point(e).is_empty() => {
                 let sk = &data.sketch;
@@ -4593,7 +4626,11 @@ impl SketchEditor {
                         self.set_otf(data, vec![diameter_field(&data.sketch, id, self.world_per_px, data.sketch.entity(id).and_then(|e| e.center()).and_then(|cp| data.sketch.point(cp)).and_then(|ctr| (ctr - c[0].pos).try_normalize()))]);
                         EditOutcome::changed()
                     }
-                    Err(_) => EditOutcome::redraw(),
+                    // Live dt157-3pt-circle-collinear: three points on a line.
+                    Err(_) => {
+                        self.message = Some(CIRCLE_REFUSED.into());
+                        EditOutcome::redraw()
+                    }
                 }
             }
             Tool::Arc3 => {
@@ -5009,7 +5046,9 @@ impl SketchEditor {
         let one = |label: &str, text: String| vec![(label.to_string(), text)];
         let sel: Vec<EntityId> = self.readout_entities().into_iter().filter(|e| sk.entity(*e).is_some()).collect();
         // Live sk39-paste-free-rect s34: a pasted rectangle reads "Length 100.233", its four sides' total.
-        if sel.len() > 1 && sel == self.pasted {
+        // So do more than two construction curves (live cq159-box-rect-q s27: a rectangle made construction with q).
+        let construction = sel.len() > 2 && sel.iter().all(|e| sk.curve(*e).is_some() && sk.entity(*e).is_some_and(|x| x.construction));
+        if sel.len() > 1 && sel == self.pasted || construction {
             return one("Length", len(sel.iter().filter_map(|e| sk.curve(*e)).map(|c| c.length()).sum()));
         }
         match sel.as_slice() {
@@ -5175,13 +5214,24 @@ impl SketchEditor {
                 self.pending_text = None;
                 // Live (sketch-text-font-typed-ok: COINCIDENT, HORIZONTAL): a corner placed on a point is Coincident with it.
                 let corners: Vec<EntityId> = data.texts.iter().find(|t| t.id == id).map(|t| t.box_points.iter().take(4).map(|p| EntityId(*p)).collect()).unwrap_or_default();
-                // The first click's corner is the box corner nearest it, the second click's the one across from it (the
-                // box is as wide as the text, so the second corner need not be under the click).
+                // The second click's corner is the one across from the first's (the box is as wide as the text, so it need
+                // not be under the click).
                 let nearest = |p: DVec2| (0..corners.len()).min_by(|&i, &j| {
                     let d = |k: usize| data.sketch.point(corners[k]).map_or(f64::INFINITY, |q| q.distance(p));
                     d(i).total_cmp(&d(j))
                 });
-                let first = self.text_clicks.first().and_then(|c| nearest(c.pos));
+                // The box grows right and up from its lower left corner: the first click's corner is the one on its side of
+                // the second (live tx199-reverse-box: drawn from the top right down onto the Origin, the lower left on it).
+                let side = |p: DVec2, q: DVec2| match (p.x > q.x, p.y > q.y) {
+                    (false, false) => 0,
+                    (true, false) => 1,
+                    (true, true) => 2,
+                    (false, true) => 3,
+                };
+                let first = match self.text_clicks.as_slice() {
+                    [a, b, ..] if corners.len() == 4 => Some(side(a.pos, b.pos)),
+                    _ => self.text_clicks.first().and_then(|c| nearest(c.pos)),
+                };
                 // The first corner and the points it was put on: the second corner aligned with them would fold the box
                 // flat (a second click straight above a first one on the Origin).
                 let mut under_first: Vec<EntityId> = first.map(|i| corners[i]).into_iter().collect();
@@ -5206,8 +5256,9 @@ impl SketchEditor {
                     }
                 }
                 self.set_tool(Tool::Select);
-                // Live (sketch-text-font-typed-ok): nothing is selected after ✓.
+                // Live (sketch-text-font-typed-ok): nothing is selected after ✓; construction mode ends (tx161-q-mode).
                 self.selection.clear();
+                self.construction = false;
                 data.sketch.solve();
                 EditOutcome::changed()
             }
@@ -7349,13 +7400,25 @@ impl SketchEditor {
     /// clipboard JSON.
     pub fn copy_selection(&self, data: &SketchData) -> Option<String> {
         let ids: Vec<EntityId> = self.selection.iter().copied().filter(|e| data.text_of_entity(*e).is_none() && noshape_sketch::text::glyph_text_id(*e).is_none()).collect();
-        if ids.is_empty() {
+        // A text any of whose box is selected copies whole: its lower left corner, height and style (live
+        // tx161-copy-paste: two of its sides copied, a second text pasted).
+        let mut texts: Vec<serde_json::Value> = Vec::new();
+        for t in &data.texts {
+            if !self.selection.iter().any(|e| data.text_of_entity(*e) == Some(t.id)) {
+                continue;
+            }
+            let corner = |i: usize| t.box_points.get(i).and_then(|q| data.sketch.point(EntityId(*q)));
+            let (Some(lo), Some(right), Some(top)) = (corner(0), corner(1), corner(3)) else { continue };
+            texts.push(serde_json::json!({ "text": t.text, "font": t.font, "bold": t.bold, "italic": t.italic, "mirror_horizontal": t.mirror_horizontal,
+                "mirror_vertical": t.mirror_vertical, "origin": [lo.x, lo.y], "right": [right.x, right.y], "height": (top - lo).length() }));
+        }
+        if ids.is_empty() && texts.is_empty() {
             return None;
         }
         let clip = data.sketch.extract(&ids);
         // A copied dimension keeps its typed expression (live sk39-paste-dimensioned-line: "30 mm" on both).
         let exprs: std::collections::BTreeMap<u32, ExprValue> = clip.constraints().filter_map(|c| Some((c.id.0, data.dimension_exprs.get(&c.id.0)?.clone()))).collect();
-        serde_json::to_string(&serde_json::json!({ "noshape_sketch_entities": clip, "dimension_exprs": exprs })).ok()
+        serde_json::to_string(&serde_json::json!({ "noshape_sketch_entities": clip, "dimension_exprs": exprs, "texts": texts })).ok()
     }
 
     /// Paste sketch entities from clipboard JSON; the pasted entities are
@@ -7367,14 +7430,37 @@ impl SketchEditor {
         // Live (behaviours "qa (2026-10-26, P2 sketch) Copy/paste inside a
         // sketch"): the copy lands centred on the pointer, selected, with
         // the Transform tool on it, and nothing is said.
-        let b = clip.bbox();
+        let xy = |t: &serde_json::Value, k: &str| t.get(k).and_then(|p| Some(DVec2::new(p.get(0)?.as_f64()?, p.get(1)?.as_f64()?)));
+        let texts: Vec<serde_json::Value> = v.get("texts").and_then(|t| t.as_array().cloned()).unwrap_or_default();
+        let mut b = if clip.entities().next().is_some() { clip.bbox() } else { noshape_sketch::BBox::EMPTY };
+        for t in &texts {
+            let (Some(lo), Some(right)) = (xy(t, "origin"), xy(t, "right")) else { continue };
+            let up = (right - lo).perp().normalize_or_zero() * t.get("height").and_then(|h| h.as_f64()).unwrap_or(0.0);
+            b = b.union(&noshape_sketch::BBox::from_points([lo, right, lo + up]));
+        }
         let offset = match self.cursor {
             Some(c) if !b.is_empty() => c - b.center(),
             _ => DVec2::ZERO,
         };
-        if !self.paste_entities(data, &clip, offset, &exprs) {
+        self.selection.clear();
+        if clip.entities().next().is_some() && !self.paste_entities(data, &clip, offset, &exprs) {
             return false;
         }
+        for t in &texts {
+            let (Some(lo), Some(text), Some(font)) = (xy(t, "origin"), t.get("text").and_then(|x| x.as_str()), t.get("font").and_then(|x| x.as_str())) else { continue };
+            let flag = |k: &str| t.get(k).and_then(|x| x.as_bool()).unwrap_or(false);
+            let height = t.get("height").and_then(|h| h.as_f64()).unwrap_or(self.text_height);
+            let Ok(id) = data.add_text(text, font, flag("bold"), flag("italic"), lo + offset, height) else { continue };
+            if let Some(n) = data.texts.iter_mut().find(|n| n.id == id) {
+                n.mirror_horizontal = flag("mirror_horizontal");
+                n.mirror_vertical = flag("mirror_vertical");
+                self.selection.extend(n.box_lines.iter().map(|l| EntityId(*l)));
+            }
+        }
+        if self.selection.is_empty() {
+            return false;
+        }
+        data.sketch.solve();
         let pasted = std::mem::take(&mut self.selection);
         if self.tool != Tool::Transform {
             self.set_tool(Tool::Transform);
@@ -7538,9 +7624,18 @@ impl SketchEditor {
             self.construction_from_selection = false;
             return false;
         }
+        if self.selection.iter().any(|id| data.text_of_entity(*id).is_some()) {
+            self.message = Some("Cannot set construction on sketch text.".into());
+            // Live tx161-box-q s34: the button goes off while that selection stays.
+            self.construction_refused = self.selection.clone();
+            return true;
+        }
         // (A spline's handle arm stays construction.)
         let curves: Vec<EntityId> = self.selection.iter().copied().filter(|id| !is_point(&data.sketch, *id) && data.sketch.entity(*id).is_some_and(|e| e.handle_of.is_none())).collect();
+        // Points alone: the mode toggles, the points stay solid (live cq159-point-q).
         if curves.is_empty() {
+            self.construction = !self.construction;
+            self.construction_from_selection = false;
             return true;
         }
         // Live sketch-construction-mixed-selection: any solid curve in the selection turns all of it construction.
@@ -7552,6 +7647,7 @@ impl SketchEditor {
         // deselected first, it isn't (sketch-construction-mixed-selection: the button off after an empty click).
         self.construction = now;
         self.construction_from_selection = true;
+        self.construction_picked = self.selection.clone();
         true
     }
 
@@ -7565,8 +7661,22 @@ impl SketchEditor {
         // a line's end doesn't: sketch-dim-hv-two-points.)
         // (Construction mode shows with Select or a drawing tool, not with Dimension: live
         // mistake-sketch-dimension-construction, a line made construction with q, Escape, d: Dimension.)
-        if self.construction && !self.construction_from_selection && (self.tool == Tool::Select || self.tool.draws()) {
+        // (Set by `q` on a selection, it shows while something stays selected, undone too: live cq159-q-undo.)
+        // (Only while that selection stays: another click adds a solid line or picks another, live cq173-mixed-q,
+        // cq197-construction-equal.)
+        let picked = !self.selection.is_empty() && self.selection == self.construction_picked;
+        if self.construction && (!self.construction_from_selection || picked) && (self.tool == Tool::Select || self.tool.draws()) {
             return true;
+        }
+        // (Not with Offset or a Transform / pattern, a construction curve selected: live om204-offset-construction,
+        // tf203-construction-direct.)
+        if matches!(self.tool, Tool::Offset | Tool::Transform | Tool::LinearPattern | Tool::CircularPattern) || (!self.selection.is_empty() && self.selection == self.construction_refused) {
+            return false;
+        }
+        // (Not with Trim or Extend, the selection kept: live cq173-trim-construction; nor with a model edge selected:
+        // pi175-pierce-circle-centre.)
+        if matches!(self.tool, Tool::Trim | Tool::Extend) || !self.model_selection.is_empty() {
+            return false;
         }
         let middle_text = self.text_middle_click.and_then(|id| data.texts.iter().find(|t| t.id == id));
         if let Some(t) = middle_text
@@ -12077,6 +12187,121 @@ mod tests {
         assert!(!d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(b), .. } if b == o)), "no VERTICAL to the Origin");
     }
 
+    /// Live tx199-reverse-box: a text box drawn from its top right down onto the Origin solves (COINCIDENT, HORIZONTAL).
+    #[test]
+    fn a_text_box_drawn_back_onto_the_origin_solves() {
+        let (mut ed, mut d) = editor(Tool::Text);
+        let o = d.sketch.add_point(v(0.0, 0.0));
+        ed.place(&mut d, Click { pos: v(0.03, 0.01), inference: None }, false);
+        let on = Inference { kind: InferenceKind::Endpoint, position: v(0.0, 0.0), entity: Some(o), reference: None, constraints: vec![AutoConstraint::CoincidentPoint(o)], distance: 0.0, priority: 0 };
+        ed.place(&mut d, Click { pos: v(0.0, 0.0), inference: Some(on) }, false);
+        ed.text_string = "NOSHAPE".into();
+        assert!(ed.accept_text(&mut d).changed);
+        let t = &d.texts[0];
+        let corners: Vec<DVec2> = t.box_points.iter().take(4).filter_map(|q| d.sketch.point(EntityId(*q))).collect();
+        assert!(d.sketch.solve().is_solved(), "the box solves: {corners:?} {:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+    }
+
+    /// Live tx161-mirror: in Mirror, a click on a text after the mirror line mirrors nothing and leaves nothing selected.
+    #[test]
+    fn mirror_clicked_on_a_text_unselects_the_mirror_line() {
+        let (mut ed, mut d) = editor(Tool::Text);
+        ed.place(&mut d, Click { pos: v(0.0, 0.0), inference: None }, false);
+        ed.place(&mut d, Click { pos: v(0.03, 0.01), inference: None }, false);
+        ed.text_string = "NOSHAPE".into();
+        assert!(ed.accept_text(&mut d).changed);
+        let axis = d.sketch.add_line(v(-0.01, -0.01), v(-0.01, 0.02));
+        ed.set_tool(Tool::Mirror);
+        ed.tool_down(&mut d, v(-0.01, 0.015), Some(axis), false, false);
+        ed.tool_up(&mut d, v(-0.01, 0.015));
+        assert_eq!(ed.selection, vec![axis]);
+        let n = d.sketch.entities().count();
+        let letter = EntityId(d.texts[0].box_lines[0]);
+        ed.tool_down(&mut d, v(0.015, 0.005), Some(letter), false, false);
+        ed.tool_up(&mut d, v(0.015, 0.005));
+        assert!(ed.selection.is_empty() && d.sketch.entities().count() == n && ed.tool == Tool::Mirror);
+    }
+
+    /// Live tx178-dblclick-read: a double click inside a letter opens no Text dialog and leaves the text unselected.
+    #[test]
+    fn a_double_click_inside_a_letter_opens_nothing() {
+        let (mut ed, mut d) = editor(Tool::Text);
+        ed.place(&mut d, Click { pos: v(0.0, 0.0), inference: None }, false);
+        ed.place(&mut d, Click { pos: v(0.03, 0.01), inference: None }, false);
+        ed.text_string = "NOSHAPE".into();
+        assert!(ed.accept_text(&mut d).changed);
+        let letter = EntityId(d.texts[0].box_lines[0]);
+        ed.pressed_region = Some(vec![0, 1]);
+        for twice in [false, true] {
+            ed.tool_down(&mut d, v(0.015, 0.005), Some(letter), false, twice);
+            ed.tool_up(&mut d, v(0.015, 0.005));
+        }
+        assert!(ed.editing_text.is_none() && ed.selection.is_empty(), "{:?}", ed.selection);
+    }
+
+    /// Live tx161-copy-paste: two of a text box's sides copied paste a whole second text, its five box lines selected.
+    #[test]
+    fn a_texts_sides_copied_paste_the_whole_text() {
+        let (mut ed, mut d) = editor(Tool::Text);
+        ed.place(&mut d, Click { pos: v(0.0, 0.0), inference: None }, false);
+        ed.place(&mut d, Click { pos: v(0.03, 0.01), inference: None }, false);
+        ed.text_string = "NOSHAPE".into();
+        assert!(ed.accept_text(&mut d).changed);
+        ed.selection = d.texts[0].box_lines[..2].iter().map(|l| EntityId(*l)).collect();
+        let clip = ed.copy_selection(&d).expect("copied");
+        ed.cursor = Some(v(0.05, 0.05));
+        assert!(ed.paste_clipboard(&mut d, &clip));
+        assert_eq!(d.texts.len(), 2);
+        assert_eq!(d.texts[1].text, "NOSHAPE");
+        let pasted: Vec<EntityId> = d.texts[1].box_lines.iter().map(|l| EntityId(*l)).collect();
+        assert_eq!(ed.selection, pasted);
+        let lo = d.sketch.point(EntityId(d.texts[1].box_points[0])).unwrap();
+        assert!(lo.x > 0.0 && lo.x < 0.05 && (lo.y - 0.045).abs() < 1e-9, "centred on the pointer: {lo:?}");
+    }
+
+    /// Live dt157-3pt-circle-collinear: three points on a line make no circle and say so, through Escape.
+    #[test]
+    fn a_three_point_circle_on_a_line_is_refused() {
+        let (mut ed, mut d) = editor(Tool::ThreePointCircle);
+        for p in [v(0.0, 0.0), v(0.01, 0.0), v(0.02, 0.0)] {
+            click(&mut ed, &mut d, p);
+        }
+        ed.cancel();
+        assert_eq!(count(&d, EntityKind::Circle), 0);
+        assert_eq!(ed.message.as_deref(), Some(CIRCLE_REFUSED));
+    }
+
+    /// Live ea167-delete: the elliptical arc's end picked and deleted leaves the arc.
+    #[test]
+    fn an_elliptical_arcs_end_deleted_keeps_the_arc() {
+        let (mut ed, mut d) = editor(Tool::EllipticalArc);
+        for q in [v(0.0, 0.0), v(0.02, 0.0), v(0.0, 0.008), v(-0.02, 0.0)] {
+            click(&mut ed, &mut d, q);
+        }
+        ed.cancel();
+        ed.cancel();
+        click(&mut ed, &mut d, v(0.0, 0.00812));
+        let picked: Vec<_> = ed.selection.iter().map(|e| (d.sketch.kind(*e), d.sketch.point(*e))).collect();
+        ed.delete_selection(&mut d);
+        assert_eq!(count(&d, EntityKind::EllipticalArc), 1, "{picked:?}");
+    }
+
+    /// Live om155-mirror-arc-twice: an arc clicked twice in Mirror is mirrored once.
+    #[test]
+    fn an_arc_mirrored_twice_is_mirrored_once() {
+        let (mut ed, mut d) = editor(Tool::Mirror);
+        let axis = d.sketch.add_line(v(0.0, -0.01), v(0.0, 0.03));
+        let arc = d.sketch.three_point_arc(v(0.005, 0.0), v(0.015, 0.006), v(0.025, 0.0)).unwrap();
+        ed.tool_down(&mut d, v(0.0, 0.02), Some(axis), false, false);
+        ed.tool_up(&mut d, v(0.0, 0.02));
+        for _ in 0..2 {
+            ed.tool_down(&mut d, v(0.015, 0.006), Some(arc), false, false);
+            ed.tool_up(&mut d, v(0.015, 0.006));
+        }
+        assert_eq!(count(&d, EntityKind::Arc), 2);
+        assert_eq!(ed.message.as_deref(), Some(MIRROR_ENTITIES_PROMPT));
+    }
+
     /// Live sketch-tools-1123 arcs.md (SKT-INFER-STORED): a 3 point arc from a line's end, its bend where the arc is
     /// tangent to the line: the line lights and the arc is made TANGENT to it.
     #[test]
@@ -15860,7 +16085,7 @@ mod tests {
         assert_eq!(ed.offset_pending.as_ref().map(Vec::len), Some(2));
         assert!(ed.toast.is_none());
         let (tmp, created) = ed.offset_result(&d.sketch).unwrap();
-        let bb = created.iter().filter_map(|e| tmp.curve(*e)).fold(noshape_sketch::geom::BBox::from_points([]), |b, c| b.union(&c.bbox()));
+        let bb = created.iter().filter_map(|e| tmp.curve(*e)).fold(noshape_sketch::BBox::EMPTY, |b, c| b.union(&c.bbox()));
         assert!((bb.max.y - 0.025).abs() < 1e-9 && (bb.max.x - 0.035).abs() < 1e-9, "outside the corner: {bb:?}");
         ed.offset_flip = true;
         assert!(ed.cancel());
@@ -17241,6 +17466,92 @@ mod tests {
         assert!(d.sketch.entities().any(|e| e.kind() == EntityKind::Line && !e.construction && e.id != a && e.id != b), "the next line solid");
     }
 
+    /// Live cq159, cq173, tx161, pi175, ea167, us162: the Construction button after `q` and what it makes.
+    #[test]
+    fn the_construction_button_follows_q_like_live() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let p = d.sketch.add_point(v(0.01, 0.01));
+        ed.selection = vec![p];
+        assert!(ed.toggle_construction(&mut d));
+        assert!(ed.construction_shown(&d) && !d.sketch.entity(p).unwrap().construction, "points alone: the mode on, the point solid");
+
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        ed.selection = vec![l];
+        assert!(ed.toggle_construction(&mut d));
+        d.sketch.set_construction(l, false).unwrap();
+        assert!(ed.construction_shown(&d), "undone, the line still selected: shown");
+        d.sketch.set_construction(l, true).unwrap();
+        ed.tool = Tool::Trim;
+        assert!(!ed.construction_shown(&d), "Trim: not shown");
+        ed.set_tool(Tool::Extend);
+        assert!(ed.selection.is_empty(), "Extend: nothing selected");
+        ed.selection = vec![l];
+
+        // Live cq173-mixed-q, cq197-construction-equal: q's mode goes with its selection.
+        let (mut ed, mut d) = editor(Tool::Select);
+        let (l, m) = (d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0)), d.sketch.add_line(v(0.0, 0.01), v(0.04, 0.01)));
+        ed.selection = vec![l];
+        assert!(ed.toggle_construction(&mut d) && ed.construction_shown(&d));
+        ed.selection.push(m);
+        assert!(!ed.construction_shown(&d), "a solid line added: off");
+        ed.selection = vec![m];
+        assert!(!ed.construction_shown(&d), "another solid line alone: off");
+        // Live om204-offset-construction, tf203-construction-direct: not with Offset or Transform.
+        ed.selection = vec![l];
+        for t in [Tool::Offset, Tool::Transform] {
+            ed.tool = t;
+            assert!(!ed.construction_shown(&d), "{t:?}: off");
+        }
+
+        let (mut ed, mut d) = editor(Tool::Select);
+        let c = d.sketch.add_circle(v(0.01, 0.01), 0.005);
+        ed.selection = vec![d.sketch.entity(c).unwrap().center().unwrap()];
+        assert!(ed.construction_shown(&d), "a circle's centre");
+        ed.model_selection = vec![noshape_model::reference::Reference::Origin];
+        assert!(!ed.construction_shown(&d), "a model edge selected too: not shown");
+
+        let (mut ed, mut d) = editor(Tool::EllipticalArc);
+        for q in [v(0.0, 0.0), v(0.02, 0.0), v(0.0, 0.008), v(-0.02, 0.0)] {
+            click(&mut ed, &mut d, q);
+        }
+        ed.cancel();
+        ed.cancel();
+        click(&mut ed, &mut d, v(0.0, 0.00812));
+        assert_eq!(ed.selection.len(), 1);
+        assert!(ed.toggle_construction(&mut d));
+        assert!(ed.construction_shown(&d), "the elliptical arc's top picked, then q: shown {:?}", d.sketch.entity(ed.selection[0]).map(|e| e.kind()));
+
+        let (mut ed, mut d) = editor(Tool::Point);
+        ed.construction = true;
+        click(&mut ed, &mut d, v(0.02, 0.02));
+        assert!(d.sketch.entities().any(|e| e.kind() == EntityKind::Point && !e.construction), "a point drawn in Q mode is solid");
+
+        let (mut ed, mut d) = editor(Tool::Text);
+        ed.construction = true;
+        ed.place(&mut d, Click { pos: v(0.0, 0.0), inference: None }, false);
+        ed.place(&mut d, Click { pos: v(0.03, 0.01), inference: None }, false);
+        ed.text_string = "NOSHAPE".into();
+        assert!(ed.accept_text(&mut d).changed);
+        assert!(!ed.construction_shown(&d), "the text's OK ends construction mode");
+        let lines: Vec<EntityId> = d.texts[0].box_lines.iter().map(|i| EntityId(*i)).collect();
+        let before: Vec<bool> = lines.iter().map(|i| d.sketch.entity(*i).unwrap().construction).collect();
+        ed.selection = lines.clone();
+        assert!(ed.toggle_construction(&mut d));
+        assert_eq!(ed.message.as_deref(), Some("Cannot set construction on sketch text."));
+        assert!(!ed.construction_shown(&d), "refused on the text: off while it stays selected");
+        assert_eq!(lines.iter().map(|i| d.sketch.entity(*i).unwrap().construction).collect::<Vec<_>>(), before);
+
+        let (mut ed, mut d) = editor(Tool::CornerRect);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(0.03, 0.02));
+        ed.cancel();
+        ed.selection = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).collect();
+        assert!(ed.selection_readout(&d, &UnitPrefs::default()).is_empty(), "four solid sides: no readout");
+        assert!(ed.toggle_construction(&mut d));
+        assert_eq!(ed.selection_readout(&d, &UnitPrefs::default()), vec![("Length".to_string(), "100.000 mm".to_string())]);
+    }
+
     /// Live (ui-parity revolve-dialog-axis): a Line clicked over a rectangle's
     /// constraint glyph draws; the glyph doesn't take the press.
     #[test]
@@ -17354,6 +17665,37 @@ mod tests {
         ed.tool_up(&mut d, p);
         let ends = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).filter_map(|e| d.sketch.endpoints(e.id)).map(|(a, b)| (d.sketch.point(a).unwrap() / 1e-3, d.sketch.point(b).unwrap() / 1e-3)).collect::<Vec<_>>();
         assert!(ends.iter().any(|(a, b)| (*a - v(0.0, 5.0943)).length() < 1e-3 && (*b - v(25.0582, 5.0943)).length() < 1e-3), "{ends:?}");
+    }
+
+    /// Live te151-trim-end-hover (0.275 mm/px): a Trim click 4.8 px from a line's free end, on its point, trims nothing.
+    #[test]
+    fn a_trim_click_on_a_lines_end_point_trims_nothing() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Trim);
+        ed.world_per_px = 0.275e-3;
+        let h = d.sketch.add_line(mm(0.0, 0.0), mm(39.8231, 0.0));
+        d.sketch.add_line(mm(30.0655, -9.6687), mm(30.0655, 10.0732));
+        let end = d.sketch.endpoints(h).unwrap().1;
+        let p = mm(38.5, 0.0);
+        ed.pointer_move(&mut d, p, false, false);
+        ed.tool_down(&mut d, p, Some(end), false, false);
+        ed.tool_up(&mut d, p);
+        assert!((d.sketch.point(end).unwrap().x - 0.0398231).abs() < 1e-9 && d.sketch.constraints().count() == 0);
+    }
+
+    /// Live cq173-trim-construction s47: a construction line selected before Trim, clicked with Trim, is only unselected.
+    #[test]
+    fn a_trim_click_on_the_selected_construction_line_unselects_it() {
+        let (mut ed, mut d) = editor(Tool::Trim);
+        d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        let up = d.sketch.add_line(v(0.02, -0.01), v(0.02, 0.02));
+        let _ = d.sketch.set_construction(up, true);
+        ed.selection = vec![up];
+        let p = v(0.02, 0.015);
+        ed.tool_down(&mut d, p, Some(up), false, false);
+        ed.tool_up(&mut d, p);
+        assert!(ed.selection.is_empty());
+        assert_eq!(d.sketch.endpoints(up).map(|(a, b)| (d.sketch.point(a).unwrap().y, d.sketch.point(b).unwrap().y)), Some((-0.01, 0.02)));
     }
 
     #[test]

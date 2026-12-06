@@ -677,7 +677,8 @@ fn use_refs(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             return Err(OpError::param(&format!("references[{i}]"), "already in this sketch"));
         }
         if !sketch_use::use_reference(&mut t.data, model, WORLD_PER_PX, cursor, &r) {
-            return Err(OpError::param(&format!("references[{i}]"), sketch_use::USE_FAILED));
+            let why = if model.end_on_through(&r) { sketch_use::USE_NOT_PROJECTED } else { sketch_use::USE_FAILED };
+            return Err(OpError::param(&format!("references[{i}]"), why));
         }
         partly |= model.face_edges_left_out(&r);
     }
