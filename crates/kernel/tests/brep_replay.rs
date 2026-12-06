@@ -1334,23 +1334,68 @@ fn free_sections_vs_occt() {
                             d1 = d1.max(off);
                         }
                     }
+                    // (Where ours are off OCCT's polylines: against their curves, nearest found from the polylines' points
+                    // by a golden-section search between their neighbours (a polyline's chords sag up to 6e-4 off a long
+                    // loop's curve, 9b7f4446 a0 b0), moved onto the section (OCCT's curves are its approximations, off it
+                    // by up to a millimetre there; 68 um off the sphere, 990256f0 a0 b0): each point projected onto either
+                    // surface in turn, from the nearest of ours' parameters.)
                     let lines = polylines(&edges);
-                    let (mut d2, mut n2) = (0.0f64, 0);
-                    for s in &ours {
-                        for k in 0..=64 {
-                            let p = s.curve.at(s.t0 + (s.t1 - s.t0) * k as f64 / 64.0);
-                            if !on_both(p) {
-                                continue;
-                            }
-                            let off = near(&lines, p);
-                            d = d.max(off);
-                            if along(p) {
-                                n_along += 1;
-                                continue;
-                            }
-                            n2 += 1;
-                            d2 = d2.max(off);
+                    let ours_pts: Vec<(DVec3, bool)> = ours
+                        .iter()
+                        .flat_map(|s| (0..=64).map(move |k| s.curve.at(s.t0 + (s.t1 - s.t0) * k as f64 / 64.0)))
+                        .filter(|&p| on_both(p))
+                        .map(|p| (p, along(p)))
+                        .collect();
+                    let seeds: Vec<(DVec3, DVec2, DVec2)> = ours.iter().flat_map(|s| (0..=64).map(move |k| s.t0 + (s.t1 - s.t0) * k as f64 / 64.0).map(move |t| (s.curve.at(t), s.on[0].at(t).truncate(), s.on[1].at(t).truncate()))).collect();
+                    let onto_section = |p: DVec3| {
+                        let Some(&(_, mut sa, mut sb)) = seeds.iter().min_by(|x, y| (x.0 - p).length().total_cmp(&(y.0 - p).length())) else { return p };
+                        let mut q = p;
+                        for _ in 0..64 {
+                            sa = da.s.param_of(q, sa, da.uv).0;
+                            sb = db.s.param_of(da.s.at(sa.x, sa.y), sb, db.uv).0;
+                            q = db.s.at(sb.x, sb.y);
                         }
+                        q
+                    };
+                    let spans: Vec<(&Shape, f64, f64)> = edges.iter().filter_map(|e| e.edge_info().ok().map(|i| (e, i.first_param, i.last_param))).collect();
+                    let off_curves = |p: DVec3| {
+                        let mut best = (f64::INFINITY, 0, 0);
+                        for (i, l) in lines.iter().enumerate() {
+                            for (j, q) in l.iter().enumerate() {
+                                let d = (*q - p).length();
+                                if d < best.0 {
+                                    best = (d, i, j);
+                                }
+                            }
+                        }
+                        let Some(&(e, f, l)) = spans.get(best.1) else { return best.0 };
+                        let at = |t: f64| e.point_at(t).map(|q| (onto_section(q) - p).length()).unwrap_or(f64::INFINITY);
+                        let t_of = |j: usize| f + (l - f) * j as f64 / 1024.0;
+                        let (mut lo, mut hi) = (t_of(best.2.saturating_sub(1)), t_of((best.2 + 1).min(1024)));
+                        let g = 0.5 * (5f64.sqrt() - 1.0);
+                        for _ in 0..48 {
+                            let (x, y) = (hi - g * (hi - lo), lo + g * (hi - lo));
+                            if at(x) < at(y) {
+                                hi = y;
+                            } else {
+                                lo = x;
+                            }
+                        }
+                        at(0.5 * (lo + hi))
+                    };
+                    let (mut d2, mut n2) = (0.0f64, 0);
+                    for &(p, on_edges) in &ours_pts {
+                        let mut off = near(&lines, p);
+                        if off > NEAR {
+                            off = off.min(off_curves(p));
+                        }
+                        d = d.max(off);
+                        if on_edges {
+                            n_along += 1;
+                            continue;
+                        }
+                        n2 += 1;
+                        d2 = d2.max(off);
                     }
                     ms_all.0 += t_ours;
                     ms_all.1 += t_occt;
