@@ -1,0 +1,67 @@
+{
+ "name": "tab378-duplicate-active-undo",
+ "about": "doc-tabs (Part Studio 1 open, Assembly 1, Part Studio 2, Variable Studio 1, Feature Studio 1, Folder 1 \u203a Part Studio 3): the active Part Studio 1 \u203a Duplicate: Part Studio 1 Copy 1 after it, opened or not; its features; Ctrl+Z. Live: Tab menu \u203a Duplicate on the active Part Studio 1 inserts 'Part Studio 1 Copy 1' right after it; Part Studio 1 stays active. Ctrl+Z does not remove the copy.",
+ "area": "documents",
+ "source": "live: tabs, batch 378, 2026-12-06",
+ "start": "doc-tabs",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Duplicate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "duplicated"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}

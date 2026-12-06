@@ -1,0 +1,119 @@
+{
+ "name": "tab378-rename-escape",
+ "about": "doc-tabs (Part Studio 1 open, Assembly 1, Part Studio 2, Variable Studio 1, Feature Studio 1, Folder 1 \u203a Part Studio 3): Part Studio 2 \u203a Rename (inline input, text selected?); type Plate, Escape: name kept as Part Studio 2?; then Rename, empty text, Enter: refused or kept?. Live: Tab menu \u203a Rename turns the tab into a focused input holding the name. Typing 'Plate' then Escape cancels: the name stays 'Part Studio 2'. Rename again, select all, Backspace, Enter: the input stays open, empty and focused (an empty name is not accepted and not reverted).",
+ "area": "documents",
+ "source": "live: tabs, batch 378, 2026-12-06",
+ "start": "doc-tabs",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part Studio 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Rename"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "rename"
+  },
+  {
+   "do": "type",
+   "text": "Plate"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part Studio 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Rename"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "key",
+   "key": "Backspace"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "empty-enter"
+  }
+ ]
+}

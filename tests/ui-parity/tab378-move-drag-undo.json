@@ -1,0 +1,60 @@
+{
+ "name": "tab378-move-drag-undo",
+ "about": "doc-tabs (Part Studio 1 open, Assembly 1, Part Studio 2, Variable Studio 1, Feature Studio 1, Folder 1 \u203a Part Studio 3): drag Feature Studio 1 before Part Studio 1 (to the front); Ctrl+Z: order back?; then the open tab (Part Studio 1) still active?. Live: Dragging Feature Studio 1 to the left edge of Part Studio 1 dropped it right after Part Studio 1 (Part Studio 1, Feature Studio 1, Assembly 1, \u2026), not before it. Ctrl+Z does not undo the move.",
+ "area": "documents",
+ "source": "live: tabs, batch 378, 2026-12-06",
+ "start": "doc-tabs",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "doc_tab": "Feature Studio 1"
+   },
+   "to": {
+    "doc_tab": "Part Studio 1",
+    "edge": "left"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "moved"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "name": "tab378-menus-types",
+ "about": "doc-tabs (Part Studio 1 open, Assembly 1, Part Studio 2, Variable Studio 1, Feature Studio 1, Folder 1 \u203a Part Studio 3): right-click each tab type in turn: Part Studio 1 (active), Part Studio 2 (inactive), Assembly 1, Variable Studio 1, Feature Studio 1: the rows and order of each menu; Escape after each. Live: Tab right-click menus by tab type (doc-tabs). Part Studio (active or not, the same): Delete, Open in new browser tab, Rename, Properties\u2026, Show code, Duplicate, Copy to clipboard, Select as document thumbnail, Move to document\u2026, Export\u2026, Create task\u2026. Assembly: as the Part Studio without Show code, plus Create Drawing of Assembly 1\u2026 after Copy to clipboard. Variable Studio: Delete, Open in new browser tab, Rename, Properties\u2026, Duplicate, Copy to clipboard, Move to document\u2026, Create task\u2026. Feature Studio: Delete, Open in new browser tab, Rename, Properties\u2026, Where used\u2026, Duplicate, Copy to clipboard, Move to document\u2026, Create task\u2026. A right-click does not switch the active tab.",
+ "area": "documents",
+ "source": "live: tabs, batch 378, 2026-12-06",
+ "start": "doc-tabs",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "m-ps-active"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part Studio 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "m-ps"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Assembly 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "m-asm"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Variable Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "m-vs"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Feature Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "m-fs"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

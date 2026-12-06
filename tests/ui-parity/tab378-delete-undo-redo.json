@@ -1,0 +1,85 @@
+{
+ "name": "tab378-delete-undo-redo",
+ "about": "doc-tabs (Part Studio 1 open, Assembly 1, Part Studio 2, Variable Studio 1, Feature Studio 1, Folder 1 \u203a Part Studio 3): Variable Studio 1 \u203a Delete (no confirm?); Ctrl+Z; Ctrl+Y; the toolbar Undo/Redo after each. Live: Tab menu \u203a Delete on Variable Studio 1 does not delete at once: a 'Delete tabs' modal opens with 'Deleting this tab will result in failed or missing features in 4 tabs'. With the modal open, Ctrl+Z and Ctrl+Y do nothing (the modal stays, all tabs remain).",
+ "area": "documents",
+ "source": "live: tabs, batch 378, 2026-12-06",
+ "start": "doc-tabs",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Variable Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "redo"
+  }
+ ]
+}

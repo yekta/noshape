@@ -1,0 +1,79 @@
+{
+ "name": "tab378-move-into-folder-undo",
+ "about": "doc-tabs (Part Studio 1 open, Assembly 1, Part Studio 2, Variable Studio 1, Feature Studio 1, Folder 1 \u203a Part Studio 3): drag Part Studio 2 onto Folder 1 (into the folder); Ctrl+Z: back in the bar?; Folder 1 clicked: its tabs. Live: Dragging Part Studio 2 onto the Folder 1 tab moves it into the folder: it leaves the tab bar. Ctrl+Z does not bring it back. Clicking Folder 1 opens it, listing Part Studio 3 then Part Studio 2 (the moved tab goes to the end).",
+ "area": "documents",
+ "source": "live: tabs, batch 378, 2026-12-06",
+ "start": "doc-tabs",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "doc_tab": "Part Studio 2"
+   },
+   "to": {
+    "doc_tab": "Folder 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "moved"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Folder 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "folder"
+  }
+ ]
+}

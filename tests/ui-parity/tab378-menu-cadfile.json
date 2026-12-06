@@ -1,0 +1,62 @@
+{
+ "name": "tab378-menu-cadfile",
+ "about": "doc-cad-file (Part Studio 1 + the untranslated STEP file tab uip-asm.step): right-click the file tab: rows; Escape; the file tab clicked (what opens?). Live: The menu of an untranslated CAD file tab (uip-asm.step): Delete, Open in new browser tab, Rename, Properties\u2026, Import\u2026, Update\u2026, Move to document\u2026, Export\u2026, Create task\u2026, Download (no Duplicate or Copy to clipboard). Clicking the file tab makes it the active tab.",
+ "area": "documents",
+ "source": "live: tabs, batch 378, 2026-12-06",
+ "start": "doc-cad-file",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "uip-asm.step"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "m-file"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "uip-asm.step"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "file-open"
+  }
+ ]
+}
