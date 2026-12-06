@@ -1,0 +1,79 @@
+{
+ "name": "if356-box-lr-half",
+ "about": "block (40 x 30 x 10, Part 1): Top view, f; a box dragged left to right from (20, 40, 10) to (50, -10, 10) over the right half only (window: only what lies wholly inside?), Escape. Live: a left-to-right box over the block's right half (x 20 to 50) selects only what lies wholly inside it: 5 items, the +X side face (edge-on in Top view) and 4 edges. Escape afterwards leaves them selected.",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 356, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "view_cube": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     40,
+     10
+    ]
+   },
+   "to": {
+    "world": [
+     50,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "box"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

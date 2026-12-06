@@ -1,0 +1,77 @@
+{
+ "name": "if356-asm-selected-hover",
+ "about": "two-blocks assembly (Part 1 <1> fixed, top face at (20, 20, 20); Part 2 <1> free, top face at (70, 10, 10)): Part 1's top face clicked; hover it (selected and hovered), hover Part 2's top face, then empty space (the highlights; the selection stays). Live: in the assembly, after clicking Part 1's top face (1 face selected), hovering that selected face changes nothing on screen. Hovering Part 2's top face draws Part 2's edges in (255,194,14) and a light orange face tint; moving to empty space removes it, giving the same picture as hovering the selected face. The selection stays 1 face throughout, and also after Escape.",
+ "area": "assembly",
+ "source": "live: interaction feel batch 356, 2026-12-06",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "sel-hov"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "other"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

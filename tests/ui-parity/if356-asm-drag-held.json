@@ -1,0 +1,61 @@
+{
+ "name": "if356-asm-drag-held",
+ "about": "two-blocks assembly (Part 1 <1> fixed, top face at (20, 20, 20); Part 2 <1> free, top face at (70, 10, 10)): press on Part 2's top face and drag 120 px right, held (does Part 2 follow while held? the selection), then release; Ctrl+Z. Live: in the assembly, dragging the free Part 2 120 px right moves it while the button is still held; the release changes little more. Ctrl+Z moves it back. Nothing is selected and the camera does not move.",
+ "area": "assembly",
+ "source": "live: interaction feel batch 356, 2026-12-06",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     120,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "name": "if356-cube-drag-held",
+ "about": "block (40 x 30 x 10, Part 1): press on the view cube's Front and drag 80 px left, held (does the view turn while held?), then release. Live: holding a drag from the view cube's Front face 80 px left does not turn the view while held or after release: the camera stays isometric and the held and released shots are pixel-identical.",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 356, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "view_cube": "Front"
+   },
+   "to": {
+    "rel_px": [
+     -80,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ]
+}

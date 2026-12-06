@@ -1,0 +1,50 @@
+{
+ "name": "if356-cube-right",
+ "about": "block (40 x 30 x 10, Part 1): click the view cube's Right face (the camera: right view, animated?). Live: clicking the view cube's Right face turns to Right (direction (-1,0,0), up +Z, fitted: width 297.4 mm, target at the origin). A second click where the Front face sits on the isometric cube lands on the Right face in this view: nothing changes (pixel-identical shot).",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 356, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "view_cube": "Right"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "right"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_cube": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "front"
+  }
+ ]
+}

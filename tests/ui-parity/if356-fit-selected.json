@@ -1,0 +1,107 @@
+{
+ "name": "if356-fit-selected",
+ "about": "block (40 x 30 x 10, Part 1): the top face selected, zoom out 5 wheel steps, then f (fits the whole part or the selection? the selection kept?). Live: with the top face selected, five wheel notches out zoom by about 1.06x each (width 460.7 -> 614.9 mm, about the cursor). f fits the whole part, not the selected face (width 460.7 mm, target at the origin, the same as with nothing selected); the face stays selected.",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 356, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": 100
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": 100
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": 100
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": 100
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": 100
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "zoomed-out"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fit"
+  }
+ ]
+}

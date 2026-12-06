@@ -1,0 +1,79 @@
+{
+ "name": "if356-box-lr-all",
+ "about": "block (40 x 30 x 10, Part 1): Top view (the view cube's Top), f; a box dragged left to right from (-10, 40, 10) to (50, -10, 10) round the whole block (window: what is selected?), Escape. Live: in the fitted Top view a left-to-right box around the whole block selects 18 items: its 6 faces and 12 edges, no vertices. Escape afterwards leaves all 18 selected.",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 356, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "view_cube": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     -10,
+     40,
+     10
+    ]
+   },
+   "to": {
+    "world": [
+     50,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "box"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

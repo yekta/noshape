@@ -1,0 +1,52 @@
+{
+ "name": "if356-cube-drag-down",
+ "about": "block (40 x 30 x 10, Part 1): drag the view cube from its Top 60 px down (the camera turns about which axis?), then 60 px up again. Live: dragging on the view cube (press on its Top face, 60 px down, then 60 px up) does not turn the view: the camera stays isometric, only the hovered cube face's highlight changes.",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 356, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "view_cube": "Top"
+   },
+   "to": {
+    "rel_px": [
+     0,
+     60
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "down"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "view_cube": "Top"
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -60
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "up"
+  }
+ ]
+}

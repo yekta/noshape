@@ -1,0 +1,53 @@
+{
+ "name": "if356-fit-after-cube",
+ "about": "block (40 x 30 x 10, Part 1): the view cube's Top clicked, then f (the view stays Top, only the zoom changes?). Live: clicking the view cube's Top face gives a fitted Top view (direction (0,0,-1), up +Y, width 297.4 mm); f after it changes nothing.",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 356, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "view_cube": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "top"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fit"
+  }
+ ]
+}

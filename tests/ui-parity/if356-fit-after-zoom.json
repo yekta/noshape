@@ -1,0 +1,110 @@
+{
+ "name": "if356-fit-after-zoom",
+ "about": "block (40 x 30 x 10, Part 1): zoom in with 5 wheel steps over the block's top face, then f (zoom to fit: the camera), then f again (no change?). Live: each wheel notch in zooms by about 0.944x around the cursor (width 460.7 -> 434.8 -> 410.4 -> 387.4 -> 365.6 -> 345.1 mm, target moving toward the hovered top face). f restores the fitted isometric view (target at the origin, width 460.7 mm); a second f changes nothing.",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 356, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": -100
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": -100
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": -100
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": -100
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": -100
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "zoomed"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fit"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fit2"
+  }
+ ]
+}
