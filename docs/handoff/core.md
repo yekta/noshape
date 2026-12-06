@@ -1,24 +1,20 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-06 22:27 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-06 23:21 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (03:1x top: Bohrungssitz gate, Halter crease, knifehandle fold): archive/core.md.
  Scratch state: core-scratch/ha/STATE.md (latest "RESUME HERE" section wins).
- LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38; core-ch's vibex9 copy can go, the Mac dir stays as
-   the Mac worktree), 19:42 ruled x2, Mutual trim extendToCompletion, core-spf; earlier f3cf20fb11, 122f94efe4, rv131...
+ LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38), 19:42 ruled x2, Mutual trim extendToCompletion,
+   core-spf; earlier f3cf20fb11, 122f94efe4, rv131...
  QUEUED (watch; fix forward on fail):
-   2e5365c9 (core-rl, 5 commits, requeued after a rebase conflict): coaxial circle lofts = one CYLINDER/CONE face, seams in
-     line or not; loft side faces creased at an inner section stay one per segment (intro-simple Loft 1 4/12/8); a surface
-     loft through a sketch region keeps a circle drawn as arcs as those arcs (solid_a.rs wire branch profiles_with(..,
-     false); intro-simple Loft 1 19194.8 -> 19445.1 mm², live 19485.6; Mac A/B 25 loft docs: only intro-simple changes);
-     ex220-two-faces: the failing Extrude puts Merge scope in error (err_at booleanScope). After it lands: psui unparks
-     msr391-loft-noguides.
- NOW: ER387 (core-er). f3865696 FAILED tests: its regen/mod.rs `own` made any feature id no body is named after droppable,
-   which dropped flats', in-context, derived and saved references (8 ops/assembly tests). core-er rebased; UNCOMMITTED fix:
-   mod.rs reverted; sketch.rs: an unresolved sketch plane goes to ev.refused (1 missing selection) with
-   err_at(["sketchPlane"], "Select a sketch plane."). Passing: model engine:: 70, the 7 failed ops tests, assembly
-   edit_in_context. Next: full noshape-model tests, amend into the er387 commit, land.sh from core-er.
- THEN: BS208 (qa TICKETS 252df5bff9): a reopened Boundary surface's click on Sketch 2's line under the preview keeps it
-   (live unpicks it). 081b7327f8 only tested before_sketch_curve_under; the real click chain is part_studio/mod.rs ~3117
-   (before_edge_under, which skips held refs, runs first). Replay with app logs: core-scratch/mb/bs.sh -> bs.log.
+   2e5365c9 (core-rl, 5 commits): coaxial circle lofts = one CYLINDER/CONE face; loft side faces creased at an inner
+     section one per segment; a surface loft through a region keeps a circle drawn as arcs (intro-simple Loft 1 19194.8 ->
+     19445.1 mm², live 19485.6); ex220-two-faces Merge scope in error. After it lands: psui unparks msr391-loft-noguides.
+   6b664bc3 (core-er, er387): an unresolved sketch plane goes to ev.refused (1 missing selection), err_at sketchPlane;
+     replaces f3865696 (its regen/mod.rs `own` dropped flats'/in-context/derived refs, reverted). Model tests 774 ok.
+   d9fd38af (core-bs, bs208 s19): our ✓ hides the feature's sketches, so a reopened dialog's held line was unclickable;
+     before_sketch_curve_under now takes a hidden sketch's curve while held. GPU-pick UI test
+     dialogs::a_held_sketch_line_under_the_preview_is_clicked_off (real clicks). qa told; ex220 answered.
+ NOW (lead 12-06 23:xx): PARITY-49: parity index 140/189; list each non-matching doc's first differing feature from qa's
+   run 1205-0608-30e3d19d, group by feature type, report, then take core-area ones by docs moved (Booleans to bool).
  INTRO-SIMPLE: the 0.2% left is LOFT-FIT's k (live 0.66624 vs chord 0.655), parked below.
  ROUTING-TARGET-LENGTH: live's 6-pole rule not found (core-scratch/rt/c1-c8.py); landed version is exact on length but
    7/20/35 mm off live's shape at 100/120/150 mm. Waiting on REQUESTS routing-target2-1206.
@@ -28,7 +24,7 @@
    (c10, c40), pointwise chord for coaxial circles (bulge3), but tilted/offset profiles (t10..t80, y25/y100, half) fit no
    chord/area/energy rule tried (data live/core/loft-vparam2-1206, scripts core-scratch/lv/*.py). cf-surface-pattern
    0.49687 vs ours 0.5003.
- NEXT: mutualtrim F16 Mutual trim 1 (4 faces vs 3); then the parked list below.
+ NEXT: after PARITY-49: mutualtrim F16 Mutual trim 1 (4 faces vs 3); then the parked list below.
  PARKED: Halter F29 (V corners need native blend faces, 21dea6b448); knifehandle trimmed round (core-kh e6d7c5a270);
    Fillet tool-build speed; native blend faces (core-nb c97b35a5b9); MOVE-FACE-ROTATE-100-NO-ERROR; P3
    REVOLVE-SURFACE-REMEMBERED, TAG-PURPOSE-REMEMBERED; SPEED-CHAMFER-TANGENT-ARC (bool fast path candidate).
