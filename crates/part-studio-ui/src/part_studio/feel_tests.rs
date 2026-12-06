@@ -1528,6 +1528,58 @@ fn what_lights_under_each_dialogs_first_field_as_live(cx: &mut TestAppContext) {
     ], "(top face, the top front edge's middle, the vertex (40, 0, 10)) lit");
 }
 
+
+/// Live B375 cm375-*: a right-click never changes the selection, and its menu's subject is the selection plus what was
+/// clicked: the top face right-clicked with nothing selected stays unselected; with the top face selected the front
+/// face right-clicked leaves the one face selected and its menu reads "Add appearance to 2 faces…" without the planar
+/// face's creation rows; empty space right-clicked with the face selected opens the face's menu (Clear selection), not
+/// the empty one.
+#[gpui::test]
+fn a_right_click_keeps_the_selection_and_its_menu_takes_it_in(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "rc375", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Isometric);
+        vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.026, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    // (The planes hidden: live's view has empty space round the block.)
+    view.update(cx, |v, cx| v.hide_planes(None, cx));
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, p: [f64; 3]| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from(p) * 1e-3).unwrap());
+    let (top, front) = (at(cx, [20., 15., 10.]), at(cx, [20., 0., 5.]));
+    let empty = { let size = cx.update(|cx| view.read(cx).viewport.read(cx).size()); DVec2::new(size.x * 0.5, size.y - 25.0) };
+    let menu = |cx: &mut TestAppContext, p: DVec2| {
+        pointer.move_to(cx, &view, p);
+        pointer.right_click(cx, &view, p);
+        let rows = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
+        let sel = cx.update(|cx| view.read(cx).selection.len());
+        view.update(cx, |v, cx| v.close_context_menu(cx));
+        draw(cx, window);
+        (sel, rows.into_iter().filter(|l| l != "———").collect::<Vec<_>>())
+    };
+    let mut wrong = Vec::new();
+    let (sel, rows) = menu(cx, top);
+    if sel != 0 || rows.first().map(String::as_str) != Some("Edit Extrude 1…") || rows.iter().any(|r| r == "Clear selection") {
+        wrong.push(format!("the top face, nothing selected: selection {sel}, {rows:?}"));
+    }
+    pointer.move_to(cx, &view, top);
+    pointer.click(cx, &view, top);
+    let (sel, rows) = menu(cx, front);
+    if sel != 1 || !rows.iter().any(|r| r == "Add appearance to 2 faces…") || rows.iter().any(|r| r == "New sketch…" || r == "Export as DXF/DWG…") || !rows.iter().any(|r| r == "Clear selection") {
+        wrong.push(format!("the front face, the top face selected: selection {sel}, {rows:?}"));
+    }
+    let (sel, rows) = menu(cx, empty);
+    if sel != 1 || !rows.iter().any(|r| r == "Clear selection") || !rows.iter().any(|r| r == "Add appearance to face…") || rows.iter().any(|r| r == "Show all") {
+        wrong.push(format!("empty space, the top face selected: selection {sel}, {rows:?}"));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
 /// qa FEEL-PICK-FACE-OVER-HIDDEN-EDGE (live pick-matrix-1203 pk-occ-ps-ellipse-back, 0.357 mm a px): a click at (330, -4,
 /// 0), the extruded ellipse's bottom edge hidden behind its side face, takes that face; the top ellipse's line is 6.31 px
 /// off, out of an edge's reach over its face.

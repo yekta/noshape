@@ -250,6 +250,24 @@ fn a_mate_gets_its_heads_up_check_after_the_second_pick(cx: &mut TestAppContext)
     .unwrap();
 }
 
+/// Live B373 hs373-asm-preselected: the pin clicked, then Fastened opened: the selection goes (0) and the dialog opens
+/// empty, the instance not taken as a pick.
+#[gpui::test]
+fn a_new_mate_drops_the_selection(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "mate-drops-selection");
+    let got = cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let id = instance(v, "Part 2 <1>", cx);
+            let face = v.result.occurrences.iter().find(|o| o.top() == id).unwrap().face_refs[0].clone();
+            v.selected = vec![id];
+            v.ui.entity_sel = vec![(vec![id], face)];
+            v.start_mate(MateType::Fastened, w, cx);
+            (v.selected.len(), v.ui.entity_sel.len(), v.mate.as_ref().is_some_and(|s| !s.dialog.read(cx).connectors_complete()))
+        })
+    })
+    .unwrap();
+    assert_eq!(got, (0, 0, true), "(instances selected, entities selected, the dialog open and awaiting picks)");
+}
 /// Live asm-fastened-two-faces / mistake-asm-fastened-same-instance (ASM-FASTENED-SAME-INSTANCE-FLIP): two top faces of
 /// two parts turn the flip icon to `-opposite`; both connectors on one instance leave it as before the picks.
 #[gpui::test]

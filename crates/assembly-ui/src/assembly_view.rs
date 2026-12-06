@@ -2719,6 +2719,9 @@ impl AssemblyView {
         self.ui.pick_on.clear();
         self.insert_open = false;
         self.ui.mate_spent = None;
+        // Live hs373: a mate opened with a face or a part selected drops the selection and opens empty.
+        self.selected.clear();
+        self.ui.entity_sel.clear();
         let Some(asm) = self.assembly(cx) else { return };
         let id = MateId(asm.next_id());
         let name = asm.next_feature_name(t.name());

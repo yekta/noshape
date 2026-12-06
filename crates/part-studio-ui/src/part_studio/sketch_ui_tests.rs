@@ -2610,6 +2610,61 @@ fn the_dimension_tool_flow_as_lives(cx: &mut TestAppContext) {
     assert!(gone && after == before - on_it, "Delete: the line and its {on_it} constraints go, the rest stays ({before} -> {after})");
 }
 
+/// Live B373 hs373-sk-sel-line-dim-tool, -sk-dim-tool-first: d with a line selected clears the selection and takes no
+/// first pick (no preview follows); after a line picked, empty space previews its length and the other line hovered
+/// previews the angle between them, empty space the length again.
+#[gpui::test]
+fn the_dimension_tool_previews_what_its_second_pick_would_make(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "dim373", Tool::Line);
+    let sk = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x, y) * 1e-3); (p.x, p.y) };
+    let line2 = cx
+        .update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let mut second = None;
+                v.with_sketch(cx, |_, data| {
+                    data.sketch.add_line(DVec2::new(5., 10.) * 1e-3, DVec2::new(25., 10.) * 1e-3);
+                    second = Some(data.sketch.add_line(DVec2::new(5., 20.) * 1e-3, DVec2::new(25., 25.) * 1e-3));
+                });
+                v.activate_tool(Tool::Select, w, cx);
+                second.unwrap()
+            })
+        })
+        .unwrap();
+    draw(cx, window);
+    let pointer = |cx: &mut TestAppContext, at: (f64, f64)| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: DVec2::new(at.0, at.1), modifiers: Modifiers::default() }, w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+    };
+    let preview = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        v.sketch.as_ref().unwrap().dimension_preview(&v.sketch_data(cx).unwrap()).map(|(k, _, _)| format!("{k:?}").split(['(', ' ', '{']).next().unwrap().to_string())
+    });
+    let (first, second, empty) = (sk(cx, 15., 10.), sk(cx, 15., 22.5), sk(cx, 15., 40.));
+    pointer(cx, first);
+    click(cx, window, &view, first);
+    let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.len());
+    assert_eq!(selected, 1, "the line selected");
+    keys(cx, window, &["d"]);
+    pointer(cx, empty);
+    let got = cx.update(|cx| { let ed = view.read(cx).sketch.as_ref().unwrap(); (ed.tool, ed.selection.len(), ed.tool_picks().len()) });
+    assert_eq!((got, preview(cx)), ((Tool::Dimension, 0, 0), None), "d with the line selected: (tool, selection, picks), preview");
+    pointer(cx, first);
+    click(cx, window, &view, first);
+    let mut seen = Vec::new();
+    for (at, hover) in [(empty, None), (second, Some(line2)), (empty, None)] {
+        pointer(cx, at);
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().hover = hover));
+        seen.push(preview(cx).unwrap_or_default());
+    }
+    let length = seen[0].clone();
+    assert!(!length.is_empty() && !length.contains("Angle"), "the first line's length follows the pointer: {seen:?}");
+    assert!(seen[1].contains("Angle") && seen[2] == length, "the other line hovered previews the angle, empty space the length again: {seen:?}");
+}
+
 /// qa 11-17 SKSNAP-REACH (live 11-17 sketch-snap-1117 row 1): another sketch's point takes a line's end from 6–7 px
 /// along x (its 15 px square), with no hover of it (the GPU's point pick reaches 5 px).
 #[gpui::test]

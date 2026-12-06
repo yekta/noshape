@@ -3199,6 +3199,20 @@ impl PartStudioView {
                     }
                     (_, t) => t,
                 };
+                // Empty space with a part's face, edge or vertex selected: the selection's menu (live cm375-empty-face-sel).
+                let target = target.or_else(|| {
+                    if self.edit.is_some() || self.sketch.is_some() {
+                        return None;
+                    }
+                    let r = self.selection.last()?;
+                    let kind = match r {
+                        Reference::Face(_) => PickKind::Face,
+                        Reference::Edge(_) => PickKind::Edge,
+                        Reference::Vertex(_) | Reference::Implicit { .. } => PickKind::Vertex,
+                        _ => return None,
+                    };
+                    Some(scene_builder::PickTarget { reference: r.clone(), kind, anchor: None })
+                });
                 self.open_context_menu(target, *position, window, cx);
             }
             _ => {}

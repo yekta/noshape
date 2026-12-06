@@ -7033,6 +7033,18 @@ impl SketchEditor {
         {
             return None;
         }
+        // A second entity under the pointer previews what picking it would make (live B373: another line its
+        // angle, a point its distance); empty space or the first pick's own end the first pick's dimension.
+        if let ([first], Some(h)) = (ids.as_slice(), self.hover)
+            && h != *first
+            && !data.sketch.endpoints(*first).is_some_and(|(s, e)| h == s || h == e)
+            && !ellipse_and_plane(data, *first, h)
+            && let Some(kind) = smart_dimension(&data.sketch, &[*first, h], c)
+            && let Some(v) = data.sketch.measure_new(&kind)
+        {
+            let v = v * dim_display_scale(&kind);
+            return Some((kind, c, v));
+        }
         let kind = circle_mode(&data.sketch, smart_dimension(&data.sketch, &ids, c)?, &self.picks, self.world_per_px);
         let v = data.sketch.measure_new(&kind)? * dim_display_scale(&kind);
         Some((kind, c, v))
