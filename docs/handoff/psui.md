@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-67 (12-06 03:27)
+## RESUME HERE: NOW-67 (12-06 03:40)
 LANDED: 23347e0e (00568b2f19, Windows crossed_limits), 7a411988 (6af16f1fc3, Edit sketches), TICKETS marks.
 QUEUED 64712841 (worktree psui, 2 commits): Edit sketches rows in the feature's reference order, a loft's reversed,
 and the same submenu in the graphics face/curve menu (live es233; `edit_sketches`, `edit_sketches_submenu` in
@@ -40,9 +40,11 @@ part_studio/mod.rs; test list_feel a_feature_on_two_sketches_has_edit_sketches);
 origin's 11 px glyph isn't picked, its edge is (live dov357; app-core Viewport::pick_cover / pick_point, set in
 behaviors.rs sync_pick_filter, ORIGIN_COVER_PX 5.5; GPU test feel a_vertex_under_the_origin_yields_to_its_edge, fails
 without the rule). Not checked: which edge ours takes at the corner (live: the x edge, Length 40).
-LOCAL, NOT QUEUED: 24982a6396 (on top of 64712841 in worktree psui) text press before its hover holds the text
-(scene text_letters_under; part-studio-ui 985 green). Waits on the replay r65 10 tmd (vibex9 task, slot queued 02:12
-behind qa shards; out ~/tmp/psui/r63-tmd/score.log). Green on text23-move-drag -> touch -c, land.sh.
+QUEUED c90958ea (folds 64712841 + the text press 24982a6396: text23-move-drag replay matched 31/31 at 03:30).
+RUNNING 03:3x: r65 10 nw on vibex9 (list-nw.txt: dov357, es233, tg166, text23, 62 takes; out ~/tmp/psui/r63-nw/
+score.log). Live's dov357/es233 recordings aren't in git: copied untracked from /root/.local/share/motile/worktrees/
+noshape/776dfea9/tests/ui-parity/live into worktree psui's tests/ui-parity/live. Read: which edge ours takes at the
+origin corner (live x edge, Length 40), es233 rows, tg166 retakes (batch 362) matching.
 After the lands: check the next ci.yml Windows run; remove worktree psui-p0; rerun text23 + dov357 + es233 + tg166
 (live retook tg166 in batch 362, TAG-FIRST-FIELD then matches) on vibex9.
 FEATURE-LIST-TOOLTIP-193: artefact (TICKETS). Next: q6a/q6b rerun, fa143-r-neg s5, interaction-feel items.
