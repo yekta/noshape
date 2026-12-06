@@ -90,7 +90,8 @@ fn a_hovered_lines_glyphs_wait_by_the_pointer(cx: &mut TestAppContext) {
     // The row's first glyph as drawn (window px): by the pointer's spot on the line, not the line's middle.
     let spot = pointer.window_point(cx, on);
     let selector: &'static str = Box::leak(format!("glyph-{}-{}", first.0, line.0).into_boxed_str());
-    let glyph = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the line's first glyph shown").center();
+    // (Its margin's centre, half a pixel short of the tile's while unlit: a fresh margin is a pixel less below and right.)
+    let glyph = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the line's first glyph shown").center() + gpui_kit::point(px(0.5), px(0.5));
     let (dx, dy) = (f32::from(glyph.x - spot.x), f32::from(glyph.y - spot.y));
     assert!(dx.abs() <= 11.0 * count as f32 + 1.0 && (30.0..50.0).contains(&dy.abs()), "the row by the pointer: first glyph {dx:.0}, {dy:.0} px from the pointer's spot");
     // Placed once where the hover starts: sliding 60 px along the line leaves it there (live2 feel-1417 follow-up).
@@ -106,7 +107,7 @@ fn a_hovered_lines_glyphs_wait_by_the_pointer(cx: &mut TestAppContext) {
     for i in 1..=6 {
         pointer.move_to(cx, &view, on + along * (10.0 * i as f64));
     }
-    let moved = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the row still shown").center();
+    let moved = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the row still shown").center() + gpui_kit::point(px(0.5), px(0.5));
     assert!(f32::from(moved.x - glyph.x).abs() < 0.5 && f32::from(moved.y - glyph.y).abs() < 0.5, "the row stays put while the pointer slides along the line: {glyph:?} -> {moved:?}");
     pointer.move_to(cx, &view, on);
     for i in 1..=8 {
@@ -130,7 +131,7 @@ fn a_hovered_lines_glyphs_wait_by_the_pointer(cx: &mut TestAppContext) {
     // tile's centre along the tile's axes: a slide 13, 15, 15.75, 17, then away and a jump back to 15.
     let (ox, oy) = (f32::from(glyph.x - spot.x), f32::from(glyph.y - spot.y));
     let n = ox.abs().max(oy.abs());
-    let reach: Vec<(f32, Option<noshape_sketch::ConstraintId>)> = [13.0f32, 15.0, 15.75, 17.0, 60.0, 15.0]
+    let reach: Vec<(f32, Option<noshape_sketch::ConstraintId>)> = [13.0f32, 15.0, 15.75, 17.0, 60.0, 15.5]
         .into_iter()
         .map(|d| {
             let at = gpui_kit::point(glyph.x + px(ox / n * d), glyph.y + px(oy / n * d));
@@ -140,7 +141,7 @@ fn a_hovered_lines_glyphs_wait_by_the_pointer(cx: &mut TestAppContext) {
             (d, cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint))
         })
         .collect();
-    assert_eq!(reach, vec![(13.0, Some(first)), (15.0, Some(first)), (15.75, Some(first)), (17.0, None), (60.0, None), (15.0, None)], "lit at 13 px, held by the slide to 16, not jumped to at 15");
+    assert_eq!(reach, vec![(13.0, Some(first)), (15.0, Some(first)), (15.75, Some(first)), (17.0, None), (60.0, None), (15.5, None)], "lit at 13 px, held by the slide to 16, not jumped to at 15.5 (te150e-t7: lit 15 px above the centre)");
 }
 
 /// Feel row "Constraint glyphs" (live sketch/28): with Show constraints on, a line's glyphs are 20 px boxes on a 22 px
@@ -204,19 +205,20 @@ fn a_lines_glyph_row_is_20_px_boxes_22_px_apart_10_px_clear_of_the_line(cx: &mut
             .collect();
         for b in &boxes {
             // The bounds hold the tile and its clear hover margin.
-            let (w, h) = (f32::from(b.size.width) - 2.0 * super::super::GLYPH_MARGIN, f32::from(b.size.height) - 2.0 * super::super::GLYPH_MARGIN);
+            let (w, h) = (f32::from(b.size.width) - 2.0 * super::super::GLYPH_MARGIN + 1.0, f32::from(b.size.height) - 2.0 * super::super::GLYPH_MARGIN + 1.0);
             if (w - 20.0).abs() > 0.5 || (h - 20.0).abs() > 0.5 {
                 wrong.push(format!("line {line:?}: a {w} × {h} box, want 20 × 20"));
             }
         }
         let mut xs: Vec<f64> = centres.iter().map(|c| c.x).collect();
         xs.sort_by(f64::total_cmp);
-        if xs.windows(2).any(|w| (w[1] - w[0] - 22.0).abs() > 0.5) || centres.iter().any(|c| (c.y - centres[0].y).abs() > 0.5) {
+        // (On whole pixels: a pixel either way.)
+        if xs.windows(2).any(|w| (w[1] - w[0] - 22.0).abs() > 1.0) || centres.iter().any(|c| (c.y - centres[0].y).abs() > 0.5) {
             wrong.push(format!("line {line:?}: centres {centres:?}, want one row 22 px apart"));
         }
         let off = centres.iter().sum::<DVec2>() / centres.len() as f64 - *mid;
         let want = 10.0 + 10.0 * (dir.x.abs() + dir.y.abs());
-        if (off.length() - want).abs() > 0.5 || off.normalize().dot(*dir).abs() > 0.05 {
+        if (off.length() - want).abs() > 1.5 || off.normalize().dot(*dir).abs() > 0.1 {
             wrong.push(format!("line {line:?}: the row's centre {off:?} from its middle, want {want:.1} px square to it"));
         }
     }
@@ -430,7 +432,7 @@ fn a_selected_points_glyph_sits_above_it(cx: &mut TestAppContext) {
     assert_eq!(off.len(), 1, "{off:?}");
     assert!((3.0..=9.0).contains(&off[0].x) && (off[0].y + 40.0).abs() <= 1.5, "centred above the point: {off:?}");
     let on = boxes(cx, true);
-    assert!(on.iter().any(|c| (c.x + 17.0).abs() <= 0.5 && (c.y + 16.0).abs() <= 0.5), "up-left with Show constraints on: {on:?}");
+    assert!(on.iter().any(|c| (c.x + 17.0).abs() <= 1.0 && (c.y + 16.0).abs() <= 1.0), "up-left with Show constraints on: {on:?}");
     // Fixed too: two glyphs in a row centred above it, the corner's Coincident, then the Fix (live (-9, -40), (+13, -40)).
     let fix = cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| data.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: corner }).unwrap()))).expect("in a sketch");
     let two = boxes(cx, false);
@@ -598,4 +600,105 @@ fn a_glyph_tile_lights_2_px_past_its_edge_over_another_line_and_takes_trims_clic
     assert_eq!(lit, Some(None), "8 px past the tile: no tile lit");
     pointer.click(cx, &view, far);
     assert!((level_end(cx) - crossing).abs() < 1e-3, "the click trims the level line back to the crossing at {crossing} mm (ends at {} mm)", level_end(cx));
+}
+
+/// Live te150-trim-arc (Show constraints on): an arc from the Origin with a line across it started on the arc's centre;
+/// on the arc 2 px right of that Coincident's tile (on its leader, up left of the centre) the tile lights and Trim's
+/// click there trims nothing.
+#[gpui::test]
+fn a_glyph_tile_lights_2_px_past_its_edge_over_an_arc_from_the_origin_and_takes_trims_click(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-margin-over-arc", Tool::Line);
+    let screen = |cx: &mut TestAppContext, x: f64, y: f64| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().unwrap();
+            v.viewport.read(cx).project(ed.frame.to_world(DVec2::new(x, y) * 1e-3)).unwrap()
+        })
+    };
+    let pointer = Pointer::new(cx, window, &view);
+    // The take's millimetres at its zoom (0.275365 mm a pixel).
+    let k = 0.275365 * (screen(cx, 10.0, 0.0) - screen(cx, 0.0, 0.0)).length() / 10.0;
+    for (tool, clicks) in [(Tool::Arc3, &[(0., 0.), (20., 0.), (10., 6.)][..]), (Tool::Line, &[(10., -5.), (10., 15.)][..])] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        for (x, y) in clicks {
+            let at = screen(cx, x / k, y / k);
+            pointer.move_to(cx, &view, at);
+            pointer.click(cx, &view, at);
+        }
+        keys(cx, window, &["escape"]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Trim, w, cx))).unwrap();
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let (arc, glyph) = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        let arc = data.sketch.entities().find(|e| matches!(data.sketch.curve(e.id), Some(noshape_sketch::Curve2::Arc { .. }))).expect("the arc");
+        let centre = arc.center().expect("the arc's centre");
+        let glyph = data.sketch.constraints().find(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Coincident { a, b } if a == centre || b == centre)).expect("the line's start on the arc's centre").id;
+        (arc.id, glyph)
+    });
+    let Some(noshape_sketch::Curve2::Arc { center: c, radius: r, end_angle, .. }) = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.curve(arc)) else { panic!("the arc's curve") };
+    let shape = |cx: &mut TestAppContext| cx.update(|cx| format!("{:?}", view.read(cx).sketch_data(cx).unwrap().sketch.curve(arc)));
+    pointer.settle(cx, &view);
+    let tile = cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().find(|b| b.0 == glyph).map(|b| (f64::from(b.2), f64::from(b.3)))).expect("the Coincident's tile shown");
+    let past = |p: DVec2| DVec2::new((tile.0 - p.x).max(p.x - tile.0 - 20.0).max(0.0), (tile.1 - p.y).max(p.y - tile.1 - 20.0).max(0.0)).length();
+    // Along the arc from its end at the Origin.
+    let near = (0..=400).map(|i| end_angle - 1.2 * f64::from(i) / 400.0).map(|a| screen(cx, (c.x + r * a.cos()) * 1e3, (c.y + r * a.sin()) * 1e3)).find(|p| (past(*p) - 2.0).abs() < 0.3).expect("a point on the arc 2 px past the tile");
+    let before = shape(cx);
+    pointer.move_to(cx, &view, near);
+    let lit = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.hover_constraint, ed.hover)));
+    assert_eq!(lit, Some((Some(glyph), None)), "2 px past the tile, on the arc: the tile lights");
+    pointer.click(cx, &view, near);
+    assert_eq!(shape(cx), before, "the click on the lit tile trims nothing");
+}
+
+/// Live te152-glyph-rim (Show constraints on, no tool): a 5 mm circle at the Origin; on its left rim 1 px and 3 px below
+/// its centre's Coincident tile the circle lights, not the tile.
+#[gpui::test]
+fn a_circles_rim_just_below_its_centres_glyph_lights_the_circle(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-margin-over-rim", Tool::Line);
+    let screen = |cx: &mut TestAppContext, x: f64, y: f64| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().unwrap();
+            v.viewport.read(cx).project(ed.frame.to_world(DVec2::new(x, y) * 1e-3)).unwrap()
+        })
+    };
+    let pointer = Pointer::new(cx, window, &view);
+    let k = 0.275365 * (screen(cx, 10.0, 0.0) - screen(cx, 0.0, 0.0)).length() / 10.0;
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Circle, w, cx))).unwrap();
+    for (x, y) in [(0., 0.), (5., 0.)] {
+        let at = screen(cx, x / k, y / k);
+        pointer.move_to(cx, &view, at);
+        pointer.click(cx, &view, at);
+    }
+    keys(cx, window, &["escape", "escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let circle = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        data.sketch.entities().find(|e| matches!(data.sketch.curve(e.id), Some(noshape_sketch::Curve2::Circle { .. }))).expect("the circle").id
+    });
+    let away = screen(cx, 40.0 / k, 30.0 / k);
+    pointer.move_to(cx, &view, away);
+    pointer.settle(cx, &view);
+    for dy in [1.0, 3.0] {
+        let at = screen(cx, -5.0 / k, 0.0) + DVec2::new(0.0, dy);
+        pointer.move_to(cx, &view, at);
+        let lit = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.hover_constraint, ed.hover)));
+        assert_eq!(lit, Some((None, Some(circle))), "{dy} px below the tile, on the rim: the circle lights");
+        pointer.move_to(cx, &view, away);
+    }
 }

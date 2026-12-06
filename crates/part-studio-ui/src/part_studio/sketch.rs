@@ -283,9 +283,10 @@ fn constraint_glyph_colors(conflict: bool, external: bool, selected: bool, hover
     }
 }
 
-/// The clear margin round a constraint glyph's 20 px tile that still hovers it (live2 sktools-1118: lit to 14 px from
-/// its centre, off at 15–16; te150e-t7: lit 4.3 px above the tile; te150-trim-middle: off 4.8 px right of it).
-const GLYPH_MARGIN: f32 = 4.5;
+/// The clear margin round a constraint glyph's 20 px tile that still hovers it, to the pointer's pixel centre: 5 px
+/// above or left of the tile's pixels, 4 below or right; once lit 6 all round (live2 sktools-1118: lit to 14 px from its centre, off at
+/// 15–16; te150e-t7: lit 5 px above the tile; te150-trim-middle: off 5 px right of it).
+const GLYPH_MARGIN: f32 = 5.0;
 /// The margin while it is hovered: a slide holds it to 16 px (a jump there lights nothing).
 const GLYPH_HOLD_MARGIN: f32 = 6.0;
 
@@ -816,8 +817,9 @@ impl PartStudioView {
     /// [`GLYPH_HOLD_MARGIN`], its edges half-open as the wrapper's.
     fn glyph_margin_under(&self, at: DVec2, lit: Option<noshape_sketch::ConstraintId>) -> Option<noshape_sketch::ConstraintId> {
         let (x, y) = (at.x as f32, at.y as f32);
-        let within = |b: f32, v: f32, m: f32| b - m <= v && v < b + 20.0 + m;
-        let margin = |c| if Some(c) == lit { GLYPH_HOLD_MARGIN } else { GLYPH_MARGIN };
+        // Below and right of the tile a fresh margin is a pixel less (the pointer's pixel centre); a held one is not.
+        let within = |b: f32, v: f32, (m, far): (f32, f32)| b - m <= v && v < b + 20.0 + far;
+        let margin = |c| if Some(c) == lit { (GLYPH_HOLD_MARGIN, GLYPH_HOLD_MARGIN) } else { (GLYPH_MARGIN, GLYPH_MARGIN - 1.0) };
         self.ui.glyph_boxes.iter().find(|(c, _, bx, by)| within(*bx, x, margin(*c)) && within(*by, y, margin(*c))).map(|(c, ..)| *c)
     }
 
@@ -1403,9 +1405,11 @@ impl PartStudioView {
         matches!(id.and_then(|i| self.built.as_ref()?.picks.get(i)).map(|t| &t.reference), Some(Reference::SketchEntity { sketch, .. }) if self.sketch.as_ref().is_some_and(|s| s.feature == *sketch))
     }
 
-    /// A glyph's clear margin gives way to the point its tile by the pointer stands for, a curve through that point or
-    /// one coincident with it, or the ends of its line (live te152-glyph-rim: a circle's rim 1 px below its centre's
-    /// glyph lights the circle), not to its own line or another curve, even one the constraint ties (live
+    /// A glyph's clear margin gives way to the point its tile by the pointer stands for, a curve through that point, a
+    /// point coincident with it, or the ends of its line (live te152-glyph-rim: a circle's rim 1 px below its centre's
+    /// glyph lights the circle), not to a curve through a point it is tied to (live te150-trim-arc: a line started on an
+    /// arc's centre, on the arc 2 px right of their Coincident's tile the tile lights and Trim's click misses), its own
+    /// line or another curve, even one the constraint ties (live
     /// te152-glyph-dim: 3 px past the upright line's Vertical tile the tile lights; te150h-c7-glyphs, te150e-t7: on the
     /// level line too).
     fn glyph_yields_to(&self, glyph: noshape_sketch::ConstraintId, id: Option<u32>, cx: &App) -> bool {
@@ -1428,7 +1432,9 @@ impl PartStudioView {
             _ => None,
         }).collect();
         tied.push(owner);
-        tied.iter().any(|t| (picked == *t && (*t != owner || refs(owner).is_empty())) || refs(picked).contains(t) || refs(*t).contains(&picked))
+        // A curve through a point tied to the owner, unless the owner is another curve's point (live te150-trim-arc).
+        let others = data.sketch.entities().any(|e| e.id != picked && e.point_refs().contains(&owner));
+        tied.iter().any(|t| (picked == *t && (*t != owner || refs(owner).is_empty())) || (refs(picked).contains(t) && (*t == owner || !others)) || refs(*t).contains(&picked))
     }
 
     /// The sketch's own geometry (a point or a curve) picked under the pointer, close enough to take it from a label.
@@ -6163,7 +6169,7 @@ impl PartStudioView {
                         // A 10 px gap from the line to the tile's nearest corner: 20 px across a level or upright line,
                         // 24 off a slanted one (live te150h-c7-glyphs still, te151-trim-end-hover trim).
                         let off = if hover_only { -39.0 } else { 10.0 + 10.0 * (nx.abs() + ny.abs()) };
-                        (x + nx * off, y + ny * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -10.0)
+                        (x + nx * off, y + ny * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -9.0)
                     } else if g.icon == "flow" {
                         // Live 1716: below the curve on a short grey leader.
                         hang = true;
@@ -6173,6 +6179,9 @@ impl PartStudioView {
                     }
                 }
             };
+            // On whole pixels, as drawn, so its margin is measured from what is seen (live te150-trim-middle,
+            // te150e-t7: a line's tile at its float place floored across, one lower).
+            let (bx, by) = ((x + dx).floor(), (y + dy).floor());
             if hang {
                 out.push(div().absolute().left(px(x)).top(px(y)).w(px(1.)).h(px(14.)).bg(rgb(0xa8b2bb)).into_any_element());
             }
@@ -6207,8 +6216,8 @@ impl PartStudioView {
                 out.push(
                     div()
                         .absolute()
-                        .left(px(x + dx))
-                        .top(px(y + dy))
+                        .left(px(bx))
+                        .top(px(by))
                         .size(px(20.))
                         .flex()
                         .items_center()
@@ -6218,7 +6227,7 @@ impl PartStudioView {
                 );
                 continue;
             }
-            boxes.push((cid, gent, x + dx, y + dy));
+            boxes.push((cid, gent, bx, by));
             let selected = ed.selected_constraints.contains(&cid);
             let hovered = ed.hover_constraint == Some(cid);
             let margin = if hovered { GLYPH_HOLD_MARGIN } else { GLYPH_MARGIN };
@@ -6234,10 +6243,11 @@ impl PartStudioView {
                     // Lit to 14.5 px from the tile's centre, 4.5 px past its edge, and once lit held to 16 (live2 sktools-1118):
                     // a clear margin round the tile takes the hover and the clicks.
                     .absolute()
-                    .left(px(x + dx - margin))
-                    .top(px(y + dy - margin))
-                    .size(px(20. + 2. * margin))
-                    .p(px(margin))
+                    .left(px(bx - margin))
+                    .top(px(by - margin))
+                    .size(px(20. + 2. * margin - if hovered { 0. } else { 1. }))
+                    .pl(px(margin))
+                    .pt(px(margin))
                     .cursor_pointer()
                     // Live sketch/28: plain 20 px boxes, 18 px icons. A used curve's own glyph on its middle: a 9 px black
                     // ring round white, hovered a 12 px #ffc685 disc (live sketch-tools-1123 use-1-edge-done,
