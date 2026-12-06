@@ -970,10 +970,18 @@ fn closed_run_on(shape: &Shape, ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f
             // wall to it; live's end on the inner one. Welding Fillet 5's tube rim, met 0.1 um before the plate's side at the
             // end, stays first.)
             let ties = met.iter().take_while(|m| m.0 - met[0].0 <= scale * 1e-9).count();
+            // (The ties' cuts of the untouched piece, for the loop's first cut: c2-impeller-loft's Fillet 3 split each
+            // round by its far end's face twice.)
+            let mut tie_cuts: Vec<(usize, (Shape, Vec<Shape>))> = Vec::new();
             if ties > 1 && met[..ties].iter().any(|m| at_end(m.1)) {
                 let mut across = true;
                 for m in &met[..ties] {
-                    across = across && cut_by(&piece, m.1)?.1.len() > 1;
+                    let cut = cut_by(&piece, m.1)?;
+                    across = cut.1.len() > 1;
+                    tie_cuts.push((m.1, cut));
+                    if !across {
+                        break;
+                    }
                 }
                 if across {
                     met[..ties].sort_by_key(|m| !at_end(m.1));
@@ -985,7 +993,11 @@ fn closed_run_on(shape: &Shape, ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f
                 }
                 let f = &body_faces[i];
                 let free_form = !matches!(f.face_surface()?, k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. });
-                let (wall, cells) = cut_by(&piece, i)?;
+                let (wall, cells) = match tie_cuts.iter().position(|c| c.0 == i) {
+                    Some(k) => tie_cuts.swap_remove(k).1,
+                    None => cut_by(&piece, i)?,
+                };
+                tie_cuts.clear();
                 if n == 0 && cells.len() == 1 && !over_free_form {
                     // A face its run-on meets first that doesn't cut it across: a corner, with that face's neighbours
                     // that border a support.
