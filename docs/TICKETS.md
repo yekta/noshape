@@ -107,7 +107,7 @@ Drawings and Variable Studio go to psui while studios is parked.
   tf203-rect-rotate s38, -ring-type s29 focus "5 deg"/"4 deg"; tf203-x-type s31 "0 mm"/"1.928 mm", -y-type-neg s31 "0 mm"/"2.203 mm";
   us201-construction-dim s72 focus none/other; us201-copy-paste s66 y -4.792/-24.820; us201-extend-to-used s62 entities 1/2;
   us201-q-then-face s48 "construction line"/"line"; us201-tangent-circle s62 entities 3/2; us201-undo-q s66 tool "Construction"/null).
-- [ ] P2 **SWEEP-210 (skasm, with SWEEP-L-PATH-AND-THIN)** (sw210-intersect s16: ours "Selected tools and targets do not intersect.",
+- [x] fixed, to verify (skasm 029498705c 12-06) P2 **SWEEP-210 (skasm, with SWEEP-L-PATH-AND-THIN)** (sw210-intersect s16: ours "Selected tools and targets do not intersect.",
   live none; sw210-keep-orientation s18 field[1] error/ok; sw210-reverse-chain s14: the path picked in reverse order, live New, ours
   Add; sw210-thin s16 dialog error/ok).
 - [ ] P2 **FEATURES-208-215 (core)** (bs208-reedit-swap s19 Boundary surface re-edit, the edge (20, -20, 0) swapped: live error, ours
@@ -151,7 +151,7 @@ Drawings and Variable Studio go to psui while studios is parked.
 
 ## qa 12-06 11:2x: psui's "to verify" rows re-taken (vfy1206, 77 takes, green 6c11ff727: 72/77)
 
-- [ ] P2 **SWEEP-L-PATH-AND-THIN (skasm)** (seen past SWEEP-TAB-CLICK-FOCUS; behaviours as in the takes):
+- [ ] sw93-chain fixed, to verify (skasm 029498705c 12-06); sw93-thin fix queued next (skasm-thin) P2 **SWEEP-L-PATH-AND-THIN (skasm)** (seen past SWEEP-TAB-CLICK-FOCUS; behaviours as in the takes):
   sw93-chain s21: the front face along the top right edge (40, 15, 10) then the back right vertical edge (40, 30, 5) (an L path):
   live's Sweep 1 stays ok (New: Part 2 12000 mm³), ours turns red. sw93-thin s24: Thin tab, the top front edge along the top
   right edge, ✓: live Sweep 1 WARNING THIN_SWEEP_FAILED_TO_FIND_TRIM_PLANES_WARNING (the row flagged, Part 1 18000 mm³, a 5 mm
@@ -476,7 +476,7 @@ df88 Delete face 0/12 (128/247 states), mf89 Move face 1/12 (239/307), fb90 Face
   - skasm 12-03 (queued after a90428a8): CompositeInfo carries each face/edge/vertex's member and the member names (T1 qa_regressions::open_composite_keeps_its_members); psui switches the owner lookup. The member's fillet inside a closed composite is still open.
 
 ## psui 12-02 04:0x: q2 replay (r63-q2), a core row
-- [ ] reopened 12-06 vfy1206 (cs105-limit s24: live "3.249e-4 mm", ours "0.028 mm"; cs105-tol-small s31: live "2.621e-4 mm", ours "0.028 mm"; now ok, not red, only the value) was fixed (skasm f5f3c39394 12-03: the deviation in its field) P2 **CONSTRAINED-SURFACE-DEVIATION (core)** (cs62-tolerance s19-s21): Constrained surface on the take's block vertices, Tolerance 1 mm, Optimize Performance; checking Deviation: live stays ok with Maximum deviation "0.248 mm" (disabled field), ours turns the feature red with "0 mm". The Tab focus gap before it (live "Optimize", ours "Tolerance") is psui's, fixed on agent/psui.
+- [x] fixed, to verify (skasm 029498705c 12-06: the deviation measured at the points) reopened 12-06 vfy1206 (cs105-limit s24: live "3.249e-4 mm", ours "0.028 mm"; cs105-tol-small s31: live "2.621e-4 mm", ours "0.028 mm"; now ok, not red, only the value) was fixed (skasm f5f3c39394 12-03: the deviation in its field) P2 **CONSTRAINED-SURFACE-DEVIATION (core)** (cs62-tolerance s19-s21): Constrained surface on the take's block vertices, Tolerance 1 mm, Optimize Performance; checking Deviation: live stays ok with Maximum deviation "0.248 mm" (disabled field), ours turns the feature red with "0 mm". The Tab focus gap before it (live "Optimize", ours "Tolerance") is psui's, fixed on agent/psui.
   - qa 12-03 (cs105-limit s24): eight block vertices, Tolerance 0.01 mm, Deviation ticked: live ok, Maximum deviation 3.249e-4 mm (disabled field); ours red, "Maximum deviation: 0.028 mm".
   - skasm 12-03 (queued after a90428a8): the title state is fixed: the deviation goes in its disabled field, no warning (T1 features_c::constrained_surface_from_points_and_mesh). The value still differs (cs105-tol-small ours 0 vs live 2.621e-4 mm; cs105-limit 0.028 vs 3.249e-4 mm): live's fit is parametric, see CONSTRAINED-SURFACE-NORMAL-EDGE.
 
