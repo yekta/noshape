@@ -5,19 +5,22 @@
  LANDED 12-06: f3cf20fb11 Bohrungssitz circles (3.1 -> 1.9 s), 122f94efe4 manualblend Sweep 1 Hermite fit (14 -> 18/19,
    next difference Sketch 6), c422bcb8e4 rv131, 79040b957e pattern boss, 70870cb695 en106, ffbd9331a2 fl91, aa7354ee08 il118.
  QUEUED (watch; fix forward on fail):
-   47098975 (core-ch, 2 commits): face_project_point_near polishes Newton's foot (IN/ON feet); export.rs face_uvs seam
-     nodes at the end of their triangles' period (e2e gltf_compress). After it lands: rm vibex9 ~/agents/core-ch.
-   f3865696 (core-er): a sketch on a deleted feature's face misses its plane (er387). T1 engine::a_sketch_on_a_deleted_extrudes_face_misses_its_plane.
-   59993be1 (core-spf): sp209/wr212/ex220/bs208/tg216/rc215 (see archive).
-   065d51c9 (core-rl, 5 commits; folds b6d9cc30): ruled free-form edge + far-edge slopes; Mutual trim extendToCompletion
-     (a cut ending inside a surface runs on to its edges: features_b::a_mutual_trim_cut_ending_inside_a_surface_runs_on_to_its_edges);
-     coaxial circle lofts with linear radii are one CYLINDER/CONE face (live loft-coaxial-1206), seams in line or not
-     (features.cpp coaxial_cone_sections + seat_coaxial_circles; T1 kernel_robustness::a_loft_through_coaxial_circles_is_a_cylinder_or_cone,
-     kernel features::loft_coaxial_circles_with_turned_seams_is_one_cone). Mac A/B 21 loft docs identical. After it lands:
-     psui unparks msr391-loft-noguides; rm vibex9 ~/agents/core-rl target.
- NOW: ROUTING-TARGET-LENGTH: live's Routing curve Target length (live/core/routing-target-1206): 6 poles, knots
-   [0x4, 0.4721359549995794, 0.6480906366663862, 1x4] (extra knot a third into the longer span), within ~3 um of the target.
- LOFT-FIT v-parameter PARKED: live = natural cubic in v, vKnots [0x4, k, 1x4]; k = centroid chord for coplanar shifts
+   47098975 (core-ch): glTF seam nodes / face_project_point_near. After it lands: rm vibex9 ~/agents/core-ch.
+   f3865696 (core-er): er387 sketch on a deleted feature's face misses its plane.
+   03d24b3b (core-rl, 3 commits): coaxial circle lofts = one CYLINDER/CONE face, seams in line or not (seat_coaxial_circles);
+     loft side faces creased at an inner section stay one per segment (merge_tangent_sides checks the inner v knots
+     without a path; c2-surf-intro-simple Loft 1 4/12/8 as live). Mac A/B 21 loft docs: only intro-simple changes.
+     After it lands: psui unparks msr391-loft-noguides.
+   LANDED 19:42: ruled x2, Mutual trim extendToCompletion, core-spf (Routing Target length, sp209...).
+ NOW: INTRO-SIMPLE Loft 1 area (ours 19194.8, live 19485.6). Our first profile (a circle drawn as 4 sketch arcs, same
+   centre/radius) reaches op_loft as ONE circle edge, which split_closed_sections cuts in equal 90° arcs; live keeps the
+   4 arcs. Find where they merge (sketch/regions.rs rejoin_pieces? the face build?). With the 4 arcs ours is 19445
+   (0.2% off: LOFT-FIT's k, live 0.66624 vs chord 0.655). Details core-scratch/ha/STATE.md, scripts core-scratch/rt/is*.py.
+ ROUTING-TARGET-LENGTH: live's 6-pole rule not found (core-scratch/rt/c1-c8.py); landed version is exact on length but
+   7/20/35 mm off live's shape at 100/120/150 mm. Waiting on REQUESTS routing-target2-1206.
+ LOFT-FIT v-parameter PARKED: live = natural cubic in v, vKnots [0x4, k, 1x4]; no chord/area/energy/arc-length rule
+   fits all of loft-vparam2-1206 (scripts core-scratch/lv/*.py).
+ PARKED: live = natural cubic in v, vKnots [0x4, k, 1x4]; k = centroid chord for coplanar shifts
    (c10, c40), pointwise chord for coaxial circles (bulge3), but tilted/offset profiles (t10..t80, y25/y100, half) fit no
    chord/area/energy rule tried (data live/core/loft-vparam2-1206, scripts core-scratch/lv/*.py). cf-surface-pattern
    0.49687 vs ours 0.5003.
