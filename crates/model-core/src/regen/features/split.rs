@@ -312,6 +312,18 @@ fn face_creation_order(ev: &EvalCtx, faces: &[Name]) -> Option<Vec<usize>> {
     Some(order)
 }
 
+/// The Split feature: a face split that splits nothing (the tool misses the faces or crosses them only part way) is
+/// live's INFO, the part unchanged (depth batch 209); opSplitFace keeps the error.
+pub fn split_feature(ev: &mut EvalCtx) -> FResult<()> {
+    match split_part(ev) {
+        Err(e) if ev.is("splitType", "FACE") && e.message == NO_SPLIT => {
+            ev.infos.push(NO_SPLIT.into());
+            Ok(())
+        }
+        r => r,
+    }
+}
+
 pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
     if ev.is("splitType", "FACE") {
         return split_faces(ev);

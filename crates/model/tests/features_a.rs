@@ -1921,6 +1921,27 @@ fn split_face_with_sketch_line() {
     assert_eq!(res.context.bodies[0].faces.len(), 7);
 }
 
+/// A Face split only splits faces the tool crosses fully (live depth batch 209, sp209-face-extends): Part 2's front
+/// face (y 10, x 30..50) splits Part 1's right face (x 40) but crosses its top face only from x 30 to 40: INFO, the
+/// top face whole.
+#[test]
+fn split_face_by_a_face_crossing_it_part_way_is_info() {
+    let split = |normal: DVec3| {
+        let mut t = T::new();
+        t.block(0.0, 0.0, 0.04, 0.03, "10 mm");
+        t.block(0.03, 0.01, 0.05, 0.02, "15 mm");
+        let res = t.ok();
+        let target = face_with_normal(&res.context.bodies[0], normal);
+        let tool = face_with_normal(&res.context.bodies[1], -DVec3::Y);
+        t.add("splitPart", &[("splitType", en("FACE")), ("faceTargets", q(vec![target])), ("faceTools", q(vec![tool]))]);
+        let res = t.ok();
+        let st = res.display.features.last().unwrap().clone();
+        (st.status, res.context.bodies[0].faces.len())
+    };
+    assert_eq!(split(DVec3::X), (FeatureStatus::Ok, 7));
+    assert_eq!(split(DVec3::Z), (FeatureStatus::Info, 6));
+}
+
 /// A curve over one of the target faces only splits that one (c2-hunting-knife's Split 3, live OK): a slot's two
 /// round ends, a Front line at z 5 over the right one (x 25..40) projected along the sketch normal: the right end
 /// splits in two (7 faces), the miss on the left end is no error.

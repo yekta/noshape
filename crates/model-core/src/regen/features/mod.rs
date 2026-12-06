@@ -77,7 +77,7 @@ pub fn evaluator(type_id: &str) -> Option<EvalFn> {
         "faceBlend" => detail_a::face_blend,
         "modifyFillet" => detail_a::modify_fillet,
         "bodyDraft" => detail_a::body_draft,
-        "splitPart" => split::split_part,
+        "splitPart" => split::split_feature,
         "linearPattern" => pattern::linear_pattern,
         "circularPattern" => pattern::circular_pattern,
         "curvePattern" => pattern::curve_pattern,
