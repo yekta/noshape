@@ -5660,3 +5660,64 @@ TOP (12-01 10:48 UTC):
 Updated 11-29 12:4x UTC. HOST (lead 11-29 10:1x): core builds + parity on vibex9 (NOSHAPE_RB_HOST=vibex9 until rb-hosts lands; vibex7 = watcher). Mac: usable only through its ONE 4-job nice-19 slot (DECISIONS a16b39297, NOSHAPE_RB_HOST=mac waits for it), never overloaded; default builds on rb-hosts (core* -> vibex7). Agent ids: only /root/lead-scratch/roster.md, read before every message (never copy ids here). History (dated notes up to 11-15 14:48): docs/handoff/archive/core.md. Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here). Land NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh
 (vibe2 is the user's own server: only ~ngyekta and /opt/occt). Never kill a process tree from a computed pid.
+
+## Handoff top as of 12-06 03:1x (moved 12-06 13:3x)
+ RESUME HERE (12-06 03:1x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ Never end the turn on a build. Older state (lands up to 12-05, rail, gusset, BSURF, stale worktrees): archive/core.md.
+ Scratch state: core-scratch/ha/STATE.md. LANDED 21:39: a5cac20e (network drive), 3fe5f622 (chamfer); 8df2d5b3 (wr).
+ BOHRUNGSSITZ (lead 12-05 ruling 2): core-ch uncommitted: cliff_ahead admits circles (cliff_faces(.., circles)); the
+   TMPDBG_CLIFF_OLD switch + TMPDBG fi prints in detail.rs fillet_in must go before commit. Mac release f5: Bohrungssitz
+   3123 -> 1886 ms (live 246), Bohrungen Flansch 208 -> 87. Gate (all 64 fillet docs, base vs new, same binary) on vibex8
+   ~/tmp/core/g-*.out via core-scratch/ch/gr.sh, log core-scratch/ch/g.log. Green -> strip TMPDBG, commit, land.
+ HALTER F29 (lead ruling 3, one day from 12-06 02:0x): face diff (core-scratch/ha/hc.sh + hc.py, vibex9 ~/tmp/core-ha):
+   ours 45 vs live 39 = 4 V-corner wall planes (0.2-0.4 mm2, x 5.65-5.83) + 2 free-end slivers of face 30 (0.021 mm2,
+   x 0.24; live's face 30 starts at x 1.252). The 59/60 crease (k::section of the run-on tools, edge from the trihedral
+   ball's tube foot to (5.026, 1.141, -42.655)) is planar within 5 um. Cutting round 60 by that plane (alone, or within
+   V-section / plane-29 bounds) always breaks the fuse (0 solids / invalid): the crease ends at the point where both
+   rounds touch the tube. Plane approximations flip 35/45/46/53 faces. WIP core-ha (crease-wip.diff in core-scratch/ha).
+ CHAMFER HALTERUNG (after the fillets): 144-152 ms vs live 15: Rust Booleans 67 (fuse 17, commons 7+7, cut 35: bool's),
+   is_valid 24, failing OCCT chamfer + section_blend tries 18, join 12, loft 10. Tried: dropping the slab Common and
+   one body is_valid: lost in the noise. A single loft over the chain fails (the wedges overlap where the chain turns).
+ KNIFEHANDLE FILLET 1 TRIMMED ROUND PARKED 12-05 17:3x (survey on the Mac, 189 docs scored: only knifehandle Fillet 1
+   declines for this cause; hunting-knife's jump decline is an open edge and builds by another path. Output
+   core-scratch/kh/svmac-sv.out). WIP local commit e6d7c5a270 on branch core-kh (worktree core-kh; TMPDBG prints kept).
+   Fixture body core-scratch/kh/body1.bin (54 KB, Shape::from_bin_bytes). Notes below; resume = 2-day timebox.
+   Live: Handle 6/10/7: main round JvS 487.79 mm2, top round
+   JvW 118.39, corner patches JvK/JvO 16.26/16.29, cap JvG 1121.23, handle JvC 22061.77 (core-scratch/kh/live.jsonl
+   index 31 has face boxes + edge lengths/midpoints). Side 0 = handle (contacts z~11), side 1 = cap (z~6.5).
+   FINDINGS (12-05 16:4x, dense balls dumped to core-scratch/kh/balls.txt, 600 stations rolled from f=0.25):
+   (1) the "fold" is the normal-plane stepping retracing: at the edge's R3.3 corners (stations 110, 212) centres AND
+   both contacts go back over the same balls; the balls at the two ends of a fold coincide (sep < 0.15 mm). Trimmed
+   there, our contact loops = live's: cap 122.6 vs 122.6, handle 138.4 vs 138.9; top contacts = live's JvJ/Jvl midpoints.
+   (2) the corner PATCHES sit where the HANDLE contact runs fast over a tight ridge (stations 254->258: y -5.5 -> -10.0,
+   x~3.9): live's patch base JvB 4.0 mm on the handle at x 3.91 y -10..-6.26; apex on the cap (cap side has only 2
+   edges: Jvh 105.6 + Jvl 17.0). Not built yet (stage 2: likely the ridge ball's sections fanned, check vs live).
+   CODE (blend_section.rs): fn folded_round behind both jump checks (closure `folded`, only closed convex edges):
+   dense 8n balls from the quarter station (guess0 is made there: rolling from f=0 put every ball on a far branch),
+   folds = backward centre steps, crossing per fold (segment search bounded below one loop + Gauss-Newton), declines
+   unless each fold's end balls coincide; then ONE closed loft (Ball::Folded) of n stations + every dense station where
+   a contact moves >3x the median, sections ball_section_deep(.., deep r). STATE: tool valid (128 sections, 1628 mm3),
+   but the cut with it changes nothing (probe: result = input body) and without deep the cut "left the part open"
+   (the edge's corner pokes out between a fold's coinciding sections). Tools take 13-26 s (dense rolling + crossings):
+   must drop well under live's 983 ms doc before landing. 17:0x probe: tool and body overlap (edge points 0.5 mm in
+   classify Inside both) but OCCT common = 0 mm3 and cut = no-op (missed face intersections); 3 of 8 edge points are
+   OUTSIDE the tool (main-round stations): the closed loft twists somewhere. NEXT: check section start points /
+   orientation along the loop (dump secs to brep), try deep only near folds, then the patches, then speed.
+   PROBE: ignored test tmpdbg_kh_edge (reads TMPDBG_DIR/body1.brep, writes body1.bin = 54 KB fixture candidate,
+   ball_tools conic 4.5 rho 0.5 on the longest 2-distinct-face edge, k::cut, face areas); script core-scratch/kh/p9.sh
+   (model-core lib, ~2 min), p7.sh (ops parity knifehandle + TMPDBG result lines), p10.sh (TMPDBG_SURVEY errors).
+   REMOVE before commit: TMPDBG in detail.rs fillet() (SURVEY/DIR/result prints), TMPDBG_LAST + "TMPDBG" prints in
+   blend_section.rs (fail(), folded closure, folded_round dump/prints), the tmpdbg_kh_edge test (turn into the T1).
+ NEXT: P3 sw148-add message (TICKETS SPLIT-SWEEP: Sweep Add changing nothing -> live's "Boolean resulted in no geometry
+   change…"); then the parked list below.
+ Fillet tool-build speed PARKED (lead 12-05 09:3x: rest are 20-50 ms micro-opts; structural fix = native blend faces).
+   Fillet 3 profile by phase (vibex8): before run-on ~1 s (face_project_point_near 666 ms), run-on ~1.6 s (splits 636,
+   tight boxes 538, classify 470), final Boolean 971 ms. Tried, no gain: scaled Booleans, glued cuts, k::touching, lazy
+   touching, corner walls box filter, corner one wall at a time. WIP core-sp 8c5cbd0f9f (tied memo only, unmeasured);
+   vibex8 core-sp target debug 3.9G (delete when done). Scripts core-scratch/hm/sp2.sh, sp3.sh, bpf.sh.
+ PARKED: native blend faces (core-nb c97b35a5b9, TICKETS NATIVE-BLEND-FACES); MOVE-FACE-ROTATE-100-NO-ERROR; P3
+   REVOLVE-SURFACE-REMEMBERED, TAG-PURPOSE-REMEMBERED; SPEED-CHAMFER-TANGENT-ARC (bool fast path candidate).
+ FILES: vibex9 ~/tmp/core-ud: cli-hm (Halter WIP), cli-nb + cli-nboff (parked native), tedges, hmrec, hr-dbg.txt.
+   Host pruners delete ftimes/sig/nscli.py: recopy from core-scratch/fr/ftimes.py, core-scratch/cp/sig.py,
+   qa-scratch/bin/nscli.py. Background runs: timeout 7200000; tools/tiers/rb.sh bash -c "$(cat script)".
+ HANDOFF RULE: handoffs land alone, docs-only, from worktree core-hd (pull --rebase, push origin HEAD:main).
