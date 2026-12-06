@@ -1,0 +1,162 @@
+{
+ "name": "asm433-rev-animate-play",
+ "about": "Revolute pin-in-hole \u2713; Revolute 1 \u203a Animate\u2026: \u25b6 for 2.5 s, \u25a0, \u00d7 (pose back?): Current value and the pin transform at each. Live: Animate mate opens with Start value 0 deg, End value 360 deg, Steps 300, Playback type Reciprocate, and an empty Current value. \u25b6 turns the pin live about the hole axis: the state reads the pin at rz -25.2\u00b0, 93.6\u00b0, -97.2\u00b0 and -172.8\u00b0 on successive reads, with Current value 334.8 deg, then 187.2 deg. It keeps going until \u25a0. \u25a0 stops it where it is: Current value 177.6 deg, pin at rz 177.6\u00b0, the dialog still open. The dialog has only \u2715, with no cancel. Closing it (the runner's 'close' fell back to a camera-menu click and Escape) puts the pin back at the pre-animation pose, rz 0 at (-60,0,-10). Revolute 1 is unchanged.",
+ "area": "assembly",
+ "source": "live batch 433: assembly motion (lead 12-06 list 1)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     65,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "mate": "Revolute 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Animate\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "anim-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Play"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "anim-playing"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Stop"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "anim-stopped"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "close"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "anim-closed"
+  }
+ ]
+}
