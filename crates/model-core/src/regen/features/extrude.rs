@@ -73,7 +73,13 @@ fn eval_inner(ev: &mut EvalCtx) -> FResult<()> {
         let made: Vec<FResult<NamedShape>> = profiles.par_iter().zip(dirs.par_iter()).map(|(p, d)| noshape_kernel::with_kernel_legacy(legacy.clone(), || extrude_profile(ev_ro, p, *d))).collect();
         tools = made.into_iter().collect::<FResult<Vec<_>>>()?;
     } else {
+        let first = direction(ev, &profiles[0], thin)?;
         for p in &profiles {
+            // std extrudes every profile along the first one's direction: a face lying along it fails (live
+            // ex220-two-faces: the block's top face then its right face, EXTRUDE_FAILED).
+            if p.frame.normal.dot(first).abs() < 1e-9 {
+                return err("Failed to extrude selections, check input.");
+            }
             let dir = direction(ev, p, thin)?;
             tools.push(extrude_profile(ev, p, dir)?);
         }
