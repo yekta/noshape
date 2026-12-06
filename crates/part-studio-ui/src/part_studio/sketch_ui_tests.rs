@@ -13662,3 +13662,46 @@ fn the_variable_table_follows_an_open_variable_dialog(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert_eq!(shown(cx), ["25 mm"], "applied");
 }
+
+/// Live pi160-int-preselect s42, pi175-pierce-face s54: with no tool, a click on a part's face in a sketch selects the
+/// face; a shift-click adds it to a selected sketch point.
+#[gpui::test]
+fn a_face_clicked_in_a_sketch_is_selected(cx: &mut TestAppContext) {
+    let (window, view, top, _) = block_part(cx, "sketch-face-select");
+    let (window, view) = sketch_in(cx, window, view, Tool::Point);
+    click(cx, window, &view, (300., 520.));
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    draw(cx, window);
+    let point = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Point && !e.external).map(|e| e.id).expect("the point"));
+    let face_click = |cx: &mut TestAppContext, shift: bool| {
+        let at = DVec2::new(575., 350.);
+        let modifiers = Modifiers { shift, ..Modifiers::default() };
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers }, w, cx);
+                // (The GPU's pick under the pointer there.)
+                v.hover = Some(top.clone());
+                v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers, click_count: 1 }, w, cx);
+                v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers }, w, cx);
+            });
+        })
+        .unwrap();
+        draw(cx, window);
+    };
+    let selected = |cx: &mut TestAppContext| cx.update(|cx| {
+        let ed = view.read(cx).sketch.as_ref().unwrap();
+        (ed.selection.clone(), ed.model_selection.clone())
+    });
+    face_click(cx, false);
+    assert_eq!(selected(cx), (vec![], vec![top.clone()]), "the face selected");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let ed = v.sketch.as_mut().unwrap();
+        ed.model_selection.clear();
+        ed.selection = vec![point];
+        cx.notify();
+    }));
+    face_click(cx, true);
+    assert_eq!(selected(cx), (vec![point], vec![top]), "the point and the face selected");
+}

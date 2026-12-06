@@ -942,7 +942,7 @@ pub fn section_face(face: &noshape_kernel::Shape, frame: &crate::display::PlaneF
     let mut out = Vec::new();
     for e in sec.edges() {
         if let Some(c) = project_edge(&e, frame) {
-            out.push(SectionCurve::Exact(c));
+            out.push(SectionCurve::Exact(section_line_from_right(c)));
             continue;
         }
         let Ok(t) = noshape_kernel::tessellate(&e, 1e-5, 0.05, false) else { continue };
@@ -955,6 +955,14 @@ pub fn section_face(face: &noshape_kernel::Shape, frame: &crate::display::PlaneF
         }
     }
     Ok(out)
+}
+
+/// A straight section runs from its end on the sketch's right (the upper one when upright), as live
+/// (pi160-int-top: a box's top face, pi160-int-side: its side).
+fn section_line_from_right(c: noshape_sketch::Curve2) -> noshape_sketch::Curve2 {
+    let noshape_sketch::Curve2::Line { a, b } = c else { return c };
+    let right = |p: glam::DVec2, q: glam::DVec2| if (p.x - q.x).abs() > 1e-9 { p.x > q.x } else { p.y > q.y };
+    if right(a, b) { c } else { noshape_sketch::Curve2::Line { a: b, b: a } }
 }
 
 /// `n` points equally spaced by arc length along a polyline.
@@ -1051,6 +1059,27 @@ pub fn update_intersection(sk: &mut noshape_sketch::Sketch, entities: &[u32], cu
 
 #[cfg(test)]
 mod text_expression_tests {
+    /// Live pi160-int-top / pi160-int-side: a box's top and side faces sectioned by the Front plane run from the
+    /// sketch's right (x 30 to -10 on the top, z 10 to -10 on the side), whatever way the kernel's section edge runs.
+    #[test]
+    fn a_straight_section_runs_from_the_sketchs_right() {
+        use glam::{DVec2, DVec3};
+        let frame = crate::display::PlaneFrame::FRONT;
+        let solid = noshape_kernel::make_box_corners(DVec3::new(-0.01, -0.005, -0.01), DVec3::new(0.03, 0.015, 0.01)).unwrap();
+        let line = |at: DVec3| {
+            let face = solid.faces().into_iter().find(|f| (f.centroid().unwrap() - at).length() < 1e-9).unwrap();
+            match super::section_face(&face, &frame).unwrap().as_slice() {
+                [super::SectionCurve::Exact(noshape_sketch::Curve2::Line { a, b })] => (*a, *b),
+                other => panic!("{} curves", other.len()),
+            }
+        };
+        let near = |p: DVec2, q: DVec2| (p - q).length() < 1e-9;
+        let (a, b) = line(DVec3::new(0.01, 0.005, 0.01));
+        assert!(near(a, DVec2::new(0.03, 0.01)) && near(b, DVec2::new(-0.01, 0.01)), "{a} {b}");
+        let (a, b) = line(DVec3::new(0.03, 0.005, 0.0));
+        assert!(near(a, DVec2::new(0.03, 0.01)) && near(b, DVec2::new(0.03, -0.01)), "{a} {b}");
+    }
+
     /// c2-loft-paths-guides' Sketch 5 (plane x = -50.8 mm): its PIERCE targets are circles of r 50.8 about x = 0 that
     /// only touch the plane: the touching point (it was none: no sample crossed it).
     #[test]

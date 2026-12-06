@@ -757,9 +757,17 @@ impl PartStudioView {
             _ => false,
         };
         let mut used_ends = Vec::new();
+        // An Intersection curve is INTERSECTED, each of its ends a PIERCE (live pi160-int-*: a face's section line).
+        let intersected: std::collections::HashSet<u32> = data.intersections.iter().flat_map(|l| l.entities.iter().copied()).collect();
         for e in sk.entities().filter(|e| e.external && !e.reference_only && e.handle_of.is_none() && !(e.kind() == EntityKind::Point && owned.contains(&e.id)) && !text_box.contains(&e.id)) {
             if curved_face(e.id) {
                 constraints.push("SILHOUETTED".into());
+                continue;
+            }
+            if intersected.contains(&e.id.0) {
+                constraints.push("INTERSECTED".into());
+                let ends = e.endpoints().filter(|(a, b)| a != b).map_or(0, |_| 2);
+                constraints.extend(std::iter::repeat_n("PIERCE".to_string(), ends));
                 continue;
             }
             constraints.push("PROJECTED".into());

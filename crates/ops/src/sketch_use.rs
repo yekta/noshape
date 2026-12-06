@@ -376,15 +376,19 @@ pub fn delete_selection(ed: &mut SketchEditor, data: &mut SketchData, gone: impl
     true
 }
 
-pub fn intersect_face(ed: &mut SketchEditor, data: &mut SketchData, model: Model, r: &Reference) -> Result<(), String> {
+pub fn intersect_face(ed: &mut SketchEditor, data: &mut SketchData, model: Model, r: &Reference) -> Result<bool, String> {
     if !matches!(r, Reference::Face(_)) {
         return Err("Click a model face that crosses the sketch plane".into());
+    }
+    // A face already intersected adds nothing (live pi175-int-twice).
+    if data.intersections.iter().any(|l| l.face == *r && l.entities.iter().any(|e| data.sketch.entity(EntityId(*e)).is_some())) {
+        return Ok(false);
     }
     let shapes = model.shapes(r);
     let face = shapes.first().ok_or_else(|| "Click a model face that crosses the sketch plane".to_string())?;
     let curves = sk_feat::section_face(face, model.frame).map_err(|e| format!("Intersection failed: {e}"))?;
     if curves.is_empty() {
-        return Err("That face does not cross the sketch plane".into());
+        return Err(noshape_scene::sketch_mode::INTERSECT_MISSES.into());
     }
-    if ed.add_intersection(data, r.clone(), &curves) { Ok(()) } else { Err(ed.message.clone().unwrap_or_else(|| "That face does not cross the sketch plane".into())) }
+    if ed.add_intersection(data, r.clone(), &curves) { Ok(true) } else { Err(ed.message.clone().unwrap_or_else(|| noshape_scene::sketch_mode::INTERSECT_MISSES.into())) }
 }

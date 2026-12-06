@@ -2030,8 +2030,9 @@ impl PartStudioView {
                     // A part edge's lit midpoint too (live pk-occ-sk-hidden-left-edge: POINT Part 1, as in the Part Studio).
                     let midpoint = self.hover.clone().filter(|r| matches!(r, Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }));
                     let model = self.other_sketch_point_at(*position, cx).or_else(|| self.lit_vertex_at(*position, cx)).or(midpoint).or_else(|| self.model_edge_at(*position, cx)).or_else(|| self.hover.clone().filter(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Origin) || other_sketch(r)));
-                    // A plane: selected on release unless the press becomes a box (live2 Part 2).
-                    let plane = self.hover.clone().filter(|r| matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }) && !self.is_own_sketch_plane(r, cx));
+                    // A plane or a part's face: selected on release unless the press becomes a box (live2 Part 2; live
+                    // pi160-int-preselect, pi175-pierce-face).
+                    let plane = self.hover.clone().filter(|r| matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::Face(_)) && !self.is_own_sketch_plane(r, cx));
                     if let Some(ed) = &mut self.sketch {
                         ed.model_press = None;
                         match model {
@@ -2577,6 +2578,33 @@ impl PartStudioView {
         self.with_sketch(cx, |_, data| noshape_ops::sketch_use::external_entity(data, noshape_ops::sketch_use::Model { context: &ctx, display: &display, frame: &frame }, wpp, cursor, r, pierce, construction))?
     }
 
+    /// Intersection chosen with model faces selected sections them at once, as live (pi160-int-preselect).
+    fn intersect_preselection(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(ed) = self.sketch.as_mut().filter(|ed| !ed.model_selection.is_empty()) else { return false };
+        let (refs, frame) = (std::mem::take(&mut ed.model_selection), ed.frame);
+        let Some(ctx) = self.context.clone() else { return true };
+        let display = self.display.clone();
+        let model = noshape_ops::sketch_use::Model { context: &ctx, display: &display, frame: &frame };
+        let mut changed = false;
+        for r in &refs {
+            match self.with_sketch(cx, |ed, data| noshape_ops::sketch_use::intersect_face(ed, data, model, r)) {
+                Some(Ok(c)) => changed |= c,
+                Some(Err(m)) => {
+                    if let Some(ed) = &mut self.sketch {
+                        ed.message = Some(m);
+                    }
+                }
+                None => {}
+            }
+        }
+        if changed {
+            self.regen_sync(window, cx);
+        }
+        self.refresh_scene(false, cx);
+        cx.notify();
+        true
+    }
+
     /// Intersection tool: section the hovered face with the sketch plane and
     /// add the resulting curves as fixed external geometry.
     fn intersect_hovered(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -2585,7 +2613,8 @@ impl PartStudioView {
         let display = self.display.clone();
         match self.with_sketch(cx, |ed, data| noshape_ops::sketch_use::intersect_face(ed, data, noshape_ops::sketch_use::Model { context: &ctx, display: &display, frame: &frame }, &r)) {
             // The curves stay linked to the face and follow model changes.
-            Some(Ok(())) => self.regen_sync(window, cx),
+            Some(Ok(true)) => self.regen_sync(window, cx),
+            Some(Ok(false)) => {}
             Some(Err(m)) => {
                 if let Some(ed) = &mut self.sketch {
                     ed.message = Some(m);
@@ -2653,6 +2682,11 @@ impl PartStudioView {
         if tool == Tool::Use && self.use_preselection(window, cx) {
             return;
         }
+        // Live (pi160-int-preselect): the preselected faces are sectioned and the tool stays on.
+        if tool == Tool::Intersection && self.intersect_preselection(window, cx) {
+            self.set_tool(tool, cx);
+            return;
+        }
         match tool {
             Tool::Constraint(c) => self.constraint(c, window, cx),
             t => {
@@ -2688,14 +2722,45 @@ impl PartStudioView {
 
     fn constraint(&mut self, c: ConstraintTool, window: &mut Window, cx: &mut Context<Self>) {
         // Selected model edges / vertices take part as linked external entities.
-        let model = self.sketch.as_mut().map(|ed| std::mem::take(&mut ed.model_selection)).unwrap_or_default();
-        for r in &model {
-            if let Some(id) = self.external_entity(r, false, true, cx)
-                && let Some(ed) = &mut self.sketch
-                && !ed.selection.contains(&id)
-            {
-                ed.selection.push(id);
+        let mut model = self.sketch.as_mut().map(|ed| std::mem::take(&mut ed.model_selection)).unwrap_or_default();
+        // Pierce takes a model edge where it crosses the sketch plane, an edge's midpoint picked as the edge; a face, or
+        // an edge along the plane, is refused (live pi175-pierce-face, pi160-pierce-parallel: live picked the edge there).
+        let pierce = c == ConstraintTool::Pierce;
+        if pierce {
+            for r in &mut model {
+                if let Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint } = r
+                    && matches!(**on, Reference::Edge(_))
+                {
+                    *r = (**on).clone();
+                }
             }
+        }
+        let edge = |r: &Reference| matches!(r, Reference::Edge(_) | Reference::SketchEntity { .. });
+        let mut refusal = (pierce && model.iter().any(|r| !edge(r) && !matches!(r, Reference::Vertex(_)))).then_some(crate::sketch_mode::PIERCE_NEEDS_EDGE);
+        for r in &model {
+            if refusal.is_some() {
+                break;
+            }
+            match self.external_entity(r, pierce && edge(r), true, cx) {
+                Some(id) => {
+                    if let Some(ed) = &mut self.sketch
+                        && !ed.selection.contains(&id)
+                    {
+                        ed.selection.push(id);
+                    }
+                }
+                None if pierce => refusal = Some(crate::sketch_mode::ENTITIES_NOT_USED),
+                None => {}
+            }
+        }
+        if let Some(text) = refusal {
+            if let Some(ed) = &mut self.sketch {
+                ed.selection.clear();
+            }
+            self.message = Some((noshape_model::display::FeatureStatus::Warning, text.into()));
+            self.refresh_scene(false, cx);
+            cx.notify();
+            return;
         }
         let added = self.with_sketch(cx, |ed, data| ed.constraint_command(data, c)) == Some(true);
         if added {

@@ -955,6 +955,9 @@ fn sketch_use_intersection_and_model_references() {
     let l = created(&inter, "line");
     assert_eq!(l.len(), 1, "{inter}");
     assert!((num(&l[0]["start"][1]) - 10.0).abs() < 1e-6 && (num(&l[0]["end"][1]) - 10.0).abs() < 1e-6, "{inter}");
+    // The same face again: nothing more (live pi175-int-twice).
+    let again = call(&mut ctx, "sketch_intersection", json!({ "sketch": s3, "face": top }));
+    assert!(created(&again, "line").is_empty() && entities(&mut ctx, &s3, "line").len() == 1, "{again}");
     // A dimension to a model edge: the edge's projection stands in.
     let c = call(&mut ctx, "sketch_draw", json!({ "sketch": s3, "tool": "circle", "points": [[0, 20], [2, 20]] }));
     let center = c["created"].as_array().unwrap().iter().find(|e| e["type"] == "circle").unwrap()["center_point"].as_str().unwrap().to_string();

@@ -1558,6 +1558,8 @@ const CIRCLE_TANGENT_PX: f64 = 2.5;
 /// What the Use tool reports when a face's edges were used but not all of them (live used22); it stays when the
 /// tool changes, Escape too (used22-use-face-side s9).
 pub const USE_FACE_PARTLY: &str = "Some of the face edges could not be used in the sketch.";
+/// Intersection on a face that misses the sketch plane (live pi160-int-parallel).
+pub const INTERSECT_MISSES: &str = "Could not intersect the selected face.";
 /// Sketch fillet's and chamfer's refusals of a picked point: they stay after Escape ends the tool, till an undo (live
 /// sk28-fillet-line-circle s28-s31).
 pub const FILLET_REFUSED: &str = "Cannot add sketch fillet.";
@@ -1914,8 +1916,9 @@ impl SketchEditor {
         // over the measure readout); Mirror's prompt is live's i18n text.
         self.message = match self.tool {
             Tool::Mirror => Some(MIRROR_LINE_PROMPT.into()),
-            // Live sketch-slot-on-circle s10: Esc leaves the slot refusal's toast up; a fillet's or chamfer's too.
-            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, SLOT_REFUSED, FILLET_REFUSED, CHAMFER_REFUSED].contains(&m.as_str())),
+            // Live sketch-slot-on-circle s10: Esc leaves the slot refusal's toast up; a fillet's or chamfer's too, and an
+            // Intersection's miss (pi160-int-parallel).
+            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, SLOT_REFUSED, FILLET_REFUSED, CHAMFER_REFUSED, INTERSECT_MISSES].contains(&m.as_str())),
         };
     }
 
@@ -10559,6 +10562,9 @@ fn make_constraint(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Option<C
 
 /// Live's words when nothing can be added (std SKETCH_ADD_CONSTRAINT_FAILED).
 pub const ADD_CONSTRAINT_FAILED: &str = "Could not add constraint.";
+pub const PIERCE_NEEDS_EDGE: &str = "A pierce constraint requires a curve or point from the sketch and an external edge.";
+/// Pierce on a model edge that doesn't cross the sketch plane (live pi160-pierce-parallel).
+pub const ENTITIES_NOT_USED: &str = "Some of the entities could not be used.";
 
 /// A selection a constraint refuses though its kinds would fit (live 2270: Coincident on a curve's own two points).
 fn constraint_refusal(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Option<&'static str> {
@@ -10599,7 +10605,7 @@ fn refusal_words(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> &'static s
         ConstraintTool::Midpoint => "Midpoint constraint requires a point and a line or arc.",
         ConstraintTool::Curvature => "An equal curvature constraint requires two curves one of which must be a conic or spline.",
         // Live (skasm 10:12): a circle, a spline and a point picked at once.
-        ConstraintTool::Pierce if ids.len() > 2 => "A pierce constraint requires a curve or point from the sketch and an external edge.",
+        ConstraintTool::Pierce if ids.len() > 2 => PIERCE_NEEDS_EDGE,
         _ => ADD_CONSTRAINT_FAILED,
     }
 }
@@ -11276,7 +11282,7 @@ impl SketchEditor {
     pub fn add_intersection(&mut self, data: &mut SketchData, face: noshape_model::reference::Reference, curves: &[noshape_model::regen::features::sketch::SectionCurve]) -> bool {
         let ids = noshape_model::regen::features::sketch::add_section_curves(&mut data.sketch, curves);
         if ids.is_empty() {
-            self.message = Some("That face does not cross the sketch plane".into());
+            self.message = Some(INTERSECT_MISSES.into());
             return false;
         }
         data.intersections.push(noshape_model::sketch_feature::IntersectionLink { face, entities: ids.iter().map(|e| e.0).collect() });
@@ -13217,6 +13223,12 @@ mod tests {
         ed.message = Some(USE_FACE_PARTLY.into());
         ed.set_tool(Tool::Select);
         assert_eq!(ed.message.as_deref(), Some(USE_FACE_PARTLY));
+        // Live pi160-int-parallel s50: an Intersection's miss too.
+        let (mut ed, _) = editor(Tool::Intersection);
+        ed.message = Some(INTERSECT_MISSES.into());
+        ed.cancel();
+        assert_eq!(ed.tool, Tool::Select);
+        assert_eq!(ed.message.as_deref(), Some(INTERSECT_MISSES));
         ed.message = Some("Start a tangent arc at the end of a curve".into());
         ed.set_tool(Tool::Line);
         assert_eq!(ed.message, None);
