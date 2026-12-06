@@ -1,5 +1,5 @@
 {
- "source": "live Onshape 12-03 14:31-15:03 UTC, depth batch 128 (standing approval), start measure-matrix, lanes 2 and 4; volumes mm³ from FeatureScript",
+ "source": "live Onshape 12-03 14:31-15:03 UTC, depth batch 128 (standing approval), start measure-matrix, lanes 2 and 4; volumes mm³ from FeatureScript; depth batch 229 (Boolean interaction feel, start overlap), 12-05 21:18-21:30 UTC",
  "takes": {
   "bo128-peek1": "measure-matrix's parts are all apart (Part 3, the r 4 pin, only touches Part 2's bottom at z 0). Boolean opens on Union (Tools, Keep tools off); Subtract shows Tools, Targets, Offset, Keep tools.",
   "bo128-pin-sub": "Tool r 4.036 (rim click), coaxial at (80, -15), z 10..20 (511.834). Subtract from Part 2: a blind hole, Part 2 5771.351, 5 faces (2 cylinders, 3 planes), 4 edges; the tool is consumed.",
@@ -12,6 +12,18 @@
   "bo128-cross-sub": "Tool on Top, r 3.926 at (120.15, -9.96), z 0..20 (968.326), through Part 4 (r 6 about y). Subtract: Part 4 1714.224, 4 faces (2 cylinders, 2 planes), 4 edges.",
   "bo128-cross-union": "The same vertical pin. Union: Part 9 2682.544, 7 faces (3 cylinders, 4 planes), 6 edges.",
   "bo128-sphere-sub": "Tool on Top, r 4.195 at (190.03, 0), z 0..20 (1105.605), through the r 10 sphere. Subtract: Part 6 3133.372, 2 faces (sphere and cylinder), 2 edges, z 0.908..19.092.",
-  "bo128-peek2": "Boolean opens on Union with Keep tools off (as at the start: restored by the last take, a Union with Keep tools off)."
+  "bo128-peek2": "Boolean opens on Union with Keep tools off (as at the start: restored by the last take, a Union with Keep tools off).",
+  "bo229-union-two": "Union with Keep tools off: Part 1's top face click enters Part 1 in Tools and the dialog stays in the error state; Part 2's top face adds it ('Part 1', 'Part 2') and the error clears. On ✓ one part is left, Part 1, x 0..50, z 0..15, 14000 mm³.",
+  "bo229-part-twice": "Part 1's top face clicked once enters Part 1 in Tools; clicked again it is taken out and Tools turns empty and red. Escape leaves both parts alone.",
+  "bo229-subtract": "Subtract: the first click (Part 2's top face) goes into Tools, with Targets empty and red, Offset off. Targets clicked, Part 1's top face enters it and the error clears. On ✓ Part 2 is gone and Part 1 is cut: 11000 mm³, 10 faces.",
+  "bo229-subtract-same": "Part 2 in Tools, then Targets clicked and Part 2 clicked again: it is entered in Targets as well and stays in Tools, both chips 'Part 2', and the dialog shows the error state. Escape leaves both parts alone.",
+  "bo229-subtract-swap": "Tools Part 1, Targets Part 2: no error. On ✓ the bigger block is consumed and what is left of the smaller one, x 30..50, z 0..15, 2000 mm³, is the only part, listed as Part 1.",
+  "bo229-preselect-two": "Both top faces selected before Boolean: the dialog opens with Tools holding Part 1 and Part 2, no error. On ✓ (Union) Part 1 is x 0..50, z 0..15, 14000 mm³.",
+  "bo229-intersect": "Intersect with both parts in Tools, no error. On ✓ only the overlap is left: Part 1, x 30..40, y 10..20, z 0..10, 1000 mm³.",
+  "bo229-subtract-keep": "Subtract with Keep tools ticked, Tools Part 2, Targets Part 1. On ✓ Part 1 is cut (11000 mm³) and Part 2 stays (3000 mm³).",
+  "bo229-escape-preview": "Union with both parts in Tools, no error. Escape closes the dialog without creating a feature: Part 1 and Part 2 are unchanged.",
+  "bo229-undo-in-dialog": "Ctrl+Z in the dialog takes the last pick out: Tools is left with Part 1 and the dialog goes back to the error state. Escape leaves both parts alone.",
+  "bo229-union-one": "Union with only Part 1 in Tools stays in the error state. On ✓ the feature is created in error, BOOLEAN_BAD_INPUT, and both parts are unchanged.",
+  "bo229-type-switch": "Switching from Union to Subtract keeps both parts in Tools and adds Targets, empty and red; Intersect keeps Tools and removes Targets and Offset; back on Union Tools still holds both. On ✓ (Union) Part 1 is x 0..50, z 0..15, 14000 mm³."
  }
 }
