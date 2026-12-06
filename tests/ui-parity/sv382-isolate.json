@@ -1,6 +1,6 @@
 {
  "name": "sv382-isolate",
- "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10): right-click Part 2's top face \u203a Isolate\u2026: what is shown (Part 1 hidden or ghosted?), the bar; then Escape. Live: Right-click on Part 2's face lists Hide Part 2, Hide other parts, Hide all parts, Isolate\u2026, Make transparent\u2026, Section view\u2026. Isolate\u2026 opens an 'Isolate' feature-style dialog with no fields and an enabled OK; no part row is marked hidden while isolated. Escape closes it and nothing stays hidden.",
+ "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10): right-click Part 2's top face \u203a Isolate\u2026: what is shown (Part 1 hidden or ghosted?), the bar; then Escape. Live: Right-click on Part 2's face lists Hide Part 2, Hide other parts, Hide all parts, Isolate\u2026, Make transparent\u2026, Section view\u2026. Isolate\u2026 opens an 'Isolate' dialog with an enabled OK. Its controls are Transparency controls (\u2610 Show internal geometry, \u2610 Select transparent geometry) and Component controls (Expand: connectivity/distance), per chk21-probe-view; this take's state dump does not read them. No part row is marked hidden while isolated. Escape closes it and nothing stays hidden.",
  "area": "selection",
  "source": "live: selection and visibility, batch 382, 2026-12-06",
  "start": "two-blocks",
