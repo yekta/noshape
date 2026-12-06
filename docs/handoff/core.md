@@ -20,11 +20,15 @@
  QUEUED 13:5x: ee197bb4 (core-sx): an Intersection of a free-form face is the kernel's exact B-spline (was a 13-sample fit;
    manualblend Sketch 6's G3 spline now solves: 19/19, MANUALBLEND rows marked fixed-to-verify). update_external rebuilds
    a BSpline's inner poles when the count changes (ends keep ids).
- NOW: c2-surf-intro-ruled / -mutualtrim Ruled surface 1 area 6471.22 vs live 6476.97 (sampling ruled out: n 200 = 6471.74);
-   the edge is section Ao0X (live 252.649 mm long): comparing our edge length (state: core-scratch/ha/STATE.md, pre-compaction 4).
+ QUEUED 15:38: 57bd521a (core-rl, stacked on ee197bb4): a ruled surface's far edge is interpolated on the base edge's
+   own parameters (spline_through_at in surfaces.rs; was chord length, so the ruled loft skewed every ruling): ruled
+   12/14 -> 14/14 to the end (Surface 2 6477.0, live 6477.0), mutualtrim 12/17 -> 14/17, lofts-projected and
+   enclose-thicken unchanged. T1 features_c::a_ruled_surface_from_a_spline_rules_matching_points (fails without: 4e-4).
+ NOW: mutualtrim feature 14 Ruled surface 3 (ADD): box only; live's = ours + ~0.05 mm each side but y max (ours 280.465,
+   live 280.298) and z max (+0.073). Probe in core-ch (Mac) as before.
  WAITING ON LIVE: split-names-1206 (sp209-split-twice), routing-target-1206 (ours 120.000 vs live 120.0029: live's
    poles), sweep-3dpath-surface-1206 (sweep fit generalization).
- NEXT: ruled area (above); then the parked list below.
+ NEXT: mutualtrim Ruled surface 3 (above); then the parked list below.
  PARKED: Halter F29 (V corners need native blend faces, 21dea6b448); knifehandle trimmed round (core-kh e6d7c5a270);
    Fillet tool-build speed; native blend faces (core-nb c97b35a5b9); MOVE-FACE-ROTATE-100-NO-ERROR; P3
    REVOLVE-SURFACE-REMEMBERED, TAG-PURPOSE-REMEMBERED; SPEED-CHAMFER-TANGENT-ARC (bool fast path candidate).
