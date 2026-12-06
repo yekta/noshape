@@ -396,7 +396,8 @@ impl Marcher<'_> {
 
     /// Points on both surfaces, one at least on each section: where the boxes' cells overlap (each pair split, the
     /// larger cell in two along its longer side, down to a sixteenth of each box), a Newton step onto both from the
-    /// cells' middles. Tangent where a step stalls within [`COINCIDE`] with the normals within [`TOUCH_SIN`] of parallel.
+    /// cells' middles. Tangent where a step stalls within [`COINCIDE`] with the normals within [`TOUCH_SIN`] of parallel; on
+    /// edges where it stalls so at a box's side.
     fn seeds(&self) -> Result<Vec<Station>, Fail> {
         type Cell = ((f64, f64), (f64, f64), DVec3, DVec3);
         let cell = |d: &Domain, u: (f64, f64), v: (f64, f64)| -> Cell {
@@ -456,23 +457,6 @@ impl Marcher<'_> {
             }
         }
         let mut out: Vec<Station> = Vec::new();
-        // (Whether the surfaces come within OCCT's confusion with near-parallel normals where they don't meet: tangent
-        // there, which no Newton step closes.)
-        let mut touch = false;
-        for (x, y) in leaves {
-            let mid = |c: &Cell| DVec2::new(0.5 * (c.0.0 + c.0.1), 0.5 * (c.1.0 + c.1.1));
-            let s = match self.onto_both(mid(&x), mid(&y)) {
-                Ok(s) => s,
-                Err((s, r)) => {
-                    touch |= r <= COINCIDE && normal(da, s.a).cross(normal(db, s.b)).length() < TOUCH_SIN;
-                    continue;
-                }
-            };
-            if out.iter().any(|q| (q.p - s.p).length() <= 10.0 * self.eps) {
-                continue;
-            }
-            out.push(s);
-        }
         // (Those on a box's side first: an open section traced from its end.)
         let rim = |s: &Station| {
             let near = |d: &Domain, q: DVec2| {
@@ -481,8 +465,31 @@ impl Marcher<'_> {
             };
             near(da, s.a) || near(db, s.b)
         };
+        // (Whether the surfaces come within OCCT's confusion where they don't meet: tangent with near-parallel normals,
+        // which no Newton step closes; at a box's side, a section along that side just past it.)
+        let (mut touch, mut edge) = (false, false);
+        for (x, y) in leaves {
+            let mid = |c: &Cell| DVec2::new(0.5 * (c.0.0 + c.0.1), 0.5 * (c.1.0 + c.1.1));
+            let s = match self.onto_both(mid(&x), mid(&y)) {
+                Ok(s) => s,
+                Err((s, r)) => {
+                    let close = r <= COINCIDE;
+                    let parallel = close && normal(da, s.a).cross(normal(db, s.b)).length() < TOUCH_SIN;
+                    touch |= parallel;
+                    edge |= close && !parallel && rim(&s);
+                    continue;
+                }
+            };
+            if out.iter().any(|q| (q.p - s.p).length() <= 10.0 * self.eps) {
+                continue;
+            }
+            out.push(s);
+        }
         if touch {
             return Err(Fail::Tangent);
+        }
+        if edge {
+            return Err(Fail::OnEdges);
         }
         out.sort_by_key(|s| !rim(s));
         Ok(out)
@@ -1082,5 +1089,23 @@ mod tests {
         let a = Domain { s: &cylinder, uv: [0.0, 4.0, 0.0, 4.0], edges: &[] };
         let b = Domain { s: &plane, uv: [0.0, 1.0, 0.0, 4.0], edges: &[] };
         assert!(matches!(sections(a, b), Err(Fail::Tangent)));
+    }
+
+    /// A plane face ending just short of the line where it crosses a cylinder: the section lies along its edge, OCCT's.
+    #[test]
+    fn a_section_just_past_a_faces_side_is_on_edges() {
+        let w = std::f64::consts::FRAC_1_SQRT_2;
+        let circle = NurbsCurve {
+            degree: 2,
+            knots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0, 4.0],
+            poles: [(1.0, 0.0), (1.0, 1.0), (0.0, 1.0), (-1.0, 1.0), (-1.0, 0.0), (-1.0, -1.0), (0.0, -1.0), (1.0, -1.0), (1.0, 0.0)].iter().map(|&(x, z)| DVec3::new(x, -2.0, z)).collect(),
+            weights: vec![1.0, w, 1.0, w, 1.0, w, 1.0, w, 1.0],
+            spans: Default::default(),
+        };
+        let cylinder = FreeSurface::Extrusion { c: circle, d: DVec3::Y };
+        let plane = FreeSurface::Extrusion { c: line(DVec3::new(0.0, -2.0, 0.0), DVec3::new(0.0, -2.0, 1.0 - 1e-10)), d: DVec3::Y };
+        let a = Domain { s: &cylinder, uv: [0.0, 4.0, 0.0, 4.0], edges: &[] };
+        let b = Domain { s: &plane, uv: [0.0, 1.0, 0.0, 4.0], edges: &[] };
+        assert!(matches!(sections(a, b), Err(Fail::OnEdges)));
     }
 }
