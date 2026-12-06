@@ -6703,6 +6703,11 @@ impl PartStudioView {
     /// after a pick drops it (bs146-reedit-escape s19: Sketch 2).
     fn edit_uses(&self, id: FeatureId, cx: &App) -> bool {
         let Some(e) = self.edit.as_ref().filter(|e| !e.is_new) else { return false };
+        // A Tag's sketches stay hidden while it is edited (live tg166-tag-reedit s32, tg219-frame-reedit-escape s17).
+        let f = &e.dialog.read(cx).feature;
+        if f.type_id == "tag" {
+            return false;
+        }
         if self.ui.edit_sketches.contains(&id) {
             return true;
         }
@@ -6713,7 +6718,7 @@ impl PartStudioView {
                 _ => false,
             })
         }
-        uses(&e.dialog.read(cx).feature.params, id)
+        uses(&f.params, id)
     }
 
     fn edit_invalid(&self, cx: &App) -> bool {

@@ -416,6 +416,13 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
         {
             name = format!("feature:{rest}");
         }
+        // So is a row's eye (live sv382-eye-sketch: "part": "Sketch 1" is the feature row's eye).
+        if let Some(rest) = name.strip_prefix("button:eye-part:")
+            && noshape_app_core::ui_script::bounds_of(&name).is_none()
+            && noshape_app_core::ui_script::bounds_of(&format!("button:eye:{rest}")).is_some()
+        {
+            name = format!("button:eye:{rest}");
+        }
         // An assembly's feature list rows (its patterns, Replicate) are marked as mates (live rp133-ok-empty s8).
         if let Some(rest) = name.strip_prefix("feature:")
             && noshape_app_core::ui_script::bounds_of(&name).is_none()

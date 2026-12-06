@@ -583,6 +583,21 @@ fn rows() -> Vec<Row> {
             let after_folder = rows.iter().position(|r| r == "Add selection to folder…").and_then(|k| rows.get(k + 1)).cloned();
             expect(after_folder, Some("Hide".to_string()), &format!("rows {rows:?}"))
         } },
+        Row { id: "list / a Tag edited leaves its sketch hidden", live: "Tag 1 on Sketch 1 (hidden by Extrude 1) re-edited: Sketch 1's row stays hidden (live tg166-tag-reedit s32, tg219-frame-reedit-escape s17)", gap: false, check: |l, cx| {
+            let sketch = l.view.update(cx, |v, cx| v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 1").map(|f| f.id))).expect("Sketch 1");
+            cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+            let d = cx.update(|cx| l.view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+            cx.update(|cx| d.update(cx, |d, cx| d.set_value("sketch", noshape_model::ParamValue::Query(vec![Reference::Sketch(sketch)]), cx)));
+            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+            cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+            let tag = l.view.update(cx, |v, cx| v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Tag 1").map(|f| f.id))).expect("Tag 1");
+            cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.edit_feature(tag, w, cx))).unwrap();
+            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+            let hidden = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)["features"]["rows"].as_array().and_then(|r| r.iter().find(|r| r["name"] == "Sketch 1")).map(|r| r["hidden"].clone())).unwrap();
+            expect(hidden, Some(serde_json::Value::Bool(true)), "Sketch 1's row hidden")
+        } },
         Row { id: "menu / configured suppression", live: "a feature whose suppression is configured: Unconfigure suppression where Configure suppression was (live rollto-menus 11-20)", gap: false, check: |l, cx| {
             l.view.update(cx, |v, cx| {
                 let fid = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id)).expect("Extrude 1");
