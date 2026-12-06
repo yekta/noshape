@@ -8,26 +8,26 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
-**STATE 12-06 16:0x** (pinned account; scratch log /root/qa-scratch/state.md). Waiter: `bash /root/qa-scratch/bin/wait4.sh`
-(run_in_background, timeout 7200000; re-arm after EVERY fire or session restart). It prints a diff of: line 2 cut-auto "compat", 3 "qa
-cut" in qa-alerts, 4-6 units qa-depq/qa-v-07fd/qa-relbase, 8 UIPDEPQ-RUN count (a depth run ended: score it), 9 NETSTORE lines in
-compat/*.txt (a compat loop check ended: read compat/<sha>.txt).
-- 17:00 cut: the 15:45 check picked beb9d452 (compat already done 15:20 vs 0.4.87: user docs SAME, NETSTORE 7/7). Verdict line at 16:50
-  in /tmp/lead/qa-alerts (cut-auto.sh -> cut-verdict.sh). Baseline is 0.4.87 (rel-baseline.sh fixed: the vibex9 install now runs after
-  the download). The NETSTORE known-fail exception is GONE from cut-verdict.sh (core 881051cf39 verified 7/7): any NETSTORE fail holds.
-- Compat split: compat-check.sh runs user docs + SPEED on vibex8 (qatime in 02-05 / 14-17, else qaslot), tickets/authored/corpus +
-  NETSTORE on vibex9 (COMPAT_HOST). Private docs never leave vibex8 / local.
-- Depth loop qa-depq (bin/uipdepq.sh, every 30 min): batches 137-399 that have a live recording (takes() filters on
-  tests/ui-parity/live/<take>.json) and are not in suites/uipdepq-1204/done.txt. Scored and filed today: run-2326 (3bbfbee855), run-1108
-  (8c67b316ed; 189 takes lacked recordings: live told, removed from done.txt, list norec-1108.txt), run-1449 (ad1c627a7f). Score a run:
-  grep "^[a-z]+[0-9]+-...: step" uip.log, bin/uipwhy.py <run> <take>, bin/uipat.py <run> <take> <step> <key>; file one section per run.
-- qa-redo-417 (bin/redo-417.sh): live's batch 417 re-records 19 takes under the same names (dg390 x6, er387 x2, exp377-sketch-dxf,
-  ks374-fillet x8, hs363 x2; leftover Fillet radius); once in a green it drops them from done.txt so qa-depq replays them.
-- qa-v-07fd (bin/v-07fd.sh): once qa's wr212-ushift/vshift take fix (queued from worktree qa) and core 07fd7061 are in a green, re-takes
-  sp209-face-extends, -face-two-tools, -split-twice, wr212-target-top, -ushift-5, -vshift-5 on vibex8 -> suites/uipv-07fd-1206.out;
-  mark FEATURES-208-215 / WRAP-212 parts, tell core.
-- Verify backlog: WRAP-POSITION-FIELDS (wr83, core 925fbec04b) and SKETCH-TEXT-STYLE-MEMORY (tx186/187) were not in run-2326; then the
-  ~280 TICKETS "to verify" rows, newest first. Nightly speed window: qa-nightly (bin/nightly.sh) on vibex8 02:00 with x8-hold.sh.
+**STATE 12-06 19:4x** (pinned account; scratch log /root/qa-scratch/state.md). Waiter: `bash /root/qa-scratch/bin/wait4.sh`
+(run_in_background, timeout 7200000; re-arm after EVERY fire or session restart). It prints a diff of: 2 cut-auto "compat", 3 "qa cut"
+in qa-alerts, 4-8 units qa-depq/qa-v-wr212b/qa-redo-417/qa-redo-422/qa-v-5b24, 9 suites/loop.log lines, 10 UIPDEPQ-RUN count (score
+the run), 11 NETSTORE lines in compat/*.txt (a compat check ended: read compat/<sha>.txt).
+- 17:00 cut: GO on beb9d452 vs 0.4.87 (16:27 + 16:50 lines). Compat 2a47f907 (18:31 ALERT) is only corpus manualblend Boundary
+  surface 1's message (fails both; core ee197bb4 queued builds it): lead told. Next cut timers 03:45 check / 04:50 verdict.
+- Depth loop qa-depq (bin/uipdepq.sh): batches 137-499 (widened 19:4x; qa-depq-restart restarts it after run-1910 logs) with a live
+  recording, not in suites/uipdepq-1204/done.txt. Filed today: run-2326, run-1108, run-1449 (ad1c627a7f), run-1614 (87fed2ca97: live
+  TAKES-391-LEFTOVER-VALUES, psui SKETCH-LINE-MENU-391). run-1910 (7 takes, green 01dc942a7) running. The 189 takes' recordings
+  (live 5df67c8437) are NOT on main yet: they replay by themselves once they are (takes() needs the recording).
+- Re-records back into the depth queue by bin/redo.sh <tag> <trigger take> <since> <takes>: qa-redo-417 (18 takes, live e9971f4a),
+  qa-redo-422 (9 TAKES-391 + dg390-other-tool-while-open, live 9e211e264a).
+- Verify units on vibex8 (bin/uip-verify-d.sh, now trapped): qa-v-wr212b (once qa 46ca3d32, wr212 shift click at step 19, is in a
+  green: wr212-ushift/vshift-5 + core's bs208/ex220/rc215 -> suites/uipv-wr212b-1206.out; FEATURES-208-215, WRAP-212); qa-v-5b24 (live
+  5b24dffa: ver381 x4, vw388/vw391 at 90.15 deg, view-right-drag-100 -> suites/uipv-5b24-1206.out; TABS-VERSIONS-378-381,
+  VIEWS-AND-MENUS-382-388; correct psui if ours now matches the 90 deg drag). Verified 15:57: sp209 face x2, wr212-target-top (075f94fe0f).
+- sp209-split-twice s29 is the recorder's stale owner label (core split-names-1206): psui to skip .selection owner after a Split in
+  run.py (TICKETS 39578dcc95); re-score after.
+- Verify backlog: WRAP-POSITION-FIELDS (wr83), SKETCH-TEXT-STYLE-MEMORY (tx186/187), then the ~280 "to verify" rows. Nightly qa-nightly
+  on vibex8 02:00 (suites/window-0200-1207.log).
 
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
