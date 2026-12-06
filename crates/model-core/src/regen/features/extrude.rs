@@ -76,9 +76,9 @@ fn eval_inner(ev: &mut EvalCtx) -> FResult<()> {
         let first = direction(ev, &profiles[0], thin)?;
         for p in &profiles {
             // std extrudes every profile along the first one's direction: a face lying along it fails (live
-            // ex220-two-faces: the block's top face then its right face, EXTRUDE_FAILED).
+            // ex220-two-faces: the block's top face then its right face, EXTRUDE_FAILED, its Merge scope in error).
             if p.frame.normal.dot(first).abs() < 1e-9 {
-                return err("Failed to extrude selections, check input.");
+                return crate::regen::eval::err_at(&["booleanScope"], "Failed to extrude selections, check input.");
             }
             let dir = direction(ev, p, thin)?;
             tools.push(extrude_profile(ev, p, dir)?);

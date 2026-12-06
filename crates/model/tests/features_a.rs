@@ -1939,7 +1939,8 @@ fn split_face_with_sketch_line() {
 }
 
 /// Live ex220-two-faces: Extrude of the block's top face and then its right face fails (std extrudes along the first
-/// face's normal, which the right face lies along): EXTRUDE_FAILED, Part 1 unchanged. Top and bottom together don't fail.
+/// face's normal, which the right face lies along): EXTRUDE_FAILED with Merge scope in error, Part 1 unchanged. Top and
+/// bottom together don't fail.
 #[test]
 fn extrude_of_faces_lying_along_the_first_ones_normal_fails() {
     let run = |second: DVec3| {
@@ -1950,9 +1951,9 @@ fn extrude_of_faces_lying_along_the_first_ones_normal_fails() {
         t.add("extrude", &[("entities", q(faces)), ("depth", e("5 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
         let res = t.regen();
         let st = res.display.features.last().unwrap().clone();
-        (st.status, st.message.unwrap_or_default(), res.context.bodies.len(), res.context.bodies[0].faces.len())
+        (st.status, st.message.unwrap_or_default(), st.faulty, res.context.bodies.len(), res.context.bodies[0].faces.len())
     };
-    assert_eq!(run(DVec3::X), (FeatureStatus::Error, "Failed to extrude selections, check input.".to_string(), 1, 6));
+    assert_eq!(run(DVec3::X), (FeatureStatus::Error, "Failed to extrude selections, check input.".to_string(), vec!["booleanScope".to_string()], 1, 6));
     assert_ne!(run(-DVec3::Z).0, FeatureStatus::Error);
 }
 
