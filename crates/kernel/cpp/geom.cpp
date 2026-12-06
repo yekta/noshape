@@ -1081,19 +1081,46 @@ ProjPoint face_project_point_near(const OcShape& fs, P3 p, double u0, double v0)
   {
     double u, v;
     loc.Point().Parameter(u, v);
+    // (Where the locator stopped short of a foot, a few Newton steps more on the surface's second derivatives.)
+    gp_Pnt q;
+    gp_Vec du, dv;
+    const double u0 = u, v0 = v, d0 = fc->surf->Value(u, v).Distance(to_pnt(p));
+    for (int it = 0; it < 6; ++it)
+    {
+      gp_Vec duu, dvv, duv;
+      fc->surf->D2(u, v, q, du, dv, duu, dvv, duv);
+      const gp_Vec r(to_pnt(p), q);
+      const double fu = r.Dot(du), fv = r.Dot(dv);
+      const double a = du.Dot(du) + r.Dot(duu), b = du.Dot(dv) + r.Dot(duv), c = dv.Dot(dv) + r.Dot(dvv);
+      const double det = a * c - b * b;
+      // (Only towards a minimum: a saddle or a maximum of the distance is not the nearest point.)
+      if (!(a > 0 && det > 1e-300))
+        break;
+      const double su = (c * fu - b * fv) / det, sv = (a * fv - b * fu) / det;
+      u = std::clamp(u - su, fc->surf->FirstUParameter(), fc->surf->LastUParameter());
+      v = std::clamp(v - sv, fc->surf->FirstVParameter(), fc->surf->LastVParameter());
+      if (std::abs(su) <= 1e-15 * std::max(1.0, std::abs(u)) && std::abs(sv) <= 1e-15 * std::max(1.0, std::abs(v)))
+        break;
+    }
+    if (fc->surf->Value(u, v).Distance(to_pnt(p)) > d0)
+    {
+      u = u0;
+      v = v0;
+    }
     // (A foot: the offset along the normal, not a point where Newton's method stalled.)
-    gp_Pnt       q;
-    gp_Vec       du, dv;
     fc->surf->D1(u, v, q, du, dv);
     const gp_Vec off(q, to_pnt(p));
     const double d = off.Magnitude();
     const double side = 1e-9 + 1e-6 * d;
     const bool   foot = std::abs(off.Dot(du)) <= side * du.Magnitude() && std::abs(off.Dot(dv)) <= side * dv.Magnitude();
-    if (foot && fc->cls->Perform(gp_Pnt2d(u, v)) == TopAbs_IN)
+    const TopAbs_State st = fc->cls->Perform(gp_Pnt2d(u, v));
+    // (A foot inside or on the face's boundary: the nearest point of the face.)
+    const bool ok = foot && (st == TopAbs_IN || st == TopAbs_ON);
+    if (ok)
     {
       ProjPoint r{};
-      r.point    = from_pnt(loc.Point().Value());
-      r.distance = std::sqrt(loc.SquareDistance());
+      r.point    = from_pnt(q);
+      r.distance = d;
       r.u        = u;
       r.v        = v;
       return r;
