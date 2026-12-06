@@ -42,6 +42,19 @@ impl Face {
 }
 
 impl Domain<'_> {
+    /// Its box at most a turn round along a periodic direction (over one, the box holds a stretch twice and a section
+    /// across it is walked twice).
+    fn one_turn(mut self) -> Self {
+        for (k, round) in self.s.periodic().into_iter().enumerate() {
+            let (lo, hi) = (self.uv[2 * k], self.uv[2 * k + 1]);
+            if round && hi - lo > std::f64::consts::TAU {
+                let m = 0.5 * (lo + hi);
+                (self.uv[2 * k], self.uv[2 * k + 1]) = (m - std::f64::consts::PI, m + std::f64::consts::PI);
+            }
+        }
+        self
+    }
+
     fn size(&self) -> f64 {
         let (lo, hi) = self.box_of((self.uv[0], self.uv[1]), (self.uv[2], self.uv[3]));
         (hi - lo).length()
@@ -304,6 +317,7 @@ fn shared_edges<'a>(a: &[Edge3<'a>], b: &[Edge3<'a>]) -> Vec<usize> {
 
 impl<'a> Marcher<'a> {
     fn new(a: Domain<'a>, b: Domain<'a>) -> Self {
+        let (a, b) = (a.one_turn(), b.one_turn());
         let size = a.size().min(b.size()).max(1e-300);
         let edges: [Vec<Edge3>; 2] = [a.edges.iter().map(|e| Edge3::new(a, e)).collect(), b.edges.iter().map(|e| Edge3::new(b, e)).collect()];
         let shared = shared_edges(&edges[0], &edges[1]);
@@ -599,6 +613,13 @@ impl Marcher<'_> {
         best.map(|(f, k, v)| ((k, v), f.clamp(0.0, 1.0)))
     }
 
+    /// Whether `x` and `y` are near in the boxes too (within an eighth of each): not the same point either side of a
+    /// periodic surface's seam, a turn apart.
+    fn beside(&self, x: &Station, y: &Station) -> bool {
+        let (wa, wb) = (DVec2::new(self.da.uv[1] - self.da.uv[0], self.da.uv[3] - self.da.uv[2]), DVec2::new(self.db.uv[1] - self.db.uv[0], self.db.uv[3] - self.db.uv[2]));
+        (x.a - y.a).abs().cmple(wa / 8.0).all() && (x.b - y.b).abs().cmple(wb / 8.0).all()
+    }
+
     /// From seed `s` both ways: a branch to where it leaves either box (each way), or round to `s`.
     fn trace(&self, s: Station) -> Result<Branch, Fail> {
         let t0 = self.tangent(&s).ok_or_else(|| self.touching(&s))?;
@@ -680,14 +701,14 @@ impl Marcher<'_> {
             }
             // (Back at the start, past a turn's worth of walking: closed.)
             let back = s.p - cur.p;
-            if out.len() > 2 && walked > 2.0 * h && back.length() <= h * 1.01 && back.dot(t) > 0.0 && other.is_none() {
+            if out.len() > 2 && walked > 2.0 * h && back.length() <= h * 1.01 && back.dot(t) > 0.0 && other.is_none() && self.beside(&cur, &s) {
                 out.push(s);
                 return Ok((out, true));
             }
             if let Some(o) = other
                 && o.len() > 1
                 && out.len() > 2
-                && o[1..].iter().any(|q| (q.p - n.p).length() <= 0.5 * h)
+                && o[1..].iter().any(|q| (q.p - n.p).length() <= 0.5 * h && self.beside(q, &n))
             {
                 return Ok((out, false));
             }
@@ -972,6 +993,26 @@ mod tests {
             let p = c.curve.at(c.t0 + (c.t1 - c.t0) * k as f64 / 200.0);
             assert!((p.z - 0.4).abs() < 1e-8 && (p.truncate().length() - r).abs() < 1e-8, "{p}");
         }
+    }
+
+    /// A sphere's box a hundredth past a turn either side (as a whole-turn face's edges give it): the circle across
+    /// its seam once, not again over the stretch the box holds twice (0228d81c).
+    #[test]
+    fn a_sphere_with_a_box_over_a_turn_is_cut_in_one_circle() {
+        use std::f64::consts::{FRAC_PI_2, TAU};
+        let sphere = FreeSurface::Sphere { o: DVec3::ZERO, x: DVec3::X, y: DVec3::Y, z: DVec3::Z, r: 1.0 };
+        let plane = FreeSurface::Extrusion { c: line(DVec3::new(-2.0, -2.0, 0.4), DVec3::new(2.0, -2.0, 0.4)), d: DVec3::Y };
+        let a = Domain { s: &sphere, uv: [-TAU / 100.0, TAU * 1.01, -FRAC_PI_2, FRAC_PI_2], edges: &[] };
+        let b = Domain { s: &plane, uv: [0.0, 1.0, 0.0, 4.0], edges: &[] };
+        let secs = sections(a, b).unwrap();
+        let r = (1.0f64 - 0.16).sqrt();
+        let mut length = 0.0;
+        for c in &secs {
+            let pts: Vec<DVec3> = (0..=400).map(|k| c.curve.at(c.t0 + (c.t1 - c.t0) * k as f64 / 400.0)).collect();
+            assert!(pts.iter().all(|p| (p.z - 0.4).abs() < 1e-8 && (p.truncate().length() - r).abs() < 1e-8), "{secs:?}");
+            length += pts.windows(2).map(|w| (w[1] - w[0]).length()).sum::<f64>();
+        }
+        assert!((length / (TAU * r) - 1.0).abs() < 1e-4, "{length} of {}", TAU * r);
     }
 
     /// Two crossing extruded arcs' surfaces (cylinders as B-splines, axes at right angles, radii 1 and 0.6): two closed
