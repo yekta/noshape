@@ -1,0 +1,159 @@
+{
+ "name": "vw395-unshaded",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): Camera and render options \u25be \u203a Shaded with edges \u25b8 Unshaded (hover the row, move left along it into the submenu, click Unshaded): the picture and the menu row; restore \u25b8 Shaded with edges. Live: Hovering 'Shaded with edges' opens its submenu to the left (Shaded with edges, Shaded without edges, Unshaded, Translucent). Clicking Unshaded turns the faces near-white (\u2248245,248,250 against shaded 153,192,216) with the edges still drawn. The menu row then reads 'Unshaded', and its submenu still lists all four. Choosing Shaded with edges again gives a picture identical to the start.",
+ "area": "part-studio",
+ "source": "live: menus / view navigation, batch 395, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1800,
+     483
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1600,
+     483
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "submenu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1580,
+     527
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "unshaded"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu-after"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1800,
+     483
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1600,
+     483
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "submenu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1580,
+     483
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "restored"
+  }
+ ]
+}
