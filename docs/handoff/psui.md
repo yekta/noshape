@@ -32,21 +32,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-71 (12-06 10:29)
-QUEUED 7db7415b (folds 648163f3 B373/B375; + a press inside a text's letter measures that region after a hover settled
-on its strokes (sketch.rs letter_region_at, text23-hover-select s24); tg166 retakes seed remembered Tag purpose Form again
-(live's retake still opens on Form: TAG-FIRST-FIELD fixed, to verify); run.py select_submenu_unread reads Edit sketches ▸,
-shown_digit_readouts treats mm2 as mm²). Reported to the lead.
-b373 rerun 35/37 (was 26): left cm375-row-face-sel (ROW-MENU-APPEARANCE-MIXED P3) and ks374-idle-letters s24 (REQUESTS
-S-TOOLBAR-POINTER). nw 47/62: open es233-loft3-face (Section view… on a loft face) and es233-block-face (Select ▸ on a
-shown line's menu; our rule from nav-feel-1119 L3-line says none) -> REQUESTS MENU-SELECT-SECTION-RULES (10:09);
-text23-off-face s27 (live 8 SKETCH_ENTITY + 1 FACE of 9 text regions, ours 9 SKETCH_ENTITY; rule unclear, low).
-RUNNING on vibex8 (bbvhgeg8q, started 10:28): r65 10 b38y = live's sv382/pl383/sd385 (37, NOT on main yet: copied
-untracked into worktree psui from live's queue commits; delete them by exact name before a land if live's land first)
-+ tg166 x2, text23-hover-select/-delete, es233-*. Out ~/tmp/psui/r63-b38y/score.log on vibex8. Then turn B382/B383/B385
-differences into fixes + UI tests (behaviours.md "live batch 382/383/385").
-Done: ci.yml Windows green; worktree psui-p0 removed. Next: q6a/q6b rerun, fa143-r-neg s5, core's TICKETS row
-"cap-face sketch origin is live picking Mate connector 1".
+## RESUME HERE: NOW-72 (12-06 11:32)
+QUEUED 7db7415b (B373/B375 + text23 press-in-letter; its tg166 seed was wrong: fixed below). LOCAL in worktree psui, not
+landed: a3d855e023 (vi214 Insert pick gives Undo back; dimension palette Esc commits, Deviation/Limits not in the reading;
+Cell panel Font mark; runner: studioOnly opens the Part Studio, tg166 seed tagPurpose FORM, run.py native select in a
+panel unread), 0b8f4d2eac (Tag row menu Hide; Form Tag takes no preselection), + uncommitted: viewport Ctrl press with a
+menu open only closes it outside sketches (sv382-ctrl-toggle; feel test on the Mac, task b3hd6aqk0), eye-part falls back
+to the feature row's eye (ui_script.rs), a Tag's sketches stay hidden while it's edited (edit_uses; list row test).
+Land all once the Mac feel test + list matrix pass (vibex8 bnbo8ofb7) — untracked sv382/pl383/sd385 copies must not go in.
+RUNNING vibex8: r65 10 q2326 (qa's run-2326 rows TAG-216-219, VARIABLE-STUDIO-UNDO-214, DRAWING-217-213,
+PICKS-AND-MENUS-212-220: 34 takes, list ~/tmp/psui/list-q2326.txt; out r63-q2326/score.log).
+Open after b38z (23/29): pl383-material-search (Material open + "Steel": live s toolbar only, ours Shift+S sketch),
+pl383-rename-dblclick (typed "Base" after a part row dblclick: live s toolbar, ours none), text23-hover-select s33
+(selection 1 vs 5), sd385-glyph-parallel (artefact). vi214-tab-delete-confirm s22 (Extrude 1 error right after the VS tab
+delete; ours later?). es233 Section view / line Select ▸: REQUESTS MENU-SELECT-SECTION-RULES. text23-off-face (FACE kind).
+b373 35/37 (ROW-MENU-APPEARANCE-MIXED P3, S-TOOLBAR-POINTER retake). qa verified 345bc8b1d5's 9 rows (999f1e5dc3).
+Next: q6a/q6b rerun, fa143-r-neg s5, core's "cap-face sketch origin is live picking Mate connector 1".
 Open:
 - (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
   Symmetrical" (996,603) after field click (809,693), mod+a, .01, Enter; live opens its list. The unit test
