@@ -1721,7 +1721,8 @@ PropsF props_surface(const OcShape& s)
 
 // Length properties of each distinct edge, by 10-point Gauss over parts of every polynomial span (a C2 cubic's knots
 // inside one part left it 1.3e-6 off; OCCT's LinearProperties takes a 5-point rule over a whole ellipse: a 12 x 6 one
-// 58.207 mm long against 58.131).
+// 58.207 mm long against 58.131), the parts halved till two splits agree (a Routing curve stretched to 120 mm, its
+// speed 4 to 468: 120.025 in two parts).
 static GProp_PGProps linear_props_precise(const TopoDS_Shape& shape)
 {
   math_Vector nodes(1, 10), weights(1, 10);
@@ -1739,20 +1740,45 @@ static GProp_PGProps linear_props_precise(const TopoDS_Shape& shape)
     const int         n = c.NbIntervals(GeomAbs_CN);
     TColStd_Array1OfReal knots(1, n + 1);
     c.Intervals(knots, GeomAbs_CN);
-    const int parts = c.GetType() == GeomAbs_Line ? 1 : n > 1 ? 2 : 8;
-    for (int k = 1; k <= n; ++k)
+    const int first = c.GetType() == GeomAbs_Line ? 1 : n > 1 ? 2 : 8;
+    // The span [a, b] in `parts` parts: its Gauss points and weights, and their sum.
+    auto span = [&](double a, double b, int parts, std::vector<std::pair<gp_Pnt, double>>& out) {
+      out.clear();
+      double sum = 0;
       for (int part = 0; part < parts; ++part)
       {
-        const double a = knots(k) + (knots(k + 1) - knots(k)) * part / parts, b = a + (knots(k + 1) - knots(k)) / parts;
+        const double lo = a + (b - a) * part / parts, hi = lo + (b - a) / parts;
         for (int q = 1; q <= 10; ++q)
         {
           gp_Pnt p;
           gp_Vec d;
-          c.D1((a + b) / 2 + (b - a) / 2 * nodes(q), p, d);
-          if (const double w = (b - a) / 2 * weights(q) * d.Magnitude(); w > 0)
-            g.AddPoint(p, w);
+          c.D1((lo + hi) / 2 + (hi - lo) / 2 * nodes(q), p, d);
+          if (const double w = (hi - lo) / 2 * weights(q) * d.Magnitude(); w > 0)
+          {
+            out.emplace_back(p, w);
+            sum += w;
+          }
         }
       }
+      return sum;
+    };
+    std::vector<std::pair<gp_Pnt, double>> coarse, fine;
+    for (int k = 1; k <= n; ++k)
+    {
+      int    parts = first;
+      double was   = span(knots(k), knots(k + 1), parts, coarse);
+      while (c.GetType() != GeomAbs_Line && parts < 256)
+      {
+        const double now = span(knots(k), knots(k + 1), parts * 2, fine);
+        parts *= 2;
+        std::swap(coarse, fine);
+        if (std::abs(now - was) <= 1e-12 * std::max(now, 1e-300))
+          break;
+        was = now;
+      }
+      for (const auto& [p, w] : coarse)
+        g.AddPoint(p, w);
+    }
   }
   return g;
 }

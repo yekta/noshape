@@ -2015,6 +2015,45 @@ fn an_interpolated_routing_curve_is_centripetal_with_natural_ends() {
     }
 }
 
+/// Live rc68-target-length, rc215-target-150 / -target-short: Target length through the three corners makes a 6-pole,
+/// 10-knot cubic that long (120 mm: live 120.0029, 150 mm: 150); 50 mm, under the corners' 90 mm, fails with
+/// FIT_SPLINE_LENGTH_CONVERGENCE_FAILURE and no curve.
+#[test]
+fn a_routing_curve_with_a_target_length_is_that_long() {
+    let run = |target: &str| {
+        let mut s = Studio::new();
+        let target = target.to_string();
+        s.add("routingCurve", move |p| {
+            let pt = |x: &str, y: &str| {
+                let mut v = ParamValues::default();
+                v.set("referenceType", ParamValue::Enum("ORIGIN".into()));
+                v.set("dx", expr(x));
+                v.set("dy", expr(y));
+                v.set("dz", expr("10 mm"));
+                v
+            };
+            p.set("curveType", ParamValue::Enum("INTERPOLATED_SPLINE".into()));
+            p.set("hasTargetLength", ParamValue::Bool(true));
+            p.set("targetLength", expr(&target));
+            p.set("points", ParamValue::Array(vec![pt("40 mm", "30 mm"), pt("0 mm", "30 mm"), pt("40 mm", "0 mm")]));
+        });
+        s.regen()
+    };
+    for (target, length) in [("120 mm", 0.1200029), ("150 mm", 0.15)] {
+        let r = run(target);
+        let st = r.display.features.last().unwrap();
+        assert!(st.message.is_none(), "{target}: {:?}", st.message);
+        let w = r.context.bodies.iter().find(|b| b.kind == BodyKind::Wire).expect("the curve");
+        let l = w.shape.length().unwrap();
+        assert!(near(l, length, 4e-6), "{target}: {l}");
+        let b = w.shape.edges()[0].edge_bspline().unwrap();
+        assert_eq!((b.degree, b.poles.len(), b.mults.iter().sum::<u32>()), (3, 6, 10), "{target}");
+    }
+    let r = run("50 mm");
+    let st = r.display.features.last().unwrap();
+    assert_eq!((st.status, r.context.bodies.iter().filter(|b| b.kind == BodyKind::Wire).count()), (FeatureStatus::Error, 0), "{:?}", st.message);
+}
+
 /// Live rc68-derivative (qa ROUTING-CURVE): a derivative on the last point is std's end derivative, its axis times the
 /// magnitude times the points' box diagonal (50 mm): X at 1 gives 93.916 mm, at 2 95.0054 mm.
 #[test]
