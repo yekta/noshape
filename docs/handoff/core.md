@@ -1,28 +1,27 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-06 13:3x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-06 19:26 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (03:1x top: Bohrungssitz gate, Halter crease, knifehandle fold): archive/core.md.
  Scratch state: core-scratch/ha/STATE.md (latest "RESUME HERE" section wins).
  LANDED 12-06: f3cf20fb11 Bohrungssitz circles (3.1 -> 1.9 s), 122f94efe4 manualblend Sweep 1 Hermite fit (14 -> 18/19,
    next difference Sketch 6), c422bcb8e4 rv131, 79040b957e pattern boss, 70870cb695 en106, ffbd9331a2 fl91, aa7354ee08 il118.
  QUEUED (watch; fix forward on fail):
-   47098975 (core-ch, 2 commits; requeue of 5be81875 after its 15:42 fail): face_project_point_near polishes Newton's
-     foot and keeps IN or ON feet; export.rs face_uvs gives a seam node the end of the period its triangles lie at (ON feet
-     put seam nodes at either end: e2e gltf_compress failed every run, passes now). After it lands: rm vibex9 ~/agents/core-ch.
-   f3865696 (core-er, 90192df2): a sketch on a deleted feature's face misses its plane (regen/mod.rs own(): a feature no
-     body is named after counts as own), er387 "Select a sketch plane." 1 missing. T1 engine::a_sketch_on_a_deleted_extrudes_face_misses_its_plane.
-   86305a7c (core-spf, 6 commits): sp209/wr212/ex220/bs208/tg216/rc215 (see archive); measure matrix A/B before it lands
-     (core-scratch/mm/run.sh).
-   11a3e4cd (core-rl, 3 commits; folds 57bd521a and ee197bb4): Intersection of a free-form face = the kernel's exact
-     B-spline (manualblend 19/19); ruled surface far edge on the base edge's own parameters (spline_through_at) with the
-     surface's own end slopes (+ blend slope): ruled 14/14, mutualtrim 12 -> 16/17 (next: F16 Mutual trim 1, 4 faces vs 3),
-     lofts-projected 29/45 and enclose-thicken 35/35 unchanged. T1 features_c::a_ruled_surface_from_a_spline_rules_matching_points.
- NOW: LOFT-FIT-CF-SURFACE-PATTERN. live.jsonl's 10-35 um shorter loft edges are float32 REST readings; live's exact
-   edges (live/skasm/loft-1128) are the profiles. Live's face = natural cubic across the 3 profiles at their own parameters,
-   middle profile at v = 0.49687 (ours: natural_loft's mean pointwise chord, 0.5003); 0.49687 gives live's 20480.05 mm²
-   (ours 20482.36). Rule unknown: REQUESTS loft-vparam-1206 (5 test lofts). Scripts core-scratch/lf/an*.py.
- WAITING ON LIVE: loft-vparam-1206, split-names-1206 (sp209-split-twice), routing-target-1206 (ours 120.000 vs live
-   120.0029: live's poles), sweep-3dpath-surface-1206 (sweep fit generalization).
- NEXT: loft-vparam rule into natural_loft; mutualtrim F16 Mutual trim 1; then the parked list below.
+   47098975 (core-ch, 2 commits): face_project_point_near polishes Newton's foot (IN/ON feet); export.rs face_uvs seam
+     nodes at the end of their triangles' period (e2e gltf_compress). After it lands: rm vibex9 ~/agents/core-ch.
+   f3865696 (core-er): a sketch on a deleted feature's face misses its plane (er387). T1 engine::a_sketch_on_a_deleted_extrudes_face_misses_its_plane.
+   59993be1 (core-spf): sp209/wr212/ex220/bs208/tg216/rc215 (see archive).
+   065d51c9 (core-rl, 5 commits; folds b6d9cc30): ruled free-form edge + far-edge slopes; Mutual trim extendToCompletion
+     (a cut ending inside a surface runs on to its edges: features_b::a_mutual_trim_cut_ending_inside_a_surface_runs_on_to_its_edges);
+     coaxial circle lofts with linear radii are one CYLINDER/CONE face (live loft-coaxial-1206), seams in line or not
+     (features.cpp coaxial_cone_sections + seat_coaxial_circles; T1 kernel_robustness::a_loft_through_coaxial_circles_is_a_cylinder_or_cone,
+     kernel features::loft_coaxial_circles_with_turned_seams_is_one_cone). Mac A/B 21 loft docs identical. After it lands:
+     psui unparks msr391-loft-noguides; rm vibex9 ~/agents/core-rl target.
+ NOW: ROUTING-TARGET-LENGTH: live's Routing curve Target length (live/core/routing-target-1206): 6 poles, knots
+   [0x4, 0.4721359549995794, 0.6480906366663862, 1x4] (extra knot a third into the longer span), within ~3 um of the target.
+ LOFT-FIT v-parameter PARKED: live = natural cubic in v, vKnots [0x4, k, 1x4]; k = centroid chord for coplanar shifts
+   (c10, c40), pointwise chord for coaxial circles (bulge3), but tilted/offset profiles (t10..t80, y25/y100, half) fit no
+   chord/area/energy rule tried (data live/core/loft-vparam2-1206, scripts core-scratch/lv/*.py). cf-surface-pattern
+   0.49687 vs ours 0.5003.
+ NEXT: mutualtrim F16 Mutual trim 1 (4 faces vs 3); then the parked list below.
  PARKED: Halter F29 (V corners need native blend faces, 21dea6b448); knifehandle trimmed round (core-kh e6d7c5a270);
    Fillet tool-build speed; native blend faces (core-nb c97b35a5b9); MOVE-FACE-ROTATE-100-NO-ERROR; P3
    REVOLVE-SURFACE-REMEMBERED, TAG-PURPOSE-REMEMBERED; SPEED-CHAMFER-TANGENT-ARC (bool fast path candidate).
