@@ -32,24 +32,37 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-74 (12-06 13:13)
-QUEUED 30d0321a (lead reports; folds 7581edc3): qa run-2326 fixes (Tag row Expand/Collapse + Form-Tag lighting, Cut list
-menu, S toolbar over lists / Shift+S in Material, previewed VS table untitled, VS tab delete regenerates, Cell Text height
-leading number, cell-selected Delete keeps the table) + lead ruling 12:5x: a library Frame's row menu has Update linked
-document… (always off) and Open linked document (off for a built-in profile; a user frames-library profile opens its
-document) after Dynamic suppression (mod.rs library_link; same rule for any other standard-content link row: extend
-library_link). OsMenu::enabled(label) added for tests. All tests green.
-RUNNING: r66 replay on vibex8 (task bnwtfbfow, waits for a slot): ~/tmp/psui/r63-b391/score.log; 60 takes = live's
-B391/B392 (er391/msr391/vw391/dm392 + df207/fa211 re-records, still in the land queue: staged with their scenarios in
-vibex8 ~/tmp/psui/scen391, script /root/psui-scratch/resp/r66.sh = r65 + --scenarios scen391) + the 22 q2326 takes that
-differed. Next: turn its diffs into tests/fixes (error states, dimension edit, menus); check msr391 against live's
-MENU-SELECT-SECTION-RULES (Section view… only on loft faces so far; Select ▸ + Select other… on every sketch-line menu;
-live answers fully after its B395).
-Parked: tg219-reedit-sketch-off s21 (one take only: reopened Tag, the flat-view field clicked 9 px lower, likely on the
-"Sketch 1" chip: live selects Sketch 1's row; 41 other states light it related).
-Open from q2326: ex220-arrow-nudge (REQUESTS ARROW-DRAG-THRESHOLD-RETAKE), wr212-presel s3 (6.3 px region vs line),
-cell217-height-1 s13 (table moves after 1 in height). Older: sv382-ctrl-toggle s15, text23-hover-select s33, text23-off-face,
-ROW-MENU-APPEARANCE-MIXED P3, S-TOOLBAR-POINTER retake. Then q6a/q6b rerun, fa143-r-neg s5, core's cap-face sketch origin.
+## RESUME HERE: NOW-75 (12-06 14:56)
+QUEUED 30d0321a (lead reports): qa run-2326 fixes + lead ruling (library Frame row: Update linked document… off, Open
+linked document off for built-in / opens a user frames-library document; mod.rs library_link; OsMenu::enabled for tests).
+LOCAL in worktree psui, UNCOMMITTED, tests not yet run (do next, vibex9 when free; bxqmrm67v = the menu batch below):
+- menus.rs sketch curve/region menu: Hide other/all sketches only with another sketch (other_sketches); a line has
+  Select ▸ + Select other… (select_menu) (live msr391-sketch-line-fresh s17/-used s7); sketch_ui_tests
+  a_sketch_lines_menu_and_its_midpoints updated. Run: a_sketch_lines_menu_and_its_midpoints a_sketch_lines_lit_midpoint
+  sk_a_lines_menu_hides_other_sketches nav_feel menu.
+- feature_dialog.rs focus_new_empty_field: keep a field that took over from a hidden active one (took_over_hidden; live
+  tg219-switch-purpose s14); test ps_audit a_tag_back_on_form_has_part_to_add_active. Also run the dialog focus tests
+  (filter "focus", "tag").
+- variable_studio.rs ui_table: a table being renamed dumps its box text (vi214-table-rename s18).
+- variable_insert.rs open_update: drilled into the edited studio (vi214-edit-reference s15: live lists only it + its
+  variables; verify the back row/titleState by replay).
+- drawing_cell_panel.rs: Enter in Text height focuses the sheet (cell217-height-expr s16); test drawing_ui_tests
+  enter_in_a_cells_text_height_gives_the_keyboard_back_to_the_sheet.
+Then commit, land, report.
+REPLAY r63-b391 (vibex8, 14:47): 34/60. Staged takes: vibex8 ~/tmp/psui/scen391 (live's B391/B392 + 22 q2326), script
+/root/psui-scratch/resp/r66.sh (r65 + --scenarios scen391), `r66 10 <list>`; diffs tool ~/tmp/psui/diffs.py. 12 takes
+whose first diff was live's remembered values (Fillet radius, Chamfer type, Delete face Leave open) re-seeded with
+"remembered" (seed.py) and re-running: task bnul7h804 → ~/tmp/psui/r63-b391s/score.log (list-b391s). Read it next.
+dm392 (dimension edit) all matched. Open from it: msr391-loft-noguides (live Section view… on the conical loft side, also
+Curve/surface analysis; wait for live's full MENU-SELECT-SECTION-RULES after its B395); cl218-suppress-frame now differs
+only by the two disabled rows (the lead's ruling, live has them on); vw391-named-view s14 (live drag 43° vs 0.57°/px:
+REQUESTS VW391-NAMED-VIEW-DRAG-RETAKE 14:52); cell217-height-1/-mm s13 (table position after a height change);
+tg219-reedit-sketch-off s21 parked (one take, chip click); ex220-arrow-nudge, wr212-presel s3 as before.
+NEXT after the replay: qa run-1108 rows (TICKETS 8c67b316ed): MEASURE-PANEL-372 (msp372 x8: X/Y/Z delta signs, chip x,
+pick names), MENUS-364-375 (cm375 x3, fl364 x4), FOCUS-AND-KEYS-365-374 (ks374-idle-letters opens the S toolbar, focus,
+hs373 selection); VARIABLE-STUDIO-UNDO-214 gains vi145 x7.
+Older open: sv382-ctrl-toggle s15, text23-hover-select s33, text23-off-face, ROW-MENU-APPEARANCE-MIXED P3, S-TOOLBAR-POINTER
+retake; q6a/q6b rerun, fa143-r-neg s5, core's cap-face sketch origin.
 Open:
 - (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
   Symmetrical" (996,603) after field click (809,693), mod+a, .01, Enter; live opens its list. The unit test
