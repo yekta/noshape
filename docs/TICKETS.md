@@ -4,6 +4,29 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-06 15:5x: depth run-1449 (qa-depq, 116 takes on green a5de884d1: live's batches 376-392 with recordings; suites/uipdepq-1204/run-1449): 82/116 scenarios, 1957/2199 states
+
+Take, first differing step, live / ours.
+
+- [ ] P2 **SECTION-VIEW-384-386 (psui)** (sec384-front-menu s1, sec386-row-pick s2 menu row 4 "Show"/"Hide"; sec386-add-plane s11
+  Section planes items 1/2; sec386-arrow-click s10 "Section plane 1 (Top)"/"(Bottom)"; sec386-arrow-drag s12 focus field/other;
+  sec386-remove-x s10 ours "button:x:Section planes:0 is not shown").
+- [ ] P2 **TABS-VERSIONS-378-381 (psui)** (exp377-asm-tab s1: a right-click on the Assembly 1 tab leaves live in the Part Studio
+  (Sketch 1), ours switches to the assembly; tab378-menus-types s23 row 4 "Where used…"/"Duplicate"; tab378-move-drag-undo s3 tab 0
+  "Part Studio 1"/"Feature Studio 1"; tab378-move-into-folder-undo s11 "Part Studio 3"/"Part Studio 2"; tab378-rename-escape s21 focus
+  other/none; ver381-entry-menu, -entry-open s3, -show-changes s5 history row 1 "Part Studio 1 :: Insert feature : Extrude 2"/"V1";
+  ver381-delete-branch s9 history row 0 "B1"/"Main"; ver381-version-props s9 ours "button:modal-cancel is not shown").
+- [ ] P2 **VIEWS-AND-MENUS-382-388 (psui)** (vw388-previous-view s3 camera x 0.295/0.969; vw388-zoom-window s7 live "Drag to create
+  zoom bounding box.", ours none; sv382-ctrl-toggle s15 live no menu, ours the parts context menu; pl383-material-search s6 dialog
+  "material"/"sketch"; pl383-rename-dblclick s7 live's shortcut toolbar, ours none; er387-sketch-ref-gone s26 tooltip: live adds
+  "1 missing selection").
+- [ ] P2 **IMPORT-EXPORT-377 (psui)** (exp377-format-rows s3 Export field 0 "Angular deviation (deg)"/"Export models oriented Y axis
+  up"; imp377-parasolid s8 the imported tab "uip-block"/"Assembly 1"; exp377-sketch-dxf s3 live "uip-hole-block.step has been
+  imported. Open document", ours none: the take's export recorded an import message, live to check).
+- [ ] P3 **SKETCH-MEASURE-385 (skasm)** (sd385-glyph-parallel s39: the measure readout's first row "Angle"/"Parallel dist").
+- REMEMBERED-207-211 (live) also: dg390-cancel-x, -controls, -escape, -other-tool-while-open, -undo-in-dialog s1 Fillet opens on
+  "3 mm", dg390-enter-field, er387-fail-menu-suppress s1 on "20 mm", er387-rollback-above s1 on "2 mm" (ours 5 mm).
+
 ## qa 12-06 14:5x: depth run-1108 (qa-depq, 314 takes on green 80dd766a4: batches 221-375 first run; suites/uipdepq-1204/run-1108): 89/314 scenarios, 2436/2736 states
 
 189 takes have no live recording on main (bo229, ch222, ch224, cp227, dov357, dr359, es233, ex220-pick-twice, fl221, if356, if358,
