@@ -1,0 +1,77 @@
+{
+ "name": "ks374-extrude-s",
+ "about": "block: Extrude open (Faces field active): s (shortcut toolbar over the dialog?), Escape (closes the toolbar or the dialog?), Escape. Live: With Extrude open and focus in its Faces field, s does nothing: no shortcut toolbar, pixel-identical shot. The first Escape closes the dialog (no Extrude 2 row); the second does nothing.",
+ "area": "part-studio",
+ "source": "live: keyboard shortcuts 12-06 (batch 374)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "key",
+   "key": "s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "s"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc-1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc-2"
+  }
+ ]
+}
