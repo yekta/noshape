@@ -3300,9 +3300,9 @@ impl PartStudioView {
             let _ = this.update_in(cx, |this: &mut Self, window, cx| {
                 super::drop_off_thread(this.ui.preview_tool.replace((Arc::new(display), fid)), cx);
                 this.ui.preview_tool_adds = adds;
-                // "Selected tools and targets do not intersect." is a Remove /
-                // Intersect note; a failing Add only shows its tool red (BOOL4b).
-                let removes = this.edit.as_ref().is_some_and(|e| matches!(e.dialog.read(cx).feature.params.enum_("operationType"), "REMOVE" | "INTERSECT"));
+                // "Selected tools and targets do not intersect." is a Remove note; a failing Add only shows its tool red
+                // (BOOL4b); an Intersect leaving the parts as they were holds them whole (live sw210-intersect, no note).
+                let removes = this.edit.as_ref().is_some_and(|e| e.dialog.read(cx).feature.params.enum_("operationType") == "REMOVE");
                 let missed = removes && this.tool_missed();
                 this.show_tool_miss(missed, cx);
                 let d = this.display.clone();
@@ -3317,7 +3317,7 @@ impl PartStudioView {
         self.tool_missed() || self.display.features.iter().any(|f| f.id == *fid && f.status == noshape_model::display::FeatureStatus::Error)
     }
 
-    /// A Remove / Intersect whose tool reaches no part: every part comes out
+    /// A Remove whose tool reaches no part: every part comes out
     /// of the feature exactly as it went in, and the feature didn't fail (an
     /// empty merge scope is "No merge scope selected.", no bubble: qa
     /// BOOL4B-BUBBLE, live 1592).
