@@ -3621,6 +3621,44 @@ fn mutual_trim_flips_as_std() {
     assert_eq!(changed.get("keepOtherSide1"), Some(&ParamValue::Bool(true)), "{changed:?}");
 }
 
+/// Mutual trim of a strip by a patch crossing it only part way (live c2-surf-intro-mutualtrim's Mutual trim 1): std's
+/// opSplitFace extends the cut to the strip's edges, so both are trimmed (the strip was left whole, nothing removed).
+#[test]
+fn a_mutual_trim_cut_ending_inside_a_surface_runs_on_to_its_edges() {
+    let mut s = Studio::new();
+    let mut a = noshape_sketch::Sketch::new();
+    let la = rect(&mut a, 0.0, 0.0, 0.05, 0.03);
+    let sa = s.sketch(Reference::Plane(DatumPlane::Front), a);
+    s.add("cPlane", |p| {
+        p.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Right)]));
+        p.set("offset", expr("20 mm"));
+    });
+    let pl = s.ps.features.last().unwrap().id;
+    // The patch spans z 5..20 mm across the strip's y = 0: the cut on the strip ends inside it at both ends.
+    let mut b = noshape_sketch::Sketch::new();
+    let lb = rect(&mut b, -0.01, 0.005, 0.04, 0.02);
+    let sb = s.sketch(Reference::FeaturePlane(pl), b);
+    let mut fills = Vec::new();
+    for (sk, lines) in [(sa, la), (sb, lb)] {
+        fills.push(s.add("fill", move |p| {
+            let mut row = ParamValues::default();
+            row.set("entities", ParamValue::Query(lines.iter().map(|&e| Reference::SketchEntity { sketch: sk, entity: e }).collect()));
+            p.set("edges", ParamValue::Array(vec![row]));
+        }));
+    }
+    s.add("mutualTrim", move |p| {
+        p.set("body1", ParamValue::Query(vec![Reference::Body(BodyId { feature: fills[0], index: 0 })]));
+        p.set("body2", ParamValue::Query(vec![Reference::Body(BodyId { feature: fills[1], index: 0 })]));
+        p.set("merge", ParamValue::Bool(true));
+    });
+    let r = s.ok();
+    assert_eq!(r.context.bodies.len(), 1);
+    let area = surface_area(&r, 0);
+    // A strip piece (x < 20 mm or beyond) and a patch piece (y < 0 or beyond), not both whole (2.25e-3 m²).
+    let ok = [0.02 * 0.03, 0.03 * 0.03].iter().any(|x| [0.01 * 0.015, 0.04 * 0.015].iter().any(|y| near(area, x + y, 1e-9)));
+    assert!(ok, "{area}");
+}
+
 /// Transform by distance along a construction sketch line (as live's asm-infento-subs studio 74d3d6, Transform 8: 20 mm
 /// along Sketch 1's construction line): the line's start-to-end direction, as an edge's.
 #[test]
