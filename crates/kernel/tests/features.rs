@@ -74,6 +74,30 @@ fn a_profile_from_a_polygons_centre_swept_round_it_mitres_as_live() {
     assert_eq!(r.history.generated(0, ShapeType::Edge, top as u32).len(), 1, "the top: one face over the six pieces");
 }
 
+/// Live (core/loft-coaxial-1206 seam): coaxial circles whose seams are 90° apart (the second sketch's x axis +y) loft to
+/// the same cone as cone2, whose seams line up: one side face, generated from both circles.
+#[test]
+fn loft_coaxial_circles_with_turned_seams_is_one_cone() {
+    let mm = 1e-3;
+    let circle = |plane: &Plane, r: f64| make_face_2d(plane, &[Segment2d::Circle { center: DVec2::ZERO, radius: r * mm }], &[]).unwrap();
+    let a = circle(&Plane::xy(), 30.0);
+    // (Its plane facing down too: the circle runs the other way round.)
+    for normal in [DVec3::Z, -DVec3::Z] {
+        let b = circle(&Plane::new(DVec3::new(0.0, 0.0, 60.0 * mm), normal, DVec3::Y), 20.0);
+        assert!(b.edges()[0].endpoints().unwrap().0.distance(DVec3::new(0.0, 20.0, 60.0) * mm) < 1e-12);
+        let l = loft(&[a.clone(), b.clone()], &LoftOptions { solid: true, ..Default::default() }).unwrap();
+        let sides: Vec<_> = l.shape.faces().iter().filter_map(|f| f.face_surface().ok()).filter(|s| !matches!(s, Surface::Plane(_))).collect();
+        assert!(matches!(sides[..], [Surface::Cone { half_angle, .. }] if (half_angle.abs() - (1.0f64 / 6.0).atan()).abs() < 1e-12), "{sides:?}");
+        let v = l.shape.volume().unwrap() / mm.powi(3);
+        assert!((v - 119380.520836).abs() < 1e-5, "{v}");
+        assert!(l.shape.is_valid());
+        for (arg, s) in [&a, &b].into_iter().enumerate() {
+            let e = s.index_of(&s.edges()[0], ShapeType::Edge).unwrap() as u32;
+            assert!(l.history.generated(arg as u32, ShapeType::Edge, e).iter().any(|&(k, _)| k == ShapeType::Face), "section {arg}");
+        }
+    }
+}
+
 #[test]
 fn loft_rect_to_circle() {
     let r = rect_face(&Plane::xy(), 4.0, 4.0);

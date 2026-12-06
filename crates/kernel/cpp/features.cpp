@@ -4301,6 +4301,66 @@ static bool match_vertex_counts(std::vector<TopoDS_Wire>& wires, HHist& hist)
   return true;
 }
 
+// Each later single-circle section re-made as one circle edge starting in the direction the first section starts (from
+// its own centre), so the ruled loft's side edge is a line on the cone (OCCT's KPart wants the seams in line). Live's
+// coaxial loft with the second sketch's x axis turned 90° is the same cone (loft-coaxial-1206 seam). `hist` records the
+// new edges (Modified). False when nothing changed.
+static bool seat_coaxial_circles(std::vector<TopoDS_Wire>& wires, HHist& hist)
+{
+  auto circle_of = [](const TopoDS_Wire& w, TopoDS_Edge& e) -> occ::handle<Geom_Circle> {
+    int count = 0;
+    for (BRepTools_WireExplorer ex(w); ex.More(); ex.Next(), ++count)
+      e = ex.Current();
+    if (count != 1 || !BRep_Tool::IsClosed(e))
+      return nullptr;
+    double                  f, l;
+    occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, f, l);
+    if (auto t = occ::down_cast<Geom_TrimmedCurve>(c); !t.IsNull())
+      c = t->BasisCurve();
+    return occ::down_cast<Geom_Circle>(c);
+  };
+  if (wires.size() < 2)
+    return false;
+  TopoDS_Edge                    e0;
+  const occ::handle<Geom_Circle> c0 = circle_of(wires[0], e0);
+  if (c0.IsNull())
+    return false;
+  TopoDS_Vertex v0, v1;
+  TopExp::Vertices(e0, v0, v1);
+  const gp_Vec dir(c0->Location(), BRep_Tool::Pnt(v0));
+  // Each wire run the first one's way round (unseated, ThruSections' compatibility check turns them so).
+  auto sense = [&](const occ::handle<Geom_Circle>& c, const TopoDS_Edge& e) {
+    return (c->Axis().Direction().Dot(c0->Axis().Direction()) > 0) == (e.Orientation() == TopAbs_FORWARD);
+  };
+  const bool   way = sense(c0, e0);
+  bool         any = false;
+  for (size_t i = 1; i < wires.size(); ++i)
+  {
+    TopoDS_Edge                    e;
+    const occ::handle<Geom_Circle> c = circle_of(wires[i], e);
+    if (c.IsNull())
+      return any;
+    const gp_Ax1 ax = c->Axis();
+    gp_Vec       d  = dir - gp_Vec(ax.Direction()) * dir.Dot(gp_Vec(ax.Direction()));
+    if (d.Magnitude() < Precision::Confusion())
+      return any;
+    const double t = ElCLib::Parameter(c->Circ(), c->Location().Translated(d.Normalized() * c->Radius()));
+    double       f, l;
+    BRep_Tool::Range(e, f, l);
+    if (std::abs(std::remainder(t - f, 2 * M_PI)) < 1e-12)
+      continue;
+    const TopoDS_Vertex v  = BRepBuilderAPI_MakeVertex(c->Value(t)).Vertex();
+    TopoDS_Edge         ne = BRepBuilderAPI_MakeEdge(c, v, v, t, t + 2 * M_PI).Edge();
+    ne.Orientation(sense(c, e) == way ? e.Orientation() : TopAbs::Reverse(e.Orientation()));
+    wires[i] = BRepBuilderAPI_MakeWire(ne).Wire();
+    if (hist.IsNull())
+      hist = new BRepTools_History();
+    hist->AddModified(e.Oriented(TopAbs_FORWARD), ne.Oriented(TopAbs_FORWARD));
+    any = true;
+  }
+  return any;
+}
+
 // A closed single-curve section (a circle) lofted to polygons: Parasolid
 // splits it where the nearest polygon's corners point from its centre (live
 // L1: square 40 -> circle Ø30 split at 45°, each corner straight to the circle
@@ -6179,7 +6239,8 @@ static void chain_rulings(const TopoDS_Shape& loft, const std::vector<TopoDS_Wir
 
 static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool closed,
                        rust::Slice<const double> start_points, const LoftEnds& ends, bool allow_natural,
-                       const TopoDS_Shape& path = TopoDS_Shape(), int path_count = 0, bool bare = false)
+                       const TopoDS_Shape& path = TopoDS_Shape(), int path_count = 0, bool bare = false,
+                       bool seat_circles = false)
 {
   const size_t n = sections.items.size();
   if (n < 2)
@@ -6262,7 +6323,8 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
       fail_op("the loft connections don't match the sections");
     connected = true;
   }
-  const bool circles = !points && start_points.empty() && split_closed_sections(wires, split);
+  const bool circles = !points && start_points.empty()
+                       && (split_closed_sections(wires, split) || (seat_circles && seat_coaxial_circles(wires, split)));
   HHist      more;
   const std::vector<TopoDS_Wire> unmatched = wires;
   const bool counts  = !points && start_points.empty() && match_vertex_counts(wires, more);
@@ -6540,10 +6602,10 @@ static void straight_edges_as_lines(const TopoDS_Shape& result, const OcShapeLis
   }
 }
 
-// Coaxial circles whose seams line up and whose radii change linearly along the axis: the loft is the cylinder or cone
-// through them, one face from the first to the last (live loft-coaxial-1206: cyl2/cyl3 a CYLINDER, cone2/cone3 one CONE;
-// L3 at dx 0 has the exact cylinder's volume). The ruled loft of the end circles builds that face (BRepFill_Generator's
-// KPart); a smooth loft through such sections is that surface anyway.
+// Coaxial circles whose radii change linearly along the axis: the loft is the cylinder or cone through them, one face
+// from the first to the last (live loft-coaxial-1206: cyl2/cyl3 a CYLINDER, cone2/cone3/seam one CONE; L3 at dx 0 has
+// the exact cylinder's volume). The ruled loft of the end circles, their seams put in line, builds that face
+// (BRepFill_Generator's KPart); a smooth loft through such sections is that surface anyway.
 static bool coaxial_cone_sections(const OcShapeList& sections)
 {
   const size_t n = sections.items.size();
@@ -6586,10 +6648,6 @@ static bool coaxial_cone_sections(const OcShapeList& sections)
     last = h;
     const double r = c[0].Radius() + (c[n - 1].Radius() - c[0].Radius()) * h / h1;
     if (std::abs(c[i].Radius() - r) > Precision::Confusion())
-      return false;
-    gp_Vec ri = gp_Vec(c[i].Location(), start[i]);
-    ri -= gp_Vec(nz * ri.Dot(gp_Vec(nz)));
-    if (ri.Magnitude() < Precision::Confusion() || !r0.IsParallel(ri, Precision::Angular()) || r0.Dot(ri) <= 0)
       return false;
   }
   return r0.Magnitude() > Precision::Confusion();
@@ -6639,7 +6697,7 @@ OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
     ends_only.items   = {sections.items.front(), sections.items.back()};
     if (sections.sources.size() == sections.items.size())
       ends_only.sources = {sections.sources.front(), sections.sources.back()};
-    OpOut out = loft_impl(ends_only, solid, true, false, start_points, ends, true, path.shape, path_count);
+    OpOut out = loft_impl(ends_only, solid, true, false, start_points, ends, true, path.shape, path_count, false, true);
     if (sides_are_cylinders_or_cones(out.shape->shape))
       return out; // (its side edge is a line already)
   }
