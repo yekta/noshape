@@ -23,7 +23,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 Take, first differing step, live / ours. vw395-unshaded passes.
 
-- [ ] P1 **SKETCH-POLYLINE-CORNER-HORIZONTAL-397 (skasm)** (msr397-revolve-spline s13): a line chain (30,0) -> (20,0) -> (20,30)
+- [x] fixed, to verify (skasm 450c8f81 queued 12-06) P1 **SKETCH-POLYLINE-CORNER-HORIZONTAL-397 (skasm)** (msr397-revolve-spline s13): a line chain (30,0) -> (20,0) -> (20,30)
   -> (30,30) on Front; the last segment, horizontal and square to the vertical one before it: live stores HORIZONTAL, ours
   PERPENDICULAR (constraints[4]). Same rule as SKETCH-LINE-STORES-PERPENDICULAR, here at a chain's corner.
 - [ ] P2 **TOAST-CLOSED-BY-CAMERA-MENU-395 (psui)** (vw395-orient-normal s19): after Escape and the cancel button, the toast "Sketch 2
@@ -116,7 +116,7 @@ Drawings and Variable Studio go to psui while studios is parked.
   -mirror-across2 s45: entity "line"/"circle"; om204-offset-arc-inside s29 constraint HORIZONTAL/COINCIDENT; om204-offset-construction
   s35 tool "Offset"/"Construction"; om204-slot-spline s30 x -7.1113/-7.11; tx199-bold-stored s38 dialog error/ok; tx199-font-roboto s18
   Font "Roboto"/"Open Sans").
-- [ ] P2 **SKETCH-PICKS-201-203 (skasm)** (sp202-arc-centre-origin s31 tool null/"Construction"; sp202-arc-midpoint-point s41 y
+- [ ] us201-construction-dim fixed, to verify (skasm 9247d20793 12-06) P2 **SKETCH-PICKS-201-203 (skasm)** (sp202-arc-centre-origin s31 tool null/"Construction"; sp202-arc-midpoint-point s41 y
   -5.053/4.045; sp202-arc3-collinear s18 entities 1/0; sp202-spline-end-line-end s46 derivative 30.285/33.704; tf203-construction-direct
   s30 tool "Transform"/"Construction"; tf203-dim-origin s60 dimensions 0/1; tf203-origin-coincident s44 HORIZONTAL/COINCIDENT;
   tf203-rect-rotate s38, -ring-type s29 focus "5 deg"/"4 deg"; tf203-x-type s31 "0 mm"/"1.928 mm", -y-type-neg s31 "0 mm"/"2.203 mm";
@@ -171,7 +171,7 @@ Drawings and Variable Studio go to psui while studios is parked.
 
 ## qa 12-06 11:2x: psui's "to verify" rows re-taken (vfy1206, 77 takes, green 6c11ff727: 72/77)
 
-- [ ] sw93-chain fixed, to verify (skasm 029498705c 12-06); sw93-thin fix queued next (skasm-thin) P2 **SWEEP-L-PATH-AND-THIN (skasm)** (seen past SWEEP-TAB-CLICK-FOCUS; behaviours as in the takes):
+- [x] fixed, to verify (sw93-chain skasm 029498705c; sw93-thin skasm 450c8f81 queued 12-06) P2 **SWEEP-L-PATH-AND-THIN (skasm)** (seen past SWEEP-TAB-CLICK-FOCUS; behaviours as in the takes):
   sw93-chain s21: the front face along the top right edge (40, 15, 10) then the back right vertical edge (40, 30, 5) (an L path):
   live's Sweep 1 stays ok (New: Part 2 12000 mm³), ours turns red. sw93-thin s24: Thin tab, the top front edge along the top
   right edge, ✓: live Sweep 1 WARNING THIN_SWEEP_FAILED_TO_FIND_TRIM_PLANES_WARNING (the row flagged, Part 1 18000 mm³, a 5 mm
@@ -473,7 +473,7 @@ df88 Delete face 0/12 (128/247 states), mf89 Move face 1/12 (239/307), fb90 Face
 - [x] fixed (core 12-02 19:20 UTC, queued: T1 features_a::face_blend_adjacent_faces) P2 **FACE-BLEND-WALL-SENSE (core)** (fb90-r2-flip s23): Radius 2 with Side 1's flip on top + front of the block: live's Face blend is in error (FACE_BLEND_WRONG_LEFT_WALL_SENSE, Side 1 red), ours ok.
 - [x] fixed (core 12-02 19:20 UTC, queued: T1 features_b::a_fill_added_with_no_surface_to_add_to_fails, a_fill_leaves_out_edges_hanging_off_its_loop) P2 **FILL-LOOP-ERRORS (core)** (fl91-two-loops s20, fl91-skew-add s25): edges of two loops: after the edge (40, 0, 5) live's Fill is ok, ours red; on the Add tab with the six-edge skew loop live is in error (BOOLEAN_NO_SURFACE_TO_MERGE_WITH, no surface to add to), ours ok.
 - [x] fixed (core 12-02 19:20 UTC, queued: a guide outside its loop fails at once (FILL_SURFACE_FAIL); T1 features_b::a_fill_guide_running_outside_its_loop_fails) P2 **FILL-SKEW-GUIDE-STALLS (core)** (fl91-skew-guide): the replay didn't finish in 180 s (UI-SCRIPT "not done after 180s" after s37's click at (424, 93), Guides on with the skew loop); live's take runs through. Check for a slow or stuck Fill with guides.
-- [ ] reopened 12-06 vfy1206 (sw93-path-apart, -scale-flip match; sw93-twist-flip s27 still: live ERROR BOOLEAN_NON_MANIFOLD_RESULT, ours ok) was fixed (skasm 2f8985e982, f7fb786d3c) P2 **SWEEP-FAILS-IN-LIVE (skasm; lead 12-03: from core; found by psui past SWEEP-TAB-CLICK-FOCUS)** (sw93-path-apart s18: the face (20, 0, 5) swept along the edge (20, 30, 10), New; sw93-scale-flip s18: along (40, 15, 10) flipped, Scale 0.5; sw93-twist-flip s27: along (40, 15, 10) flipped, Twist): live's Sweep 1 is in error (SWEEP_SELF_INT; scale-flip red; BOOLEAN_NON_MANIFOLD_RESULT), ours succeeds.
+- [x] fixed, to verify (sw93-twist-flip skasm 9247d20793 12-06); reopened 12-06 vfy1206 (sw93-path-apart, -scale-flip match; sw93-twist-flip s27 still: live ERROR BOOLEAN_NON_MANIFOLD_RESULT, ours ok) was fixed (skasm 2f8985e982, f7fb786d3c) P2 **SWEEP-FAILS-IN-LIVE (skasm; lead 12-03: from core; found by psui past SWEEP-TAB-CLICK-FOCUS)** (sw93-path-apart s18: the face (20, 0, 5) swept along the edge (20, 30, 10), New; sw93-scale-flip s18: along (40, 15, 10) flipped, Scale 0.5; sw93-twist-flip s27: along (40, 15, 10) flipped, Twist): live's Sweep 1 is in error (SWEEP_SELF_INT; scale-flip red; BOOLEAN_NON_MANIFOLD_RESULT), ours succeeds.
 - [x] fixed (core 12-02 19:20 UTC, queued: the face above the edge; T1 sketch_ui_tests::a_faces_field_click_on_an_edge_takes_the_face_above_it) P2 **REPLACE-FACE-WITH-EDGE (core)** (rf92-with-edge s13): Part 2's top edge (50, 15, 15) picked: live's Replace face stays ok, ours turns red.
 
 ## qa 12-02 08:2x: slow1151-pre's v0.4.81 slowdown bisected (lead 06:0x: ship, file the first bad commit to its owner)
