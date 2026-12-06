@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-06 21:27 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-06 22:11 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,30 +32,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-82 (12-06 21:27)
-UNCOMMITTED in worktree psui (qa TICKETS 640b74e534, run-2027; ours: /root/qa-scratch/suites/uipdepq-1204/run-2027/out/):
-- TRANSLUCENT-PICK-EDGE-395 (vw395-translucent s12: the click ray on the top face exits exactly on the bottom back edge
-  y=30 z=0; live picks that edge): render scene.rs Instance::pick_over (+ builder, batching eq, hash); renderer.rs
-  line_pick_over pipeline (depth always, no write) drawn after pick_priority, before the other lines; scene builder.rs
-  Translucent part edges (and tangent sharp lines) .pick_over(). GPU test feel_tests
-  translucent_picks_an_edge_behind_a_face (hover Face in Shaded with edges, the edge in Translucent).
-- TOAST-CLOSED-BY-CAMERA-MENU-395 (vw395-orient-normal s18+: live keeps "Sketch 2 has been canceled. Restore" through
-  the camera menu click and an orient pick; ours null from the click): CAUSE NOT FOUND yet (not view_cube.rs's
-  on_click, not os_ui bubble, not ui_script). Test added: sketch_ui_tests a_canceled_new_sketch_says_so_and_restore_
-  reopens_it clicks "camera-menu" and asserts the toast kept. If it passes, suspect timing (5 s info timeout:
-  mod.rs ~7957 message_timed; live keeps it >6 s; consider notice_stays_until_closed for the canceled toast).
-RUNNING t100 on vibex9 (log /root/psui-scratch/resp/t100.log): render --lib, the two tests above (--nocapture: "GPU
-pointer tests skipped" means the GPU test didn't run), then rm vibex9 debug target. Don't rb.sh on vibex8 while r99
-runs (a sync would delete the takes it reads). Then commit "psui: …", land, reply to qa's 2 findings only via land.
-QUEUED 46ff524a (folds 3aeed632 = run-1449 fixes + 37743234; plus 64dd775c67 B407-B416 replay fixes; lead reports).
-64dd775c67: Mass focus (mass_keyboard_left / mass_graphics_selection), toolbar tooltip expansion from the first show
-(TipFirstShown global, reset once expanded; caret starts the clock), number field tooltip "Depth: 25 mm" as typed
-(feature_dialog text_tip; feedback_feel_tests a_number_field_shows_its_label_and_value_on_hover), multi-select menus,
-Delete with a menu open (os_menu on_delete_key), Ctrl+click beside a menu, face double-click, paste stays put (follow
-removed), sketch paste maps ids in one pass (ConstraintKind::map_entities / Entity::map_points: chained renames lost
-cp415-dim-line-to-sketch2's Horizontal + dim). Tests green on vibex8 (sketch, scene lib, app-core lib, psui rows).
-RUNNING: r99 on vibex8 (log /root/psui-scratch/resp/r99.log; ~/tmp/psui/r63-b407f|q6a|q6b): the 36 B407 takes that
-failed in r98 (list-b407f) + q6a + q6b on the 64dd775c67 build. Read scores, fix forward.
+## RESUME HERE: NOW-83 (12-06 22:11)
+FIRST: lead 22:1x: the whole stack (46ff524a, 3aeed632, 37743234, 5d0cd0c6, 190a7ad5, 30d0321a, 7581edc3) FAILED 21:38
+on a rebase conflict with skasm-qa 75b5f7d5 (queued earlier, crates/part-studio-ui). Rebase psui onto skasm-qa's branch
+(or main once 75b5f7d5 lands: `git log origin/main | grep 75b5f7d5`), resolve, rerun part-studio-ui tests, requeue
+(touch -c + land.sh). Commit the uncommitted work below first ("psui: …"), then rebase the whole stack.
+UNCOMMITTED in worktree psui (all untested unless said):
+- qa TICKETS 640b74e534 (run-2027): TRANSLUCENT-PICK-EDGE-395 = render Instance::pick_over + line_pick_over pipeline
+  (depth always) + builder Translucent edges .pick_over(); GPU test translucent_picks_an_edge_behind_a_face PICKS the
+  edge (t100) but hovered the midpoint at 0.4 along: moved to 0.25, rerun. TOAST-CLOSED-BY-CAMERA-MENU-395: not the
+  click (test passed); the Restore toast timed out at 5 s, live keeps it ~30 s (shown 85 s, gone 113-117 s):
+  mod.rs message timer `restore` -> 30 s; test a_canceled_new_sketch_says_so_and_restore_reopens_it advances 8 s.
+  After landing, mark both TICKETS rows (docs/TICKETS.md lines ~29-32) fixed from psui-handoff.
+- r99 (64dd775c67 build): q6a 24/24, q6b 21/23 (cf137-switch-dialog-open, fa143-r-neg timing), b407f 14/36 (12 = un414
+  recorder gap). Fixes for the rest: Mass panel checkboxes marked (analysis_tools marked_check_as; runner
+  crates/app/src/ui_script.rs `checkbox`+`index` -> "checkbox:X#i"), Override tick opens the mass box focused
+  (mass_override_ticked reads as checkbox "Mass"), panel_check_focus also with show_mass; Face tab keeps the
+  readout (menus.rs render_evaluation_tools), SketchRegion counts as a face, face moments in the normal's default frame
+  (default_x = gp_Ax2 rule: front face Lxx 53333), non-coplanar titleState error; model-core measure.rs
+  mass_properties leaves parts without density out of mass/COM/inertia when another has one (test
+  mass_leaves_out_a_part_without_a_material); ms416 hidden sketch Ctrl+clicked -> "Show all sketches" (list_feel row +
+  interaction-feel.md row); config picked with a dialog open refreshes configured params (config_panel.rs
+  show_configured_in_dialog; test a_configuration_picked_with_a_dialog_open_shows_its_value); Escape keeps the
+  Configurations list's keyboard; viewport click_at never overtakes a pending click pick (dc411-face-click-dbl).
+RUNNING t101 on vibex8 (log /root/psui-scratch/resp/t101.log): model-core measure, app-core lib, psui mass_/list
+matrix/config/dblclick tests, cargo check -p noshape. Then rerun the two qa tests + failures, then replay
+(r65 10 b407f + cf137 list) on vibex8, rm debug targets after (< 20 GB).
+Diff helpers: /root/psui-scratch/bin/alldiffs-h.py <ours dir> <names> (live takes from psui-handoff),
+bin/lsteps.py <name> [from] [to] [ours dir]; r99 results copied to /root/psui-scratch/b407r2, q6br.
 msr391-loft-noguides parked on LOFT-ANALYTIC-COAXIAL (core 065d51c9): UNPARK once it lands (TICKETS row + replay).
 live's right-drag retakes (98459286c9, 8a60821334: 0.558 deg/px; vw388/vw391 150x60 px = 90.15 deg) queued: once on
 main, replay vw388-previous-view, vw391-named-view, view-right-drag-* (ours: 3 turns per canvas diagonal,
