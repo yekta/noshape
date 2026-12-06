@@ -792,7 +792,7 @@ pub fn own(bodies: &[&crate::Body], pairs: &[crate::FacePair]) -> Vec<Option<Vec
         let secs = sections_of(&m).ok()?;
         (!secs.iter().any(|s| m.near_both(s))).then_some(secs)
     };
-    crate::boolean::par_map(pairs.len(), &one).unwrap_or_else(|_| vec![None; pairs.len()])
+    crate::boolean::par_map_each(pairs.len(), &one).unwrap_or_else(|_| vec![None; pairs.len()])
 }
 
 fn sections_of(m: &Marcher) -> Result<Vec<Section>, Fail> {
