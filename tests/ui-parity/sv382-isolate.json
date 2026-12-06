@@ -1,0 +1,63 @@
+{
+ "name": "sv382-isolate",
+ "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10): right-click Part 2's top face \u203a Isolate\u2026: what is shown (Part 1 hidden or ghosted?), the bar; then Escape. Live: Right-click on Part 2's face lists Hide Part 2, Hide other parts, Hide all parts, Isolate\u2026, Make transparent\u2026, Section view\u2026. Isolate\u2026 opens an 'Isolate' feature-style dialog with no fields and an enabled OK; no part row is marked hidden while isolated. Escape closes it and nothing stays hidden.",
+ "area": "selection",
+ "source": "live: selection and visibility, batch 382, 2026-12-06",
+ "start": "two-blocks",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Isolate\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "isolated"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

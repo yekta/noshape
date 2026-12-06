@@ -1,0 +1,143 @@
+{
+ "name": "sv382-ctrl-toggle",
+ "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10): top faces of Part 1 and Part 2 selected; Ctrl+click Part 1's top: removed? Ctrl+click Part 1's front face: added?. Live: With two faces selected, Ctrl+click on one of them leaves both selected, and Ctrl+click on a third, unselected face does not add it: Ctrl+click on faces in the graphics changes nothing (selection stays 2).",
+ "area": "selection",
+ "source": "live: selection and visibility, batch 382, 2026-12-06",
+ "start": "two-blocks",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ]
+   },
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ctrl-sel"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     0,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     10
+    ]
+   },
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "ctrl-new"
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "name": "sv382-cross-part",
+ "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10): click the Part 1 row in the parts list: the selection, the feature rows marked related; hover Part 2's row; then click Part 2's top face in the graphics: rows. Live: Clicking the Part 1 row selects the body (BODY of Part 1): the row becomes 'selected', its eye shows, and Extrude 1 gets related-highlight. Hovering Part 2's row only shows its eye. After clearing, clicking Part 2's face marks Extrude 2 and the Part 2 row related-highlight.",
+ "area": "selection",
+ "source": "live: selection and visibility, batch 382, 2026-12-06",
+ "start": "two-blocks",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "sel-part1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 2"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hover-part2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "face-b"
+  }
+ ]
+}
