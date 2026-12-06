@@ -3870,6 +3870,14 @@ fn an_edge_on_a_free_form_surface_beyond_its_face_is_not_in_the_face() {
     valid_as_occt("14e1533086b82c2d", 1e-7);
 }
 
+/// The same feature's fuse of its four rounds onto the body (recorded, 35 faces and four tools): a round's face on the
+/// body's past its edge, a body face 2 degrees off tangent to a round's, sections reaching faces' edges along them:
+/// noshape's Boolean takes it, valid, OCCT's counts, its volume within 2e-6 (OCCT 1.2-2.1 s on the Mac).
+#[test]
+fn halter_rounds_fused_onto_the_body() {
+    valid_as_occt("ab68e0bb9994b1e9", 2e-6);
+}
+
 /// c2-impeller-loft's Fillet 3 fuse (recorded): a fillet tool's sections kiss the body's free-form bottom face's
 /// edge four times, OCCT's vertex at each 0.1-0.3 um off; a body edge's vertex of 43 um on a tool cylinder's seam:
 /// noshape's Boolean takes it, valid, OCCT's counts, its volume within 1e-6.

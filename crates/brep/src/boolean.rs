@@ -1433,10 +1433,12 @@ impl Ctx<'_> {
             // (Else a piece lying on it with no curve there (a section of two other faces along it, a piece of
             // another argument's edge only partly on it): the piece projected.)
             let Some(e) = edge.or_else(|| self.projected_edge(f, s)) else {
-                return self.projected_piece(f, s, su, sv, band).ok_or(Decline("a curve on a free-form face not its own"));
+                return self.projected_piece(f, s, su, sv, GREY * band).ok_or(Decline("a curve on a free-form face not its own"));
             };
             let Some((pc, pt0, pt1)) = g.pcurves.get(&(e, copy == 1)) else {
-                return self.projected_piece(f, s, su, sv, band).ok_or(Decline("an edge without its curve on a free-form face"));
+                // (Within the reach its stretches over the face were taken with (edge_over_free_face): a round's edge
+                // leaving the next round's face 15 um off it, band 12.9 um, impeller Halter.)
+                return self.projected_piece(f, s, su, sv, GREY * self.edge_band(e, f).max(band)).ok_or(Decline("an edge without its curve on a free-form face"));
             };
             let c = free::scaled(pc, su, sv);
             let (a, b) = match s.g {
@@ -2423,7 +2425,27 @@ impl Ctx<'_> {
                         cx.on_edge_memo.lock().unwrap_or_else(|p| p.into_inner()).insert(key, got);
                         got
                     };
-                    cx.pool.within(p, reach).into_iter().filter(|x| on(fs, x.0) && on(ft, x.0)).min_by(|x, y| x.1.total_cmp(&y.1)).map(|x| x.0)
+                    let near = cx.pool.within(p, reach);
+                    near.iter().filter(|x| on(fs, x.0) && on(ft, x.0)).min_by(|x, y| x.1.total_cmp(&y.1)).map(|x| x.0).or_else(|| {
+                        // (Or an input vertex ending an edge of one the point is on, the edge within the vertex's
+                        // tolerance of the other's surface from the point to it (the halter's round tools: their
+                        // section crossing that edge 21 um from its end at a grazing angle, OCCT's pave there).)
+                        let along = |w: u32| {
+                            let t = cx.pool.t[w as usize];
+                            t > 0.0
+                                && [(fs, ft), (ft, fs)].into_iter().any(|(f, g)| {
+                                    cx.faces[f].edges.iter().any(|&(e, _)| {
+                                        let Some(k) = cx.edges[e].v.iter().position(|&v| v == w) else { return false };
+                                        let s = cx.edge_seg(e);
+                                        let (u, d) = cx.seg_param(&s, p);
+                                        let at = k as f64;
+                                        d <= stol.max(cx.band(fs, ft)) && (-0.01..=1.01).contains(&u)
+                                            && (0..=16).all(|i| free::surface_distance(&cx.faces[g], cx.seg_at(&s, (u + (at - u) * i as f64 / 16.0).clamp(0.0, 1.0))) <= t)
+                                    })
+                                })
+                        };
+                        near.iter().filter(|x| along(x.0)).min_by(|x, y| x.1.total_cmp(&y.1)).map(|x| x.0)
+                    })
                 })
             };
             // (OCCT's curve ending inside both faces: a new vertex at its end of the curve's tolerance, OCCT's bound
@@ -2578,8 +2600,27 @@ impl Ctx<'_> {
             while k <= N && on[k] {
                 k += 1;
             }
-            let a = if start == 0 { Some((t0, None)) } else { self.edge_crossing(e, f, point, ts[start - 1], ts[start]).map(|(t, q, d)| (t, Some((q, d)))) };
-            let b = if k > N { Some((t1, None)) } else { self.edge_crossing(e, f, point, ts[k], ts[k - 1]).map(|(t, q, d)| (t, Some((q, d)))) };
+            // (A crossing short of a vertex of the face's edge lying on this edge within its own tolerance, that edge
+            // within it of this one from the crossing on (a halter round tool's edge grazing the body's round edge into
+            // its vertex 23 um on, OCCT's pave there): that vertex.)
+            let se = self.edge_seg(e);
+            let to_vertex = |x: Option<(f64, Option<(DVec3, f64)>)>| {
+                let Some((t, Some((q, _)))) = x else { return x };
+                let near = |w: u32| {
+                    let tw = self.pool.t[w as usize];
+                    tw > 0.0 && (self.p(w) - q).length() <= 1e-4 && self.seg_param(&se, self.p(w)).1 <= tw
+                };
+                let hit = self.faces[f].edges.iter().find_map(|&(x, _)| {
+                    let s = self.edge_seg(x);
+                    let k = s.v.iter().position(|&w| near(w))?;
+                    let (u, d) = self.seg_param(&s, q);
+                    let tw = self.pool.t[s.v[k] as usize];
+                    (d <= tw && (-0.01..=1.01).contains(&u) && (0..=8).all(|n| self.seg_param(&se, self.seg_at(&s, (u + (k as f64 - u) * n as f64 / 8.0).clamp(0.0, 1.0))).1 <= tw)).then_some(s.v[k])
+                });
+                match hit { Some(w) => Some((t, Some((self.p(w), 0.0)))), None => x }
+            };
+            let a = if start == 0 { Some((t0, None)) } else { to_vertex(self.edge_crossing(e, f, point, ts[start - 1], ts[start]).map(|(t, q, d)| (t, Some((q, d))))) };
+            let b = if k > N { Some((t1, None)) } else { to_vertex(self.edge_crossing(e, f, point, ts[k], ts[k - 1]).map(|(t, q, d)| (t, Some((q, d))))) };
             // (Over the surface only beyond the face's edges, none of it inside the face: not over the face (a straight
             // edge running on along the surface past the face's end, its continuation the face's edge, c2-impeller-loft
             // Boolean 3).)
@@ -3508,6 +3549,16 @@ impl Ctx<'_> {
 
     /// Whether every sample of face `f` lies on face `g`'s surface: `f` a part of it where `g` reaches past it (a
     /// round's ring face on a boss's revolved face, whose box, sampled and grown, holds the boss's far side too).
+    /// Whether face `f` lies on face `g` within its boundary (by the tolerance): on its surface past its edge, `g`'s
+    /// edges cut it (a round's face 32 um past the body's coincident face, impeller Halter).
+    fn lies_within(&self, f: usize, g: usize) -> bool {
+        let gf = &self.faces[g];
+        self.lies_on(f, g) && self.bound(g).is_ok_and(|bd| self.face_samples(f).iter().all(|&p| {
+            let q = gf.to2(p);
+            inside2(q, bd) || distance2(q, bd) <= self.tol
+        }))
+    }
+
     fn lies_on(&self, f: usize, g: usize) -> bool {
         // (Within it, so within its box (each grown by its own size's share); its inner samples first: a face meeting
         // `g` along an edge leaves its surface there.)
@@ -3543,7 +3594,7 @@ impl Ctx<'_> {
             // its seam too (a thread's root strip on the bore's cylinder, split at the seam each turn as OCCT's
             // same-domain faces are).)
             // (Two free-form faces, neither within the other: each one's edges over the other.)
-            let both_free = matches!(self.faces[fs].s, Surf::Nurbs { .. }) && matches!(self.faces[ft].s, Surf::Nurbs { .. }) && !self.lies_on(fs, ft) && !self.lies_on(ft, fs);
+            let both_free = matches!(self.faces[fs].s, Surf::Nurbs { .. }) && matches!(self.faces[ft].s, Surf::Nurbs { .. }) && !self.lies_within(fs, ft) && !self.lies_within(ft, fs);
             for (f, g) in [(fs, ft), (ft, fs)] {
                 if matches!(self.faces[f].s, Surf::Nurbs { .. }) && (both_free || !matches!(self.faces[g].s, Surf::Nurbs { .. })) {
                     let edges: Vec<usize> = self.faces[g].edges.iter().map(|x| x.0).collect();
@@ -6593,9 +6644,13 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             // crossing found 44 um before it): that end, already a vertex of both, as OCCT's pave.)
             let dir = |s: &Seg, x: f64| (cx.seg_at(s, (x + 1e-4).min(1.0)) - cx.seg_at(s, (x - 1e-4).max(0.0))).normalize_or_zero();
             let tangent = dir(&segs[i], t).cross(dir(&segs[j], u)).length() < 0.05;
-            let grazing = tangent && [(i, j), (j, i)].into_iter().any(|(a, b)| {
-                segs[a].v.iter().any(|&w| {
+            // (Or within that end's own tolerance of the other all the way from the crossing (the halter's round tool
+            // edge crossing a section at 10 degrees 21 um from its end, that end 3.6 um off the section).)
+            let grazing = [(i, j, t), (j, i, u)].into_iter().any(|(a, b, at)| {
+                segs[a].v.iter().enumerate().any(|(k, &w)| {
                     let (q, d) = (cx.p(w), (cx.p(w) - p).length());
+                    let tw = cx.pool.t[w as usize];
+                    let along = || (0..=8).all(|n| cx.seg_param(&segs[b], cx.seg_at(&segs[a], at + (k as f64 - at) * n as f64 / 8.0)).1 <= tw);
                     // (Not a touch at the end found either side of it: a crossing past it too.)
                     let other_side = || {
                         crossings.iter().any(|&(i2, _, t2, _)| {
@@ -6603,7 +6658,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                             (p2 - q).length() <= 2.0 * d && (p2 - q).dot(p - q) < 0.0
                         })
                     };
-                    d <= (1000.0 * tol).min(1e-4) && cx.seg_param(&segs[b], q).1 <= tol.max(cx.pool.t[w as usize]) && !other_side()
+                    d <= (1000.0 * tol).min(1e-4) && cx.seg_param(&segs[b], q).1 <= tol.max(tw) && (tangent || along()) && !other_side()
                 })
             });
             if grazing {
@@ -7813,6 +7868,14 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         for q in other_points(pi).into_iter().filter(|_| matches!(cx.faces[pieces[pi].face].s, Surf::Plane { .. })) {
             if let Ok(st) = state_at(pi, q) {
                 return Ok(st);
+            }
+        }
+        // (A free-form piece: by its other points where two or more settle it and all agree (a body's face 9 um from
+        // a round's face 2 degrees off tangent to it, impeller Halter).)
+        if matches!(cx.faces[pieces[pi].face].s, Surf::Nurbs { .. }) {
+            let sts: Vec<Vec<(usize, State)>> = other_points(pi).into_iter().filter_map(|q| state_at(pi, q).ok()).collect();
+            if sts.len() >= 2 && sts.windows(2).all(|w| w[0] == w[1]) {
+                return Ok(sts[0].clone());
             }
         }
         doomed.store(true, std::sync::atomic::Ordering::Relaxed);
