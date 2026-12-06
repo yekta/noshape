@@ -34,7 +34,7 @@ Take, first differing step, live / ours.
 - [ ] P2 **IMPORT-EXPORT-377 (psui)** (exp377-format-rows s3 Export field 0 "Angular deviation (deg)"/"Export models oriented Y axis
   up"; imp377-parasolid s8 the imported tab "uip-block"/"Assembly 1"; exp377-sketch-dxf s3 live "uip-hole-block.step has been
   imported. Open document", ours none: the take's export recorded an import message, live to check).
-- [ ] P3 **SKETCH-MEASURE-385 (skasm)** (sd385-glyph-parallel s39: the measure readout's first row "Angle"/"Parallel dist").
+- [x] P3 **SKETCH-MEASURE-385 (skasm)** (sd385-glyph-parallel s39: the measure readout's first row "Angle"/"Parallel dist"). Closed as an allowance, not a target (DECISIONS 12-06): live's parallel test is tighter than its solver's residue, so two slanted lines held Parallel read "Angle 0.000" there; the ui-parity compare passes the row as SOLVER_NOISE_PARALLEL (tools/ui-parity/run.py, lands with skasm-qa).
 - REMEMBERED-207-211 (live) also: dg390-cancel-x, -controls, -escape, -other-tool-while-open, -undo-in-dialog s1 Fillet opens on
   "3 mm", dg390-enter-field, er387-fail-menu-suppress s1 on "20 mm", er387-rollback-above s1 on "2 mm" (ours 5 mm).
 
