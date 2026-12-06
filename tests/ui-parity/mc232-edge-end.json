@@ -1,0 +1,87 @@
+{
+ "name": "mc232-edge-end",
+ "about": "block (40 x 30 x 10, Part 1): Mate connector, the top front edge hovered near its end (38, 0, 10), then clicked there (the end point, or the middle?), \u2713. Live: Hovering the top front edge near its end changes nothing in the dialog. A click there enters the end vertex: Origin entity 'Vertex of Extrude 1', Select owner entity Part 1, Attachment To owner, no Attach to field. \u2713 commits Mate connector 1.",
+ "area": "part-studio",
+ "source": "live: depth batch 232 (Mate connector interaction), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     38,
+     0,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     38,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

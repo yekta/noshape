@@ -1,5 +1,5 @@
 {
- "source": "live batch 95 (standing approval: Mate connector)",
+ "source": "live batch 95 (standing approval: Mate connector); depth batch 232 (Mate connector interaction feel, start block), 12-05 21:42-21:53 UTC",
  "start": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10); edges top front (20, 0, 10), top right (40, 15, 10); vertices (40, 0, 10), (40, 0, 0). Mate connectors are read separately (origin, z and x axes).",
  "note": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10); edges top front (20, 0, 10), top right (40, 15, 10); vertices (40, 0, 10), (40, 0, 0). Mate connectors are read separately (origin, z and x axes). Mate connector remembers nothing: after a connector made with Realign, Move (Rotation angle 45), the flip and Owner entity unticked (origin (20, 15, 10), z -z, x (0.7071, -0.7071, 0)), the next dialog and every take opened on the defaults (On entity, Realign and Move off, Owner entity on, Attachment None).",
  "takes": {
@@ -2721,6 +2721,42 @@
      "ok": "disabled"
     }
    ]
+  },
+  "mc232-hover-points": {
+   "about": "block (40 x 30 x 10, Part 1): Mate connector, nothing picked: the top face hovered at its centre, near its corner (5, 4, 10), at its front edge's middle (20, 0.5, 10) (the inference points shown), Escape. Live: Mate connector opens on On entity with Origin entity empty and red, Owner entity ticked, Attachment None. Hovering the top face at its centre, near its corner and at its front edge's middle changes nothing in the dialog. Escape closes it."
+  },
+  "mc232-face-twice": {
+   "about": "block (40 x 30 x 10, Part 1): Mate connector, the top face clicked twice (replaced, or out?), Escape. Live: The top face click fills Origin entity ('Face of Extrude 1'), Select owner entity (Part 1), Attachment To selection and Attach to (the face); no error. A second click on the face leaves Origin entity as it was but empties Select owner entity (red), sets Attachment to None and removes Attach to: the dialog shows the error state. Escape closes it."
+  },
+  "mc232-face-then-vertex": {
+   "about": "block (40 x 30 x 10, Part 1): Mate connector, the top face, then the vertex (40, 0, 10) (replaces it?), ✓. Live: After the top face, a click at the vertex (40, 0, 10) acts like a second click on the face: Origin entity keeps 'Face of Extrude 1', Select owner entity empties (red), Attachment None. On ✓ Mate connector 1 is in error, MATECONNECTOR_OWNER_PART_NOT_RESOLVED."
+  },
+  "mc232-drag-z": {
+   "about": "block (40 x 30 x 10, Part 1): Mate connector, the top face, Move ticked; a drag from (20, 15, 15) (the triad's Z arrow?) 10 mm up (held: the offset fields; released), ✓. Live: Move ticked shows three offset fields (0 mm each), Rotate about Z and Rotation angle 0 deg. A drag from (20, 15, 15) 10 mm up changes nothing: the offsets stay 0 mm, both held and released. ✓ commits Mate connector 1."
+  },
+  "mc232-drag-origin": {
+   "about": "block (40 x 30 x 10, Part 1): Mate connector, the top face (centre); a drag from the connector's origin (20, 15, 10) to (30, 20, 10) (moves it on the face? re-picks?), ✓. Live: A drag from the connector's origin (20, 15, 10) to (30, 20, 10) changes nothing: Origin entity, the owner and Attachment stay as they were, Move stays off. ✓ commits Mate connector 1."
+  },
+  "mc232-preselect": {
+   "about": "block (40 x 30 x 10, Part 1): the top face clicked first, then Mate connector (Origin entity holds it?), ✓. Live: With the top face selected before Mate connector, the dialog opens with Origin entity empty and red (the face is not taken), Attachment None. ✓ doesn't close the dialog: it stays in the error state."
+  },
+  "mc232-edge-end": {
+   "about": "block (40 x 30 x 10, Part 1): Mate connector, the top front edge hovered near its end (38, 0, 10), then clicked there (the end point, or the middle?), ✓. Live: Hovering the top front edge near its end changes nothing in the dialog. A click there enters the end vertex: Origin entity 'Vertex of Extrude 1', Select owner entity Part 1, Attachment To owner, no Attach to field. ✓ commits Mate connector 1."
+  },
+  "mc232-escape-preview": {
+   "about": "block (40 x 30 x 10, Part 1): Mate connector, the top face (the triad); Escape (no feature). Live: With the top face picked (no error), Escape closes the dialog without creating a feature."
+  },
+  "mc232-undo-in-dialog": {
+   "about": "block (40 x 30 x 10, Part 1): Mate connector, the top face; Ctrl+Z in the dialog (the pick removed?), Escape. Live: Ctrl+Z in the dialog takes the pick out: Origin entity empty and red, Select owner entity empty, Attachment None. Escape closes the dialog."
+  },
+  "mc232-reedit-repick": {
+   "about": "block (40 x 30 x 10, Part 1): Mate connector 1 on the top face ✓; re-edit, the front face clicked (replaces?), ✓. Live: Mate connector 1 re-opens with Origin entity 'Face of Extrude 1', owner Part 1, Attachment To selection. A click on the front face leaves one chip, still 'Face of Extrude 1', with the owner and Attachment unchanged, no error. ✓ commits the change."
+  },
+  "mc232-drag-x": {
+   "about": "block (40 x 30 x 10, Part 1): Mate connector, the top face, Move ticked; a drag from (25, 15, 10) (the triad's X arrow?) 10 mm along x (held; released), ✓. Live: With Move ticked, a drag from (25, 15, 10) 10 mm along x changes nothing: the offsets stay 0 mm and Rotation angle 0 deg, both held and released. ✓ commits Mate connector 1."
+  },
+  "mc232-drag-z-no-move": {
+   "about": "block (40 x 30 x 10, Part 1): Mate connector, the top face, Move off; a drag from (20, 15, 15) 10 mm up (does it tick Move? held; released), ✓. Live: With Move off, a drag from (20, 15, 15) 10 mm up doesn't tick Move and changes nothing, held or released. ✓ commits Mate connector 1."
   }
  }
 }

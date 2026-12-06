@@ -1,0 +1,83 @@
+{
+ "name": "mc232-hover-points",
+ "about": "block (40 x 30 x 10, Part 1): Mate connector, nothing picked: the top face hovered at its centre, near its corner (5, 4, 10), at its front edge's middle (20, 0.5, 10) (the inference points shown), Escape. Live: Mate connector opens on On entity with Origin entity empty and red, Owner entity ticked, Attachment None. Hovering the top face at its centre, near its corner and at its front edge's middle changes nothing in the dialog. Escape closes it.",
+ "area": "part-studio",
+ "source": "live: depth batch 232 (Mate connector interaction), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover-centre"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     5,
+     4,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover-corner"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     0.5,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover-edge"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
