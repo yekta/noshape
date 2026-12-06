@@ -1,21 +1,25 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-06 19:26 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-06 22:27 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (03:1x top: Bohrungssitz gate, Halter crease, knifehandle fold): archive/core.md.
  Scratch state: core-scratch/ha/STATE.md (latest "RESUME HERE" section wins).
- LANDED 12-06: f3cf20fb11 Bohrungssitz circles (3.1 -> 1.9 s), 122f94efe4 manualblend Sweep 1 Hermite fit (14 -> 18/19,
-   next difference Sketch 6), c422bcb8e4 rv131, 79040b957e pattern boss, 70870cb695 en106, ffbd9331a2 fl91, aa7354ee08 il118.
+ LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38; core-ch's vibex9 copy can go, the Mac dir stays as
+   the Mac worktree), 19:42 ruled x2, Mutual trim extendToCompletion, core-spf; earlier f3cf20fb11, 122f94efe4, rv131...
  QUEUED (watch; fix forward on fail):
-   47098975 (core-ch): glTF seam nodes / face_project_point_near. After it lands: rm vibex9 ~/agents/core-ch.
-   f3865696 (core-er): er387 sketch on a deleted feature's face misses its plane.
-   03d24b3b (core-rl, 3 commits): coaxial circle lofts = one CYLINDER/CONE face, seams in line or not (seat_coaxial_circles);
-     loft side faces creased at an inner section stay one per segment (merge_tangent_sides checks the inner v knots
-     without a path; c2-surf-intro-simple Loft 1 4/12/8 as live). Mac A/B 21 loft docs: only intro-simple changes.
-     After it lands: psui unparks msr391-loft-noguides.
-   LANDED 19:42: ruled x2, Mutual trim extendToCompletion, core-spf (Routing Target length, sp209...).
- NOW: INTRO-SIMPLE Loft 1 area (ours 19194.8, live 19485.6). Our first profile (a circle drawn as 4 sketch arcs, same
-   centre/radius) reaches op_loft as ONE circle edge, which split_closed_sections cuts in equal 90° arcs; live keeps the
-   4 arcs. Find where they merge (sketch/regions.rs rejoin_pieces? the face build?). With the 4 arcs ours is 19445
-   (0.2% off: LOFT-FIT's k, live 0.66624 vs chord 0.655). Details core-scratch/ha/STATE.md, scripts core-scratch/rt/is*.py.
+   2e5365c9 (core-rl, 5 commits, requeued after a rebase conflict): coaxial circle lofts = one CYLINDER/CONE face, seams in
+     line or not; loft side faces creased at an inner section stay one per segment (intro-simple Loft 1 4/12/8); a surface
+     loft through a sketch region keeps a circle drawn as arcs as those arcs (solid_a.rs wire branch profiles_with(..,
+     false); intro-simple Loft 1 19194.8 -> 19445.1 mm², live 19485.6; Mac A/B 25 loft docs: only intro-simple changes);
+     ex220-two-faces: the failing Extrude puts Merge scope in error (err_at booleanScope). After it lands: psui unparks
+     msr391-loft-noguides.
+ NOW: ER387 (core-er). f3865696 FAILED tests: its regen/mod.rs `own` made any feature id no body is named after droppable,
+   which dropped flats', in-context, derived and saved references (8 ops/assembly tests). core-er rebased; UNCOMMITTED fix:
+   mod.rs reverted; sketch.rs: an unresolved sketch plane goes to ev.refused (1 missing selection) with
+   err_at(["sketchPlane"], "Select a sketch plane."). Passing: model engine:: 70, the 7 failed ops tests, assembly
+   edit_in_context. Next: full noshape-model tests, amend into the er387 commit, land.sh from core-er.
+ THEN: BS208 (qa TICKETS 252df5bff9): a reopened Boundary surface's click on Sketch 2's line under the preview keeps it
+   (live unpicks it). 081b7327f8 only tested before_sketch_curve_under; the real click chain is part_studio/mod.rs ~3117
+   (before_edge_under, which skips held refs, runs first). Replay with app logs: core-scratch/mb/bs.sh -> bs.log.
+ INTRO-SIMPLE: the 0.2% left is LOFT-FIT's k (live 0.66624 vs chord 0.655), parked below.
  ROUTING-TARGET-LENGTH: live's 6-pole rule not found (core-scratch/rt/c1-c8.py); landed version is exact on length but
    7/20/35 mm off live's shape at 100/120/150 mm. Waiting on REQUESTS routing-target2-1206.
  LOFT-FIT v-parameter PARKED: live = natural cubic in v, vKnots [0x4, k, 1x4]; no chord/area/energy/arc-length rule
