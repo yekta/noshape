@@ -1,6 +1,6 @@
 {
  "name": "view-right-drag-up",
- "about": "right-drag 100 px up on empty canvas (rotate)",
+ "about": "right-drag 100 px up on empty canvas (rotate). Live: A 100 px upward right-drag, held 300 ms before the release, turns the view 55.8\u00b0 about the screen's horizontal axis (the same 0.558\u00b0/px), with no coast.",
  "area": "part-studio",
  "source": "live depth batch 13 (keyboard and view as makers use them; lead 11-28)",
  "start": "block",
@@ -16,7 +16,16 @@
      -100
     ]
    },
-   "button": "right"
+   "button": "right",
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "release"
   },
   {
    "do": "wait",

@@ -1,20 +1,20 @@
 {
  "scenario": "view-right-drag-up",
- "recorded": "2026-11-28T13:39:14.878Z",
+ "recorded": "2026-12-06T19:40:37.882Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   992
+   1079
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-28.9"
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "dd6b09bc920801e62450c6b2",
+  "element": "89c178084c1f62b89181c465",
   "start": "block",
   "startElement": "d0643b8ab31b96fd21acb45e",
   "runner": "live2 .nstate-uip-4.json"
@@ -87,9 +87,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 355.772,
+   "width_mm": 419.494,
    "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "mmPerPixel": 0.250744,
    "orthographic": true
   },
   "measure": null
@@ -108,10 +108,11 @@
       -100
      ]
     },
-    "button": "right"
+    "button": "right",
+    "hold": true
    },
    "ok": true,
-   "ti": 25178,
+   "ti": 26436,
    "dragPx": [
     [
      1560,
@@ -122,20 +123,10 @@
      860
     ]
    ],
-   "tmove": 25229,
+   "tmove": 26479,
    "moves": 16,
-   "tdown": 25573,
-   "tup": 27033,
-   "at": [
-    [
-     1560,
-     960
-    ],
-    [
-     1560,
-     860
-    ]
-   ],
+   "tdown": 26821,
+   "hold": true,
    "state": {
     "focus": {
      "kind": "none"
@@ -185,44 +176,44 @@
     "drawing": null,
     "camera": {
      "direction": [
-      -0.388909,
-      0.67361,
-      0.628489
+      -0.450147,
+      0.779677,
+      0.435283
      ],
      "up": [
-      0.314245,
-      -0.544288,
-      0.777818
+      0.217641,
+      -0.376966,
+      0.900294
      ],
      "target_mm": [
-      -1.888,
-      3.271,
-      -4.674
+      -1.12,
+      1.94,
+      -4.633
      ],
      "eye_mm": [
-      58.737,
-      -101.735,
-      -102.646
+      69.051,
+      -119.6,
+      -72.487
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 28903,
-   "te": 28903
+   "t": 30039,
+   "te": 30039
   },
   {
    "step": 2,
    "do": {
     "do": "wait",
     "until": "ms",
-    "ms": 800
+    "ms": 300
    },
    "ok": true,
-   "ti": 28903,
+   "ti": 30039,
    "state": {
     "focus": {
      "kind": "none"
@@ -272,44 +263,217 @@
     "drawing": null,
     "camera": {
      "direction": [
-      -0.388909,
-      0.67361,
-      0.628489
+      -0.450147,
+      0.779677,
+      0.435283
      ],
      "up": [
-      0.314245,
-      -0.544288,
-      0.777818
+      0.217641,
+      -0.376966,
+      0.900294
      ],
      "target_mm": [
-      -1.888,
-      3.271,
-      -4.674
+      -1.12,
+      1.94,
+      -4.633
      ],
      "eye_mm": [
-      58.737,
-      -101.735,
-      -102.646
+      69.051,
+      -119.6,
+      -72.487
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 31529,
-   "te": 31529
+   "t": 32153,
+   "te": 32153
   },
   {
    "step": 3,
+   "do": {
+    "do": "release"
+   },
+   "ok": true,
+   "ti": 32153,
+   "tup": 32154,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.450147,
+      0.779677,
+      0.435283
+     ],
+     "up": [
+      0.217641,
+      -0.376966,
+      0.900294
+     ],
+     "target_mm": [
+      -1.12,
+      1.94,
+      -4.633
+     ],
+     "eye_mm": [
+      69.051,
+      -119.6,
+      -72.487
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 34373,
+   "te": 34373
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 34373,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.450147,
+      0.779677,
+      0.435283
+     ],
+     "up": [
+      0.217641,
+      -0.376966,
+      0.900294
+     ],
+     "target_mm": [
+      -1.12,
+      1.94,
+      -4.633
+     ],
+     "eye_mm": [
+      69.051,
+      -119.6,
+      -72.487
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 36987,
+   "te": 36987
+  },
+  {
+   "step": 5,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 31530,
+   "ti": 36987,
    "state": {
     "focus": {
      "kind": "none"
@@ -359,43 +523,43 @@
     "drawing": null,
     "camera": {
      "direction": [
-      -0.388909,
-      0.67361,
-      0.628489
+      -0.450147,
+      0.779677,
+      0.435283
      ],
      "up": [
-      0.314245,
-      -0.544288,
-      0.777818
+      0.217641,
+      -0.376966,
+      0.900294
      ],
      "target_mm": [
-      -1.888,
-      3.271,
-      -4.674
+      -1.12,
+      1.94,
+      -4.633
      ],
      "eye_mm": [
-      58.737,
-      -101.735,
-      -102.646
+      69.051,
+      -119.6,
+      -72.487
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 33680,
-   "te": 33680
+   "t": 39145,
+   "te": 39145
   },
   {
-   "step": 4,
+   "step": 6,
    "do": {
     "do": "shot",
     "name": "after"
    },
    "ok": true,
-   "ti": 33680,
+   "ti": 39145,
    "shot": "/root/live-scratch/uipshots/view-right-drag-up-after.png",
    "state": {
     "focus": {
@@ -446,35 +610,35 @@
     "drawing": null,
     "camera": {
      "direction": [
-      -0.388909,
-      0.67361,
-      0.628489
+      -0.450147,
+      0.779677,
+      0.435283
      ],
      "up": [
-      0.314245,
-      -0.544288,
-      0.777818
+      0.217641,
+      -0.376966,
+      0.900294
      ],
      "target_mm": [
-      -1.888,
-      3.271,
-      -4.674
+      -1.12,
+      1.94,
+      -4.633
      ],
      "eye_mm": [
-      58.737,
-      -101.735,
-      -102.646
+      69.051,
+      -119.6,
+      -72.487
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 35794,
-   "te": 35794
+   "t": 41138,
+   "te": 41139
   }
  ],
- "t0_epoch_ms": 1795873135461
+ "t0_epoch_ms": 1796586011545
 }

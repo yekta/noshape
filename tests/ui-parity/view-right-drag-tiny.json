@@ -1,6 +1,6 @@
 {
  "name": "view-right-drag-tiny",
- "about": "a 3 px right-drag on empty canvas: a menu or a rotate?",
+ "about": "a 3 px right-drag on empty canvas: a menu or a rotate?. Live: A 3 px right-drag (3 moves), held 300 ms, turns the view 1.67\u00b0 (0.558\u00b0/px from the first pixel, with no dead zone). No context menu opens and nothing is selected.",
  "area": "part-studio",
  "source": "live depth batch 13 (keyboard and view as makers use them; lead 11-28)",
  "start": "block",
@@ -17,7 +17,16 @@
     ]
    },
    "button": "right",
-   "moves": 3
+   "moves": 3,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "release"
   },
   {
    "do": "wait",

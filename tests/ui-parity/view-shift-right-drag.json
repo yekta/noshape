@@ -1,6 +1,6 @@
 {
  "name": "view-shift-right-drag",
- "about": "Shift+right-drag 100 px right",
+ "about": "Shift+right-drag 100 px right. Live: A 100 px Shift+right-drag, held 300 ms, turns the view 55.8\u00b0, the same as a plain right-drag. Shift changes nothing.",
  "area": "part-studio",
  "source": "live depth batch 13 (keyboard and view as makers use them; lead 11-28)",
  "start": "block",
@@ -17,7 +17,16 @@
     ]
    },
    "button": "right",
-   "mods": "shift"
+   "mods": "shift",
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "release"
   },
   {
    "do": "wait",

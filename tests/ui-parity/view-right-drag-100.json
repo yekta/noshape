@@ -1,6 +1,6 @@
 {
  "name": "view-right-drag-100",
- "about": "right-drag 100 px right on empty canvas (rotate). Live: A 100 px right-drag on empty canvas turns the view 55.8\u00b0 (0.558\u00b0/px; a (150, 60) px drag from Isometric turns 90.1\u00b0), with no coast after the release.",
+ "about": "right-drag 100 px right on empty canvas (rotate). Live: A 100 px right-drag on empty canvas, held still 300 ms before the release, turns the view 55.8\u00b0 (0.558\u00b0/px) about the screen's vertical axis. There is no coast after the release.",
  "area": "part-studio",
  "source": "live depth batch 13 (keyboard and view as makers use them; lead 11-28)",
  "start": "block",
@@ -16,7 +16,16 @@
      0
     ]
    },
-   "button": "right"
+   "button": "right",
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "release"
   },
   {
    "do": "wait",

@@ -1,6 +1,6 @@
 {
  "name": "view-right-drag-200",
- "about": "right-drag 200 px right on empty canvas (rotate)",
+ "about": "right-drag 200 px right on empty canvas (rotate). Live: A 200 px right-drag, held 300 ms before the release, turns the view 111.6\u00b0 (2 \u00d7 55.8\u00b0, 0.558\u00b0/px) with no coast. The rate is linear in the drag length.",
  "area": "part-studio",
  "source": "live depth batch 13 (keyboard and view as makers use them; lead 11-28)",
  "start": "block",
@@ -16,7 +16,16 @@
      0
     ]
    },
-   "button": "right"
+   "button": "right",
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "release"
   },
   {
    "do": "wait",

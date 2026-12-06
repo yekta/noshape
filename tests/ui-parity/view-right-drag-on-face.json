@@ -1,6 +1,6 @@
 {
  "name": "view-right-drag-on-face",
- "about": "right-drag 100 px right starting on the top face (rotate; the face stays unselected?)",
+ "about": "right-drag 100 px right starting on the top face (rotate; the face stays unselected?). Live: A right-drag of 100 px starting on the top face, held 300 ms, turns the view 55.8\u00b0, exactly as on empty canvas. The face is not selected (selection 0).",
  "area": "part-studio",
  "source": "live depth batch 13 (keyboard and view as makers use them; lead 11-28)",
  "start": "block",
@@ -20,7 +20,16 @@
      0
     ]
    },
-   "button": "right"
+   "button": "right",
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "release"
   },
   {
    "do": "wait",
