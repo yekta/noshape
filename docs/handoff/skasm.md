@@ -1,48 +1,47 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-06 09:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-06 14:57 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-06 13:11 RESUME HERE (newest; replaces the 12-06 12:11 block).
-  LANDED today: 9082bcbab2 intersect, 8ac816568a polygon (polygon row: tick pg164-ipoly-delete-side + -cpoly-drag-corner).
-  QUEUED: 0d5c5c94 picks (worktree skasm-picks). After it lands: remove skasm-picks + vibex9 ~/agents/skasm-picks; tick
-  SKETCH-CONSTRAINT-PICKS parts + TAKES-CENTER-ARC-SHOW-CONSTRAINTS.
-  QUEUED: c50ba849 skasm-surf (CONSTRAINED-SURFACE-DEVIATION: kernel surfacing.rs fit_thin_plate refits misses until
-  dev <= tol/10, cs105-limit < 1e-6 m; SWEEP-L-PATH sw93-chain: features.cpp op_sweep_mitred_lines takes open paths,
-  fails when a segment's two cuts cross inside the profile; solid_a.rs pieces() for open paths w/o keep/lock). Mac green
-  (clang); GCC only checked by the land queue. When green: tick CONSTRAINED-SURFACE-DEVIATION + sw93-chain part, remove
-  skasm-surf (+ vibex9 ~/agents/skasm-surf).
-  CONSTRUCTION skasm-cq: one commit f3862b1065 on picks 0d5c5c9471; maccq4 GREEN (sketch 230, scene 366, ops 536, psui
-  994, clippy). Lead: land.sh it once picks is on main (touch -c first), report.
-  QA ROWS worktree skasm-qa (stacked on skasm-cq, wip commit "skasm: wip qa rows"; squash after cq lands): tf203 ring turn
-  relative to the press (xf_turn_grab), om204-offset-construction (set_tool Offset drops construction_from_selection),
-  cc206-symmetric-points (two lone points: the first mirrors). Mac scene lib 367 green. Land after cq.
-  RUNNING (vibex8 slot, behind bool's gate): qa2 replay from skasm-qa (skasm-scratch/qa2.log, scenarios
-  vibex8 ~/tmp/skasm/qa2: tx199 x2, tf203 x6, us201 x6, cc206-symmetric-points, om204-offset-construction); sym3 debug
-  replay from skasm-dbg (skasm-scratch/sym3.log; DBG lines to vibex8 ~/tmp/skasm/dbg.txt, read the s44 click).
-  qa1 results (cq build, 15/29 before the session died): match om204-conic-apex-drag x2, -offset-arc-inside,
-  sp202-arc-midpoint-point, -arc3-collinear. Open: cc206-concentric-fixed-second s46 (shift-click on the fixed circle at
-  48,20 gives selection 0, live 2: the FIX glyph?), om204-offset-conic s35 focus other/none, om204-slot-spline -7.1113/-7.11,
-  sp202-arc-centre-origin s31 readout "Min dist" vs ours "Point" (arc centre + Origin in a sketch; sketch.rs
-  sketch_mixed_readout / mixed_key: find what drops the Origin), sp202-spline-end-line-end s46 (live keeps spline end
-  derivatives when its end goes coincident; ours start derivative 30.285 -> 33.70), tf203-construction-direct s46 (live
-  Transform drag from the Move square moves a construction line 10,5; ours not: rerun to see ours at s38).
-  Capture anomalies, requested in live REQUESTS.md (skasm 12-06 13:20): tf203-x-type/-y-type-neg ("0 mm" after a 2 mm
-  drag), om204-mirror-across/-across2 (circle across the line not made / not mirrored).
-  SWEEPS: sw210-intersect (ours info TOOLS_MISS_TARGETS, live none: tool = the block exactly; find the push, apply_operation
-  INTERSECT has no `before`), sw210-keep-orientation (live path field error, ours SWEEP_FAILED without field: flag "path"
-  when keep and a leg lies in the profile plane), sw210-reverse-chain (live fails too; op tab New vs ours Add), sw210-thin
-  (face wall: live error, ours ok 18000 mm3, reason unknown), sw93-thin (model gives live's warning; qa saw ok: replay),
-  SWEEP-FAILS-IN-LIVE sw93-twist-flip s27 (live BOOLEAN_NON_MANIFOLD_RESULT).
+- 12-06 14:57 RESUME HERE (newest; replaces the 12-06 13:11 block).
+  LANDED: bfcafa1457 picks (skasm-picks removed). Tick SKETCH-CONSTRAINT-PICKS parts + TAKES-CENTER-ARC-SHOW-CONSTRAINTS,
+  pg164-ipoly-delete-side + -cpoly-drag-corner (8ac816568a).
+  QUEUED 55343e3c skasm-cq (construction, one commit on main). When green: remove skasm-cq (+ vibex9 ~/agents/skasm-cq).
+  QUEUED 22c2129e skasm-surf (folds c50ba849): surface fit; sweep L of edges; Keep profile orientation with a path line in
+  the profile plane fails at "path" (sw210-keep-orientation); Intersect leaving the part whole shows no miss bubble
+  (behaviors.rs tool_missed bubble REMOVE only; live mi54: bubble is Remove-only) (sw210-intersect); sw210-reverse-chain is
+  covered by the L-path fix. Mac green. When green: tick CONSTRAINED-SURFACE-DEVIATION, sw93-chain, SWEEP-210 parts
+  (intersect, keep-orientation, reverse-chain); remove skasm-surf (+ vibex9 ~/agents/skasm-surf).
+  QA ROWS worktree skasm-qa = cq + wip commits (squash after cq lands: rebase --onto origin/main 55343e3cda-equivalent,
+  check diff --stat, Mac tests, land.sh). In it: tf203 ring 5 deg steps + xf_turn_grab (rect-rotate, ring-type);
+  Transform drops ties to unmoved (drop_ties_to_unmoved: dim-origin, origin-coincident); om204-offset-construction;
+  cc206-symmetric-points; sp202-arc-centre-origin (menus.rs model_picks keeps an Origin clicked in graphics =
+  ed.model_selection); new Sketch ignores a listed sketch's regions (tx199-bold-stored); scenario tx199-font-roboto step 16
+  = dropdown pick Roboto (live set it by script); cn163-sym-lines s44: sketch_pick_at gives a curve's end way to its own
+  curve past 8.5 px (live hover-pick-1120). Mac green: scene sketch_mode 334, psui origin/measure/transform/preselect/
+  reach 267/hover/corner, new tests a_transform_drops_the_ties_to_what_it_left, a_click_on_a_line_past_its_ends_reach_
+  takes_the_line, transform_ring_turns_by_the_sweep_from_the_press (3.7 deg -> 5).
+  RUNNING: qa3 replay on vibex8 from skasm-qa (skasm-scratch/qa3.log; scenarios vibex8 ~/tmp/skasm/qa3 = tf203-dim-origin,
+  -origin-coincident, -rect-rotate, -ring-type, -construction-direct, tx199-bold-stored, -font-roboto, sp202-arc-centre-
+  origin, om204-offset-conic, cc206-concentric-fixed-second). Note: the bg task dies at session end; rerun if no UIPRDONE.
+  qa2 (14:0x): 4/16 match (cc206-symmetric-points, om204-offset-construction, us201-q-then-face, us201-undo-q).
+  NEXT: sw210-thin is OURS' BUG (lead 14:5x, live REQUESTS answer: "Failed to thicken swept body, check thickness": the
+  inward 5 mm walls of the 10 mm face meet; ours builds a wall). Fix thin sweep to fail as live (solid_a.rs thin branch,
+  thin_profiles_sided / thicken), T1 in oracle_p1 next to sweep_along_an_l_of_edges_as_live. Then sw93-twist-flip (live
+  BOOLEAN_NON_MANIFOLD_RESULT, ours ok: check our result is manifold; if valid, decision to lead as live shortcoming),
+  sw93-thin warning (replay), sp202-spline-end-line-end, om204-slot-spline, cc206-concentric-fixed-second, om204-offset-conic.
+  Parked with live requests: tf203-x-type/-y-type-neg, om204-mirror-across (13:20 block); us201-tangent-circle (used
+  line's midpoint woke), us201-copy-paste (pasted used line doesn't follow), us201-extend-to-used (no line in live) (14:23
+  block). us201-construction-dim s72 focus none/other not looked at.
   POLYGON row left: pg164 ipoly drags (parked), pg164-ell-drag-rim / -ell-trim, ea167, dt157-aligned-rect-drag.
-  Gotchas: local bg tasks die at 2 h incl. slot wait AND at session end (qa1/sym3/surf2 died 12:5x). Never soft-reset a
-  worktree onto a newer origin/main without rebasing first (nearly reverted 28k lines 13:00; reflog saved it).
-  Worktrees: skasm-picks, skasm-cq, skasm-qa, skasm-surf, skasm-dbg (debug, remove after sym3), skasm-handoff, skasm-mac.
-  Host dirs: vibex9 ~/tmp/skasm/{cq2,int1,picks1,use1,sym2}, vibex8 ~/tmp/skasm/{use1,cq1,cq3,trim2,qa1,qa2,sym2}.
+  Gotchas: local bg tasks die at 2 h incl. slot wait AND at session end. Never soft-reset onto a newer origin/main without
+  rebasing first. pgrep -f wait loops match themselves. Mac grep: drop "noshape-kernel@" lines before head.
+  Worktrees: skasm-cq, skasm-qa, skasm-surf, skasm-handoff, skasm-mac. Host dirs: vibex8 ~/tmp/skasm/{cq1,qa3,uip-qa3};
+  Mac scripts skasm-scratch/bin/macqa*.sh, macsw*.sh.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
