@@ -1497,6 +1497,8 @@ each display from the right-click to the menu's first frame. Evidence live/feel/
 |---|---|---|
 | 3 px under the button, centred on it; expanded 400 px wide, centred, the same top, clamped only at the page edge; no image; stays while hovered | = | chrome matrix "tooltip / under its tool, centred; 400 px expanded; stays while hovered" |
 | A clicked tool's tooltip: kept while pressed (80 / 600 ms), gone the first frame after the release, no fade (live dialog-tip-1119 B; qa TOOLBAR-TOOLTIP-AFTER-CLICK) | = (was: still shown 1.5 s later over the dialog) | chrome matrix "tooltip / kept while pressed, gone at the release" |
+| The expansion counts from the first show: Extrude hovered 300 ms (title alone), 1 s away, 800 ms back: expanded; the caret starts the clock without a tooltip (live tt409-short-hover, tb408-hover-caret) | = (was: restarted at each show) | chrome matrix "tooltip / expansion counts from the first show" |
+| A dialog's number field: "Depth: 25 mm" on hover, its value as typed (live tt409-dialog-field) | = (was: only for a converted value) | feedback_feel_tests::a_number_field_shows_its_label_and_value_on_hover |
 
 ### pick-constants (live's client code: pick and snap tolerances, 11-18 02:39)
 

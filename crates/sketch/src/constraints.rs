@@ -241,12 +241,14 @@ impl ConstraintKind {
 
     /// Replaces every reference to `from` by `to`.
     pub(crate) fn replace_entity(&mut self, from: EntityId, to: EntityId) {
+        self.map_entities(|x| if x == from { to } else { x });
+    }
+
+    /// Replaces every referenced entity `x` by `f(x)`, all at once (renaming one id at a time chains when the old
+    /// and new ids overlap).
+    pub(crate) fn map_entities(&mut self, f: impl Fn(EntityId) -> EntityId) {
         use ConstraintKind::*;
-        let r = |x: &mut EntityId| {
-            if *x == from {
-                *x = to
-            }
-        };
+        let r = |x: &mut EntityId| *x = f(*x);
         match self {
             Coincident { a, b }
             | Concentric { a, b }

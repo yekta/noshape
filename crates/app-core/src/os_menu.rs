@@ -255,6 +255,8 @@ pub struct OsMenu {
     on_escape: Option<EscapeHandler>,
     /// Run after Esc dismissed the menu (a drawing table cell's menu: live closes the Cell panel too).
     after_escape: Option<EscapeHandler>,
+    /// Delete closes the menu and runs this (the feature list's menu: live deletes the selection, ms416-delete-key-two).
+    on_delete: Option<EscapeHandler>,
     /// ↓ / ↑ close the menu and go to its page instead (live docs-page-gaps-1122: the documents list's selection moves).
     on_arrow: Option<ArrowHandler>,
     /// A page's dropdown (a panel's ⋯, the in-context carets): Escape leaves it open (live: the page keeps the
@@ -293,7 +295,7 @@ impl Focusable for OsMenu {
 impl OsMenu {
     pub fn build(window: &mut Window, cx: &mut App, f: impl FnOnce(Self, &mut Window, &mut Context<Self>) -> Self) -> Entity<Self> {
         bind_keys(cx);
-        cx.new(|cx| f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default() }, window, cx))
+        cx.new(|cx| f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default() }, window, cx))
     }
 
     /// Select-list style, `width` wide (the field's width).
@@ -415,6 +417,12 @@ impl OsMenu {
 
     pub fn after_escape(mut self, f: impl Fn(&mut Window, &mut App) + 'static) -> Self {
         self.after_escape = Some(Rc::new(f));
+        self
+    }
+
+    /// See `on_delete`.
+    pub fn on_delete_key(mut self, f: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_delete = Some(Rc::new(f));
         self
     }
 
@@ -914,6 +922,12 @@ impl Render for OsMenu {
             .on_action(cx.listener(|this, _: &MenuUp, window, cx| this.arrow(-1, window, cx)))
             .on_action(cx.listener(|this, _: &MenuRight, window, cx| this.open_into_submenu(window, cx)))
             .on_action(cx.listener(|this, _: &MenuConfirm, window, cx| this.confirm(window, cx)))
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
+                let Some(f) = this.on_delete.clone().filter(|_| matches!(ev.keystroke.key.as_str(), "delete" | "backspace")) else { return };
+                this.dismiss(window, cx);
+                f(window, cx);
+                cx.stop_propagation();
+            }))
             // Esc closes the menu, like Onshape; Left leaves a submenu.
             .on_action(cx.listener(|this, _: &MenuDismiss, window, cx| match this.on_escape.take() {
                 Some(f) => f(window, cx),

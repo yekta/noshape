@@ -2549,10 +2549,19 @@ impl PartStudioView {
         if press && let Some(a) = &mut self.ui.appearance_edit {
             a.faces_left = Some(appearance::FacesLeft::Graphics);
         }
+        // Mass properties: a press in the graphics takes the keyboard from its field (live mp410-face-tab s9).
+        if press && self.show_mass {
+            self.ui.mass_keyboard_left = true;
+        }
         if let (ViewportEvent::ToolDown { .. } | ViewportEvent::ToolDrag { .. }, Some(e)) = (ev, &mut self.edit) {
             e.history.dragging = true;
         }
         self.dispatch_viewport_event(vp, ev, window, cx);
+        // Parts picked in the graphics leave "Parts to measure" without the keyboard; only a list click gives it
+        // (live mp410-pick-graphics s7, mass-properties-add-part s4).
+        if self.show_mass && matches!(ev, ViewportEvent::Click { .. } | ViewportEvent::BoxSelect { .. }) {
+            self.ui.mass_graphics_selection = self.selection.clone();
+        }
         if matches!(ev, ViewportEvent::Click { .. } | ViewportEvent::BoxSelect { .. }) {
             self.appearance_takes_picks(cx);
         }
@@ -3140,13 +3149,16 @@ impl PartStudioView {
                             self.pick_body(b, cx);
                         }
                     }
-                    // A part face double-clicked: its second click deselects it as a click does, and the face's feature
-                    // and that feature's sketch stay lit in the list (live 1957 (4), behaviours 4644); a face of a
-                    // feature made from no sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face).
+                    // A part face double-clicked: its second click deselects it as a click does but never selects it
+                    // (live dc411-face-click-dbl: selected before, none after), and the face's feature and that feature's
+                    // sketch stay lit in the list (live 1957 (4), behaviours 4644); a face of a feature made from no
+                    // sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face).
                     Some(t) if dbl && t.kind == PickKind::Face && !self.show_mass && self.sketch.is_none() => {
                         let made = self.creating_feature(&t.reference, cx);
                         let sketch = made.and_then(|f| self.studio(cx).and_then(|s| s.feature(f).and_then(|g| noshape_model::interaction::source_sketch(&s.features, g))));
-                        self.pick(t, cx);
+                        if self.selection.contains(&t.reference) {
+                            self.pick(t, cx);
+                        }
                         self.ui.dblclick_related = sketch.map(|sk| (made.into_iter().chain([sk]).collect(), self.selection.clone()));
                         self.refresh_scene(false, cx);
                         cx.notify();
@@ -4519,6 +4531,11 @@ impl PartStudioView {
             main,
             crate::ui::tool_caret(SharedString::from(format!("tbm-{id}")), cx)
                     .when(in_menu, crate::ui::search_highlight)
+                    .on_hover(move |on, _, cx| {
+                        if *on {
+                            crate::ui::start_tip_clock(&tool_tooltip(ty).into(), cx);
+                        }
+                    })
                     .dropdown_menu(move |mut menu, window, _| {
                         // Onshape: the dropdown lists every tool of the group
                         // (the face included), 180 px wide, with shortcut chips; under the group's left edge, not
@@ -6262,6 +6279,9 @@ impl PartStudioView {
     /// appearance item. On a new folder holding them (`folder`; live ui-parity folder-rclick-menu) it has no Add
     /// selection to folder…, and the folder's Expand / Collapse follow Clear selection.
     fn selection_feature_menu(view: &Entity<Self>, clicked: FeatureId, targets: Vec<FeatureId>, folder: Option<u32>, menu: crate::os_menu::OsMenu, window: &mut Window, cx: &mut Context<crate::os_menu::OsMenu>) -> crate::os_menu::OsMenu {
+        // Delete with the menu open deletes the selection (live ms416-delete-key-two: Extrude 1, not the ctrl-clicked row).
+        let v = view.clone();
+        let menu = menu.on_delete_key(move |w, cx| v.update(cx, |this, cx| this.on_delete(&DeleteSelection, w, cx)));
         let item = |label: &str, f: ViewAction| {
             let v = view.clone();
             crate::os_menu::OsMenuItem::new(label.to_string()).on_click(move |_, w, cx| v.update(cx, |this, cx| f(this, w, cx)))
@@ -6288,11 +6308,12 @@ impl PartStudioView {
             Some(id) => view.read(cx).ui.selected_folder == Some(id),
             None => view.read(cx).selected_features.contains(&clicked),
         };
-        let (sketches_shown, other_sketches, planes, sketch_swatch) = {
+        let (sketches_shown, other_sketches, other_hidden, planes, sketch_swatch) = {
             let this = view.read(cx);
             (
                 this.display.sketches.iter().any(|s| sketches.contains(&s.feature) && !s.hidden),
                 this.display.sketches.iter().any(|s| !sketches.contains(&s.feature)),
+                this.display.sketches.iter().any(|s| !sketches.contains(&s.feature) && s.hidden),
                 others.iter().any(|f| this.display.planes.iter().any(|p| p.reference == Reference::FeaturePlane(*f))),
                 sketches.first().map(|s| this.sketch_swatch(*s, cx)),
             )
@@ -6323,14 +6344,14 @@ impl PartStudioView {
             // Sketches alone: Hide them, or Show them and Show all sketches (live feel/featurelist.json "two_sketches").
             let refs: Vec<Reference> = sketches.iter().map(|f| Reference::Feature(*f)).collect();
             m = m.item(item(if sketches_shown { "Hide" } else { "Show" }, Box::new(move |this, _, cx| this.set_visibility(&refs, sketches_shown, cx))));
-            if !sketches_shown {
+            // (Only with a hidden sketch besides them: live ms416-related-sketches, both sketches: Show alone.)
+            if !sketches_shown && other_hidden {
                 m = m.item(item("Show all sketches", Box::new(|this, _, cx| this.show_all_sketches(cx))));
             }
-        } else if let Some(&keep) = sketches.first().filter(|_| sketches_shown || clicked_selected || other_sketches) {
-            // Sketches with other features: Hide other / all sketches; for hidden sketches only when the right-clicked
-            // row is selected itself (live feel/featurelist.json "sketch_and_feature"; not on an unselected row:
-            // ui-parity feature-row-rclick-other-selected, feature-row-mod-click-toggle, folder-rclick-menu) or the
-            // studio has other sketches, hidden too (live fl364-row-ctrl-two: Sketch 2 of three).
+        } else if let Some(&keep) = sketches.first().filter(|_| sketches_shown || (folder.is_some() && clicked_selected) || other_sketches) {
+            // Sketches with other features: Hide other / all sketches; for hidden sketches only when the studio has
+            // other sketches, hidden too (live fl364-row-ctrl-two: Sketch 2 of three; not cp415-feature-menu-two, its
+            // only sketch hidden, both rows selected), or on a selected folder's row (live list-1119 p6).
             m = m.item(item("Hide other sketches", Box::new(move |this, _, cx| this.hide_sketches(Some(keep), cx)))).item(item("Hide all sketches", Box::new(|this, _, cx| this.hide_sketches(None, cx))));
         }
         if !sketches.is_empty() || planes {
@@ -7262,8 +7283,9 @@ impl PartStudioView {
                 this.ui.row_early_press = early.then_some(id);
             }))
             .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
-                // A click that closed a right-click menu does nothing else (live ui-parity feature-row-mod-click-toggle).
-                if crate::os_menu::click_closed_menu(ev, cx) {
+                // A click that closed a right-click menu does nothing else (live ui-parity feature-row-mod-click-toggle),
+                // a Ctrl+click neither (live ms416-ctrl-toggle s12: Extrude 1 stays selected, no menu).
+                if crate::os_menu::click_closed_menu(ev, cx) || matches!(ev, ClickEvent::Mouse(m) if crate::os_menu::ctrl_press_closed_menu(m.down.position, cx)) {
                     return;
                 }
                 // Configure features: the clicked feature opens with its

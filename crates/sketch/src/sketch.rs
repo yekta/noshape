@@ -486,11 +486,7 @@ impl Sketch {
         for e in other.entities.values().filter(|e| e.kind() != EntityKind::Point && e.handle_of.is_none()) {
             let mut g = e.geometry.clone();
             let mut probe = Entity { id: e.id, geometry: g.clone(), construction: e.construction, external: false, reference_only: false, handle_of: None, held_direction: None, clockwise: false, use_copy: false, image_box: false };
-            for p in e.point_refs() {
-                if let Some(n) = map.get(&p) {
-                    probe.replace_point(p, *n);
-                }
-            }
+            probe.map_points(|p| map.get(&p).copied().unwrap_or(p));
             g = probe.geometry;
             if let Ok(id) = self.add_entity(g, e.construction, false) {
                 if let Some(n) = self.entities.get_mut(&id) {
@@ -514,9 +510,7 @@ impl Sketch {
             if k.entities().iter().any(|e| !map.contains_key(e)) {
                 continue;
             }
-            for (from, to) in &map {
-                k.replace_entity(*from, *to);
-            }
+            k.map_entities(|e| map[&e]);
             // A fix re-anchors at the pasted position.
             let added = if let ConstraintKind::Fix { .. } = k { self.add_constraint(k) } else { self.add_constraint_ext(k, c.driving) };
             if let Ok(id) = added {

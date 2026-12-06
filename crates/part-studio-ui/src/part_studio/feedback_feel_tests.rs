@@ -64,6 +64,15 @@ fn an_empty_text_field_shows_its_label_on_hover(cx: &mut TestAppContext) {
     assert_eq!(hover_tooltip(cx, window, "numf-additionalColumns.0.header").as_deref(), Some("Header:"));
 }
 
+/// Live tt409-dialog-field s5: a number field shows "Depth: 25 mm" on hover, its value as typed.
+#[gpui::test]
+fn a_number_field_shows_its_label_and_value_on_hover(cx: &mut TestAppContext) {
+    let (window, view) = start(cx, "fb-number-field-tip", starts()["block"].clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(hover_tooltip(cx, window, "numf-depth").as_deref(), Some("Depth: 25 mm"));
+}
+
 fn feature_id(cx: &mut TestAppContext, view: &Entity<PartStudioView>, name: &str) -> noshape_model::FeatureId {
     cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == name).unwrap().id)
 }

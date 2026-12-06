@@ -1830,13 +1830,6 @@ impl PartStudioView {
                         self.linger_glyphs(old, cx);
                     }
                     self.update_use_preview();
-                    // A paste following the pointer stays the paste's one undo step.
-                    if out.changed
-                        && self.sketch.as_ref().is_some_and(|s| s.paste_follow.is_some())
-                        && let Some(e) = &mut self.edit
-                    {
-                        e.history.absorb = true;
-                    }
                     self.apply_outcome(out, window, cx);
                 }
                 if was_shift != shift {
@@ -7078,14 +7071,11 @@ impl PartStudioView {
         cx.notify();
     }
 
-    /// `follow`: Ctrl+V's copy follows the pointer until a click (live R6); the menu's stays where it lands, with the
-    /// Transform tool on it (live uip sketch-entity-copy-paste: a click on it keeps the tool and the pick).
-    fn paste_sketch_entities(&mut self, follow: bool, window: &mut Window, cx: &mut Context<Self>) {
+    /// Ctrl+V's and the menu's copy stay where they land, with the Transform tool on them (live cp415-paste-twice,
+    /// uip sketch-entity-copy-paste: a click on it keeps the tool and the pick).
+    fn paste_sketch_entities(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) else { return };
         if self.with_sketch(cx, |ed, data| ed.paste_clipboard(data, &text)) == Some(true) {
-            if !follow && let Some(ed) = self.sketch.as_mut() {
-                ed.paste_follow = None;
-            }
             self.regen_sync(window, cx);
         }
         cx.notify();
@@ -7427,7 +7417,7 @@ impl PartStudioView {
             if let Some(r) = plane_ref.clone().filter(|_| n == 0) {
                 let (rh, ro, rs, rz, rn, rf) = (r.clone(), r.clone(), r.clone(), r.clone(), r.clone(), r);
                 if has_clip {
-                    m = m.item(item("Paste sketch entities", Box::new(|this, w, cx| this.paste_sketch_entities(false, w, cx))));
+                    m = m.item(item("Paste sketch entities", Box::new(|this, w, cx| this.paste_sketch_entities(w, cx))));
                 }
                 m = m
                     .item(item(&format!("Hide {plane_name}"), Box::new(move |this, _, cx| {
@@ -7480,7 +7470,7 @@ impl PartStudioView {
             }
             if only_endpoints {
                 if has_clip {
-                    m = m.item(item("Paste sketch entities", Box::new(|this, w, cx| this.paste_sketch_entities(false, w, cx))));
+                    m = m.item(item("Paste sketch entities", Box::new(|this, w, cx| this.paste_sketch_entities(w, cx))));
                 }
             } else if is_text {
             } else if n > 0 {
@@ -7497,7 +7487,7 @@ impl PartStudioView {
                     }
                 })));
                 if has_clip {
-                    m = m.item(item("Paste sketch entities", Box::new(|this, w, cx| this.paste_sketch_entities(false, w, cx))));
+                    m = m.item(item("Paste sketch entities", Box::new(|this, w, cx| this.paste_sketch_entities(w, cx))));
                 }
                 if !tool_active {
                     m = m.item(item("Transform sketch entities", Box::new(|this, _, cx| this.set_tool(Tool::Transform, cx))));
@@ -7517,7 +7507,7 @@ impl PartStudioView {
                 })));
             }
             if has_clip && n == 0 {
-                m = m.item(item("Paste sketch entities", Box::new(|this, w, cx| this.paste_sketch_entities(false, w, cx))));
+                m = m.item(item("Paste sketch entities", Box::new(|this, w, cx| this.paste_sketch_entities(w, cx))));
             }
             // Live (behaviours "qa4 round 5 s5 driven dims", a selected line,
             // SK-LINE-MENU): Construction | Extrude…, Revolve… | Hide other
@@ -7848,7 +7838,7 @@ impl PartStudioView {
                 cx.stop_propagation();
             }))
             .capture_action(cx.listener(|this, _: &Paste, window, cx| {
-                this.paste_sketch_entities(true, window, cx);
+                this.paste_sketch_entities(window, cx);
                 cx.stop_propagation();
             }))
             .on_action(cx.listener(|this, _: &SketchLine, _, cx| this.set_tool(Tool::Line, cx)))

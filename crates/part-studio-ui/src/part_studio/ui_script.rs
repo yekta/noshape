@@ -316,9 +316,9 @@ impl PartStudioView {
         // The dialog the focused field is in (live `focus.dialog`; the Create variable popup stands for its dialog).
         let mut focus = focus;
         // Mass properties' Face tab: its faces field has the keyboard (live ui-parity mass-properties-face-tab).
-        if focus["kind"] == "none" && self.show_mass && self.ui.mass_faces && !self.ui.mass_ref_active {
+        if focus["kind"] == "none" && self.show_mass && self.ui.mass_faces && !self.ui.mass_ref_active && !self.ui.mass_keyboard_left {
             focus = json!({ "kind": "field", "label": "Faces to measure", "dialog": "Mass and section properties" });
-        } else if focus["kind"] == "none" && self.show_mass && !self.ui.mass_ref_active && self.selection != self.ui.mass_opened_with {
+        } else if focus["kind"] == "none" && self.show_mass && !self.ui.mass_ref_active && self.selection != self.ui.mass_graphics_selection {
             focus = json!({ "kind": "field", "label": "Parts to measure", "dialog": "Mass and section properties" });
         }
         if in_dialog.is_some() {

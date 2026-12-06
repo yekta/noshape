@@ -473,7 +473,9 @@ impl PartStudioView {
                         .border_1()
                         .border_color(gpui_kit::rgb(0xd7d7d7))
                         .cursor_pointer()
-                        .child(div().flex_1().truncate().text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).child(picked.as_ref().map(|e| e.name.clone()).unwrap_or_else(|| "- None -".into())))
+                        // Live's select box is also "Select box activate" (mp410-material s5: a click opens the list, the
+                        // search keeps the keyboard).
+                        .child(crate::ui_script::mark(div().flex_1().truncate().text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)), || "button:Select box activate".into()).child(picked.as_ref().map(|e| e.name.clone()).unwrap_or_else(|| "- None -".into())))
                         // Live (assign-material-01): Onshape's 8 x 4 select caret, as in os_select.
                         .child(crate::ui::glyph("drawing-tool-caret", 12., pal.text))
                         // Closed, the search stays in the tree, unseen, keeping the keyboard after a pick (live

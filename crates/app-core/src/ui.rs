@@ -361,9 +361,10 @@ const VERSION_TIP_W: f32 = 300.;
 
 impl Render for RichTooltip {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // Live's recorder reads the whole tooltip, title then description (fs-co-complete-off, fs-ps-ws-feature-tooltip).
+        // Live's recorder reads the whole tooltip, title then description once expanded (fs-co-complete-off; tt409-short-hover
+        // s2: the title alone before).
         if crate::ui_script::active() {
-            let text = if self.description.is_empty() { self.title.to_string() } else { format!("{} {}", self.title, self.description) };
+            let text = if self.description.is_empty() || !self.expanded { self.title.to_string() } else { format!("{} {}", self.title, self.description) };
             crate::ui_script::note_tooltip(&text);
         }
         let pal = p();
@@ -460,6 +461,31 @@ pub fn tool_description(text: &str) -> Div {
     }))
 }
 
+/// When each toolbar tooltip (by title) first showed: its expansion counts from then, the pointer gone or not. Once
+/// expanded, the next show starts again.
+#[derive(Default)]
+struct TipFirstShown(std::collections::HashMap<SharedString, std::time::Instant>);
+
+impl Global for TipFirstShown {}
+
+/// How long until a toolbar tooltip expands: [`TOOLTIP_EXPAND_DELAY`] from its first show, which leaving doesn't reset (live
+/// tt409-short-hover: 300 ms, 1 s away, then 800 ms back: expanded).
+fn expand_left(title: &SharedString, cx: &mut App) -> std::time::Duration {
+    let now = cx.background_executor().now();
+    let first = *cx.default_global::<TipFirstShown>().0.entry(title.clone()).or_insert(now);
+    TOOLTIP_EXPAND_DELAY.saturating_sub(now.saturating_duration_since(first))
+}
+
+/// The pointer on a part of a tool that shows no tooltip (its caret): the tool's tooltip clock starts all the same
+/// (live tb408-hover-caret: the caret 1.5 s, then the tool 1.2 s: expanded).
+pub fn start_tip_clock(title: &SharedString, cx: &mut App) {
+    expand_left(title, cx);
+}
+
+fn reset_tip_clock(title: &SharedString, cx: &mut App) {
+    cx.default_global::<TipFirstShown>().0.remove(title);
+}
+
 /// Tooltip closure for a toolbar tool (see [`RichTooltip`]); `anchor` holds
 /// the tool's last painted bounds.
 pub fn rich_tooltip(title: impl Into<SharedString>, description: impl Into<SharedString>, anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>>) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
@@ -467,18 +493,23 @@ pub fn rich_tooltip(title: impl Into<SharedString>, description: impl Into<Share
     let description: SharedString = description.into();
     move |_, cx| {
         let anchor = anchor.get();
+        let left = expand_left(&title, cx);
+        if left.is_zero() {
+            reset_tip_clock(&title, cx);
+        }
         let view = cx.new(|cx| {
-            if !description.is_empty() {
+            if !description.is_empty() && !left.is_zero() {
                 cx.spawn(async move |this: WeakEntity<RichTooltip>, cx| {
-                    cx.background_executor().timer(TOOLTIP_EXPAND_DELAY).await;
+                    cx.background_executor().timer(left).await;
                     let _ = this.update(cx, |t, cx| {
                         t.expanded = true;
+                        reset_tip_clock(&t.title, cx);
                         cx.notify();
                     });
                 })
                 .detach();
             }
-            RichTooltip { title: title.clone(), description: description.clone(), expanded: false, anchor, width: Default::default(), beside: false, body: None }
+            RichTooltip { title: title.clone(), description: description.clone(), expanded: left.is_zero(), anchor, width: Default::default(), beside: false, body: None }
         });
         view.into()
     }

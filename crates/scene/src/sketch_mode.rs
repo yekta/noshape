@@ -838,9 +838,6 @@ pub struct SketchEditor {
     pub pattern_center: DVec2,
     /// Transform: the triad was dragged away from the selection's center.
     xf_center_pinned: bool,
-    /// A paste follows the pointer (live feel round 2 R6): where the pointer last moved the copy to; the next click
-    /// places it and leaves the tool.
-    pub paste_follow: Option<DVec2>,
     /// The last paste's entities: while exactly they are selected the readout is their total length (live sk39-paste-*).
     pasted: Vec<EntityId>,
     pub xf_offset: DVec2,
@@ -1764,7 +1761,6 @@ impl SketchEditor {
             circular_angle: -TAU,
             pattern_center: DVec2::ZERO,
             xf_center_pinned: false,
-            paste_follow: None,
             pasted: Vec::new(),
             xf_offset: DVec2::ZERO,
             xf_angle: 0.0,
@@ -1906,7 +1902,6 @@ impl SketchEditor {
         self.editing_text = None;
         self.text_expression = false;
         self.xf_center_pinned = false;
-        self.paste_follow = None;
         self.pending_text = None;
         self.text_clicks.clear();
         self.slot_session = None;
@@ -2555,9 +2550,6 @@ impl SketchEditor {
     }
 
     pub fn pointer_move(&mut self, data: &mut SketchData, p: DVec2, shift: bool, alt: bool) -> EditOutcome {
-        if let Some(at) = self.paste_follow.filter(|_| self.tool == Tool::Transform) {
-            return self.move_paste(data, p - at, p);
-        }
         // Polygon side count from the pointer's distance to the centre: one side per tenth of the 2nd click's radius
         // out, one less in, rounded (live behaviours "skasm (2026-10-27) sketch polygon side count" at r 109 px, and
         // sk39-polygon-default-after s18 at r 36 px: 44 sides).
@@ -3098,12 +3090,6 @@ impl SketchEditor {
         }
         self.cursor = Some(p);
         self.pointer_rests = false;
-        // A following paste is placed where it is, and the tool ends (live feel round 2 R6: tool off, nothing selected).
-        if self.paste_follow.is_some() && self.tool == Tool::Transform {
-            self.selection.clear();
-            self.set_tool(Tool::Select);
-            return EditOutcome::redraw();
-        }
         // A dimension being placed takes the press (live: ui-parity
         // sketch-dimension-edit, its value over the line's Horizontal glyph),
         // and so does a drawing tool (live ui-parity revolve-dialog-axis: a
@@ -7493,26 +7479,8 @@ impl SketchEditor {
         self.pasted = pasted;
         // The Transform triad on the copy (qa: it stayed on the original).
         self.follow_transform_selection(&data.sketch);
-        self.paste_follow = self.cursor.filter(|_| !b.is_empty());
         self.message = None;
         true
-    }
-
-    /// Moves a following paste by `d`, the pointer now at `p`.
-    fn move_paste(&mut self, data: &mut SketchData, d: DVec2, p: DVec2) -> EditOutcome {
-        self.cursor = Some(p);
-        if d.length() < 1e-12 {
-            return EditOutcome::none();
-        }
-        let ids: Vec<EntityId> = self.selection.iter().copied().filter(|e| data.sketch.entity(*e).is_some()).collect();
-        if ids.is_empty() || data.sketch.transform(&ids, Transform::Translate(d)).is_err() {
-            self.paste_follow = None;
-            return EditOutcome::none();
-        }
-        data.sketch.solve();
-        self.paste_follow = Some(p);
-        self.follow_transform_selection(&data.sketch);
-        EditOutcome::changed()
     }
 
     /// Paste sketch entities (copied with [`Sketch::extract`]) moved by
@@ -19132,30 +19100,30 @@ mod tests {
         assert_eq!(exprs, ["30 mm", "30 mm"]);
     }
 
-    /// Live (feel round 2 R6, cov2-copypaste): the pasted copy follows the pointer, its triad with it; a click
-    /// places it where it is and leaves the tool with nothing selected.
+    /// Live cp415-dim-line-to-sketch2 s49: a horizontal dimensioned line copied alone and pasted into another sketch
+    /// keeps its Horizontal and its dimension. (Its ids there overlap the copied ones: renaming one id at a time
+    /// chained them onto the wrong entities.)
     #[test]
-    fn a_paste_follows_the_pointer_until_a_click() {
+    fn a_line_pasted_into_another_sketch_keeps_its_horizontal() {
         let (mut ed, mut d) = editor(Tool::Select);
+        d.sketch.add_point(v(0.05, 0.05));
         let l = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+        let dim = d.sketch.add_constraint(ConstraintKind::Length { curve: l, value: 0.03 }).unwrap();
+        d.dimension_exprs.insert(dim.0, ExprValue::new("30 mm"));
         ed.selection = vec![l];
         let clip = ed.copy_selection(&d).unwrap();
-        ed.pointer_move(&mut d, v(0.015, 0.0), false, false);
-        assert!(ed.paste_clipboard(&mut d, &clip));
-        let copy = ed.selection[0];
-        let mid = |d: &SketchData| d.sketch.curve(copy).map(|c| (c.start_point() + c.end_point()) * 0.5).unwrap();
-        assert!(ed.pointer_move(&mut d, v(0.04, 0.03), false, false).changed);
-        assert!((mid(&d) - v(0.04, 0.03)).length() < 1e-9, "the copy follows: {}", mid(&d));
-        assert!((ed.pattern_center - v(0.025, 0.03)).length() < 1e-9, "and its triad: {}", ed.pattern_center);
-        click(&mut ed, &mut d, v(0.04, 0.03));
-        assert_eq!((ed.tool, ed.selection.len(), count(&d, EntityKind::Line)), (Tool::Select, 0, 2));
-        assert!((mid(&d) - v(0.04, 0.03)).length() < 1e-9);
-        assert!(!ed.pointer_move(&mut d, v(0.06, 0.01), false, false).changed, "placed: it stays");
-        assert!((d.sketch.curve(l).unwrap().start_point() - v(0.0, 0.0)).length() < 1e-12, "the original never moves");
+        let (mut ed2, mut d2) = editor(Tool::Select);
+        ed2.pointer_move(&mut d2, v(0.01, 0.02), false, false);
+        assert!(ed2.paste_clipboard(&mut d2, &clip));
+        let kinds: Vec<String> = d2.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{']).next().unwrap_or("").to_string()).collect();
+        assert_eq!(kinds, ["Horizontal", "Length"]);
+        let exprs: Vec<String> = d2.sketch.constraints().filter_map(|c| d2.dimension_exprs.get(&c.id.0)).map(|e| e.text.clone()).collect();
+        assert_eq!(exprs, ["30 mm"]);
     }
 
-    /// Live uip sketch-entity-copy-paste: a copy pasted from the menu stays where it lands; a click on it keeps it
-    /// selected and the Transform tool on.
+    /// Live uip sketch-entity-copy-paste, cp415-paste-twice: a pasted copy (the menu's or Ctrl+V) stays where it lands,
+    /// the pointer moving on; a click on it keeps it selected and the Transform tool on.
     #[test]
     fn a_menu_paste_stays_and_a_click_on_it_keeps_the_tool() {
         let (mut ed, mut d) = editor(Tool::Select);
@@ -19164,7 +19132,6 @@ mod tests {
         let clip = ed.copy_selection(&d).unwrap();
         ed.pointer_move(&mut d, v(0.015, 0.02), false, false);
         assert!(ed.paste_clipboard(&mut d, &clip));
-        ed.paste_follow = None;
         let copy = ed.selection[0];
         let mid = |d: &SketchData| d.sketch.curve(copy).map(|c| (c.start_point() + c.end_point()) * 0.5).unwrap();
         assert!(!ed.pointer_move(&mut d, v(0.04, 0.03), false, false).changed, "it doesn't follow");

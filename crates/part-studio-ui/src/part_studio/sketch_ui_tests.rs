@@ -6489,7 +6489,8 @@ fn a_face_double_clicked_shows_its_features_sketch(cx: &mut TestAppContext) {
     // Live2 11-17 sel-feel 2: after the double-click an empty click clears the related rows and the sketch.
     at.set(at.get() + std::time::Duration::from_millis(200));
     click_at(cx, pick);
-    assert_eq!((shown(cx), related(cx)), (1, 2), "double-clicked again");
+    // (Its first click took the selected face out; the second doesn't bring it back: live dc411-face-click-dbl.)
+    assert_eq!((shown(cx), related(cx), cx.update(|cx| view.read(cx).selection.len())), (1, 2, 0), "double-clicked again: sketch, related rows, selection");
     at.set(at.get() + std::time::Duration::from_millis(800));
     click_at(cx, None);
     assert_eq!((shown(cx), related(cx), cx.update(|cx| view.read(cx).selection.len())), (0, 0, 0), "after an empty click: no sketch, no related row");

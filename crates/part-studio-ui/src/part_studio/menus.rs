@@ -2166,6 +2166,7 @@ impl PartStudioView {
                             this.refresh_scene(false, cx);
                         }
                         this.ui.mass_faces = faces;
+                        this.ui.mass_keyboard_left = false;
                         cx.notify();
                     }))
             };
@@ -3088,10 +3089,12 @@ impl PartStudioView {
         }
         self.show_mass = show;
         self.ui.mass_opened_with = self.selection.clone();
+        self.ui.mass_graphics_selection = self.selection.clone();
         self.ui.mass_shown = None;
         // Show calculation variance isn't kept (live: reopened, it's unticked).
         self.ui.mass_variance = false;
         self.ui.mass_ref_active = false;
+        self.ui.mass_keyboard_left = false;
         self.ui.mass_reference = None;
         self.ui.mass_override_edit = None;
         self.ui.mass_override_input = None;

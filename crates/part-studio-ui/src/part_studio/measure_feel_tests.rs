@@ -712,6 +712,61 @@ fn a_graphics_click_takes_the_keyboard_off_measures_field(cx: &mut TestAppContex
     assert_eq!(got, ["field", "none", "field"], "focus: after [, a face click, [ [");
 }
 
+/// Live mp410-face-tab s5-s9, mp410-pick-graphics s7, mp410-two-parts s7: Mass properties' Face tab gives its field the
+/// keyboard and a face clicked in the graphics takes it off; on the Part tab a part picked in the graphics leaves none
+/// focused, one clicked in the list gives "Parts to measure" the keyboard.
+#[gpui::test]
+fn a_graphics_click_takes_the_keyboard_off_mass_properties(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "mass-focus", 1.0);
+    let p1 = b.reference(cx, E::Part("Part 1")).unwrap();
+    let top = b.reference(cx, TOP).unwrap();
+    let focus = |cx: &mut TestAppContext| {
+        draw(cx, b.window);
+        let s = cx.update_window(b.window, |_, w, cx| b.view.read(cx).ui_state(w, cx)).unwrap();
+        format!("{} {}", s["focus"]["kind"].as_str().unwrap_or(""), s["focus"]["label"].as_str().unwrap_or("")).trim().to_string()
+    };
+    let click_top = |cx: &mut TestAppContext| {
+        cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| {
+            let pick = v.built.as_ref().and_then(|bt| bt.picks.ids_for(&top).first().copied());
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position: glam::DVec2::new(500., 300.), modifiers: Modifiers::default() }, w, cx);
+        }))
+        .unwrap();
+    };
+    let mut got = Vec::new();
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        v.selection = vec![p1.clone()];
+        v.open_mass(cx);
+    }));
+    got.push(focus(cx));
+    // The Face tab's click.
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        v.selection.clear();
+        v.ui.mass_faces = true;
+        v.ui.mass_keyboard_left = false;
+        cx.notify();
+    }));
+    got.push(focus(cx));
+    click_top(cx);
+    got.push(focus(cx));
+    // The Part tab's click, then the top face in the graphics (its part).
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        v.selection.clear();
+        v.ui.mass_faces = false;
+        v.ui.mass_keyboard_left = false;
+        cx.notify();
+    }));
+    click_top(cx);
+    got.push(focus(cx));
+    // Part 1 clicked in the parts list.
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        v.selection = if v.selection.is_empty() { vec![p1.clone()] } else { Vec::new() };
+        cx.notify();
+    }));
+    got.push(focus(cx));
+    assert_eq!(got, ["none", "field Faces to measure", "none", "none", "field Parts to measure"], "focus: opened, Face tab, a face clicked, Part tab + a part in the graphics, a part in the list");
+}
+
 /// Live chk21-mass-face: Mass properties opened with nothing selected keeps ✓ disabled on the Face tab; opened with a
 /// part (mass-properties-two-faces), the Face tab clears it, an edit: ✓ enabled.
 #[gpui::test]

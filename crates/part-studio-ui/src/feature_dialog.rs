@@ -4890,7 +4890,7 @@ impl FeatureDialog {
             this.on_text_changed(&p_esc, base, cx);
             cx.notify();
         }));
-        let text_tip = (matches!(s.kind, ParamKind::Text { .. }) && !invalid && !focused).then(|| format!("{}: {}", s.label, state.read(cx).value()).trim_end().to_string());
+        let text_tip = ((matches!(s.kind, ParamKind::Text { .. }) || (converted.is_none() && num.is_some())) && !invalid && !focused).then(|| format!("{}: {}", s.label, state.read(cx).value()).trim_end().to_string());
         Some(
             field
                 .gap_0p5()
@@ -4909,7 +4909,7 @@ impl FeatureDialog {
                         .border_b_1()
                         .border_color(if invalid { pal.error } else { pal.border })
                         .map(|d| crate::quantity_field::invalid_field_tip(d, invalid, invalid_tip))
-                        // A text field: "Header:" while empty (live tg130-header-empty s14), as a number's "Depth: 32.1 mm".
+                        // A text field: "Header:" while empty (live tg130-header-empty s14); a number as typed, "Depth: 25 mm" (tt409-dialog-field).
                         .when_some(text_tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
                         // (An invalid one stays 2 px red under the pointer: live errors-1123 count 0.)
                         .when(!invalid, |d| d.hover(|d| d.border_color(pal.accent)))

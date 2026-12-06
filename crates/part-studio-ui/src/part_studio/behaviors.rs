@@ -514,6 +514,11 @@ pub struct UiState {
     pub list_collapsed: bool,
     /// Mass properties panel on its Face tab.
     pub mass_faces: bool,
+    /// Mass properties: the graphics took the keyboard since the panel opened or a tab was clicked.
+    pub mass_keyboard_left: bool,
+    /// Mass properties: the selection as the panel opened or a graphics click left it; a part clicked in the list
+    /// since gives "Parts to measure" the keyboard.
+    pub mass_graphics_selection: Vec<Reference>,
     /// Mass properties values clicked to the unit's highest precision (live: a second click turns it back).
     pub mass_precise: std::collections::HashSet<&'static str>,
     /// The feature row clicked last, when (executor clock) and its platform press number: the list's own double-click
@@ -1077,6 +1082,8 @@ impl UiState {
             show_part_props: crate::part_studio_hooks::parts_list_properties(),
             list_collapsed: false,
             mass_faces: false,
+            mass_keyboard_left: false,
+            mass_graphics_selection: Vec::new(),
             mass_precise: Default::default(),
             row_last_click: None,
             eval_stops: Vec::new(),

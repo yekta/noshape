@@ -215,11 +215,12 @@ impl Entity {
 
     /// Replaces references to point `from` by `to`.
     pub(crate) fn replace_point(&mut self, from: EntityId, to: EntityId) {
-        let r = |x: &mut EntityId| {
-            if *x == from {
-                *x = to
-            }
-        };
+        self.map_points(|x| if x == from { to } else { x });
+    }
+
+    /// Replaces every referenced point `x` by `f(x)`, all at once.
+    pub(crate) fn map_points(&mut self, f: impl Fn(EntityId) -> EntityId) {
+        let r = |x: &mut EntityId| *x = f(*x);
         match &mut self.geometry {
             Geometry::Point { .. } => {}
             Geometry::Line { start, end } => {
