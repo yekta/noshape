@@ -661,8 +661,9 @@ fn thin_revolve_sweep_and_loft() {
     let r = t.regions(prof)[0].clone();
     t.add("sweep", &[("bodyType", en("THIN")), ("wallShape", q(vec![r])), ("thickness1", e("1 mm")), ("path", q(vec![Reference::SketchEntity { sketch: path_id, entity: pl.0 }]))]);
     let res = t.ok();
+    // (Swept against its plane's normal the wall goes inside, as a circle's: live q-thin-wall-side-1119, sw405-thin-tips.)
     let v = total_volume(&res.context);
-    assert!(near(v, PI * (0.006f64.powi(2) - 0.005f64.powi(2)) * 0.1, 2e-3), "{v}");
+    assert!(near(v, PI * (0.005f64.powi(2) - 0.004f64.powi(2)) * 0.1, 2e-3), "{v}");
 
     // Loft: two circles 30 mm apart, thickened.
     let mut t = T::new();
