@@ -2804,6 +2804,58 @@ fn loft_square_to_circle_matches_onshape() {
     assert!(sides.iter().all(|a| (a - 324.6214685).abs() < 1e-3), "{sides:?}");
 }
 
+/// A loft through circles (height, radius, x offset; mm) on Top and planes above it: its volume (mm³) and side faces.
+fn circle_loft(profiles: &[(f64, f64, f64)]) -> (f64, Vec<noshape_kernel::Surface>) {
+    let mut t = T::new();
+    let mut sketches = Vec::new();
+    for &(h, r, dx) in profiles {
+        let plane = if h == 0.0 {
+            Reference::Plane(DatumPlane::Top)
+        } else {
+            Reference::FeaturePlane(t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e(&format!("{h} mm")))]))
+        };
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(DVec2::new(dx * 1e-3, 0.0), r * 1e-3);
+        sketches.push(t.add("sketch", &[("sketchPlane", q(vec![plane])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]));
+    }
+    let r = t.regen();
+    let items = sketches
+        .iter()
+        .map(|&s| {
+            let g = &r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions[0];
+            let mut v = noshape_model::params::ParamValues::default();
+            v.set("sheetProfileEntities", q(vec![Reference::SketchRegion { sketch: s, key: g.key.clone() }]));
+            v
+        })
+        .collect();
+    let l = t.add("loft", &[("sheetProfilesArray", ParamValue::Array(items))]);
+    let r = t.ok(l);
+    let sides = r.context.bodies[0].shape.faces().iter().filter_map(|f| f.face_surface().ok()).filter(|s| !matches!(s, noshape_kernel::Surface::Plane(_))).collect();
+    (volume(&r), sides)
+}
+
+/// Live (core/loft-coaxial-1206; behaviours "Loft L3 mass-property bands"): a loft through coaxial circles whose radii
+/// change linearly is one cylinder or cone face (cyl2/cyl3, cone2/cone3: the cone's apex at z 180, half-angle atan(1/6));
+/// otherwise a B-spline (bulge3; L3's top moved 5 mm).
+#[test]
+fn a_loft_through_coaxial_circles_is_a_cylinder_or_cone() {
+    use noshape_kernel::Surface::{Cone, Cylinder};
+    let cyl = |s: &[noshape_kernel::Surface], r: f64| matches!(s, [Cylinder { radius, .. }] if (radius - r * 1e-3).abs() < 1e-12);
+    let cone = |s: &[noshape_kernel::Surface]| matches!(s, [Cone { half_angle, .. }] if (half_angle.abs() - (1.0f64 / 6.0).atan()).abs() < 1e-12);
+    let (v, s) = circle_loft(&[(0.0, 10.0, 0.0), (30.0, 10.0, 0.0)]);
+    assert!((v - 9424.77796076938).abs() < 1e-6 && cyl(&s, 10.0), "{v} {s:?}");
+    let (v, s) = circle_loft(&[(0.0, 20.0, 0.0), (30.0, 20.0, 0.0), (60.0, 20.0, 0.0)]);
+    assert!((v - 75398.223686).abs() < 1e-5 && cyl(&s, 20.0), "{v} {s:?}");
+    let (v, s) = circle_loft(&[(0.0, 30.0, 0.0), (60.0, 20.0, 0.0)]);
+    assert!((v - 119380.520836).abs() < 1e-5 && cone(&s), "{v} {s:?}");
+    let (v, s) = circle_loft(&[(0.0, 30.0, 0.0), (30.0, 25.0, 0.0), (60.0, 20.0, 0.0)]);
+    assert!((v - 119380.520836).abs() < 1e-5 && cone(&s), "{v} {s:?}");
+    for profiles in [&[(0.0, 30.0, 0.0), (30.0, 25.0, 0.0), (60.0, 25.0, 0.0)][..], &[(0.0, 10.0, 0.0), (30.0, 10.0, 5.0)]] {
+        let (_, s) = circle_loft(profiles);
+        assert!(!s.iter().any(|s| matches!(s, Cylinder { .. } | Cone { .. })), "{profiles:?} {s:?}");
+    }
+}
+
 /// Live (core/loft-continuity-dir-1129, Loft 3): a Ø10 circle lofted to a 10 mm square 10 mm off its axis pairs the
 /// circle point in the direction of the square's first corner (5, −5) with that corner, not the corner nearest it in
 /// angle about the loft's axis (15, −5): the side edges run (3.536, −3.536, 0) -> (5, −5, 30).

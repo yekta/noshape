@@ -6540,6 +6540,77 @@ static void straight_edges_as_lines(const TopoDS_Shape& result, const OcShapeLis
   }
 }
 
+// Coaxial circles whose seams line up and whose radii change linearly along the axis: the loft is the cylinder or cone
+// through them, one face from the first to the last (live loft-coaxial-1206: cyl2/cyl3 a CYLINDER, cone2/cone3 one CONE;
+// L3 at dx 0 has the exact cylinder's volume). The ruled loft of the end circles builds that face (BRepFill_Generator's
+// KPart); a smooth loft through such sections is that surface anyway.
+static bool coaxial_cone_sections(const OcShapeList& sections)
+{
+  const size_t n = sections.items.size();
+  if (n < 2)
+    return false;
+  std::vector<gp_Circ> c(n);
+  std::vector<gp_Pnt>  start(n);
+  for (size_t i = 0; i < n; ++i)
+  {
+    TopoDS_Edge e;
+    int         count = 0;
+    for (TopExp_Explorer ex(sections.items[i], TopAbs_EDGE); ex.More(); ex.Next(), ++count)
+      e = TopoDS::Edge(ex.Current());
+    if (count != 1)
+      return false;
+    TopoDS_Vertex      v0, v1;
+    TopExp::Vertices(e, v0, v1);
+    BRepAdaptor_Curve a(e);
+    if (a.GetType() != GeomAbs_Circle || v0.IsNull() || !v0.IsSame(v1))
+      return false;
+    c[i]     = a.Circle();
+    start[i] = BRep_Tool::Pnt(v0);
+  }
+  const gp_Ax1  ax = c[0].Axis();
+  const gp_XYZ  nz = ax.Direction().XYZ(), o = c[0].Location().XYZ();
+  const gp_Lin  line(ax);
+  const double  h1 = (c[n - 1].Location().XYZ() - o).Dot(nz);
+  if (std::abs(h1) < Precision::Confusion())
+    return false;
+  gp_Vec r0 = gp_Vec(c[0].Location(), start[0]);
+  r0 -= gp_Vec(nz * r0.Dot(gp_Vec(nz)));
+  double last = 0;
+  for (size_t i = 1; i < n; ++i)
+  {
+    if (!ax.IsParallel(c[i].Axis(), Precision::Angular()) || line.Distance(c[i].Location()) > Precision::Confusion())
+      return false;
+    const double h = (c[i].Location().XYZ() - o).Dot(nz);
+    if ((h - last) * h1 <= Precision::Confusion() * std::abs(h1))
+      return false;
+    last = h;
+    const double r = c[0].Radius() + (c[n - 1].Radius() - c[0].Radius()) * h / h1;
+    if (std::abs(c[i].Radius() - r) > Precision::Confusion())
+      return false;
+    gp_Vec ri = gp_Vec(c[i].Location(), start[i]);
+    ri -= gp_Vec(nz * ri.Dot(gp_Vec(nz)));
+    if (ri.Magnitude() < Precision::Confusion() || !r0.IsParallel(ri, Precision::Angular()) || r0.Dot(ri) <= 0)
+      return false;
+  }
+  return r0.Magnitude() > Precision::Confusion();
+}
+
+// Every face of `s` that isn't planar is a cylinder or a cone.
+static bool sides_are_cylinders_or_cones(const TopoDS_Shape& s)
+{
+  bool any = false;
+  for (TopExp_Explorer ex(s, TopAbs_FACE); ex.More(); ex.Next())
+  {
+    const GeomAbs_SurfaceType t = BRepAdaptor_Surface(TopoDS::Face(ex.Current())).GetType();
+    if (t == GeomAbs_Plane)
+      continue;
+    if (t != GeomAbs_Cylinder && t != GeomAbs_Cone)
+      return false;
+    any = true;
+  }
+  return any;
+}
+
 OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
               rust::Slice<const double> start_points, rust::Slice<const double> conditions, const OcShape& path,
               int32_t path_count, const OcShapeList& start_faces, const OcShapeList& end_faces)
@@ -6561,6 +6632,17 @@ OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
     return c;
   };
   ends.start_faces = compound(start_faces), ends.end_faces = compound(end_faces);
+  if (!ruled && !closed && start_points.empty() && path.shape.IsNull() && ends.start == 0 && ends.end == 0 &&
+      coaxial_cone_sections(sections))
+  {
+    OcShapeList ends_only;
+    ends_only.items   = {sections.items.front(), sections.items.back()};
+    if (sections.sources.size() == sections.items.size())
+      ends_only.sources = {sections.sources.front(), sections.sources.back()};
+    OpOut out = loft_impl(ends_only, solid, true, false, start_points, ends, true, path.shape, path_count);
+    if (sides_are_cylinders_or_cones(out.shape->shape))
+      return out; // (its side edge is a line already)
+  }
   OpOut out = loft_impl(sections, solid, ruled, closed, start_points, ends, true, path.shape, path_count);
   if (std::getenv("NOSHAPE_LOFT_SPLINE_EDGES") == nullptr)
     straight_edges_as_lines(out.shape->shape, sections);
