@@ -31,14 +31,18 @@ Drawings and Variable Studio go to psui while studios is parked.
   ok, ours error; sp209-split-twice s29 the picked part "Part 2"/"Part 1"). core 12-06: sp209-face-extends, -face-two-tools fixed in
   07fd7061 (queued; a face Split that splits nothing is INFO), to verify once it lands; sp209-split-twice is live's data conflict (the
   take's about and split-default-names-1123 say the tool becomes "Part 1", as ours): live request split-names-1206.
+  core 12-06 13:19: all but sp209-split-twice fixed in queued 86305a7c (bs208: a held profile under the open feature's preview is
+  clicked off; ex220: the second face along the first's normal fails; rc215: Target length makes the spline that long, 50 mm
+  fails as live; ours 120.000 vs live 120.0029 at 120 mm, live request routing-target-1206), to verify once it lands.
 - [ ] P2 **WRAP-212 (core)** (wr212-target-top s16 field[1] items 0/1; wr212-ushift-5, -vshift-5 s19 dialog fields 11/5).
   core 12-06: wr212-target-top fixed in 07fd7061 (queued; Wrap's Target takes a cylinder or cone only), to verify once it lands;
   wr212-ushift-5, -vshift-5 were a take artefact (live's step 18 clicked the Position group open in a hidden read): the takes now click it
-  (qa, queued).
+  (qa, queued). core 12-06: the fix is in queued 86305a7c (07fd7061 folded into it).
 - [ ] P2 **TAG-216-219 (psui; tg216-form-mc to core)** (feature list after a Tag: tg216-frame-texts s23, tg219-frame-reedit-escape
   s17, -reedit-sketch-off s18 Sketch 1 row hidden true/false; tg216-form-remove-same s12, tg219-switch-purpose s11, -two-tags s25 a row
   related false/true; Tag's context menu row 3: tg216-delete, tg219-rename, -suppress s18 "Hide"/"Suppress"; tg219-presel-part s5 focus
-  "Part to add"/"Part to remove"; tg216-form-mc s16 dialog ok/error).
+  "Part to add"/"Part to remove"; tg216-form-mc s16 dialog ok/error). core 12-06: tg216-form-mc fixed in queued 86305a7c (a field
+  taking only mate connectors makes one inside the feature from a pick, chip "Mate connector"), to verify once it lands.
 - [ ] P2 **VARIABLE-STUDIO-UNDO-214 (psui)** (vi214-edit-reference, -move-down, -moveup-undo, -table-menu-two, -table-rename,
   -undo-remove s8: after the Variable Studio edit live's undo is enabled, ours not; vi214-tab-delete-confirm s22 Extrude 1 row
   error/ok after the Variable Studio tab is deleted).
