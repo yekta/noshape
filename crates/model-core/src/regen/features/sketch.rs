@@ -894,9 +894,24 @@ pub fn update_external(sk: &mut noshape_sketch::Sketch, id: noshape_sketch::Enti
             }
         }
         (Geometry::BSpline { control: points, .. }, _) => {
-            if let Curve2::Nurbs(n) = c
-                && n.ctrl.len() == points.len()
-            {
+            let Curve2::Nurbs(n) = c else { return };
+            let mut points = points.clone();
+            // A section's pole count follows the model: its end points stay (constraints hold them), the inner ones
+            // are added or dropped.
+            if n.ctrl.len() != points.len() && n.ctrl.len() >= 2 && points.len() >= 2 && external(sk, id) {
+                let last = points.pop().unwrap_or(id);
+                let surplus = points.split_off(points.len().min(n.ctrl.len() - 1));
+                while points.len() < n.ctrl.len() - 1 {
+                    let Ok(p) = sk.add_entity(Geometry::Point { pos: n.ctrl[points.len()] }, false, true) else { return };
+                    points.push(p);
+                }
+                points.push(last);
+                if let Some(Geometry::BSpline { control, .. }) = sk.entity_mut(id).map(|e| &mut e.geometry) {
+                    *control = points.clone();
+                }
+                sk.remove_entities(&surplus);
+            }
+            if n.ctrl.len() == points.len() {
                 for (p, q) in points.iter().zip(&n.ctrl) {
                     let _ = sk.set_point(*p, *q);
                 }
@@ -914,8 +929,8 @@ pub fn update_external(sk: &mut noshape_sketch::Sketch, id: noshape_sketch::Enti
 /// Number of points of a sampled (free-form) intersection curve.
 pub const SECTION_SAMPLES: usize = 13;
 
-/// A section curve: exact (line/circle/arc in the sketch plane) or sampled
-/// (free-form, interpolated by a fit spline through [`SECTION_SAMPLES`] points).
+/// A section curve: exact (a line, circle, arc or the kernel's B-spline in the sketch plane) or sampled (a curve with
+/// no B-spline form, interpolated by a fit spline through [`SECTION_SAMPLES`] points).
 #[derive(Clone, Debug, PartialEq)]
 pub enum SectionCurve {
     Exact(noshape_sketch::Curve2),
@@ -923,6 +938,14 @@ pub enum SectionCurve {
 }
 
 impl SectionCurve {
+    /// [`SECTION_SAMPLES`] points along it, for an Intersection made as a fit spline before sections were exact.
+    fn samples(&self) -> Option<Vec<glam::DVec2>> {
+        match self {
+            SectionCurve::Sampled(p) => Some(p.clone()),
+            SectionCurve::Exact(c) => resample(&c.tessellate(1e-7), SECTION_SAMPLES),
+        }
+    }
+
     fn mid(&self) -> glam::DVec2 {
         match self {
             SectionCurve::Exact(c) => {
@@ -943,6 +966,12 @@ pub fn section_face(face: &noshape_kernel::Shape, frame: &crate::display::PlaneF
     for e in sec.edges() {
         if let Some(c) = project_edge(&e, frame) {
             out.push(SectionCurve::Exact(section_line_from_right(c)));
+            continue;
+        }
+        // A free-form section is the kernel's B-spline, exact as live's (manualblend's Sketch 6: a G3 spline joined to
+        // a fit through 13 samples could not be solved).
+        if let Some(n) = projected_nurbs(&e, frame) {
+            out.push(SectionCurve::Exact(noshape_sketch::Curve2::Nurbs(n)));
             continue;
         }
         let Ok(t) = noshape_kernel::tessellate(&e, 1e-5, 0.05, false) else { continue };
@@ -1031,7 +1060,8 @@ pub fn update_intersection(sk: &mut noshape_sketch::Sketch, entities: &[u32], cu
             (EntityKind::Line, SectionCurve::Exact(Curve2::Line { .. })) => true,
             (EntityKind::Circle, SectionCurve::Exact(Curve2::Circle { .. })) => true,
             (EntityKind::Arc, SectionCurve::Exact(Curve2::Arc { .. })) => true,
-            (EntityKind::FitSpline, SectionCurve::Sampled(p)) => sk.entity(id).is_some_and(|en| en.point_refs().len() == p.len()),
+            (EntityKind::BSpline, SectionCurve::Exact(Curve2::Nurbs(_))) => true,
+            (EntityKind::FitSpline, c) => c.samples().is_some_and(|p| sk.entity(id).is_some_and(|en| en.point_refs().len() == p.len())),
             _ => false,
         };
         let best = curves
@@ -1044,14 +1074,15 @@ pub fn update_intersection(sk: &mut noshape_sketch::Sketch, entities: &[u32], cu
             continue;
         };
         used[i] = true;
-        match c {
-            SectionCurve::Exact(c) => update_external(sk, id, c),
-            SectionCurve::Sampled(pts) => {
+        match (kind, c) {
+            (EntityKind::FitSpline, c) => {
                 let refs = sk.entity(id).map(|en| en.point_refs()).unwrap_or_default();
-                for (p, q) in refs.iter().zip(pts) {
-                    let _ = sk.set_point(*p, *q);
+                for (p, q) in refs.iter().zip(c.samples().unwrap_or_default()) {
+                    let _ = sk.set_point(*p, q);
                 }
             }
+            (_, SectionCurve::Exact(c)) => update_external(sk, id, c),
+            _ => {}
         }
     }
     lost
@@ -1368,5 +1399,54 @@ mod text_expression_tests {
         update_trace(&mut sk, l, p, d);
         let c = sk.curve(l).unwrap();
         assert!(c.start_point().y.abs() < 1e-12 && c.end_point().y.abs() < 1e-12 && (c.length() - 2.0).abs() < 1e-12);
+    }
+
+    /// manualblend's Sketch 6: a free-form face's section is the kernel's B-spline (it was a fit through 13 samples,
+    /// whose ends a G3 spline could not be solved to); an update with more or fewer poles keeps its end points.
+    #[test]
+    fn a_free_form_section_is_exact_and_keeps_its_ends_through_updates() {
+        use glam::{DVec2, DVec3};
+        use noshape_sketch::Curve2;
+        let poles = [DVec3::ZERO, DVec3::new(0.01, 0.02, 0.0), DVec3::new(0.03, -0.01, 0.0), DVec3::new(0.04, 0.01, 0.0)];
+        let edge = noshape_kernel::make_bspline(&poles, None, &[0.0, 1.0], &[4, 4], 3, false).unwrap();
+        let wall = noshape_kernel::extrude(&edge, DVec3::new(0.0, 0.0, 0.02)).unwrap().shape;
+        let face = wall.faces().into_iter().next().unwrap();
+        let frame = crate::display::PlaneFrame { origin: DVec3::new(0.0, 0.0, 0.01), ..crate::display::PlaneFrame::TOP };
+        let curves = super::section_face(&face, &frame).unwrap();
+        let [super::SectionCurve::Exact(Curve2::Nurbs(n))] = curves.as_slice() else { panic!("{curves:?}") };
+        let bezier = |t: f64| {
+            let s = 1.0 - t;
+            poles[0] * s * s * s + poles[1] * 3.0 * s * s * t + poles[2] * 3.0 * s * t * t + poles[3] * t * t * t
+        };
+        let at = |t: f64| frame.to_local(bezier(t) + DVec3::new(0.0, 0.0, 0.01));
+        // The distance to the true curve: its nearest of 400 samples, then golden-section search around it.
+        let off = |q: DVec2| {
+            let i = (0..=400).min_by(|a, b| at(*a as f64 / 400.0).distance(q).total_cmp(&at(*b as f64 / 400.0).distance(q))).unwrap();
+            let (mut lo, mut hi) = (((i as f64) - 1.0).max(0.0) / 400.0, ((i as f64) + 1.0).min(400.0) / 400.0);
+            for _ in 0..80 {
+                let (m1, m2) = (lo + (hi - lo) * 0.382, hi - (hi - lo) * 0.382);
+                if at(m1).distance(q) < at(m2).distance(q) { hi = m2 } else { lo = m1 }
+            }
+            at((lo + hi) * 0.5).distance(q)
+        };
+        let c = Curve2::Nurbs(n.clone());
+        let (t0, t1) = c.domain();
+        let worst = (0..=50).map(|i| off(c.point(t0 + (t1 - t0) * i as f64 / 50.0))).fold(0.0, f64::max);
+        assert!(worst < 2e-7, "{worst}");
+
+        let mut sk = noshape_sketch::Sketch::new();
+        let id = super::add_section_curves(&mut sk, &curves)[0];
+        let ends = |sk: &noshape_sketch::Sketch| {
+            let r = sk.entity(id).unwrap().point_refs();
+            (r[0], r[r.len() - 1], r.len())
+        };
+        let (first, last, _) = ends(&sk);
+        for m in [n.insert_knot(0.3).insert_knot(0.6).insert_knot(0.8), n.clone()] {
+            super::update_external(&mut sk, id, &Curve2::Nurbs(m.clone()));
+            assert_eq!(ends(&sk), (first, last, m.ctrl.len()));
+            assert_eq!(sk.entities().count(), m.ctrl.len() + 1, "no points left over");
+            let (a, b) = (sk.curve(id).unwrap(), Curve2::Nurbs(m));
+            assert!(a.point(0.37).distance(b.point(0.37)) < 1e-12);
+        }
     }
 }
