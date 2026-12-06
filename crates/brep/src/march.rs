@@ -834,7 +834,11 @@ fn fit(m: &Marcher, st: &[Station], closed: bool) -> Result<(Section, Vec<usize>
             bad.push(i);
         }
     }
-    let curve = |poles: Vec<DVec3>| NurbsCurve { degree: 3, knots: knots.clone(), poles, weights: Vec::new(), spans: Default::default() };
+    // (C1 at the stations, their tangents shared: each joint's knot once less and its point dropped, the same curve
+    // with a third fewer poles and no C0 joints for OCCT to split at.)
+    let knots: Vec<f64> = knots.iter().enumerate().filter(|&(k, _)| k < 4 || k >= knots.len() - 4 || (k - 4) % 3 != 2).map(|(_, &t)| t).collect();
+    let c1 = |poles: Vec<DVec3>| -> Vec<DVec3> { poles.into_iter().enumerate().filter(|&(k, _)| k == 0 || k % 3 != 0 || k == 3 * (n - 1)).map(|(_, p)| p).collect() };
+    let curve = |poles: Vec<DVec3>| NurbsCurve { degree: 3, knots: knots.clone(), poles: c1(poles), weights: Vec::new(), spans: Default::default() };
     let sec = Section { curve: curve(p3), on: [curve(pa), curve(pb)], t0: s[0], t1: s[n - 1], closed, accuracy: acc };
     Ok((sec, bad))
 }

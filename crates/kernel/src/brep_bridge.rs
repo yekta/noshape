@@ -33,8 +33,7 @@ pub fn last_ahead() -> usize {
 }
 
 /// Turns noshape's own sections of free-form faces (`march::own`'s pairs) on or off for this thread's Booleans
-/// (`None`: as NOSHAPE_BOOL_MARCH says, off unless 1: its sections made c2-valve-config's Booleans and unifies slower,
-/// 0.75 -> 1.20 s); off, OCCT's are taken for every pair.
+/// (`None`: as NOSHAPE_BOOL_MARCH says, on unless 0); off, OCCT's are taken for every pair.
 pub fn set_boolean_march(on: Option<bool>) {
     MARCH.with(|m| m.set(on));
 }
@@ -390,7 +389,7 @@ struct Occt<'a> {
 
 fn marching() -> bool {
     static ENV: OnceLock<bool> = OnceLock::new();
-    MARCH.with(|m| m.get()).unwrap_or_else(|| *ENV.get_or_init(|| std::env::var("NOSHAPE_BOOL_MARCH").as_deref() == Ok("1")))
+    MARCH.with(|m| m.get()).unwrap_or_else(|| *ENV.get_or_init(|| std::env::var("NOSHAPE_BOOL_MARCH").as_deref() != Ok("0")))
 }
 
 /// The pair (`a`, `b`) with the earlier argument's face first, and whether that swapped them.
