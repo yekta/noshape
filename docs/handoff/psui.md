@@ -32,22 +32,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-69 (12-06 07:11)
-QUEUED 49993549 (origin-corner x-edge test; parts field offers no edge midpoint, B363). Lead reports lands.
-RUNNING: r65 10 nw on vibex9 (restarted 05:33, slot queue; out ~/tmp/psui/r63-nw/score.log): read dov357, es233 rows,
-tg166 retakes (TAG-FIRST-FIELD), text23.
-IN WORK (worktree psui, UNCOMMITTED; lead's B373/B375 list; tests run on vibex8, suite on the Mac before land.sh):
-- B375 right-click: feel a_right_click_keeps_the_selection_and_its_menu_takes_it_in (planes hidden; cases 1-2 pass).
-  FIX in mod.rs ViewportEvent::ContextMenu: empty space with a selected face/edge/vertex (no dialog, no sketch) opens
-  the selection's menu (was the empty menu + Clear selection). Rerun bb10ybntw (+ graphics_menus_over_a_selection).
-- B373 Dimension: sketch_ui_tests the_dimension_tool_previews_what_its_second_pick_would_make FAILS: after the first
-  line picked, hovering the other line still previews Length (live: the angle; a point / model edge: distance; empty
-  space: the length again). d with a line selected already matches (clears it, no pick). Fix: scene sketch_mode.rs
-  dimension_preview (7020) uses only self.picks; add self.hover as the second id when it can be dimensioned.
-- B373 mate: assembly_ui_tests a_new_mate_drops_the_selection (start_mate_inner must clear self.selected; not run yet).
-Already covered (no change): selected sketch point/circle hovered (hover_matrix sk_*_selected_hovered), glyph lights
-with its line (sketch_glyph_feel a_hovered_lines_glyphs_wait_by_the_pointer). Still to check: mate dialog planar face =
-connector triad only (no fill), instance row hover lights the part with a mate open (assembly_ui_tests 5066 is idle).
+## RESUME HERE: NOW-70 (12-06 09:15)
+LANDED 49993549 (B363). QUEUED 648163f3 (B373/B375: Dimension previews the hovered 2nd entity (scene dimension_preview);
+a new mate clears selected + ui.entity_sel; right-click empty with a selection = its menu; edge/midpoint right-clicked with
+a face selected = the mixed menu (subject = selection + target); feature row + face selected = Section view…; ks374
+Fillet scenarios seeded remembered 2 mm). Mac suites green on it (scene 352, psui 993, asm 278). Reported to the lead.
+RUNNING on vibex8 (vibex9 queue is qa's): r65 10 b373 nw (started 08:30; lists ~/tmp/psui/list-b373.txt = hs373/cm375/
+ks374, list-nw.txt; out ~/tmp/psui/r63-b373/, r63-nw/score.log on vibex8). b373 was 26/37 before the fixes.
+Read nw: dov357, es233 rows, tg166 retakes (TAG-FIRST-FIELD), text23.
+Open from B373-375: ROW-MENU-APPEARANCE-MIXED (P3 TICKETS: "Add appearance to 2 selections…" needs a feature+face
+appearance target); s idle shortcut toolbar (ks374-idle-letters s24): live had no pointer over the graphics, asked
+REQUESTS S-TOOLBAR-POINTER. Mate dialog planar face triad-only / row hover: in hs373-asm-* (read in the b373 rerun).
+B374 rest (Escape/Enter/arrows/Ctrl+Z in dialogs) = the ks374 takes in that rerun.
 After: check the next ci.yml Windows run; remove worktree psui-p0. Next: q6a/q6b rerun, fa143-r-neg s5, core's TICKETS
 row "cap-face sketch origin is live picking Mate connector 1" (0b5b8c4a11, to psui).
 
