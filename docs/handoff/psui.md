@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-06 20:42 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-06 21:27 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,7 +32,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-81 (12-06 20:42)
+## RESUME HERE: NOW-82 (12-06 21:27)
+UNCOMMITTED in worktree psui (qa TICKETS 640b74e534, run-2027; ours: /root/qa-scratch/suites/uipdepq-1204/run-2027/out/):
+- TRANSLUCENT-PICK-EDGE-395 (vw395-translucent s12: the click ray on the top face exits exactly on the bottom back edge
+  y=30 z=0; live picks that edge): render scene.rs Instance::pick_over (+ builder, batching eq, hash); renderer.rs
+  line_pick_over pipeline (depth always, no write) drawn after pick_priority, before the other lines; scene builder.rs
+  Translucent part edges (and tangent sharp lines) .pick_over(). GPU test feel_tests
+  translucent_picks_an_edge_behind_a_face (hover Face in Shaded with edges, the edge in Translucent).
+- TOAST-CLOSED-BY-CAMERA-MENU-395 (vw395-orient-normal s18+: live keeps "Sketch 2 has been canceled. Restore" through
+  the camera menu click and an orient pick; ours null from the click): CAUSE NOT FOUND yet (not view_cube.rs's
+  on_click, not os_ui bubble, not ui_script). Test added: sketch_ui_tests a_canceled_new_sketch_says_so_and_restore_
+  reopens_it clicks "camera-menu" and asserts the toast kept. If it passes, suspect timing (5 s info timeout:
+  mod.rs ~7957 message_timed; live keeps it >6 s; consider notice_stays_until_closed for the canceled toast).
+RUNNING t100 on vibex9 (log /root/psui-scratch/resp/t100.log): render --lib, the two tests above (--nocapture: "GPU
+pointer tests skipped" means the GPU test didn't run), then rm vibex9 debug target. Don't rb.sh on vibex8 while r99
+runs (a sync would delete the takes it reads). Then commit "psui: …", land, reply to qa's 2 findings only via land.
 QUEUED 46ff524a (folds 3aeed632 = run-1449 fixes + 37743234; plus 64dd775c67 B407-B416 replay fixes; lead reports).
 64dd775c67: Mass focus (mass_keyboard_left / mass_graphics_selection), toolbar tooltip expansion from the first show
 (TipFirstShown global, reset once expanded; caret starts the clock), number field tooltip "Depth: 25 mm" as typed
