@@ -1,0 +1,99 @@
+{
+ "name": "hs437-pan-held-face",
+ "about": "block (40 x 30 x 10), f: base; middle-drag (pan) from the top face 60 px right, held: shot while held, at the release, 600 ms later; then the face hovered again at its new place. Live: Middle-drag pan from the top face, 60 px right, button held: there is no hover highlight during the pan (the orange count stays at the base's ~4 px). At the release the face now under the pointer lights at once (1152 px, the whole top face). 600 ms later and after a fresh hover at the face's new screen position the frame is unchanged (0 px differ). Same rule as orbit: no hover while a view drag is held; it is back on the release frame.",
+ "area": "part-studio",
+ "source": "live: hover x state part 3, batch 437, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "to": {
+    "rel_px": [
+     60,
+     0
+    ]
+   },
+   "button": "middle",
+   "moves": 15,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "pan-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "shot",
+   "name": "pan-released"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "pan-600"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "again"
+  }
+ ]
+}

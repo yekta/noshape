@@ -1,0 +1,159 @@
+{
+ "name": "hs437-fillet-field-faces-vertices",
+ "about": "block (40 x 30 x 10), f: Fillet open, field empty; base, the side face, the right face, the vertices (0, 0, 10), (40, 30, 10) and (40, 0, 10). Live: Fillet open, Entities to fillet empty (field in error until something is picked). Faces are offered: the side face lights fully (852 px) and so does the right face (572 px). Vertices are not: at (0, 0, 10) the top front edge lights (683 px, identical to hovering that edge), at (40, 30, 10) the right top edge lights (369 px), and at (40, 0, 10) the vertical edge below it (179 px, a 4 x 35 px strip). No vertex dot is drawn in the edge field; a vertex hover picks an adjacent edge.",
+ "area": "part-studio",
+ "source": "live: hover x state part 3, batch 437, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "side"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "right"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "v0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     40,
+     30,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "vb"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     40,
+     0,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "v40"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ]
+}

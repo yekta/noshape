@@ -1,0 +1,138 @@
+{
+ "name": "hs437-behind-part-fillet",
+ "about": "overlap (Part 1 40 x 30 x 10; Part 2 20 x 10 x 15 at x 30..50, y 10..20 over Part 1's right edge), f: Fillet open (edge field); base, the hidden Part 1 edge position (40, 22, 10), Part 2's top front edge (40, 10, 15), Part 1's top front edge (20, 0, 10); then a click at the hidden edge position: what gets picked?. Live: Overlap start, Fillet open (Entities to fillet empty, error). At the hidden Part 1 edge position Part 2's top face lights (497 px, the same as without the dialog). Part 2's top front edge (40, 10, 15) lights 345 px and Part 1's top front edge 683 px. A click at the hidden edge position picks Part 2's top face: the field reads \"Face of Extrude 2\" (state ok) and the selection is FACE of Part 2. The filtered field does not reach through to the hidden edge; the frontmost pickable entity wins.",
+ "area": "part-studio",
+ "source": "live: hover x state part 3, batch 437, 2026-12-06",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     22,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hid-edge"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     10,
+     15
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "p2-edge"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "p1-edge"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     22,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "clicked"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ]
+}

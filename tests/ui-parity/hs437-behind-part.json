@@ -1,0 +1,115 @@
+{
+ "name": "hs437-behind-part",
+ "about": "overlap (Part 1 40 x 30 x 10; Part 2 20 x 10 x 15 at x 30..50, y 10..20 over Part 1's right edge), f: base; the pointer where Part 1's top face (28, 22, 10) and its right top edge (40, 22, 10) lie behind Part 2 in the view, then Part 2's top face and its right face: what lights (Part 2, or the hidden Part 1 entity)?. Live: Overlap start: Part 2 stands over Part 1's right edge and hides part of Part 1's top face and its right top edge. At the place where Part 1's top face (28, 22, 10) lies behind Part 2, only a small patch lights (153 px in a 22 x 20 px box), not Part 1's face. At the hidden edge (40, 22, 10) Part 2's top face lights: 497 px, pixel-identical to hovering Part 2's top face directly. Part 2's right face lights 350 px. Hover always takes the frontmost entity under the pointer; hidden geometry of another part is never offered.",
+ "area": "part-studio",
+ "source": "live: hover x state part 3, batch 437, 2026-12-06",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     28,
+     22,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hid-face"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     22,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hid-edge"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "p2-top"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     50,
+     15,
+     7
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "p2-right"
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "name": "hs437-orbit-end-on-edge",
+ "about": "block (40 x 30 x 10), f: right-drag from empty space 40 px right, then the pointer moved onto the top front edge right after: base, the edge 0 ms and 1200 ms after the release. Live: After a 40 px right-drag orbit from empty space is released, the pointer moved onto the top front edge lights the edge in the first shot (taken 50 ms after the move; 292 px of hover orange). 1200 ms later the frame is identical (0 px differ). Hover needs no settle delay after an orbit.",
+ "area": "part-studio",
+ "source": "live: hover x state part 3, batch 437, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "empty": true
+   },
+   "to": {
+    "rel_px": [
+     40,
+     0
+    ]
+   },
+   "button": "right",
+   "moves": 10,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   },
+   "ms": 50
+  },
+  {
+   "do": "shot",
+   "name": "edge-0"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge-1200"
+  }
+ ]
+}

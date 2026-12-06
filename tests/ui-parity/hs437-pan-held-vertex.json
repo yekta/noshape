@@ -1,0 +1,99 @@
+{
+ "name": "hs437-pan-held-vertex",
+ "about": "block (40 x 30 x 10), f: base; middle-drag from the vertex (40, 0, 10) 40 px down, held: shot while held, at the release, 600 ms later, then the vertex hovered again at its new place. Live: Middle-drag pan starting on the vertex (40, 0, 10), 40 px down, held: no hover while held. At the release the vertex, now under the pointer again, lights as a dot (a 10 x 11 px change, about 52 px of hover orange) at once. 600 ms later and after a re-hover there is no change. The vertex keeps its normal dot hover after a pan.",
+ "area": "part-studio",
+ "source": "live: hover x state part 3, batch 437, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "vertex": [
+     40,
+     0,
+     10
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     40
+    ]
+   },
+   "button": "middle",
+   "moves": 15,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "pan-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "shot",
+   "name": "pan-released"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "pan-600"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     40,
+     0,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "again"
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "name": "hs437-wheel-under-pointer",
+ "about": "block (40 x 30 x 10), f: the pointer on the top face (hovered), wheel zoom \u00d73 without moving: shot right after the wheel and 800 ms later (does the face stay hovered as the model moves under the pointer?), then the vertex hovered again at its new place. Live: The top face is hovered (about 1156 px of orange), then the wheel zooms in 3 notches without moving the pointer. The face stays hovered through the zoom: the first shot after the wheel already shows it lit at the new, larger size (about 1372 px of orange). 800 ms later it is unchanged, and a fresh hover changes nothing (0 px). A wheel zoom does not clear the hover; it is redrawn at once under the new camera.",
+ "area": "part-studio",
+ "source": "live: hover x state part 3, batch 437, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "face"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": -120,
+   "times": 3
+  },
+  {
+   "do": "shot",
+   "name": "wheel-0"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "wheel-800"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "again"
+  }
+ ]
+}

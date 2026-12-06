@@ -1,0 +1,79 @@
+{
+ "name": "hs437-orbit-held-face",
+ "about": "block (40 x 30 x 10), f: base; right-drag from the top face 60 px right, held over the model: shot while held (does a hover highlight show during the orbit?), right after the release, 600 ms later. Live: While the right button is held after a 60 px orbit drag that started on the top face, nothing is hovered: the shot has no hover orange at all (about 4 px, the same as the base), even though the pointer is over the model. At the release the face under the pointer lights straight away (976 px of hover orange in the shot taken right after the button goes up). 600 ms later it is unchanged (0 px differ). Hover is suspended for the whole orbit and comes back on the release frame, without the pointer moving.",
+ "area": "part-studio",
+ "source": "live: hover x state part 3, batch 437, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "to": {
+    "rel_px": [
+     60,
+     0
+    ]
+   },
+   "button": "right",
+   "moves": 15,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "orbit-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "shot",
+   "name": "orbit-released"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "orbit-600"
+  }
+ ]
+}
