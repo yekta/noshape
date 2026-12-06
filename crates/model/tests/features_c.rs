@@ -1172,6 +1172,40 @@ fn isocline_curves_and_split() {
     assert_eq!(s.last_status().0, FeatureStatus::Error);
 }
 
+/// Live il118-cone-front-30: a cone's isoclines from the Front plane are two lines through its apex, one curve
+/// ("Curves (1)"); a cylinder's two lines are two.
+#[test]
+fn a_cones_isoclines_meet_at_its_apex_in_one_curve() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let ax = sk.add_line(DVec2::ZERO, DVec2::new(0.0, mm(20.0))).0;
+    sk.add_line(DVec2::new(0.0, mm(20.0)), DVec2::new(mm(10.0), 0.0));
+    sk.add_line(DVec2::new(mm(10.0), 0.0), DVec2::ZERO);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+    let region = s.region(sid);
+    s.add("revolve", move |p| {
+        p.set("entities", q(region));
+        p.set("axis", q(Reference::SketchEntity { sketch: sid, entity: ax }));
+    });
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let cone: Vec<Reference> = b.shape.faces().iter().enumerate().filter(|(_, f)| matches!(f.face_surface().unwrap(), noshape_kernel::Surface::Cone { .. })).map(|(i, _)| Reference::Face((*b.faces[i]).clone())).collect();
+    assert_eq!(cone.len(), 1);
+    for angle in ["30 deg", "3 deg"] {
+        let cone = cone.clone();
+        s.add("isocline", move |p| {
+            p.set("faces", ParamValue::Query(cone));
+            p.set("direction", q(Reference::Plane(DatumPlane::Front)));
+            p.set("angle", expr(angle));
+        });
+        let r = s.ok();
+        let wires: Vec<_> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).collect();
+        let edges: usize = wires.iter().map(|b| b.shape.edges().len()).sum();
+        assert_eq!((wires.len(), edges), (1, 2), "{angle}: one curve of two lines through the apex");
+        s.ps.features.pop();
+    }
+}
+
 #[test]
 fn constrained_surface_from_points_and_mesh() {
     // Points of a dome-like patch: sketch points on three planes.

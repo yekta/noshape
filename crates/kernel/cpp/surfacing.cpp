@@ -599,6 +599,39 @@ std::unique_ptr<OcShapeList> isocline_edges(const OcShape& face, P3 dir, double 
   for (size_t s = 0; s < segs.size(); ++s)
     if (!used[s])
       chains.push_back(walk(segs[s].first, (int)s));
+  // (A pole's row has no normal, so the cells beside it are skipped: an end heading into one runs on to it. A cone's
+  // isoclines meet at its apex, one curve as live's.)
+  auto pole_row = [&](int j) {
+    for (int i = 0; i <= nu; ++i)
+      if (!std::isnan(G(i, j)))
+        return false;
+    return true;
+  };
+  const bool pole0 = pole_row(0), pole1 = pole_row(nv);
+  auto       to_pole = [&](std::vector<int>& ch, bool back) {
+    if (ch.size() < 2 || ch.front() == ch.back())
+      return;
+    const gp_Pnt2d q = points[back ? ch.back() : ch.front()], p = points[back ? ch[ch.size() - 2] : ch[1]];
+    const double   step = q.Y() - p.Y();
+    double         vt;
+    if (pole1 && step > 0 && q.Y() >= v1 - 1.5 * dv)
+      vt = v1;
+    else if (pole0 && step < 0 && q.Y() <= v0 + 1.5 * dv)
+      vt = v0;
+    else
+      return;
+    points.emplace_back(q.X() + (q.X() - p.X()) / step * (vt - q.Y()), vt);
+    if (back)
+      ch.push_back((int)points.size() - 1);
+    else
+      ch.insert(ch.begin(), (int)points.size() - 1);
+  };
+  if (pole0 || pole1)
+    for (auto& ch : chains)
+    {
+      to_pole(ch, true);
+      to_pole(ch, false);
+    }
   // Clip to the face and build edges on its surface.
   BRepTopAdaptor_FClass2d    cls(F, 1e-9);
   auto inside = [&](const gp_Pnt2d& p) { return cls.Perform(p) != TopAbs_OUT; };
