@@ -1,0 +1,73 @@
+{
+ "name": "asm418-insert-cancel-x",
+ "about": "two-blocks assembly (Part 1 <1> fixed, Part 2 <1>): i, Part 2 row + one click (placed), then \u00d7 (cancel): is the placed instance removed?. Live: Part 2 placed from the Insert dialog (Part 2 <2>), then \u00d7 removes it again. The message bar says 'Assembly insertion has been cancelled.' with Restore and Close.",
+ "area": "assembly",
+ "source": "live: Variable Studio and assembly instances, batch 418, 2026-12-06",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "cancelled"
+  }
+ ]
+}

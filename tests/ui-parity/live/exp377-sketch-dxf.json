@@ -1,23 +1,23 @@
 {
  "scenario": "exp377-sketch-dxf",
- "recorded": "2026-12-06T07:03:09.979Z",
+ "recorded": "2026-12-06T17:02:18.858Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   992
+   1079
   ],
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "326f2bdbb099c31af03c3056",
-  "workspace": "bd93b09a983acc870ae3dd5d",
-  "element": "cf641c7fbb1d7126aea61e92",
+  "document": "1a16cfff7ff1d5be9ec23480",
+  "workspace": "eb442597a137e1dc0dd8defe",
+  "element": "04ee33241430e207c04676b6",
   "start": "doc-pin-block",
-  "startElement": "cf641c7fbb1d7126aea61e92",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "04ee33241430e207c04676b6",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -106,9 +106,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 460.686,
+   "width_mm": 419.494,
    "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "mmPerPixel": 0.250744,
    "orthographic": true
   },
   "measure": null,
@@ -146,10 +146,10 @@
     }
    },
    "ok": true,
-   "ti": 20181,
-   "tmove": 20597,
+   "ti": 23798,
+   "tmove": 24174,
    "moves": 1,
-   "tdown": 20907,
+   "tdown": 24465,
    "at": [
     70,
     287
@@ -270,9 +270,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -300,8 +300,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 23381,
-   "te": 23382
+   "t": 26589,
+   "te": 26589
   },
   {
    "step": 2,
@@ -311,7 +311,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 23382,
+   "ti": 26589,
    "state": {
     "focus": {
      "kind": "none"
@@ -424,9 +424,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -454,8 +454,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 26864,
-   "te": 26864,
+   "t": 29685,
+   "te": 29685,
    "liveRead": [
     {
      "read": "menu2",
@@ -501,10 +501,10 @@
     }
    },
    "ok": true,
-   "ti": 29847,
-   "tmove": 29920,
+   "ti": 31598,
+   "tmove": 31661,
    "moves": 2,
-   "tdown": 30998,
+   "tdown": 32720,
    "at": [
     179,
     491
@@ -513,192 +513,6 @@
     179,
     491
    ],
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "Part Studio 1 - Sketch 1",
-     "selection": [
-      0,
-      24
-     ],
-     "all": true
-    },
-    "dialog": {
-     "kind": "modal",
-     "title": "Export as DXF/DWG",
-     "fields": [
-      {
-       "label": "File name View export rules",
-       "kind": "input",
-       "value": "Part Studio 1 - Sketch 1"
-      },
-      {
-       "label": "Format",
-       "kind": "select",
-       "value": "DXF"
-      },
-      {
-       "label": "Version",
-       "kind": "select",
-       "value": "Release 14"
-      },
-      {
-       "label": "Use workspace units",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Units",
-       "kind": "select",
-       "value": "Millimeter"
-      },
-      {
-       "label": "Options",
-       "kind": "select",
-       "value": "Download"
-      },
-      {
-       "label": "Export splines as polylines",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "Set z-height to zero and normals to positive",
-       "kind": "checkbox",
-       "value": true
-      }
-     ],
-     "buttons": [
-      "Export",
-      "Cancel"
-     ],
-     "text": "File name View export rules Format DXF DWG Version Release 11-12 Release 13 Release 14 2000 2004 2007 2010 2013 2018 Units Use workspace units Centimeter Foot Inch Meter Millimeter Yard Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export splines as polylines Set z-height to zero and normals to positive"
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2"
-    ],
-    "partsHeading": "Parts (2)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": "uip-hole-block.step has been imported. Open document \u00d7 Close",
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": true
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": null,
-    "featurestudio": null
-   },
-   "t": 32922,
-   "te": 32922
-  },
-  {
-   "step": 4,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 3000
-   },
-   "ok": true,
-   "ti": 32922,
    "state": {
     "focus": {
      "kind": "other",
@@ -843,9 +657,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -873,8 +687,194 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 37788,
-   "te": 37788,
+   "t": 34638,
+   "te": 34638
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000
+   },
+   "ok": true,
+   "ti": 34638,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "Part Studio 1 - Sketch 1",
+     "selection": [
+      0,
+      24
+     ],
+     "all": true
+    },
+    "dialog": {
+     "kind": "modal",
+     "title": "Export as DXF/DWG",
+     "fields": [
+      {
+       "label": "File name View export rules",
+       "kind": "input",
+       "value": "Part Studio 1 - Sketch 1"
+      },
+      {
+       "label": "Format",
+       "kind": "select",
+       "value": "DXF"
+      },
+      {
+       "label": "Version",
+       "kind": "select",
+       "value": "Release 14"
+      },
+      {
+       "label": "Use workspace units",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Units",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Options",
+       "kind": "select",
+       "value": "Download"
+      },
+      {
+       "label": "Export splines as polylines",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Set z-height to zero and normals to positive",
+       "kind": "checkbox",
+       "value": true
+      }
+     ],
+     "buttons": [
+      "Export",
+      "Cancel"
+     ],
+     "text": "File name View export rules Format DXF DWG Version Release 11-12 Release 13 Release 14 2000 2004 2007 2010 2013 2018 Units Use workspace units Centimeter Foot Inch Meter Millimeter Yard Options Download Download and store file in a new tab Email with file download link Store file in a new tab Export splines as polylines Set z-height to zero and normals to positive"
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 39476,
+   "te": 39476,
    "liveRead": [
     {
      "read": "panel",
@@ -951,7 +951,7 @@
     "name": "open"
    },
    "ok": true,
-   "ti": 39714,
+   "ti": 41349,
    "shot": "/root/live-scratch/uipshots/exp377-sketch-dxf-open.png",
    "state": {
     "focus": {
@@ -1097,9 +1097,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -1127,8 +1127,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 41777,
-   "te": 41777,
+   "t": 43431,
+   "te": 43431,
    "liveRead": [
     {
      "read": "deep",
@@ -1245,10 +1245,10 @@
     }
    },
    "ok": true,
-   "ti": 43631,
-   "tmove": 43683,
+   "ti": 45309,
+   "tmove": 45358,
    "moves": 1,
-   "tdown": 43970,
+   "tdown": 45647,
    "at": [
     1212,
     581
@@ -1344,9 +1344,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -1374,8 +1374,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 46073,
-   "te": 46073
+   "t": 47634,
+   "te": 47634
   },
   {
    "step": 7,
@@ -1385,7 +1385,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 46074,
+   "ti": 47634,
    "state": {
     "focus": {
      "kind": "none"
@@ -1473,9 +1473,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -1503,9 +1503,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 49430,
-   "te": 49431
+   "t": 50986,
+   "te": 50986
   }
  ],
- "t0_epoch_ms": 1796540570034
+ "t0_epoch_ms": 1796576515207
 }

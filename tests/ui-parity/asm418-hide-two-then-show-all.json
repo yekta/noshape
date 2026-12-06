@@ -1,0 +1,128 @@
+{
+ "name": "asm418-hide-two-then-show-all",
+ "about": "two-blocks assembly (Part 1 <1> fixed, Part 2 <1>): Part 1 <1> + shift Part 2 <1>, right-click \u203a Hide: both hidden; right-click empty space \u203a Show all. Live: Both rows selected \u203a Hide hides both. The empty-space menu then offers Show all, Show all instances, Create Drawing of \u2026, Zoom to fit and Isometric. Show all brings both back.",
+ "area": "assembly",
+ "source": "live: Variable Studio and assembly instances, batch 418, 2026-12-06",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 1 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 2 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "instance": "Part 2 <1>"
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 2 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "hidden"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "empty-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show all"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "shown"
+  }
+ ]
+}

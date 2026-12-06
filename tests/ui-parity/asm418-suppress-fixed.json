@@ -1,0 +1,91 @@
+{
+ "name": "asm418-suppress-fixed",
+ "about": "two-blocks assembly (Part 1 <1> fixed, Part 2 <1>): the fixed Part 1 <1> \u203a Suppress: the row (fixed and suppressed); right-click it: the menu; Unsuppress. Live: The fixed Part 1 <1> can be suppressed: it leaves the evaluated instances. Its menu then has Unsuppress and still Unfix. Unsuppress brings it back, still fixed.",
+ "area": "assembly",
+ "source": "live: Variable Studio and assembly instances, batch 418, 2026-12-06",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 1 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Suppress"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "suppressed"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 1 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "menu2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Unsuppress"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "back"
+  }
+ ]
+}

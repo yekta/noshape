@@ -1,17 +1,10 @@
 {
  "name": "ks374-fillet-radius-letters",
- "about": "block: Fillet open, edge picked, focus in the Radius field (2 mm): d, then c (typed into the field?); Escape (reverts the field or closes?), Escape. Live: With focus in the Radius field (2 mm), d and c are typed into it ('d', then 'dc'). The first Escape reverts the field to 2 mm and keeps the dialog open; the second Escape closes it (no Fillet row).",
+ "about": "block: Fillet open, edge picked, focus in the Radius field (2 mm): d, then c (typed into the field?); Escape (reverts the field or closes?), Escape. Live: With focus in the Radius field (5 mm), d and c are typed into it ('d', then 'dc'). The first Escape reverts the field to 5 mm and keeps the dialog open; the second Escape closes it (no Fillet row).",
  "area": "part-studio",
  "source": "live: keyboard shortcuts 12-06 (batch 374)",
  "start": "block",
  "studioOnly": true,
- "remembered": {
-  "fillet": {
-   "length:Millimeter": {
-    "radius": "2 mm"
-   }
-  }
- },
  "steps": [
   {
    "do": "key",

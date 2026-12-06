@@ -1,0 +1,109 @@
+{
+ "name": "asm418-group-row-menu",
+ "about": "two-blocks assembly (Part 1 <1> fixed, Part 2 <1>): Group tool, both instances, Enter: the group row; right-click it: the menu; Escape. Live: Group with both instances + Enter adds 'Group 1' under Mate features (now 1). The group row's menu: Rename, Edit\u2026, Show, Hide instances, Show all mates, Isolate\u2026, Make transparent\u2026, Suppress, Dynamic suppression, Add comment, Add selection to folder\u2026, Delete.",
+ "area": "assembly",
+ "source": "live: Variable Studio and assembly instances, batch 418, 2026-12-06",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Group"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 1 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 2 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "grouped"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Group 1"
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Group 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "group-menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

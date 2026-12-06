@@ -1,0 +1,63 @@
+{
+ "name": "asm418-fixed-row-menu-unfix",
+ "about": "two-blocks assembly (Part 1 <1> fixed, Part 2 <1>): right-click the fixed Part 1 <1>: the menu (Unfix?); Unfix: the row state; Ctrl+Z. Live: The fixed Part 1 <1>'s menu has Unfix in place of Fix (Properties\u2026, Instance properties\u2026, Hide, Hide other instances, Hide all instances, Show center of mass, Isolate\u2026, Make transparent\u2026, Suppress, Dynamic suppression, Unfix, \u2026). Unfix clears fixed and Ctrl+Z fixes it again.",
+ "area": "assembly",
+ "source": "live: Variable Studio and assembly instances, batch 418, 2026-12-06",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 1 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Unfix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "unfixed"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}
