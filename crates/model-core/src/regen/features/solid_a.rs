@@ -805,9 +805,10 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
         }
         let mitred = k::SweepOptions { transition: k::SweepTransition::RightCorner, ..opts.clone() };
         let solid_ok = |r: &k::OpResult| r.shape.count(ShapeType::Solid) > 0 && r.shape.is_valid();
-        // Where OCCT's sweeps fail or come out invalid: a closed polygon path swept piece by piece, mitred (a profile
-        // reaching the polygon's centre: asm-bjr-config's Sweep 1).
-        let pieces = || (!path_open && lock_faces.is_none() && opts.scale_end == 1.0 && opts.twist == 0.0).then(|| k::sweep_mitred_lines(&p.shape, &path).ok()).flatten().filter(solid_ok);
+        // Where OCCT's sweeps fail or come out invalid: a polygon path swept piece by piece, mitred (a profile reaching
+        // the polygon's centre: asm-bjr-config's Sweep 1; live sw93-chain: the front face turned down the back edge,
+        // reaching just to the bend).
+        let pieces = || ((!path_open || (!keep && lock_dir.is_none())) && lock_faces.is_none() && opts.scale_end == 1.0 && opts.twist == 0.0).then(|| k::sweep_mitred_lines(&p.shape, &path).ok()).flatten().filter(solid_ok);
         let (res, valid) = match sweep(&p.shape, Some(&p.frame), &mitred) {
             Ok(r) if solid_ok(&r) => (r, true),
             _ => match sweep(&p.shape, Some(&p.frame), &opts) {

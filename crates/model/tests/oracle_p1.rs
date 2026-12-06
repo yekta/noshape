@@ -1904,3 +1904,34 @@ fn mixed_radius_drafted_corners_probe() {
         }
     }
 }
+
+/// Live sw93-chain / sw210-reverse-chain: the 40 x 30 x 10 block's front face swept along an L of its edges. Turned
+/// down the back edge it reaches just to the bend: a New part, the block again (12000 mm^3); turned along the top back
+/// edge it reaches 40 mm past a 20 mm segment and fails.
+#[test]
+fn sweep_along_an_l_of_edges_as_live() {
+    let run = |edges: &[DVec3]| {
+        let mut s = Studio::new();
+        let reg = s.sketch(top(), |sk| rect(sk, (0.0, 0.0), (40.0, 30.0)));
+        s.add("extrude", |p| {
+            p.set("entities", ParamValue::Query(vec![reg[0].clone()]));
+            p.set("depth", mm(10.0));
+        });
+        let r = s.regen();
+        let face = face_at(&r, DVec3::new(20.0, 0.0, 5.0));
+        let path: Vec<Reference> = edges.iter().map(|e| edge_at(&r, *e)).collect();
+        s.add("sweep", |p| {
+            p.set("profiles", q(face));
+            p.set("path", ParamValue::Query(path));
+            p.set("operationType", en("NEW"));
+        });
+        s.regen()
+    };
+    let r = run(&[DVec3::new(40.0, 15.0, 10.0), DVec3::new(40.0, 30.0, 5.0)]);
+    let st = r.display.features.last().unwrap();
+    assert_eq!(st.status, FeatureStatus::Ok, "{:?}", st.message);
+    let vols: Vec<f64> = r.context.bodies.iter().map(|b| b.shape.volume().unwrap() * 1e9).collect();
+    assert!(vols.len() == 2 && (vols[1] - 12000.0).abs() < 1e-3, "{vols:?}");
+    let r = run(&[DVec3::new(20.0, 30.0, 10.0), DVec3::new(40.0, 15.0, 10.0)]);
+    assert_eq!(r.display.features.last().unwrap().status, FeatureStatus::Error);
+}
