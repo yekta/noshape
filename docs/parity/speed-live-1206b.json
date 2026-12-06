@@ -1,0 +1,675 @@
+{
+ "what": "Live Onshape timings of sketch interactions (lead 12-06, batch 380): line preview following the pointer, an end point drag, view rotation inside a sketch, and a dimension entered (solved, then ✓ regenerated); on a light block, the 116-feature cov2 Part Studio and the 148-part imported STEP",
+ "recorded": "2026-12-06 08:41-09:07 UTC, live Onshape in Chrome (CDP), 5 runs per action, medians; one model at a time, nothing else running on the account",
+ "method": "CDP screencast at 960x496 (about 30 frames/s), changed-frame detection in the graphics area. first_ms = first changed frame after the input; settle_ms = last changed frame; steady_frame_interval_ms = median gap between changed frames during the motion, fps = changed frames per second during it; after_last_input_ms = last changed frame after the last input event. input_60_moves_ms = how long the 60 awaited pointer events took to be accepted by the page (includes the 16 ms pauses): per_move_ms_median is that divided by 60, the pointer lag a user feels.",
+ "software_rendering": "The capture machine has no GPU: Chrome draws with software WebGL, so every graphics time here is a ceiling for live, not a target for Noshape. Compare shapes (which actions are slow, how they scale with the model), not absolute numbers.",
+ "notes": [
+  "The line preview is slower on the block than on cov2 (137 vs 91 ms per move); the block's sketch has edges to infer against close to the pointer (assumed, not measured).",
+  "The STEP model makes every sketch interaction 3-15x slower: 432 ms per move for the line preview, 625 for a point drag, 896 for rotating; the pointer events themselves queue (input_60_moves_ms 25-55 s).",
+  "Dimension entry on the block: Enter to solved and redrawn 110/328 ms (first/settle); ✓ to the regenerated Part Studio 220/1267 ms.",
+  "The sketch was started with the face selected and Shift+S; when the Sketch plane box was still empty, the face was clicked again (planeFix in the marks)."
+ ],
+ "models": {
+  "blk": "start 'block': 40x30x10 box (Sketch 1 + Extrude 1), sketch on its top face",
+  "cov2": "corpus c2-cov2-transform-curvepattern-split-moveface-draft-loft (116 features), sketch on a face of 'Transform scale uniform copy'",
+  "step": "imported STEP asm-xdev board (27 MB, 148 solids, flattened), sketch on a face of Import 1"
+ },
+ "actions": [
+  {
+   "key": "linejump",
+   "action": "Line tool, first point placed: one pointer jump; the rubber-band line drawn to the new position",
+   "input": "one mouse move",
+   "results": {
+    "blk": {
+     "runs": 5,
+     "first_ms": 110.0,
+     "settle_ms": 180.0,
+     "per_run": [
+      [
+       211,
+       439
+      ],
+      [
+       109,
+       109
+      ],
+      [
+       160,
+       320
+      ],
+      [
+       18,
+       113
+      ],
+      [
+       67,
+       183
+      ]
+     ]
+    },
+    "cov2": {
+     "runs": 5,
+     "first_ms": 150.0,
+     "settle_ms": 170.0,
+     "per_run": [
+      [
+       170,
+       170
+      ],
+      [
+       154,
+       154
+      ],
+      [
+       131,
+       131
+      ],
+      [
+       32,
+       245
+      ],
+      [
+       210,
+       210
+      ]
+     ]
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 20.0,
+     "settle_ms": 1060.0,
+     "per_run": [
+      [
+       80,
+       1098
+      ],
+      [
+       22,
+       1064
+      ],
+      [
+       37,
+       1026
+      ],
+      [
+       23,
+       1084
+      ],
+      [
+       20,
+       1057
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "key": "linesweep",
+   "action": "Line tool, first point placed: the rubber-band line following a 60-move pointer sweep (16 ms pause between moves)",
+   "input": "60 mouse moves",
+   "results": {
+    "blk": {
+     "runs": 5,
+     "first_ms": 50.0,
+     "settle_ms": 8430.0,
+     "steady_frame_interval_ms": 110.0,
+     "fps": 8.2,
+     "after_last_input_ms": 80.0,
+     "per_run": [
+      [
+       59,
+       8074,
+       118,
+       8.1,
+       83
+      ],
+      [
+       37,
+       8536,
+       111,
+       8.2,
+       156
+      ],
+      [
+       69,
+       9696,
+       121.0,
+       7.6,
+       64
+      ],
+      [
+       19,
+       8229,
+       105,
+       8.3,
+       66
+      ],
+      [
+       49,
+       8432,
+       101,
+       8.3,
+       183
+      ]
+     ],
+     "input_60_moves_ms": [
+      7991,
+      8163,
+      8249,
+      8380,
+      9632
+     ],
+     "per_move_ms_median": 137
+    },
+    "cov2": {
+     "runs": 5,
+     "first_ms": 90.0,
+     "settle_ms": 5490.0,
+     "steady_frame_interval_ms": 70.0,
+     "fps": 13.6,
+     "after_last_input_ms": 40.0,
+     "per_run": [
+      [
+       99,
+       5493,
+       72,
+       13.1,
+       44
+      ],
+      [
+       66,
+       4955,
+       66,
+       15.2,
+       35
+      ],
+      [
+       90,
+       5595,
+       72,
+       13.6,
+       46
+      ],
+      [
+       45,
+       5580,
+       74.5,
+       13.1,
+       105
+      ],
+      [
+       125,
+       5227,
+       68.5,
+       14.4,
+       29
+      ]
+     ],
+     "input_60_moves_ms": [
+      4920,
+      5198,
+      5449,
+      5475,
+      5549
+     ],
+     "per_move_ms_median": 91
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 120.0,
+     "settle_ms": 27040.0,
+     "steady_frame_interval_ms": 440.0,
+     "fps": 2.3,
+     "after_last_input_ms": 1150.0,
+     "per_run": [
+      [
+       21,
+       26146,
+       424,
+       2.4,
+       928
+      ],
+      [
+       463,
+       28705,
+       455.0,
+       2.2,
+       1182
+      ],
+      [
+       445,
+       26846,
+       431.5,
+       2.3,
+       1147
+      ],
+      [
+       119,
+       28321,
+       453,
+       2.2,
+       1309
+      ],
+      [
+       35,
+       27042,
+       441,
+       2.3,
+       1120
+      ]
+     ],
+     "input_60_moves_ms": [
+      25218,
+      25699,
+      25922,
+      27012,
+      27523
+     ],
+     "per_move_ms_median": 432
+    }
+   }
+  },
+  {
+   "key": "ptdrag",
+   "action": "Dragging a line's end point in the sketch (60 moves, 16 ms pause each)",
+   "input": "mouse down on the end point, 60 moves, up",
+   "results": {
+    "blk": {
+     "runs": 5,
+     "first_ms": 270.0,
+     "settle_ms": 10910.0,
+     "steady_frame_interval_ms": 180.0,
+     "fps": 5.5,
+     "after_last_input_ms": 80.0,
+     "per_run": [
+      [
+       384,
+       12231,
+       214,
+       4.9,
+       54
+      ],
+      [
+       110,
+       10912,
+       179.5,
+       5.5,
+       84
+      ],
+      [
+       20,
+       8948,
+       152.0,
+       6.6,
+       30
+      ],
+      [
+       273,
+       9336,
+       154,
+       6.8,
+       564
+      ],
+      [
+       338,
+       11920,
+       192,
+       5.3,
+       704
+      ]
+     ],
+     "input_60_moves_ms": [
+      8772,
+      8918,
+      10828,
+      11216,
+      12177
+     ],
+     "per_move_ms_median": 180
+    },
+    "cov2": {
+     "runs": 5,
+     "first_ms": 270.0,
+     "settle_ms": 5590.0,
+     "steady_frame_interval_ms": 70.0,
+     "fps": 5.0,
+     "after_last_input_ms": 910.0,
+     "per_run": [
+      [
+       567,
+       10023,
+       165.5,
+       4.8,
+       914
+      ],
+      [
+       69,
+       5589,
+       64.0,
+       5.0,
+       1741
+      ],
+      [
+       273,
+       5212,
+       70.5,
+       13.0,
+       718
+      ],
+      [
+       682,
+       6139,
+       83,
+       3.7,
+       1668
+      ],
+      [
+       47,
+       5458,
+       74,
+       11.9,
+       710
+      ]
+     ],
+     "input_60_moves_ms": [
+      3848,
+      4471,
+      4494,
+      4748,
+      9109
+     ],
+     "per_move_ms_median": 75
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 480.0,
+     "settle_ms": 40130.0,
+     "steady_frame_interval_ms": 620.0,
+     "fps": 1.6,
+     "after_last_input_ms": 2860.0,
+     "per_run": [
+      [
+       475,
+       38954,
+       594,
+       1.7,
+       2493
+      ],
+      [
+       505,
+       40895,
+       629,
+       1.6,
+       2921
+      ],
+      [
+       39,
+       41849,
+       628,
+       1.5,
+       2861
+      ],
+      [
+       422,
+       38318,
+       600,
+       1.7,
+       2908
+      ],
+      [
+       517,
+       40130,
+       618,
+       1.6,
+       2601
+      ]
+     ],
+     "input_60_moves_ms": [
+      35410,
+      36461,
+      37529,
+      37974,
+      38988
+     ],
+     "per_move_ms_median": 625
+    }
+   }
+  },
+  {
+   "key": "skrot",
+   "action": "Rotating the view inside a sketch (right-drag 320 px in 90 steps)",
+   "input": "right-button drag",
+   "results": {
+    "blk": {
+     "runs": 5,
+     "first_ms": 80.0,
+     "settle_ms": 3660.0,
+     "steady_frame_interval_ms": 60.0,
+     "fps": 16.5,
+     "after_last_input_ms": 170.0,
+     "per_run": [
+      [
+       181,
+       4891,
+       76.0,
+       12.5,
+       168
+      ],
+      [
+       58,
+       3406,
+       56.0,
+       17.7,
+       121
+      ],
+      [
+       82,
+       3659,
+       56.5,
+       16.7,
+       166
+      ],
+      [
+       88,
+       3665,
+       59.0,
+       16.5,
+       123
+      ],
+      [
+       73,
+       3907,
+       61.5,
+       15.5,
+       167
+      ]
+     ],
+     "input_60_moves_ms": [
+      3285,
+      3493,
+      3542,
+      3740,
+      4723
+     ],
+     "per_move_ms_median": 59
+    },
+    "cov2": {
+     "runs": 5,
+     "first_ms": 520.0,
+     "settle_ms": 13440.0,
+     "steady_frame_interval_ms": 190.0,
+     "fps": 5.1,
+     "after_last_input_ms": 1410.0,
+     "per_run": [
+      [
+       443,
+       10283,
+       144.5,
+       6.7,
+       1381
+      ],
+      [
+       443,
+       14140,
+       209.5,
+       4.8,
+       1754
+      ],
+      [
+       700,
+       13442,
+       194.5,
+       5.1,
+       1475
+      ],
+      [
+       522,
+       14114,
+       227.0,
+       4.7,
+       1410
+      ],
+      [
+       547,
+       10564,
+       146.5,
+       6.3,
+       1001
+      ]
+     ],
+     "input_60_moves_ms": [
+      8902,
+      9563,
+      11967,
+      12386,
+      12704
+     ],
+     "per_move_ms_median": 199
+    },
+    "step": {
+     "runs": 5,
+     "first_ms": 450.0,
+     "settle_ms": 55030.0,
+     "steady_frame_interval_ms": 880.0,
+     "fps": 1.1,
+     "after_last_input_ms": 1130.0,
+     "per_run": [
+      [
+       69,
+       53519,
+       873.5,
+       1.1,
+       1134
+      ],
+      [
+       466,
+       57248,
+       880.5,
+       1.1,
+       3854
+      ],
+      [
+       446,
+       54732,
+       865.0,
+       1.1,
+       997
+      ],
+      [
+       577,
+       55735,
+       901.5,
+       1.1,
+       1143
+      ],
+      [
+       421,
+       55028,
+       914.5,
+       1.1,
+       1027
+      ]
+     ],
+     "input_60_moves_ms": [
+      52385,
+      53394,
+      53735,
+      54001,
+      54592
+     ],
+     "per_move_ms_median": 896
+    }
+   }
+  },
+  {
+   "key": "dimsolve",
+   "action": "A new length dimension: value typed, Enter: the sketch solved and redrawn (block only)",
+   "input": "Enter in the dimension box",
+   "results": {
+    "blk": {
+     "runs": 4,
+     "first_ms": 110,
+     "settle_ms": 328,
+     "per_run": [
+      [
+       22,
+       339
+      ],
+      [
+       73,
+       414
+      ],
+      [
+       null,
+       null
+      ],
+      [
+       148,
+       265
+      ],
+      [
+       207,
+       318
+      ]
+     ],
+     "note": "run 3 excluded: its dimension was not created (the API check after ✓ shows no new LENGTH constraint)"
+    }
+   }
+  },
+  {
+   "key": "dimregen",
+   "action": "The sketch's ✓ after that dimension: the sketch closed and the Part Studio regenerated (block only)",
+   "input": "click on ✓",
+   "results": {
+    "blk": {
+     "runs": 4,
+     "first_ms": 220,
+     "settle_ms": 1267,
+     "per_run": [
+      [
+       242,
+       1321
+      ],
+      [
+       248,
+       248
+      ],
+      [
+       292,
+       1077
+      ],
+      [
+       179,
+       1370
+      ],
+      [
+       198,
+       1213
+      ]
+     ],
+     "note": "run 3 excluded (no dimension); run 2 settled with its first frame (248 ms)"
+    }
+   }
+  }
+ ]
+}
