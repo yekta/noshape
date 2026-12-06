@@ -1,0 +1,185 @@
+{
+ "name": "un414-inch-new-extrude",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): Length Inch; the top face selected, Extrude tool: the default Depth (1 in or 25 mm?); Escape. Workspace units restored to Millimeter / Degree / Pound, 0.123, at the end.. Live: with Length Inch, a new Extrude on the top face opens at Depth '1 in' (the inch default, not 25 mm converted), Add, merge scope Part 1.",
+ "area": "part-studio",
+ "source": "live: workspace units, display decimals and Line-tool double-clicks, batch 414, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Document menu"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Workspace units\u2026"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Length default unit",
+    "pick": "Inch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "units-inch"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "new"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Document menu"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Workspace units\u2026"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Length default unit",
+    "pick": "Millimeter"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Length display decimals",
+    "pick": "0.123"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Angle default unit",
+    "pick": "Degree"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Angle display decimals",
+    "pick": "0.123"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Mass default unit",
+    "pick": "Pound"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Mass display decimals",
+    "pick": "0.123"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "restored"
+  }
+ ]
+}

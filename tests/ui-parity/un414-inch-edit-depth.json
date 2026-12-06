@@ -1,0 +1,164 @@
+{
+ "name": "un414-inch-edit-depth",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): \u2630 \u203a Workspace units\u2026, Length Inch, \u2713; Extrude 1 edited: the Depth field (10 mm kept or 0.394 in?); Escape. Workspace units restored to Millimeter / Degree / Pound, 0.123, at the end.. Live: after \u2630 \u203a Workspace units\u2026 \u203a Length Inch \u2713, editing Extrude 1 shows Depth '0.394 in' (10 mm converted, 3 decimals), even though the feature was made in mm. The lane is restored to Millimeter / Degree / Pound, 0.123, at the end.",
+ "area": "part-studio",
+ "source": "live: workspace units, display decimals and Line-tool double-clicks, batch 414, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Document menu"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Workspace units\u2026"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Length default unit",
+    "pick": "Inch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "units-inch"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Document menu"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Workspace units\u2026"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Length default unit",
+    "pick": "Millimeter"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Length display decimals",
+    "pick": "0.123"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Angle default unit",
+    "pick": "Degree"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Angle display decimals",
+    "pick": "0.123"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Mass default unit",
+    "pick": "Pound"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Mass display decimals",
+    "pick": "0.123"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "restored"
+  }
+ ]
+}
