@@ -1,23 +1,17 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-05 20:2x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-06 03:1x UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (lands up to 12-05, rail, gusset, BSURF, stale worktrees): archive/core.md.
- HALTER PARKED (lead 12-05 06:0x; bool told): numbers in TICKETS IMPELLER-HALTER-F29-MITRE. The V-corner rounds never
-   fuse in OCCT. WIP core-hm a9263b063c (TMPDBG_HM_* switches) + f846754fa8 (Rust fuzzy retry); replay core-scratch/hm/fz.cpp.
- QUEUED (12-05 20:2x): core-net a5cac20e (9c7bcf4d failed 19:40 on its own test: the reader read the 4-byte first
-   values before the first commit; fixed 22277d8b69, 20/20 on vibex9; if it fails again it comes first). core-ch 3fe5f622
-   (blend cut skips the one-tool-at-a-time Boolean try when its edges share a face: knifehandle Chamfer 1 Mac release
-   187-205 -> 130-160 ms, live 34). core-wr 8df2d5b3 (qa P2 rows WRAP-ANGLE-SHIFT-FIELDS, BSURF-ONE-U-ONE-V,
-   ROUTING-CURVE-TWO-VERTICES). On land: mark the 3 TICKETS rows (BSURF s3/s16 stay psui's); remove worktrees + copies.
- NOW (lead 12-05 20:2x): FILLET OCCT PATHS: impeller "Fillet Flansch zum Stroemungskanal" 1487 ms vs live 65 (no
-   Boolean; OCCT fillet 952: blend.overflows 339, retries 286, split_closed 198), then Bohrungssitz's OCCT-fillet share
-   (1060 of 2947 ms, live 246). Find why they reach OCCT's fillet fallback and its overflow/retry paths. bool takes the
-   Boolean shares. Mac release: NOSHAPE_KERNEL_PROFILE=1 parity run (core-scratch/ch/t1.sh pattern, worktree core-ch).
-   State 12-05 20:3x: worktree core-ch (branch core-ch, its commit c093173b16 queued as 3fe5f622) has uncommitted
-   TMPDBG prints in detail.rs fillet_in (start / "before occt" / "occt ok extended made"). Next: run
-   core-scratch/ch/f1.sh on the Mac (`NOSHAPE_RB_HOST=mac tools/tiers/rb.sh bash -c "$(cat .../f1.sh)"`, output
-   ~/noshape-host/tmp/core-ch/f1.out), read both fillets' kernel profiles + TMPDBG fi lines. fillet_in: OCCT try at
-   detail.rs ~1120 (with_fillet_overflow_deferred, extended supports first, rolling-ball tools ahead on rayon), then
-   the Err fallbacks (section_blend / ring_blend / rolling_ball_blend) ~1161-1200.
+ Scratch state: core-scratch/ha/STATE.md. LANDED 21:39: a5cac20e (network drive), 3fe5f622 (chamfer); 8df2d5b3 (wr).
+ BOHRUNGSSITZ (lead 12-05 ruling 2): core-ch uncommitted: cliff_ahead admits circles (cliff_faces(.., circles)); the
+   TMPDBG_CLIFF_OLD switch + TMPDBG fi prints in detail.rs fillet_in must go before commit. Mac release f5: Bohrungssitz
+   3123 -> 1886 ms (live 246), Bohrungen Flansch 208 -> 87. Gate (all 64 fillet docs, base vs new, same binary) on vibex8
+   ~/tmp/core/g-*.out via core-scratch/ch/gr.sh, log core-scratch/ch/g.log. Green -> strip TMPDBG, commit, land.
+ HALTER F29 (lead ruling 3, one day from 12-06 02:0x): face diff (core-scratch/ha/hc.sh + hc.py, vibex9 ~/tmp/core-ha):
+   ours 45 vs live 39 = 4 V-corner wall planes (0.2-0.4 mm2, x 5.65-5.83) + 2 free-end slivers of face 30 (0.021 mm2,
+   x 0.24; live's face 30 starts at x 1.252). The 59/60 crease (k::section of the run-on tools, edge from the trihedral
+   ball's tube foot to (5.026, 1.141, -42.655)) is planar within 5 um. Cutting round 60 by that plane (alone, or within
+   V-section / plane-29 bounds) always breaks the fuse (0 solids / invalid): the crease ends at the point where both
+   rounds touch the tube. Plane approximations flip 35/45/46/53 faces. WIP core-ha (crease-wip.diff in core-scratch/ha).
  CHAMFER HALTERUNG (after the fillets): 144-152 ms vs live 15: Rust Booleans 67 (fuse 17, commons 7+7, cut 35: bool's),
    is_valid 24, failing OCCT chamfer + section_blend tries 18, join 12, loft 10. Tried: dropping the slab Common and
    one body is_valid: lost in the noise. A single loft over the chain fails (the wedges overlap where the chain turns).
