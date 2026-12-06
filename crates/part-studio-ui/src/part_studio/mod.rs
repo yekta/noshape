@@ -2360,19 +2360,20 @@ impl PartStudioView {
         Some(scene_builder::PickTarget { reference: r.clone(), kind: PickKind::Edge, anchor: Some(p) })
     }
 
-    /// A shown sketch's curve under the pointer on the open feature's own preview, for a field that takes it (live
-    /// lf115-path-sections s18: Loft's Path takes Sketch 4's line through the loft's preview), or holds it (live
-    /// bs208-reedit-swap s19: a reopened Boundary surface's U profile clicked on its preview's edge unpicks it).
+    /// A sketch's curve under the pointer on the open feature's own preview, for a field that takes it (live
+    /// lf115-path-sections s18: Loft's Path takes Sketch 4's line through the loft's preview), or holds it, shown or not
+    /// (live bs208-reedit-swap s19: a reopened Boundary surface's U profile clicked on its preview's edge unpicks it).
     fn before_sketch_curve_under(&self, position: glam::DVec2, cx: &App) -> Option<scene_builder::PickTarget> {
         let dialog = self.edit.as_ref()?.dialog.read(cx);
         let (_, filter, _) = dialog.active_filter()?;
         let vp = self.viewport.read(cx);
         let p3 = |p: &[f32; 3]| glam::DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]));
         let mut nearest: Option<(f64, Reference, glam::DVec3)> = None;
-        for sk in self.display.sketches.iter().filter(|s| !s.hidden && !s.on_flat && s.feature != dialog.feature.id) {
+        let held = dialog.selected_refs();
+        for sk in self.display.sketches.iter().filter(|s| !s.on_flat && s.feature != dialog.feature.id) {
             for c in sk.curves.iter().filter(|c| !c.handle && !c.external) {
                 let r = Reference::SketchEntity { sketch: sk.feature, entity: c.entity };
-                if !kind_matches(PickKind::SketchCurve, &r, filter) {
+                if (sk.hidden && !held.contains(&r)) || !kind_matches(PickKind::SketchCurve, &r, filter) {
                     continue;
                 }
                 for w in c.points.windows(2) {
