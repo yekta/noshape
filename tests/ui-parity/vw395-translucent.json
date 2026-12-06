@@ -1,0 +1,110 @@
+{
+ "name": "vw395-translucent",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): \u25be \u203a Shaded with edges \u25b8 Translucent: the picture; click the top face (20,15,10): selected?; Escape. Live: \u25b8 Translucent makes the faces see-through (\u2248209,225,235) with the hidden edges showing. A click at the top face's centre selects an edge seen through it (Length 40 mm), not the face. With an edge selected, the camera menu gains a 'Zoom to selection' row, so the rows below it move down 22 px.",
+ "area": "part-studio",
+ "source": "live: menus / view navigation, batch 395, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1800,
+     483
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1600,
+     483
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "submenu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1580,
+     549
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "translucent"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "pick"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ]
+}
