@@ -1,0 +1,6554 @@
+{
+ "scenario": "un414-inch-edit-depth",
+ "recorded": "2026-12-06T15:35:37.387Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "47700f9a8d8ab2007c04f350",
+  "start": "block",
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Document menu"
+    }
+   },
+   "ok": true,
+   "ti": 27608,
+   "tdown": 29160,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 38605,
+   "te": 38605,
+   "liveAction": {
+    "js": "u-inch",
+    "result": {
+     "before": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Inch",
+       null
+      ]
+     ],
+     "after": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Workspace units\u2026"
+    }
+   },
+   "ok": true,
+   "ti": 27608,
+   "tdown": 29160,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 38605,
+   "te": 38605,
+   "liveAction": {
+    "js": "u-inch",
+    "result": {
+     "before": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Inch",
+       null
+      ]
+     ],
+     "after": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Length default unit",
+     "pick": "Inch"
+    }
+   },
+   "ok": true,
+   "ti": 27608,
+   "tdown": 29160,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 38605,
+   "te": 38605,
+   "liveAction": {
+    "js": "u-inch",
+    "result": {
+     "before": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Inch",
+       null
+      ]
+     ],
+     "after": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 27608,
+   "tdown": 29160,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 38605,
+   "te": 38605,
+   "liveAction": {
+    "js": "u-inch",
+    "result": {
+     "before": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Inch",
+       null
+      ]
+     ],
+     "after": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 38605,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 41957,
+   "te": 41957,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "shot",
+    "name": "units-inch"
+   },
+   "ok": true,
+   "ti": 43805,
+   "shot": "/root/live-scratch/uipshots/un414-inch-edit-depth-units-inch.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 45826,
+   "te": 45826
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "dblclick",
+    "on": {
+     "feature": "Extrude 1"
+    }
+   },
+   "ok": true,
+   "ti": 45826,
+   "tmove": 46184,
+   "moves": 1,
+   "tdown": 46500,
+   "at": [
+    70,
+    313
+   ],
+   "atExact": [
+    70,
+    313
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 1"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Face of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "0.394 in",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Face of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "0.394 in",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 49316,
+   "te": 49316
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "dialog"
+   },
+   "ok": true,
+   "ti": 49316,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 1"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Face of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "0.394 in",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Face of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "0.394 in",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 53706,
+   "te": 53706
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 53706,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 1"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Face of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "0.394 in",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Face of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "0.394 in",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 56949,
+   "te": 56949
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 56949,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 1"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Face of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "0.394 in",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Face of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "0.394 in",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 60007,
+   "te": 60007,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "feature-dialog-main ns-dialog-frame",
+       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | \u00d7 | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
+       "inputs": [
+        {
+         "l": "Select box focus",
+         "t": "text",
+         "v": ""
+        },
+        {
+         "l": "",
+         "t": "text",
+         "v": "0.394 in"
+        },
+        {
+         "l": "Direction",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Starting offset",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Symmetric",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Draft",
+         "t": "checkbox",
+         "v": false
+        },
+        {
+         "l": "Second end position",
+         "t": "checkbox",
+         "v": false
+        }
+       ],
+       "buttons": [
+        "Select box focus"
+       ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "shot",
+    "name": "edit"
+   },
+   "ok": true,
+   "ti": 61874,
+   "shot": "/root/live-scratch/uipshots/un414-inch-edit-depth-edit.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 1"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Face of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "0.394 in",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Face of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "0.394 in",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 63945,
+   "te": 63945
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 63946,
+   "pointer": {
+    "at": [
+     70,
+     313
+    ],
+    "hover": [
+     "FOH5BjIXS9aThFr_0"
+    ],
+    "element": "span.os-list-item-name"
+   },
+   "tdown": 63957,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 67455,
+   "te": 67455
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 67455,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 70214,
+   "te": 70215
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 70215,
+   "pointer": {
+    "at": [
+     70,
+     313
+    ],
+    "hover": [
+     "FOH5BjIXS9aThFr_0"
+    ],
+    "element": "span.os-list-item-name"
+   },
+   "tdown": 70220,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 73582,
+   "te": 73582
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 73582,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 75990,
+   "te": 75990
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 75990,
+   "pointer": {
+    "at": [
+     70,
+     313
+    ],
+    "hover": [
+     "FOH5BjIXS9aThFr_0"
+    ],
+    "element": "span.os-list-item-name"
+   },
+   "tdown": 75996,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 79339,
+   "te": 79339
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 79339,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 81792,
+   "te": 81792
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Document menu"
+    }
+   },
+   "ok": true,
+   "ti": 81792,
+   "tdown": 83246,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96883,
+   "te": 96883,
+   "liveAction": {
+    "js": "u-restore",
+    "result": {
+     "before": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Millimeter",
+       "0.123"
+      ],
+      [
+       [
+        "Degree",
+        "Radian"
+       ],
+       4,
+       "Degree",
+       "0.123"
+      ],
+      [
+       [
+        "Gram",
+        "Kilogram",
+        "Ounce",
+        "Pound"
+       ],
+       8,
+       "Pound",
+       "0.123"
+      ]
+     ],
+     "after": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Workspace units\u2026"
+    }
+   },
+   "ok": true,
+   "ti": 81792,
+   "tdown": 83246,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96883,
+   "te": 96883,
+   "liveAction": {
+    "js": "u-restore",
+    "result": {
+     "before": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Millimeter",
+       "0.123"
+      ],
+      [
+       [
+        "Degree",
+        "Radian"
+       ],
+       4,
+       "Degree",
+       "0.123"
+      ],
+      [
+       [
+        "Gram",
+        "Kilogram",
+        "Ounce",
+        "Pound"
+       ],
+       8,
+       "Pound",
+       "0.123"
+      ]
+     ],
+     "after": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Length default unit",
+     "pick": "Millimeter"
+    }
+   },
+   "ok": true,
+   "ti": 81792,
+   "tdown": 83246,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96883,
+   "te": 96883,
+   "liveAction": {
+    "js": "u-restore",
+    "result": {
+     "before": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Millimeter",
+       "0.123"
+      ],
+      [
+       [
+        "Degree",
+        "Radian"
+       ],
+       4,
+       "Degree",
+       "0.123"
+      ],
+      [
+       [
+        "Gram",
+        "Kilogram",
+        "Ounce",
+        "Pound"
+       ],
+       8,
+       "Pound",
+       "0.123"
+      ]
+     ],
+     "after": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Length display decimals",
+     "pick": "0.123"
+    }
+   },
+   "ok": true,
+   "ti": 81792,
+   "tdown": 83246,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96883,
+   "te": 96883,
+   "liveAction": {
+    "js": "u-restore",
+    "result": {
+     "before": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Millimeter",
+       "0.123"
+      ],
+      [
+       [
+        "Degree",
+        "Radian"
+       ],
+       4,
+       "Degree",
+       "0.123"
+      ],
+      [
+       [
+        "Gram",
+        "Kilogram",
+        "Ounce",
+        "Pound"
+       ],
+       8,
+       "Pound",
+       "0.123"
+      ]
+     ],
+     "after": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Angle default unit",
+     "pick": "Degree"
+    }
+   },
+   "ok": true,
+   "ti": 81792,
+   "tdown": 83246,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96883,
+   "te": 96883,
+   "liveAction": {
+    "js": "u-restore",
+    "result": {
+     "before": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Millimeter",
+       "0.123"
+      ],
+      [
+       [
+        "Degree",
+        "Radian"
+       ],
+       4,
+       "Degree",
+       "0.123"
+      ],
+      [
+       [
+        "Gram",
+        "Kilogram",
+        "Ounce",
+        "Pound"
+       ],
+       8,
+       "Pound",
+       "0.123"
+      ]
+     ],
+     "after": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Angle display decimals",
+     "pick": "0.123"
+    }
+   },
+   "ok": true,
+   "ti": 81792,
+   "tdown": 83246,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96883,
+   "te": 96883,
+   "liveAction": {
+    "js": "u-restore",
+    "result": {
+     "before": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Millimeter",
+       "0.123"
+      ],
+      [
+       [
+        "Degree",
+        "Radian"
+       ],
+       4,
+       "Degree",
+       "0.123"
+      ],
+      [
+       [
+        "Gram",
+        "Kilogram",
+        "Ounce",
+        "Pound"
+       ],
+       8,
+       "Pound",
+       "0.123"
+      ]
+     ],
+     "after": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Mass default unit",
+     "pick": "Pound"
+    }
+   },
+   "ok": true,
+   "ti": 81792,
+   "tdown": 83246,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96883,
+   "te": 96883,
+   "liveAction": {
+    "js": "u-restore",
+    "result": {
+     "before": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Millimeter",
+       "0.123"
+      ],
+      [
+       [
+        "Degree",
+        "Radian"
+       ],
+       4,
+       "Degree",
+       "0.123"
+      ],
+      [
+       [
+        "Gram",
+        "Kilogram",
+        "Ounce",
+        "Pound"
+       ],
+       8,
+       "Pound",
+       "0.123"
+      ]
+     ],
+     "after": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Mass display decimals",
+     "pick": "0.123"
+    }
+   },
+   "ok": true,
+   "ti": 81792,
+   "tdown": 83246,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96883,
+   "te": 96883,
+   "liveAction": {
+    "js": "u-restore",
+    "result": {
+     "before": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Millimeter",
+       "0.123"
+      ],
+      [
+       [
+        "Degree",
+        "Radian"
+       ],
+       4,
+       "Degree",
+       "0.123"
+      ],
+      [
+       [
+        "Gram",
+        "Kilogram",
+        "Ounce",
+        "Pound"
+       ],
+       8,
+       "Pound",
+       "0.123"
+      ]
+     ],
+     "after": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 81792,
+   "tdown": 83246,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96883,
+   "te": 96883,
+   "liveAction": {
+    "js": "u-restore",
+    "result": {
+     "before": [
+      [
+       "Inch",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "done": [
+      [
+       [
+        "Millimeter",
+        "Inch",
+        "Yard"
+       ],
+       0,
+       "Millimeter",
+       "0.123"
+      ],
+      [
+       [
+        "Degree",
+        "Radian"
+       ],
+       4,
+       "Degree",
+       "0.123"
+      ],
+      [
+       [
+        "Gram",
+        "Kilogram",
+        "Ounce",
+        "Pound"
+       ],
+       8,
+       "Pound",
+       "0.123"
+      ]
+     ],
+     "after": [
+      [
+       "Millimeter",
+       "Centimeter/Foot/Inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch per second squared",
+       "Foot per second squared/Inch per second squared/Meter per second squared"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree",
+       "Degree/Radian"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Degree per second",
+       "Degree per second/Radian per second/Revolutions per minute"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound",
+       "Gram/Kilogram/Ounce"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per cubic inch",
+       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound-force",
+       "Kilonewton/Newton/Pound-force"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Hertz",
+       "Hertz"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Inch-pound",
+       "Foot-pound/Inch-pound/Newton-meter"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Pound per square inch",
+       "Gigapascal/Kilopascal/Kilopound per square inch"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ],
+      [
+       "Foot-pound force",
+       "Foot-pound force/Joule"
+      ],
+      [
+       "0.123",
+       "0/0.1/0.12"
+      ]
+     ],
+     "ok": [
+      542,
+      93,
+      "ns-dialog-button-ok button-ok"
+     ],
+     "panelStillOpen": false
+    }
+   }
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 96883,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 100211,
+   "te": 100211
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "shot",
+    "name": "restored"
+   },
+   "ok": true,
+   "ti": 100211,
+   "shot": "/root/live-scratch/uipshots/un414-inch-edit-depth-restored.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 102211,
+   "te": 102211
+  }
+ ],
+ "t0_epoch_ms": 1796571309884
+}

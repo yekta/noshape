@@ -1,0 +1,159 @@
+{
+ "name": "un414-cm-fillet-default",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): Length Centimeter; Fillet tool (remembered 5 mm): the Radius field text; Escape (no commit). Workspace units restored to Millimeter / Degree / Pound, 0.123, at the end.. Live: with Length Centimeter, a new Fillet opens with the remembered 5 mm shown as '0.5 cm' (1 decimal, trailing zeros dropped).",
+ "area": "part-studio",
+ "source": "live: workspace units, display decimals and Line-tool double-clicks, batch 414, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Document menu"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Workspace units\u2026"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Length default unit",
+    "pick": "Centimeter"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "units-cm"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fillet"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Document menu"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Workspace units\u2026"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Length default unit",
+    "pick": "Millimeter"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Length display decimals",
+    "pick": "0.123"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Angle default unit",
+    "pick": "Degree"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Angle display decimals",
+    "pick": "0.123"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Mass default unit",
+    "pick": "Pound"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Mass display decimals",
+    "pick": "0.123"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "restored"
+  }
+ ]
+}
