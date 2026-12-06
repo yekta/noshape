@@ -1,0 +1,108 @@
+{
+ "name": "ad404-3px-fast4",
+ "about": "block (40 x 30 x 10); Extrude, the top face (Depth 25 mm); the depth arrow pressed at world (20, 15, 40) and moved 3 px up in 4 fast moves (16 ms apart), held, released; \u00d7. Live: 3 px in 4 fast moves (0.75 px each): unchanged at 25 mm, Depth not focused, held and after release. With ad401: the first move past \u22482.3\u20132.8 px arms the drag, and the next move applies the full travel.",
+ "area": "part-studio",
+ "source": "live: psui ARROW-DRAG-THRESHOLD-RETAKE, batch 404, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     40
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -3
+    ]
+   },
+   "hold": true,
+   "moves": 4,
+   "interval_ms": 16
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}
