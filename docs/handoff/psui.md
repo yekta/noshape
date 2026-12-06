@@ -32,31 +32,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-66 (12-05 20:56)
-QUEUED 23347e0e (worktree /root/projects/noshape-wt/psui-p0): Windows P0 (1) asm-ui scratch docs pid + scratch_n().
-Windows CI 47553399415 (4190b61bc4, has e48508b3): clicks_in_3d_* PASSES; only crossed_limits failed (23347e0e fixes it).
-Lead told. After it lands: check the next ci.yml Windows run; remove worktree psui-p0.
-QUEUED 7a411988 (worktree psui; folds 2507afee text-letters drag + b90c99acd8): a feature on two sketches has
-"Edit sketches" (submenu, one "Edit Sketch N…" per sketch; rows a guess) in its row menu, live bs146-suppress s16.
-Test list_feel a_feature_on_two_sketches_has_edit_sketches; part-studio-ui 985 green. REQUESTS EDIT-SKETCHES-SUBMENU
-(20:05) asks live for the submenu rows: adjust when answered.
-UNCOMMITTED in worktree psui (on top of 7a411988's stack): text23-move-drag s22 real cause: the replay's press comes
-before the GPU hover answers (PSUI_DBG: "down hover None hovered None p (20.18, 15.02)") -> Box drag. Fix in
-crates/scene/src/sketch_mode.rs: Select press with hovered None -> `text_letters_under(data, p)` (point inside any
-glyph contour of a text, counter included: even-odd per contour of t.layout().polylines(8) mapped by text_placement)
--> DragState::Text { letters: true }; else image_under / Box. Test a_press_on_a_texts_letters_before_its_hover_holds_it;
-scene 346 green. RUNNING: part-studio-ui suite (vibex8, task b09nc8k54) and r65 10 tmd replay with the fix (vibex9,
-list-tmd.txt = text23-move-drag; out ~/tmp/psui/r63-tmd/score.log). If both green: commit "psui: a press on a text's
-letters before its hover arrives holds the text with the message, as live text23-move-drag", touch -c, land.sh.
-(No-build replay helper: /root/psui-scratch/resp/r65run.sh <list>, ssh vibex9 "bash -s <list>" < it.)
-Done elsewhere: bs146-u-v-one-each + bs146-reedit-escape fixed by core 925fbec04b (19:40).
-bs146-presel s3: live EDGE owner null for a preselected sketch line, but pc61-preselect/ec67-preselect report
-SKETCH_ENTITY with owner: recorder artefact, left.
-Open, tx: text23-off-face s27 (one of 3 F pieces FACE in live; left), text23-dim-corner 10.044 vs 11.289,
-tx186-new-italic/tx187 Italic memory (skasm's half). Scores at 18:4x: tx 35/42, bs 8/12 (now ~11/12 expected).
-Next: TICKETS mark (SKETCH-TEXT-STYLE-MEMORY psui half fixed, tx186 passes) docs-only; q6a/q6b rerun; fa143-r-neg s5;
-then more interaction-feel items (docs/parity/interaction-feel.md).
-Incident 19:06: a stray rm removed local /dev/null; restored; never rm -rf a variable/device path.
+## RESUME HERE: NOW-67 (12-06 03:27)
+LANDED: 23347e0e (00568b2f19, Windows crossed_limits), 7a411988 (6af16f1fc3, Edit sketches), TICKETS marks.
+QUEUED 64712841 (worktree psui, 2 commits): Edit sketches rows in the feature's reference order, a loft's reversed,
+and the same submenu in the graphics face/curve menu (live es233; `edit_sketches`, `edit_sketches_submenu` in
+part_studio/mod.rs; test list_feel a_feature_on_two_sketches_has_edit_sketches); a model vertex under the shown
+origin's 11 px glyph isn't picked, its edge is (live dov357; app-core Viewport::pick_cover / pick_point, set in
+behaviors.rs sync_pick_filter, ORIGIN_COVER_PX 5.5; GPU test feel a_vertex_under_the_origin_yields_to_its_edge, fails
+without the rule). Not checked: which edge ours takes at the corner (live: the x edge, Length 40).
+LOCAL, NOT QUEUED: 24982a6396 (on top of 64712841 in worktree psui) text press before its hover holds the text
+(scene text_letters_under; part-studio-ui 985 green). Waits on the replay r65 10 tmd (vibex9 task, slot queued 02:12
+behind qa shards; out ~/tmp/psui/r63-tmd/score.log). Green on text23-move-drag -> touch -c, land.sh.
+After the lands: check the next ci.yml Windows run; remove worktree psui-p0; rerun text23 + dov357 + es233 + tg166
+(live retook tg166 in batch 362, TAG-FIRST-FIELD then matches) on vibex9.
+FEATURE-LIST-TOOLTIP-193: artefact (TICKETS). Next: q6a/q6b rerun, fa143-r-neg s5, interaction-feel items.
 
 Open:
 - (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
