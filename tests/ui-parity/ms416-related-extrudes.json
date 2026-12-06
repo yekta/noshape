@@ -1,0 +1,100 @@
+{
+ "name": "ms416-related-extrudes",
+ "about": "boss-block (Sketch 1, Extrude 1 block, Sketch 2, Extrude 2 boss on top): Extrude 1 clicked, Extrude 2 ctrl-clicked: related highlight on the sketches / part?; empty graphics clicked: cleared?. Live: Extrude 1 selected plus Ctrl+click on Extrude 2 (menu 'Add appearance to 2 features\u2026'): no row is marked related. The click on empty graphics closes the menu and leaves Extrude 1 selected.",
+ "area": "part-studio",
+ "source": "live: feature list multi-select, batch 416, 2026-12-06",
+ "start": "boss-block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     90,
+     90,
+     0
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     90,
+     90,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "empty-click"
+  }
+ ]
+}

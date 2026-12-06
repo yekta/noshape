@@ -1,0 +1,83 @@
+{
+ "name": "ms416-related-sketches",
+ "about": "boss-block (Sketch 1, Extrude 1 block, Sketch 2, Extrude 2 boss on top): Sketch 1 clicked, Sketch 2 ctrl-clicked: related highlight on the extrudes? graphics; Escape. Live: Sketch 1 selected, then Ctrl+click on Sketch 2, opens the two-sketch menu: Add selection to folder\u2026, Show, Section view\u2026, Suppress, Dynamic suppression, Clear selection, Edit appearance of 2 sketches\u2026, Delete. No related highlight is set on any row. Escape closes the menu and Sketch 1 stays selected.",
+ "area": "part-studio",
+ "source": "live: feature list multi-select, batch 416, 2026-12-06",
+ "start": "boss-block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 1"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 2"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 2"
+   },
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
