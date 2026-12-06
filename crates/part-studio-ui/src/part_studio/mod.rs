@@ -6282,10 +6282,11 @@ impl PartStudioView {
             Some(id) => view.read(cx).ui.selected_folder == Some(id),
             None => view.read(cx).selected_features.contains(&clicked),
         };
-        let (sketches_shown, planes, sketch_swatch) = {
+        let (sketches_shown, other_sketches, planes, sketch_swatch) = {
             let this = view.read(cx);
             (
                 this.display.sketches.iter().any(|s| sketches.contains(&s.feature) && !s.hidden),
+                this.display.sketches.iter().any(|s| !sketches.contains(&s.feature)),
                 others.iter().any(|f| this.display.planes.iter().any(|p| p.reference == Reference::FeaturePlane(*f))),
                 sketches.first().map(|s| this.sketch_swatch(*s, cx)),
             )
@@ -6319,10 +6320,11 @@ impl PartStudioView {
             if !sketches_shown {
                 m = m.item(item("Show all sketches", Box::new(|this, _, cx| this.show_all_sketches(cx))));
             }
-        } else if let Some(&keep) = sketches.first().filter(|_| sketches_shown || clicked_selected) {
+        } else if let Some(&keep) = sketches.first().filter(|_| sketches_shown || clicked_selected || other_sketches) {
             // Sketches with other features: Hide other / all sketches; for hidden sketches only when the right-clicked
             // row is selected itself (live feel/featurelist.json "sketch_and_feature"; not on an unselected row:
-            // ui-parity feature-row-rclick-other-selected, feature-row-mod-click-toggle, folder-rclick-menu).
+            // ui-parity feature-row-rclick-other-selected, feature-row-mod-click-toggle, folder-rclick-menu) or the
+            // studio has other sketches, hidden too (live fl364-row-ctrl-two: Sketch 2 of three).
             m = m.item(item("Hide other sketches", Box::new(move |this, _, cx| this.hide_sketches(Some(keep), cx)))).item(item("Hide all sketches", Box::new(|this, _, cx| this.hide_sketches(None, cx))));
         }
         if !sketches.is_empty() || planes {
@@ -6928,7 +6930,8 @@ impl PartStudioView {
             // While its dialog is open, the dialog's error (live errors-1123 count 0: the message, not the bare name, one
             // space after "properly:" where the title's has two).
             let dialog_msg = self.edit.as_ref().filter(|_| editing).and_then(|e| e.dialog.read(cx).title_status()).filter(|s| s.0 == FeatureStatus::Error);
-            let regen_msg = state.and_then(|s| {
+            // A rolled-back row reads its name alone (live er391-rollback-above s20, fs-ps-custom-feature-error s11).
+            let regen_msg = state.filter(|_| !rolled_back).and_then(|s| {
                 let m = s.message.clone()?;
                 match s.status {
                     // Live: unresolved selections add a second line ("1 missing selection").
@@ -7351,6 +7354,11 @@ impl PartStudioView {
             // pointer drops at its line (live2 fl-autoscroll-1118: live picks the slot only on a move).
             .on_drop(cx.listener(move |this, _: &RollbackDrag, _, cx| {
                 let (r, after) = this.ui.feature_drop.take().unwrap_or((i, false));
+                // The bar landing on the row's far side moves the row from under the pointer: its tooltip comes on
+                // the next hover (live er391-rollback-above s20).
+                if this.studio(cx).map(|s| s.rollback.unwrap_or(s.features.len())).is_some_and(|b| (b > r) != after) {
+                    this.ui.rollback_drop_row = None;
+                }
                 this.drop_rollback(Some(r + after as usize), cx)
             }))
             // Live (F33): a blue pill with the feature's name, "2 items" for several (the selection and the pressed row).
@@ -7509,9 +7517,14 @@ impl PartStudioView {
                     sm.item(crate::os_menu::OsMenuItem::new("Add expression…").on_click(move |_, w, cx| v1.update(cx, |this, cx| this.edit_dynamic_suppression(id, w, cx))))
                 })
             };
+            // Faces selected in the graphics count with the row (live cm375-row-face-sel: the top face and Extrude 1's
+            // row, "Add appearance to 2 selections…").
+            let faces_selected = view.read(cx).selection.iter().filter(|r| matches!(r, Reference::Face(_))).count();
             let appearance = |m: crate::os_menu::OsMenu| {
                 if is_sketch {
                     m.item(item("Edit sketch appearance…", Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Feature(id, None), w, cx))).swatch(swatch))
+                } else if makes_faces && faces_selected > 0 {
+                    m.item(item(&format!("Add appearance to {} selections…", faces_selected + 1), Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Feature(id, None), w, cx))).icon_name("add-appearance"))
                 } else if makes_faces {
                     // Live (menus/rmb-ps-featurelist-fillet): with its icon, as Delete.
                     m.item(item(if has_appearance { "Edit feature appearance…" } else { "Add appearance to feature…" }, Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Feature(id, None), w, cx))).icon_name("add-appearance"))

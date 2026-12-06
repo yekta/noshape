@@ -112,7 +112,8 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             .on_click(act(Action::Include(include)))
             .map(|d| crate::ui_script::mark(d, move || format!("tab:{label}")))
     };
-    let chip = |id: SharedString, label: String, bold: bool, remove: Action| {
+    // The × by its box and row for the parity suite (live sec386-remove-x s10: "button:x:Section planes:0").
+    let chip = |id: SharedString, label: String, bold: bool, remove: Action, x_mark: String| {
         h_flex()
             .id(id.clone())
             .h(px(22.))
@@ -126,6 +127,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                     .id(SharedString::from(format!("{id}-x")))
                     // Live (part-studio/71): the × is always shown.
                     .cursor_pointer()
+                    .map(|d| crate::ui_script::mark(d, move || x_mark))
                     .child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary))
                     .on_click({
                         let a = act(remove);
@@ -158,10 +160,11 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             .on_click(act(Action::ItemsActive(items)))
             .map(|d| crate::ui_script::mark(d, || mark_name))
     };
-    let plane_rows = props.planes.iter().enumerate().map(|(i, (n, l))| chip(SharedString::from(format!("sec-plane-{i}")), if l.is_empty() { format!("Section plane {n}") } else { format!("Section plane {n} ({l})") }, i == props.active, Action::RemovePlane(i))).collect();
-    let item_rows = props.items.iter().enumerate().map(|(i, n)| chip(SharedString::from(format!("sec-item-{i}")), n.clone(), false, Action::RemoveItem(i))).collect();
+    let plane_rows = props.planes.iter().enumerate().map(|(i, (n, l))| chip(SharedString::from(format!("sec-plane-{i}")), if l.is_empty() { format!("Section plane {n}") } else { format!("Section plane {n} ({l})") }, i == props.active, Action::RemovePlane(i), format!("button:x:Section planes:{i}"))).collect();
+    let items_caption = if props.include { "Items to include" } else { "Items to exclude" };
+    let item_rows = props.items.iter().enumerate().map(|(i, n)| chip(SharedString::from(format!("sec-item-{i}")), n.clone(), false, Action::RemoveItem(i), format!("button:x:{items_caption}:{i}"))).collect();
     let planes_field = field("sec-planes", "Section planes".into(), !props.items_active, plane_rows, false);
-    let items_field = field("sec-items", if props.include { "Items to include".into() } else { "Items to exclude".into() }, props.items_active, item_rows, true);
+    let items_field = field("sec-items", items_caption.into(), props.items_active, item_rows, true);
     let white = gpui_kit::rgb(0xffffff);
     let frame = gpui_kit::rgb(0xcccccc);
     let popup = props.popup.map(|pp| {

@@ -628,6 +628,44 @@ fn ref_variables(doc: &crate::Document, r: &StudioRef, visiting: &mut Vec<TabId>
     vars
 }
 
+/// The variable names a Variable Studio offers when inserted: its own in
+/// table order, then those of the tables inserted into it (live vi145-vs-chain).
+pub fn studio_variable_names(doc: &crate::Document, studio: TabId) -> Vec<String> {
+    let mut out = Vec::new();
+    names_at(doc, studio, &mut vec![], &mut out);
+    out
+}
+
+fn names_at(doc: &crate::Document, studio: TabId, visiting: &mut Vec<TabId>, out: &mut Vec<String>) {
+    let Some(vs) = studio_of(doc, studio) else { return };
+    if visiting.contains(&studio) {
+        return;
+    }
+    visiting.push(studio);
+    for v in vs.variables.iter().filter(|v| !v.name.is_empty()) {
+        if !out.contains(&v.name) {
+            out.push(v.name.clone());
+        }
+    }
+    for r in &vs.inserted {
+        let mut inner = Vec::new();
+        match &r.external {
+            Some(e) => {
+                if let Some(ext) = external_document(e) {
+                    names_at(&ext, r.studio, &mut Vec::new(), &mut inner);
+                }
+            }
+            None => names_at(doc, r.studio, visiting, &mut inner),
+        }
+        for n in inner.into_iter().filter(|n| r.keep(n)) {
+            if !out.contains(&n) {
+                out.push(n);
+            }
+        }
+    }
+    visiting.pop();
+}
+
 /// The evaluation of a Variable Studio's own table (results per row), with
 /// the tables inserted into it in scope.
 pub fn studio_evaluation(doc: &crate::Document, studio: TabId) -> noshape_units::TableEvaluation {
@@ -784,6 +822,16 @@ mod studio_scope_tests {
 
     fn mm(q: Option<&Quantity>) -> f64 {
         q.map(|q| q.value * 1000.0).unwrap_or(f64::NAN)
+    }
+
+    /// Live vi145-vs-chain s24: a studio offers its own variables, then those of the studio inserted into it.
+    #[test]
+    fn a_studio_offers_its_inserted_studios_variables_after_its_own() {
+        let mut vs2 = vs(&[("depth", "#height / 2"), ("width", "5 mm")], false);
+        vs2.inserted.push(StudioRef::whole(TabId(10)));
+        let (doc, _, ids) = doc_with(vec![vs(&[("count", "3"), ("height", "20 mm")], false), vs2]);
+        assert_eq!(studio_variable_names(&doc, ids[1]), ["depth", "width", "count", "height"]);
+        assert_eq!(studio_variable_names(&doc, ids[0]), ["count", "height"]);
     }
 
     /// Live mistake-vs-circular s5: a variable sees only the rows above it; `#height` above height is an error.

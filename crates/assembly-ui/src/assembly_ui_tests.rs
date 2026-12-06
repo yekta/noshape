@@ -5433,11 +5433,15 @@ fn a_filled_mates_fields_and_its_chips_act_as_live(cx: &mut TestAppContext) {
     let (primary, secondary) = (bounds(cx, "mcd-primary"), bounds(cx, "mcd-secondary"));
     assert!(bounds(cx, "mcd-realign").bottom() <= primary.top() && primary.bottom() <= secondary.top(), "☑ Realign, then the Primary and Secondary axis entities");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_mc(w, cx))).unwrap();
+    // (As a click in the graphics area: the keyboard leaves the box.)
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.focus_from_viewport(w, cx))).unwrap();
     draw(cx, window);
     let x = bounds(cx, "mc-clear-1").center();
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(x, gpui_kit::Modifiers::default());
     draw(cx, window);
     assert_eq!(fields(cx)[..2], [Some(block), None], "× emptied the second chip");
+    let focus = cx.update(|cx| view.read(cx).ui_state(cx)["focus"].clone());
+    assert_eq!((focus["kind"].as_str(), focus["label"].as_str()), (Some("field"), Some("Mate connectors")), "× gives its box the keyboard (live asm371-chip-x-repick s8)");
     let box_active = cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.read(cx).ui_fields(cx)[1]["active"] == json!(true));
     assert!(box_active, "its box stays active for the refill");
 }
