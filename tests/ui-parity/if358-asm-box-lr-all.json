@@ -1,0 +1,73 @@
+{
+ "name": "if358-asm-box-lr-all",
+ "about": "two-blocks assembly (Part 1 <1> fixed, 40 x 40 x 20; Part 2 <1> free, 20 x 20 x 10 at x 60 to 80): Top view, f; a left-to-right box from (-5, 48, 0) to (88, -8, 0) round both parts: faces, edges or instances selected?. Live: in the Top view (f, width 84 mm), a left-to-right box round both parts leaves the selection state at 0 items. Instance selections may not show in this state, and the box shot does not change on Escape.",
+ "area": "assembly",
+ "source": "live: interaction feel batch 358, 2026-12-06",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "view_cube": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     -5,
+     48,
+     0
+    ]
+   },
+   "to": {
+    "world": [
+     88,
+     -8,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "box"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "name": "if358-cube-hover-faces",
+ "about": "block (40 x 30 x 10, Part 1), isometric: hover the view cube's Top face, then Front, then Right (1.2 s each), then empty space: the face highlight colour and whether the view moves. Live: hovering a view cube face lights that whole face: Top (1803..1855, 128..153) in (188,226,247), Front (1795..1834, 157..201), Right (1843..1866, 148..198) in (177,217,241). The camera never moves, and the highlight goes when the pointer moves to empty space.",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 358, 2026-12-06",
+ "start": "block",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "view_cube": "Top"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "top"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_cube": "Front"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "front"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_cube": "Right"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "right"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "off"
+  }
+ ],
+ "studioOnly": true
+}

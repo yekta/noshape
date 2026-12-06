@@ -1,0 +1,68 @@
+{
+ "name": "if358-asm-drag-selected",
+ "about": "two-blocks assembly (Part 1 <1> fixed, 40 x 40 x 20; Part 2 <1> free, 20 x 20 x 10 at x 60 to 80): click Part 2's top face (selected), then drag it 120 px right and release: does it move, and is it still selected after?. Live: with Part 2's top face selected, dragging it 120 px right moves Part 2 while held; the release changes little more. Part 2's face stays selected after the drag.",
+ "area": "assembly",
+ "source": "live: interaction feel batch 358, 2026-12-06",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "sel"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     120,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ]
+}

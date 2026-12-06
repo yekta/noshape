@@ -1,0 +1,47 @@
+{
+ "name": "if358-cube-edge-top-front",
+ "about": "block (40 x 30 x 10, Part 1), isometric: hover then click the view cube on the Top/Front edge at px (1809, 147): a view along that edge (direction between Top and Front)?. Live: px (1809, 147) lies outside the cube's faces: hovering it lights nothing. A click there still turns to a fitted Left view (direction (1,0,0), up +Z, width 297.4 mm).",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 358, 2026-12-06",
+ "start": "block",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1809,
+     147
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "edge-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1809,
+     147
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  }
+ ],
+ "studioOnly": true
+}

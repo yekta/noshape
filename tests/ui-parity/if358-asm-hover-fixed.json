@@ -1,0 +1,68 @@
+{
+ "name": "if358-asm-hover-fixed",
+ "about": "two-blocks assembly (Part 1 <1> fixed, 40 x 40 x 20; Part 2 <1> free, 20 x 20 x 10 at x 60 to 80): nothing selected: hover Part 1's top face, then its side face (40, 20, 10), then Part 2's top face, then empty: is it the face or the whole part that lights in each?. Live: with nothing selected, hovering a face lights the whole instance: all of Part 1's edges turn (255,194,14) and the hovered face is tinted (255,198,133). The lit area is the same for Part 1's top face and its side face. On Part 2 the same happens over Part 2 only. Over empty space nothing lights.",
+ "area": "assembly",
+ "source": "live: interaction feel batch 358, 2026-12-06",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "p1-top"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     40,
+     20,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "p1-side"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "p2-top"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  }
+ ]
+}

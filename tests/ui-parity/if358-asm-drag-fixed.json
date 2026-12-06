@@ -1,0 +1,48 @@
+{
+ "name": "if358-asm-drag-fixed",
+ "about": "two-blocks assembly (Part 1 <1> fixed, 40 x 40 x 20; Part 2 <1> free, 20 x 20 x 10 at x 60 to 80): press on the fixed Part 1's top face and drag 120 px right, held, then release: does it move (fixed)? the selection, the cursor. Live: dragging the fixed Part 1 120 px right does not move it: its area is unchanged except a 38 x 18 px mark near the press point. While held, a strip along the bottom of the window and part of the top bar change. Nothing is selected.",
+ "area": "assembly",
+ "source": "live: interaction feel batch 358, 2026-12-06",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "to": {
+    "rel_px": [
+     120,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ]
+}

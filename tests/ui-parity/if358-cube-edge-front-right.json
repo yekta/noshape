@@ -1,0 +1,47 @@
+{
+ "name": "if358-cube-edge-front-right",
+ "about": "block (40 x 30 x 10, Part 1), isometric: hover then click the view cube on the vertical Front/Right edge at px (1830, 182). Live: px (1830, 182) is on the cube's Front face: hovering lights the whole Front face (1795..1834, 157..201) in (188,226,247) and (177,217,241). The click gives a fitted Front view (direction (0,1,0), up +Z).",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 358, 2026-12-06",
+ "start": "block",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1830,
+     182
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "edge-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1830,
+     182
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  }
+ ],
+ "studioOnly": true
+}
