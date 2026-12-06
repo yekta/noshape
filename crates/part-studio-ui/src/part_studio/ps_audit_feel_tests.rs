@@ -720,10 +720,10 @@ fn a_tag_back_on_form_has_part_to_add_active(cx: &mut TestAppContext) {
     purpose(cx, "FORM");
     cx.update(|cx| d.update(cx, |d, cx| d.set_value("positivePart", noshape_model::ParamValue::Query(vec![part]), cx)));
     purpose(cx, "FRAME");
-    let on_frame = cx.update(|cx| d.read(cx).active_field());
+    let on_frame = cx.update(|cx| d.read(cx).active_field().map(str::to_owned));
     purpose(cx, "FORM");
-    let on_form = cx.update(|cx| d.read(cx).active_field());
-    assert_eq!((on_frame, on_form), (Some("sketch"), Some("positivePart")), "(active on Frame, back on Form)");
+    let on_form = cx.update(|cx| d.read(cx).active_field().map(str::to_owned));
+    assert_eq!((on_frame, on_form), (Some("sketch".to_owned()), Some("positivePart".to_owned())), "(active on Frame, back on Form)");
 }
 
 /// Live tg110-form-add s10 (qa TAG-EDITED-ROW-RELATED): a Form Tag whose part lies away from the origin warns "Form
