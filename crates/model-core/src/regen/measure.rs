@@ -190,8 +190,9 @@ pub fn measure_with(ctx: &Context, sketch: &[Shape], refs: &[Reference]) -> Vec<
 /// s-region#4: the distances' axis rows run from the first pick).
 pub fn measure_picks(ctx: &Context, sketch: &[Shape], refs: &[Reference], refs_first: bool) -> Vec<(String, Measurement)> {
     // A mate connector measures from the other pick to it (live measure-matrix mate-connector#3, sphere#6: the
-    // distances' axis rows run toward the connector).
-    let connector = |r: &Reference| ctx.connectors.iter().any(|c| &c.reference == r);
+    // distances' axis rows run toward the connector); so does an implicit one, an edge's point (live msp372-order-swap
+    // s7 and s12: from the vertex to the "Edge point" in either pick order).
+    let connector = |r: &Reference| matches!(r, Reference::Implicit { .. }) || ctx.connectors.iter().any(|c| &c.reference == r);
     let mut ordered = refs.to_vec();
     ordered.sort_by_key(connector);
     let refs = ordered.as_slice();
@@ -1512,12 +1513,23 @@ mod tests {
         // The block's top corner (z = 10 mm).
         let vi = (0..block.vertices.len()).find(|&i| shape.sub_shape(ShapeType::Vertex, i).unwrap().vertex_point().unwrap().z > 0.005).unwrap();
         let vertex = Reference::Vertex((*block.vertices[vi]).clone());
-        let d = min_dist(&measure(&ctx, &[vertex, top.clone()])).expect("vertex + Top: a Min dist");
+        let d = min_dist(&measure(&ctx, &[vertex.clone(), top.clone()])).expect("vertex + Top: a Min dist");
         assert!((d - 0.01).abs() < 1e-9, "{d}");
         // The midpoint of the vertical edge (5 mm up).
         let mid = Reference::Implicit { on: Box::new(vertical), inference: Inference::Midpoint };
-        let d = min_dist(&measure(&ctx, &[mid, top.clone()])).expect("midpoint + Top: a Min dist");
+        let d = min_dist(&measure(&ctx, &[mid.clone(), top.clone()])).expect("midpoint + Top: a Min dist");
         assert!((d - 0.005).abs() < 1e-9, "{d}");
+        // Live msp372-order-swap s7, s12: a vertex and an edge's point read from the vertex to the point in either order.
+        let dz = |rows: &[(String, Measurement)]| rows.iter().find_map(|(l, m)| match m {
+            Measurement::Distance { dz, .. } if l == "Min dist" => Some(*dz),
+            _ => None,
+        });
+        // Two points: the vector itself, from the corner (z = 10 mm) down to the midpoint (5 mm).
+        let towards = -0.005;
+        for picks in [[vertex.clone(), mid.clone()], [mid, vertex]] {
+            let dz = dz(&measure(&ctx, &picks)).expect("vertex + midpoint: a Min dist");
+            assert!((dz - towards).abs() < 1e-9, "{dz} vs {towards}");
+        }
         // A circle 3 mm above the Top plane.
         let circle = k::make_circle(DVec3::new(0.0, 0.0, 0.003), DVec3::Z, 0.002).unwrap();
         let ctx = Context { bodies: vec![body(1, circle.clone())].into(), ..Default::default() };

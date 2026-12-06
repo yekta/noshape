@@ -219,10 +219,11 @@ impl PartStudioView {
                             let (Some(i), Some(f)) = (index(*id), s.feature(*id)) else { continue };
                             // As the row draws it: the edited feature is red while its dialog holds an invalid value.
                             let status = if editing == Some(f.id) && self.edit_invalid(cx) { Some(FeatureStatus::Error) } else { self.display.feature_state(f.id).map(|s| s.shown_status()) };
-                            let state = if i >= rollback {
-                                "rolled-back"
-                            } else if f.suppressed {
+                            // A suppressed row past the rollback bar keeps its suppressed class (live fl364-rolled-suppress s7).
+                            let state = if f.suppressed {
                                 "suppressed"
+                            } else if i >= rollback {
+                                "rolled-back"
                             } else {
                                 let message = self.display.feature_state(f.id).and_then(|s| s.message.as_deref());
                                 match status {

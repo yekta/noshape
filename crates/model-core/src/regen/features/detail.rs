@@ -806,12 +806,18 @@ fn in_onshape_words(r: FResult<()>, message: &str) -> FResult<()> {
 }
 
 pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
-    let r = in_onshape_words(fillet_in(ev), "Failed to fillet selections.");
-    if r.as_ref().is_err_and(|e| e.message == "Failed to fillet selections.") {
+    let mut r = in_onshape_words(fillet_in(ev), "Failed to fillet selections.");
+    if let Err(e) = &mut r
+        && e.message == "Failed to fillet selections."
+    {
         attempted_round(ev);
-        // Its picked edges that fail (live errors-1123 too-big: an edge's entry red, a picked face's not).
+        // Its picked edges that fail (live errors-1123 too-big: an edge's entry red, a picked face's not); a blamed
+        // edge's field is at fault too (live er391-fail-edit-fix s3; not for a face, feat19-fillet-too-big-face).
         let edges = ev.query("entities").iter().filter(|r| matches!(r, crate::reference::Reference::Edge(_))).cloned().collect();
         ev.error_refs = blamed_at_regen(edges);
+        if !ev.error_refs.is_empty() {
+            e.faulty = vec!["entities"];
+        }
     }
     r
 }
