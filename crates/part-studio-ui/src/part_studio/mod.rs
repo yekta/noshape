@@ -3285,6 +3285,11 @@ impl PartStudioView {
             }
             let mut sel = self.selection.clone();
             sel.extend(self.feature_preselection(&filters));
+            // A Tag opening on Form takes none of it, the selection cleared (live tg219-presel-part: Part to add empty).
+            if type_id == "tag" && feature.params.is("tagPurpose", "FORM") {
+                sel.clear();
+                self.selection.clear();
+            }
             preselected = !sel.is_empty();
             if !sel.is_empty() {
                 // helixEditLogic (live L34): the tab follows the preselection.
@@ -6984,7 +6989,8 @@ impl PartStudioView {
         // Sketches, planes and mate connectors can be hidden from the list.
         let rc = &self.row_ctx;
         // So is a FeatureScript feature that left planes (live 11-02: an eye on its row).
-        let hideable = matches!(f.type_id.as_str(), "sketch" | "cPlane" | "mateConnector") || rc.sketches.contains(&id) || rc.planes.contains(&id);
+        // (A Tag's row too: live tg216-delete s17, Hide after Add selection to folder….)
+        let hideable = matches!(f.type_id.as_str(), "sketch" | "cPlane" | "mateConnector" | "tag") || rc.sketches.contains(&id) || rc.planes.contains(&id);
         let first_config_input = rc.first_config_input.clone();
         let dyn_expr = f.suppression_expr.clone();
         let makes_faces = rc.makes_faces.contains(&id);

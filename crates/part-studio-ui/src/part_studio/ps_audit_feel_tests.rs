@@ -677,6 +677,31 @@ fn a_tags_sketch_profile_toggles_its_sketch_off_on_a_corner_click(cx: &mut TestA
     assert_eq!((picked, state["fields"][1]["items"].clone()), (vec![], serde_json::json!([])), "the corner toggles Sketch 1 off");
 }
 
+/// Live tg219-presel-part s5: Part 1 selected, then Tag opening on Form (the last purpose): the selection is cleared and
+/// Part to add stays empty.
+#[gpui::test]
+fn a_form_tag_takes_no_preselection(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-tag-form-presel", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    cx.update(|cx| view.update(cx, |v, _| {
+        let form = std::collections::BTreeMap::from([("tagPurpose".to_string(), noshape_model::ParamValue::Enum("FORM".into()))]);
+        v.ui.remembered.insert("tag".into(), std::collections::BTreeMap::from([(String::new(), form)]));
+        v.selection = vec![Reference::Body(v.display.bodies[0].id.clone())];
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let (purpose, part, selected) = cx.update(|cx| {
+        let f = &d.read(cx).feature;
+        (f.params.is("tagPurpose", "FORM"), f.params.query("positivePart").to_vec(), view.read(cx).selection.len())
+    });
+    assert_eq!((purpose, part, selected), (true, vec![], 0), "(Form, Part to add, selected)");
+}
+
 /// Live tg110-form-add s10 (qa TAG-EDITED-ROW-RELATED): a Form Tag whose part lies away from the origin warns "Form
 /// origin mate connector is outside…" with that field empty, and the Tag 1 row is lit as related; a Form Tag around the
 /// origin (no warning) lights it too, by its Part to add (live tg166-form-part).
