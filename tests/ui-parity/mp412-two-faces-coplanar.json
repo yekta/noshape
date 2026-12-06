@@ -1,0 +1,97 @@
+{
+ "name": "mp412-two-faces-coplanar",
+ "about": "overlap (Part 1 40x30x10, Part 2 x 30..50 y 10..20 z 0..15): Mass properties, Face tab, the face picked at (10,5,0) (Part 1's front face, 40x10) then the face picked at (45,15,0) (a face of Part 2): two faces of different parts; Escape. Live: the first pick landed on Part 1's front face (40x10): 400 mm\u00b2, perimeter 100 mm, Lxx 53333.333, Lyy 3333.333, Lzz 56666.667. Adding a face of Part 2 ('Face of Extrude 2') blanks every value, again with no message.",
+ "area": "part-studio",
+ "source": "live: Mass and section properties retakes, batch 412, 2026-12-06",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Mass properties"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     5,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     45,
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
