@@ -4,6 +4,17 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## bool via lead 12-06 16:5x: cf-surface-pattern feature 36 (Surface Pattern 3)
+
+- [ ] P2 **LOFT-FIT-CF-SURFACE-PATTERN (core)** Live's Loft 1 (feature 5) doesn't run exactly through its sketch profiles: its edges
+  are 10-35 µm shorter than the sketches (193.8095 vs 193.8196 mm, 215.8255 vs 215.8602, 124.3112 vs ours 124.3225, 105.6802 vs
+  105.6944); ours follows the profiles. Sheet 20480.53 mm² (ours 20482.36); after Thicken 1 (feature 6) the side walls are 0.1-0.3%
+  off (1244.54 vs 1240.76, 656.75 vs 658.51) and the volume 126831.7 vs 126856.4 mm³. At Surface Pattern 3 all 85 dimple faces
+  match live; Part 1 is 129/382/255 faces/edges/vertices, live 131/387/258: 6 slivers of 0.001-0.004 mm² where 2-3 dimples nearly
+  meet, each within 3-56 µm of a dimple's edge (live has 4 we lack, near (61.85, -39.12, 21.76), (89.40, 41.50, 6.03),
+  (89.98, 42.66, 5.81), (41.51, 44.23, 4.92) mm; we have 2 live lacks, near (51.54, -50.79, 27.14), (65.41, 43.07, 4.93)). Not the
+  Boolean. Live's fit of the profiles decides them.
+
 ## qa 12-06 15:5x: depth run-1449 (qa-depq, 116 takes on green a5de884d1: live's batches 376-392 with recordings; suites/uipdepq-1204/run-1449): 82/116 scenarios, 1957/2199 states
 
 Take, first differing step, live / ours.
