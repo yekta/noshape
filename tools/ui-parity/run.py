@@ -1125,7 +1125,9 @@ def shown_digit_readouts(a, b):
     if not (isinstance(ra, list) and isinstance(rb, list)):
         return
     for x, y in zip(ra, rb):
-        if not (isinstance(x, dict) and isinstance(y, dict) and x.get("units") == y.get("units")):
+        # Live's recorder writes "mm2" for ours' "mm²".
+        unit = lambda d: str(d.get("units")).replace("²", "2").replace("³", "3")
+        if not (isinstance(x, dict) and isinstance(y, dict) and unit(x) == unit(y)):
             continue
         u, w = x.get("value"), y.get("value")
         if not (isinstance(u, str) and isinstance(w, str)) or u == w:
@@ -1262,14 +1264,18 @@ def cloud_menu(a, b):
 
 
 def select_submenu_unread(a, b):
-    """Select ▸ open over the graphics area's menu: live's recorder (since 11-29) reads its menu with the Select row
+    """Select ▸ (or Edit sketches ▸) open over a menu: live's recorder (since 11-29) reads its menu with the Select row
     highlighted, ours the submenu (sel27-select-menu-top-face s3; the 11-12 takes read the submenu, as ours). Ours'
     submenu stands for that reading."""
     la, lb = (a or {}).get("list"), (b or {}).get("list")
     if not (isinstance(la, dict) and isinstance(lb, dict) and la.get("kind") == lb.get("kind") == "context-menu"):
         return
-    rows, hl = la.get("rows") or [], la.get("highlighted")
-    if isinstance(hl, int) and 0 <= hl < len(rows) and rows[hl] == "Select" and (lb.get("rows") or [None])[-1] == "Create selection…":
+    rows, hl, sub = la.get("rows") or [], la.get("highlighted"), lb.get("rows") or []
+    if not (isinstance(hl, int) and 0 <= hl < len(rows) and sub):
+        return
+    # Edit sketches ▸ (es233-bs-click-1 s21) is read the same way.
+    if (rows[hl] == "Select" and sub[-1] == "Create selection…") or (
+            rows[hl] == "Edit sketches" and all(r.startswith("Edit Sketch ") for r in sub)):
         b["list"] = la
 
 

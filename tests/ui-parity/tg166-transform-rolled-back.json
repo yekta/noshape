@@ -1,5 +1,13 @@
 {
  "name": "tg166-transform-rolled-back",
+ "remembered": {
+  "tag": {
+   "": {
+    "purpose": "Form",
+    "showDefaultPoints": true
+   }
+  }
+ },
  "about": "block (Sketch 1, Extrude 1 makes Part 1); each step's state has the feature rows' related flags; Tag opened, Frame, Sketch 1, \u2713, Ctrl+Z (the last purpose Frame, as a fresh session); Tag 1 (Form, Part 1) \u2713; the rollback bar dragged above Tag 1 (after Extrude 1); Transform, Part 1 picked: related rows?. Live: after the prefix the new Tag opens on Frame. Tag 1 (Form, Part 1) committed; with the rollback bar above it Tag 1 is rolled back (not-computed). Transform opens as Transform 1 above Tag 1, Translate by line, Entities empty in error, no related rows. Part 1 picked: Entities reads Part 1, Line or points in error, Extrude 1 related-highlighted; the rolled-back Tag 1 is not related.",
  "area": "part-studio",
  "source": "live: psui TAG-FORM-RELATED-ROW, 2026-12-04; retaken 12-06 with the last Tag purpose Frame first (batch 362: Frame committed then undone, psui TG166-RETAKE)",

@@ -1856,9 +1856,11 @@ impl PartStudioView {
             }
             ViewportEvent::ToolDown { position, modifiers, click_count } => {
                 self.close_dim_menu(cx);
+                // The letter region pressed in, also once the hover has settled on its strokes (live
+                // text23-hover-select s24: still the O's counter).
                 let region = match &self.hover {
                     Some(Reference::SketchRegion { key, .. }) if text_letter_glyph(key).is_some() => Some(key.clone()),
-                    _ => None,
+                    _ => to_plane(self, *position, cx).and_then(|q| self.letter_region_at(q)),
                 };
                 if let Some(ed) = &mut self.sketch {
                     ed.pressed_region = region;
@@ -5392,7 +5394,22 @@ impl PartStudioView {
         self.sketch_mixed_readout(cx).or_else(|| self.sketch_text_readout(cx)).unwrap_or_else(|| ed.selection_readout(data, units))
     }
 
-    /// A selected text measures as its letters' area (live text23-hover-select s24: "Area 46.430 mm2").
+    /// The smallest of the open sketch's letter regions holding a sketch point.
+    fn letter_region_at(&self, q: DVec2) -> Option<Vec<u32>> {
+        let ed = self.sketch.as_ref()?;
+        let shown = self.display.sketches.iter().find(|s| s.feature == ed.feature)?;
+        let inside = |r: &noshape_model::display::SketchRegionDisplay| {
+            let at = |i: u32| r.positions.get(i as usize).map(|p| ed.frame.to_local(DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]))));
+            r.indices.as_chunks::<3>().0.iter().any(|&[i, j, k]| {
+                let (Some(a), Some(b), Some(c)) = (at(i), at(j), at(k)) else { return false };
+                let s = |p: DVec2, u: DVec2, v: DVec2| (u - p).perp_dot(q - p).signum() * (u - p).perp_dot(v - p).signum() >= 0.0;
+                s(a, b, c) && s(b, c, a) && s(c, a, b)
+            })
+        };
+        shown.regions.iter().filter(|r| text_letter_glyph(&r.key).is_some() && inside(r)).min_by(|a, b| a.area.abs().total_cmp(&b.area.abs())).map(|r| r.key.clone())
+    }
+
+    /// A selected text measures as the letter region pressed in, else its letters' area.
     pub(super) fn sketch_text_readout(&self, cx: &App) -> Option<Vec<(String, String)>> {
         let ed = self.sketch.as_ref()?;
         let data = self.sketch_data(cx)?;
@@ -5416,7 +5433,7 @@ impl PartStudioView {
         if let Some(r) = pressed.and_then(|k| shown.regions.iter().find(|r| r.key == *k)) {
             return Some(vec![("Area".to_string(), self.measure_fmt(Quantity::new(r.area.abs(), Dim { length: 2, angle: 0 }), cx))]);
         }
-        // The letters' regions only, not the box's frame round them (live text23-hover-select s24: 46.430 mm²).
+        // The letters' regions only, not the box's frame round them.
         let of_text = |key: &[u32]| text_letter_glyph(key).is_some_and(|g| data.text_of_entity(g) == Some(t));
         let area: f64 = shown.regions.iter().filter(|r| !r.imprinted && of_text(&r.key)).map(|r| r.area.abs()).sum();
         (area > 0.0).then(|| vec![("Area".to_string(), self.measure_fmt(Quantity::new(area, Dim { length: 2, angle: 0 }), cx))])

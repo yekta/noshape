@@ -13613,6 +13613,21 @@ fn a_text_picked_inside_its_o_measures_the_counter(cx: &mut TestAppContext) {
     cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![lines[3], lines[4]]));
     let r = readout(cx);
     assert!(r["name"] == "Parallel dist" && (mm(&r) - 32.475).abs() < 0.05, "{r}");
+    // Pressed inside the O with the hover settled on its strokes (live text23-hover-select s24): still the counter.
+    let pressed = cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let sk = v.display.sketches.iter().find(|s| s.feature == v.sketch.as_ref().unwrap().feature).unwrap();
+        let counter = sk.regions.iter().find(|r| super::text_letter_glyph(&r.key).is_some() && (r.area.abs() * 1e6 - 46.43).abs() < 1.0).unwrap();
+        let mid = counter.positions.iter().fold(glam::DVec3::ZERO, |s, p| s + glam::DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]))) / counter.positions.len() as f64;
+        let (key, stroke, feature) = (counter.key.clone(), super::text_letter_glyph(&counter.key).unwrap(), sk.feature);
+        let at = v.viewport.read(cx).project(mid).expect("on screen");
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+        v.hover = Some(Reference::SketchEntity { sketch: feature, entity: stroke.0 });
+        v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+        (v.sketch.as_ref().unwrap().pressed_region.clone(), key)
+    }))
+    .unwrap();
+    assert_eq!(pressed.0, Some(pressed.1), "the O's counter pressed in");
 }
 
 /// Live cfg29-sml-depth-switch s7: the shown row being renamed in the Configuration panel reads as typed ("Small" before

@@ -77,6 +77,14 @@ assert b["list"] == menu, b
 a, b = {"list": dict(menu, highlighted=2)}, {"list": dict(sub)}
 run.select_submenu_unread(a, b)
 assert b["list"] == sub, b
+menu = {"kind": "context-menu", "rows": ["Rename", "Edit…", "Edit sketches", "Delete"], "highlighted": 2, "disabled": []}
+sub = {"kind": "context-menu", "rows": ["Edit Sketch 2…", "Edit Sketch 3…"], "highlighted": None, "disabled": []}
+a, b = {"list": dict(menu)}, {"list": dict(sub)}
+run.select_submenu_unread(a, b)
+assert b["list"] == menu, b
+a, b = {"list": dict(menu, highlighted=1)}, {"list": dict(sub)}
+run.select_submenu_unread(a, b)
+assert b["list"] == sub, b
 
 # Select other: the same rows in another order match when the first row is live's; another first row or set doesn't.
 live_rows = ["Face of Extrude 2", "Part 1", "Edge of Extrude 2", "Front plane"]
@@ -172,3 +180,12 @@ b = run.assembly_read_as_part_studio({"variables": live_vars}, {"assembly": {"in
 assert b["variables"] == live_vars, b
 b = run.assembly_read_as_part_studio({"assembly": {}, "variables": live_vars}, {"assembly": {"instances": []}, "variables": None})
 assert b["variables"] is None, b
+
+# A readout within one in its last shown digit reads as live's, "mm2" being ours' "mm²" (text23-delete s22).
+a = {"measure": {"readout": [{"name": "Area", "value": "46.430", "units": "mm2"}]}}
+b = {"measure": {"readout": [{"name": "Area", "value": "46.429", "units": "mm²"}]}}
+run.shown_digit_readouts(a, b)
+assert b["measure"]["readout"][0]["value"] == "46.430", b
+b = {"measure": {"readout": [{"name": "Area", "value": "232.695", "units": "mm²"}]}}
+run.shown_digit_readouts(a, b)
+assert b["measure"]["readout"][0]["value"] == "232.695", b
