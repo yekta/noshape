@@ -1,0 +1,42 @@
+{
+ "name": "fl364-reorder-refused-held",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): Extrude 2 dragged to the top edge of Sketch 2 (above its own sketch) and held: the refused look while held; released: unchanged?. Live: not refused: while held nothing changes; released, Extrude 2 lands above Sketch 2 and goes to error (Sketch 2 shown after it), Part 3 gone.",
+ "area": "part-studio",
+ "source": "live: feature list batch 364, 2026-12-06",
+ "start": "spline-parts",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Extrude 2"
+   },
+   "to": {
+    "feature": "Sketch 2",
+    "edge": "top"
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ]
+}

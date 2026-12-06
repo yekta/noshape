@@ -1,0 +1,45 @@
+{
+ "name": "fl364-rollback-held",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): the rollback bar dragged up to Fillet 1 and held: does the model roll back while held (parts, list)? then released. Live: while the bar is held over Fillet 1 nothing changes: every feature computed, 3 parts. On release the model rolls back to after Fillet 1: Fillet 2 to Extrude 3 rolled back, Parts Part 1 only.",
+ "area": "part-studio",
+ "source": "live: feature list batch 364, 2026-12-06",
+ "start": "spline-parts",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "rollback_bar": true
+   },
+   "to": {
+    "rollback_to": "Fillet 1"
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "name": "fl364-row-hover",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): the pointer on empty space (base), then resting on the Extrude 2 row, the Fillet 1 row, the Sketch 3 row, then empty: what lights in the graphics for each row?. Live: (pixel diff against the empty-hover base) resting on a row lights that feature's geometry in hover orange (248,192,128): Extrude 2 its part's faces (710 px), Fillet 1 its fillet faces (637 px), Sketch 3 its sketch curves (322 px). Empty: nothing lit. The selection stays 0.",
+ "area": "part-studio",
+ "source": "live: feature list batch 364, 2026-12-06",
+ "start": "spline-parts",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "extrude2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "fillet1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 3"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sketch3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off"
+  }
+ ]
+}

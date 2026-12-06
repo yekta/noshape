@@ -1,0 +1,63 @@
+{
+ "name": "fl364-reorder-held",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): Extrude 3 dragged to the top edge of Sketch 2 and held (the drop indicator), then released: allowed (Sketch 3 is Extrude 3's input)?. Live: while held nothing changes. The drop is allowed: Extrude 3 lands above Sketch 3 (its own sketch, now after it) and goes to error, Part 3 gone (Parts Part 1, Part 2). Ctrl+Z puts Extrude 3 back at the end, 3 parts.",
+ "area": "part-studio",
+ "source": "live: feature list batch 364, 2026-12-06",
+ "start": "spline-parts",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Extrude 3"
+   },
+   "to": {
+    "feature": "Sketch 2",
+    "edge": "top"
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}
