@@ -64,7 +64,7 @@ impl DrawingEditor {
         self.sketch_dim_pick = None;
         // Choosing a tool keeps the palette's changes (like a click away).
         if self.palette.is_some() {
-            self.close_palette(true, cx);
+            self.close_palette(cx);
         }
         self.datum_target_letter = None;
         // Clicking the active tool's button again exits it.
@@ -326,8 +326,9 @@ impl DrawingEditor {
             self.close_replicate(false, cx);
             return;
         }
+        // The palette commits as it closes (live dp142 / dp213-value-escape).
         if self.palette.is_some() {
-            self.close_palette(false, cx);
+            self.close_palette(cx);
             return;
         }
         if self.datum_dlg.as_ref().is_some_and(|d| !d.rows.is_empty()) {
@@ -1601,7 +1602,7 @@ impl DrawingEditor {
             && palette_gap(at, lp) > PALETTE_REACH_PX
         {
             let id = d.id;
-            self.close_palette(true, cx);
+            self.close_palette(cx);
             self.selection.retain(|s| *s != Sel::Annotation(id));
         }
         if self.zoom_window_move(lp, cx) {
@@ -2331,7 +2332,7 @@ impl DrawingEditor {
             if !p.hole && pick.and_then(|h| self.sel_of_pick(h)) == Some(Sel::Annotation(p.id)) {
                 return;
             }
-            self.close_palette(true, cx);
+            self.close_palette(cx);
             return;
         }
         if self.place_paste_table(cx) {

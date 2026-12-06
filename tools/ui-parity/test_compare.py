@@ -185,7 +185,16 @@ assert b["variables"] is None, b
 a = {"measure": {"readout": [{"name": "Area", "value": "46.430", "units": "mm2"}]}}
 b = {"measure": {"readout": [{"name": "Area", "value": "46.429", "units": "mm²"}]}}
 run.shown_digit_readouts(a, b)
-assert b["measure"]["readout"][0]["value"] == "46.430", b
+assert b["measure"]["readout"][0] == a["measure"]["readout"][0], b
 b = {"measure": {"readout": [{"name": "Area", "value": "232.695", "units": "mm²"}]}}
 run.shown_digit_readouts(a, b)
 assert b["measure"]["readout"][0]["value"] == "232.695", b
+
+# A native select's list in an open panel isn't in live's reading (cell217-font-list s10): from its click on.
+cell = {"kind": "cell-format", "title": "Cell", "fields": [{"label": "Font", "kind": "select", "value": "Noto Sans"}]}
+a, b = {"dialog": dict(cell), "list": None}, {"dialog": dict(cell), "list": {"kind": "dropdown", "rows": ["Noto Sans"]}}
+run.select_unread(a, b, {"do": "wait"}, "Font")
+assert b["list"] is None, b
+a, b = {"dialog": dict(cell), "list": None}, {"dialog": dict(cell), "list": {"kind": "dropdown", "rows": ["Noto Sans"]}}
+run.select_unread(a, b, {"do": "wait"}, "Text height")
+assert b["list"] is not None, b

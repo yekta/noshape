@@ -803,6 +803,29 @@ fn undo_is_held_while_insert_variable_studio_is_open(cx: &mut TestAppContext) {
     assert_eq!((open, undo(cx)), (false, true), "(the dialog, Undo) after Esc");
 }
 
+/// Live vi214-move-down s7 (vi145-vs-insert-twice s5 too): a studio picked in the open Insert Variable Studio dialog makes
+/// Undo available again.
+#[gpui::test]
+fn a_pick_in_insert_variable_studio_gives_undo_back(cx: &mut TestAppContext) {
+    use noshape_variable_studio_ui::variable_insert::{self as vi, InsertTarget};
+    let (w, ws, _) = workspace(cx, "vs-insert-pick-undo");
+    let doc = ws.read_with(cx, |ws, _| ws.doc.clone());
+    let mut tabs = Vec::new();
+    doc.update(cx, |d, cx| d.edit_document("Insert tab", cx, |doc| tabs = ["Variable Studio 1", "Variable Studio 2"].map(|n| doc.add_tab(n, noshape_model::TabContent::VariableStudio(Default::default()))).to_vec()));
+    let (vs1, vs2) = (tabs[0], tabs[1]);
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(vs2, window, cx))).unwrap();
+    draw(cx, w);
+    let undo = |cx: &mut TestAppContext| doc.read_with(cx, |d, _| !d.undo_held);
+    let d = dialog_window(cx);
+    cx.update_window(d, |_, window, cx| vi::open(doc.clone(), InsertTarget::Studio(vs2), window, cx)).unwrap();
+    draw(cx, d);
+    assert!(!undo(cx), "Undo with the dialog open, nothing picked");
+    let r = noshape_model::variables::StudioRef { studio: vs1, variables: None, external: None, config: Default::default() };
+    cx.update(|cx| vi::set_ref(&doc, InsertTarget::Studio(vs2), vs1, Some(r), cx));
+    draw(cx, d);
+    assert!(undo(cx), "Undo once Variable Studio 1 is picked");
+}
+
 /// Live ver46-branch-tab-merge s24: switching to Main while a tab only the branch has is open opens Main's first tab
 /// and says so, a notice that stays until its × (still up 6.5 s later).
 #[gpui::test]

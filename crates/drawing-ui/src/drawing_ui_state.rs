@@ -255,6 +255,10 @@ impl DrawingEditor {
                     }
                 }
             }
+            // Nor a Deviation's or Limits' stacked values (live dp213-tol-deviation, -tol-limits: "1.575").
+            if sheet.annotations.iter().any(|a| a.id == id && matches!(a.format.tolerance, noshape_model::drawing::Tolerance::Deviation { .. } | noshape_model::drawing::Tolerance::Limits { .. })) {
+                words.truncate(1);
+            }
             words.join(" ")
         };
         // The ordinate group being placed is listed once the tool ends (live drw-ordinate-dimension); one being added

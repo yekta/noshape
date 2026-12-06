@@ -152,7 +152,7 @@ impl DrawingEditor {
         if !std::mem::take(&mut self.launcher.opened) {
             return;
         }
-        self.close_palette(true, cx);
+        self.close_palette(cx);
         self.selection.clear();
         cx.notify();
     }

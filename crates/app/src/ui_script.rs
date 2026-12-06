@@ -199,7 +199,8 @@ fn opens_on_tab() -> Option<String> {
     // Live2's runner opens a Part Studio scenario on the start's Part Studio (its studioOnly, 12-01); the older ones that
     // click an instance (mass-properties-asm-two-instances) were recorded on the assembly.
     let names_instance = scenario["steps"].as_array().is_some_and(|steps| steps.iter().any(|s| s["on"].get("instance").is_some()));
-    let studio_only = scenario["area"] == "part-studio" && !names_instance;
+    // (Or marked so: live's sv382 / pl383 takes, areas "selection" and "parts-list".)
+    let studio_only = scenario["studioOnly"] == true || (scenario["area"] == "part-studio" && !names_instance);
     start.get("assembly").filter(|_| !studio_only).map(|_| format!("start {name} asm"))
 }
 

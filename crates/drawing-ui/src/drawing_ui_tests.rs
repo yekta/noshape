@@ -533,6 +533,57 @@ fn the_tolerance_button_opens_its_list_after_a_tolerance_entered(cx: &mut TestAp
     assert_eq!((open, list), (true, true), "(palette, its list) after the click");
 }
 
+/// Live dp142 / dp213-value-escape: Esc closes the dimension palette and keeps what was typed without Enter.
+#[gpui::test]
+fn esc_closes_the_dimension_palette_keeping_what_was_typed(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    DIMENSIONED.set(true);
+    let (window, editor) = drawing(cx, "palette-esc-keeps");
+    DIMENSIONED.set(false);
+    real_sheet(cx, window, &editor);
+    let id = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| a.kind.is_dimension()).map(|a| a.id)).expect("a dimension");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_dim_palette(id, w, cx))).unwrap();
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_input("2X ");
+    vcx.simulate_keystrokes("escape");
+    draw(cx, window);
+    let (open, prefix) = cx.update(|cx| {
+        let e = editor.read(cx);
+        (e.palette.is_some(), e.current_sheet().annotations.iter().find(|a| a.id == id).map(|a| a.format.prefix.clone()))
+    });
+    assert_eq!((open, prefix.as_deref()), (false, Some("2X ")), "(palette, prefix) after Esc");
+}
+
+/// Live dp213-tol-deviation / -tol-limits s10: a Deviation or Limits tolerance is drawn with the dimension, but live's
+/// reading of the dimension is its value alone ("1.575").
+#[gpui::test]
+fn a_dimensions_stacked_tolerance_is_not_in_its_reading(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    DIMENSIONED.set(true);
+    let (window, editor) = drawing(cx, "palette-tol-stacked");
+    DIMENSIONED.set(false);
+    real_sheet(cx, window, &editor);
+    let id = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| a.kind.is_dimension()).map(|a| a.id)).expect("a dimension");
+    let reading = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["annotations"].as_array().and_then(|a| a.iter().find(|a| a["kind"] == "dimension")).map(|a| a["text"].as_str().unwrap_or_default().to_string())).expect("the dimension's reading");
+    let plain = reading(cx);
+    for tol in ["Deviation", "Limits"] {
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_dim_palette(id, w, cx))).unwrap();
+        draw(cx, window);
+        cx.update(|cx| editor.update(cx, |e, cx| e.edit_palette(|d| d.tol = tol, cx)));
+        draw(cx, window);
+        let empty = empty_sheet_point(cx, window, &editor);
+        click_sheet(cx, window, &editor, empty);
+        let drawn = cx.update(|cx| {
+            let e = editor.read(cx);
+            let (b, picks) = (e.built.clone().unwrap(), e.picks_of(crate::drawing_view::Sel::Annotation(id)));
+            b.geometry.texts.iter().filter(|t| picks.contains(&t.pick)).flat_map(|t| t.text.split_whitespace().map(str::to_string).collect::<Vec<_>>()).count()
+        });
+        assert!(drawn > 1, "{tol}: its values drawn ({drawn} words)");
+        assert_eq!(reading(cx), plain, "{tol}: the value alone");
+    }
+}
+
 /// Live2 drw-dimension-dblclick-precision: the palette's untyped value follows a precision picked (1.575 -> 1.6;
 /// here 40,00 -> 40,0000),
 /// and isn't made an override by it.

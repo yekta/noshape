@@ -396,13 +396,14 @@ impl DrawingEditor {
         cx.notify();
     }
 
-    pub fn close_palette(&mut self, accept: bool, cx: &mut Context<Self>) {
+    /// Close the palette, its edits made (Esc and a click away alike: live dp142, dp213-value-escape).
+    pub fn close_palette(&mut self, cx: &mut Context<Self>) {
         self.launcher.opened = false;
         let Some(d) = self.palette.take() else { return };
         self.set_preview(None, cx);
         let targets = d.targets();
         let changed = targets.iter().any(|t| std::iter::once(&d.orig).chain(&d.others).any(|o| o.id == t.id && o != t));
-        if accept && changed {
+        if changed {
             self.edit_sheet(if d.hole { "Edit hole callout" } else { "Edit dimension" }, cx, |s| {
                 for t in targets {
                     if let Some(a) = s.annotations.iter_mut().find(|a| a.id == t.id) {
@@ -634,7 +635,7 @@ impl DrawingEditor {
                     // Esc closes the list and the palette together (live2 drw-dimension-palette-esc-twice).
                     let shut = ed.clone();
                     m = m.min_width(widest(&items)).on_first_escape(move |window, cx| {
-                        shut.update(cx, |t, cx| t.close_palette(false, cx));
+                        shut.update(cx, |t, cx| t.close_palette(cx));
                         window.dispatch_action(Box::new(crate::os_menu::MenuDismiss), cx);
                     });
                     for (l, on, f) in &items {
@@ -1021,10 +1022,10 @@ impl DrawingEditor {
         let touched = d.touched;
         let palette = v_flex()
                 .id("dr-dim-palette")
-                // Esc in any of its fields puts the annotation back.
+                // Esc in any of its fields closes it, keeping what was typed (live dp213-value-escape: 2 stays).
                 .capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                     if e.keystroke.key == "escape" {
-                        this.close_palette(false, cx);
+                        this.close_palette(cx);
                         cx.stop_propagation();
                     }
                 }))
@@ -1082,7 +1083,7 @@ impl DrawingEditor {
                     }
                     cx.stop_propagation();
                     if !touched {
-                        this.close_palette(true, cx);
+                        this.close_palette(cx);
                     }
                 }))
                 .on_mouse_up(MouseButton::Left, cx.listener(|this, e: &MouseUpEvent, _, cx| {

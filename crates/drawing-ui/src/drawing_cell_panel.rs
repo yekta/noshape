@@ -344,7 +344,7 @@ impl DrawingEditor {
                 (fam.to_string(), family == fam, std::rc::Rc::new(move |f: &mut CellFormat| f.font = set.clone()) as FormatEdit)
             })
             .collect();
-        let font_box = field(238.)
+        let font_box = crate::ui_script::mark(field(238.), || "field:Font".into())
             .id("cp-font")
             .pl(px(6.))
             .pr(px(6.))

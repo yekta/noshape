@@ -1129,6 +1129,7 @@ def shown_digit_readouts(a, b):
         unit = lambda d: str(d.get("units")).replace("²", "2").replace("³", "3")
         if not (isinstance(x, dict) and isinstance(y, dict) and unit(x) == unit(y)):
             continue
+        y["units"] = x.get("units")
         u, w = x.get("value"), y.get("value")
         if not (isinstance(u, str) and isinstance(w, str)) or u == w:
             continue
@@ -1342,10 +1343,16 @@ def panel_fields_unread(a, b, recorded, recorder):
         db["fields"] = []
 
 
-def select_unread(a, b, step):
+def select_unread(a, b, step, field=None):
     """A field's drop-down list where live's recorder read neither the panel nor a list (the documents page's Advanced
     search before 11-15: docs-adv-state-list, docs-adv-type-list read null throughout; a native select's list isn't in
-    its page): ours' list isn't compared."""
+    its page): ours' list isn't compared. So for a native select of an open panel, from its click (`field`) until the
+    next click or key (cell217-font-list: the Cell panel's Font)."""
+    da = (a or {}).get("dialog") if isinstance(a, dict) else None
+    if field and isinstance(da, dict) and isinstance(b, dict) and a.get("list") is None and b.get("list") is not None \
+            and any(isinstance(f, dict) and f.get("label") == field and f.get("kind") == "select" for f in da.get("fields") or []):
+        b["list"] = None
+        return
     on = (step or {}).get("on")
     if (step or {}).get("do") != "click" or not (isinstance(on, dict) and isinstance(on.get("field"), str)):
         return
@@ -2133,6 +2140,15 @@ def compare(live, ours, whole_document=True):
             on_button = do.get("do") == "click" and isinstance(do.get("on"), dict) and "button" in do["on"]
         if on_button:
             button_late.add(f"step {s.get('step')}")
+    # The steps since a click on a field, until the next click or key: that field's label (select_unread).
+    field_late, on_field = {}, None
+    for s in steps:
+        do = s.get("do") if isinstance(s.get("do"), dict) else {}
+        if do.get("do") not in ("wait", "hover", "shot"):
+            on = do.get("on") if isinstance(do.get("on"), dict) else {}
+            on_field = on.get("field") if do.get("do") == "click" and isinstance(on.get("field"), str) else None
+        if on_field:
+            field_late[f"step {s.get('step')}"] = on_field
     tool_clicks = {f"step {s.get('step')}" for s in steps if isinstance(s.get("do"), dict) and s["do"].get("do") == "click" and isinstance(s["do"].get("on"), dict) and "tool" in s["do"]["on"]}
     # (A drag's free end too: hist25-ver-history-entries drags a circle's centre to a sketch_point.)
     free_clicks = any(isinstance((st.get("do") or {}).get(k), dict) and "sketch_point" in st["do"][k] for st in steps for k in ("on", "to"))
@@ -2531,7 +2547,7 @@ def compare(live, ours, whole_document=True):
                 dr = (side or {}).get("drawing")
                 if isinstance(dr, dict) and isinstance(dr.get("annotations"), list):
                     dr["annotations"] = [x for x in dr["annotations"] if not (isinstance(x, dict) and x.get("kind") == "centermark")]
-        select_unread(a, b, step)
+        select_unread(a, b, step, field_late.get(name))
         box_selection_order(a, b, boxed)
         deleted_paint_read(a, b, deleted_paint.get(name))
         document_loading(a, b)

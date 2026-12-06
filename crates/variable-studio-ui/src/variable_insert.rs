@@ -14,7 +14,7 @@ use gpui_kit::*;
 use noshape_model::TabContent;
 use noshape_model::document::TabId;
 use noshape_model::variables::{self as vars, StudioRef};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
 
@@ -32,8 +32,13 @@ pub fn set_ref(doc: &Entity<DocModel>, target: InsertTarget, studio: TabId, r: O
     let tab = match target {
         InsertTarget::Studio(t) | InsertTarget::Element(t) => t,
     };
+    // A pick in the open Insert dialog makes Undo available again (live vi214-move-down s7); Update holds it.
+    let picked_in_insert = PREVIEW.with(|p| p.borrow().is_some()) && !UPDATING.with(Cell::get);
     doc.update(cx, |d, cx| {
         d.edit_tab(tab, noshape_ops::variable_studio::reference_description(r.is_some()), cx, |c| noshape_ops::variable_studio::set_reference(c, studio, r));
+        if picked_in_insert {
+            d.undo_held = false;
+        }
     });
 }
 
@@ -461,6 +466,8 @@ thread_local! {
     /// The open dialog's host and the studios it had before: any other it
     /// shows is a preview until ✓.
     static PREVIEW: RefCell<Option<(TabId, Vec<TabId>)>> = const { RefCell::new(None) };
+    /// The open dialog is Edit reference…'s "Update Variable Studio".
+    static UPDATING: Cell<bool> = const { Cell::new(false) };
 }
 
 /// `studio` is only previewed in `host` (the dialog open, not yet ✓): live
@@ -482,6 +489,7 @@ fn host_studios(doc: &noshape_model::Document, target: InsertTarget) -> (TabId, 
 
 fn end_preview(doc: &Entity<DocModel>, cx: &mut App) {
     PREVIEW.with(|p| p.borrow_mut().take());
+    UPDATING.with(|u| u.set(false));
     doc.update(cx, |d, cx| {
         d.undo_held = false;
         cx.notify();
@@ -520,6 +528,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
     let preview = host_studios(&doc.read(cx).session.doc, target);
     let undo_mark = doc.read(cx).session.undo_len();
     PREVIEW.with(|p| *p.borrow_mut() = Some(preview));
+    UPDATING.with(|u| u.set(state.borrow().update));
     let search = cx.new(|cx| gpui_kit::component::input::InputState::new(window, cx).select_on_focus(false).placeholder("Search Variable Studios"));
     window
         .subscribe(&search, cx, |_, ev: &gpui_kit::component::input::InputEvent, window, _| {
