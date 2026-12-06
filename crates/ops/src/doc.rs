@@ -269,9 +269,13 @@ impl Ctx {
     }
 
     /// Closes every open document's file until [`Ctx::resume_files`] (the MCP server between calls): no `-wal` or
-    /// `-shm` stays beside a document, so its `.noshape` alone is complete; the sessions stay as they are.
+    /// `-shm` stays beside a document, so its `.noshape` alone is complete; the sessions stay as they are. A writer on
+    /// a network drive keeps its file, and so its lock: another computer is told it's open (no log beside it there).
     pub fn suspend_files(&mut self) {
         for (_, od) in &mut self.docs {
+            if od.session.store.holds_lock() {
+                continue;
+            }
             od.session.store.suspend();
         }
     }

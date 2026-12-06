@@ -783,6 +783,11 @@ impl Document {
         self.read_only
     }
 
+    /// A writer on a network drive: its connection holds the file's lock, so another computer can't open it.
+    pub fn holds_lock(&self) -> bool {
+        !self.read_only && self.volume.is_network()
+    }
+
     /// Author recorded on new microversions and versions (defaults to the
     /// OS user name).
     pub fn author(&self) -> &str {

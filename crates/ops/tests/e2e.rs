@@ -13022,7 +13022,7 @@ fn modify_fillet_takes_a_spline_fillets_radius() {
 
 /// A document on a network drive (forced: SMB, NFS, a Windows network drive), opened, edited and closed: kept
 /// without the write-ahead log, its edits there when it opens again; a second opener meanwhile is told plainly that
-/// another computer has it.
+/// another computer has it, also between the MCP server's calls.
 #[test]
 fn a_document_on_a_network_drive_opens_edits_and_saves() {
     let path = scratch("network-drive.noshape");
@@ -13040,6 +13040,7 @@ fn a_document_on_a_network_drive_opens_edits_and_saves() {
     call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "5 mm", "operationType": "NEW" } }));
     let wal = std::path::PathBuf::from(format!("{}-wal", path.display()));
     assert!(!wal.exists(), "no write-ahead log on a network drive");
+    ctx.suspend_files();
     let mut other = Ctx::new();
     let err = try_call(&mut other, "document_open", json!({ "path": path.to_str().unwrap() })).unwrap_err().to_json().to_string();
     assert!(err.contains("This document is open on another computer.") && !err.contains("sqlite"), "{err}");
