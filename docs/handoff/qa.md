@@ -8,20 +8,24 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
 ## RESUME HERE (12-03 13:0x)
-**STATE 12-05 16:5x**: waiter bin/wait4.sh (re-arm: run_in_background, timeout 7200000) watches qa-depq + qa-tabrel-42c8b, cut
-lines and suites/uipdepq-1204/run.log. Done 12-05: v0.4.85 GO + PUBLISHED 06:44, qa-rel-0485 (SHA256 ok, compat baseline 0.4.85,
-Mac smoke ok); depth 137-158 filed (48d1f00473), 171-191 run-0842 filed (06d68fb6cf, skasm told); compat 1271924c: user docs
-ALL-SAME vs 0.4.85, SPEED OK. 17:00 cut advice sent 16:27: GO on 1271924c7e, HOLD 637d24ea4 (no 3-platform CI; crates/store
-save/load changes). (a) qa-depq (regex 137-299) run-1246: 347 takes on green 7b7330000 (live's Show constraints re-runs +
-new batches), part 2 of 5 since 15:05 on vibex9 -> score (bin/uipwhy.py; bin/uipat.py with W=20000), TICKETS, owners (psui >200k:
-its rows via the lead); verify DELETE-FACE-REMEMBERED, TAKES-VI145-VARIABLES, SKETCH-CONSTRAINT-COMBOS, TRIM-EXTEND-ARC.
-Live-random, not gaps: sk28-transform-*, tr171-default-jsdrag-empty. tf203, sp202, font takes join once on a green (check names).
-(b) qa-tabrel-42c8b: tab-return A/B of psui 24df01d947 (green 42c80259) vs v0.4.53 on vibex8 (tabrel.sh now TH=vibex8:
-vibex7 is down; ~/lead-private on vibex8 has the dock doc), release build in vibex8's slot since 14:52 -> speed/tab-42c80259.txt
-+ qa-alerts -> lead/psui. qa-night, qa-t2, qa-footer worktrees are gone: recreate on demand. (c) REVOLVE-AXIS-NORMAL when core lands it. (d) 05:00 cut (lead cut 17:00 from 1271924c): compat-check.sh now runs
-bin/netstore.sh (store/netstore.py: a real user-space fuse.sshfs mount on vibex8, ~/tmp/qa/sshfs) for 2ec7414931 network-drive
-documents; cut-verdict.sh HOLDs on any NETSTORE FAIL. First real run: next 3-platform green (6b61d11509 CI running). The pre-fix
-CLI scored 4/6 (second opener got in); 0.4.85 opens on sshfs too, so Linux can't reproduce the original failure.
+**STATE 12-06 05:0x** (fresh thread on a pinned account; scratch state: /root/qa-scratch/state.md). Waiters (run_in_background,
+timeout 7200000): bin/wait4.sh, plus loops on units qa-v-rv131, qa-nsverify (compat/nsverify.log NSVERIFY-DONE), qa-vfy1206
+(suites/uipvfy-1206/run.log VFY1206-DONE). Done: 05:00 cut GO on 6c11ff727f vs v0.4.86 (sent 04:1x; 04:50 line agrees); compat
+baseline -> v0.4.86 (02:12); NETSTORE-SECOND-OPENER-SSHFS filed (2bedce4cca), core told.
+(a) qa-depq run-2326: 248 takes, 4 parts (part 3 on green 6c11ff727, waits in vibex9's slot) -> score, TICKETS, owners. It re-takes
+    core 925fbec04b rows (wr141, bs146, rc138) and skasm SKETCH-TEXT-STYLE-MEMORY (tx186/187): mark [x] where they match.
+(b) qa-vfy1206 (uipparts, display 581, vibex9): 77 takes of psui 345bc8b1d5's "to verify" rows (et112 fa113 bs101 cs105 gu78 sw93 fl47).
+(c) qa-v-rv131 (bin/uip-verify-d.sh, vibex8 :478): rv131-* for core 92ebf94146 REVOLVE-AXIS-NORMAL-NO-ERROR.
+(d) qa-nsverify: core's fix 5ec4aab949 ("the CLI and MCP server keep a network drive document's lock between calls") in a green ->
+    release CLI on vibex9 -> netstore.sh. If the second-opener step passes: drop the known-fail exception (kn=) in bin/cut-verdict.sh,
+    mark the row [x], tell core + lead (core: it is a real gap, not "expected").
+Compat split (lead 12-06): user documents are private and stay on vibex8 (~/lead-private; never copied elsewhere), timed under qatime
+in the 02-05/14-17 cut windows (or COMPAT_TIMING), else qaslot; tickets, authored docs, corpus and NETSTORE run on vibex9 (no slot,
+nice 5, sections marked "timing advisory": speedtab.py holds only on vibex8 rows). The candidate CLI is built on vibex9 (rb.sh) and
+scp -3 to vibex8. rel-baseline.sh installs each release CLI on vibex8 and vibex9. If a cut's vibex8 ticket queues behind others, ask
+the lead; with an OK use the quiet mark (touch ~/.slot-quiet; remove my mark the moment qatime's ticket starts; qatime clears its own).
+Nightly speed window: bin/nightly.sh (unit qa-nightly) on vibex8 at 02:00 from 12-07, held via bin/x8-hold.sh (qatime); qa-w7-nightly
+stopped (vibex7 down). Measure check is 20/20. TICKETS has ~280 "to verify" rows: newest first.
 
 Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
 SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
