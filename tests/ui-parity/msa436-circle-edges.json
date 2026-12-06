@@ -1,0 +1,72 @@
+{
+ "name": "msa436-circle-edges",
+ "about": "Measure: Part 2 pin top circle (65,0,30) and Part 1 hole top circle (5,0,20): readout (centres?) and panel. Live: The pin's top circle (Part 2) and the hole's top circle (Part 1). The readout has three rows: Center dist 60.828 mm, Max dist 70.711 mm and Min dist 50.990 mm. The panel reads, in order:\n- Center dist 60.828 with Along X -60 / Along Y 0 / Along Z -10.\n- Max dist 70.711 with \u0394X -70 / \u0394Y 0 / \u0394Z -10.\n- Min dist 50.990 with \u0394X -50 / \u0394Y 0 / \u0394Z -10.\n- Length 62.832 mm, the two circumferences summed (2 \u00d7 31.416).",
+ "area": "assembly",
+ "source": "live batch 436: Measure in an assembly (lead 12-06 list 4)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     65,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ce"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ce-panel"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "name": "msa436-instance-row",
+ "about": "Measure with a whole instance: click the Part 2 <1> row alone (readout?), then the Part 1 top face (20,20,20) added: readout and panel. Live: Clicking the Part 2 <1> row selects the INSTANCE, and no measure readout appears. Adding Part 1's top face gives selection INSTANCE + FACE, but the readout shows only the face, Area 1600.000 mm\u00b2: a whole instance contributes nothing to Measure. After [ the selection reads only the FACE (count 1), with Area 1600.000 in the panel.",
+ "area": "assembly",
+ "source": "live batch 436: Measure in an assembly (lead 12-06 list 4)",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "feature": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "row"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "rowface"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "rowface-panel"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

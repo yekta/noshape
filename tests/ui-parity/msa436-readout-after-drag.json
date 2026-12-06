@@ -1,0 +1,107 @@
+{
+ "name": "msa436-readout-after-drag",
+ "about": "Measure Part 1 top (20,20,20) and Part 2 top (70,10,10) (parallel 10 mm); drag Part 2 by its right face (80,10,5) up 80 px (no mates): is the selection kept, does the readout follow?. Live: Part 1's top and Part 2's top give Parallel dist 10.000 mm. Dragging Part 2 by its side face 80 px up (no mates) keeps both faces selected, and the readout follows the new pose: Parallel dist 5.915 mm. The panel reads, in order:\n- Parallel dist 5.915 with Along Z -5.915.\n- Area 2000.000 mm\u00b2.\n- Min dist 19.728 with \u0394X 18.821 / \u0394Y 0 / \u0394Z -5.915.\n- Max dist 87.684 with \u0394X 78.821 / \u0394Y -37.957 / \u0394Z -5.915.\nThe free drag moved Part 2 up 4.085 mm and 1.179 mm in x, in the view plane.",
+ "area": "assembly",
+ "source": "live batch 436: Measure in an assembly (lead 12-06 list 4)",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     80,
+     10,
+     5
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -80
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "after-panel"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

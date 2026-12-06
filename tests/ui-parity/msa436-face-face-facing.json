@@ -1,0 +1,72 @@
+{
+ "name": "msa436-face-face-facing",
+ "about": "Measure: Part 1 right face (40,20,10) and Part 2 left face (60,10,5), facing parallel planes 20 mm apart: readout and panel. Live: From the default view the pick at Part 2 (60,10,5) lands on Part 2's top face, since its left face faces away. Part 1's right face (800 mm\u00b2) and Part 2's top face (400 mm\u00b2) give the readout Perp planes angle 90.000 deg. The panel reads, in order:\n- Perp planes angle 90.000.\n- Area 1200.000 mm\u00b2, the sum of both faces.\n- Max dist 57.446 with \u0394X 40 / \u0394Y -40 / \u0394Z -10.\n- Min dist 20.000 with \u0394X 20 / \u0394Y 0 / \u0394Z 0.",
+ "area": "assembly",
+ "source": "live batch 436: Measure in an assembly (lead 12-06 list 4)",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     20,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     60,
+     10,
+     5
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ff"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ff-panel"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

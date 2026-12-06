@@ -1,0 +1,72 @@
+{
+ "name": "msa436-cyl-cyl",
+ "about": "Measure: Part 2 pin side (65,0,15) and Part 1 hole wall (5,0,10), parallel cylinders 60 mm apart: readout and panel. Live: The pin's side face (942.48 mm\u00b2) and the pick at the hole wall (5,0,10), which lands on Part 1's top face with the hole (1521.46 mm\u00b2), since the wall is hidden from this view. The readout reads Perp axes angle 90.000 deg (the cylinder axis against the plane normal). The panel reads, in order:\n- Perp axes angle 90.000.\n- Area 2463.938 mm\u00b2.\n- Max dist 89.720 with \u0394X -84.851 / \u0394Y -21.213 / \u0394Z 20.\n- Min dist 35.000 with \u0394X -35 / \u0394Y 0 / \u0394Z 0.",
+ "area": "assembly",
+ "source": "live batch 436: Measure in an assembly (lead 12-06 list 4)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     65,
+     0,
+     15
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     5,
+     0,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "cc"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "cc-panel"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}
