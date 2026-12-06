@@ -73,8 +73,8 @@ re-arm after every fire (stop it first, then re-arm, before changing its unit li
 6. Other units left running (not mine to touch without a reason): qa-suites (bin/qa-suites-loop2.sh: full suites every 4 h,
    yields to active depth reruns; stop with touch suites/stop; next 13:29 (QA_FIRST). 11:3x: it had not run since 12-02 15:12
    (an interrupted checkout in qa-suite; fixed with checkout -f); a run that does not finish now writes "ABORTED <why>" to
-   loop.log and qa-alerts), qa-w7-nightly, qa-index-daily, qa-xvfb110, and two old
-   waiters from 11-20 (qa-wait-psui-readout, qa-wait-studios-drwdlg).
+   loop.log and qa-alerts), qa-w7-nightly, qa-index-daily, qa-xvfb110 (12-06 16:4x: the two 11-20 waiters stopped; uipparts.sh and
+   uip-verify-d.sh stop their Xvfb displays and shards by trap on exit, DECISIONS bb26bfe85b).
 
 ## Done 12-03 (reported)
 - 11:3x UI-DUMP-SKETCH-MEASURE-PANEL to psui (3dabb3f07b); full suites dead since 12-02 15:12 found and fixed (lead told).
