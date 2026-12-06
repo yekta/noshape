@@ -1,12 +1,33 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-06 22:12 UTC. Read docs/DECISIONS.md
+Updated 2026-12-06 22:56 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
+- 12-06 22:56 RESUME HERE (newest; the 22:12 block below still holds for skasm-qa/skasm-thin).
+  skasm-qa 75b5f7d5 not landed at 22:56 (the lead reports; don't poll). Then do the 22:12 NEXT list.
+  NEW worktree skasm-xf (branch agent/skasm-xf) = skasm-thin + dacd888220: (1) a Transform arrow drag under 10 px
+  is dropped at release, box reads 0 (scene sketch_mode.rs XF_ARROW_MIN_DRAG_PX; live xf-mirror-1206 tf399-x-drag-2/4/10;
+  tf203-x-type/-y-type-neg); (2) Mirror refuses a circle crossing its line, silently, line unselected
+  (circle_crosses_line; om399-mirror-across2 = om204-mirror-across2). Mac: scene 342 ok (2 new tests), psui 991 ok.
+  Replay xf1 RUNNING on vibex8 (uip-xf1; local log /root/skasm-scratch/xf1.log; scenarios /home/ngyekta/tmp/skasm/xf1:
+  tf203/tr165/tr171/sk28/sketch-transform/mirror + the 4 new takes). Green -> queue skasm-xf after skasm-thin
+  (same rebase care), tick tf203-x-type/-y-type-neg, om204-mirror-across2. Staged next: xf2 (offset/slot set,
+  /home/ngyekta/tmp/skasm/xf2) — replay it to see what's left of om204 conic/slot rows (conic points fix is on main).
+  om204-mirror-across (no circle near a line's midpoint): live flags a possible runner effect: parked, needs a hand check.
+  SPLINE OFFSET (om204-slot-spline, om190-offset-spline), found, NOT landed: live's copy = clamped cubic over the
+  source's parameter, poles by interpolating the exact offset at Greville points, knots dyadic, spans halved while the
+  fit strays > ~8e-8 m (15 samples/span; exact on both takes, tol 7.6e-8..8.8e-8). Patch:
+  /root/skasm-scratch/slot/greville-offset.patch (tools.rs greville_offset + sketch test, passes). Dropped because
+  equations.rs offset_pairs pairs copy↔master by offset chord length and place_spline_offsets refits with fit_offset:
+  onshape_ux a_slot_on_a_spline_wraps_it / _follows_a_big_move fail. Needs pairing by source parameter for such copies
+  (old docs' chord-length copies must keep theirs) + the refit via greville_offset. Scripts /root/skasm-scratch/slot/.
+  Conic/ellipse sources: live's knots aren't dyadic in Bezier param or arc length: unsolved.
+  Worktrees: skasm-qa, skasm-thin, skasm-xf, skasm-handoff, skasm-mac (Mac at a6eaa94ce2, refetch). Mac scripts macqa23
+  (scene sketch_mode), macqa24 (psui part_studio), macqa25 (sketch all + scene).
 - 12-06 22:12 RESUME HERE (newest; replaces the 20:56 block).
   skasm-qa QUEUED 75b5f7d5 (not landed at 22:12). psui's stack rebases onto it: if 75b5f7d5 FAILS, tell psui (roster id)
   and fix forward from skasm-qa (same worktree requeue).
