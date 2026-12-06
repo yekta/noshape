@@ -2,7 +2,7 @@
 
 use crate::params::ParamValue;
 use crate::regen::context::SketchResult;
-use crate::regen::eval::{EvalCtx, FResult, err};
+use crate::regen::eval::{EvalCtx, FResult};
 use noshape_sketch::regions::Region;
 use noshape_sketch::{ConstraintId, ConstraintKind};
 use noshape_units::Dim;
@@ -16,13 +16,15 @@ pub use noshape_model_data::sketch_feature::CONFIGURED_DIMENSION_PREFIX;
 pub const NO_SKETCH_PLANE: &str = "Select a sketch plane.";
 
 pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
-    let Some(plane_ref) = ev.query("sketchPlane").first() else {
+    let Some(plane_ref) = ev.query("sketchPlane").first().cloned() else {
         return crate::regen::eval::err_at(&["sketchPlane"], NO_SKETCH_PLANE);
     };
-    let Some(frame) = ev.resolve_sketch_plane(plane_ref) else {
-        return err("Select a sketch plane.");
+    // A plane that no longer resolves (a face of a deleted feature: live er387-sketch-ref-gone) is a missing selection.
+    let Some(frame) = ev.resolve_sketch_plane(&plane_ref) else {
+        ev.refused.push(plane_ref);
+        return crate::regen::eval::err_at(&["sketchPlane"], NO_SKETCH_PLANE);
     };
-    if let Some((part, _)) = match plane_ref {
+    if let Some((part, _)) = match &plane_ref {
         crate::reference::Reference::Face(n) => crate::sheetmetal::flat_face_of(n),
         _ => None,
     } {
