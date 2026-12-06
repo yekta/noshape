@@ -1244,8 +1244,10 @@ fn free_sections_vs_occt() {
     };
     let mut fails: BTreeMap<String, usize> = BTreeMap::new();
     // (Per family, the two surfaces' kinds: pairs, both none, along both faces' edges, matched, differ, declined, and
-    // ours / OCCT's ms over the matched.)
-    let mut family: BTreeMap<String, ([usize; 6], f64, f64)> = BTreeMap::new();
+    // ours / OCCT's ms over the matched, then over all compared.)
+    let mut family: BTreeMap<String, ([usize; 6], f64, f64, f64, f64)> = BTreeMap::new();
+    // (Each compared pair: OCCT's ms, ours, the pair, its family and how it came out; the slowest for OCCT printed.)
+    let mut slow: Vec<(f64, f64, String, String, &str)> = Vec::new();
     // (Ours and OCCT's ms: over the pairs matched with curves, and over all compared.)
     let (mut ms_matched, mut ms_all) = ((0.0f64, 0.0f64), (0.0f64, 0.0f64));
     let (mut worst, mut worst_at) = (0.0f64, String::new());
@@ -1287,15 +1289,21 @@ fn free_sections_vs_occt() {
                         occt_failed += 1;
                         continue;
                     };
+                    fam.3 += t_ours;
+                    fam.4 += t_occt;
+                    let at = format!("{name} a{ia} b{ib}");
+                    let fam_name = march::family(&da.s, &db.s);
                     let edges = occt.edges();
                     let ours = match ours {
                         Ok(o) => o,
                         Err(march::Fail::OnEdges) => {
                             on_edges += 1;
                             fam.0[2] += 1;
+                            slow.push((t_occt, t_ours, at, fam_name, "along edges"));
                             continue;
                         }
                         Err(e) => {
+                            slow.push((t_occt, t_ours, at, fam_name, if matches!(e, march::Fail::Tangent) { "ours tangent" } else if matches!(e, march::Fail::Coincident) { "ours coincident" } else { "ours failed" }));
                             *fails.entry(format!("{e:?}")).or_default() += 1;
                             fam.0[5] += 1;
                             eprintln!("  {name} a{ia} b{ib}: ours {e:?} ({t_ours:.1} ms), OCCT {} curves ({t_occt:.1} ms)", edges.len());
@@ -1346,6 +1354,8 @@ fn free_sections_vs_occt() {
                     }
                     ms_all.0 += t_ours;
                     ms_all.1 += t_occt;
+                    let how = if n1 == 0 && n2 == 0 && n_along == 0 { "none" } else if d > NEAR && d1 <= NEAR && d2 <= NEAR { "along edges" } else if d <= NEAR { "matched" } else { "DIFFER" };
+                    slow.push((t_occt, t_ours, at, fam_name, how));
                     if n1 == 0 && n2 == 0 && n_along == 0 {
                         empty += 1;
                         fam.0[1] += 1;
@@ -1387,7 +1397,15 @@ fn free_sections_vs_occt() {
                                         ea[1].cross(ea[2]).normalize().cross(eb[1].cross(eb[2]).normalize()).length()
                                     })
                                     .fold(f64::INFINITY, f64::min);
-                                eprintln!("    ours{} sine {sine:.1e} {:?} a {:?} b {:?} -> {:?} a {:?} b {:?}", if s.closed { " closed" } else { "" }, s.curve.at(s.t0), qa(s.t0), qb(s.t0), s.curve.at(s.t1), qa(s.t1), qb(s.t1));
+                                let (mut in_a, mut in_b, mut in_both) = (0, 0, 0);
+                                for k in 0..=64 {
+                                    let p = s.curve.at(s.t0 + (s.t1 - s.t0) * k as f64 / 64.0);
+                                    let (x, y) = (fa.contains_point(p, 1e-7).unwrap_or(false), fb.contains_point(p, 1e-7).unwrap_or(false));
+                                    in_a += x as usize;
+                                    in_b += y as usize;
+                                    in_both += (x && y) as usize;
+                                }
+                                eprintln!("    ours{} sine {sine:.1e} {:?} a {:?} b {:?} -> {:?} a {:?} b {:?}; of 65 points in a {in_a}, in b {in_b}, in both {in_both}", if s.closed { " closed" } else { "" }, s.curve.at(s.t0), qa(s.t0), qb(s.t0), s.curve.at(s.t1), qa(s.t1), qb(s.t1));
                             }
                             for e in &edges {
                                 if let Ok((p, q)) = e.endpoints() {
@@ -1405,7 +1423,11 @@ fn free_sections_vs_occt() {
          times: matched with curves ours {:.0} ms vs OCCT {:.0} ms; all compared ours {:.0} ms vs OCCT {:.0} ms (OCCT: the Boolean's own per-pair sections, as made ahead)",
         ms_matched.0, ms_matched.1, ms_all.0, ms_all.1
     );
-    for (f, (n, ours, occt)) in &family {
-        eprintln!("family {f}: pairs {}, both none {}, along edges {}, matched {} (ours {ours:.0} ms, OCCT {occt:.0} ms), differ {}, declined {}", n[0], n[1], n[2], n[3], n[4], n[5]);
+    for (f, (n, ours, occt, ours_all, occt_all)) in &family {
+        eprintln!("family {f}: pairs {}, both none {}, along edges {}, matched {} (ours {ours:.0} ms, OCCT {occt:.0} ms), differ {}, declined {}; all ours {ours_all:.0} ms, OCCT {occt_all:.0} ms", n[0], n[1], n[2], n[3], n[4], n[5]);
+    }
+    slow.sort_by(|a, b| b.0.total_cmp(&a.0));
+    for (t_occt, t_ours, at, fam, how) in slow.iter().take(25) {
+        eprintln!("slowest for OCCT: {at} ({fam}): OCCT {t_occt:.1} ms, ours {t_ours:.1} ms, {how}");
     }
 }
