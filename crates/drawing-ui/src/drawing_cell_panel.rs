@@ -53,7 +53,7 @@ impl DrawingEditor {
             // puts the cell's back (live cell139-height-*).
             let sub = cx.subscribe_in(&height, window, |this: &mut Self, st, ev: &InputEvent, window, cx| {
                 let InputEvent::PressEnter { .. } = ev else { return };
-                if let Some(mm) = crate::drawing_note::parse_note_height(&st.read(cx).value(), this.drawing.units_mm) {
+                if let Some(mm) = crate::drawing_note::parse_cell_height(&st.read(cx).value(), this.drawing.units_mm) {
                     this.edit_cell_formats("Text height", std::rc::Rc::new(move |f: &mut CellFormat| f.height = Some(mm)), cx);
                 }
                 let Some(text) = this.cell_panel_height_text() else { return };

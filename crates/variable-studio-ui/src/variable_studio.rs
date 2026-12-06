@@ -138,7 +138,9 @@ impl VariableStudioView {
     /// This studio's table as shown in another element's Variable table panel (the ui-parity state's
     /// `variables.tables[]`): `{"title", "collapsed", "rows"}`.
     pub fn ui_table(&self, cx: &App) -> serde_json::Value {
-        let title = self.doc.read(cx).session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default();
+        // Untitled while Insert Variable Studio only previews it, as drawn (live vi214-move-down s8).
+        let previewed = self.host.is_some_and(|h| crate::variable_insert::previewing(h, self.tab));
+        let title = if previewed { String::new() } else { self.doc.read(cx).session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default() };
         let rows = if self.collapsed { Vec::new() } else { self.ui_drawn.clone() };
         serde_json::json!({ "title": title, "collapsed": self.collapsed, "rows": rows })
     }

@@ -452,7 +452,8 @@ impl DrawingEditor {
             });
             return;
         }
-        if self.selection.is_empty() {
+        // Cells selected in a table: the table stays (live cell217-delete-key s12, the Cell panel still open).
+        if self.selection.is_empty() || self.cell_sel.is_some() {
             return;
         }
         let sel = std::mem::take(&mut self.selection);
