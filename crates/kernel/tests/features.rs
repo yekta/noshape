@@ -2253,3 +2253,47 @@ fn a_periodic_loft_without_a_path_closes_through_its_profiles() {
         assert!(c.length() < 1e-6, "centroid {c}");
     }
 }
+
+#[test]
+fn a_spline_swept_along_a_planar_spline_is_lives_hermite_surface() {
+    // live manualblend-sweep1-surface-1206: Sweep 1's profile (a degree 5 spline) along its path (a planar cubic),
+    // profile control None. Live's face: bicubic, 18 x 6 poles, every inner knot doubled.
+    let m = |p: [f64; 3]| DVec3::new(p[0], p[1], p[2]);
+    let prof = [
+        [-0.0717577473247972, -0.15311409326994888, 0.0],
+        [-0.06719961393028878, -0.15133559645890074, 0.043757326900959015],
+        [-0.048552709478797286, -0.14405992959429076, 0.06221657991409302],
+        [-0.044823326226442105, -0.14260479529973918, 0.05176375061273575],
+        [-0.025347658604077054, -0.13500576083507423, 0.011731634847819805],
+        [-0.026383601132609687, -0.1354099658734007, 0.0],
+    ];
+    let path = [
+        [-0.04798293858766556, -0.14383761584758759, 0.0],
+        [-0.08156543970108032, -0.0577685721218586, 0.0],
+        [-0.08423424512147903, 0.036084502935409546, 0.0],
+        [-0.05020694434642792, 0.12326554954051971, 0.0],
+    ];
+    let prof = make_bspline(&prof.map(m), None, &[0.0, 1.0], &[6, 6], 5, false).unwrap();
+    let path = make_bspline(&path.map(m), None, &[0.0, 1.0], &[4, 4], 3, false).unwrap();
+    let r = sweep(&prof, &path, &SweepOptions::default()).unwrap();
+    let faces = r.shape.faces();
+    assert_eq!(faces.len(), 1);
+    let s = faces[0].face_bspline().unwrap();
+    assert_eq!((s.nu, s.nv, s.u_degree, s.v_degree), (18, 6, 3, 3));
+    assert_eq!(s.v_knots, [0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0]);
+    let live = [
+        (0, 1, [-0.0896053153872127, -0.107372321061867, 0.0]),
+        (1, 0, [-0.0708079384695331, -0.152743495949952, 0.00911800795985731]),
+        (1, 1, [-0.0886133064155865, -0.107109878990554, 0.00911800795985731]),
+        (2, 3, [-0.097814012575629, 0.0369451998189597, 0.0169122812810466]),
+        (9, 2, [-0.0699814357010724, -0.0552879248630624, 0.0427657908706654]),
+        (16, 4, [-0.044292689580009, 0.0740121845103832, 0.0024515305246122]),
+        (17, 4, [-0.0445202031729114, 0.0740683768861976, 0.0]),
+        (8, 5, [-0.0512541715312866, 0.123674288776703, 0.0458122162550959]),
+    ];
+    for (i, j, p) in live {
+        let d = s.poles[i * s.nv + j].distance(m(p));
+        assert!(d < 3e-8, "pole ({i}, {j}) {d:e} m off live's");
+    }
+    assert!(close(faces[0].area().unwrap(), 30042.993096e-6, 2e-8), "area {} mm2, live 30042.993096 (the pipe shell: 30043.27)", faces[0].area().unwrap() * 1e6);
+}

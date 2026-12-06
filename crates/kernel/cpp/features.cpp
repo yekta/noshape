@@ -2,6 +2,7 @@
 // chamfer, draft, defeaturing, offsets, sewing, filling, rib.
 #include "internal.hpp"
 #include <map>
+#include <array>
 #include <optional>
 #include <tuple>
 #include <gp_Cylinder.hxx>
@@ -103,6 +104,7 @@
 #include <GeomLProp_SLProps.hxx>
 #include <GeomConvert_ApproxCurve.hxx>
 #include <Geom_BSplineCurve.hxx>
+#include <Geom_BezierCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <BRepOffset_MakeOffset.hxx>
 #include <BRepPrimAPI_MakeCylinder.hxx>
@@ -733,8 +735,8 @@ static bool tangent_at(const TopoDS_Edge& a, const TopoDS_Edge& b, const TopoDS_
     return d.Magnitude() > 1e-12;
   };
   gp_Vec da, db;
-  // 1e-4: a section's B-spline halves meet a few µrad apart (manualblend's Split 1: 6e-6).
-  return dir(a, da) && dir(b, db) && da.IsParallel(db, 1e-4);
+  // 1e-3: a section's B-spline halves meet slightly apart (manualblend's Split 1 by its swept tube: 1.4e-4 rad).
+  return dir(a, da) && dir(b, db) && da.IsParallel(db, 1e-3);
 }
 
 static TopoDS_Shape join_target_seam_splits(const TopoDS_Shape& sheet, const TopoDS_Shape& target, HHist& hist, bool tangent_lines)
@@ -2150,6 +2152,327 @@ static void exact_helical_cylinders(BRepOffsetAPI_MakePipeShell& mk, const std::
     }
 }
 
+// The exact sweep of a profile curve along a planar path, the frame turning with the path's tangent in its plane (profile
+// control None): S(u, v) = C(v) + R(v) (P(u) - C(v0)), u and v each curve's own parameter. S, Su, Sv and Suv.
+struct PlanarSweep
+{
+  const BRepAdaptor_Curve& prof;
+  const BRepAdaptor_Curve& path;
+  gp_XYZ                   n, c0, e10, e20;
+  void frame(double v, gp_XYZ& C, gp_XYZ& dC, gp_XYZ& e1, gp_XYZ& e2, gp_XYZ& de1, gp_XYZ& de2) const
+  {
+    gp_Pnt p;
+    gp_Vec d1, d2;
+    path.D2(v, p, d1, d2);
+    const double l = d1.Magnitude();
+    e1             = d1.XYZ() / l;
+    de1            = (d2.XYZ() - e1 * e1.Dot(d2.XYZ())) / l;
+    e2             = n.Crossed(e1);
+    de2            = n.Crossed(de1);
+    C              = p.XYZ();
+    dC             = d1.XYZ();
+  }
+  void eval(double u, double v, gp_XYZ out[4]) const
+  {
+    gp_Pnt p;
+    gp_Vec dp;
+    prof.D1(u, p, dp);
+    gp_XYZ C, dC, e1, e2, de1, de2;
+    frame(v, C, dC, e1, e2, de1, de2);
+    const gp_XYZ w = p.XYZ() - c0, q = dp.XYZ();
+    const double w1 = w.Dot(e10), w2 = w.Dot(e20), w3 = w.Dot(n), q1 = q.Dot(e10), q2 = q.Dot(e20), q3 = q.Dot(n);
+    out[0] = C + e1 * w1 + e2 * w2 + n * w3;
+    out[1] = e1 * q1 + e2 * q2 + n * q3;
+    out[2] = dC + de1 * w1 + de2 * w2;
+    out[3] = de1 * q1 + de2 * q2;
+  }
+};
+
+// The cubic Bezier of a Hermite span (ends and derivatives, span length h) at s in [0, 1].
+static gp_XYZ hermite_at(const gp_XYZ& p0, const gp_XYZ& d0, const gp_XYZ& p3, const gp_XYZ& d3, double h, double s)
+{
+  const double b0 = (1 - s) * (1 - s) * (1 - s), b1 = 3 * s * (1 - s) * (1 - s), b2 = 3 * s * s * (1 - s), b3 = s * s * s;
+  return p0 * b0 + (p0 + d0 * (h / 3)) * b1 + (p3 - d3 * (h / 3)) * b2 + p3 * b3;
+}
+
+// Live's end derivative scale: the least-squares length of the end derivative over the end span's 9 samples, the
+// span's other three poles fixed.
+static double end_derivative_scale(const std::function<void(double, gp_XYZ&, gp_XYZ&)>& f, double t0, double t1, bool start)
+{
+  gp_XYZ p0, d0, p3, d3;
+  f(t0, p0, d0);
+  f(t1, p3, d3);
+  const double h = t1 - t0;
+  double       num = 0, den = 0;
+  for (int k = 0; k <= 8; ++k)
+  {
+    const double s = k / 8.0, b0 = (1 - s) * (1 - s) * (1 - s), b1 = 3 * s * (1 - s) * (1 - s), b2 = 3 * s * s * (1 - s),
+                 b3 = s * s * s;
+    const gp_XYZ base = p0 * (b0 + b1) + p3 * (b2 + b3) + (start ? d3 * (-b2 * h / 3) : d0 * (b1 * h / 3));
+    const gp_XYZ g    = start ? d0 * (b1 * h / 3) : d3 * (-b2 * h / 3);
+    gp_XYZ       e, de;
+    f(t0 + s * h, e, de);
+    num += g.Dot(e - base);
+    den += g.SquareModulus();
+  }
+  return den > 0 ? num / den : 1.0;
+}
+
+static bool spline_type(const BRepAdaptor_Curve& c)
+{
+  return c.GetType() == GeomAbs_BSplineCurve || c.GetType() == GeomAbs_BezierCurve;
+}
+
+// The plane of a spline curve's poles (its unit normal), when they all lie in one.
+static std::optional<gp_XYZ> spline_plane(const BRepAdaptor_Curve& c)
+{
+  std::vector<gp_XYZ> p;
+  if (c.GetType() == GeomAbs_BSplineCurve)
+  {
+    const occ::handle<Geom_BSplineCurve> s = c.BSpline();
+    for (int i = 1; i <= s->NbPoles(); ++i)
+      p.push_back(s->Pole(i).XYZ());
+  }
+  else
+  {
+    const occ::handle<Geom_BezierCurve> s = c.Bezier();
+    for (int i = 1; i <= s->NbPoles(); ++i)
+      p.push_back(s->Pole(i).XYZ());
+  }
+  gp_XYZ n;
+  double size = 0;
+  for (size_t i = 1; i < p.size(); ++i)
+  {
+    size = std::max(size, (p[i] - p[0]).Modulus());
+    for (size_t j = i + 1; j < p.size(); ++j)
+    {
+      const gp_XYZ c2 = (p[i] - p[0]).Crossed(p[j] - p[0]);
+      if (c2.Modulus() > n.Modulus())
+        n = c2;
+    }
+  }
+  if (!(n.Modulus() > 1e-6 * size * size))
+    return std::nullopt;
+  n.Normalize();
+  for (const gp_XYZ& q : p)
+    if (std::abs((q - p[0]).Dot(n)) > 1e-9 * std::max(size, 1e-3))
+      return std::nullopt;
+  return n;
+}
+
+// A spline profile edge swept along one planar spline path (profile control None): live's surface is a C1 bicubic
+// Hermite fit of the exact sweep, nodes uniform in each curve's own parameter, the spans of each direction doubled until
+// within 10 um; inner nodes exact (point, both derivatives, twist), the end derivatives scaled by their span's
+// least-squares fit (live manualblend-sweep1-surface-1206: poles within 0.01 um). The pipe shell's face takes it, its
+// edges the surface's isos; where anything doesn't hold the face stays as it was.
+static void hermite_sweep_face(BRepOffsetAPI_MakePipeShell& mk, const TopoDS_Wire& profile, const TopoDS_Wire& path)
+{
+  std::vector<TopoDS_Edge> pe, se;
+  for (TopExp_Explorer x(profile, TopAbs_EDGE); x.More(); x.Next())
+    pe.push_back(TopoDS::Edge(x.Current()));
+  for (TopExp_Explorer x(path, TopAbs_EDGE); x.More(); x.Next())
+    se.push_back(TopoDS::Edge(x.Current()));
+  if (pe.size() != 1 || se.size() != 1 || BRep_Tool::IsClosed(profile))
+    return;
+  const BRepAdaptor_Curve prof(pe[0]), sp(se[0]);
+  if (!spline_type(prof) || !spline_type(sp))
+    return;
+  const std::optional<gp_XYZ> n = spline_plane(sp);
+  if (!n)
+    return;
+  std::vector<TopoDS_Face> faces;
+  for (const TopoDS_Shape& g : mk.Generated(pe[0]))
+    if (g.ShapeType() == TopAbs_FACE)
+      faces.push_back(TopoDS::Face(g));
+  if (faces.size() != 1)
+    return;
+  const TopoDS_Face face = faces[0];
+  const double      a = prof.FirstParameter(), b = prof.LastParameter(), c = sp.FirstParameter(), d = sp.LastParameter();
+  const double      v0 = se[0].Orientation() == TopAbs_REVERSED ? d : c;
+  PlanarSweep       S{prof, sp, *n, {}, {}, {}};
+  {
+    gp_XYZ dC, de1, de2;
+    S.frame(v0, S.c0, dC, S.e10, S.e20, de1, de2);
+  }
+  auto at = [&](double u, double v) {
+    std::array<gp_XYZ, 4> r;
+    S.eval(u, v, r.data());
+    return r;
+  };
+  // (The exact sweep where the pipe shell's face is: a frame or placement of its own leaves it as it is.)
+  TopLoc_Location                 fl;
+  const occ::handle<Geom_Surface> old = BRep_Tool::Surface(face, fl);
+  if (old.IsNull())
+    return;
+  const occ::handle<Geom_Surface> oldw = BRep_Tool::Surface(face);
+  for (int i = 0; i <= 4; ++i)
+    for (int j = 0; j <= 4; ++j)
+    {
+      GeomAPI_ProjectPointOnSurf pr(gp_Pnt(at(a + (b - a) * i / 4, c + (d - c) * j / 4)[0]), oldw);
+      if (!pr.IsDone() || pr.NbPoints() == 0 || pr.LowerDistance() > 1e-5)
+        return;
+    }
+  {
+    const auto                 m = at((a + b) / 2, (c + d) / 2);
+    GeomAPI_ProjectPointOnSurf pr(gp_Pnt(m[0]), oldw);
+    double                     uo, vo;
+    pr.LowerDistanceParameters(uo, vo);
+    gp_Pnt q;
+    gp_Vec du, dv;
+    oldw->D1(uo, vo, q, du, dv);
+    if (du.Crossed(dv).XYZ().Dot(m[1].Crossed(m[2])) <= 0)
+      return;
+  }
+  auto spans = [&](bool alongU) {
+    for (int k = 1; k <= 64; k *= 2)
+    {
+      double worst = 0;
+      for (int o = 0; o <= 8; ++o)
+        for (int i = 0; i < k; ++i)
+        {
+          const double t0 = alongU ? a + (b - a) * i / k : c + (d - c) * i / k, t1 = alongU ? a + (b - a) * (i + 1) / k : c + (d - c) * (i + 1) / k;
+          const double w = alongU ? c + (d - c) * o / 8 : a + (b - a) * o / 8;
+          const auto   s0 = alongU ? at(t0, w) : at(w, t0), s1 = alongU ? at(t1, w) : at(w, t1);
+          const int    dd = alongU ? 1 : 2;
+          for (int m = 1; m < 8; ++m)
+          {
+            const gp_XYZ h = hermite_at(s0[0], s0[dd], s1[0], s1[dd], t1 - t0, m / 8.0);
+            worst = std::max(worst, (h - (alongU ? at(t0 + (t1 - t0) * m / 8, w) : at(w, t0 + (t1 - t0) * m / 8))[0]).Modulus());
+          }
+        }
+      if (worst <= 1e-5)
+        return k;
+    }
+    return 0;
+  };
+  const int nu = spans(true), nv = spans(false);
+  if (nu == 0 || nv == 0)
+    return;
+  const double hu = (b - a) / nu, hv = (d - c) / nv;
+  // The end derivative scales: along u in row v, along v in column u.
+  auto alpha_u = [&](double v, bool end) {
+    return end_derivative_scale([&](double t, gp_XYZ& p, gp_XYZ& dp) { const auto r = at(t, v); p = r[0]; dp = r[1]; }, end ? b - hu : a, end ? b : a + hu, !end);
+  };
+  auto alpha_v = [&](double u, bool end) {
+    return end_derivative_scale([&](double t, gp_XYZ& p, gp_XYZ& dp) { const auto r = at(u, t); p = r[0]; dp = r[2]; }, end ? d - hv : c, end ? d : c + hv, !end);
+  };
+  const double               eu = 1e-5 * (b - a), ev = 1e-5 * (d - c);
+  NCollection_Array2<gp_Pnt> poles(1, 2 * nu + 2, 1, 2 * nv + 2);
+  // (Pole k of a direction: node k / 2, after it for odd k, before it for even; the ends on their nodes.)
+  auto                       index = [](int k, int n) { return k == 0 ? std::pair{0, 0} : k == 2 * n + 1 ? std::pair{n, 0} : std::pair{k / 2, k % 2 == 1 ? 1 : -1}; };
+  for (int I = 0; I < 2 * nu + 2; ++I)
+    for (int J = 0; J < 2 * nv + 2; ++J)
+    {
+      const auto [i, si] = index(I, nu);
+      const auto [j, sj] = index(J, nv);
+      const double u = i == nu ? b : a + hu * i, v = j == nv ? d : c + hv * j;
+      const bool   endu = i == 0 || i == nu, endv = j == 0 || j == nv;
+      const auto   r = at(u, v);
+      gp_XYZ       su = r[1], sv = r[2], tw = r[3];
+      if (endu)
+        su = r[1] * alpha_u(v, i == nu);
+      if (endv)
+        sv = r[2] * alpha_v(u, j == nv);
+      // (The twist at an end of v: d/du of the scaled Sv, one-sided at the corners and scaled along u there too.)
+      if (endv && !endu)
+        tw = r[2] * ((alpha_v(u + eu, j == nv) - alpha_v(u - eu, j == nv)) / (2 * eu)) + r[3] * alpha_v(u, j == nv);
+      else if (endv)
+      {
+        const double g = i == 0 ? eu : -eu, av = alpha_v(u, j == nv);
+        const double dav = (-3 * av + 4 * alpha_v(u + g, j == nv) - alpha_v(u + 2 * g, j == nv)) / (2 * g);
+        tw = (r[2] * dav + r[3] * av) * alpha_u(v, i == nu);
+      }
+      else if (endu)
+        tw = r[1] * ((alpha_u(v + ev, i == nu) - alpha_u(v - ev, i == nu)) / (2 * ev)) + r[3] * alpha_u(v, i == nu);
+      poles(I + 1, J + 1) = gp_Pnt(r[0] + su * (si * hu / 3) + sv * (sj * hv / 3) + tw * (si * sj * hu * hv / 9));
+    }
+  NCollection_Array1<double> uk(1, nu + 1), vk(1, nv + 1);
+  NCollection_Array1<int>    um(1, nu + 1), vm(1, nv + 1);
+  for (int i = 0; i <= nu; ++i)
+  {
+    uk(i + 1) = i == nu ? b : a + hu * i;
+    um(i + 1) = i == 0 || i == nu ? 4 : 2;
+  }
+  for (int j = 0; j <= nv; ++j)
+  {
+    vk(j + 1) = j == nv ? d : c + hv * j;
+    vm(j + 1) = j == 0 || j == nv ? 4 : 2;
+  }
+  const occ::handle<Geom_BSplineSurface> ns = new Geom_BSplineSurface(poles, uk, vk, um, vm, 3, 3);
+  // Its edges: the profile's at both ends (v = c, d) and the paths of the profile's ends (u = a, b), each the iso.
+  const gp_XYZ corner[4] = {at(a, c)[0], at(b, c)[0], at(a, d)[0], at(b, d)[0]};
+  auto         which   = [&](const TopoDS_Vertex& x) {
+    const gp_XYZ p = BRep_Tool::Pnt(x).XYZ();
+    for (int k = 0; k < 4; ++k)
+      if ((p - corner[k]).Modulus() <= 1e-5)
+        return k;
+    return -1;
+  };
+  struct Edge
+  {
+    TopoDS_Edge               e;
+    occ::handle<Geom_Curve>   c3;
+    TopLoc_Location           l3;
+    double                    f3, l3p;
+    occ::handle<Geom2d_Curve> c2;
+    double                    f2, l2;
+    int                       from, to;
+  };
+  std::vector<Edge> edges;
+  for (TopExp_Explorer x(face, TopAbs_EDGE); x.More(); x.Next())
+  {
+    Edge E;
+    E.e = TopoDS::Edge(x.Current());
+    if (E.e.IsSame(pe[0]) || E.e.IsSame(se[0]))
+      return;
+    TopoDS_Vertex v1, v2;
+    TopExp::Vertices(E.e, v1, v2);
+    E.from = which(v1);
+    E.to   = which(v2);
+    const int lo = std::min(E.from, E.to), hi = std::max(E.from, E.to);
+    if (lo < 0 || !((lo == 0 && hi == 1) || (lo == 2 && hi == 3) || (lo == 0 && hi == 2) || (lo == 1 && hi == 3)))
+      return;
+    E.c3 = BRep_Tool::Curve(E.e, E.l3, E.f3, E.l3p);
+    E.c2 = BRep_Tool::CurveOnSurface(E.e, face, E.f2, E.l2);
+    edges.push_back(E);
+  }
+  if (edges.size() != 4)
+    return;
+  BRep_Builder bb;
+  const double ftol = BRep_Tool::Tolerance(face);
+  bb.UpdateFace(face, ns, TopLoc_Location(), ftol);
+  for (const Edge& E : edges)
+  {
+    const int    lo = std::min(E.from, E.to), hi = std::max(E.from, E.to);
+    const bool   alongU = hi - lo == 1, rev = E.from > E.to;
+    const double fix = alongU ? (lo == 0 ? c : d) : (lo == 0 ? a : b), p0 = alongU ? a : c, p1 = alongU ? b : d;
+    occ::handle<Geom_Curve> iso = alongU ? ns->VIso(fix) : ns->UIso(fix);
+    if (rev)
+      iso = iso->Reversed();
+    const gp_Pnt2d o   = alongU ? gp_Pnt2d(rev ? p0 + p1 : 0, fix) : gp_Pnt2d(fix, rev ? p0 + p1 : 0);
+    const gp_Dir2d dir = alongU ? gp_Dir2d(rev ? -1 : 1, 0) : gp_Dir2d(0, rev ? -1 : 1);
+    const double   tol = BRep_Tool::Tolerance(E.e);
+    bb.UpdateEdge(E.e, iso, TopLoc_Location(), tol);
+    bb.UpdateEdge(E.e, occ::handle<Geom2d_Curve>(), old, fl, 0.0);
+    bb.UpdateEdge(E.e, new Geom2d_Line(o, dir), face, tol);
+    bb.Range(E.e, p0, p1);
+    bb.SameRange(E.e, true);
+    bb.SameParameter(E.e, true);
+  }
+  if (BRepCheck_Analyzer(face).IsValid())
+    return;
+  bb.UpdateFace(face, old, fl, ftol);
+  for (const Edge& E : edges)
+  {
+    const double tol = BRep_Tool::Tolerance(E.e);
+    bb.UpdateEdge(E.e, E.c3, E.l3, tol);
+    bb.UpdateEdge(E.e, occ::handle<Geom2d_Curve>(), ns, TopLoc_Location(), 0.0);
+    bb.UpdateEdge(E.e, E.c2, face, tol);
+    bb.Range(E.e, E.f3, E.l3p);
+  }
+  BRepLib::SameParameter(face, 1e-7, true);
+}
+
 OpOut op_pipe_shell(const OcShapeList& profiles, const OcShape& spine, const SweepOpts& o,
                     const OcShape& aux)
 {
@@ -2437,6 +2760,8 @@ OpOut op_pipe_shell(const OcShapeList& profiles, const OcShape& spine, const Swe
   BRepOffsetAPI_MakePipeShell& mk = *pipe;
   if (!mk.IsDone())
     fail_op("sweep failed (status " + std::to_string((int)mk.GetStatus()) + ")");
+  if (mode == 0 && !twisted && std::abs(o.scale_end - 1.0) <= 1e-12 && used.size() == 1 && used[0].ShapeType() == TopAbs_WIRE)
+    hermite_sweep_face(mk, TopoDS::Wire(used[0]), sw);
   if (o.make_solid && anyClosed)
   {
     if (!mk.MakeSolid())
