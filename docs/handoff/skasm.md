@@ -1,27 +1,27 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-06 20:56 UTC. Read docs/DECISIONS.md
+Updated 2026-12-06 22:12 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-06 20:56 RESUME HERE (newest; replaces the 12-06 19:26 block).
-  Surf LANDED (029498705c): TICKETS rows ticked (SWEEP-210, CONSTRAINED-SURFACE-DEVIATION, sw93-chain); skasm-surf removed.
-  skasm-qa QUEUED 75b5f7d5 (9a442a618c squashed: qa7/cc206, us201/us189 used-curve dimension, sw93-twist-flip
-  non-manifold; Mac pre-land green). When it lands: tick SWEEP-FAILS-IN-LIVE sw93-twist-flip + us201-construction-dim
-  (docs-only), rm skasm-qa + its host copies.
-  sw93-thin FIXED in skasm-thin (9a442a618c + 9df2411ebc UI test + 95f53253b1 fix): has_planeless_part_wall used OCCT
-  find_plane, which lends a lone straight part edge the plane of a face it lies on (probe: the same wall wire planeless
-  in the first two evaluations, planar in the committed one). Now a straight wire (all lines on one line) is planeless.
-  Replay sw93-thin 28/28 match; Mac model "thin" 33 ok, UI test ok. NEXT: once skasm-qa lands, rebase skasm-thin onto
-  main (drops 9a442a618c; no conflict with c9ee6eb933's Face early return), land.sh, report QUEUED; then tick
-  SWEEP-L-PATH-AND-THIN sw93-thin; rm vibex8 ~/tmp/skasm/th1, branches agent/skasm-qa-thinwip, agent/skasm-thinprobe.
+- 12-06 22:12 RESUME HERE (newest; replaces the 20:56 block).
+  skasm-qa QUEUED 75b5f7d5 (not landed at 22:12). psui's stack rebases onto it: if 75b5f7d5 FAILS, tell psui (roster id)
+  and fix forward from skasm-qa (same worktree requeue).
+  skasm-thin = 9a442a618c (skasm-qa) + 9df2411ebc (sw93-thin UI test) + 95f53253b1 (sw93-thin fix: a straight wall wire
+  is planeless; OCCT find_plane lent it a face's plane) + 56c13acf4d (msr397 fix: inference.rs anchor-chain branch
+  offers no Perpendicular to a horizontal/vertical previous segment; the H/V hint tied with it, noise picked).
+  All verified: replays sw93-thin 28/28, msr397 + 8 chain scenarios 201/201; Mac sketch 50, scene 340, psui 991,
+  model thin 33. NEXT when 75b5f7d5 lands: rebase skasm-thin onto origin/main (drops 9a442a618c), squash only after a
+  clean rebase, land.sh, report QUEUED; tick TICKETS (docs-only): SWEEP-FAILS-IN-LIVE sw93-twist-flip,
+  us201-construction-dim (row ~108), SWEEP-L-PATH-AND-THIN sw93-thin, SKETCH-POLYLINE-CORNER-HORIZONTAL-397;
+  rm skasm-qa + host copies (vibe2/vibex8/Mac ~/agents/skasm-qa); rm vibex8 ~/tmp/skasm/th1.
   NEXT after: parked rows (om204-slot-spline, om204-offset-conic, tf203-x-type/-y-type-neg, om204-mirror-across,
   us201-tangent-circle/-copy-paste/-extend-to-used, pg164 polygon rows).
   Worktrees: skasm-qa, skasm-thin, skasm-handoff, skasm-mac. Mac scripts macqa14 (scene+psui ~25 min),
-  macqa18 (model all + model-core lib), macqa20 (pre-land set), macqa21 (model thin + thin UI test).
+  macqa18 (model all + model-core lib), macqa20 (pre-land set), macqa21 (model thin + thin UI test), macqa22 (sketch+scene+psui).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
