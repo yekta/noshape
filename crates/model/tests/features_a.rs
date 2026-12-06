@@ -4994,3 +4994,26 @@ fn a_loft_matches_tangent_and_curvature_to_a_blocks_sides() {
     assert!(l.len() == 4 && l.iter().all(|l| (l - 23.004309).abs() < 1e-5), "Match curvature: {l:?}");
 }
 
+
+/// std booleanStepEditLogic runs opRevolve: about an axis normal to the face it fails as the feature does, and the
+/// operation stays New (live rv131-axis-normal s7-s11); about the face's own edge it touches the block, Add.
+#[test]
+fn a_revolve_about_an_axis_normal_to_its_face_stays_new() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.04, 0.03, "10 mm");
+    let res = t.ok();
+    let b = res.context.bodies[0].clone();
+    let top = face_with_normal(&b, DVec3::Z);
+    let rv = t.add("revolve", &[("entities", q(vec![top.clone()]))]);
+    let at = t.ps.features.iter().position(|f| f.id == rv).unwrap();
+    let ctx = t.reg.regenerate(&t.ps, &ConfigValues::default(), &t.units, &RegenOptions { upto: Some(at), ..Default::default() }).context;
+    let f = t.ps.features[at].clone();
+    let old = f.params.clone();
+    for (axis, want) in [(DVec3::new(0.0, 0.0, 0.005), "NEW"), (DVec3::new(0.02, 0.0, 0.01), "ADD")] {
+        let mut new = old.clone();
+        new.set("axis", q(vec![edge_near(&b, axis)]));
+        let changed = noshape_model::custom::std_feature::editing_logic_in((*ctx).clone(), "revolve", f.id, &f.name, &t.units, &old, &new, &["entities".to_string(), "axis".to_string()], true).expect("std's editing logic ran");
+        let op = changed.get("operationType").cloned().unwrap_or_else(|| old.get("operationType").cloned().unwrap());
+        assert_eq!(op, ParamValue::Enum(want.into()), "axis at {axis}: {changed:?}");
+    }
+}

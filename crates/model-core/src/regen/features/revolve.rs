@@ -27,6 +27,13 @@ use noshape_kernel::{Shape, ShapeType};
 use std::collections::BTreeMap;
 use std::f64::consts::TAU;
 
+pub const PERPENDICULAR: &str = "Revolved face is perpendicular to axis.";
+
+/// A planar profile whose plane is normal to the axis: live's kernel refuses to revolve it (REVOLVE_PERPENDICULAR).
+pub fn perpendicular_to(profiles: &[Profile], axis: DVec3) -> bool {
+    profiles.iter().any(|p| p.frame.normal.cross(axis).length() < 1e-9 && p.shape.faces().iter().all(|f| f.is_planar()))
+}
+
 pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
     let thin = match ev.enum_("bodyType") {
         "SOLID" => false,
@@ -51,8 +58,8 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
     let axis = if ev.bool("oppositeDirection") { -axis } else { axis };
     let profiles = if thin { super::thin::thin_profiles_sided(ev, refs, super::thin::WallSide::Along(&turning), true)? } else { ev.profiles(refs)? };
     // (Live's kernel: REVOLVE_PERPENDICULAR, no field marked; rv131-axis-normal.)
-    if !thin && profiles.iter().any(|p| p.frame.normal.cross(axis).length() < 1e-9 && p.shape.faces().iter().all(|f| f.is_planar())) {
-        return err("Revolved face is perpendicular to axis.");
+    if !thin && perpendicular_to(&profiles, axis) {
+        return err(PERPENDICULAR);
     }
     let full = full_revolve(ev);
     let mut tools = Vec::new();

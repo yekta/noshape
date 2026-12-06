@@ -605,6 +605,7 @@ fn op_revolve(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         }
         _ => (angle_of(def.get("angleForward")).unwrap_or(std::f64::consts::TAU), angle_of(def.get("angleBack")).unwrap_or(0.0)),
     };
+    let thin = def_enum(&def, "bodyType").is_some_and(|t| &*t == "THIN");
     cx.state.lock().dependencies.insert(id.clone(), refs.clone());
     run_op(i, &cx, &id, "REVOLVE_FAILED", |ev| {
         let tau = std::f64::consts::TAU;
@@ -613,6 +614,10 @@ fn op_revolve(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         let total = (f + b).min(tau);
         let full = total >= tau - 1e-9;
         let profiles = ev.profiles(&refs)?;
+        // (std's revolve heuristics run this op: a failing Revolve leaves the operation as it is, live rv131-axis-normal.)
+        if !thin && crate::regen::features::revolve::perpendicular_to(&profiles, axis.normalize()) {
+            return err(crate::regen::features::revolve::PERPENDICULAR);
+        }
         let mut tools = Vec::new();
         for p in &profiles {
             let res = if full { k::revolve(&p.shape, origin, axis, tau) } else { k::revolve_between(&p.shape, origin, axis, -b, f) }.map_err(|e| fe(format!("Revolve failed: {e}")))?;
