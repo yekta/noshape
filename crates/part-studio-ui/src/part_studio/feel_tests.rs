@@ -1533,7 +1533,7 @@ fn what_lights_under_each_dialogs_first_field_as_live(cx: &mut TestAppContext) {
 /// clicked: the top face right-clicked with nothing selected stays unselected; with the top face selected the front
 /// face right-clicked leaves the one face selected and its menu reads "Add appearance to 2 faces…" without the planar
 /// face's creation rows; empty space right-clicked with the face selected opens the face's menu (Clear selection), not
-/// the empty one.
+/// the empty one; an edge right-clicked with it, the face-and-edge menu.
 #[gpui::test]
 fn a_right_click_keeps_the_selection_and_its_menu_takes_it_in(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -1577,6 +1577,12 @@ fn a_right_click_keeps_the_selection_and_its_menu_takes_it_in(cx: &mut TestAppCo
     let (sel, rows) = menu(cx, empty);
     if sel != 1 || !rows.iter().any(|r| r == "Clear selection") || !rows.iter().any(|r| r == "Add appearance to face…") || rows.iter().any(|r| r == "Show all") {
         wrong.push(format!("empty space, the top face selected: selection {sel}, {rows:?}"));
+    }
+    // An edge right-clicked with the face selected: the face-and-edge menu (live cm375-edge-face-sel).
+    let edge = at(cx, [20., 0., 10.]);
+    let (sel, rows) = menu(cx, edge);
+    if sel != 1 || !["Section view…", "Zoom to selection", "Add appearance to face…"].iter().all(|x| rows.iter().any(|r| r == x)) {
+        wrong.push(format!("the front top edge, the top face selected: selection {sel}, {rows:?}"));
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

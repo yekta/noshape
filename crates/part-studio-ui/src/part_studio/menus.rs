@@ -126,9 +126,12 @@ impl PartStudioView {
         // Live ctx-menus-1117 (face-and-edge): on a selection of a part's faces and edges or vertices the menu is the
         // faces' without the one face's or the edge's own rows (no creation tools, Fillet, analysis, View normal to,
         // Delete Part 1… or the part's material and appearance).
-        let mixed = target_selected
-            && self.selection.iter().any(|r| matches!(r, Reference::Face(_)))
-            && self.selection.iter().any(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_)));
+        // The subject is the selection plus the right-clicked entity, selected or not (live cm375-edge-face-sel).
+        let subject = || self.selection.iter().chain(target_ref.as_ref().filter(|_| !target_selected));
+        // (An edge's midpoint counts as a vertex: live's take right-clicked the edge there.)
+        let mixed = matches!(target_ref, Some(Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_) | Reference::Implicit { .. }))
+            && subject().any(|r| matches!(r, Reference::Face(_)))
+            && subject().any(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Implicit { .. }));
         let kind = if mixed && matches!(kind, Some(PickKind::Edge | PickKind::Vertex)) { Some(PickKind::Face) } else { kind };
         let planar_target = planar;
         let cylinder = !mixed && target_ref.as_ref().is_some_and(|r| self.cylinder_face(r));

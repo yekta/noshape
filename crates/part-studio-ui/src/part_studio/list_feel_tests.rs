@@ -561,6 +561,13 @@ fn rows() -> Vec<Row> {
             l.right_click(cx, "feature:Extrude 1");
             expect(l.menu(cx), names(&["Rename", "Edit…", "Edit Sketch 1…", "Show dimensions", "Add selection to folder…", "Suppress", "Dynamic suppression", "Zoom to selection", "Clear selection", "Show dependencies…", "Roll to here", "Add appearance to feature…", "Delete"]), "rows")
         } },
+        Row { id: "menu / a feature with a face selected", live: "the one-feature menu with Section view… after Add selection to folder… and Clear selection (live cm375-row-face-sel)", gap: false, check: |l, cx| {
+            l.view.update(cx, |v, _| v.selection = v.display.bodies.iter().find(|b| b.name == "Part 1").and_then(|b| b.face_refs.first().cloned()).into_iter().collect());
+            l.right_click(cx, "feature:Extrude 1");
+            let rows = l.menu(cx);
+            let after_folder = rows.iter().position(|r| r == "Add selection to folder…").and_then(|k| rows.get(k + 1)).cloned();
+            expect((after_folder, rows.iter().any(|r| r == "Clear selection")), (Some("Section view…".to_string()), true), &format!("rows {rows:?}"))
+        } },
         Row { id: "menu / configured suppression", live: "a feature whose suppression is configured: Unconfigure suppression where Configure suppression was (live rollto-menus 11-20)", gap: false, check: |l, cx| {
             l.view.update(cx, |v, cx| {
                 let fid = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id)).expect("Extrude 1");

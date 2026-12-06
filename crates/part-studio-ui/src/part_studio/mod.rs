@@ -7554,8 +7554,14 @@ impl PartStudioView {
             // Live (behaviours "psui (11-20 19:11)"): a sketch row right-clicked, its menu closed, leaves the sketch
             // selected unshown; the other rows' menus offer Section view… after Add selection to folder….
             let section_left = view.read(cx).ui.menu_left.filter(|&s| s != id && !is_sketch && !sketch_feature);
+            // A face selected in the graphics: Section view… through it (live cm375-row-face-sel).
+            let faces: Vec<Reference> = view.read(cx).selection.iter().filter(|r| matches!(r, Reference::Face(_))).cloned().collect();
             let section = move |m: crate::os_menu::OsMenu| match section_left {
                 Some(sid) => m.item(item("Section view…", Box::new(move |this, w, cx| this.section_through_all(&[Reference::Sketch(sid)], w, cx))).icon_name("menu-section-view")),
+                None if !faces.is_empty() => {
+                    let faces = faces.clone();
+                    m.item(item("Section view…", Box::new(move |this, w, cx| this.section_through_all(&faces, w, cx))).icon_name("menu-section-view"))
+                }
                 None => m,
             };
             // Live 27043, rollback-menus (11-21): a sketch's row offers Hide other / all sketches when the Part Studio has
