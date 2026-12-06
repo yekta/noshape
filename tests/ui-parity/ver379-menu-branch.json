@@ -1,0 +1,77 @@
+{
+ "name": "ver379-menu-branch",
+ "about": "doc-branches (doc-versions plus branch B1 from V1 with Sketch 3 + Extrude 3 cut): the panel open: the rows with a branch; right-click the B1 row: menu rows; Escape; right-click V1: rows (Merge?). Live: doc-branches: the list shows B1 above Main, then V1, Start (newest first, workspaces and versions mixed by time). Right-clicking B1 (not the open workspace): Open, Open in new browser tab, Copy link, Compare, Merge into current workspace\u2026, Workspace protection\u2026, Properties\u2026, Delete. V1's menu is the same as in doc-versions (Branch to create workspace\u2026, Compare, View in repair, Restore to Main\u2026, \u2026).",
+ "area": "documents",
+ "source": "live: versions and history, batch 379, 2026-12-06",
+ "start": "doc-branches",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "panel"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "history_row": "B1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu-b1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "history_row": "V1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu-v1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

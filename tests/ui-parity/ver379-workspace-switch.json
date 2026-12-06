@@ -1,0 +1,60 @@
+{
+ "name": "ver379-workspace-switch",
+ "about": "doc-branches (doc-versions plus branch B1 from V1 with Sketch 3 + Extrude 3 cut): the panel open: click the B1 row: the workspace switches (top bar name, features, Extrude 3?); then the Main row: back. Live: Clicking the B1 row in the history list switches the document to workspace B1 (the URL's workspace id changes, the breadcrumb reads B1, the B1 row becomes selected; the tab stays Part Studio 1). Clicking Main switches back.",
+ "area": "documents",
+ "source": "live: versions and history, batch 379, 2026-12-06",
+ "start": "doc-branches",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "history_row": "B1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "b1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "history_row": "Main"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "main"
+  }
+ ]
+}

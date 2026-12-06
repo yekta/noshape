@@ -1,0 +1,55 @@
+{
+ "name": "ver379-menu-entry",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): the panel open: right-click the newest change entry: menu rows; Escape; right-click the oldest entry: rows; Escape. Live: The history list holds no change-entry rows by default (only Main, V1, Start), so the right-clicks on the newest and oldest change entry found nothing to click: changes appear only after a row's Show changes\u2026. Escape closes nothing.",
+ "area": "documents",
+ "source": "live: versions and history, batch 379, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "panel"
+  },
+  {
+   "do": "shot",
+   "name": "menu-newest"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "menu-oldest"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

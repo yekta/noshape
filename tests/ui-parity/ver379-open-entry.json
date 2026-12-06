@@ -1,0 +1,49 @@
+{
+ "name": "ver379-open-entry",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): the panel open: click the oldest change entry: what opens (view only? the features at that point; the top bar); then click the Main row: back to the workspace. Live: With no change-entry rows shown, the click on the oldest entry found nothing; clicking the selected Main row keeps the Main workspace open (same workspace id, nothing reloads).",
+ "area": "documents",
+ "source": "live: versions and history, batch 379, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "entry"
+  },
+  {
+   "do": "click",
+   "on": {
+    "history_row": "Main"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "main"
+  }
+ ]
+}

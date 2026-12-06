@@ -1,0 +1,93 @@
+{
+ "name": "ver379-branch-taken-name",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): V1 \u203a Branch to create workspace\u2026, name Main (taken) typed: an error?; Create: refused or a second Main?; Escape. Live: V1 \u203a Branch to create workspace\u2026 opens 'Create workspace from V1' with Name, Description and 'Open new workspace' (on). The name 'Main', already taken, is accepted: Create makes a second workspace named Main and opens it (new workspace id); the list shows Main (new, selected), Main, V1, Start.",
+ "area": "documents",
+ "source": "live: versions and history, batch 379, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "history_row": "V1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Branch to create workspace\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "Main"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Create"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "after-create"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

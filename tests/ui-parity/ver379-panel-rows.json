@@ -1,0 +1,29 @@
+{
+ "name": "ver379-panel-rows",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): Versions and history opened: the panel's header, filter, rows (workspace, versions, entries) and their order; the graph. Live: Versions and history (doc-versions: V1, then more work in Main) opens a 'Name / Modified' list of workspaces and versions only, newest first: Main (selected: the open workspace), V1, Start. Each workspace/version row has a 'Show changes\u2026' link and the author and time; individual changes are not listed until Show changes\u2026 is used.",
+ "area": "documents",
+ "source": "live: versions and history, batch 379, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "panel"
+  }
+ ]
+}

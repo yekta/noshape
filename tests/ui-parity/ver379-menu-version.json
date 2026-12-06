@@ -1,0 +1,44 @@
+{
+ "name": "ver379-menu-version",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): the panel open: right-click the V1 row: menu rows and order; Escape. Live: Right-clicking the V1 row: Open, Open in new browser tab, Branch to create workspace\u2026, Copy link, Compare, View in repair, Restore to Main\u2026, Properties\u2026, Publish FeatureScript\u2026.",
+ "area": "documents",
+ "source": "live: versions and history, batch 379, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "history_row": "V1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

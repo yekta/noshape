@@ -1,0 +1,60 @@
+{
+ "name": "ver379-create-dialog",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): Create version\u2026 from the top bar: the dialog's fields and defaults (name V2?, description), Create with the default name: the panel rows after. Live: Create version\u2026 opens 'Create version from Main' with Name 'V2' (the next number) and an empty Description. Create adds V2: the history list becomes Main, V2, V1, Start; the workspace stays Main.",
+ "area": "documents",
+ "source": "live: versions and history, batch 379, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Create version\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Create"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "created"
+  }
+ ]
+}

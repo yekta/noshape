@@ -1,0 +1,44 @@
+{
+ "name": "ver379-menu-main",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): the panel open: right-click the Main workspace row: menu rows; Escape. Live: Right-clicking the Main row (the open workspace): Open in new browser tab, Copy link, Workspace protection\u2026, Properties\u2026. No Open, Compare, Branch or Delete.",
+ "area": "documents",
+ "source": "live: versions and history, batch 379, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "history_row": "Main"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}
