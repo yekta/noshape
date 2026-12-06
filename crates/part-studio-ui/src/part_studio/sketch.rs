@@ -1432,9 +1432,10 @@ impl PartStudioView {
             _ => None,
         }).collect();
         tied.push(owner);
-        // A curve through a point tied to the owner, unless the owner is another curve's point (live te150-trim-arc).
-        let others = data.sketch.entities().any(|e| e.id != picked && e.point_refs().contains(&owner));
-        tied.iter().any(|t| (picked == *t && (*t != owner || refs(owner).is_empty())) || (refs(picked).contains(t) && (*t == owner || !others)) || refs(*t).contains(&picked))
+        // A curve through a point tied to the owner point, unless that is another curve's point (live te150-trim-arc),
+        // not through a point held on the owner curve (live te150-trim-twice: a trimmed line's end on the upright).
+        let lone = data.sketch.kind(owner) == Some(noshape_sketch::EntityKind::Point) && !data.sketch.entities().any(|e| e.id != picked && e.point_refs().contains(&owner));
+        tied.iter().any(|t| (picked == *t && (*t != owner || refs(owner).is_empty())) || (refs(picked).contains(t) && (*t == owner || lone)) || refs(*t).contains(&picked))
     }
 
     /// The sketch's own geometry (a point or a curve) picked under the pointer, close enough to take it from a label.
