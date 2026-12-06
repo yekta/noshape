@@ -1161,6 +1161,13 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 }
                 "key" => match keystroke(step["key"].as_str().unwrap_or("")) {
                     Some(ks) => {
+                        // Before the script's first pointer step ours rests at the screen's centre, live's where its
+                        // recorder parked it (ks374-idle-letters: on the navbar, so S opens no shortcut toolbar).
+                        if let Some(at) = live_from().filter(|_| pointer.is_none()) {
+                            let mv = PlatformInput::MouseMove(MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() });
+                            let _ = cx.update(|window, cx| window.dispatch_event(mv, cx));
+                            pointer = Some(at);
+                        }
                         let _ = cx.update(|window, cx| timed(window, cx, |window, cx| {
                             window.dispatch_keystroke(ks, cx);
                         }));

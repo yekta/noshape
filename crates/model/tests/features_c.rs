@@ -1668,6 +1668,35 @@ fn filleted_pocket(depth: f64) -> Studio {
     s
 }
 
+/// Live er391-fail-edit-fix s3: a 100 mm fillet on one edge of a block fails with its edge red and its field at fault;
+/// on two edges neither.
+#[test]
+fn a_too_big_fillet_on_one_edge_blames_its_field() {
+    for n in [1, 2] {
+        // Live's block, 40 x 30 x 10 mm.
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr("10 mm"));
+        });
+        let r = s.ok();
+        let edges: Vec<Reference> = [(20.0, 0.0), (20.0, 30.0)][..n].iter().map(|&(x, y)| edge_near(&r, 0, DVec3::new(mm(x), mm(y), mm(10.0)))).collect();
+        let picked = edges.clone();
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(edges));
+            p.set("radius", expr("100 mm"));
+        });
+        assert_eq!(s.last_status().0, FeatureStatus::Error, "{n} edges");
+        let st = s.regen().display.features.last().unwrap().clone();
+        let (want_refs, want_faulty) = if n == 1 { (picked, vec!["entities".to_string()]) } else { (Vec::new(), Vec::new()) };
+        assert_eq!((st.error_refs, st.faulty), (want_refs, want_faulty), "{n} edges");
+    }
+}
+
 /// Replace face rolls the fillets round the replaced face again against the template (live: c2-replace-face-exercise's
 /// pocket floor, its fillets to the walls rolled at the new floor): as the pocket cut to the template.
 #[test]
