@@ -1969,3 +1969,50 @@ fn sweep_intersect_with_the_part_it_equals() {
     let vols: Vec<f64> = r.context.bodies.iter().map(|b| b.shape.volume().unwrap() * 1e9).collect();
     assert!(vols.len() == 1 && (vols[0] - 12000.0).abs() < 1e-3, "{vols:?}");
 }
+
+/// Live sw405-thin-*: a 40x30x10 block, Thin 5 mm. Its front face swept along the top right edge walls in, the top and
+/// bottom walls meeting: "check thickness", no body; flipped the wall goes out and joins the block (30000 mm3, Add);
+/// Mid plane 2.5 each side (20250 mm3). The top face along a vertical edge: a 5 mm wall inside the rim (6000 mm3, New).
+#[test]
+fn thin_sweep_of_a_face_walls_in_as_live() {
+    let run = |profile: DVec3, path: DVec3, set: &dyn Fn(&mut ParamValues)| {
+        let mut s = Studio::new();
+        let reg = s.sketch(top(), |sk| rect(sk, (0.0, 0.0), (40.0, 30.0)));
+        s.add("extrude", |p| {
+            p.set("entities", ParamValue::Query(vec![reg[0].clone()]));
+            p.set("depth", mm(10.0));
+        });
+        let r = s.regen();
+        let (face, edge, part) = (face_at(&r, profile), edge_at(&r, path), r.context.bodies[0].id.clone());
+        s.add("sweep", |p| {
+            p.set("bodyType", en("THIN"));
+            p.set("booleanScope", ParamValue::Query(vec![Reference::Body(part)]));
+            p.set("wallShape", q(face));
+            p.set("path", q(edge));
+            p.set("operationType", en("NEW"));
+            p.set("thickness1", mm(5.0));
+            set(p);
+        });
+        let r = s.regen();
+        let st = r.display.features.last().unwrap();
+        let vols: Vec<i64> = r.context.bodies.iter().map(|b| (b.shape.volume().unwrap() * 1e9).round() as i64).collect();
+        (st.status, st.message.clone(), vols)
+    };
+    let (front, top_right) = (DVec3::new(20.0, 0.0, 5.0), DVec3::new(40.0, 15.0, 10.0));
+    let (status, message, vols) = run(front, top_right, &|_| {});
+    assert_eq!((status, message.as_deref(), vols), (FeatureStatus::Error, Some("Failed to thicken swept body, check thickness."), vec![12000]));
+    let (status, message, vols) = run(front, top_right, &|p| {
+        p.set("flipWall", ParamValue::Bool(true));
+        p.set("operationType", en("ADD"));
+    });
+    assert_eq!(vols, vec![30000], "{status:?} {message:?}");
+    let (status, message, vols) = run(front, top_right, &|p| {
+        p.set("midplane", ParamValue::Bool(true));
+        p.set("thickness", mm(5.0));
+        p.set("operationType", en("ADD"));
+    });
+    assert_eq!(vols, vec![20250], "{status:?} {message:?}");
+    let (status, _, mut vols) = run(DVec3::new(20.0, 15.0, 10.0), DVec3::new(40.0, 0.0, 5.0), &|_| {});
+    vols.sort();
+    assert_eq!((status, vols), (FeatureStatus::Warning, vec![6000, 12000]));
+}
