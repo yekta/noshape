@@ -3137,7 +3137,12 @@ impl SketchEditor {
                     // The picture's middle: hovers and selects nothing, but a drag moves the whole image (scales it
                     // about a pinned corner) (live spline-image-1125 (6), (7)).
                     None => {
-                        if let Some((line, points)) = image_under(data, p) {
+                        // A text's letters under a press the hover pick hasn't reached yet (live text23-move-drag
+                        // pressed in the O's counter: held, with the message).
+                        if let Some(line) = text_letters_under(data, p) {
+                            let points: Vec<(EntityId, DVec2)> = data.text_of_entity(line).and_then(|tid| data.texts.iter().find(|t| t.id == tid)).map(|t| t.box_points.iter().filter_map(|q| data.sketch.point(EntityId(*q)).map(|pos| (EntityId(*q), pos))).collect()).unwrap_or_default();
+                            self.drag = Some(DragState::Text { entity: line, start: p, points, moved: false, letters: true });
+                        } else if let Some((line, points)) = image_under(data, p) {
                             self.drag = Some(DragState::Text { entity: line, start: p, points, moved: false, letters: false });
                         } else {
                             self.drag = Some(DragState::Box { start: p });
@@ -9490,6 +9495,21 @@ fn link_linear_pattern(data: &mut SketchData, seeds: &[EntityId], groups: &[Vec<
     Some(line)
 }
 
+/// The text whose letters cover `p` (inside a letter's outline, its counter too, as the hover's regions take them):
+/// its first box line.
+pub fn text_letters_under(data: &SketchData, p: DVec2) -> Option<EntityId> {
+    data.texts.iter().rev().find_map(|t| {
+        let place = data.sketch.text_placement(&t.box_points.iter().map(|q| EntityId(*q)).collect::<Vec<_>>(), t.mirror_horizontal, t.mirror_vertical)?;
+        let layout = t.layout();
+        let inside = layout.polylines(8).iter().any(|c| {
+            let pts: Vec<DVec2> = c.iter().map(|q| place.map(layout.width, *q)).collect();
+            let crossings = pts.iter().zip(pts.iter().cycle().skip(1)).filter(|(a, b)| (a.y > p.y) != (b.y > p.y) && p.x < a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x)).count();
+            crossings % 2 == 1
+        });
+        inside.then(|| t.box_lines.first().map(|l| EntityId(*l))).flatten()
+    })
+}
+
 /// The image whose picture covers `p`: its bottom box line and its box corners where they are.
 pub fn image_under(data: &SketchData, p: DVec2) -> Option<(EntityId, Vec<(EntityId, DVec2)>)> {
     data.images.iter().rev().find_map(|img| {
@@ -14831,6 +14851,30 @@ mod tests {
         assert!((d.sketch.point(corner).unwrap() - before).length() < 1e-12, "held: nothing moves");
         assert!(ed.tool_up(&mut d, to).changed);
         assert!((d.sketch.point(corner).unwrap() - (before + (to - from))).length() < 1e-9, "released: the text moved");
+    }
+
+    /// Live text23-move-drag s22: the press in the O's counter comes before the hover pick (nothing hovered); the
+    /// letters under it still hold the text with the message.
+    #[test]
+    fn a_press_on_a_texts_letters_before_its_hover_holds_it() {
+        let (mut ed, mut d) = editor(Tool::Text);
+        click(&mut ed, &mut d, v(0.005, 0.010));
+        click(&mut ed, &mut d, v(0.035, 0.020));
+        ed.text_string = "NOSHAPE".into();
+        assert!(ed.accept_text(&mut d).changed);
+        ed.tool = Tool::Select;
+        let corner = EntityId(d.texts[0].box_points[0]);
+        let before = d.sketch.point(corner).unwrap();
+        let (from, to) = (v(0.02018, 0.01502), v(0.02018, 0.022));
+        ed.tool_down(&mut d, from, None, false, false);
+        ed.tool_drag(&mut d, v(0.02018, 0.018));
+        ed.tool_drag(&mut d, to);
+        assert_eq!(ed.flash.as_deref(), Some(TEXT_DRAG_HINT));
+        assert!((d.sketch.point(corner).unwrap() - before).length() < 1e-12, "held: nothing moves");
+        assert!(ed.tool_up(&mut d, to).changed);
+        assert!((d.sketch.point(corner).unwrap() - (before + (to - from))).length() < 1e-9, "released: the text moved");
+        ed.tool_down(&mut d, v(0.002, 0.004), None, false, false);
+        assert!(matches!(ed.drag, Some(DragState::Box { .. })), "off the letters: a box");
     }
 
     /// Live (behaviours "sketch snapping and hover", 11-12): a line's end snapped to a point or a midpoint shows a
