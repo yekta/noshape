@@ -1,0 +1,87 @@
+{
+ "name": "drw431-dim-vertex-frame",
+ "about": "block-drawing: Dimension tool, the Front view's top-left vertex (0,0,10), then the frame's inner left line (sheet 9.8,120 mm), place at (35,125): a dimension? its value. Live: With the Dimension tool, a click on the Front view's top-left vertex (0,0,10) picks an edge of Front. A click on the frame line picks nothing (the line stays grey), and the click at (35,125) places no dimension: after Escape there is no annotation and no selection.",
+ "area": "drawing",
+ "source": "live: studios 11-23 FEEL-DRW-DIM-FRAME-LINE (batch 431)",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "first"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     9.8,
+     120
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "second"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     35,
+     125
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  }
+ ]
+}

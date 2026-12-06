@@ -1,0 +1,87 @@
+{
+ "name": "drw431-dim-frame-edge",
+ "about": "block-drawing: Dimension tool, the frame's inner left line (sheet 9.8,120 mm) first, then the Front view's left edge (0,0,5), place at (35,125): a dimension? its value. Live: With the Dimension tool, a click on the frame's inner left line picks it: the whole line lights orange, though no selection row shows. A click on the Front view's left edge does not pair with it. The click at (35,125) places a point-to-point dimension of the frame line's own length, 7.740 in (8.5 in sheet minus two 0.38 in margins), and the frame line turns grey again.",
+ "area": "drawing",
+ "source": "live: studios 11-23 FEEL-DRW-DIM-FRAME-LINE (batch 431)",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     9.8,
+     120
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "first"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "second"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     35,
+     125
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  }
+ ]
+}
