@@ -1,0 +1,96 @@
+{
+ "name": "pref434-dimetric-trimetric",
+ "about": "Camera menu \u203a Dimetric, then Trimetric, then Isometric, then Previous view: camera direction/up after each. Live: From Isometric fitted (direction (-0.577,0.577,-0.577), up (-0.408,0.408,0.816), width 442.23 mm), each Camera menu view turns and refits. Dimetric: direction (-0.612,0.612,-0.5), up (-0.354,0.354,0.866), a 5.27\u00b0 turn, width 426.02 mm. Trimetric: direction (-0.433,0.75,-0.5), up (-0.25,0.433,0.866), a 15.00\u00b0 turn, width 419.49 mm. Isometric: back to (-0.577,0.577,-0.577), a 15.89\u00b0 turn, width 442.23 mm. Previous view goes back to the Trimetric view before it: direction (-0.433,0.75,-0.5), width 419.49 mm. The camera stays orthographic throughout.",
+ "area": "navigation",
+ "source": "live batch 434: mouse/view preferences (lead 12-06 list 3)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Dimetric"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "dim"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Trimetric"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "tri"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Isometric"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "iso"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Previous view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "prev"
+  }
+ ]
+}

@@ -1,0 +1,168 @@
+{
+ "name": "pref434-orient-normal-reload",
+ "about": "Camera menu \u203a Orient normal to sketch on edit on; new Sketch on Top: camera turns normal?; \u2715; reload: is it still on (new Sketch on Front)?; turn it off again. Live: Camera menu \u203a Orient normal to sketch on edit (unchecked by default) turned on, then Sketch \u203a Top plane: the camera turns at once to look straight down Top, direction (0,0,-1) with up (0,1,0), a 69.7\u00b0 turn from Isometric with the same zoom (width 442.23 mm). \u2715 leaves the camera there. After a page reload it is still on: Sketch \u203a Front turns the camera to (0,1,0) with up (0,0,1), a 56.6\u00b0 turn from Isometric. The take ends by turning it off again (menu).",
+ "area": "navigation",
+ "source": "live batch 434: mouse/view preferences (lead 12-06 list 3)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Orient normal to sketch on edit"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "sketch-top"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "sketch-front-after-reload"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Orient normal to sketch on edit"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "off"
+  }
+ ]
+}

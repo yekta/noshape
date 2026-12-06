@@ -1,0 +1,278 @@
+{
+ "name": "pref434-constrained-default",
+ "about": "Preferences \u2611 Set default rotation behavior to constrained rotate saved, reload; right-drag 100 px right, right-drag 100 px up, Alt+right-drag 100 px up (from Isometric each): which axis turns? Restored after. Live: Preferences 'Set default rotation behavior to constrained rotate' on (axisRotationLock true, read back), reload. From Isometric fitted (width 442.23 mm), each drag 100 px at the canvas centre in 15 moves, held 500 ms before the release. Right-drag right turns 52.46\u00b0 about world Z (the vertical axis): direction (0.106,0.81,-0.577), its height unchanged. Right-drag up turns 51.90\u00b0 about the horizontal axis (0.707,0.707,0). Alt+right-drag up now does the free rotate: 55.80\u00b0 about the same horizontal axis. Right-drag diagonal (100,100) turns 72.84\u00b0 and ends looking straight down, direction (0.005,0.039,-0.999): the constrained tilt stops at the top. Restored after.",
+ "area": "navigation",
+ "source": "live batch 434: mouse/view preferences (lead 12-06 list 3)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "to": {
+    "rel_px": [
+     100,
+     0
+    ]
+   },
+   "button": "right",
+   "moves": 15,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "right-x"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -100
+    ]
+   },
+   "button": "right",
+   "moves": 15,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "right-y"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -100
+    ]
+   },
+   "button": "right",
+   "moves": 15,
+   "hold": true,
+   "mods": "alt"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "alt-right-y"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "to": {
+    "rel_px": [
+     100,
+     100
+    ]
+   },
+   "button": "right",
+   "moves": 15,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "right-diag"
+  }
+ ]
+}

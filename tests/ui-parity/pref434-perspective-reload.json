@@ -1,0 +1,75 @@
+{
+ "name": "pref434-perspective-reload",
+ "about": "Camera menu \u203a Perspective view on; reload the page: still perspective? the menu tick? then Perspective view off again. Live: From Isometric fitted (orthographic, eye (90,-90,90) mm, width 442.23 mm): Camera menu \u203a Perspective view switches the camera to perspective at once. The direction stays the Isometric one and the eye moves out to (179.25,-179.25,179.25) mm, 310.5 mm from the target. After a page reload the tab opens orthographic again, at the document's saved Trimetric-like view (direction (-0.433,0.75,-0.5), width 419.49 mm): Perspective view is not kept across a reload. Picking Perspective view after the reload turns perspective on again from that view (eye (127.52,-220.88,147.25) mm); the take ends in perspective. The account setting perspectiveModeOn read back \"false\" in the batch's final restore check.",
+ "area": "navigation",
+ "source": "live batch 434: mouse/view preferences (lead 12-06 list 3)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Perspective view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "on"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "reloaded"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Perspective view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "off"
+  }
+ ]
+}

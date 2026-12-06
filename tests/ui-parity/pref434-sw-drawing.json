@@ -1,0 +1,200 @@
+{
+ "name": "pref434-sw-drawing",
+ "about": "SOLIDWORKS preset saved, reload, in the drawing: middle-drag (100,50), right-drag (100,50), Ctrl+middle (100,50), Shift+middle up 100, wheel up \u00d73; restored after. Live: SOLIDWORKS preset (as pref434-preset-sw) saved, reload, in the drawing (sheet at x 378\u20131580, y 113\u20131042 px, 0.23245 mm/px). Middle-drag (100,50) pans the sheet (94,47) px. Right-drag (100,50) doesn't move it. Ctrl+middle-drag (100,50) pans (94,47) px again. Shift+middle-drag up 100 px zooms out to 0.53321 mm/px (\u00d72.294). Wheel up \u00d73 zooms out again to 0.635 mm/px (\u00d71.191, reversed). Restored after: the sheet is back at 0.23245 mm/px.",
+ "area": "navigation",
+ "source": "live batch 434: mouse/view preferences (lead 12-06 list 3)",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "to": {
+    "rel_px": [
+     100,
+     50
+    ]
+   },
+   "button": "middle",
+   "moves": 15,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "mid"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "to": {
+    "rel_px": [
+     100,
+     50
+    ]
+   },
+   "button": "right",
+   "moves": 15,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "right"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "to": {
+    "rel_px": [
+     100,
+     50
+    ]
+   },
+   "button": "middle",
+   "moves": 15,
+   "hold": true,
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ctrl-mid"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -100
+    ]
+   },
+   "button": "middle",
+   "moves": 15,
+   "hold": true,
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "shift-mid"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "dy": -120,
+   "times": 3
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "wheel-up"
+  }
+ ]
+}

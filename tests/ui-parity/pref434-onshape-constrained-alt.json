@@ -1,0 +1,212 @@
+{
+ "name": "pref434-onshape-constrained-alt",
+ "about": "Default Onshape preset (baseline): Alt+right-drag 100 px right, Alt+right-drag 100 px up, right-drag diagonal (100,100) from Isometric: constrained rotate axes. Live: Default Onshape preset (baseline). From Isometric fitted (width 442.23 mm), each drag 100 px at the canvas centre in 15 moves, held 500 ms before the release. Alt+right-drag right turns 52.46\u00b0 about world Z, direction (0.106,0.81,-0.577). Alt+right-drag up turns 51.90\u00b0 about the horizontal axis (0.707,0.707,0), direction (-0.678,0.678,0.286). Plain right-drag diagonal (100,100) is the free rotate: 78.91\u00b0 (55.8\u00b0 each way), direction (0.659,0.304,-0.688).",
+ "area": "navigation",
+ "source": "live batch 434: mouse/view preferences (lead 12-06 list 3)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "to": {
+    "rel_px": [
+     100,
+     0
+    ]
+   },
+   "button": "right",
+   "moves": 15,
+   "hold": true,
+   "mods": "alt"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "alt-x"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -100
+    ]
+   },
+   "button": "right",
+   "moves": 15,
+   "hold": true,
+   "mods": "alt"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "alt-y"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "to": {
+    "rel_px": [
+     100,
+     100
+    ]
+   },
+   "button": "right",
+   "moves": 15,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "diag"
+  }
+ ]
+}

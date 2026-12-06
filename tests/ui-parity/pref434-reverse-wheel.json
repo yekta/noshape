@@ -1,0 +1,76 @@
+{
+ "name": "pref434-reverse-wheel",
+ "about": "Preferences \u2611 Reverse scroll wheel zoom direction (Onshape preset) saved, reload; wheel up \u00d73 then down \u00d73 at the canvas centre: zoom out or in? Restored after. Live: Onshape preset with Reverse scroll wheel zoom on (reverseScrollWheelZoomDirection true with mouseActions select,pan,rotate,down, as the Preferences page saves it; both read back), reload. From Isometric fitted, wheel up \u00d73 at the canvas centre zooms out (width \u00d71.1892), and wheel down \u00d73 zooms back in (\u00d70.8409). Each notch is 2^(1/12) (\u00d71.0595). Restored after. Setting reverseScrollWheelZoomDirection true alone, without mouseActions, read back false.",
+ "area": "navigation",
+ "source": "live batch 434: mouse/view preferences (lead 12-06 list 3)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "dy": -120,
+   "times": 3
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "up3"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     960,
+     560
+    ]
+   },
+   "dy": 120,
+   "times": 3
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "down3"
+  }
+ ]
+}
