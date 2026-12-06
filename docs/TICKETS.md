@@ -80,10 +80,14 @@ Drawings and Variable Studio go to psui while studios is parked.
   core 12-06 13:19: all but sp209-split-twice fixed in queued 86305a7c (bs208: a held profile under the open feature's preview is
   clicked off; ex220: the second face along the first's normal fails; rc215: Target length makes the spline that long, 50 mm
   fails as live; ours 120.000 vs live 120.0029 at 120 mm, live request routing-target-1206), to verify once it lands.
+  qa 12-06 15:57 (green 5ea90d4c): sp209-face-extends, -face-two-tools verified (match); sp209-split-twice s29 still
+  "Part 2"/"Part 1" (live's conflict, split-names-1206); bs208, ex220, rc215 still to verify.
 - [ ] P2 **WRAP-212 (core)** (wr212-target-top s16 field[1] items 0/1; wr212-ushift-5, -vshift-5 s19 dialog fields 11/5).
   core 12-06: wr212-target-top fixed in 07fd7061 (queued; Wrap's Target takes a cylinder or cone only), to verify once it lands;
   wr212-ushift-5, -vshift-5 were a take artefact (live's step 18 clicked the Position group open in a hidden read): the takes now click it
   (qa, queued). core 12-06: the fix is in queued 86305a7c (07fd7061 folded into it).
+  qa 12-06 15:57 (green 5ea90d4c): wr212-target-top verified (match). wr212-ushift-5, -vshift-5 then differed at s18 (fields
+  11/5): live's hidden click came after step 18's state, so the click moved to step 19 (qa 46ca3d32, queued); rerun once it lands.
 - [ ] P2 **TAG-216-219 (psui; tg216-form-mc to core)** (feature list after a Tag: tg216-frame-texts s23, tg219-frame-reedit-escape
   s17, -reedit-sketch-off s18 Sketch 1 row hidden true/false; tg216-form-remove-same s12, tg219-switch-purpose s11, -two-tags s25 a row
   related false/true; Tag's context menu row 3: tg216-delete, tg219-rename, -suppress s18 "Hide"/"Suppress"; tg219-presel-part s5 focus
