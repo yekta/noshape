@@ -1,20 +1,20 @@
 {
  "scenario": "msr391-cone",
- "recorded": "2026-12-06T11:55:53.851Z",
+ "recorded": "2026-12-06T18:39:10.865Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   992
+   1079
   ],
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "4bb7717307b669dc3fcd890d",
+  "element": "5471709e2160787554f7ea3f",
   "start": "pin",
   "startElement": "e747d1bb57ccb03be2f4d5ca",
   "runner": "live2 .nstate-uip-2.json"
@@ -87,9 +87,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 460.686,
+   "width_mm": 419.494,
    "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "mmPerPixel": 0.250744,
    "orthographic": true
   },
   "measure": null
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 28616,
-   "tmove": 28701,
+   "ti": 25619,
+   "tmove": 25688,
    "moves": 1,
-   "tdown": 29039,
+   "tdown": 26019,
    "at": [
     463,
     58
@@ -145,34 +145,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "2 mm",
+       "text": "5 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -208,34 +188,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "2 mm",
+        "text": "5 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -320,15 +280,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 32021,
-   "te": 32021
+   "t": 28835,
+   "te": 28835
   },
   {
    "step": 2,
@@ -338,7 +298,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 32021,
+   "ti": 28835,
    "state": {
     "focus": {
      "kind": "field",
@@ -368,34 +328,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "2 mm",
+       "text": "5 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -431,34 +371,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "2 mm",
+        "text": "5 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -543,15 +463,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 35451,
-   "te": 35451
+   "t": 32217,
+   "te": 32217
   },
   {
    "step": 3,
@@ -566,20 +486,20 @@
     }
    },
    "ok": true,
-   "ti": 35451,
-   "tmove": 35528,
+   "ti": 32217,
+   "tmove": 32276,
    "moves": 1,
    "hover": [
     "JHF"
    ],
-   "tdown": 36999,
+   "tdown": 33702,
    "at": [
-    1098,
-    429
+    1100,
+    464
    ],
    "atExact": [
-    1098.2250381935535,
-    429.1892044385249
+    1099.7691446527397,
+    463.8703114205868
    ],
    "state": {
     "focus": {
@@ -609,34 +529,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "2 mm",
+       "text": "5 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -674,34 +574,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "2 mm",
+        "text": "5 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -792,15 +672,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 39864,
-   "te": 39864
+   "t": 35995,
+   "te": 35995
   },
   {
    "step": 4,
@@ -810,7 +690,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 39864,
+   "ti": 35995,
    "state": {
     "focus": {
      "kind": "none"
@@ -839,34 +719,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "2 mm",
+       "text": "5 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -904,34 +764,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "2 mm",
+        "text": "5 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -1022,15 +862,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 42977,
-   "te": 42977
+   "t": 39049,
+   "te": 39049
   },
   {
    "step": 5,
@@ -1041,10 +881,10 @@
     }
    },
    "ok": true,
-   "ti": 42977,
-   "tmove": 43054,
+   "ti": 39049,
+   "tmove": 39091,
    "moves": 1,
-   "tdown": 43415,
+   "tdown": 39431,
    "at": [
     366,
     250
@@ -1058,7 +898,7 @@
      "kind": "field",
      "tag": "input",
      "label": "Distance",
-     "text": "2 mm",
+     "text": "5 mm",
      "selection": [
       0,
       4
@@ -1090,34 +930,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "2 mm",
+       "text": "5 mm",
        "focused": true,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -1155,34 +975,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "2 mm",
+        "text": "5 mm",
         "focused": true,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -1273,15 +1073,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 45388,
-   "te": 45388
+   "t": 41374,
+   "te": 41374
   },
   {
    "step": 6,
@@ -1291,13 +1091,13 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 45388,
+   "ti": 41374,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "input",
      "label": "Distance",
-     "text": "2 mm",
+     "text": "5 mm",
      "selection": [
       0,
       4
@@ -1329,34 +1129,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "2 mm",
+       "text": "5 mm",
        "focused": true,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -1394,34 +1174,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "2 mm",
+        "text": "5 mm",
         "focused": true,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -1512,15 +1272,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 47550,
-   "te": 47550
+   "t": 43521,
+   "te": 43521
   },
   {
    "step": 7,
@@ -1529,7 +1289,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 47550,
+   "ti": 43521,
    "pointer": {
     "at": [
      366,
@@ -1543,7 +1303,7 @@
      "kind": "field",
      "tag": "input",
      "label": "Distance",
-     "text": "2 mm",
+     "text": "5 mm",
      "selection": [
       0,
       4
@@ -1575,34 +1335,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "2 mm",
+       "text": "5 mm",
        "focused": true,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -1640,34 +1380,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "2 mm",
+        "text": "5 mm",
         "focused": true,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -1758,15 +1478,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 49537,
-   "te": 49537
+   "t": 45492,
+   "te": 45492
   },
   {
    "step": 8,
@@ -1776,13 +1496,13 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 49537,
+   "ti": 45492,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "input",
      "label": "Distance",
-     "text": "2 mm",
+     "text": "5 mm",
      "selection": [
       0,
       4
@@ -1814,34 +1534,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "2 mm",
+       "text": "5 mm",
        "focused": true,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -1879,34 +1579,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "2 mm",
+        "text": "5 mm",
         "focused": true,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -1997,15 +1677,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 52124,
-   "te": 52124
+   "t": 48085,
+   "te": 48085
   },
   {
    "step": 9,
@@ -2014,8 +1694,8 @@
     "text": "2"
    },
    "ok": true,
-   "ti": 52125,
-   "tdown": 52125,
+   "ti": 48085,
+   "tdown": 48085,
    "state": {
     "focus": {
      "kind": "field",
@@ -2053,7 +1733,7 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
@@ -2061,26 +1741,6 @@
        "kind": "number",
        "text": "2",
        "focused": true,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -2118,7 +1778,7 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
@@ -2126,26 +1786,6 @@
         "kind": "number",
         "text": "2",
         "focused": true,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -2236,15 +1876,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 54170,
-   "te": 54170
+   "t": 50081,
+   "te": 50081
   },
   {
    "step": 10,
@@ -2254,7 +1894,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 54170,
+   "ti": 50081,
    "state": {
     "focus": {
      "kind": "field",
@@ -2292,7 +1932,7 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
@@ -2303,26 +1943,6 @@
        "state": "ok"
       },
       {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
        "label": "Tangent propagation",
        "kind": "boolean",
        "checked": true,
@@ -2357,7 +1977,7 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
@@ -2368,26 +1988,6 @@
         "state": "ok"
        },
        {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
         "label": "Tangent propagation",
         "kind": "boolean",
         "checked": true,
@@ -2475,15 +2075,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 56340,
-   "te": 56340
+   "t": 52198,
+   "te": 52198
   },
   {
    "step": 11,
@@ -2492,7 +2092,7 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 56340,
+   "ti": 52198,
    "pointer": {
     "at": [
      366,
@@ -2501,7 +2101,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 56349,
+   "tdown": 52203,
    "state": {
     "focus": {
      "kind": "field",
@@ -2539,7 +2139,7 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
@@ -2547,26 +2147,6 @@
        "kind": "number",
        "text": "2 mm",
        "focused": true,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -2604,7 +2184,7 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
@@ -2612,26 +2192,6 @@
         "kind": "number",
         "text": "2 mm",
         "focused": true,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -2722,15 +2282,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 58519,
-   "te": 58520
+   "t": 54129,
+   "te": 54129
   },
   {
    "step": 12,
@@ -2740,7 +2300,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 58520,
+   "ti": 54129,
    "state": {
     "focus": {
      "kind": "field",
@@ -2778,7 +2338,7 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
@@ -2786,26 +2346,6 @@
        "kind": "number",
        "text": "2 mm",
        "focused": true,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -2843,7 +2383,7 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
@@ -2851,26 +2391,6 @@
         "kind": "number",
         "text": "2 mm",
         "focused": true,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -2961,15 +2481,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 61217,
-   "te": 61217
+   "t": 56721,
+   "te": 56721
   },
   {
    "step": 13,
@@ -2979,7 +2499,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 61217,
+   "ti": 56721,
    "state": {
     "focus": {
      "kind": "field",
@@ -3017,7 +2537,7 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
@@ -3025,26 +2545,6 @@
        "kind": "number",
        "text": "2 mm",
        "focused": true,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -3082,7 +2582,7 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
@@ -3090,26 +2590,6 @@
         "kind": "number",
         "text": "2 mm",
         "focused": true,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -3200,15 +2680,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 64634,
-   "te": 64634
+   "t": 60102,
+   "te": 60102
   },
   {
    "step": 14,
@@ -3219,10 +2699,10 @@
     }
    },
    "ok": true,
-   "ti": 64634,
-   "tmove": 64697,
+   "ti": 60102,
+   "tmove": 60188,
    "moves": 1,
-   "tdown": 65128,
+   "tdown": 60598,
    "at": [
     424,
     93
@@ -3308,15 +2788,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 67494,
-   "te": 67494
+   "t": 62800,
+   "te": 62800
   },
   {
    "step": 15,
@@ -3326,7 +2806,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 67494,
+   "ti": 62801,
    "state": {
     "focus": {
      "kind": "none"
@@ -3404,15 +2884,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 71434,
-   "te": 71434
+   "t": 66629,
+   "te": 66630
   },
   {
    "step": 16,
@@ -3427,20 +2907,20 @@
     }
    },
    "ok": true,
-   "ti": 71434,
-   "tmove": 71508,
+   "ti": 66630,
+   "tmove": 66680,
    "moves": 1,
    "hover": [
     "JIB"
    ],
-   "tdown": 72837,
+   "tdown": 67983,
    "at": [
-    1095,
-    431
+    1096,
+    466
    ],
    "atExact": [
-    1095.0800306770548,
-    431.4263264080438
+    1096.3153158564044,
+    466.3271056376769
    ],
    "state": {
     "focus": {
@@ -3546,15 +3026,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 75137,
-   "te": 75137
+   "t": 70098,
+   "te": 70098
   },
   {
    "step": 17,
@@ -3564,7 +3044,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 75137,
+   "ti": 70098,
    "state": {
     "focus": {
      "kind": "none"
@@ -3669,23 +3149,23 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 78260,
-   "te": 78260,
+   "t": 73178,
+   "te": 73178,
    "liveRead": [
     {
      "read": "menu2",
      "result": {
       "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
       "rect": [
-       1095,
-       433,
+       1096,
+       468,
        230,
        474
       ],
@@ -3723,7 +3203,7 @@
     "name": "menu"
    },
    "ok": true,
-   "ti": 80221,
+   "ti": 75103,
    "shot": "/root/live-scratch/uipshots/msr391-cone-menu.png",
    "state": {
     "focus": {
@@ -3829,15 +3309,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 82375,
-   "te": 82375
+   "t": 77384,
+   "te": 77384
   },
   {
    "step": 19,
@@ -3846,18 +3326,18 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 82375,
+   "ti": 77385,
    "pointer": {
     "at": [
-     1095,
-     431
+     1096,
+     466
     ],
     "hover": [
      "JIB"
     ],
     "element": "div#context-menu-layer"
    },
-   "tdown": 82379,
+   "tdown": 77390,
    "state": {
     "focus": {
      "kind": "none"
@@ -3935,15 +3415,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 85794,
-   "te": 85794
+   "t": 80845,
+   "te": 80845
   },
   {
    "step": 20,
@@ -3953,7 +3433,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 85794,
+   "ti": 80845,
    "state": {
     "focus": {
      "kind": "none"
@@ -4031,16 +3511,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 88321,
-   "te": 88321
+   "t": 83348,
+   "te": 83348
   }
  ],
- "t0_epoch_ms": 1796558125417
+ "t0_epoch_ms": 1796582325361
 }

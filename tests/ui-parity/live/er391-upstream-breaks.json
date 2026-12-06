@@ -1,20 +1,20 @@
 {
  "scenario": "er391-upstream-breaks",
- "recorded": "2026-12-06T11:38:28.947Z",
+ "recorded": "2026-12-06T17:59:46.812Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   992
+   1079
   ],
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "b9d84a2d2cc30787a5e3d8d1",
+  "element": "680856f3a9d27132616a730d",
   "start": "block",
   "startElement": "40a0ffc6dd06ae7f02cd1191",
   "runner": "live2 .nstate-uip-2.json"
@@ -87,9 +87,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 460.686,
+   "width_mm": 419.494,
    "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "mmPerPixel": 0.250744,
    "orthographic": true
   },
   "measure": null
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 34676,
-   "tmove": 34823,
+   "ti": 25086,
+   "tmove": 25146,
    "moves": 1,
-   "tdown": 35214,
+   "tdown": 25485,
    "at": [
     411,
     58
@@ -166,7 +166,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "100 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -248,7 +248,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "100 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -358,15 +358,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 39335,
-   "te": 39338
+   "t": 28146,
+   "te": 28146
   },
   {
    "step": 2,
@@ -376,7 +376,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 39339,
+   "ti": 28146,
    "state": {
     "focus": {
      "kind": "field",
@@ -427,7 +427,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "100 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -509,7 +509,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "100 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -619,15 +619,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 42934,
-   "te": 42934
+   "t": 31481,
+   "te": 31481
   },
   {
    "step": 3,
@@ -642,20 +642,20 @@
     }
    },
    "ok": true,
-   "ti": 42934,
-   "tmove": 43061,
+   "ti": 31481,
+   "tmove": 31533,
    "moves": 1,
    "hover": [
     "JHV"
    ],
-   "tdown": 44819,
+   "tdown": 32897,
    "at": [
-    1145,
-    506
+    1152,
+    548
    ],
    "atExact": [
-    1145.4001500855486,
-    505.70763489509716
+    1151.5765756582832,
+    547.902402655626
    ],
    "state": {
     "focus": {
@@ -663,7 +663,7 @@
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -683,7 +683,7 @@
         "Edge of Extrude 1"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Tangent propagation",
@@ -706,7 +706,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "100 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -747,7 +747,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -767,7 +767,7 @@
          "Edge of Extrude 1"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Tangent propagation",
@@ -790,7 +790,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "100 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -863,12 +863,12 @@
       },
       {
        "name": "Fillet 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -902,19 +902,19 @@
       0
      ],
      "eye_mm": [
-      67.962,
-      -117.714,
-      78.476
+      67.5,
+      -116.913,
+      77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 47825,
-   "te": 47825
+   "t": 34944,
+   "te": 34944
   },
   {
    "step": 4,
@@ -924,14 +924,14 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 47825,
+   "ti": 34944,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -951,7 +951,7 @@
         "Edge of Extrude 1"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Tangent propagation",
@@ -974,7 +974,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "100 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1015,7 +1015,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -1035,7 +1035,7 @@
          "Edge of Extrude 1"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Tangent propagation",
@@ -1058,7 +1058,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "100 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1131,12 +1131,12 @@
       },
       {
        "name": "Fillet 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -1170,19 +1170,19 @@
       0
      ],
      "eye_mm": [
-      67.962,
-      -117.714,
-      78.476
+      67.5,
+      -116.913,
+      77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 51092,
-   "te": 51092
+   "t": 37981,
+   "te": 37981
   },
   {
    "step": 5,
@@ -1193,10 +1193,10 @@
     }
    },
    "ok": true,
-   "ti": 51092,
-   "tmove": 51156,
+   "ti": 37981,
+   "tmove": 38018,
    "moves": 1,
-   "tdown": 51564,
+   "tdown": 38363,
    "at": [
     361,
     285
@@ -1210,17 +1210,17 @@
      "kind": "field",
      "tag": "input",
      "label": "Radius",
-     "text": "100 mm",
+     "text": "5 mm",
      "selection": [
       0,
-      6
+      4
      ],
      "all": true,
      "dialog": "Fillet 1"
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -1240,7 +1240,7 @@
         "Edge of Extrude 1"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Tangent propagation",
@@ -1263,7 +1263,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "100 mm",
+       "text": "5 mm",
        "focused": true,
        "state": "ok"
       },
@@ -1304,7 +1304,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -1324,7 +1324,7 @@
          "Edge of Extrude 1"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Tangent propagation",
@@ -1347,7 +1347,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "100 mm",
+        "text": "5 mm",
         "focused": true,
         "state": "ok"
        },
@@ -1420,12 +1420,12 @@
       },
       {
        "name": "Fillet 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -1459,19 +1459,19 @@
       0
      ],
      "eye_mm": [
-      67.962,
-      -117.714,
-      78.476
+      67.5,
+      -116.913,
+      77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 53604,
-   "te": 53604
+   "t": 40508,
+   "te": 40508
   },
   {
    "step": 6,
@@ -1481,23 +1481,23 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 53604,
+   "ti": 40508,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "input",
      "label": "Radius",
-     "text": "100 mm",
+     "text": "5 mm",
      "selection": [
       0,
-      6
+      4
      ],
      "all": true,
      "dialog": "Fillet 1"
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -1517,7 +1517,7 @@
         "Edge of Extrude 1"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Tangent propagation",
@@ -1540,7 +1540,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "100 mm",
+       "text": "5 mm",
        "focused": true,
        "state": "ok"
       },
@@ -1581,7 +1581,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -1601,7 +1601,7 @@
          "Edge of Extrude 1"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Tangent propagation",
@@ -1624,7 +1624,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "100 mm",
+        "text": "5 mm",
         "focused": true,
         "state": "ok"
        },
@@ -1697,12 +1697,12 @@
       },
       {
        "name": "Fillet 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -1736,19 +1736,19 @@
       0
      ],
      "eye_mm": [
-      67.962,
-      -117.714,
-      78.476
+      67.5,
+      -116.913,
+      77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 55884,
-   "te": 55884
+   "t": 42740,
+   "te": 42740
   },
   {
    "step": 7,
@@ -1757,7 +1757,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 55884,
+   "ti": 42740,
    "pointer": {
     "at": [
      360,
@@ -1771,17 +1771,17 @@
      "kind": "field",
      "tag": "input",
      "label": "Radius",
-     "text": "100 mm",
+     "text": "5 mm",
      "selection": [
       0,
-      6
+      4
      ],
      "all": true,
      "dialog": "Fillet 1"
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -1801,7 +1801,7 @@
         "Edge of Extrude 1"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Tangent propagation",
@@ -1824,7 +1824,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "100 mm",
+       "text": "5 mm",
        "focused": true,
        "state": "ok"
       },
@@ -1865,7 +1865,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -1885,7 +1885,7 @@
          "Edge of Extrude 1"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Tangent propagation",
@@ -1908,7 +1908,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "100 mm",
+        "text": "5 mm",
         "focused": true,
         "state": "ok"
        },
@@ -1981,12 +1981,12 @@
       },
       {
        "name": "Fillet 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -2020,19 +2020,19 @@
       0
      ],
      "eye_mm": [
-      67.962,
-      -117.714,
-      78.476
+      67.5,
+      -116.913,
+      77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 58003,
-   "te": 58003
+   "t": 44815,
+   "te": 44815
   },
   {
    "step": 8,
@@ -2042,23 +2042,23 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 58003,
+   "ti": 44815,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "input",
      "label": "Radius",
-     "text": "100 mm",
+     "text": "5 mm",
      "selection": [
       0,
-      6
+      4
      ],
      "all": true,
      "dialog": "Fillet 1"
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -2078,7 +2078,7 @@
         "Edge of Extrude 1"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Tangent propagation",
@@ -2101,7 +2101,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "100 mm",
+       "text": "5 mm",
        "focused": true,
        "state": "ok"
       },
@@ -2142,7 +2142,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -2162,7 +2162,7 @@
          "Edge of Extrude 1"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Tangent propagation",
@@ -2185,7 +2185,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "100 mm",
+        "text": "5 mm",
         "focused": true,
         "state": "ok"
        },
@@ -2258,12 +2258,12 @@
       },
       {
        "name": "Fillet 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -2297,19 +2297,19 @@
       0
      ],
      "eye_mm": [
-      67.962,
-      -117.714,
-      78.476
+      67.5,
+      -116.913,
+      77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 60606,
-   "te": 60606
+   "t": 47376,
+   "te": 47376
   },
   {
    "step": 9,
@@ -2318,8 +2318,8 @@
     "text": "8"
    },
    "ok": true,
-   "ti": 60606,
-   "tdown": 60606,
+   "ti": 47376,
+   "tdown": 47376,
    "state": {
     "focus": {
      "kind": "field",
@@ -2335,7 +2335,7 @@
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -2355,7 +2355,7 @@
         "Edge of Extrude 1"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Tangent propagation",
@@ -2419,7 +2419,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -2439,7 +2439,7 @@
          "Edge of Extrude 1"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Tangent propagation",
@@ -2535,12 +2535,12 @@
       },
       {
        "name": "Fillet 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -2574,19 +2574,19 @@
       0
      ],
      "eye_mm": [
-      67.962,
-      -117.714,
-      78.476
+      67.5,
+      -116.913,
+      77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 62637,
-   "te": 62637
+   "t": 49385,
+   "te": 49385
   },
   {
    "step": 10,
@@ -2596,7 +2596,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 62637,
+   "ti": 49385,
    "state": {
     "focus": {
      "kind": "field",
@@ -2612,7 +2612,7 @@
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -2632,7 +2632,7 @@
         "Edge of Extrude 1"
        ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Tangent propagation",
@@ -2696,7 +2696,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -2716,7 +2716,7 @@
          "Edge of Extrude 1"
         ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Tangent propagation",
@@ -2812,12 +2812,12 @@
       },
       {
        "name": "Fillet 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -2851,19 +2851,19 @@
       0
      ],
      "eye_mm": [
-      67.962,
-      -117.714,
-      78.476
+      67.5,
+      -116.913,
+      77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 65092,
-   "te": 65092
+   "t": 51549,
+   "te": 51549
   },
   {
    "step": 11,
@@ -2872,7 +2872,7 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 65092,
+   "ti": 51549,
    "pointer": {
     "at": [
      360,
@@ -2881,7 +2881,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 65102,
+   "tdown": 51554,
    "state": {
     "focus": {
      "kind": "field",
@@ -3140,15 +3140,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 67385,
-   "te": 67385
+   "t": 53476,
+   "te": 53476
   },
   {
    "step": 12,
@@ -3158,7 +3158,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 67385,
+   "ti": 53476,
    "state": {
     "focus": {
      "kind": "field",
@@ -3417,15 +3417,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 70082,
-   "te": 70082
+   "t": 56041,
+   "te": 56041
   },
   {
    "step": 13,
@@ -3435,7 +3435,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 70082,
+   "ti": 56041,
    "state": {
     "focus": {
      "kind": "field",
@@ -3694,15 +3694,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 73496,
-   "te": 73496
+   "t": 59381,
+   "te": 59381
   },
   {
    "step": 14,
@@ -3713,10 +3713,10 @@
     }
    },
    "ok": true,
-   "ti": 73496,
-   "tmove": 73592,
+   "ti": 59381,
+   "tmove": 59440,
    "moves": 1,
-   "tdown": 74103,
+   "tdown": 59886,
    "at": [
     424,
     93
@@ -3802,15 +3802,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 76704,
-   "te": 76704
+   "t": 61877,
+   "te": 61877
   },
   {
    "step": 15,
@@ -3820,7 +3820,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 76704,
+   "ti": 61877,
    "state": {
     "focus": {
      "kind": "none"
@@ -3898,15 +3898,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 81266,
-   "te": 81266
+   "t": 66188,
+   "te": 66188
   },
   {
    "step": 16,
@@ -3916,7 +3916,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 81266,
+   "ti": 66188,
    "state": {
     "focus": {
      "kind": "none"
@@ -3994,15 +3994,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 84207,
-   "te": 84207,
+   "t": 69011,
+   "te": 69011,
    "liveRead": [
     {
      "read": "lrows",
@@ -4065,13 +4065,13 @@
        {
         "t": "Parts (1)",
         "cls": "ns-list-item-not-selectable os-parts-headi",
-        "y": 652,
+        "y": 709,
         "icons": []
        },
        {
         "t": "Part 1",
         "cls": "",
-        "y": 678,
+        "y": 735,
         "icons": []
        }
       ],
@@ -4089,7 +4089,7 @@
     "name": "ok"
    },
    "ok": true,
-   "ti": 86114,
+   "ti": 70854,
    "shot": "/root/live-scratch/uipshots/er391-upstream-breaks-ok.png",
    "state": {
     "focus": {
@@ -4168,15 +4168,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 88308,
-   "te": 88308,
+   "t": 72945,
+   "te": 72945,
    "liveRead": [
     {
      "read": "deep",
@@ -4220,10 +4220,10 @@
     }
    },
    "ok": true,
-   "ti": 90221,
-   "tmove": 90573,
+   "ti": 74829,
+   "tmove": 75177,
    "moves": 1,
-   "tdown": 90899,
+   "tdown": 75504,
    "at": [
     70,
     313
@@ -4512,15 +4512,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 122492,
-   "te": 122492
+   "t": 107313,
+   "te": 107313
   },
   {
    "step": 19,
@@ -4530,7 +4530,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 122493,
+   "ti": 107313,
    "state": {
     "focus": {
      "kind": "field",
@@ -4811,15 +4811,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 155795,
-   "te": 155795
+   "t": 140621,
+   "te": 140621
   },
   {
    "step": 20,
@@ -4830,10 +4830,10 @@
     }
    },
    "ok": true,
-   "ti": 155795,
-   "tmove": 155854,
+   "ti": 140621,
+   "tmove": 140675,
    "moves": 1,
-   "tdown": 156272,
+   "tdown": 141102,
    "at": [
     359,
     257
@@ -5128,15 +5128,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 187392,
-   "te": 187392
+   "t": 172334,
+   "te": 172334
   },
   {
    "step": 21,
@@ -5146,7 +5146,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 187392,
+   "ti": 172334,
    "state": {
     "focus": {
      "kind": "field",
@@ -5433,15 +5433,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 218915,
-   "te": 218915
+   "t": 203636,
+   "te": 203636
   },
   {
    "step": 22,
@@ -5450,7 +5450,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 218915,
+   "ti": 203636,
    "pointer": {
     "at": [
      358,
@@ -5747,15 +5747,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 250038,
-   "te": 250038
+   "t": 234574,
+   "te": 234574
   },
   {
    "step": 23,
@@ -5765,7 +5765,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 250038,
+   "ti": 234574,
    "state": {
     "focus": {
      "kind": "field",
@@ -6052,15 +6052,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 282090,
-   "te": 282090
+   "t": 266209,
+   "te": 266209
   },
   {
    "step": 24,
@@ -6069,8 +6069,8 @@
     "text": "1"
    },
    "ok": true,
-   "ti": 282090,
-   "tdown": 282090,
+   "ti": 266209,
+   "tdown": 266209,
    "state": {
     "focus": {
      "kind": "field",
@@ -6357,15 +6357,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 313353,
-   "te": 313353
+   "t": 297274,
+   "te": 297274
   },
   {
    "step": 25,
@@ -6375,7 +6375,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 313353,
+   "ti": 297274,
    "state": {
     "focus": {
      "kind": "field",
@@ -6662,15 +6662,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 344655,
-   "te": 344655
+   "t": 328641,
+   "te": 328641
   },
   {
    "step": 26,
@@ -6679,7 +6679,7 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 344655,
+   "ti": 328641,
    "pointer": {
     "at": [
      358,
@@ -6690,7 +6690,7 @@
     ],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 344661,
+   "tdown": 328655,
    "state": {
     "focus": {
      "kind": "field",
@@ -6977,15 +6977,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 375745,
-   "te": 375745
+   "t": 359712,
+   "te": 359712
   },
   {
    "step": 27,
@@ -6995,7 +6995,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 375745,
+   "ti": 359712,
    "state": {
     "focus": {
      "kind": "field",
@@ -7282,15 +7282,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 407381,
-   "te": 407381
+   "t": 391299,
+   "te": 391299
   },
   {
    "step": 28,
@@ -7300,7 +7300,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 407381,
+   "ti": 391299,
    "state": {
     "focus": {
      "kind": "field",
@@ -7587,15 +7587,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 439970,
-   "te": 439970
+   "t": 424077,
+   "te": 424077
   },
   {
    "step": 29,
@@ -7606,10 +7606,10 @@
     }
    },
    "ok": true,
-   "ti": 439970,
-   "tmove": 440009,
+   "ti": 424077,
+   "tmove": 424125,
    "moves": 1,
-   "tdown": 440412,
+   "tdown": 424529,
    "at": [
     424,
     93
@@ -7695,15 +7695,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 442410,
-   "te": 442410
+   "t": 426553,
+   "te": 426553
   },
   {
    "step": 30,
@@ -7713,7 +7713,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 442411,
+   "ti": 426553,
    "state": {
     "focus": {
      "kind": "none"
@@ -7791,15 +7791,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 446214,
-   "te": 446214
+   "t": 430400,
+   "te": 430400
   },
   {
    "step": 31,
@@ -7809,7 +7809,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 446214,
+   "ti": 430400,
    "state": {
     "focus": {
      "kind": "none"
@@ -7887,15 +7887,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 449044,
-   "te": 449044,
+   "t": 433248,
+   "te": 433248,
    "liveRead": [
     {
      "read": "lrows",
@@ -7958,13 +7958,13 @@
        {
         "t": "Parts (1)",
         "cls": "ns-list-item-not-selectable os-parts-headi",
-        "y": 652,
+        "y": 709,
         "icons": []
        },
        {
         "t": "Part 1",
         "cls": "",
-        "y": 678,
+        "y": 735,
         "icons": []
        }
       ],
@@ -7982,7 +7982,7 @@
     "name": "broken"
    },
    "ok": true,
-   "ti": 450897,
+   "ti": 435098,
    "shot": "/root/live-scratch/uipshots/er391-upstream-breaks-broken.png",
    "state": {
     "focus": {
@@ -8061,15 +8061,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 452912,
-   "te": 452912,
+   "t": 437157,
+   "te": 437157,
    "liveRead": [
     {
      "read": "deep",
@@ -8114,8 +8114,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 454787,
-   "tmove": 455119,
+   "ti": 439002,
+   "tmove": 439344,
    "moves": 1,
    "at": [
     70,
@@ -8202,15 +8202,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 458398,
-   "te": 458398,
+   "t": 442603,
+   "te": 442603,
    "liveRead": [
     {
      "read": "tip",
@@ -8222,6 +8222,7 @@
        "start empty Copy 2",
        "start empty Copy 1",
        "start block",
+       "start block Copy 8",
        "start block Copy 7",
        "start block Copy 6",
        "Part 1 Drawing 1",
@@ -8297,6 +8298,7 @@
        "start pin-block-holes asm",
        "start pin-block-holes asm Copy 1",
        "start maker-plate",
+       "start maker-plate Copy 1",
        "start spline-fillet-asm",
        "start spline-fillet-asm asm",
        "start spline-fillet-asm asm Copy 1",
@@ -8329,7 +8331,7 @@
     "name": "hover"
    },
    "ok": true,
-   "ti": 460249,
+   "ti": 444446,
    "shot": "/root/live-scratch/uipshots/er391-upstream-breaks-hover.png",
    "state": {
     "focus": {
@@ -8408,15 +8410,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 462277,
-   "te": 462277
+   "t": 446506,
+   "te": 446506
   },
   {
    "step": 35,
@@ -8425,18 +8427,18 @@
     "key": "mod+z"
    },
    "ok": true,
-   "ti": 462277,
+   "ti": 446506,
    "pointer": {
     "at": [
      70,
      339
     ],
     "hover": [
-     "FQBNcbUB4W8TTDE_1"
+     "FbIGd4F9fcs9fz4_1"
     ],
     "element": "span.os-list-item-name"
    },
-   "tdown": 462285,
+   "tdown": 446511,
    "state": {
     "focus": {
      "kind": "none"
@@ -8514,15 +8516,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 464155,
-   "te": 464155
+   "t": 448411,
+   "te": 448411
   },
   {
    "step": 36,
@@ -8532,7 +8534,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 464155,
+   "ti": 448411,
    "state": {
     "focus": {
      "kind": "none"
@@ -8610,15 +8612,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 466733,
-   "te": 466734
+   "t": 450934,
+   "te": 450935
   },
   {
    "step": 37,
@@ -8628,7 +8630,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 466734,
+   "ti": 450935,
    "state": {
     "focus": {
      "kind": "none"
@@ -8706,15 +8708,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 469756,
-   "te": 469756
+   "t": 453959,
+   "te": 453959
   },
   {
    "step": 38,
@@ -8724,7 +8726,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 469756,
+   "ti": 453959,
    "state": {
     "focus": {
      "kind": "none"
@@ -8802,15 +8804,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 472568,
-   "te": 472568,
+   "t": 456828,
+   "te": 456828,
    "liveRead": [
     {
      "read": "lrows",
@@ -8873,13 +8875,13 @@
        {
         "t": "Parts (1)",
         "cls": "ns-list-item-not-selectable os-parts-headi",
-        "y": 652,
+        "y": 709,
         "icons": []
        },
        {
         "t": "Part 1",
         "cls": "",
-        "y": 678,
+        "y": 735,
         "icons": []
        }
       ],
@@ -8897,7 +8899,7 @@
     "name": "undo"
    },
    "ok": true,
-   "ti": 474417,
+   "ti": 458675,
    "shot": "/root/live-scratch/uipshots/er391-upstream-breaks-undo.png",
    "state": {
     "focus": {
@@ -8976,15 +8978,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 476464,
-   "te": 476464,
+   "t": 460869,
+   "te": 460869,
    "liveRead": [
     {
      "read": "deep",
@@ -9020,5 +9022,5 @@
    ]
   }
  ],
- "t0_epoch_ms": 1796557074511
+ "t0_epoch_ms": 1796579961825
 }
