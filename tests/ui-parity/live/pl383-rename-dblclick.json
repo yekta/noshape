@@ -1,0 +1,3544 @@
+{
+ "scenario": "pl383-rename-dblclick",
+ "recorded": "2026-12-06T09:27:42.237Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "c56e71c81c62cb6103e81b09",
+  "start": "two-blocks",
+  "startElement": "317e795226610383f0988709",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 2"
+  },
+  "parts": [
+   "Part 1",
+   "Part 2"
+  ],
+  "partsHeading": "Parts (2)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    36.83,
+    25.49,
+    6.34
+   ],
+   "eye_mm": [
+    63.812,
+    -21.243,
+    37.495
+   ],
+   "width_mm": 108.335,
+   "height_mm": 57.373,
+   "mmPerPixel": 0.064755,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "dblclick",
+    "on": {
+     "part": "Part 1"
+    }
+   },
+   "ok": true,
+   "ti": 26692,
+   "tmove": 27112,
+   "moves": 1,
+   "tdown": 27467,
+   "at": [
+    112,
+    690
+   ],
+   "atExact": [
+    112,
+    690
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 29549,
+   "te": 29550
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 29550,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 32609,
+   "te": 32609
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 32609,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 35339,
+   "te": 35339,
+   "liveRead": [
+    {
+     "read": "lrows",
+     "result": {
+      "rows": [
+       {
+        "t": "Default geometry",
+        "cls": "ns-default-feature",
+        "y": 143,
+        "icons": []
+       },
+       {
+        "t": "Origin",
+        "cls": "ns-default-feature",
+        "y": 169,
+        "icons": []
+       },
+       {
+        "t": "Top",
+        "cls": "ns-default-feature ns-list-item-hidden",
+        "y": 195,
+        "icons": []
+       },
+       {
+        "t": "Front",
+        "cls": "ns-default-feature ns-list-item-hidden",
+        "y": 221,
+        "icons": []
+       },
+       {
+        "t": "Right",
+        "cls": "ns-default-feature ns-list-item-hidden",
+        "y": 247,
+        "icons": []
+       },
+       {
+        "t": "Sketch 1",
+        "cls": "ns-user-feature ns-list-item-hidden",
+        "y": 273,
+        "icons": []
+       },
+       {
+        "t": "Extrude 1",
+        "cls": "ns-user-feature",
+        "y": 299,
+        "icons": []
+       },
+       {
+        "t": "Sketch 2",
+        "cls": "ns-user-feature ns-list-item-hidden",
+        "y": 325,
+        "icons": []
+       },
+       {
+        "t": "Extrude 2",
+        "cls": "ns-user-feature",
+        "y": 351,
+        "icons": []
+       },
+       {
+        "t": "",
+        "cls": "ns-user-feature not-computed ns-rollbackbar-holder",
+        "y": 377,
+        "icons": []
+       },
+       {
+        "t": "Parts (2)",
+        "cls": "ns-list-item-not-selectable os-parts-headi",
+        "y": 651,
+        "icons": []
+       },
+       {
+        "t": "Part 1",
+        "cls": "",
+        "y": 677,
+        "icons": [
+         "os-icon-column ns-visibility-icon"
+        ]
+       },
+       {
+        "t": "Part 2",
+        "cls": "",
+        "y": 703,
+        "icons": []
+       }
+      ],
+      "headers": [
+       "Features (8)"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "shot",
+    "name": "dbl"
+   },
+   "ok": true,
+   "ti": 37193,
+   "shot": "/root/live-scratch/uipshots/pl383-rename-dblclick-dbl.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 39264,
+   "te": 39264
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "key",
+    "key": "mod+a"
+   },
+   "ok": true,
+   "ti": 39264,
+   "pointer": {
+    "at": [
+     112,
+     690
+    ],
+    "hover": [
+     "JHD"
+    ],
+    "element": "span.os-part-list-name.os-list-item-name"
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 41135,
+   "te": 41135
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 41135,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 43774,
+   "te": 43774
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "type",
+    "text": "Base"
+   },
+   "ok": true,
+   "ti": 43774,
+   "tdown": 43774,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "shortcut-toolbar",
+     "rows": [
+      "new-sketch",
+      "extrude",
+      "revolve",
+      "sweep",
+      "loft",
+      "fillet",
+      "chamfer",
+      "hole",
+      "boolean-bodies",
+      "transform"
+     ],
+     "disabled": [],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 46063,
+   "te": 46063
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 46063,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "shortcut-toolbar",
+     "rows": [
+      "new-sketch",
+      "extrude",
+      "revolve",
+      "sweep",
+      "loft",
+      "fillet",
+      "chamfer",
+      "hole",
+      "boolean-bodies",
+      "transform"
+     ],
+     "disabled": [],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 48234,
+   "te": 48234
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "key",
+    "key": "Enter"
+   },
+   "ok": true,
+   "ti": 48234,
+   "pointer": {
+    "at": [
+     112,
+     690
+    ],
+    "hover": [
+     "JHD"
+    ],
+    "element": "span.os-part-list-name.os-list-item-name"
+   },
+   "tdown": 48243,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "shortcut-toolbar",
+     "rows": [
+      "new-sketch",
+      "extrude",
+      "revolve",
+      "sweep",
+      "loft",
+      "fillet",
+      "chamfer",
+      "hole",
+      "boolean-bodies",
+      "transform"
+     ],
+     "disabled": [],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 50128,
+   "te": 50128
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 50128,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "shortcut-toolbar",
+     "rows": [
+      "new-sketch",
+      "extrude",
+      "revolve",
+      "sweep",
+      "loft",
+      "fillet",
+      "chamfer",
+      "hole",
+      "boolean-bodies",
+      "transform"
+     ],
+     "disabled": [],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 52773,
+   "te": 52773,
+   "liveRead": [
+    {
+     "read": "partsapi",
+     "result": {
+      "parts": [
+       {
+        "name": "Part 1",
+        "el": "600f7785216cd4e2751bd5fe",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "cb39e6dbda13d28ca8e4d715",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Surface 1",
+        "el": "cb39e6dbda13d28ca8e4d715",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "2c5608efb9f7f769ee186de3",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "2c5608efb9f7f769ee186de3",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 3",
+        "el": "2c5608efb9f7f769ee186de3",
+        "appearance": {
+         "color": {
+          "red": 59,
+          "green": 97,
+          "blue": 180
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 4",
+        "el": "2c5608efb9f7f769ee186de3",
+        "appearance": {
+         "color": {
+          "red": 234,
+          "green": 234,
+          "blue": 234
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 5",
+        "el": "2c5608efb9f7f769ee186de3",
+        "appearance": {
+         "color": {
+          "red": 196,
+          "green": 226,
+          "blue": 243
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 6",
+        "el": "2c5608efb9f7f769ee186de3",
+        "appearance": {
+         "color": {
+          "red": 248,
+          "green": 135,
+          "blue": 1
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 7",
+        "el": "2c5608efb9f7f769ee186de3",
+        "appearance": {
+         "color": {
+          "red": 127,
+          "green": 127,
+          "blue": 127
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 8",
+        "el": "2c5608efb9f7f769ee186de3",
+        "appearance": {
+         "color": {
+          "red": 250,
+          "green": 182,
+          "blue": 1
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 9",
+        "el": "2c5608efb9f7f769ee186de3",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Block",
+        "el": "4d90ec49dae1ccc41bd4a9a1",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Pin",
+        "el": "4d90ec49dae1ccc41bd4a9a1",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Cone",
+        "el": "4d90ec49dae1ccc41bd4a9a1",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Sphere",
+        "el": "4d90ec49dae1ccc41bd4a9a1",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "0c74787c5c2317df247cc581",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "f25183c99eb321ef9aac33ef",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "3b3fbb1595f8a05348e11e28",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "3b3fbb1595f8a05348e11e28",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "ce7d05d9fec1406c92cd4833",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "c56e71c81c62cb6103e81b09",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "c56e71c81c62cb6103e81b09",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "b9d76c626704e045b00d0179",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "b75d9e9c13d9ab9a965b1430",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "c3e091e9630e8b945e27913d",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "317e795226610383f0988709",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "317e795226610383f0988709",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "68f75fcac73ec1153d4335aa",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "574642ea5234544cf1938f15",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "5308db32629a268e0bf7199f",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "4519ccc5638b06216f266a2d",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "fdb3e427897a1fab43c2a486",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Surface 1",
+        "el": "fdb3e427897a1fab43c2a486",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "55c430a44df4342300f59b22",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "743ebc3f2c88d2f52950ef74",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "b3ac1a8682017516d72643f4",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "f1fbba8a7585b7af9a292938",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "f1fbba8a7585b7af9a292938",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "004be6e53addcfdb3d77c52b",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "1ef2671dec8b9580405c2277",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "917aeb92d27958d52e49c575",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "917aeb92d27958d52e49c575",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "a15dc1f8063c0fe3b7b6d20d",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "a15dc1f8063c0fe3b7b6d20d",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "b661f9f0e2c8525e4729d4cb",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Surface 1",
+        "el": "d2fe165f32216a89775a7d24",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Surface 2",
+        "el": "d2fe165f32216a89775a7d24",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "d2fe165f32216a89775a7d24",
+        "appearance": {
+         "color": {
+          "red": 59,
+          "green": 97,
+          "blue": 180
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "4895d7f3beb21025df196619",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "6747ea22bf3e23aa9bbb86cb",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "81d269f92b8d3f0e07779a8a",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "81d269f92b8d3f0e07779a8a",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Composite part 1",
+        "el": "81d269f92b8d3f0e07779a8a",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "ed21c602911cff7c7ca50e17",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "f33d35fd0d975a64a24f875f",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "1a6e2d24ef9b310840e0ca62",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "7886aca635b8d54ed3c34f9f",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "7886aca635b8d54ed3c34f9f",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 3",
+        "el": "7886aca635b8d54ed3c34f9f",
+        "appearance": {
+         "color": {
+          "red": 59,
+          "green": 97,
+          "blue": 180
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "e9ab19c118debb37f73f5949",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "e9ab19c118debb37f73f5949",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 3",
+        "el": "e9ab19c118debb37f73f5949",
+        "appearance": {
+         "color": {
+          "red": 59,
+          "green": 97,
+          "blue": 180
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 4",
+        "el": "e9ab19c118debb37f73f5949",
+        "appearance": {
+         "color": {
+          "red": 234,
+          "green": 234,
+          "blue": 234
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 5",
+        "el": "e9ab19c118debb37f73f5949",
+        "appearance": {
+         "color": {
+          "red": 196,
+          "green": 226,
+          "blue": 243
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 6",
+        "el": "e9ab19c118debb37f73f5949",
+        "appearance": {
+         "color": {
+          "red": 248,
+          "green": 135,
+          "blue": 1
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 7",
+        "el": "e9ab19c118debb37f73f5949",
+        "appearance": {
+         "color": {
+          "red": 127,
+          "green": 127,
+          "blue": 127
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 8",
+        "el": "e9ab19c118debb37f73f5949",
+        "appearance": {
+         "color": {
+          "red": 250,
+          "green": 182,
+          "blue": 1
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 9",
+        "el": "e9ab19c118debb37f73f5949",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "5b88416b84453bd45ea1be49",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "b62d350888046f95f006c7f1",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "d3bca677d5f7c6608a737ac2",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "9ea194cda9ef0f2587af923b",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "7d49eca00efcee2a05f0be5d",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "8b73403aa705916057fa9759",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "2fe324ad9743e77a4754d788",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "3e2eff0763cff6036fa0798f",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "00988d66ebe6b480b3d84605",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "449d603b045801a927f83f8c",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "449d603b045801a927f83f8c",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "2eebab1544c17e78a4e3f62a",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "596801973add6b5dd7163526",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "47c6ea6b0ad3467593052cf6",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "4cc7f5c4bb654fbe3d052189",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "4cc7f5c4bb654fbe3d052189",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 3",
+        "el": "4cc7f5c4bb654fbe3d052189",
+        "appearance": {
+         "color": {
+          "red": 59,
+          "green": 97,
+          "blue": 180
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "e747d1bb57ccb03be2f4d5ca",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "caaadf1688d673a38c427800",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "78f39e6ec71d6b6d072c09fb",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "57d7bff9ba3822eefdcb5e6a",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "62fa2c0cf6323edb29bfcb06",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "62fa2c0cf6323edb29bfcb06",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "eb129e91357f5c1a14fc4210",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Surface 1",
+        "el": "cc0ca6ddd3a939c319588f69",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Surface 2",
+        "el": "cc0ca6ddd3a939c319588f69",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "cc0ca6ddd3a939c319588f69",
+        "appearance": {
+         "color": {
+          "red": 59,
+          "green": 97,
+          "blue": 180
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "29a3da3e4876644e12ad56c9",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "29a3da3e4876644e12ad56c9",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "f02e8534166ab9ceacb9e9c7",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 2",
+        "el": "f02e8534166ab9ceacb9e9c7",
+        "appearance": {
+         "color": {
+          "red": 165,
+          "green": 165,
+          "blue": 165
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "40a0ffc6dd06ae7f02cd1191",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       },
+       {
+        "name": "Part 1",
+        "el": "662729cf82448b091a6aeebe",
+        "appearance": {
+         "color": {
+          "red": 157,
+          "green": 207,
+          "blue": 237
+         },
+         "isGenerated": true,
+         "opacity": 255
+        }
+       }
+      ],
+      "tabs": [
+       {
+        "name": "Assembly 1",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "BOM : Assembly 1",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "start empty",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start empty Copy 3",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start empty Copy 2",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start empty Copy 1",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start block",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start block Copy 6",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "Part 1 Drawing 1",
+        "type": "APPLICATION",
+        "dataType": "onshape-app/drawing"
+       },
+       {
+        "name": "start block Copy 5",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start block Copy 4",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start block Copy 3",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start block Copy 2",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start block Copy 1",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start vars",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start block-broken",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start live1866",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start pin-block",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start pin-block asm",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "start pin-block asm Copy 1 Drawing 1",
+        "type": "APPLICATION",
+        "dataType": "onshape-app/drawing"
+       },
+       {
+        "name": "start pin-block-apart asm",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "BOM : start pin-block asm",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "BOM : start pin-block-apart asm",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "audit 1943 FS",
+        "type": "FEATURESTUDIO",
+        "dataType": "onshape/featurestudio"
+       },
+       {
+        "name": "audit 1943 parts",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "audit 1943 sub",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "BOM : audit 1943 sub",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "audit 1943",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "BOM : audit 1943",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "start two-blocks",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start two-blocks Copy 1",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start config-blocks",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start two-blocks asm",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "start two-blocks asm Copy 2",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "start two-blocks asm Copy 1",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "BOM : start two-blocks asm",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "BOM : start two-blocks asm Copy 2",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "BOM : start two-blocks asm Copy 1",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "Sketch audit 1969",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "hole 1987 A",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "cyl probe 1989",
+        "type": "FEATURESTUDIO",
+        "dataType": "onshape/featurestudio"
+       },
+       {
+        "name": "audit 1990",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "frames 1989 c1",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "frames 1989 c2",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "frames 1989 c3",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "frames 1989 c4",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "frames 1989 c5",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "deleted creator 1993",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "block 1995",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start sm-sketch",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start plate (ui)",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start plate",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start hole-plate",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start overlap",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start config-blocks asm",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "BOM : start config-blocks asm",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "live2 2233 case 1",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "live2 2233 case 2",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "live2 2233 case 3",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "live2 2233 case r6",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "live2 2233 case r10",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "live2 2233 case r50",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "Feature Studio 1",
+        "type": "FEATURESTUDIO",
+        "dataType": "onshape/featurestudio"
+       },
+       {
+        "name": "start frame-L",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start frame-drawing",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start pin",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start hole-sketch",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start surfaces",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start surfaces Copy 1",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start curves",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start curves Copy 1",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start frame-l",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start sm-box",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start bracket",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start plate-bend",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start boss-block",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "Part Studio 1",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start hole-types-plate",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "q flat ops",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start chamfer-fillet-block-drawing",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start cylinder-drawing",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start wrap-cylinder",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start loft-guides",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start measure-ties",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start ridge",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start up-to-next",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start pin-block-holes",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start pin-block-holes asm",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "start pin-block-holes asm Copy 1",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "BOM : start pin-block-holes asm",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "BOM : start pin-block-holes asm Copy 1",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "start maker-plate",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start spline-fillet-asm",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start spline-fillet-asm asm",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "start spline-fillet-asm asm Copy 1",
+        "type": "ASSEMBLY",
+        "dataType": "onshape/assembly"
+       },
+       {
+        "name": "BOM : start spline-fillet-asm asm",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "BOM : start spline-fillet-asm asm Copy 1",
+        "type": "BILLOFMATERIALS",
+        "dataType": "onshape/billofmaterials"
+       },
+       {
+        "name": "start block-fillet",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start curves-fillet",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start measure-matrix Copy 1",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       },
+       {
+        "name": "start measure-matrix",
+        "type": "PARTSTUDIO",
+        "dataType": "onshape/partstudio"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 58234,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "shortcut-toolbar",
+     "rows": [
+      "new-sketch",
+      "extrude",
+      "revolve",
+      "sweep",
+      "loft",
+      "fillet",
+      "chamfer",
+      "hole",
+      "boolean-bodies",
+      "transform"
+     ],
+     "disabled": [],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 61003,
+   "te": 61003,
+   "liveRead": [
+    {
+     "read": "lrows",
+     "result": {
+      "rows": [
+       {
+        "t": "Default geometry",
+        "cls": "ns-default-feature",
+        "y": 143,
+        "icons": []
+       },
+       {
+        "t": "Origin",
+        "cls": "ns-default-feature",
+        "y": 169,
+        "icons": []
+       },
+       {
+        "t": "Top",
+        "cls": "ns-default-feature ns-list-item-hidden",
+        "y": 195,
+        "icons": []
+       },
+       {
+        "t": "Front",
+        "cls": "ns-default-feature ns-list-item-hidden",
+        "y": 221,
+        "icons": []
+       },
+       {
+        "t": "Right",
+        "cls": "ns-default-feature ns-list-item-hidden",
+        "y": 247,
+        "icons": []
+       },
+       {
+        "t": "Sketch 1",
+        "cls": "ns-user-feature ns-list-item-hidden",
+        "y": 273,
+        "icons": []
+       },
+       {
+        "t": "Extrude 1",
+        "cls": "ns-user-feature",
+        "y": 299,
+        "icons": []
+       },
+       {
+        "t": "Sketch 2",
+        "cls": "ns-user-feature ns-list-item-hidden",
+        "y": 325,
+        "icons": []
+       },
+       {
+        "t": "Extrude 2",
+        "cls": "ns-user-feature",
+        "y": 351,
+        "icons": []
+       },
+       {
+        "t": "",
+        "cls": "ns-user-feature not-computed ns-rollbackbar-holder",
+        "y": 377,
+        "icons": []
+       },
+       {
+        "t": "Parts (2)",
+        "cls": "ns-list-item-not-selectable os-parts-headi",
+        "y": 651,
+        "icons": []
+       },
+       {
+        "t": "Part 1",
+        "cls": "",
+        "y": 677,
+        "icons": [
+         "os-icon-column ns-visibility-icon"
+        ]
+       },
+       {
+        "t": "Part 2",
+        "cls": "",
+        "y": 703,
+        "icons": []
+       }
+      ],
+      "headers": [
+       "Features (8)"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "shot",
+    "name": "entered"
+   },
+   "ok": true,
+   "ti": 62863,
+   "shot": "/root/live-scratch/uipshots/pl383-rename-dblclick-entered.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "shortcut-toolbar",
+     "rows": [
+      "new-sketch",
+      "extrude",
+      "revolve",
+      "sweep",
+      "loft",
+      "fillet",
+      "chamfer",
+      "hole",
+      "boolean-bodies",
+      "transform"
+     ],
+     "disabled": [],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 64879,
+   "te": 64879
+  }
+ ],
+ "t0_epoch_ms": 1796549235751
+}

@@ -1,0 +1,52 @@
+{
+ "name": "pl383-row-menu",
+ "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10): right-click the Part 1 row: menu rows and order; Escape; does the right-click select the part?. Live: Right-click on the Part 1 row (nothing selected): Rename, Properties\u2026, Assign material\u2026, Edit appearance\u2026, Copy here\u2026, Copy Part 1, Create Drawing of Part 1\u2026, Export\u2026, Where used\u2026, Create task\u2026, Hide, Hide other parts, Hide all parts, Isolate\u2026, Make transparent\u2026, Add comment, Zoom to selection, Delete\u2026. The right-click selects nothing; Escape closes the menu.",
+ "area": "parts-list",
+ "source": "live: the Parts list, batch 383, 2026-12-06",
+ "start": "two-blocks",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

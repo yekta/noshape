@@ -1,0 +1,42 @@
+{
+ "name": "pl383-drag-reorder",
+ "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10): drag the Part 2 row above the Part 1 row: reordered, refused, or nothing?. Live: Dragging the Part 2 row onto Part 1 does not reorder the parts list (still Part 1, Part 2) and opens nothing.",
+ "area": "parts-list",
+ "source": "live: the Parts list, batch 383, 2026-12-06",
+ "start": "two-blocks",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "part": "Part 2"
+   },
+   "to": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  }
+ ]
+}

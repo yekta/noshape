@@ -1,0 +1,80 @@
+{
+ "name": "pl383-row-menu-two",
+ "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10): Part 1 row clicked, Ctrl+click the Part 2 row: both selected?; right-click Part 2: the menu for two parts. Live: Click Part 1's row, then Ctrl+click Part 2's row: both rows are 'selected' (2 BODY items) and Extrude 1 and Extrude 2 get related-highlight; Ctrl+click adds in the list. The right-click menu for 2 parts: Properties\u2026, Assign material for 2 parts\u2026, Edit appearance for 2 parts\u2026, Check interference for 2 parts\u2026, Boolean, Copy 2 items, Hide, Isolate\u2026, Make transparent\u2026, Create task\u2026, Export\u2026, Delete (no Rename).",
+ "area": "parts-list",
+ "source": "live: the Parts list, batch 383, 2026-12-06",
+ "start": "two-blocks",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 2"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   },
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}
