@@ -1,0 +1,19 @@
+{
+ "name": "tb408-empty",
+ "about": "empty document: every toolbar tool (disabled?), every dropdown's rows. Live: in an empty document the toolbar is the same: only Undo and Redo are disabled, and the dropdown rows are the same as in the block. Only the custom features list differs: it is the account's own, in a different order.",
+ "area": "part-studio",
+ "source": "live: Part Studio toolbar, batch 408, 2026-12-06",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "none"
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "name": "tt409-feature-row",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): hover the Extrude 1 row 3.5 s: the tooltip sampler log (ms after the pointer left empty space ~600 ms before the hover; 20 ms samples): when it shows, when it expands, its text and look; then the pointer moves away and when it hides. Live: the Extrude 1 row's tooltip 'Extrude 1 <- Sketch 1' (the row's name and its parent sketch) shows shortly after the pointer arrives (about 0.1 s in the tt411 retakes). It is 123x26 px, at the row's left (x 243, on the row's y). It never expands and hides when the pointer leaves (about 0.12 s in the tt411 retakes).",
+ "area": "part-studio",
+ "source": "live: tooltips, batch 409, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 3500
+  },
+  {
+   "do": "shot",
+   "name": "tip"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 1500
+  }
+ ]
+}

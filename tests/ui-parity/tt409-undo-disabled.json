@@ -1,0 +1,44 @@
+{
+ "name": "tt409-undo-disabled",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): hover the disabled Undo tool 3.5 s: the tooltip sampler log (ms after the pointer left empty space ~600 ms before the hover; 20 ms samples): when it shows, when it expands, its text and look; then the pointer moves away and when it hides. Live: the disabled Undo tool still shows its tooltip 'Undo (cmd+z/ctrl+z)' (119x26 px, to the right of the tool at x 77, y 45), like an enabled tool. It never expands (no description) and hides when the pointer leaves (about 0.13 s in the tt411 retakes).",
+ "area": "part-studio",
+ "source": "live: tooltips, batch 409, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     58,
+     58
+    ]
+   },
+   "ms": 3500
+  },
+  {
+   "do": "shot",
+   "name": "tip"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 1500
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "name": "tb408-block-none",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): no selection: every toolbar tool (disabled?), then every dropdown opened by its caret (rows in order, disabled rows), closed by a second caret click. Live: with nothing selected, Undo and Redo are the only disabled tools (class disabled, opacity 0.5); all 48 others are enabled. Each caret opens an os-tool-dropdown-content list 180 px wide, just below the toolbar at y 75, with the group's own tool first. Rows in order: Thicken, Enclose | Fillet, Face blend | Draft, Body draft | Linear pattern, Circular pattern, Curve pattern | Transform, Wrap, Decal | Offset surface, Boundary surface, Fill, Move boundary, Ruled surface, Mutual trim, Constrained surface | Helix, 3D fit spline, Projected curve, Bridging curve, Composite curve, Intersection curve, Trim curve, Isocline, Offset curve, Isoparametric curve, Edit curve, Routing curve | Variable, Query variable | Sheet metal model, Flange, Hem, Tab, Bend, Jog, Form, Sheet metal loft, Make joint, Corner, Bend relief, Corner break, Finish sheet metal model, Flex PCB model, Finish flex PCB model (199 px wide) | Custom features in this workspace lists the account's custom features. No row is disabled. A second click on the caret closes the list.",
+ "area": "part-studio",
+ "source": "live: Part Studio toolbar, batch 408, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "none"
+  }
+ ]
+}

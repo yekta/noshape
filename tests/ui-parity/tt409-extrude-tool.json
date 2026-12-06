@@ -1,0 +1,44 @@
+{
+ "name": "tt409-extrude-tool",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): hover the Extrude tool 3.5 s: the tooltip sampler log (ms after the pointer left empty space ~600 ms before the hover; 20 ms samples): when it shows, when it expands, its text and look; then the pointer moves away and when it hides. Live: 'Extrude (shift+e)' shows about 0.1 s after the pointer arrives (timed in tt411-extrude-tool): a Bootstrap tooltip (tooltip bs-tooltip-auto fade), 99x26 px, centred below the tool at y 77, 12 px text, fading in. About 2.1 s later (2.23 s after the pointer arrived) the same tooltip expands in place to 400x88 px with the description 'Create, add to, subtract from, or intersect parts (by extruding sketch regions or planar faces), surfaces (by extruding lines or curves)\u2026'. It hides when the pointer leaves (about 0.13 s in the tt411 retakes).",
+ "area": "part-studio",
+ "source": "live: tooltips, batch 409, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     219,
+     58
+    ]
+   },
+   "ms": 3500
+  },
+  {
+   "do": "shot",
+   "name": "tip"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 1500
+  }
+ ]
+}

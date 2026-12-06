@@ -1,0 +1,30 @@
+{
+ "name": "tb408-part",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): Part 1 selected in the Parts list: toolbar and dropdown rows. Live: with Part 1 selected, the toolbar and dropdown rows are unchanged: only Undo and Redo are disabled.",
+ "area": "part-studio",
+ "source": "live: Part Studio toolbar, batch 408, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "part"
+  }
+ ]
+}
