@@ -7,51 +7,53 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-06 16:11 RESUME HERE (newest; replaces the 12-06 14:57 block).
-  LANDED earlier: bfcafa1457 picks. Tick SKETCH-CONSTRAINT-PICKS parts + TAKES-CENTER-ARC-SHOW-CONSTRAINTS,
-  pg164-ipoly-delete-side + -cpoly-drag-corner (8ac816568a).
-  QUEUED 55343e3c skasm-cq (construction). When green: remove skasm-cq (+ vibex9 ~/agents/skasm-cq).
-  QUEUED 44dd95cb skasm-surf (folds 22c2129e) = surf + sw210-thin (c7d5e0877e): thin.rs loop_wall_goes_inward (a face's /
-  region's loop walls by the curve rule: wire direction ccw about the face normal x sweep direction), has_planeless_part_wall
-  true for part faces (live warns no trim planes). T1 oracle_p1::thin_sweep_of_a_face_walls_in_as_live (tips error /
-  flip 30000 / mid 20250 / top 6000) Mac green; all model `thin` tests green; engine::thin_revolve_sweep_and_loft changed
-  to inside (region swept against its normal; live asked, REQUESTS 16:04 skasm-sweep-thin-side-1206; told lead). When
-  green: tick CONSTRAINED-SURFACE-DEVIATION, sw93-chain, SWEEP-210 (intersect, keep-orientation, reverse-chain, thin);
-  remove skasm-surf (+ vibex9 ~/agents/skasm-surf). If live says region outside: revert engine test + limit the rule to Face.
-  QA ROWS worktree skasm-qa = cq + wip commits (squash after cq lands: rebase onto origin/main, diff --stat three dots,
-  Mac tests, land.sh). In it (besides the 14:57 list: ring 5 deg, drop_ties_to_unmoved, om204-offset-construction,
-  cc206-symmetric-points, menus.rs Origin pick, new Sketch skips listed regions, cn163 sym pick reach):
-  - mod.rs accept_edit applies a pending Transform (with_sketch apply_pattern; with_sketch now pub(super)); UI test
-    the_sketch_check_applies_a_pending_transform green.
-  - tx199-font-roboto: the dropdown pick is step index 17 (the second 900 ms wait), not 16 (compare steps are 1-based).
-  - sketch.rs count-edit Enter keeps the Transform ring's box open (Rotate + tool Transform) like the arrows' (live
-    tf203-ring-type s37 "90 deg"). UI test the_transform_rings_box_stays_after_enter FAILS: xf_angle stays 0 after
-    keys enter (Enter seems not to reach the box in the test; code path type_pattern_value -> set_pattern_value Rotate
-    looks right). Check qa5 replay (ring-type/rect-rotate) first; if the app works, fix the test (focus / dispatch).
-  - Transform square + arrow drags in drag_step (live getLinearSnapValue) via in_drag_steps (live 9.9/10.2/5.0 mm moves):
-    tf203-origin-coincident. Scene transform/drag tests green.
-  - carry_concentric also carries an arc/circle whose centre is made Coincident (sp202-arc-centre-origin, live rigid
-    move r kept). Scene test an_arcs_centre_coincident_with_the_origin_carries_the_arc green.
-  qa4 replay (16:0x, before the ring/drag/arc fixes): 3/10 match (tf203-construction-direct, -dim-origin, tx199-font-roboto).
-  RUNNING: qa5 replay on vibex8 from skasm-qa (skasm-scratch/qa5.log; vibex8 ~/tmp/skasm/qa5 = sd385-glyph-parallel,
-  tf203-rect-rotate, -ring-type, -dim-origin, -origin-coincident; synced at 5f7b473da7). Rerun if no UIPRDONE.
-  OPEN rows: tx199-bold-stored s50 (dialog fields[1].checked live true / ours false); cc206-concentric-fixed-second s46
-  (selection.count live 2 / ours 0); sd385-glyph-parallel s39 (qa TICKETS ad1c627a7f SKETCH-MEASURE-385: live "Angle 0.000"
-  for two separately drawn, unconstrained lines with equal deltas to 4 dp; ours "Parallel dist" (measure.rs parallel()
-  |d1 x d2| < 1e-9). Likely live click noise: read our coordinates from qa5 at s39, then decide / tell lead).
-  PARKED: om204-offset-conic (live: OFFSET + LINEAR 5 mm dim + box opens; ours: conic copy with 2 COINCIDENT, no Distance:
-  crates/sketch tools.rs offset_chain links only Line/Arc; needs a conic OffsetPair in the solver).
-  NEXT after these: sw93-twist-flip (manifold check; live shortcoming -> lead), sw93-thin warning, sp202-spline-end-line-end,
-  om204-slot-spline, us201-construction-dim s72.
-  Parked with live requests: tf203-x-type/-y-type-neg, om204-mirror-across (13:20 block); us201-tangent-circle,
-  -copy-paste, -extend-to-used (14:23 block); region thin side (16:04).
+- 12-06 17:12 RESUME HERE (newest; replaces the 12-06 16:11 block).
+  LANDED: 93050c3e65 = the OLD surf job (22c2129e). Tick parts only after 6e68ed02 lands.
+  QUEUED 6e68ed02 skasm-surf (2 commits; folds 44dd95cb): newer surf (keep-orientation, intersect bubble; rebased over
+  93050c3e65, oracle_p1.rs conflict taken from the newer side) + sw210-thin (thin.rs loop_wall_goes_inward,
+  has_planeless_part_wall true for part faces; oracle_p1 thin_sweep_of_a_face_walls_in_as_live; engine thin test inside).
+  When green: tick CONSTRAINED-SURFACE-DEVIATION, sw93-chain, SWEEP-210 (intersect, keep-orientation, reverse-chain,
+  thin); remove skasm-surf (+ vibex9 ~/agents/skasm-surf, already gone). If live says region wall outside (REQUESTS
+  16:04): revert engine test + limit the rule to Face.
+  QUEUED 55343e3c skasm-cq (construction), not landed at 17:00. When green: remove skasm-cq (+ vibex9 ~/agents/skasm-cq),
+  then skasm-qa: rebase onto origin/main, squash only if clean (diff --stat three dots), Mac tests, land.sh, report.
+  LANDED docs 29840c885c: SKETCH-MEASURE-385 closed as allowance SOLVER_NOISE_PARALLEL (DECISIONS cc88dbb55a).
+  skasm-qa holds (besides the 16:11 list: pending Transform applied by OK, font-roboto step 17, drag steps, arc carried):
+  - tools/ui-parity/run.py solver_noise_parallel(): live [Angle 0.000/180.000 deg] vs ours [Parallel dist], selection 2,
+    ours has two slanted parallel lines -> ours takes live's row. sd385 compare 71/71. (Committed inside "ring box test
+    says where the turn went": fix the message at squash.)
+  - Ring box: app works (qa5 ring-type geometry = live). UI test fixed: the box is drawn only while xf_angle != 0, so the
+    test sets 5 deg first. Mac green.
+  - drop_turned_levels: a level line turned onto the other axis swaps HORIZONTAL<->VERTICAL (live tf203-ring-type s45:
+    VERTICAL stored). Scene test a_horizontal_line_turned_square_turns_vertical green.
+  - Text style memory: thread_local LAST_TEXT_STYLE (font, bold, italic) set when a text is placed, read by a new editor
+    (live tx199-bold-stored s50, tx187; account-level in live, session-only here: disk would leak between UI tests).
+    Scene test a_new_sketchs_text_opens_with_the_last_texts_style green.
+  - Spline end derivatives kept after a constraint: solver free_fit_spline_ends() + solve_after_constraint restores them
+    (live sp202-spline-end-line-end s46: derivatives unchanged). Scene test a_splines_end_made_coincident_keeps_its_end_
+    derivatives FAILS: in the test the LINE start moves (what_moves: second pick), live (and apparently our app) moves the
+    spline end. Read our sp202 from qa6 before changing what_moves; maybe the test needs the Spline tool's spline.
+  - cc206 tests: scene a_fixed_circle_shift_clicked_joins_the_selection + UI a_fixed_circle_shift_clicked_on_its_rim_
+    joins_the_selection (real pointer, Show constraints on) BOTH PASS, yet the app replay gives selection 0 at s46. Not the
+    Fix glyph (anchored 45 deg on the rim, ~21 px from the click at 0.275 mm/px). Difference left: circles drawn with the
+    Circle tool (radius click at (48, 20)), Fix via the Fix tool + Escapes. Read qa6 output; maybe replay with uipr4 shots.
+  RUNNING: qa6 replay on vibex8 (skasm-scratch/qa6.log; vibex8 ~/tmp/skasm/qa6 = sp202-spline-end-line-end, cc206,
+  tx199-bold-stored, om204-slot-spline, tf203-ring-type; build of skasm-qa at 17:0x). Rerun if no UIPRDONE (bg tasks die
+  at session end). Outputs ~/tmp/skasm/uip-qa6: copy json to skasm-scratch/qa6out, then rm -rf that dir by name.
+  OPEN: tx199-bold-stored s38 (dialog titleState live error / ours ok: new Sketch dialog before a plane; check qa6);
+  om204-slot-spline s30 (x -7.1113 / -7.11; check qa6).
+  Replay scripts: all skasm-scratch/bin Xvfb scripts trap EXIT/INT/TERM/HUP and stop Xvfb + run.py + its app by pid
+  (DECISIONS bb26bfe85b), and exit if their Xvfb didn't start. Stale vibex8 Xvfb :391 (Dec 3) stopped 16:5x.
+  PARKED: om204-offset-conic (needs a conic OffsetPair in the solver).
+  NEXT: sw93-twist-flip (manifold check; live shortcoming -> lead), sw93-thin warning, us201-construction-dim s72.
+  Parked with live requests: tf203-x-type/-y-type-neg, om204-mirror-across, us201-tangent-circle, -copy-paste,
+  -extend-to-used, region thin side (16:04).
   POLYGON row left: pg164 ipoly drags (parked), pg164-ell-drag-rim / -ell-trim, ea167, dt157-aligned-rect-drag.
   Gotchas: bg tasks die at 2 h incl. slot wait AND at session end. Never soft-reset onto a newer origin/main without
-  rebasing. pgrep -f loops match themselves. Mac grep: drop "noshape-kernel@" before head. Test Add/Intersect needs
-  booleanScope in model tests ("No merge scope selected.").
-  Worktrees: skasm-cq, skasm-qa, skasm-surf, skasm-handoff, skasm-mac. Host dirs: vibex8 ~/tmp/skasm/{qa3,qa5,stq.py}
-  (stq.py <json> <idx,..> prints sketch states). Mac scripts skasm-scratch/bin/macqa*.sh (macqa9 = arc + ring box),
-  macsw*.sh.
+  rebasing. pgrep -f loops match themselves. Mac grep: drop "noshape-kernel@" before head. Model tests with Add/Intersect
+  need booleanScope. Mac test name filters are substrings: check the test ran ("splines_end" not "spline_end").
+  Worktrees: skasm-cq, skasm-qa, skasm-surf, skasm-handoff, skasm-mac. Mac scripts skasm-scratch/bin/macqa11.sh (scene +
+  ring), macqa12.sh (cc206 UI + ring). Scenario dirs skasm-scratch/qa5 (+qa5out ours), qa6.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
