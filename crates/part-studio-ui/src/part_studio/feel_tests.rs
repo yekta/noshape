@@ -1344,7 +1344,12 @@ fn clicks_in_3d_add_remove_clear_and_ctrl_opens_the_menu(cx: &mut TestAppContext
     let (side, on_side) = centres.iter().filter(|(r, _)| *r != top).find(|(r, at)| lit_at(cx, *at).as_ref() == Some(r)).cloned().expect("a side face lit at its centre");
     let empty = DVec2::new(15.0, 15.0);
     assert_eq!(lit_at(cx, empty), None, "nothing lights at the viewport's corner");
+    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now())));
+    let c = clock.clone();
+    cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
     let press = |cx: &mut TestAppContext, at: DVec2, modifiers: Modifiers| {
+        // Each a click of its own, as live's (never a double-click's second).
+        clock.set(clock.get() + std::time::Duration::from_secs(1));
         pointer.move_to(cx, &view, at);
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(pointer.window_point(cx, at), modifiers);
         // A click the pick cache doesn't cover waits for the GPU's pick.
@@ -1381,9 +1386,6 @@ fn clicks_in_3d_add_remove_clear_and_ctrl_opens_the_menu(cx: &mut TestAppContext
     keys(cx, window, &["space"]);
     row("Space", selected(cx), &[]);
     // Live longpress-1122: a release selects only when held under ~0.5 s (≤504 ms selects, ≥533 ms doesn't).
-    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now())));
-    let c = clock.clone();
-    cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
     let hold = |cx: &mut TestAppContext, at: DVec2, ms: u64| {
         pointer.move_to(cx, &view, at);
         let win = pointer.window_point(cx, at);
