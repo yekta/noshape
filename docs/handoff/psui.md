@@ -32,30 +32,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-73 (12-06 12:41)
-QUEUED 0b0a372f (lead reports). LOCAL in worktree psui, NOT landed: f8853f1230 (qa run-2326 fixes): Tag row menu Expand/
-Collapse after Show dependencies… (mod.rs is_tag); edited Tag row related only for a working first Form Tag (behaviors.rs
-related_features: FORM, Part to add, no Error status, no earlier Form Tag on the part); Cut list row no Zoom/appearance
-(cut_list); S toolbar over the lists (behaviors.rs shortcut_toolbar_key: window mouse vs viewport bounds), Shift+S with
-the Material dialog open = S toolbar (NewSketch handler); previewed VS table title "" (variable_studio.rs ui_table);
-TabsChanged regenerates when element_variables differ from ui.regen_vars (VS tab delete fails Extrude 1); Cell panel
-Text height parse_cell_height (leading number, drawing units); drawing Delete with cell_sel does nothing.
-Tests: part-studio batch PASSED (cut list menu, Tag unlit/lit, S toolbar, list matrix). Waiting: bkaijhxp7
-(deleting_the_variable_studio_fails_the_feature_using_it + batch, vibex8), biuqidqe9 (drawing-ui delete_with_a_cell_selected,
-a_cells_text_height, ctrl_z cell panel). Still to run: app `-p noshape --bin noshape -- a_pick_in_insert_variable_studio`
-(the preview title check). Then land f8853f1230 (touch -c, land.sh), then rerun the 22 differing q2326 takes
-(r65 10 q2326b; list from ~/tmp/psui/r63-q2326/score.log non-match lines).
-q2326 replay: 12/34 before these fixes. Open from it: ex220-arrow-nudge (live 3.1 px drag moved Depth; manip-drag-1125 says
-nothing through 4 px: REQUESTS ARROW-DRAG-THRESHOLD-RETAKE 12:38); cl218-suppress-frame (Frame row: live Update linked
-document… + Open linked document after Dynamic suppression; our frame library has no document: decision for the lead,
-not yet sent); wr212-presel s3 (live region at ~6.3 px from the square's line, ours the line: arc-reach-1203 took a line
-6.62 px off over its region; needs exact pixel coords); cell217-height-1 s13 (table position after 1 in height: live
-moves x -4.2 / y -18.6, ours y -11.2; live text "{\H1;}").
-live's partial MENU-SELECT-SECTION-RULES answer: Section view… only on the loft side so far (not cone/torus/sweep/spline
-faces); every sketch-line menu has Select ▸ and Select other…, fresh or used → check ours against es233 takes.
-Open (older): sv382-ctrl-toggle s15 (conflicts with sketch-used-ctrl-multiselect s81; ask live), text23-hover-select s33
-(selection 1 vs 5), text23-off-face (FACE kind), b373 ROW-MENU-APPEARANCE-MIXED P3, S-TOOLBAR-POINTER retake.
-Next: q6a/q6b rerun, fa143-r-neg s5, core's "cap-face sketch origin is live picking Mate connector 1".
+## RESUME HERE: NOW-74 (12-06 13:13)
+QUEUED 30d0321a (lead reports; folds 7581edc3): qa run-2326 fixes (Tag row Expand/Collapse + Form-Tag lighting, Cut list
+menu, S toolbar over lists / Shift+S in Material, previewed VS table untitled, VS tab delete regenerates, Cell Text height
+leading number, cell-selected Delete keeps the table) + lead ruling 12:5x: a library Frame's row menu has Update linked
+document… (always off) and Open linked document (off for a built-in profile; a user frames-library profile opens its
+document) after Dynamic suppression (mod.rs library_link; same rule for any other standard-content link row: extend
+library_link). OsMenu::enabled(label) added for tests. All tests green.
+RUNNING: r66 replay on vibex8 (task bnwtfbfow, waits for a slot): ~/tmp/psui/r63-b391/score.log; 60 takes = live's
+B391/B392 (er391/msr391/vw391/dm392 + df207/fa211 re-records, still in the land queue: staged with their scenarios in
+vibex8 ~/tmp/psui/scen391, script /root/psui-scratch/resp/r66.sh = r65 + --scenarios scen391) + the 22 q2326 takes that
+differed. Next: turn its diffs into tests/fixes (error states, dimension edit, menus); check msr391 against live's
+MENU-SELECT-SECTION-RULES (Section view… only on loft faces so far; Select ▸ + Select other… on every sketch-line menu;
+live answers fully after its B395).
+Parked: tg219-reedit-sketch-off s21 (one take only: reopened Tag, the flat-view field clicked 9 px lower, likely on the
+"Sketch 1" chip: live selects Sketch 1's row; 41 other states light it related).
+Open from q2326: ex220-arrow-nudge (REQUESTS ARROW-DRAG-THRESHOLD-RETAKE), wr212-presel s3 (6.3 px region vs line),
+cell217-height-1 s13 (table moves after 1 in height). Older: sv382-ctrl-toggle s15, text23-hover-select s33, text23-off-face,
+ROW-MENU-APPEARANCE-MIXED P3, S-TOOLBAR-POINTER retake. Then q6a/q6b rerun, fa143-r-neg s5, core's cap-face sketch origin.
 Open:
 - (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
   Symmetrical" (996,603) after field click (809,693), mod+a, .01, Enter; live opens its list. The unit test
