@@ -1,0 +1,2716 @@
+{
+ "scenario": "vw391-menu-dump",
+ "recorded": "2026-12-06T12:06:31.939Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "26cb008e34cf3a39a588b0f1",
+  "start": "block",
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Camera and render options"
+    }
+   },
+   "ok": true,
+   "ti": 24512,
+   "tmove": 24580,
+   "moves": 1,
+   "tdown": 24875,
+   "at": [
+    1882,
+    232
+   ],
+   "atExact": [
+    1881.8828125,
+    232
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences\u2026",
+      "Named views\u2026",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Section view\u2026"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 26985,
+   "te": 26985
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 26985,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences\u2026",
+      "Named views\u2026",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Section view\u2026"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 30071,
+   "te": 30071,
+   "liveRead": [
+    {
+     "read": "region",
+     "result": [
+      [
+       "",
+       [
+        1887,
+        429,
+        32,
+        165
+       ],
+       "right-split-toggle-container split-toggle-container",
+       "element-column-container os-split-content < element-content-splitter-container os-column-split < content-div disable-user-select"
+      ],
+      [
+       "",
+       [
+        1887,
+        428,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        461,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        494,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        527,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        560,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "Isometric",
+       [
+        1709,
+        249,
+        50,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Dimetric",
+       [
+        1709,
+        271,
+        45,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Trimetric",
+       [
+        1709,
+        293,
+        49,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Graphics preferences\u2026",
+       [
+        1709,
+        316,
+        122,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Named views\u2026",
+       [
+        1709,
+        339,
+        79,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Previous view",
+       [
+        1709,
+        361,
+        72,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Zoom to fit",
+       [
+        1709,
+        384,
+        57,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Zoom to window",
+       [
+        1709,
+        406,
+        86,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Perspective view",
+       [
+        1709,
+        429,
+        89,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Orient normal to sketch on edit",
+       [
+        1709,
+        451,
+        163,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        472,
+        222,
+        22
+       ],
+       "feature-with-submenu",
+       "viewcube-item ng-star-inserted < ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        472,
+        222,
+        22
+       ],
+       "contextmenu-selected-feature",
+       "feature-with-submenu < viewcube-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "Shaded with edges",
+       [
+        1709,
+        474,
+        195,
+        18
+       ],
+       "feature-name",
+       "contextmenu-selected-feature < feature-with-submenu < viewcube-item ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        494,
+        222,
+        22
+       ],
+       "feature-with-submenu",
+       "viewcube-item ng-star-inserted < ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        494,
+        222,
+        22
+       ],
+       "contextmenu-selected-feature",
+       "feature-with-submenu < viewcube-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "Hidden edges removed",
+       [
+        1709,
+        496,
+        195,
+        18
+       ],
+       "feature-name",
+       "contextmenu-selected-feature < feature-with-submenu < viewcube-item ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        516,
+        222,
+        22
+       ],
+       "feature-with-submenu",
+       "viewcube-item ng-star-inserted < ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        516,
+        222,
+        22
+       ],
+       "contextmenu-selected-feature",
+       "feature-with-submenu < viewcube-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "Tangent edges visible",
+       [
+        1709,
+        518,
+        195,
+        18
+       ],
+       "feature-name",
+       "contextmenu-selected-feature < feature-with-submenu < viewcube-item ng-star-inserted"
+      ],
+      [
+       "View in high quality",
+       [
+        1709,
+        541,
+        101,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Highlight boundary edges",
+       [
+        1709,
+        564,
+        134,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Section view\u2026",
+       [
+        1709,
+        587,
+        75,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "shot",
+    "name": "menu"
+   },
+   "ok": true,
+   "ti": 32018,
+   "shot": "/root/live-scratch/uipshots/vw391-menu-dump-menu.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences\u2026",
+      "Named views\u2026",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Section view\u2026"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 34163,
+   "te": 34163
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "hover",
+    "on": {
+     "menu": "Shaded with edges"
+    },
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 34163,
+   "tmove": 34243,
+   "moves": 1,
+   "at": [
+    1793,
+    483
+   ],
+   "atExact": [
+    1792.765625,
+    483
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-submenu",
+     "rows": [
+      "Shaded with edges",
+      "Shaded without edges",
+      "Unshaded",
+      "Translucent"
+     ],
+     "checked": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "lists": [
+     {
+      "kind": "camera-menu",
+      "rows": [
+       "Isometric",
+       "Dimetric",
+       "Trimetric",
+       "Graphics preferences\u2026",
+       "Named views\u2026",
+       "Previous view",
+       "Zoom to fit",
+       "Zoom to window",
+       "Perspective view",
+       "Orient normal to sketch on edit",
+       "Shaded with edges",
+       "Hidden edges removed",
+       "Tangent edges visible",
+       "View in high quality",
+       "Highlight boundary edges",
+       "Section view\u2026"
+      ],
+      "checked": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       true,
+       true,
+       true,
+       false,
+       false,
+       false
+      ],
+      "disabled": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      "highlighted": 10
+     },
+     {
+      "kind": "camera-submenu",
+      "rows": [
+       "Shaded with edges",
+       "Shaded without edges",
+       "Unshaded",
+       "Translucent"
+      ],
+      "checked": [
+       true,
+       false,
+       false,
+       false
+      ],
+      "disabled": [
+       false,
+       false,
+       false,
+       false
+      ],
+      "highlighted": null
+     }
+    ],
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 37450,
+   "te": 37450,
+   "liveRead": [
+    {
+     "read": "region",
+     "result": [
+      [
+       "",
+       [
+        1887,
+        429,
+        32,
+        165
+       ],
+       "right-split-toggle-container split-toggle-container",
+       "element-column-container os-split-content < element-content-splitter-container os-column-split < content-div disable-user-select"
+      ],
+      [
+       "",
+       [
+        1887,
+        428,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        461,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        494,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        527,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        560,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "Isometric",
+       [
+        1709,
+        249,
+        50,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Dimetric",
+       [
+        1709,
+        271,
+        45,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Trimetric",
+       [
+        1709,
+        293,
+        49,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Graphics preferences\u2026",
+       [
+        1709,
+        316,
+        122,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Named views\u2026",
+       [
+        1709,
+        339,
+        79,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Previous view",
+       [
+        1709,
+        361,
+        72,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Zoom to fit",
+       [
+        1709,
+        384,
+        57,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Zoom to window",
+       [
+        1709,
+        406,
+        86,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Perspective view",
+       [
+        1709,
+        429,
+        89,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Orient normal to sketch on edit",
+       [
+        1709,
+        451,
+        163,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        472,
+        222,
+        22
+       ],
+       "feature-with-submenu",
+       "viewcube-item ng-star-inserted < ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        472,
+        222,
+        22
+       ],
+       "contextmenu-selected-feature",
+       "feature-with-submenu < viewcube-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "Shaded with edges",
+       [
+        1709,
+        474,
+        195,
+        18
+       ],
+       "feature-name",
+       "contextmenu-selected-feature < feature-with-submenu < viewcube-item ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1511,
+        473,
+        170,
+        22
+       ],
+       "submenu-item ng-star-inserted",
+       "ng-star-inserted < left-side ng-star-inserted < feature-with-submenu"
+      ],
+      [
+       "",
+       [
+        1511,
+        475,
+        126,
+        18
+       ],
+       "submenu-item-selected",
+       "submenu-item ng-star-inserted < ng-star-inserted < left-side ng-star-inserted"
+      ],
+      [
+       "Shaded with edges",
+       [
+        1538,
+        475,
+        99,
+        17
+       ],
+       "",
+       "submenu-item-selected < submenu-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1511,
+        495,
+        170,
+        22
+       ],
+       "submenu-item ng-star-inserted",
+       "ng-star-inserted < left-side ng-star-inserted < feature-with-submenu"
+      ],
+      [
+       "",
+       [
+        1511,
+        497,
+        144,
+        18
+       ],
+       "submenu-item-not-selected",
+       "submenu-item ng-star-inserted < ng-star-inserted < left-side ng-star-inserted"
+      ],
+      [
+       "Shaded without edges",
+       [
+        1539,
+        497,
+        116,
+        17
+       ],
+       "",
+       "submenu-item-not-selected < submenu-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1511,
+        517,
+        170,
+        22
+       ],
+       "submenu-item ng-star-inserted",
+       "ng-star-inserted < left-side ng-star-inserted < feature-with-submenu"
+      ],
+      [
+       "",
+       [
+        1511,
+        519,
+        81,
+        18
+       ],
+       "submenu-item-not-selected",
+       "submenu-item ng-star-inserted < ng-star-inserted < left-side ng-star-inserted"
+      ],
+      [
+       "Unshaded",
+       [
+        1539,
+        519,
+        53,
+        17
+       ],
+       "",
+       "submenu-item-not-selected < submenu-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1511,
+        539,
+        170,
+        22
+       ],
+       "submenu-item ng-star-inserted",
+       "ng-star-inserted < left-side ng-star-inserted < feature-with-submenu"
+      ],
+      [
+       "",
+       [
+        1511,
+        541,
+        91,
+        18
+       ],
+       "submenu-item-not-selected",
+       "submenu-item ng-star-inserted < ng-star-inserted < left-side ng-star-inserted"
+      ],
+      [
+       "Translucent",
+       [
+        1539,
+        541,
+        64,
+        17
+       ],
+       "",
+       "submenu-item-not-selected < submenu-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        494,
+        222,
+        22
+       ],
+       "feature-with-submenu",
+       "viewcube-item ng-star-inserted < ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        494,
+        222,
+        22
+       ],
+       "contextmenu-selected-feature",
+       "feature-with-submenu < viewcube-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "Hidden edges removed",
+       [
+        1709,
+        496,
+        195,
+        18
+       ],
+       "feature-name",
+       "contextmenu-selected-feature < feature-with-submenu < viewcube-item ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        516,
+        222,
+        22
+       ],
+       "feature-with-submenu",
+       "viewcube-item ng-star-inserted < ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        516,
+        222,
+        22
+       ],
+       "contextmenu-selected-feature",
+       "feature-with-submenu < viewcube-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "Tangent edges visible",
+       [
+        1709,
+        518,
+        195,
+        18
+       ],
+       "feature-name",
+       "contextmenu-selected-feature < feature-with-submenu < viewcube-item ng-star-inserted"
+      ],
+      [
+       "View in high quality",
+       [
+        1709,
+        541,
+        101,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Highlight boundary edges",
+       [
+        1709,
+        564,
+        134,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Section view\u2026",
+       [
+        1709,
+        587,
+        75,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "shot",
+    "name": "sub-shaded"
+   },
+   "ok": true,
+   "ti": 39404,
+   "shot": "/root/live-scratch/uipshots/vw391-menu-dump-sub-shaded.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-submenu",
+     "rows": [
+      "Shaded with edges",
+      "Shaded without edges",
+      "Unshaded",
+      "Translucent"
+     ],
+     "checked": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "lists": [
+     {
+      "kind": "camera-menu",
+      "rows": [
+       "Isometric",
+       "Dimetric",
+       "Trimetric",
+       "Graphics preferences\u2026",
+       "Named views\u2026",
+       "Previous view",
+       "Zoom to fit",
+       "Zoom to window",
+       "Perspective view",
+       "Orient normal to sketch on edit",
+       "Shaded with edges",
+       "Hidden edges removed",
+       "Tangent edges visible",
+       "View in high quality",
+       "Highlight boundary edges",
+       "Section view\u2026"
+      ],
+      "checked": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       true,
+       true,
+       true,
+       false,
+       false,
+       false
+      ],
+      "disabled": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      "highlighted": 10
+     },
+     {
+      "kind": "camera-submenu",
+      "rows": [
+       "Shaded with edges",
+       "Shaded without edges",
+       "Unshaded",
+       "Translucent"
+      ],
+      "checked": [
+       true,
+       false,
+       false,
+       false
+      ],
+      "disabled": [
+       false,
+       false,
+       false,
+       false
+      ],
+      "highlighted": null
+     }
+    ],
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 41516,
+   "te": 41516
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "hover",
+    "on": {
+     "menu": "Hidden edges removed"
+    },
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 41516,
+   "tmove": 41582,
+   "moves": 1,
+   "at": [
+    1793,
+    505
+   ],
+   "atExact": [
+    1792.765625,
+    505
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-submenu",
+     "rows": [
+      "Hidden edges visible",
+      "Hidden edges removed"
+     ],
+     "checked": [
+      false,
+      true
+     ],
+     "disabled": [
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "lists": [
+     {
+      "kind": "camera-menu",
+      "rows": [
+       "Isometric",
+       "Dimetric",
+       "Trimetric",
+       "Graphics preferences\u2026",
+       "Named views\u2026",
+       "Previous view",
+       "Zoom to fit",
+       "Zoom to window",
+       "Perspective view",
+       "Orient normal to sketch on edit",
+       "Shaded with edges",
+       "Hidden edges removed",
+       "Tangent edges visible",
+       "View in high quality",
+       "Highlight boundary edges",
+       "Section view\u2026"
+      ],
+      "checked": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       true,
+       true,
+       true,
+       false,
+       false,
+       false
+      ],
+      "disabled": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      "highlighted": 11
+     },
+     {
+      "kind": "camera-submenu",
+      "rows": [
+       "Hidden edges visible",
+       "Hidden edges removed"
+      ],
+      "checked": [
+       false,
+       true
+      ],
+      "disabled": [
+       false,
+       false
+      ],
+      "highlighted": null
+     }
+    ],
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 44786,
+   "te": 44786,
+   "liveRead": [
+    {
+     "read": "region",
+     "result": [
+      [
+       "",
+       [
+        1887,
+        429,
+        32,
+        165
+       ],
+       "right-split-toggle-container split-toggle-container",
+       "element-column-container os-split-content < element-content-splitter-container os-column-split < content-div disable-user-select"
+      ],
+      [
+       "",
+       [
+        1887,
+        428,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        461,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        494,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        527,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "",
+       [
+        1887,
+        560,
+        33,
+        34
+       ],
+       "btn btn-secondary split-toggle-button",
+       "right-split-toggle-container split-toggle-containe < element-column-container os-split-content < element-content-splitter-container os-column-split"
+      ],
+      [
+       "Isometric",
+       [
+        1709,
+        249,
+        50,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Dimetric",
+       [
+        1709,
+        271,
+        45,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Trimetric",
+       [
+        1709,
+        293,
+        49,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Graphics preferences\u2026",
+       [
+        1709,
+        316,
+        122,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Named views\u2026",
+       [
+        1709,
+        339,
+        79,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Previous view",
+       [
+        1709,
+        361,
+        72,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Zoom to fit",
+       [
+        1709,
+        384,
+        57,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Zoom to window",
+       [
+        1709,
+        406,
+        86,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Perspective view",
+       [
+        1709,
+        429,
+        89,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Orient normal to sketch on edit",
+       [
+        1709,
+        451,
+        163,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        472,
+        222,
+        22
+       ],
+       "feature-with-submenu",
+       "viewcube-item ng-star-inserted < ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        472,
+        222,
+        22
+       ],
+       "contextmenu-selected-feature",
+       "feature-with-submenu < viewcube-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "Shaded with edges",
+       [
+        1709,
+        474,
+        195,
+        18
+       ],
+       "feature-name",
+       "contextmenu-selected-feature < feature-with-submenu < viewcube-item ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        494,
+        222,
+        22
+       ],
+       "feature-with-submenu",
+       "viewcube-item ng-star-inserted < ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        494,
+        222,
+        22
+       ],
+       "contextmenu-selected-feature",
+       "feature-with-submenu < viewcube-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "Hidden edges removed",
+       [
+        1709,
+        496,
+        195,
+        18
+       ],
+       "feature-name",
+       "contextmenu-selected-feature < feature-with-submenu < viewcube-item ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1511,
+        495,
+        170,
+        22
+       ],
+       "submenu-item ng-star-inserted",
+       "ng-star-inserted < left-side ng-star-inserted < feature-with-submenu"
+      ],
+      [
+       "",
+       [
+        1511,
+        497,
+        135,
+        18
+       ],
+       "submenu-item-not-selected",
+       "submenu-item ng-star-inserted < ng-star-inserted < left-side ng-star-inserted"
+      ],
+      [
+       "Hidden edges visible",
+       [
+        1539,
+        497,
+        108,
+        17
+       ],
+       "",
+       "submenu-item-not-selected < submenu-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1511,
+        517,
+        170,
+        22
+       ],
+       "submenu-item ng-star-inserted",
+       "ng-star-inserted < left-side ng-star-inserted < feature-with-submenu"
+      ],
+      [
+       "",
+       [
+        1511,
+        519,
+        147,
+        18
+       ],
+       "submenu-item-selected",
+       "submenu-item ng-star-inserted < ng-star-inserted < left-side ng-star-inserted"
+      ],
+      [
+       "Hidden edges removed",
+       [
+        1538,
+        519,
+        120,
+        17
+       ],
+       "",
+       "submenu-item-selected < submenu-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        516,
+        222,
+        22
+       ],
+       "feature-with-submenu",
+       "viewcube-item ng-star-inserted < ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "",
+       [
+        1682,
+        516,
+        222,
+        22
+       ],
+       "contextmenu-selected-feature",
+       "feature-with-submenu < viewcube-item ng-star-inserted < ng-star-inserted"
+      ],
+      [
+       "Tangent edges visible",
+       [
+        1709,
+        518,
+        195,
+        18
+       ],
+       "feature-name",
+       "contextmenu-selected-feature < feature-with-submenu < viewcube-item ng-star-inserted"
+      ],
+      [
+       "View in high quality",
+       [
+        1709,
+        541,
+        101,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Highlight boundary edges",
+       [
+        1709,
+        564,
+        134,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ],
+      [
+       "Section view\u2026",
+       [
+        1709,
+        587,
+        75,
+        18
+       ],
+       "",
+       "viewcube-item <  < ng-star-inserted"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "shot",
+    "name": "sub-hidden"
+   },
+   "ok": true,
+   "ti": 46757,
+   "shot": "/root/live-scratch/uipshots/vw391-menu-dump-sub-hidden.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-submenu",
+     "rows": [
+      "Hidden edges visible",
+      "Hidden edges removed"
+     ],
+     "checked": [
+      false,
+      true
+     ],
+     "disabled": [
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "lists": [
+     {
+      "kind": "camera-menu",
+      "rows": [
+       "Isometric",
+       "Dimetric",
+       "Trimetric",
+       "Graphics preferences\u2026",
+       "Named views\u2026",
+       "Previous view",
+       "Zoom to fit",
+       "Zoom to window",
+       "Perspective view",
+       "Orient normal to sketch on edit",
+       "Shaded with edges",
+       "Hidden edges removed",
+       "Tangent edges visible",
+       "View in high quality",
+       "Highlight boundary edges",
+       "Section view\u2026"
+      ],
+      "checked": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       true,
+       true,
+       true,
+       false,
+       false,
+       false
+      ],
+      "disabled": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      "highlighted": 11
+     },
+     {
+      "kind": "camera-submenu",
+      "rows": [
+       "Hidden edges visible",
+       "Hidden edges removed"
+      ],
+      "checked": [
+       false,
+       true
+      ],
+      "disabled": [
+       false,
+       false
+      ],
+      "highlighted": null
+     }
+    ],
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 48810,
+   "te": 48810
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 48810,
+   "pointer": {
+    "at": [
+     1792,
+     505
+    ],
+    "hover": [],
+    "element": "span#item.id.feature-name"
+   },
+   "tdown": 48816,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 52260,
+   "te": 52260
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 52260,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 55119,
+   "te": 55119
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "shot",
+    "name": "esc"
+   },
+   "ok": true,
+   "ti": 55119,
+   "shot": "/root/live-scratch/uipshots/vw391-menu-dump-esc.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 57279,
+   "te": 57279
+  }
+ ],
+ "t0_epoch_ms": 1796558767528
+}

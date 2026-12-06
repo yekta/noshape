@@ -1,0 +1,97 @@
+{
+ "name": "msr391-sketch-line-used",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): show Sketch 1 (row menu \u203a Show), right-click its right line x 40 a quarter along (40,7.5,0), then at the midpoint (40,15,0): each menu. Live: Sketch 1's row menu: Rename, Edit\u2026, Copy sketch, Show dimensions, Add selection to folder\u2026, Show, Create Drawing of Sketch 1\u2026, Export as DXF/DWG\u2026, Section view\u2026, Suppress, Dynamic suppression, Add comment, Zoom to selection, View normal to, Show dependencies\u2026, Roll to here, Edit sketch appearance\u2026, Delete. Once shown, its used line gives the same quarter-along and midpoint menus as a fresh sketch.",
+ "area": "part-studio",
+ "source": "live: errors and messages / menus, batch 391, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "shown"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "world": [
+     40,
+     7.5,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "quarter"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "world": [
+     40,
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "mid"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

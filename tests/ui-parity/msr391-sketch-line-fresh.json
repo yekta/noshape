@@ -1,0 +1,154 @@
+{
+ "name": "msr391-sketch-line-fresh",
+ "about": "empty; Sketch on Top, corner rectangle (0,0)-(30,20), \u2713 (sketch not used); right-click its right line in the graphics a quarter along (30,5,0), then at its midpoint (30,10,0): each menu (Select \u25b8 / Select other\u2026). Live: On a fresh rectangle's line a quarter along, the menu is: Edit Sketch 1\u2026, Copy sketch entities, Show dimensions, Show dependencies of Sketch 1\u2026, Hide, Curve/surface analysis\u2026, Create Drawing of Sketch 1\u2026, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, Align view with vertical axis, Delete Sketch 1, Edit sketch appearance\u2026. At the midpoint the shorter point menu appears, still with both Select and Select other\u2026, but without Copy sketch entities, Curve/surface analysis\u2026, Add comment, Zoom to selection or Align view.",
+ "area": "part-studio",
+ "source": "live: errors and messages / menus, batch 391, 2026-12-06",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "world": [
+     30,
+     5,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "quarter"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "world": [
+     30,
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "mid"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}

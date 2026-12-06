@@ -1,6 +1,6 @@
 {
  "name": "df207-bottom-open",
- "about": "maker-plate (60 x 40 x 10, vertical corners R8): Delete face of the bottom face (30, 20, 0), Leave open, \u2713: a surface open at the bottom?. Live: Leave open on the bottom face gives Surface 1 like the top: 9 faces, 24 edges, 4207.7168 mm\u00b2",
+ "about": "maker-plate (60 x 40 x 10, vertical corners R8): Delete face of the bottom face (30, 20, 0), Leave open, \u2713: a surface open at the bottom? (12-06 re-record: the first option set to Leave open as the dialog opens, so no remembered value leaks in). Live: With Leave open set as the dialog opens, Delete face on the bottom face gives Surface 1 like the top: 9 faces, 24 edges, 4207.7168 mm\u00b2. The Parts list empties to 'Surfaces (1)'.",
  "area": "part-studio",
  "source": "live: depth batch 207 (Delete face, 2), 2026-12-05",
  "start": "maker-plate",
@@ -24,6 +24,32 @@
   {
    "do": "wait",
    "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Leave open"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
   },
   {
    "do": "wait",

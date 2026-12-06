@@ -1,0 +1,60 @@
+{
+ "name": "vw391-menu-dump",
+ "about": "block (40x30x10): the view cube's \u25be (Camera and render options): every row with its check / submenu marks, then the Shaded with edges and Hidden edges removed submenus; Escape. Live: The Camera and render options menu rows, top to bottom: Isometric, Dimetric, Trimetric, Graphics preferences\u2026, Named views\u2026, Previous view, Zoom to fit, Zoom to window, Perspective view, Orient normal to sketch on edit, Shaded with edges \u25b8, Hidden edges removed \u25b8, Tangent edges visible \u25b8, View in high quality, Highlight boundary edges, Section view\u2026. The rows are 22-23 px apart and start at x 1709. The submenus open to the left at x 1538: Shaded with edges has Shaded with edges, Shaded without edges, Unshaded, Translucent; Hidden edges removed has Hidden edges visible, Hidden edges removed.",
+ "area": "view",
+ "source": "live: view navigation, batch 391, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Shaded with edges"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "sub-shaded"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Hidden edges removed"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "sub-hidden"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

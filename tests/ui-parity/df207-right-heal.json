@@ -1,6 +1,6 @@
 {
  "name": "df207-right-heal",
- "about": "maker-plate (60 x 40 x 10, vertical corners R8): Delete face of the right face (60, 20, 5), Heal, \u2713: the two right fillets grow to meet, or an error?. Live: Heal on the right face fails: title red, \u2713 commits ERROR DIRECT_EDIT_DELETE_FACE_FAILED; Part 1 unchanged",
+ "about": "maker-plate (60 x 40 x 10, vertical corners R8): Delete face of the right face (60, 20, 5), Heal, \u2713: the two right fillets grow to meet, or an error? (12-06 re-record: the first option set to Heal as the dialog opens, so no remembered value leaks in). Live: With Heal set as the dialog opens, Heal on the right face fails: the title goes red (has-regen-error) and \u2713 commits Delete face 1 with an error row. Part 1 is unchanged.",
  "area": "part-studio",
  "source": "live: depth batch 207 (Delete face, 2), 2026-12-05",
  "start": "maker-plate",
@@ -24,6 +24,32 @@
   {
    "do": "wait",
    "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Heal"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
   },
   {
    "do": "wait",

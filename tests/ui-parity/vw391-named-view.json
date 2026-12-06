@@ -1,0 +1,115 @@
+{
+ "name": "vw391-named-view",
+ "about": "block (40x30x10): Shift+V (Named views): the panel; type 'nv1' in New view name and Enter; right-drag rotate; pick nv1 in the 'Select a view' list: the camera returns?. Live: Shift+V opens Named views. Typing 'nv1' plus Enter adds it. After a right-drag rotate, picking nv1 in the list puts the camera back exactly at (-0.433,0.75,-0.5).",
+ "area": "view",
+ "source": "live: view navigation, batch 391, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "key",
+   "key": "shift+v"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "panel"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "New view name"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "type",
+   "text": "nv1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "added"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "empty": true
+   },
+   "to": {
+    "rel_px": [
+     150,
+     60
+    ]
+   },
+   "button": "right"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "rotated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "restored"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
