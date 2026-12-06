@@ -2488,11 +2488,24 @@ impl PartStudioView {
         let r = self.used_source(r, cx);
         let Some(ed) = self.sketch.as_ref() else { return };
         let (frame, wpp, cursor) = (ed.frame, ed.world_per_px, ed.cursor.unwrap_or_default());
+        let mut through = false;
         let (changed, partly) = match self.context.clone() {
             Some(ctx) => {
                 let display = self.display.clone();
                 let model = noshape_ops::sketch_use::Model { context: &ctx, display: &display, frame: &frame };
-                let changed = self.with_sketch(cx, |_, data| noshape_ops::sketch_use::use_reference(data, model, wpp, cursor, &r)) == Some(true);
+                through = model.end_on_through(&r);
+                let changed = self.with_sketch(cx, |ed, data| {
+                    let before: std::collections::HashSet<_> = data.sketch.entities().map(|e| e.id).collect();
+                    let changed = noshape_ops::sketch_use::use_reference(data, model, wpp, cursor, &r);
+                    // In construction mode the used curves are construction (live us162-q-mode).
+                    if changed && ed.construction {
+                        let new: Vec<_> = data.sketch.entities().filter(|e| !before.contains(&e.id) && e.kind() != noshape_sketch::EntityKind::Point).map(|e| e.id).collect();
+                        for id in new {
+                            let _ = data.sketch.set_construction(id, true);
+                        }
+                    }
+                    changed
+                }) == Some(true);
                 (changed, changed && model.face_edges_left_out(&r))
             }
             None => (false, false),
@@ -2503,7 +2516,7 @@ impl PartStudioView {
                 ed.message = Some(noshape_ops::sketch_use::USE_FACE_PARTLY.into());
             }
         } else if let Some(ed) = &mut self.sketch {
-            ed.message = Some(noshape_ops::sketch_use::USE_FAILED.into());
+            ed.message = Some(if through { noshape_ops::sketch_use::USE_NOT_PROJECTED } else { noshape_ops::sketch_use::USE_FAILED }.into());
         }
         cx.notify();
     }

@@ -920,6 +920,14 @@ fn sketch_use_intersection_and_model_references() {
     let p = created(&used, "point");
     assert!(p.len() == 1 && p[0]["external"] == true && created(&used, "line").is_empty(), "{used}");
     assert!((num(&p[0]["at"][0]).abs() - 10.0).abs() < 1e-6 && (num(&p[0]["at"][1]).abs() - 10.0).abs() < 1e-6, "{used}");
+    // On a plane through its middle the upright can't be projected (live us162-vertical-edge).
+    let plane = call(&mut ctx, "feature_add", json!({ "type": "cPlane", "params": { "entities": ["plane:top"], "cplaneType": "OFFSET", "offset": "5 mm" } }));
+    let plane = format!("fplane:{}", plane["feature"].as_str().unwrap_or_else(|| panic!("{plane}")));
+    let mid = call(&mut ctx, "sketch_create", json!({ "plane": plane }))["sketch"].as_str().unwrap().to_string();
+    let e = try_call(&mut ctx, "sketch_use", json!({ "sketch": mid, "references": [upright.clone()] })).unwrap_err();
+    assert_eq!((e.param.as_deref(), e.message.as_str()), (Some("references[0]"), "Could not project the selected entities into the current sketch."), "{e:?}");
+    let e = try_call(&mut ctx, "sketch_use", json!({ "sketch": mid, "references": [format!("implicit:midpoint:{upright}")] })).unwrap_err();
+    assert_eq!(e.message, "Could not project the selected entities into the current sketch.", "{e:?}");
     // A side face, square to the sketch: its 2 edges along the plane, not the end-on ones, and live's message (used22).
     let side = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, -1, 0] }))["faces"][0]["id"].as_str().unwrap().to_string();
     let used = call(&mut ctx, "sketch_use", json!({ "sketch": s2, "references": [side] }));

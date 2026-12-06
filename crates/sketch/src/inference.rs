@@ -506,6 +506,10 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if excluded(sk, ctx, w) || t.x.abs() <= 1.0 - 1e-12 || !direction_held(sk, w) {
                         return false;
                     }
+                    // A used (projected) line: Vertical (live us172-line-snap, from its midpoint).
+                    if sk.entity(w).is_some_and(|e| e.external) {
+                        return false;
+                    }
                     if ctx.opened_below.is_some_and(|n| w.0 < n) && !ctx.woken.contains(&w) && !starts_on(w) {
                         return false;
                     }

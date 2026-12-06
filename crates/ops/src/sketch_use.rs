@@ -93,6 +93,17 @@ impl Model<'_> {
         })
     }
 
+    /// A straight edge seen end-on that the sketch plane cuts through between its ends: live can't project it, nor its
+    /// midpoint (us162-vertical-edge: a symmetric extrude's upright edge, sketched on its middle plane).
+    pub fn end_on_through(&self, r: &Reference) -> bool {
+        let r = match r {
+            Reference::Implicit { on, inference: Inference::Midpoint } => on,
+            r => r,
+        };
+        let side = |p: DVec3| (p - self.frame.origin).dot(self.frame.normal);
+        self.end_on(r) && self.shapes(r).first().and_then(|sh| sh.edge_info().ok()).is_some_and(|i| side(i.start) * side(i.end) < -1e-18)
+    }
+
     /// Whether a Use of face `r` leaves out some of its outer edges: the ones seen end-on (live used22: a face square
     /// to the sketch gives 2 lines and [`USE_FACE_PARTLY`]).
     pub fn face_edges_left_out(&self, r: &Reference) -> bool {
@@ -188,6 +199,9 @@ pub fn external_entity(data: &mut SketchData, model: Model, world_per_px: f64, c
     let made = if matches!(r, Reference::Origin) {
         Made::Point(frame.to_local(DVec3::ZERO))
     } else if let Reference::Implicit { on, inference: Inference::Midpoint } = r {
+        if model.end_on_through(r) {
+            return None;
+        }
         Made::Point(frame.to_local(model.edge_midpoint(on)?))
     } else if let Reference::Implicit { on, .. } = r {
         Made::Point(frame.to_local(model.circle_center(on)?))
@@ -205,6 +219,8 @@ pub fn external_entity(data: &mut SketchData, model: Model, world_per_px: f64, c
             Made::Point(frame.to_local(p))
         } else if pierce {
             Made::Point(sk_feat::pierce_point(&sh, frame)?)
+        } else if model.end_on_through(r) {
+            return None;
         } else if model.end_on(r) {
             // Live (skasm plane-use-1125 (12)): a straight edge seen end-on is used as a point, where it meets the plane.
             Made::Point(sk_feat::pierce_point(&sh, frame)?)
@@ -357,7 +373,7 @@ fn join_used_ends(data: &mut SketchData, model: Model, made: &[EntityId]) {
 /// What the Use tool reports when nothing could be used.
 pub const USE_FAILED: &str = "That geometry can't be used in this sketch";
 
-pub use noshape_scene::sketch_mode::USE_FACE_PARTLY;
+pub use noshape_scene::sketch_mode::{USE_FACE_PARTLY, USE_NOT_PROJECTED};
 
 /// The Intersection tool on a face: its section with the sketch plane is
 /// added as fixed curves that stay linked to the face. Errors carry the
