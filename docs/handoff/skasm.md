@@ -7,43 +7,45 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-06 02:11 RESUME HERE (newest; replaces the 12-05 17:50 block).
-  GLYPH STACK, worktree skasm-keyt (branch skasm-keyt), squashed + rebased on origin/main, 9 commits, HEAD 5a9e970761,
-  UNQUEUED: Extend crossing; arc drag; Origin 5 px; xf focus; glyph zone 4.5; draw edge cases; slanted hold; us189
-  Parallel (used second line: the first turns); glyph tile on whole pixels + yield rule. Backup branch
-  skasm-keyt-presquash2 (has "sketch ok applies pending transform" e4481207c6: DROPPED from the stack, unproven:
-  qa172 tr171-*-yarrow-empty still ours 10.46 / live 20.06 with it).
-  Yield rule (glyph_yields_to): a curve through a point the constraint ties takes the margin unless the glyph's owner
-  is another curve's point (te150-trim-arc: line started on the arc's centre, tile lights 2 px off on the arc, trim
-  misses; te152-glyph-rim + sk2-1121 small circle at the Origin: rim below the centre's tile lights the circle).
-  Tests: sketch_glyph_feel_tests a_glyph_tile_lights_2_px_past_its_edge_over_an_arc_from_the_origin_and_takes_trims_click,
-  a_circles_rim_just_below_its_centres_glyph_lights_the_circle (geometry scaled to live's 0.275 mm/px).
-  Mac on 5a9e970761: psui 988/988, scene 351/351, clippy clean (2 warnings are vendor/gpui-component). gl7 (narrower
-  rule, before rebase) 44/47: only te150-ext-twice/te150b-ext-twice (allowance) + te150g-p2 (old) fail; trim-arc x2
-  FIXED. gl8 (47 takes, final HEAD, vibex8, log skasm-scratch/gl8.log, out ~/tmp/skasm/uip-gl8) was RUNNING.
-  NEXT: if gl8 44/47 with the same 3: land.sh from skasm-keyt (touch -c first), report lead <=5 lines; clear vibex8
-  uip-gl6/uip-gl7/uip-gl8.
-  QA ROWS run-1246 (lead 12-06, TICKETS 6c11ff727f), after the glyph land, INTERSECT + CONSTRAINT-PICKS first:
-  - SKETCH-INTERSECT-CONSTRAINT: worktree skasm-int (agent/skasm-int, from origin/main), 1 wip commit: ui_script exports an
-    Intersection curve (data.intersections) as INTERSECTED + PIERCE per end (all 10 takes; every live state is 1+2);
-    message "Could not intersect the selected face." (scene INTERSECT_MISSES, used by ops sketch_use); a face click
-    with no tool selects it, shift adds (sketch.rs plane filter + Reference::Face), psui test
-    a_face_clicked_in_a_sketch_is_selected. vibex9 run (skasm-scratch/tint1.log: that test + clippy psui/scene/ops) was
-    RUNNING. Then replay the 10 int takes + pi160-int-preselect, pi175-pierce-face. Open: pi160-pierce-parallel (our
-    shift-click on edge [10,-5,-10] picks the edge's midpoint POINT; live EDGE, then Pierce says "Some of the entities
-    could not be used."), pi175-pierce-line-body s64 x 14.05/24.54.
-  - SKETCH-CONSTRAINT-PICKS-163-200: worktree skasm-picks (agent/skasm-picks, ON TOP of skasm-keyt), 1 wip commit:
-    place_second_line swaps when the second line can't turn (held by its own Horizontal) and the first can
-    (cn195-parallel-free-rev about midpoint, cn195-perpendicular-free-rev about the crossing x 0.28, cn163-parallel-order
-    about its held start); scene test a_line_picked_before_a_horizontal_one_turns_to_it. vibex9 run
-    (skasm-scratch/tpicks1.log) was RUNNING. Rest of the row not started (cc192 tangent ellipse-circle refusal, the
-    what-moves list, selection/focus, constraint lists, sn200).
-  - Then SKETCH-CONSTRUCTION-Q, SKETCH-TEXT-161-199, SKETCH-POLYGON-ELLIPSE-CONIC, SKETCH-USE-PROJECT-162-197,
-    TRIM-EXTEND-ARC (3 red). Takes in tests/ui-parity, ours in /root/qa-scratch/suites/uipdepq-1204/run-1246/out.
-  VALVE LANDED (4ebea12b20); skasm-valve, skasm-main, skasm-dims worktrees + host copies removed (leftover diffs in
-  skasm-scratch/skasm-*-leftover.diff). Worktrees now: skasm-keyt, skasm-int, skasm-picks, skasm-handoff, skasm-mac.
-  Older qa171 rows (tr171 focus/yarrow-empty, om190 focus, te150g-p2, us189-dim-used, sp188, sc183, sc181-lpat) and
-  allowances (sc183-fillet-drag-arc "again", te150-ext-twice x2) still open; 423 Show-constraints reruns after.
+- 12-06 02:56 RESUME HERE (newest; replaces the 12-06 02:11 block).
+  GLYPH STACK, worktree skasm-keyt (branch skasm-keyt), on origin/main 6c11ff727f, 9 commits + "wip yield owner point"
+  cedf26afc4 (to squash into the glyph commit 5a9e970761-equivalent), UNQUEUED. gl8 (no wip) was 42/47: te150-trim-twice
+  + te151-trim-again newly red (the `!others` branch let a trimmed piece take the click beside its end's point-on-line
+  Coincident glyph: the glyph's owner is the upright LINE). Fix cedf26afc4: that branch only for a POINT owner (`lone`).
+  Mac psui glyph tests 26/26 on it. gl9 (47 takes, vibex8, skasm-scratch/gl9.log) was QUEUED for the slot.
+  NEXT: gl9 44/47 (only te150-ext-twice x2 + te150g-p2) -> squash wip into the glyph commit (clean rebase, diff --stat),
+  touch -c, land.sh from skasm-keyt, report lead; clear vibex8 uip-gl6..uip-gl9.
+  CENTRE ARC (lead 12-06: TAKES-CENTER-ARC-SHOW-CONSTRAINTS is skasm's): DONE in skasm-picks: a free centre's H/V snaps
+  store nothing (constraints aimed at ARC_CENTRE dropped); the 1125 capture's VERTICAL/HORIZONTAL were to an existing
+  circle's centre (raw ia2.json), which still stores. Test circle_snaps_store_and_a_free_centre_arcs_snaps_do_not.
+  INTERSECT, worktree skasm-int (1 wip commit): tint1 green (face test + clippy psui/scene/ops). Replay int1 (11 takes:
+  10 int + int-preselect + pierce-face + pierce-parallel/pierce-line-body; dir vibex9 ~/tmp/skasm/int1, log
+  skasm-scratch/int1.log) was QUEUED on vibex9. Then squash + land after the glyph stack. Open: pi160-pierce-parallel,
+  pi175-pierce-line-body (see TICKETS row).
+  CONSTRAINT-PICKS, worktree skasm-picks (on skasm-keyt; wip commits, HEAD bef4c5a8a7), scene/sketch tests green
+  (tpicks6): place_second_line swap (cn163-parallel-order, cn195-*-free-rev); sketch EqKind::EllipseCircle +
+  compute_hints aux = circle-ellipse Tangent (cc192-tangent-ellipse-circle; sketch test a_circle_tangent_to_an_ellipse_
+  touches_it); what_moves: Concentric point-circle moves the point (carry_concentric sets it on the centre: the solver's
+  alias keeps the lower-index value), Midpoint lone point + line moves the point, a second pick Coincident with a fixed
+  point stays and a free first moves (cc192-tangent-line-arc), Symmetric axis-first moves the last pick; Equal on a round
+  mover holds its centre (still); Tangent on a whole circle/ellipse moves its centre (cn195-tangent-circles-rev);
+  carry_concentric carries an arc whole and holds its radius while its ends settle (cn163-concentric-arc); level_points
+  swings a lone second point round the first (cn195-horizontal-points-rev, -vertical-points); elliptical arc follows the
+  cursor sweep (sc149-ellarc-below). All in constraints_on_curves_move_the_curve_live_moves + an_elliptical_arc_swept_*.
+  Mac full run (sketch, scene, psui lib + clippy; skasm-scratch/macpicks1.log) was RUNNING. Then replay the row's takes,
+  squash, land after the glyph stack.
+  Left in the row: cn163-midpoint-end-line (live holds the point's x, the line stretches: solver weighting),
+  sp154-equal-arcs (live resizes both arcs), of156-mirror-follow (scene drag works, test a_mirrored_circles_rim_drags_both:
+  psui drag path), cn163-sym-lines/cc192-symmetric-arcs (first click on the slanted line's middle lands on OUR
+  Origin-side glyph tile of its start-to-Origin Horizontal at live zoom; live selects the line: capture needed of where
+  live draws a point-to-Origin glyph; test parked in skasm-scratch/sym-lines-test.rs), cn195-dim-then-equal (live's
+  placing click lands on the line's Horizontal glyph: no dimension; ours places it), constraint lists (sc194-*, sd198,
+  sn200-*).
+  Then SKETCH-CONSTRUCTION-Q, SKETCH-TEXT-161-199, SKETCH-POLYGON-ELLIPSE-CONIC, SKETCH-USE-PROJECT-162-197,
+  TRIM-EXTEND-ARC (3 red). Takes in tests/ui-parity, ours in /root/qa-scratch/suites/uipdepq-1204/run-1246/out
+  (skasm-scratch/bin/cmpstep.py <take> <steps> [v] compares live/ours geometry).
+  Worktrees: skasm-keyt, skasm-int, skasm-picks, skasm-handoff, skasm-mac. Older qa171 rows and allowances
+  (sc183-fillet-drag-arc, te150-ext-twice x2) still open; 423 Show-constraints reruns after.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
