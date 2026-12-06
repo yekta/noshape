@@ -32,35 +32,37 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-75 (12-06 14:56)
-QUEUED 30d0321a (lead reports): qa run-2326 fixes + lead ruling (library Frame row: Update linked document… off, Open
-linked document off for built-in / opens a user frames-library document; mod.rs library_link; OsMenu::enabled for tests).
-LOCAL in worktree psui, UNCOMMITTED, tests not yet run (do next, vibex9 when free; bxqmrm67v = the menu batch below):
-- menus.rs sketch curve/region menu: Hide other/all sketches only with another sketch (other_sketches); a line has
-  Select ▸ + Select other… (select_menu) (live msr391-sketch-line-fresh s17/-used s7); sketch_ui_tests
-  a_sketch_lines_menu_and_its_midpoints updated. Run: a_sketch_lines_menu_and_its_midpoints a_sketch_lines_lit_midpoint
-  sk_a_lines_menu_hides_other_sketches nav_feel menu.
-- feature_dialog.rs focus_new_empty_field: keep a field that took over from a hidden active one (took_over_hidden; live
-  tg219-switch-purpose s14); test ps_audit a_tag_back_on_form_has_part_to_add_active. Also run the dialog focus tests
-  (filter "focus", "tag").
-- variable_studio.rs ui_table: a table being renamed dumps its box text (vi214-table-rename s18).
-- variable_insert.rs open_update: drilled into the edited studio (vi214-edit-reference s15: live lists only it + its
-  variables; verify the back row/titleState by replay).
-- drawing_cell_panel.rs: Enter in Text height focuses the sheet (cell217-height-expr s16); test drawing_ui_tests
-  enter_in_a_cells_text_height_gives_the_keyboard_back_to_the_sheet.
-Then commit, land, report.
-REPLAY r63-b391 (vibex8, 14:47): 34/60. Staged takes: vibex8 ~/tmp/psui/scen391 (live's B391/B392 + 22 q2326), script
-/root/psui-scratch/resp/r66.sh (r65 + --scenarios scen391), `r66 10 <list>`; diffs tool ~/tmp/psui/diffs.py. 12 takes
-whose first diff was live's remembered values (Fillet radius, Chamfer type, Delete face Leave open) re-seeded with
-"remembered" (seed.py) and re-running: task bnul7h804 → ~/tmp/psui/r63-b391s/score.log (list-b391s). Read it next.
-dm392 (dimension edit) all matched. Open from it: msr391-loft-noguides (live Section view… on the conical loft side, also
-Curve/surface analysis; wait for live's full MENU-SELECT-SECTION-RULES after its B395); cl218-suppress-frame now differs
-only by the two disabled rows (the lead's ruling, live has them on); vw391-named-view s14 (live drag 43° vs 0.57°/px:
-REQUESTS VW391-NAMED-VIEW-DRAG-RETAKE 14:52); cell217-height-1/-mm s13 (table position after a height change);
-tg219-reedit-sketch-off s21 parked (one take, chip click); ex220-arrow-nudge, wr212-presel s3 as before.
-NEXT after the replay: qa run-1108 rows (TICKETS 8c67b316ed): MEASURE-PANEL-372 (msp372 x8: X/Y/Z delta signs, chip x,
-pick names), MENUS-364-375 (cm375 x3, fl364 x4), FOCUS-AND-KEYS-365-374 (ks374-idle-letters opens the S toolbar, focus,
-hs373 selection); VARIABLE-STUDIO-UNDO-214 gains vi145 x7.
+## RESUME HERE: NOW-76 (12-06 15:55)
+QUEUED 190a7ad5 (4 commits; lead reports): run-2326 fixes + Frame linked-doc rows (lead ruling); B391 fixes (sketch-line
+Select rows, Tag keeps Part to add, VS rename title / Edit reference drilled, cell height Enter); Fillet failing on one
+edge sets faulty ["entities"] (detail.rs fillet; test features_c a_too_big_fillet_on_one_edge_blames_its_field); Measure
+treats Reference::Implicit (edge point) as a connector: reads vertex -> point (measure.rs measure_picks + test); state
+dump: suppressed before rolled-back (fl364-rolled-suppress); app ui_script.rs: key step before any pointer step moves the
+pointer to live_from() (ks374-idle-letters); 12 B391 scenarios seeded with "remembered" (seed.py).
+LOCAL in worktree psui, UNCOMMITTED, untested (test on vibex9, then commit + land):
+- mod.rs row menu: faces selected in graphics -> "Add appearance to {n+1} selections…" (cm375-row-face-sel s5).
+- mod.rs multi-select menu: Hide other / all sketches also when the studio has other sketches (other_sketches; live
+  fl364-row-ctrl-two s3; mod-click-toggle / rclick-other-selected have one sketch only).
+- ui_script.rs unlabelled_input_focused: folder_renaming input counts (fl364-folder-rename s11).
+- feature_dialog.rs query_field_error(id, refs): field_error or a blamed entry under Error; used by the query render
+  (error/tip) and ui_state "state" (msr391-torus s3).
+REPLAY r63-q1108v (vibex8, r65 10 q1108v; list = run-1108 49 takes + 14 verify): 45/63. Open from it:
+- vi145-vs-chain s24: Insert Variable Studio drilled into VS2 lists its own vars (depth, width) THEN those it inherits
+  from its insert of VS1 (count, height); ours own only. variable_insert.rs ~158 (drilled listing). Doing next.
+- msp372 chip-x, -chip-x-second, -close-x, -order-swap s8, -unit-swap s8: scenarios lack the × / unit steps (out of band):
+  REQUESTS MSP372-CHIP-X-STEPS 15:04. msp372-type-swap/-pick-then-open/-reclick-drop: Max dist ties between symmetric
+  corner pairs (live picks the (0,0)-(40,30) diagonal, ours the other); no rule derivable, left open.
+- tg219-switch-purpose s14: live lights Extrude 1 (Part 1 in re-activated Part to add); ours not (behaviors.rs
+  related_features tag_pick rule from tg166-form-part). Needs "picked in this activation" tracking; open.
+- fl364-folder-drag-out s11: live lists the main menu while Expand ▸ hovered (elsewhere live lists the submenu): artefact.
+- asm371-chip-x-repick s8, ud365-undo-in-sketch-after-ok-feature s30 (focus field/none), er391-rollback-above s20
+  (tooltip "Fillet 1" ours null): not looked at yet.
+- ks374, hs373, fl364-rolled-suppress, er391 x6, vi214/cell217/msr391-sketch-line verify takes: match now.
+REPLAY r63-b391 (14:47) 34/60 + b391s seeded 4/12 (rest fixed by the Fillet change). Open from B391: msr391-loft-noguides
+(live: Section view… on a loft side between flat profiles; behaviours "Face menus (psui MENU-SELECT-SECTION-RULES)"
+54146: not on chamfer cone, fillet torus, sweep side, extruded spline face; implement: Section view by planarity);
+cl218-suppress-frame differs by the ruled disabled rows; vw391-named-view (REQUESTS 14:52); cell217-height-1/-mm s13;
+tg219-reedit-sketch-off s21, ex220-arrow-nudge, wr212-presel s3.
 Older open: sv382-ctrl-toggle s15, text23-hover-select s33, text23-off-face, ROW-MENU-APPEARANCE-MIXED P3, S-TOOLBAR-POINTER
 retake; q6a/q6b rerun, fa143-r-neg s5, core's cap-face sketch origin.
 Open:
