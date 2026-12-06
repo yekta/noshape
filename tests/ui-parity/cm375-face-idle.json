@@ -1,0 +1,60 @@
+{
+ "name": "cm375-face-idle",
+ "about": "block: nothing selected: right-click the top face (rows and order; the face selected by the right-click?); Escape. Live: Right-clicking the top face with nothing selected opens a 38-row menu and does not select the face (selection stays 0). Rows in order: Edit Extrude 1\u2026, Edit Sketch 1\u2026, Show dimensions, Show dependencies of Extrude 1\u2026 | New sketch\u2026, Offset plane\u2026, Extrude\u2026, Revolve\u2026 | Hide Part 1, Isolate\u2026, Make transparent\u2026, Section view\u2026 | Copy Part 1 | Create Drawing of Part 1\u2026, Export as DXF/DWG\u2026, Export\u2026 | Where used for Part 1\u2026 | Select \u25b8, Select other\u2026 | Add comment | Zoom to fit, Zoom to selection, View normal to | Delete Part 1\u2026, Delete Extrude 1 | Assign material for Part 1\u2026, Edit appearance for Part 1\u2026, Add appearance to face\u2026",
+ "area": "part-studio",
+ "source": "live: right-click menus 12-06 (batch 375)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

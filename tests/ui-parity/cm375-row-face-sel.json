@@ -1,0 +1,71 @@
+{
+ "name": "cm375-row-face-sel",
+ "about": "block: the top face selected: right-click the Extrude 1 row (row menu; face selection kept?); Escape. Live: With the top face selected, right-clicking the Extrude 1 row keeps the face selected. The row menu gains Section view\u2026 (before Suppress) and Clear selection, and Add appearance to 2 selections\u2026 replaces Add appearance to feature\u2026.",
+ "area": "part-studio",
+ "source": "live: right-click menus 12-06 (batch 375)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "name": "cm375-row-idle",
+ "about": "block: nothing selected: right-click the Extrude 1 row; Escape. Live: Right-clicking the Extrude 1 row with nothing selected: Rename | Edit\u2026, Edit Sketch 1\u2026, Show dimensions | Add selection to folder\u2026 | Suppress, Dynamic suppression \u25b8 | Add comment | Zoom to selection | Show dependencies\u2026 | Add appearance to feature\u2026 | Delete. The selection stays 0.",
+ "area": "part-studio",
+ "source": "live: right-click menus 12-06 (batch 375)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
