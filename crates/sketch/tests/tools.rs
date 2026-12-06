@@ -586,6 +586,26 @@ fn closed_fit_spline_is_smooth_at_the_seam() {
 /// interior knots 0.3425, 0.6367), and a closed one is periodic (live's
 /// closed spline extruded 10 mm: 19782.85 mm³, a 1978.285 mm² profile);
 /// with no end derivatives the ends are natural (live 1861).
+/// Live om190-offset-spline: a spline offset 5 mm is a 39-pole cubic through the true offset at its Greville points
+/// (its spans halved where they stray), the source unmoved.
+#[test]
+fn a_spline_offset_is_lives_many_pole_copy() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let mut sk = Sketch::new();
+    let s = sk.add_fit_spline(&[mm(0.0, 0.0), mm(30.0148, 20.2393), mm(60.0296, 0.0)]).unwrap();
+    let res = sk.offset(&[s], -0.005).unwrap();
+    let copy = res.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::BSpline)).expect("a spline copy");
+    let Some(Geometry::BSpline { control, .. }) = sk.entity(copy).map(|e| e.geometry.clone()) else { panic!() };
+    let poles: Vec<DVec2> = control.iter().map(|p| sk.point(*p).unwrap() * 1e3).collect();
+    assert_eq!(poles.len(), 39, "{poles:?}");
+    for (i, live) in [(0, v(3.5556, -3.5153)), (1, v(4.8063, -2.2504)), (2, v(7.2894, 0.2611)), (19, v(30.0148, 15.2398)), (38, v(56.474, -3.5153))] {
+        assert!(poles[i].distance(live) < 2e-4, "pole {i}: {} live {live}", poles[i]);
+    }
+    let Some(Geometry::FitSpline { points, .. }) = sk.entity(s).map(|e| e.geometry.clone()) else { panic!() };
+    let end = sk.point(points[2]).unwrap();
+    assert!(end.distance(mm(60.0296, 0.0)) < 1e-9, "the source unmoved: {end}");
+}
+
 #[test]
 fn fit_splines_are_centripetal_and_closed_ones_periodic() {
     let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);

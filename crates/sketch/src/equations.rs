@@ -284,9 +284,9 @@ fn greville(n: &Nurbs) -> Vec<f64> {
 }
 
 /// The (copy, master) parameter fractions at which an offset copy `cc` meets the master `mc`'s offset by `side * r`,
-/// for the copy's `params`: equal chord-length fractions of the master's offset polyline, so the pairs don't depend
-/// on the solve's history; a reversed copy runs the master backwards.
-fn offset_pairs(mc: &crate::Curve2, cc: &crate::Curve2, params: &[f64], side: f64, r: f64) -> Vec<(f64, f64)> {
+/// for the copy's `params`: the same parameter `by_param`, else equal chord-length fractions of the master's offset
+/// polyline, so the pairs don't depend on the solve's history; a reversed copy runs the master backwards.
+fn offset_pairs(mc: &crate::Curve2, cc: &crate::Curve2, params: &[f64], side: f64, r: f64, by_param: bool) -> Vec<(f64, f64)> {
     const N: usize = 160;
     let (t0, t1) = mc.domain();
     let pts: Vec<glam::DVec2> = (0..=N).map(|i| {
@@ -299,6 +299,9 @@ fn offset_pairs(mc: &crate::Curve2, cc: &crate::Curve2, params: &[f64], side: f6
     }
     let total = len[N].max(1e-300);
     let t_at = |f: f64| {
+        if by_param {
+            return f;
+        }
         let s = f * total;
         let i = len.partition_point(|l| *l < s).clamp(1, N);
         let w = ((s - len[i - 1]) / (len[i] - len[i - 1]).max(1e-300)).clamp(0.0, 1.0);
@@ -318,12 +321,12 @@ impl Sketch {
     /// the master now bends, and the points coincident with its ends follow. Newton then starts next to the answer
     /// however far the master moved. Returns what moved, with its geometry before.
     pub(crate) fn place_spline_offsets(&mut self) -> Vec<(EntityId, Geometry)> {
-        let offsets: Vec<(EntityId, EntityId, EntityId, f64)> = self.constraints().filter_map(|c| match c.kind {
-            ConstraintKind::Offset { reference, curve, master, side, .. } => Some((reference, curve, master, side)),
+        let offsets: Vec<(EntityId, EntityId, EntityId, f64, bool)> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Offset { reference, curve, master, side, by_param, .. } => Some((reference, curve, master, side, by_param)),
             _ => None,
         }).collect();
         let mut moved: Vec<(EntityId, Geometry)> = Vec::new();
-        for (reference, curve, master, side) in offsets {
+        for (reference, curve, master, side, by_param) in offsets {
             if !matches!(self.kind(master), Some(EntityKind::BSpline | EntityKind::FitSpline)) {
                 continue;
             }
@@ -339,7 +342,7 @@ impl Sketch {
             let (t0, t1) = mc.domain();
             let at = |t: f64| mc.ders(t0 + (t1 - t0) * t.clamp(0.0, 1.0));
             let tol = (mc.size() + r) * 2e-4;
-            let off = offset_pairs(&mc, &cc, &params, side, r).into_iter().zip(&params).any(|((_, t), &u)| {
+            let off = offset_pairs(&mc, &cc, &params, side, r, by_param).into_iter().zip(&params).any(|((_, t), &u)| {
                 let [p, d1, _] = at(t);
                 let n = d1.normalize_or_zero().perp();
                 (cc.point(u) - (p + n * (side * r))).dot(n).abs() > tol
@@ -348,15 +351,21 @@ impl Sketch {
                 continue;
             }
             const N: usize = 160;
-            let rev = offset_pairs(&mc, &cc, &[g[0]], side, r)[0].1 > 0.5;
-            let mut pts: Vec<glam::DVec2> = (0..=N).map(|i| {
-                let [p, d1, _] = at(i as f64 / N as f64);
+            let rev = offset_pairs(&mc, &cc, &[g[0]], side, r, by_param)[0].1 > 0.5;
+            let offset_at = |t: f64| {
+                let [p, d1, _] = at(t);
                 p + d1.normalize_or_zero().perp() * (side * r)
-            }).collect();
-            if rev {
-                pts.reverse();
-            }
-            let Some(fit) = Nurbs::fit_least_squares(&pts, control.len()) else { continue };
+            };
+            let fit = if by_param {
+                crate::tools::interpolate_at_greville(&template.knots[3..template.knots.len() - 3], &|u| offset_at(if rev { 1.0 - u } else { u }))
+            } else {
+                let mut pts: Vec<glam::DVec2> = (0..=N).map(|i| offset_at(i as f64 / N as f64)).collect();
+                if rev {
+                    pts.reverse();
+                }
+                Nurbs::fit_least_squares(&pts, control.len())
+            };
+            let Some(fit) = fit else { continue };
             if fit.ctrl.len() != control.len() || fit.degree != 3 {
                 continue;
             }
@@ -397,6 +406,43 @@ fn offset_num(kind: &EqKind, x: &[f64]) -> f64 {
     let dir = d1.normalize_or_zero();
     let q = c.point(at(&c, u)) - (p + dir.perp() * (side * r));
     [q.x, q.y, q.dot(dir)][comp as usize]
+}
+
+/// `offset_num` with its gradient: numeric in the radius and the master, exact in a polynomial copy's poles (the
+/// copy's point is linear in them, and only a span's four poles move it). None for a rational or fit copy.
+fn offset_num_grad(kind: &EqKind, x: &[f64], g: &mut [f64]) -> Option<f64> {
+    let EqKind::OffsetNum { comp, master, copy: SplineArg::Ctrl(tpl), u, t, arc_rad, .. } = kind else { return None };
+    if tpl.weights.is_some() || tpl.degree != 3 {
+        return None;
+    }
+    let nc = 2 * tpl.ctrl.len();
+    let k = x.len().checked_sub(nc)?;
+    let f0 = offset_num(kind, x);
+    let mut xx: SmallVec<[f64; 32]> = SmallVec::from_slice(x);
+    for i in 0..k {
+        let h = 1e-7 * x[i].abs().max(1e-3);
+        xx[i] = x[i] + h;
+        let fp = offset_num(kind, &xx);
+        xx[i] = x[i] - h;
+        let fm = offset_num(kind, &xx);
+        xx[i] = x[i];
+        g[i] = (fp - fm) / (2.0 * h);
+    }
+    g[k..].iter_mut().for_each(|v| *v = 0.0);
+    let (r_len, nm) = (if *arc_rad { 4 } else { 1 }, master.arity());
+    let m = master.curve(&x[r_len..r_len + nm])?;
+    let (ma, mb) = m.domain();
+    let dir = m.eval_ders(ma + (mb - ma) * t.clamp(0.0, 1.0))[1].normalize_or_zero();
+    let (a, b) = tpl.domain();
+    let uu = a + (b - a) * u.clamp(0.0, 1.0);
+    let span = tpl.find_span(uu);
+    let w = [[1.0, 0.0, dir.x], [0.0, 1.0, dir.y]];
+    for (j, nj) in tpl.basis_ders3(span, uu, 0)[0].iter().enumerate() {
+        let p = span - 3 + j;
+        g[k + 2 * p] = nj * w[0][*comp as usize];
+        g[k + 2 * p + 1] = nj * w[1][*comp as usize];
+    }
+    Some(f0)
 }
 
 #[derive(Clone, Debug)]
@@ -1030,7 +1076,7 @@ impl Eq {
         match &self.kind {
             EqKind::FitContact { which, arc, ends } => return fit_contact(x, *which, *arc, *ends, Some(g)),
             EqKind::SplinePoint { comp, curve } => return spline_point_eval(curve, *comp as usize, x, Some(g)),
-            EqKind::OffsetNum { .. } => return self.numeric_grad(x, g),
+            EqKind::OffsetNum { .. } => return offset_num_grad(&self.kind, x, g).unwrap_or_else(|| self.numeric_grad(x, g)),
             EqKind::FitPoint { comp, ends } => {
                 g.iter_mut().for_each(|v| *v = 0.0);
                 let c = *comp as usize;
@@ -1666,7 +1712,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
     }
 
     /// Onshape's OFFSET: `curve` at the radius of `reference` from `master`.
-    fn offset(&mut self, reference: EntityId, curve: EntityId, master: EntityId, side: f64) -> R {
+    fn offset(&mut self, reference: EntityId, curve: EntityId, master: EntityId, side: f64, by_param: bool) -> R {
         let d = self.radius(reference)?;
         match (self.kind(curve)?, self.kind(master)?) {
             (EntityKind::Line, EntityKind::Line) => {
@@ -1699,15 +1745,15 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 }
                 Ok(())
             }
-            (EntityKind::BSpline | EntityKind::FitSpline, EntityKind::BSpline | EntityKind::FitSpline) => self.spline_offset(d, reference, curve, master, side),
+            (EntityKind::BSpline | EntityKind::FitSpline, EntityKind::BSpline | EntityKind::FitSpline) => self.spline_offset(d, reference, curve, master, side, by_param),
             (kc, km) => Err(format!("offset not supported between {kc:?} and {km:?}")),
         }
     }
 
     /// A spline `curve` offset from spline `master` by `d` on `side`: the copy's points at its Greville parameters
-    /// follow the master's offset points as far along the offset (the Offset tool fits its copies by chord length);
+    /// follow the master's offset points at the same parameter `by_param`, else as far along the offset;
     /// next to its ends only along it, the end directions being the slot caps' tangency.
-    fn spline_offset(&mut self, d: Rad, reference: EntityId, curve: EntityId, master: EntityId, side: f64) -> R {
+    fn spline_offset(&mut self, d: Rad, reference: EntityId, curve: EntityId, master: EntityId, side: f64, by_param: bool) -> R {
         let arg = |b: &Self, id: EntityId| -> Result<(SplineArg, SmallVec<[u32; 8]>), String> {
             let pts = b.spline_points(id)?;
             let mut inp: SmallVec<[u32; 8]> = SmallVec::new();
@@ -1743,7 +1789,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
             Some(crate::Curve2::Arc { radius, .. } | crate::Curve2::Circle { radius, .. }) => radius,
             _ => return Err(format!("{reference} is not a circle or arc")),
         };
-        for (i, (u, t)) in offset_pairs(&mc, &cc, &params, side, r).into_iter().enumerate() {
+        for (i, (u, t)) in offset_pairs(&mc, &cc, &params, side, r, by_param).into_iter().enumerate() {
             let comps: &[u8] = if m > 3 && (i == 1 || i == m - 2) { &[2] } else { &[0, 1] };
             for &comp in comps {
                 self.push(EqKind::OffsetNum { comp, master: ma.clone(), copy: ca.clone(), u, t, side, arc_rad }, inputs.clone());
@@ -2006,7 +2052,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 }
             }
             K::Tangent { a, b } => self.tangent(*a, *b, c),
-            K::Offset { reference, curve, master, side, .. } => self.offset(*reference, *curve, *master, *side),
+            K::Offset { reference, curve, master, side, by_param, .. } => self.offset(*reference, *curve, *master, *side, *by_param),
             K::OffsetPair { source, copy, master_source, master_copy, side } => self.offset_pair(*source, *copy, *master_source, *master_copy, *side, c),
             K::Equal { a, b } => {
                 let (ka, kb) = (self.kind(*a)?, self.kind(*b)?);

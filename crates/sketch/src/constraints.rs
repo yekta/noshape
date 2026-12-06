@@ -70,8 +70,17 @@ pub enum ConstraintKind {
     /// slot: the end cap around the centerline's end). A line is parallel to
     /// a master line at that distance on `side` (+1 left of the master's
     /// direction, −1 right); a circle or arc is centred on a master point
-    /// with that radius.
-    Offset { reference: EntityId, curve: EntityId, master_ref: EntityId, master: EntityId, side: f64 },
+    /// with that radius. A spline copy made `by_param` (live's) meets the master's offset at its Greville points at
+    /// the same parameter; older copies there at equal chord-length fractions.
+    Offset {
+        reference: EntityId,
+        curve: EntityId,
+        master_ref: EntityId,
+        master: EntityId,
+        side: f64,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        by_param: bool,
+    },
     /// The sketch Offset tool's link (live's OFFSET: localMaster / localOffset
     /// = the first source / copy pair, localSecond / localSecondOffset = this
     /// pair): `copy` lies as far from `source` as `master_copy` from

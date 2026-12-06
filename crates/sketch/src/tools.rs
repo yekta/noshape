@@ -1423,7 +1423,7 @@ impl Sketch {
                         None => Off::Fit { pts: self.offset_samples(&c, fwd, d) },
                     },
                 },
-                _ => match fit_offset(&c, fwd, d) {
+                _ => match greville_offset(&c, &e.geometry, fwd, d).or_else(|| fit_offset(&c, fwd, d)) {
                     Some(n) => Off::Spline { n },
                     None => Off::Fit { pts: self.offset_samples(&c, fwd, d) },
                 },
@@ -1797,6 +1797,76 @@ fn conic_offset(c: &Curve2, fwd: bool, d: f64) -> Option<(DVec2, DVec2, DVec2, f
         return None;
     }
     Some(if fwd { (s, ctrl, e, rho) } else { (e, ctrl, s, rho) })
+}
+
+/// Offset of an open spline as live builds it (live om190-offset-spline, om204-slot-spline: its poles to 1e-4 mm): a
+/// clamped cubic over the source's parameter through the true offset at its Greville points, its spans halved till it
+/// keeps within 8e-8 m of the offset (512 spans at most). Returned in traversal order.
+fn greville_offset(c: &Curve2, g: &Geometry, fwd: bool, d: f64) -> Option<Nurbs> {
+    const TOL: f64 = 8e-8;
+    const MAX_SPANS: usize = 512;
+    if !matches!(g, Geometry::BSpline { .. } | Geometry::FitSpline { .. }) || c.is_periodic() {
+        return None;
+    }
+    let (a, b) = c.domain();
+    let off = |u: f64| -> DVec2 {
+        let der = c.ders(a + (b - a) * u);
+        der[0] + der[1].normalize_or_zero().perp() * d * if fwd { 1.0 } else { -1.0 }
+    };
+    let mut breaks = vec![0.0, 1.0];
+    loop {
+        let fit = interpolate_at_greville(&breaks, &off)?;
+        let strays: Vec<bool> = breaks
+            .windows(2)
+            .map(|w| (1..16).any(|i| {
+                let u = w[0] + (w[1] - w[0]) * f64::from(i) / 16.0;
+                fit.point(u).distance(off(u)) > TOL
+            }))
+            .collect();
+        if !strays.contains(&true) || breaks.len() > MAX_SPANS {
+            return Some(if fwd { fit } else { reversed(fit) });
+        }
+        let mut next = Vec::with_capacity(breaks.len() * 2);
+        for (w, s) in breaks.windows(2).zip(&strays) {
+            next.push(w[0]);
+            if *s {
+                next.push(0.5 * (w[0] + w[1]));
+            }
+        }
+        next.push(1.0);
+        breaks = next;
+    }
+}
+
+/// The clamped cubic on `breaks` (0..1) through `f` at its Greville points.
+pub(crate) fn interpolate_at_greville(breaks: &[f64], f: &dyn Fn(f64) -> DVec2) -> Option<Nurbs> {
+    let knots: Vec<f64> = [0.0; 3].into_iter().chain(breaks.iter().copied()).chain([1.0; 3]).collect();
+    let n = knots.len() - 4;
+    let mut fit = Nurbs { degree: 3, knots, ctrl: vec![DVec2::ZERO; n], weights: None };
+    let mut m = nalgebra::DMatrix::<f64>::zeros(n, n);
+    let mut rhs = nalgebra::DMatrix::<f64>::zeros(n, 2);
+    for i in 0..n {
+        let u = (fit.knots[i + 1] + fit.knots[i + 2] + fit.knots[i + 3]) / 3.0;
+        if i == n - 1 {
+            m[(i, i)] = 1.0;
+        } else {
+            let span = fit.find_span(u);
+            for (j, v) in fit.basis_ders(span, u, 0)[0].iter().enumerate() {
+                m[(i, span - 3 + j)] = *v;
+            }
+        }
+        let p = f(u);
+        (rhs[(i, 0)], rhs[(i, 1)]) = (p.x, p.y);
+    }
+    let x = m.lu().solve(&rhs)?;
+    fit.ctrl = (0..n).map(|i| DVec2::new(x[(i, 0)], x[(i, 1)])).collect();
+    Some(fit)
+}
+
+fn reversed(mut n: Nurbs) -> Nurbs {
+    n.ctrl.reverse();
+    n.knots = n.knots.iter().rev().map(|k| 1.0 - k).collect();
+    n
 }
 
 /// Offset of an open curve as a least-squares cubic B-spline with as few

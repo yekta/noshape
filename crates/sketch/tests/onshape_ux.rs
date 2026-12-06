@@ -230,6 +230,15 @@ fn a_slot_on_a_spline_wraps_it() {
     assert_eq!(sk.regions().len(), 1);
 }
 
+/// A slot saved before its spline sides were live's copies reads with `by_param` off (its sides pair by chord length).
+#[test]
+fn an_older_slot_offset_reads_without_by_param() {
+    let k = ConstraintKind::Offset { reference: EntityId(1), curve: EntityId(2), master_ref: EntityId(3), master: EntityId(4), side: 1.0, by_param: false };
+    let json = serde_json::to_string(&k).unwrap();
+    assert!(!json.contains("by_param"), "{json}");
+    assert_eq!(serde_json::from_str::<ConstraintKind>(&json).unwrap(), k);
+}
+
 /// Users type big changes: a slot on a spline follows its spline's points moved 6-30 mm in one step (an end 15 mm),
 /// an end dragged 15 mm in one step, and a typed dimension that moves a point 10 mm.
 #[test]

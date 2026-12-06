@@ -24,6 +24,9 @@ pub(crate) type SparseRow = SmallVec<[(u32, f64); 8]>;
 
 const RANK_TOL: f64 = 1e-8;
 const FREE_TOL: f64 = 1e-6;
+/// A row the sparse pass has reduced below this is dependent: without column pivoting its rotations leave ~1e-7 of
+/// a dependent row (two 43-pole slot sides on a spline), while an independent row keeps a remainder near 1.
+const SPARSE_RESIDUAL_TOL: f64 = 1e-6;
 
 /// Components with more unknowns than this use the sparse analysis.
 const DENSE_LIMIT: usize = 150;
@@ -95,8 +98,11 @@ pub(crate) fn analyze_sparse(rows: &[SparseRow], n: usize, queries: &[SparseRow]
             }
             match &mut r[j] {
                 None => {
-                    // trim leading zeros and store
                     let off = j - a_start;
+                    if a[off..].iter().map(|v| v * v).sum::<f64>() < SPARSE_RESIDUAL_TOL * SPARSE_RESIDUAL_TOL {
+                        break;
+                    }
+                    // trim leading zeros and store
                     let seg: Vec<f64> = a[off..].to_vec();
                     r[j] = Some((j, seg));
                     placed = true;

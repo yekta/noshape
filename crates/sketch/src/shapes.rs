@@ -413,7 +413,7 @@ impl Sketch {
                     self.c(&mut out, ConstraintKind::Tangent { a: c, b: l });
                 }
                 for (curve, master_ref, master, side) in [(left, end, id, 1.0), (right, end, id, -1.0), (start_cap, end, start, 1.0)] {
-                    self.c(&mut out, ConstraintKind::Offset { reference: end_cap, curve, master_ref, master, side });
+                    self.c(&mut out, ConstraintKind::Offset { reference: end_cap, curve, master_ref, master, side, by_param: false });
                 }
             }
             crate::entities::Geometry::Arc { center, start, end } => {
@@ -446,7 +446,7 @@ impl Sketch {
                     self.c(&mut out, ConstraintKind::Tangent { a, b });
                 }
                 for (curve, master, side) in [(outer, id, 1.0), (inner, id, -1.0), (cap_s, start, 1.0)] {
-                    self.c(&mut out, ConstraintKind::Offset { reference: cap_e, curve, master_ref: end, master, side });
+                    self.c(&mut out, ConstraintKind::Offset { reference: cap_e, curve, master_ref: end, master, side, by_param: false });
                 }
             }
             crate::entities::Geometry::FitSpline { .. } | crate::entities::Geometry::BSpline { .. } => {
@@ -488,7 +488,7 @@ impl Sketch {
                     self.c(&mut out, ConstraintKind::Tangent { a: c, b: l });
                 }
                 for (curve, master, side) in [(left, id, 1.0), (right, id, -1.0), (start_cap, start, 1.0)] {
-                    self.c(&mut out, ConstraintKind::Offset { reference: end_cap, curve, master_ref: end, master, side });
+                    self.c(&mut out, ConstraintKind::Offset { reference: end_cap, curve, master_ref: end, master, side, by_param: true });
                 }
             }
             _ => return Err(SketchError::InvalidGeometry("slots follow lines, arcs and splines".into())),
