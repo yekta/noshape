@@ -98,6 +98,15 @@ fn loft_coaxial_circles_with_turned_seams_is_one_cone() {
     }
 }
 
+/// Live (c2-surf-intro-simple's Loft 1: a circle -> a rectangle -> an ellipse, 4 faces): side faces creased at an inner
+/// section's corners stay one per segment, though they meet smoothly at both end sections.
+#[test]
+fn loft_through_a_square_between_circles_keeps_a_face_per_side() {
+    let circle = |z: f64| make_wire_2d(&Plane::xy().offset(z), &[Segment2d::Circle { center: DVec2::ZERO, radius: 2.0 }]).unwrap();
+    let l = loft(&[circle(0.0), rect_face(&Plane::xy().offset(3.0), 3.0, 3.0), circle(6.0)], &LoftOptions::default()).unwrap();
+    assert_eq!(l.shape.faces().len(), 4);
+}
+
 #[test]
 fn loft_rect_to_circle() {
     let r = rect_face(&Plane::xy(), 4.0, 4.0);

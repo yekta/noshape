@@ -5312,7 +5312,7 @@ static bool path_sections(std::vector<TopoDS_Wire>& wires, const TopoDS_Wire& sp
 // derivatives across a joint match, the joint knots then removed where the surface stays the same. The section edges
 // keep their curves; the side edges between merged faces go, a closed chain keeps one as its seam. `hist`: each
 // merged face Modified to the new one, the inner side edges removed. False: nothing merged (or it didn't work out).
-static bool merge_tangent_sides(const TopoDS_Shape& loft, TopoDS_Shape& result, HHist& hist)
+static bool merge_tangent_sides(const TopoDS_Shape& loft, TopoDS_Shape& result, HHist& hist, bool inner_sections)
 {
   Bnd_Box box;
   BRepBndLib::Add(loft, box);
@@ -5376,8 +5376,14 @@ static bool merge_tangent_sides(const TopoDS_Shape& loft, TopoDS_Shape& result, 
       continue;
     if (std::abs(A.v0 - B.v0) > 1e-12 || std::abs(A.v1 - B.v1) > 1e-12)
       continue;
+    // At the inner sections too, the v knots between without a path (along one they are the fit's): live
+    // c2-surf-intro-simple's Loft 1, a circle -> rectangle -> ellipse, keeps a face per segment, creased at the corners.
+    std::vector<double> at = {A.v0, A.v1};
+    for (int k = 1; inner_sections && k <= A.s->NbVKnots(); ++k)
+      if (const double v = A.s->VKnot(k); v > A.v0 + 1e-9 * (A.v1 - A.v0) && v < A.v1 - 1e-9 * (A.v1 - A.v0))
+        at.push_back(v);
     bool smooth = true;
-    for (const double v : {A.v0, A.v1})
+    for (const double v : at)
     {
       GeomLProp_SLProps pa(A.s, A.u1, v, 1, 1e-12), pb(B.s, B.u0, v, 1, 1e-12);
       smooth = smooth && pa.IsNormalDefined() && pb.IsNormalDefined() && pa.Normal().Angle(pb.Normal()) < 1e-6;
@@ -6471,7 +6477,7 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
       real += s.ShapeType() != TopAbs_VERTEX;
     HHist        mh;
     TopoDS_Shape m;
-    if (!ruled && !closed && !points && (real >= 3 || circles || (counts && !open_wire(wires.front())) || connected || along) && !std::getenv("NOSHAPE_LOFT_NO_MERGE") && merge_tangent_sides(out, m, mh))
+    if (!ruled && !closed && !points && (real >= 3 || circles || (counts && !open_wire(wires.front())) || connected || along) && !std::getenv("NOSHAPE_LOFT_NO_MERGE") && merge_tangent_sides(out, m, mh, !along))
     {
       h   = compose(compound_of(args), h, mh);
       out = m;
