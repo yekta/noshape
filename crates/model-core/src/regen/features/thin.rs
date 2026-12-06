@@ -239,7 +239,19 @@ pub fn has_planeless_part_wall(ev: &EvalCtx, refs: &[Reference]) -> FResult<bool
     if edges.is_empty() {
         return Ok(false);
     }
-    Ok(wires_from(&edges)?.iter().any(|w| w.find_plane(1e-6).ok().flatten().is_none()))
+    // (A straight wire is planeless though OCCT can lend it the plane of a face its edge lies on.)
+    Ok(wires_from(&edges)?.iter().any(|w| straight(w) || w.find_plane(1e-6).ok().flatten().is_none()))
+}
+
+/// Whether a wire's edges all lie on one line.
+fn straight(w: &Shape) -> bool {
+    let lines: Option<Vec<(DVec3, DVec3)>> = w.edges().iter().map(|e| match e.edge_curve() {
+        Ok(k::Curve::Line { origin, direction }) => direction.try_normalize().map(|d| (origin, d)),
+        _ => None,
+    }).collect();
+    let Some(lines) = lines else { return false };
+    let Some(&(o, d)) = lines.first() else { return false };
+    lines.iter().all(|&(p, e)| e.cross(d).length() < 1e-9 && (p - o).cross(d).length() < 1e-9)
 }
 
 fn wire_frame(w: &Shape) -> FResult<PlaneFrame> {

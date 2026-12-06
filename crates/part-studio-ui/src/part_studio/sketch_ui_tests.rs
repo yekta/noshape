@@ -1566,6 +1566,45 @@ fn the_sweep_thin_tab_keeps_the_keyboard_on_its_profiles_field(cx: &mut TestAppC
     assert_eq!((f1["kind"].as_str(), f1["label"].as_str()), profiles, "{f1}");
 }
 
+/// Live sw93-thin s24: a block's front top edge swept Thin along its top right edge, Trim ends on: the warning the dialog
+/// shows stays on the committed row (Failed to find planes to trim to).
+#[gpui::test]
+fn a_thin_sweep_of_a_part_edge_keeps_its_trim_warning_once_committed(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "zz-sweep-thin-warning");
+    let (wall, path, part) = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = &v.context.as_ref().expect("the part").bodies[0];
+        let bb = b.shape.bounding_box(true).unwrap();
+        let edges: Vec<_> = b.shape.edges().iter().map(|e| e.edge_info().unwrap()).collect();
+        let top = |i: &&noshape_kernel::EdgeInfo| (i.start.z - bb.max.z).abs() < 1e-6 && (i.end.z - bb.max.z).abs() < 1e-6;
+        let front = edges.iter().position(|i| top(&i) && (i.start.y - bb.min.y).abs() < 1e-6 && (i.end.y - bb.min.y).abs() < 1e-6).expect("the front top edge");
+        let right = edges.iter().position(|i| top(&i) && (i.start.x - bb.max.x).abs() < 1e-6 && (i.end.x - bb.max.x).abs() < 1e-6).expect("the right top edge");
+        (Reference::Edge((*b.edges[front]).clone()), Reference::Edge((*b.edges[right]).clone()), Reference::Body(b.id.clone()))
+    });
+    view.update(cx, |v, _| v.selection.clear());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("sweep", w, cx))).unwrap();
+    let d = view.update(cx, |v, _| v.edit.as_ref().expect("Sweep").dialog.clone());
+    let fid = cx.update(|cx| d.read(cx).feature.id);
+    cx.update(|cx| d.update(cx, |d, cx| {
+        d.set_value("bodyType", noshape_model::ParamValue::Enum("THIN".into()), cx);
+        d.set_value("wallShape", noshape_model::ParamValue::Query(vec![wall]), cx);
+        d.set_value("path", noshape_model::ParamValue::Query(vec![path]), cx);
+        d.set_value("operationType", noshape_model::ParamValue::Enum("ADD".into()), cx);
+        d.set_value("defaultScope", noshape_model::ParamValue::Bool(false), cx);
+        d.set_value("booleanScope", noshape_model::ParamValue::Query(vec![part]), cx);
+    }));
+    let status = |cx: &gpui_kit::App| view.read(cx).display.feature_state(fid).map(|s| (s.status, s.message.clone()));
+    wait_until(cx, window, |cx| status(cx).is_some_and(|(k, _)| k == noshape_model::display::FeatureStatus::Warning));
+    let warned = cx.update(|cx| status(cx));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.is_none());
+    draw(cx, window);
+    let committed = cx.update(|cx| status(cx));
+    assert_eq!(committed, warned, "the preview's warning on the committed row");
+    let row = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["features"]["rows"].as_array().unwrap().last().unwrap().clone()).unwrap();
+    assert_eq!(row["state"].as_str(), Some("error"), "live's row class: {row}");
+}
+
 /// Live analysis-zebra / -reflection / -connection: a preselected face stays selected while the tool is open; Esc
 /// leaves it selected after Zebra stripes and Reflection, clears it after Connection.
 #[gpui::test]

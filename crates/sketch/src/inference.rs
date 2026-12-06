@@ -668,9 +668,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     let proj_on = |u: DVec2| a + u * d.dot(u);
                     match e.kind() {
                         // (Live2: a chain's fold-back or a collinear continuation gives nothing: no parallel.)
+                        // Square to a horizontal / vertical segment, the H/V hint (live msr397-revolve-spline s13: the
+                        // chain's corner after a vertical stored HORIZONTAL).
                         EntityKind::Line => {
                             let perp = dir.perp();
-                            if near(ang, perp.y.atan2(perp.x)) {
+                            if dir.x.abs() > 1e-9 && dir.y.abs() > 1e-9 && near(ang, perp.y.atan2(perp.x)) {
                                 push(&mut out, InferenceKind::Perpendicular, proj_on(perp), Some(e.id), Some(a), vec![AutoConstraint::PerpendicularTo(e.id)], 2);
                             }
                         }
@@ -899,13 +901,22 @@ mod tests {
         let r = infer(&sk, v(2.05, 3.0), &InferenceContext { woken: vec![le], ..ctx.clone() });
         assert_eq!(r[0].kind, InferenceKind::AlignVertical);
         assert!((r[0].position.x - 2.0).abs() < 1e-12);
-        // line tool: horizontal and perpendicular from an endpoint; square to the chain, Vertical first (live
-        // sketch-line-chain, retaken 11-19)
+        // line tool: horizontal from an endpoint; square to the chain's level segment, Vertical, never Perpendicular to
+        // it (live sketch-line-chain, retaken 11-19)
         let (_, e) = sk.endpoints(l).unwrap();
         let ctx2 = InferenceContext { tool: SketchTool::Line, anchor: Some(v(2.0, 0.0)), anchor_point: Some(e), snap_radius: 0.1, ..Default::default() };
         let r = infer(&sk, v(2.02, 3.0), &ctx2);
         assert_eq!(r[0].kind, InferenceKind::Vertical, "{r:?}");
-        assert!(r.iter().any(|x| x.kind == InferenceKind::Perpendicular));
+        assert!(!r.iter().any(|x| x.kind == InferenceKind::Perpendicular), "{r:?}");
+        // Square to a vertical one, Horizontal (live msr397-revolve-spline s13: (30, 0) -> (20, 0) -> (20, 30) -> (30, 30)).
+        let up = sk.add_line(v(2.0, 0.0), v(2.0, 3.0));
+        let (_, top) = sk.endpoints(up).unwrap();
+        let ctx3 = InferenceContext { anchor: Some(v(2.0, 3.0)), anchor_point: Some(top), ..ctx2.clone() };
+        for y in [3.0 - 1e-7, 3.0, 3.0 + 1e-7] {
+            let r = infer(&sk, v(3.0, y), &ctx3);
+            assert_eq!(r[0].kind, InferenceKind::Horizontal, "{r:?}");
+            assert!(!r.iter().any(|x| x.kind == InferenceKind::Perpendicular), "{r:?}");
+        }
         let r = infer(&sk, v(3.0, 3.0 * 0.01), &ctx2);
         assert!(r.iter().any(|x| x.kind == InferenceKind::Horizontal));
         let k = AutoConstraint::HorizontalLine.to_constraint(EntityId(99), Some(l)).unwrap();
