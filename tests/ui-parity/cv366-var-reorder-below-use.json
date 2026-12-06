@@ -1,0 +1,99 @@
+{
+ "name": "cv366-var-reorder-below-use",
+ "about": "vars (#wall_thickness = 2 mm, #width = 30 mm, Sketch 1, Extrude 1 depth 10): Extrude 1 Depth #width, \u2713; then drag '#width = 30 mm' below Extrude 1: refused, or Extrude 1 errors?. Live: the drag is allowed: '#width = 30 mm' lands below Extrude 1, Extrude 1 goes to error and Part 1 is gone (no parts). Ctrl+Z restores the order and Part 1.",
+ "area": "part-studio",
+ "source": "live: configurations and variables batch 366, 2026-12-06",
+ "start": "vars",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "#width"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "drag",
+   "from": {
+    "feature": "#width = 30 mm"
+   },
+   "to": {
+    "feature": "Extrude 1",
+    "edge": "bottom"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}

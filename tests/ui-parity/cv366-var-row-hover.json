@@ -1,0 +1,43 @@
+{
+ "name": "cv366-var-row-hover",
+ "about": "vars (#wall_thickness = 2 mm, #width = 30 mm, Sketch 1, Extrude 1 depth 10): the pointer on empty space, then resting on the '#width = 30 mm' row 1.5 s (a tooltip?), then on the Extrude 1 row. Live: (pixel diff against base) resting on the '#width = 30 mm' row lights nothing in the graphics and shows no tooltip; resting on Extrude 1 lights the whole part in hover orange (248,192,128), 1153 px.",
+ "area": "part-studio",
+ "source": "live: configurations and variables batch 366, 2026-12-06",
+ "start": "vars",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "#width = 30 mm"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "var"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "extrude"
+  }
+ ]
+}

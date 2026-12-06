@@ -1,0 +1,89 @@
+{
+ "name": "cv366-var-hash-pick",
+ "about": "vars (#wall_thickness = 2 mm, #width = 30 mm, Sketch 1, Extrude 1 depth 10): Extrude 1 Depth: '#w' typed, the suggestion list; Down, Enter (which variable is taken?); the field value; \u2713. Live: '#w' typed in Depth; ArrowDown then Enter fills '#width' (the second suggestion: #wall_thickness sorts first). The first \u2713 click does not close the dialog: Depth now shows the evaluated '30 mm' and Extrude 1 stays open (undo enabled).",
+ "area": "part-studio",
+ "source": "live: configurations and variables batch 366, 2026-12-06",
+ "start": "vars",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "#w"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "list"
+  },
+  {
+   "do": "key",
+   "key": "ArrowDown"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

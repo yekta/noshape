@@ -1,0 +1,53 @@
+{
+ "name": "cv366-var-delete-unused-undo",
+ "about": "vars (#wall_thickness = 2 mm, #width = 30 mm, Sketch 1, Extrude 1 depth 10): right-click '#wall_thickness = 2 mm' (unused), Delete; Ctrl+Z. Live: Delete removes '#wall_thickness = 2 mm' at once (no prompt); Ctrl+Z restores it in place (undo then greyed out, redo enabled).",
+ "area": "part-studio",
+ "source": "live: configurations and variables batch 366, 2026-12-06",
+ "start": "vars",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "#wall_thickness = 2 mm"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}
