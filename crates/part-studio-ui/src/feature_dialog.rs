@@ -800,6 +800,12 @@ impl FeatureDialog {
         item_slice(item).iter().filter(|s| s.is_visible(vals) && !s.hints.has(Hints::ALWAYS_HIDDEN) && matches!(s.kind, ParamKind::Query { .. })).map(|s| format!("{arr}.{index}.{}", s.id)).collect()
     }
 
+    /// The active field just took over from one the edit hid (`refocus_hidden_query`): it stays, filled or not (live
+    /// tg219-switch-purpose s14: Tag back on Form, Part to add active with Part 1 in it).
+    fn took_over_hidden(active: &str, shown_before: &[&'static str]) -> bool {
+        !active.contains('.') && !shown_before.contains(&active)
+    }
+
     fn selection_empty(&self, path: &str) -> bool {
         match self.get_value(path) {
             Some(ParamValue::Array(items)) => items.is_empty(),
@@ -826,7 +832,7 @@ impl FeatureDialog {
             .active_query
             .as_deref()
             .filter(|a| self.spec_for_path(a).is_none_or(|s| !matches!(s.kind, ParamKind::Array { .. })))
-            .is_some_and(|a| self.selection_empty(a) || self.field_error(a).is_some());
+            .is_some_and(|a| self.selection_empty(a) || self.field_error(a).is_some() || Self::took_over_hidden(a, shown_before));
         if keep {
             return;
         }

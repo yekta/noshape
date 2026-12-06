@@ -78,6 +78,7 @@ impl PartStudioView {
         let has_material = body.as_ref().is_some_and(|b| self.studio(cx).and_then(|s| s.part_properties.get(b)).is_some_and(|p| p.material.is_some()));
         let com_shown = body.as_ref().is_some_and(|b| self.ui.com.as_ref().is_some_and(|(c, _)| c == b));
         let creator = target_ref.as_ref().and_then(|r| self.creating_feature(r, cx));
+        let other_sketches = self.display.sketches.iter().any(|s| Some(s.feature) != creator);
         let studio = self.studio(cx);
         let creator_name = creator.and_then(|id| studio.and_then(|s| s.feature(id)).map(|f| f.name.clone()));
         let sketch_swatch = creator.map(|id| self.sketch_swatch(id, cx));
@@ -395,10 +396,13 @@ impl PartStudioView {
                         this.set_visibility(std::slice::from_ref(&rh), true, cx);
                         this.hover = None;
                     })));
-                    // Live2 nav-feel-1119: Hide other sketches, Hide all sketches, also with no other sketch shown.
-                    m = m
-                        .item(item("Hide other sketches", Box::new(move |this, _, cx| this.hide_sketches(creator, cx))))
-                        .item(item("Hide all sketches", Box::new(|this, _, cx| this.hide_sketches(None, cx))));
+                    // Live2 nav-feel-1119: Hide other sketches, Hide all sketches, also with no other sketch shown; none with
+                    // no other sketch (live msr391-sketch-line-fresh s17, behaviours "absent here").
+                    if other_sketches {
+                        m = m
+                            .item(item("Hide other sketches", Box::new(move |this, _, cx| this.hide_sketches(creator, cx))))
+                            .item(item("Hide all sketches", Box::new(|this, _, cx| this.hide_sketches(None, cx))));
+                    }
                     if k == PickKind::SketchCurve && !at_midpoint {
                         let rc = r.clone();
                         m = m.item(item("Curve/surface analysis…", Box::new(move |this, w, cx| {
@@ -426,13 +430,9 @@ impl PartStudioView {
                             m = m.item(item("Export as DXF/DWG…", Box::new(move |this, w, cx| this.open_cad_export(super::flat_export::CadSource::Sketch(id), w, cx))));
                         }
                     }
-                    // A line's menu has Select other… alone, its midpoint's Select ▸ too and Zoom to fit alone (live2
-                    // nav-feel-1119 L3-line).
-                    m = if k == PickKind::SketchCurve && !at_midpoint {
-                        m.separator().item(item("Select other…", Box::new(|this, _, cx| this.select_other_from_menu(cx))))
-                    } else {
-                        select_menu(m.separator(), &r, k, window, cx)
-                    };
+                    // Select ▸ and Select other…, on a line too, fresh or used (live msr391-sketch-line-fresh s17,
+                    // -used s7); a midpoint's Zoom to fit alone (live2 nav-feel-1119 L3-line).
+                    m = select_menu(m.separator(), &r, k, window, cx);
                     m = m.separator().item(zoom_fit());
                     if !at_midpoint {
                         m = m.item(zoom_sel(&r));

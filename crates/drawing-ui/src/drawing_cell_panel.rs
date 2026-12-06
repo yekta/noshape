@@ -56,6 +56,8 @@ impl DrawingEditor {
                 if let Some(mm) = crate::drawing_note::parse_cell_height(&st.read(cx).value(), this.drawing.units_mm) {
                     this.edit_cell_formats("Text height", std::rc::Rc::new(move |f: &mut CellFormat| f.height = Some(mm)), cx);
                 }
+                // The keyboard goes back to the sheet: Escape then closes the panel (live cell217-height-expr s16).
+                window.focus(&this.focus, cx);
                 let Some(text) = this.cell_panel_height_text() else { return };
                 st.update(cx, |s, cx| s.set_value(text, window, cx));
             });
