@@ -183,6 +183,30 @@ fn fill_tangent_to_four_walls_builds_with_a_warning_as_live() {
     }
 }
 
+/// Live fl91-curvature-front / -tangent-front (qa FILL-ADJACENT-FACE-ERROR): a row of a box's four top edges, Curvature
+/// or Tangency, with only the front wall as its Adjacent faces: the other three edges aren't on it, FILL_SURFACE_FAIL.
+#[test]
+fn a_fill_rows_adjacent_faces_missing_its_edges_fails_as_live() {
+    for continuity in ["G1", "G2"] {
+        let mut s = on_block("shell", |p, r| {
+            p.set("entities", q(face_at(r, TOP)));
+            p.set("thickness", mm(2.0));
+        });
+        let r = s.regen();
+        s.add("fill", |p| {
+            let mut row = ParamValues::default();
+            row.set("entities", edges(&r, &[FRONT_TOP, BACK_TOP, LEFT_TOP, RIGHT_TOP]));
+            row.set("continuity", en(continuity));
+            row.set("adjacentFaces", ParamValue::Query(vec![face_at(&r, SIDES[0])]));
+            p.set("edges", ParamValue::Array(vec![row]));
+        });
+        let r = s.regen();
+        let st = r.display.features.last().unwrap();
+        assert_eq!(st.status, FeatureStatus::Error, "{continuity}: {:?}", st.message);
+        assert!(r.context.bodies.iter().all(|b| b.kind != BodyKind::Surface), "{continuity}: no surface");
+    }
+}
+
 /// Live 1796 (audit FL7): Width control fillets one unbranched chain of edges per part, open or closed, else "Edges
 /// must form single chain per part." (a corner of three edges, two separate edges, all 12); Radius control has no such
 /// rule.

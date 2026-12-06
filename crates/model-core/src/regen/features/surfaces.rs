@@ -327,6 +327,11 @@ pub fn fill(ev: &mut EvalCtx) -> FResult<()> {
         };
         for e in curve_edges(ev, refs)? {
             let adj = adjs.iter().find(|f| f.index_of(&e, ShapeType::Edge).is_some()).or(adjs.first()).cloned();
+            // A part's edge on none of the row's Adjacent faces (live fl91-curvature-front: a box's top edges, the front
+            // wall alone).
+            if adj.as_ref().is_some_and(|f| f.index_of(&e, ShapeType::Edge).is_none()) && edge_face_count(ev, &e) > 0 {
+                return err(crate::regen::custom_features::error_text("FILL_SURFACE_FAIL"));
+            }
             if boundary.iter().any(|b: &k::FillEdge| b.edge.is_same(&e)) {
                 return err("A boundary edge can have only one type of continuity constraint.");
             }
