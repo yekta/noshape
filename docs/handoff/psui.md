@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-06 17:52 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-06 19:41 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,19 +32,39 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-79 (12-06 17:52)
-QUEUED 3aeed632 (folds 37743234: run-2326/B391/run-1108 fixes, run.py app stop; lead reports). Its top commit is the
-run-1449 fixes: tab menus (Feature Studio Where used…), folder order (Document::children_order, move_to_end_of_order),
-empty tab name, zoom-window prompt, Ctrl+click closing a menu, material Escape closes the S toolbar (ps_audit_feel_tests),
-mate chip × keeps ✓ (assembly_mate_dialog clear_slot/touched), chained Variable Studio rows (variables.rs
-passed_on_variables), run.py: GLTF/GLB Compress seed, qa's Split rule (steps_after_split + unowned_selection: no
-selection owner compare after a Split's ✓; sp209-split-twice, TICKETS 39578dcc95), exp377/er387 "remembered" seeds,
-tests/ui-parity/files/uip-block.x_t. First land failed clippy (unused mut, variables.rs 687), fixed and re-queued.
-All q1449 rows done (pl383-rename-dblclick, msr391-torus, cm375, fl364 match on compare). SKETCH-LINE-MENU-391 (qa
-run-1614) is d0c0c0b8df, in this stack. vibex9 target trimmed to 17 GB (disk 64%).
-msr391-loft-noguides: our loft of two coaxial circles is a B-spline (op_loft has no analytic step); live has Section
-view… there but not on a chamfer cone: no rule yet, asked the lead.
-Next: rerun q6a + q6b on vibex9 after the land (r65 10 q6a / q6b), then the older open rows below.
+## RESUME HERE: NOW-80 (12-06 19:41)
+QUEUED 3aeed632 (run-1449 fixes + 37743234 stack; lead reports). msr391-loft-noguides parked on LOFT-ANALYTIC-COAXIAL
+(core, queued 065d51c9): UNPARK once it lands (TICKETS row + replay msr391-loft-noguides).
+RUNNING: r97 = q6a+q6b replay on vibex9 (log /root/psui-scratch/resp/r97.log, output ~/tmp/psui/r63-q6a|q6b on vibex9;
+was waiting for the slot behind qa). Tests b7q4715u3 on vibex8 (part-studio-ui: a_graphics_click_takes_the_keyboard_off,
+the_chrome_matrix_matches_live, mass_face_tab_accepts): started before the later edits; rerun all touched tests.
+B407-B416 replay r98 (vibex8) DONE: 66/102. Takes copied UNTRACKED into worktree psui (list /root/psui-scratch/b407.txt,
+results /root/psui-scratch/b407r/, diffs: python3 /root/psui-scratch/bin/alldiffs.py /root/psui-scratch/b407r <names>).
+DELETE those 204 untracked files (b407.txt names, tests/ui-parity/ and live/) before land.sh: live's commit brings them.
+UNCOMMITTED in worktree psui (untested):
+- material_panel.rs: closed Material picker's text marked "button:Select box activate" (mp410/mp413/un414-mass, 10 takes).
+- Mass focus: behaviors.rs UiState mass_keyboard_left + mass_graphics_selection; mod.rs on_viewport_event sets
+  keyboard_left on press, graphics_selection after Click/BoxSelect; menus.rs tab click + open_mass reset them;
+  ui_script.rs focus rules use them. Test measure_feel_tests a_graphics_click_takes_the_keyboard_off_mass_properties.
+- app-core ui.rs: RichTooltip records the description only when expanded; TipFirstShown global (expand from first
+  show, leaving doesn't reset), start_tip_clock on the tool caret hover (part_studio mod.rs tool_button_group).
+  chrome_feel_tests row "tooltip / expansion counts from the first show" (tt409-short-hover, tb408-hover-caret).
+- mod.rs selection_feature_menu: "Show all sketches" only with another hidden sketch (ms416-related-sketches); hide
+  items need shown sketches, other sketches, or a selected folder row (cp415-feature-menu-two); menu.on_delete_key ->
+  on_delete(DeleteSelection) (ms416-delete-key-two, -with-dependents). os_menu.rs: on_delete field + on_delete_key +
+  on_key_down delete/backspace.
+- Row on_click: a Ctrl+click that closed a menu does nothing (ctrl_press_closed_menu; ms416-ctrl-toggle s12).
+- Face double-click: second click only deselects (dc411-face-click-dbl); sketch_ui_tests
+  a_face_double_clicked_shows_its_features_sketch asserts selection 0 after the second double-click.
+- Paste follow REMOVED (scene sketch_mode.rs paste_follow/move_paste, its test; part_studio sketch.rs absorb +
+  paste_sketch_entities(follow)): live cp415-paste-twice + behaviours 17810/24647/41304: a paste stays put.
+- scene test a_line_pasted_into_another_sketch_keeps_its_horizontal (cp415-dim-line-to-sketch2 s49: ours loses the
+  Horizontal on a paste into Sketch 2; cause not found; if the test passes the loss is in the app path).
+Next: tests (scene --lib paste/copy tests, app-core --lib, part-studio-ui touched tests + list_feel/chrome matrices +
+coverage if menus change), replay the 36 failing B407 takes (lists b407a/b407b on host, r65 on vibex8), commit "psui:
+B407-B416 …", delete the untracked takes, land. Then tt409/411-dialog-field: a feature field's tooltip "Depth: 25 mm"
+50 ms after the pointer arrives (behaviours 54266; feature_dialog.rs field render ~3640): new.
+un414 (11 takes) = recorder gap (menu/panel not recorded), filed in live/REQUESTS.md 19:34; tt409 expand rule asked too.
 Open, no rule from live: ud365 s30 (one take: undo emptying the Sketch plane focuses it), msr391-loft-noguides (Section
 view on a loft of circles, not on a chamfer cone; planarity is not the rule), msp372 Max-dist ties, tg219-switch-purpose.
 REQUESTS MSP372-CHIP-X-STEPS (15:04) for msp372 chip-x / close-x / order-swap / unit-swap.
