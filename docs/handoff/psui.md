@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-05 19:30 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-06 17:52 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,34 +32,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-78 (12-06 17:11)
-QUEUED 37743234 (folds 5d0cd0c6 + 190a7ad5; lead reports): run-2326/B391/run-1108 fixes + 223e0a4200 run.py stops its
-app on TERM/INT/HUP/exit (test_app_stop.py). er387-sketch-ref-gone is core's (f3865696 / 90192df2): don't touch eval.rs.
-REPLAY r63-q1449 DONE (7/33, 407/586; jsons copied to /root/psui-scratch/q1449/; vibex8 release/incremental removed,
-target 9.6 GB). UNCOMMITTED in worktree psui (run-1449 fixes, not landed):
-- app ui_script.rs opens_on_tab: a first-step RIGHT-click on a doc tab doesn't open on it (exp377-asm-tab).
-- app workspace.rs: Feature Studio tab menu "Where used…" after Properties… (open_where_used; tab378-menus-types);
-  move_into(folder) puts the tab last (model-data Document::move_to_end_of_order, also ops ops/document.rs move to
-  folder; tab378-move-into-folder-undo; test folder_tests a_tab_moved_into_a_folder_goes_last_in_it); tab rename Enter
-  on an empty name keeps the field + DocEvent::Error "Tab name cannot be empty." (workspace_tests
-  enter_on_an_empty_tab_name_keeps_the_field).
-- tests/ui-parity/live/tab378-move-drag-undo.json: "edge" removed from the s3 drag (as skasm did for tab46, TICKETS 451).
-- part-studio-ui: ZOOM_WINDOW_PROMPT pub(super), exempt from the 5 s info timeout (vw388-zoom-window; sketch_ui_tests
-  zoom_window_prompt_stays_while_armed); Escape closing the material panel also closes the S mini toolbar
-  (pl383-material-search s15; NO TEST YET: add one beside ps_audit_feel_tests ~1091, open_material_panel + Cancel).
-- app-core os_menu.rs CtrlPressClosedMenu + viewport.rs: a Ctrl+click beside an open menu only closes it on the model
-  unless tool_captures_left (sketch keeps opening there); feel_tests a_click_beside_an_open_context_menu_only_closes_it
-  updated (sv382-ctrl-toggle s15).
-Tests bm1sl5bcn (vibex9: model-data folder test, zoom prompt, app tab rename) were running at 17:11; then run
-part-studio-ui a_click_beside_an_open_context_menu + app-core lib, clippy, commit "psui: …", land.sh.
-Live artefacts filed in live/REQUESTS.md (psui 12-06 16:57): two-blocks template planes hidden (sec384-front-menu,
-sec386-row-pick), sec386-arrow-click/-drag contradictions, fs-tab menus rerecord (Where used), ver381 lost steps +
-version-props modal-cancel, vw388/vw391 right-drag 43°. Also no-change: sec386-add-plane (click on the cut line z=10),
-ver381-delete-branch (live server latency).
-Still to look at from q1449: pl383-rename-dblclick, exp377-format-rows (s3 fields[0] live "Angular deviation (deg)"),
-imp377-parasolid (tab name "uip-block" vs "Assembly 1"), exp377-sketch-dxf (message "… has been imported. Open
-document"), asm371-chip-x-repick (s8 ok disabled), vi145-vs-chain (s24 tables[1].rows[0] height vs depth),
-er387-rollback-above (s1 fields[4] 2 mm vs 5 mm). Helper: python3 /root/psui-scratch/steps.py <take> <n>.
+## RESUME HERE: NOW-79 (12-06 17:52)
+QUEUED 3aeed632 (folds 37743234: run-2326/B391/run-1108 fixes, run.py app stop; lead reports). Its top commit is the
+run-1449 fixes: tab menus (Feature Studio Where used…), folder order (Document::children_order, move_to_end_of_order),
+empty tab name, zoom-window prompt, Ctrl+click closing a menu, material Escape closes the S toolbar (ps_audit_feel_tests),
+mate chip × keeps ✓ (assembly_mate_dialog clear_slot/touched), chained Variable Studio rows (variables.rs
+passed_on_variables), run.py: GLTF/GLB Compress seed, qa's Split rule (steps_after_split + unowned_selection: no
+selection owner compare after a Split's ✓; sp209-split-twice, TICKETS 39578dcc95), exp377/er387 "remembered" seeds,
+tests/ui-parity/files/uip-block.x_t. First land failed clippy (unused mut, variables.rs 687), fixed and re-queued.
+All q1449 rows done (pl383-rename-dblclick, msr391-torus, cm375, fl364 match on compare). SKETCH-LINE-MENU-391 (qa
+run-1614) is d0c0c0b8df, in this stack. vibex9 target trimmed to 17 GB (disk 64%).
+msr391-loft-noguides: our loft of two coaxial circles is a B-spline (op_loft has no analytic step); live has Section
+view… there but not on a chamfer cone: no rule yet, asked the lead.
+Next: rerun q6a + q6b on vibex9 after the land (r65 10 q6a / q6b), then the older open rows below.
 Open, no rule from live: ud365 s30 (one take: undo emptying the Sketch plane focuses it), msr391-loft-noguides (Section
 view on a loft of circles, not on a chamfer cone; planarity is not the rule), msp372 Max-dist ties, tg219-switch-purpose.
 REQUESTS MSP372-CHIP-X-STEPS (15:04) for msp372 chip-x / close-x / order-swap / unit-swap.
