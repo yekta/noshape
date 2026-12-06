@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-76 (12-06 15:55)
+## RESUME HERE: NOW-76 (12-06 15:42)
 QUEUED 190a7ad5 (4 commits; lead reports): run-2326 fixes + Frame linked-doc rows (lead ruling); B391 fixes (sketch-line
 Select rows, Tag keeps Part to add, VS rename title / Edit reference drilled, cell height Enter); Fillet failing on one
 edge sets faulty ["entities"] (detail.rs fillet; test features_c a_too_big_fillet_on_one_edge_blames_its_field); Measure
