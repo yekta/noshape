@@ -568,7 +568,7 @@ fn rows() -> Vec<Row> {
             let after_folder = rows.iter().position(|r| r == "Add selection to folder…").and_then(|k| rows.get(k + 1)).cloned();
             expect((after_folder, rows.iter().any(|r| r == "Clear selection")), (Some("Section view…".to_string()), true), &format!("rows {rows:?}"))
         } },
-        Row { id: "menu / a Tag's row", live: "Rename, Edit…, Add selection to folder…, Hide, Suppress… (live tg216-delete s17)", gap: false, check: |l, cx| {
+        Row { id: "menu / a Tag's row", live: "Rename, Edit…, Add selection to folder…, Hide, Suppress, Dynamic suppression, Show dependencies…, Expand, Collapse, Delete (live tg216-delete s17-18)", gap: false, check: |l, cx| {
             let sketch = l.view.update(cx, |v, cx| v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 1").map(|f| f.id))).expect("Sketch 1");
             cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
             wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
@@ -580,8 +580,10 @@ fn rows() -> Vec<Row> {
             draw(cx, l.window);
             l.right_click(cx, "feature:Tag 1");
             let rows = l.menu(cx);
-            let after_folder = rows.iter().position(|r| r == "Add selection to folder…").and_then(|k| rows.get(k + 1)).cloned();
-            expect(after_folder, Some("Hide".to_string()), &format!("rows {rows:?}"))
+            let after = |name: &str| rows.iter().position(|r| r == name).and_then(|k| rows.get(k + 1)).cloned();
+            let got = (after("Add selection to folder…"), after("Show dependencies…"), after("Expand"), after("Collapse"));
+            let want = (Some("Hide".to_string()), Some("Expand".to_string()), Some("Collapse".to_string()), Some("Delete".to_string()));
+            expect(got, want, &format!("rows {rows:?}"))
         } },
         Row { id: "list / a Tag edited leaves its sketch hidden", live: "Tag 1 on Sketch 1 (hidden by Extrude 1) re-edited: Sketch 1's row stays hidden (live tg166-tag-reedit s32, tg219-frame-reedit-escape s17)", gap: false, check: |l, cx| {
             let sketch = l.view.update(cx, |v, cx| v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 1").map(|f| f.id))).expect("Sketch 1");
@@ -2252,4 +2254,22 @@ fn a_part_row_goes_into_the_section_dialogs_items_field(cx: &mut TestAppContext)
     assert_eq!(state(cx), (1, Some(1)), "Items to exclude active: Part 2 is an item, selected while it is");
     cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.end_section_dialog(true, w, cx))).unwrap();
     assert_eq!(state(cx), (0, None), "✓: the item leaves the selection");
+}
+
+/// Live cl218-delete s15: a Cut list's row menu has no Zoom to selection and no appearance item (Rename, Edit…, Add
+/// selection to folder…, Suppress, Dynamic suppression, Show dependencies…, Delete; Add comment: cloud).
+#[gpui::test]
+fn a_cut_lists_row_menu_has_no_zoom_or_appearance(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[0, 0], [80, 0]] }, { "line": [[0, 40], [60, 40]] }] },
+        { "type": "frame", "name": "Frame 1", "params": { "selections": ["Sketch 1 edges"] } },
+        { "type": "cutlist", "name": "Cut list 1", "params": { "selectAllFrames": true } }
+    ] });
+    let (window, view) = part_studio_from(cx, "list-cut-list-menu", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).has_frames());
+    draw(cx, window);
+    let l = List { window, view };
+    l.right_click(cx, "feature:Cut list 1");
+    let want = ["Rename", "Edit…", "Add selection to folder…", "Suppress", "Dynamic suppression", "Show dependencies…", "Delete"];
+    assert_eq!(l.menu(cx), want.map(String::from).to_vec(), "Cut list 1's menu");
 }

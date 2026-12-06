@@ -628,6 +628,11 @@ impl PartStudioView {
                         cx.notify(); // toolbar lists the studio's features
                     }
                 }
+                // A deleted Variable Studio takes its variables at once (live vi214-tab-delete-confirm s22: Extrude 1
+                // fails right after the Delete tabs box).
+                DocEvent::TabsChanged if noshape_model::variables::element_variables(&this.doc.read(cx).session.doc, this.tab) != this.ui.regen_vars => {
+                    this.schedule_regen(window, cx)
+                }
                 DocEvent::Reloaded => {
                     this.cancel_edit(window, cx);
                     this.drop_gone_selection(cx);
@@ -847,6 +852,7 @@ impl PartStudioView {
         let units = self.doc.read(cx).session.doc.settings.units;
         let config = self.current_config(&studio);
         let doc_vars = noshape_model::variables::element_variables(&self.doc.read(cx).session.doc, self.tab);
+        self.ui.regen_vars = doc_vars.clone();
         let derived: Arc<dyn noshape_model::regen::derived::DerivedProvider> = self.doc.read(cx).derived_provider();
         let derived2 = derived.clone();
         let custom: Arc<dyn noshape_model::custom::CustomFeatureProvider> = self.doc.read(cx).custom_features_lazy();
@@ -7008,6 +7014,7 @@ impl PartStudioView {
         let has_appearance = rc.appearances.contains(&id);
         let is_sketch = rc.sketches.contains(&id);
         let sketch_feature = f.type_id == "sketch";
+        let is_tag = f.type_id == "tag";
         let swatch = self.sketch_swatch(id, cx);
         let has_plane = is_sketch || rc.planes.contains(&id);
         // Live (part-studio/495): the icon's ink starts at x 46, the name at 67.
@@ -7427,7 +7434,9 @@ impl PartStudioView {
         // A Variable's row has no Rename nor Zoom to selection (live var-delete-used-variable s11), a Delete part's no Zoom
         // to selection (live dp59-suppress s8).
         let variable = f.type_id == "assignVariable";
-        let no_zoom = variable || tag || f.type_id == "deleteBodies";
+        // Nor a Cut list's, which has no appearance either (live cl218-delete s15).
+        let cut_list = f.type_id == "cutlist";
+        let no_zoom = variable || tag || cut_list || f.type_id == "deleteBodies";
         // A Derived feature's source studio ("Switch to qa5 src", live "qa5
         // derived" (6)).
         let derived_source: Option<(TabId, String)> = (f.type_id == "importDerived")
@@ -7788,7 +7797,19 @@ impl PartStudioView {
                 cx.notify();
             })));
             m = rolls(m);
-            if is_sketch || makes_faces {
+            // Live (tg216-delete s18): a Tag's row has Expand and Collapse after Show dependencies….
+            if is_tag {
+                let (ve, vc) = (view.clone(), view.clone());
+                m = m.separator().submenu("Expand", window, cx, move |sm, _, _| {
+                    let v = ve.clone();
+                    sm.item(crate::os_menu::OsMenuItem::new("Expand all").on_click(move |_, _, cx| v.update(cx, |this, cx| this.set_all_folders_collapsed(false, cx))))
+                });
+                m = m.submenu("Collapse", window, cx, move |sm, _, _| {
+                    let v = vc.clone();
+                    sm.item(crate::os_menu::OsMenuItem::new("Collapse all").on_click(move |_, _, cx| v.update(cx, |this, cx| this.set_all_folders_collapsed(true, cx))))
+                });
+            }
+            if is_sketch || (makes_faces && !cut_list) {
                 m = appearance(m.separator());
             }
             m.separator().item(delete)
@@ -8918,12 +8939,7 @@ impl Render for PartStudioView {
             .on_action(cx.listener(|this, _: &TransparentSelected, window, cx| this.isolate(behaviors::IsolateMode::Transparent, window, cx)))
             .on_action(cx.listener(|this, _: &HideConstruction, window, cx| this.hide_construction(window, cx)))
             .on_action(cx.listener(|this, _: &ZoomWindow, _, cx| this.toggle_zoom_window(cx)))
-            .on_action(cx.listener(|this, _: &ShortcutToolbar, _, cx| {
-                // Live opens it at the pointer over the graphics only (not over the tab bar or a panel).
-                if (this.edit.is_none() || this.sketch.is_some()) && this.viewport.read(cx).pointer_inside() {
-                    this.toggle_mini_toolbar(cx);
-                }
-            }))
+            .on_action(cx.listener(|this, _: &ShortcutToolbar, window, cx| this.shortcut_toolbar_key(window, cx)))
             .on_action(cx.listener(|this, _: &SelectOther, _, cx| this.select_other(false, cx)))
             .on_action(cx.listener(|this, _: &SelectOtherPrevious, _, cx| this.select_other(true, cx)))
             .on_action(cx.listener(|this, _: &MeasureTool, _, cx| {
@@ -8960,7 +8976,14 @@ impl Render for PartStudioView {
             .on_action(cx.listener(|this, _: &PanRight, _, cx| this.pan_by(150.0, 0.0, cx)))
             .on_action(cx.listener(|this, _: &PanUp, _, cx| this.pan_by(0.0, -150.0, cx)))
             .on_action(cx.listener(|this, _: &PanDown, _, cx| this.pan_by(0.0, 150.0, cx)))
-            .on_action(cx.listener(|this, _: &NewSketch, window, cx| this.start_feature("sketch", window, cx)))
+            .on_action(cx.listener(|this, _: &NewSketch, window, cx| {
+                // Live (pl383-material-search): with the Material dialog open Shift+S opens the shortcut toolbar.
+                if this.ui.material_panel.is_some() {
+                    this.shortcut_toolbar_key(window, cx);
+                } else {
+                    this.start_feature("sketch", window, cx);
+                }
+            }))
             .on_action(cx.listener(|this, _: &SearchTools, window, cx| this.open_palette(window, cx)))
             .on_action(cx.listener(|this, _: &ToggleShortcutHelp, window, cx| this.toggle_shortcut_sheet(window, cx)))
             .on_action(cx.listener(|this, _: &SectionView, window, cx| this.toggle_section(window, cx)))

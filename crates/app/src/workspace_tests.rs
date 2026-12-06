@@ -824,6 +824,9 @@ fn a_pick_in_insert_variable_studio_gives_undo_back(cx: &mut TestAppContext) {
     cx.update(|cx| vi::set_ref(&doc, InsertTarget::Studio(vs2), vs1, Some(r), cx));
     draw(cx, d);
     assert!(undo(cx), "Undo once Variable Studio 1 is picked");
+    // Live vi214-move-down s8: the previewed table is untitled in the host's panel until ✓.
+    let panel = cx.update_window(d, |_, window, cx| cx.new(|cx| noshape_variable_studio_ui::variable_studio::VariableStudioView::new_in_panel(doc.clone(), vs1, vs2, window, cx))).unwrap();
+    assert_eq!(panel.read_with(cx, |p, cx| p.ui_table(cx)["title"].clone()), serde_json::json!(""), "the previewed table's title");
 }
 
 /// Live ver46-branch-tab-merge s24: switching to Main while a tab only the branch has is open opens Main's first tab
