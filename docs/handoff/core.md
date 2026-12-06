@@ -17,10 +17,14 @@
      (OCCT's fixed Gauss read 120.025 for a 120.000 spline). Lead asked: measure matrix A/B before it lands
      (core-scratch/mm/run.sh: psui the_measure_matrix_matches_lives_files with MEASURE_MATRIX_OUT, new vs HEAD~1
      geom.cpp, vibex9 ~/tmp/core/mm-{new,old}; diff in core-scratch/mm/diff.txt).
+ QUEUED 13:5x: ee197bb4 (core-sx): an Intersection of a free-form face is the kernel's exact B-spline (was a 13-sample fit;
+   manualblend Sketch 6's G3 spline now solves: 19/19, MANUALBLEND rows marked fixed-to-verify). update_external rebuilds
+   a BSpline's inner poles when the count changes (ends keep ids).
+ NOW: c2-surf-intro-ruled / -mutualtrim Ruled surface 1 area 6471.22 vs live 6476.97 (sampling ruled out: n 200 = 6471.74);
+   the edge is section Ao0X (live 252.649 mm long): comparing our edge length (state: core-scratch/ha/STATE.md, pre-compaction 4).
  WAITING ON LIVE: split-names-1206 (sp209-split-twice), routing-target-1206 (ours 120.000 vs live 120.0029: live's
    poles), sweep-3dpath-surface-1206 (sweep fit generalization).
- NEXT: P3 sw148-add message (TICKETS SPLIT-SWEEP: Sweep Add changing nothing -> live's "Boolean resulted in no geometry
-   change…"); manualblend Sketch 6; then the parked list below.
+ NEXT: ruled area (above); then the parked list below.
  PARKED: Halter F29 (V corners need native blend faces, 21dea6b448); knifehandle trimmed round (core-kh e6d7c5a270);
    Fillet tool-build speed; native blend faces (core-nb c97b35a5b9); MOVE-FACE-ROTATE-100-NO-ERROR; P3
    REVOLVE-SURFACE-REMEMBERED, TAG-PURPOSE-REMEMBERED; SPEED-CHAMFER-TANGENT-ARC (bool fast path candidate).
