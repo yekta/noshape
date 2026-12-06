@@ -7,45 +7,37 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-06 17:57 RESUME HERE (newest; replaces the 12-06 17:12 block).
-  LANDED: 93050c3e65 = the OLD surf job (22c2129e). Tick parts only after 6e68ed02 lands.
-  QUEUED 6e68ed02 skasm-surf (2 commits; folds 44dd95cb): newer surf (keep-orientation, intersect bubble) + sw210-thin.
-  When green: tick CONSTRAINED-SURFACE-DEVIATION, sw93-chain, SWEEP-210 (intersect, keep-orientation, reverse-chain,
-  thin); remove skasm-surf. If live says region wall outside (REQUESTS 16:04): revert engine test + limit rule to Face.
-  QUEUED 55343e3c skasm-cq (construction), NOT landed at 17:55. When green: remove skasm-cq (+ vibex9 ~/agents/skasm-cq),
-  then skasm-qa: rebase onto origin/main, squash only if clean (diff --stat three dots), Mac tests, land.sh, report.
-  skasm-qa HEAD 462b361b3c (committed; all Mac-green 17:5x: scene sketch_mode 339/339, part-studio-ui part_studio::
-  988 ok). Holds, besides the 16:11 list:
-  - run.py solver_noise_parallel() (SOLVER_NOISE_PARALLEL; committed inside "ring box test says where the turn went":
-    fix the message at squash). Ring box UI test (5 deg first). drop_turned_levels swap. LAST_TEXT_STYLE thread_local.
-  - Spline end derivatives restored after a constraint; scene test now draws as the tools do (line Horizontal, its start
-    and the spline end Horizontal with the Origin, spline start Coincident the Origin): green. App matched in qa6.
-  - cc206 FIX: a circle's constraint glyphs sit LEFT of it at its centre height, tile right edge 10 px off the rim, 1 px
-    #a8b2bb leader to the rim, more glyphs to the right (live cc206 sel/con + of156-fix-dim fix shots, measured by
-    script). glyph_anchor circle = centre - X*r; sketch.rs side_leader branch. Old 45 deg tile covered the rim click ->
-    Shift-click hit the Fix glyph -> selection 0. UI test (now on live's camera 0.275365 mm/px) reproduced, now green.
-  RUNNING: qa7 replay on vibex8 (skasm-scratch/qa7.log; scenarios = qa6 set; built from 894a8d3015 which had a slot
-  change since REVERTED, so ignore its om204 row). Outputs ~/tmp/skasm/uip-qa7: copy json to skasm-scratch/qa7out, then
-  rm -rf that dir by name; also rm ~/tmp/skasm/qa7. Expect cc206, sp202, tf203-ring-type, tx199-bold-stored MATCH.
-  om204-slot-spline s30 (x -7.1113 / -7.11): our slot's post-solve moves the master spline ~2-5 um (its fit points; with
-  the master held the slot constraints can't all be met, spline_offset equations). light:created made it worse (5.4 um),
-  reverted. Live keeps the spline exact and its offset splines have 43 fit points (ours 9/11). PARKED for now.
-  IN PROGRESS us201-construction-dim s72 (+ us189-dim-used, same rule): live places NO dimension for Dimension on a lone
-  used curve, solid or construction (ours adds a LENGTH). Plan: dimension_click, after picks are taken, `if let [e] =
-  ids[..] && !is_point && data.external_refs.contains_key(&e.0) { return redraw }` (picks cleared, no toast); scene test
-  with use_external-like line + external_refs.insert (see model_edge_references_are_hidden... test ~13125). Nothing
-  edited yet.
-  PARKED: om204-offset-conic, om204-slot-spline.
-  NEXT: sw93-twist-flip (manifold check; live shortcoming -> lead), sw93-thin warning.
-  Parked with live requests: tf203-x-type/-y-type-neg, om204-mirror-across, us201-tangent-circle, -copy-paste,
-  -extend-to-used, region thin side (16:04).
-  POLYGON row left: pg164 ipoly drags (parked), pg164-ell-drag-rim / -ell-trim, ea167, dt157-aligned-rect-drag.
-  Gotchas: bg tasks die at 2 h incl. slot wait AND at session end. Never soft-reset onto a newer origin/main without
-  rebasing. pgrep -f loops match themselves. Mac grep: drop "noshape-kernel@" before head. Mac test name filters are
-  substrings: check the test ran. Replay scripts trap + stop Xvfb/app by pid (DECISIONS bb26bfe85b).
-  Worktrees: skasm-cq, skasm-qa, skasm-surf, skasm-handoff, skasm-mac. Mac scripts skasm-scratch/bin/macqa13.sh (scene
-  picks), macqa12.sh (cc206 UI + ring), macqa14.sh (scene sketch_mode + part-studio-ui part_studio::, ~25 min).
-  Live shots for pixel checks: /root/live-scratch/uipshots/<scenario>-<shot>.png.
+- 12-06 19:26 RESUME HERE (newest; replaces the 12-06 17:57 block).
+  cq 55343e3c LANDED (c878f1d541, 18:44); skasm-cq + vibex9 copy removed. Surf 6e68ed02 still queued (when green:
+  tick CONSTRAINED-SURFACE-DEVIATION, sw93-chain, SWEEP-210 intersect/keep-orientation/reverse-chain/thin; rm skasm-surf).
+  skasm-qa REBASED onto origin/main (one conflict in part_studio/mod.rs start_feature preselection: kept our
+  sketch-region filter + main's Tag-on-Form clear) and SQUASHED to 9a442a618c (10 files, +501/-44; diff --stat
+  three dots checked). It holds everything of the 17:57 block plus:
+  - us201-construction-dim/us189-dim-used: dimension_click refuses a lone used (external_refs) non-point curve:
+    redraw, no dim, no toast. Scene test a_lone_used_line_takes_no_dimension (Mac 340/340).
+  - sw93-twist-flip: eval.rs apply_operation: a fuse of solids whose result lacks a tool's bbox (quick box, then
+    exact box) -> "Boolean operation would result in non-manifold body." (OCCT's union returned the block alone).
+    Model test a_twisted_sweep_along_the_parts_flipped_edge_is_non_manifold (model 766 ok, model-core 153 ok).
+  NEXT: Mac run macqa20 (scene sketch_mode + part-studio-ui part_studio:: + model twisted; log
+  skasm-scratch/macqa20.log) was RUNNING; when green: tools/tiers/land.sh from skasm-qa, report QUEUED to the lead.
+  qa7 replay (17:57 set) all 5 match; om204 row void (built with the reverted slot change).
+  sw93-thin s24 (IN PROGRESS, worktree skasm-thin = 9a442a618c + 9df2411ebc UI test): live's row stays flagged
+  (warning THIN_NO_TRIM_PLANES, row class error) after ✓; ours shows that warning in the dialog (s19-23 match) but the
+  committed row is Ok with no message. Lead first agreed an allowance, then I corrected: it is OUR bug, fix to match.
+  - Model returns Warning (features_c test). UI test a_thin_sweep_of_a_part_edge_keeps_its_trim_warning_once_committed
+    (set_value wall/path/ADD, accept_edit) PASSES, so it does not reproduce yet; 9df2411ebc adds defaultScope false +
+    booleanScope part (the app's committed params) - run it next on the Mac (skasm-scratch/bin/macqa19.sh).
+  - App replay (vibex8, scenario dir ~/tmp/skasm/th1, script skasm-scratch/bin/uipr3log.sh = uipr3 + NOSHAPE_UIP_LOGS=1,
+    log in uip-th1/sw93-thin.json.stderr) reproduces. Probes (branch agent/skasm-qa-thinwip, NOT for landing): after ✓
+    display.feature_state = (Ok, None); committed params: THIN, wallShape/path part edges, ADD, trimEnds true,
+    booleanScope part, defaultScope false, thickness 5/0 mm. Caches (memory + store) keep status/message, so look at
+    what differs in the commit's regeneration (has_planeless_part_wall's resolve_curves on the committed refs?).
+  - Clean up: rm -rf vibex8 ~/tmp/skasm/uip-th1 and ~/tmp/skasm/th1 when done.
+  NEXT after: sw93-twist-flip row tick once skasm-qa lands; parked rows as in the 17:57 block (om204-slot-spline,
+  om204-offset-conic, tf203-x-type/-y-type-neg, om204-mirror-across, us201-tangent-circle/-copy-paste/-extend-to-used,
+  pg164 polygon rows).
+  Worktrees: skasm-qa, skasm-thin, skasm-surf, skasm-handoff, skasm-mac. Mac scripts macqa14 (scene+psui ~25 min),
+  macqa18 (model all + model-core lib), macqa19 (thin UI test), macqa20 (pre-land set).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
