@@ -32,21 +32,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-72 (12-06 11:32)
-QUEUED 7db7415b (B373/B375 + text23 press-in-letter; its tg166 seed was wrong: fixed below). LOCAL in worktree psui, not
-landed: a3d855e023 (vi214 Insert pick gives Undo back; dimension palette Esc commits, Deviation/Limits not in the reading;
-Cell panel Font mark; runner: studioOnly opens the Part Studio, tg166 seed tagPurpose FORM, run.py native select in a
-panel unread), 0b8f4d2eac (Tag row menu Hide; Form Tag takes no preselection), + uncommitted: viewport Ctrl press with a
-menu open only closes it outside sketches (sv382-ctrl-toggle; feel test on the Mac, task b3hd6aqk0), eye-part falls back
-to the feature row's eye (ui_script.rs), a Tag's sketches stay hidden while it's edited (edit_uses; list row test).
-Land all once the Mac feel test + list matrix pass (vibex8 bnbo8ofb7) — untracked sv382/pl383/sd385 copies must not go in.
-RUNNING vibex8: r65 10 q2326 (qa's run-2326 rows TAG-216-219, VARIABLE-STUDIO-UNDO-214, DRAWING-217-213,
-PICKS-AND-MENUS-212-220: 34 takes, list ~/tmp/psui/list-q2326.txt; out r63-q2326/score.log).
-Open after b38z (23/29): pl383-material-search (Material open + "Steel": live s toolbar only, ours Shift+S sketch),
-pl383-rename-dblclick (typed "Base" after a part row dblclick: live s toolbar, ours none), text23-hover-select s33
-(selection 1 vs 5), sd385-glyph-parallel (artefact). vi214-tab-delete-confirm s22 (Extrude 1 error right after the VS tab
-delete; ours later?). es233 Section view / line Select ▸: REQUESTS MENU-SELECT-SECTION-RULES. text23-off-face (FACE kind).
-b373 35/37 (ROW-MENU-APPEARANCE-MIXED P3, S-TOOLBAR-POINTER retake). qa verified 345bc8b1d5's 9 rows (999f1e5dc3).
+## RESUME HERE: NOW-72 (12-06 11:56)
+QUEUED 0b0a372f (4 commits; folds 7db7415b): vi214 Insert pick gives Undo back (variable_insert set_ref, UPDATING);
+dimension palette Esc commits (close_palette(cx), no accept arg), Deviation/Limits not in the ui reading; Cell panel Font
+"field:Font"; Tag row Hide (hideable "tag"); Form Tag takes no preselection; a Tag's sketches stay hidden while edited
+(edit_uses: tag first); runner: studioOnly opens the Part Studio (app ui_script opens_on_tab), eye-part falls back to the
+feature row eye, tg166 seed tagPurpose FORM, run.py select_unread for a panel's native select, shown_digit_readouts mm2.
+Reported to the lead. Matrix 144/144, drawing-ui 221 ok, app insert tests ok.
+RUNNING vibex8: bsczza0s2 = r65 10 q2326 (qa run-2326 rows TAG-216-219, VARIABLE-STUDIO-UNDO-214, DRAWING-217-213,
+PICKS-AND-MENUS-212-220; 34 takes; list ~/tmp/psui/list-q2326.txt; out ~/tmp/psui/r63-q2326/score.log). Built before the
+edit_uses/eye fixes: rerun those takes after. Then fix what differs (cell217 height/delete-key, wr212-presel, ex220-arrow-
+nudge, cl218 menus, tg216/219 related rows, vi214-tab-delete-confirm s22 Extrude 1 error right after the VS tab delete).
+Open: sv382-ctrl-toggle s15 (Ctrl+click on a face with the menu open: live closes only; but feel test
+a_click_beside_an_open_context_menu_only_closes_it = live sketch-used-ctrl-multiselect s81 opens a new menu: conflict,
+change reverted; ask live). pl383-material-search (Material open + typed "Steel": live s toolbar only, ours Shift+S
+sketch), pl383-rename-dblclick (typed "Base": live s toolbar, ours none), text23-hover-select s33 (selection 1 vs 5),
+sd385-glyph-parallel (artefact). REQUESTS MENU-SELECT-SECTION-RULES (es233 Section view on loft face, line Select ▸).
+text23-off-face (FACE kind). b373 35/37 (ROW-MENU-APPEARANCE-MIXED P3, S-TOOLBAR-POINTER retake). Untracked dov357/es233
+live/ copies (18) in worktree psui: not on main, harmless.
 Next: q6a/q6b rerun, fa143-r-neg s5, core's "cap-face sketch origin is live picking Mate connector 1".
 Open:
 - (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
