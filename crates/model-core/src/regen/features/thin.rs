@@ -101,7 +101,13 @@ pub fn thin_profiles_sided(ev: &EvalCtx, refs: &[Reference], side: WallSide, by_
                     SourcedEdge { shape: e, source: src }
                 })
                 .collect();
-            let (a, b) = if by_loop_direction && runs_ccw(&w, &sources, p.frame.normal) { (t2, t1) } else { (t1, t2) };
+            // A swept face's or region's Thickness 1 follows the rule of a closed curve's (live sw405-thin-tips: the front
+            // face of a 10 mm block swept along a top edge goes in, its walls meeting; sw405-thin-top: a wall inside the rim).
+            let inward = match &side {
+                WallSide::AlongClosedToo(d) => loop_wall_goes_inward(&w, &p.frame, *d)?,
+                _ => by_loop_direction && runs_ccw(&w, &sources, p.frame.normal),
+            };
+            let (a, b) = if inward { (t2, t1) } else { (t1, t2) };
             out.push(closed_wall(&p.frame, &w, &sources, a, b, p.key.clone())?);
         }
     }
@@ -158,6 +164,17 @@ pub fn thin_profiles_sided(ev: &EvalCtx, refs: &[Reference], side: WallSide, by_
     Ok(out)
 }
 
+/// Whether a face's loop `w` walls in: its direction (counter-clockwise about the face's own normal) × the sweep
+/// direction points inside it.
+fn loop_wall_goes_inward(w: &Shape, frame: &PlaneFrame, d: &dyn Fn(&PlaneFrame, DVec3) -> DVec3) -> FResult<bool> {
+    let e = w.edges().into_iter().next().ok_or_else(|| fe("Failed to thicken swept body, check thickness."))?;
+    let (m, left) = left_of(&e, frame.normal)?;
+    let i = e.edge_info()?;
+    let t = e.tangent_at((i.first_param + i.last_param) * 0.5)?;
+    let ccw = edge_runs_ccw(w, &e, frame.normal) == (e.orientation() != k::Orientation::Reversed);
+    Ok(t.cross(d(frame, m)).dot(if ccw { left } else { -left }) > 0.0)
+}
+
 fn same_edge(a: &Shape, b: &Shape) -> bool {
     match (edge_mid(a), edge_mid(b)) {
         (Some(p), Some(q)) => p.distance(q) < 1e-9 && (a.length().unwrap_or(0.0) - b.length().unwrap_or(0.0)).abs() < 1e-9,
@@ -211,9 +228,12 @@ fn line_frame(w: &Shape, along: &dyn Fn(&PlaneFrame, DVec3) -> DVec3) -> Option<
     Some(PlaneFrame { origin: m, x: t, y: normal.cross(t), normal })
 }
 
-/// Whether a Thin selection has a wall of a part's edges with no plane (a line): Onshape's sweep finds no planes to
-/// trim its ends to (sweep.fs THIN_SWEEP_FAILED_TO_FIND_TRIM_PLANES_WARNING).
+/// Whether a Thin selection has a wall of a part's edges with no plane (a line), or a part's face: Onshape's sweep finds
+/// no planes to trim its ends to (sweep.fs THIN_SWEEP_FAILED_TO_FIND_TRIM_PLANES_WARNING; live sw405-thin-flip, -top).
 pub fn has_planeless_part_wall(ev: &EvalCtx, refs: &[Reference]) -> FResult<bool> {
+    if refs.iter().any(|r| matches!(r, Reference::Face(_))) {
+        return Ok(true);
+    }
     let curve_refs: Vec<Reference> = refs.iter().filter(|r| !matches!(r, Reference::SketchRegion { .. } | Reference::Face(_) | Reference::SketchEntity { .. } | Reference::Sketch(_))).cloned().collect();
     let edges = resolve_curves(ev, &curve_refs)?;
     if edges.is_empty() {
