@@ -1200,6 +1200,9 @@ const XF_SCALE_BOX_FROM_POINTER: (f64, f64) = (45.5, -47.0);
 /// An arrow's distance box from the pointer, during its drag and where the drag leaves it (live sk2-1121
 /// transform-2-after-drag: up and right of the arrow's head).
 const XF_MOVE_BOX_FROM_POINTER: (f64, f64) = (72.0, -48.0);
+/// An arrow drag shorter than this is dropped at its release, its box reading 0 (live xf-mirror-1206: 7 px dropped,
+/// 14 px kept).
+const XF_ARROW_MIN_DRAG_PX: f64 = 10.0;
 const XF_SCALE_BOX_AFTER: (f64, f64) = (138.5, 46.0);
 /// A drawing preview's dash-dot guide (the text box, the polygon's and the centre point arc's circles, that arc's radius): 30 px on,
 /// 6 off, 4 on, 6 off, #449CCD (live dashdot-guides-1124).
@@ -3455,7 +3458,7 @@ impl SketchEditor {
                         let symmetric = |q: EntityId| data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Symmetric { a, b, axis: x } if x == axis && (a == q || b == q)));
                         let refs: Vec<EntityId> = data.sketch.entity(e).map(|x| x.point_refs().to_vec()).unwrap_or_default();
                         let mirrored = symmetric(e) || (!refs.is_empty() && refs.iter().all(|q| symmetric(*q)));
-                        if data.text_of_entity(e).is_some() || mirrored {
+                        if data.text_of_entity(e).is_some() || mirrored || circle_crosses_line(&data.sketch, e, axis) {
                             self.selection.retain(|x| *x != axis);
                             return EditOutcome::redraw();
                         }
@@ -6034,6 +6037,11 @@ impl SketchEditor {
             if matches!(h, PatternHandle::MoveX | PatternHandle::MoveY) {
                 self.xf_move_box = self.cursor.map(|c| (*h, c + DVec2::new(XF_MOVE_BOX_FROM_POINTER.0, XF_MOVE_BOX_FROM_POINTER.1) * self.world_per_px));
             }
+        }
+        if let (Some(DragState::Handle(PatternHandle::MoveX | PatternHandle::MoveY)), Some((at, from))) = (&self.drag, self.xf_grab)
+            && (p - at).length() < XF_ARROW_MIN_DRAG_PX * self.world_per_px
+        {
+            self.xf_offset = from;
         }
         let out = match self.drag.take() {
             Some(DragState::Pending { entity, .. }) => {
@@ -10901,6 +10909,18 @@ fn carry_concentric(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId], light:
 }
 
 /// `v` in a manipulator's drag steps (live tf203: the Transform square and arrows move 9.9, 10.2, 5.0 mm).
+/// Whether a circle crosses a line, extended (live xf-mirror-1206 om399-mirror-across2: Mirror refuses such a circle,
+/// silently, the mirror line unselected).
+fn circle_crosses_line(sk: &Sketch, circle: EntityId, line: EntityId) -> bool {
+    use noshape_sketch::Geometry as G;
+    let (Some(G::Circle { center, radius }), Some(G::Line { start, end })) = (sk.entity(circle).map(|x| x.geometry.clone()), sk.entity(line).map(|x| x.geometry.clone())) else {
+        return false;
+    };
+    let (Some(c), Some(a), Some(b)) = (sk.point(center), sk.point(start), sk.point(end)) else { return false };
+    let d = (b - a).normalize_or_zero();
+    d != DVec2::ZERO && d.perp_dot(c - a).abs() < radius
+}
+
 fn in_drag_steps(v: f64, world_per_px: f64) -> f64 {
     let step = drag_step(world_per_px);
     (v / step).round() * step
@@ -12327,6 +12347,25 @@ mod tests {
         assert_eq!(count(&d, EntityKind::EllipticalArc), 1, "{picked:?}");
     }
 
+    /// Live xf-mirror-1206 om399-mirror-across2: a circle crossing the mirror line isn't mirrored, the line unselected;
+    /// one clear of it is (om204-mirror-two).
+    #[test]
+    fn mirror_refuses_a_circle_crossing_its_line() {
+        let (mut ed, mut d) = editor(Tool::Mirror);
+        let across = d.sketch.add_circle(v(0.003, 0.01), 0.005);
+        let clear = d.sketch.add_circle(v(0.015, 0.01), 0.005);
+        let axis = d.sketch.add_line(v(0.0, -0.01), v(0.0, 0.03));
+        ed.tool_down(&mut d, v(0.0, 0.02), Some(axis), false, false);
+        ed.tool_up(&mut d, v(0.0, 0.02));
+        ed.tool_down(&mut d, v(0.008, 0.01), Some(across), false, false);
+        ed.tool_up(&mut d, v(0.008, 0.01));
+        assert_eq!(count(&d, EntityKind::Circle), 2, "nothing mirrored");
+        assert!(ed.selection.is_empty(), "{:?}", ed.selection);
+        ed.tool_down(&mut d, v(0.02, 0.01), Some(clear), false, false);
+        ed.tool_up(&mut d, v(0.02, 0.01));
+        assert_eq!(count(&d, EntityKind::Circle), 3, "the clear one mirrored");
+    }
+
     /// Live om155-mirror-arc-twice: an arc clicked twice in Mirror is mirrored once.
     #[test]
     fn an_arc_mirrored_twice_is_mirrored_once() {
@@ -12908,6 +12947,31 @@ mod tests {
         ed.tool_drag(&mut d, turn(press, 3.7));
         ed.tool_up(&mut d, turn(press, 3.7));
         assert!((ed.xf_angle.to_degrees() - 5.0).abs() < 1e-9, "{}", ed.xf_angle.to_degrees());
+    }
+
+    #[test]
+    fn a_short_transform_arrow_drag_is_dropped_at_its_release() {
+        // Live xf-mirror-1206 (tf203-x-type): a 7 px drag reads 1.9 mm while held, 0 after the release, nothing moved;
+        // 14 px keeps its value.
+        for (travel, kept) in [(7.0, false), (14.0, true)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            let c = d.sketch.add_circle(v(0.02, 0.02), 0.005);
+            ed.selection = vec![c];
+            ed.set_tool(Tool::Transform);
+            ed.apply_preselection(&mut d);
+            let px = ed.world_per_px;
+            let head = ed.pattern_handles(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::MoveX).unwrap().1;
+            ed.tool_down(&mut d, head, None, false, false);
+            for i in 1..=10 {
+                ed.tool_drag(&mut d, head + v(travel * f64::from(i) / 10.0, 0.0) * px);
+            }
+            assert!((ed.xf_offset.x / px - travel).abs() < 1.0, "{travel} px held: {}", ed.xf_offset.x / px);
+            ed.tool_up(&mut d, head + v(travel, 0.0) * px);
+            assert_eq!(ed.xf_released, Some(PatternHandle::MoveX), "{travel} px: the box stays open");
+            let shown = ed.pattern_value_labels(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::MoveX).map(|x| x.2);
+            assert_eq!(shown.is_some_and(|x| x.abs() > 1e-9), kept, "{travel} px released: {shown:?}");
+            assert_eq!(ed.xf_offset.length() > 1e-9, kept, "{travel} px released: {:?}", ed.xf_offset);
+        }
     }
 
     #[test]
