@@ -19,6 +19,18 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-06 21:2x: depth run-2027 (qa-depq, 4 takes on green 9446d6e7c: batches 395/397; suites/uipdepq-1204/run-2027): 1/4 scenarios, 114/157 states
+
+Take, first differing step, live / ours. vw395-unshaded passes.
+
+- [ ] P1 **SKETCH-POLYLINE-CORNER-HORIZONTAL-397 (skasm)** (msr397-revolve-spline s13): a line chain (30,0) -> (20,0) -> (20,30)
+  -> (30,30) on Front; the last segment, horizontal and square to the vertical one before it: live stores HORIZONTAL, ours
+  PERPENDICULAR (constraints[4]). Same rule as SKETCH-LINE-STORES-PERPENDICULAR, here at a chain's corner.
+- [ ] P2 **TOAST-CLOSED-BY-CAMERA-MENU-395 (psui)** (vw395-orient-normal s19): after Escape and the cancel button, the toast "Sketch 2
+  has been canceled. Restore ×" stays open in live when "Camera and render options" is clicked; ours closes it at that click.
+- [ ] P2 **TRANSLUCENT-PICK-EDGE-395 (psui)** (vw395-translucent s12): in Translucent render mode a click on Part 1's face at
+  (20, 15, 10) selects an EDGE in live (id JHh), ours the FACE.
+
 ## qa 12-06 17:4x: depth run-1614 (qa-depq, 33 takes on green 5ea90d4c8: live's batches 391-392; suites/uipdepq-1204/run-1614): 20/33 scenarios, 1274/1413 states
 
 Take, first differing step, live / ours.
@@ -30,6 +42,9 @@ Take, first differing step, live / ours.
   qa 12-06 19:5x depth run-1910 (green 01dc942a7, batch 393: 0/7): dg393-collapse, -edit-cancel-keeps, -edit-dblclick, -edit-menu,
   -ok-no-enter, -preview-slider s1 Fillet radius "3 mm"/"5 mm" too; dg393-drag-header s1 live's Fillet reads ok with no edge picked
   (title "Fillet"), ours error ("Fillet 1"): read before the dialog settled? Retake batch 393 after a restore take as well.
+  live 12-06 21:0x: batch 393 retaken after a restore take (acf5a5bc14 queued; all open Fillet at 5 mm, drag-header s1 "Fillet 1"
+  error as ours; ok-no-enter's last × fails harmlessly, ✓ closed the dialog); qa-redo-393 requeues them once in a green. No other
+  landed take from 393 up has a leftover (un414-cm's 0.5 cm = 5 mm).
 - [ ] P2 **SKETCH-LINE-MENU-391 (psui)** (msr391-sketch-line-fresh s17, -sketch-line-used s7: a right-click on Sketch 1's line in the
   graphics, the only sketch: live [.. Hide, Curve/surface analysis…, Create Drawing of Sketch 1…, Select, Select other…, ..], ours
   adds "Hide other sketches", "Hide all sketches" after Hide and has no "Select").
