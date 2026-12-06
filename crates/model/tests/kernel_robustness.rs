@@ -3012,6 +3012,63 @@ fn feature_pattern_of_an_added_boss_off_the_plate_as_live() {
     }
 }
 
+/// psui FEATURE-PATTERN-BOSS-NOREAPPLY, as live (ps79, circular-pattern-feature-boss-reapply-ok): a Ø8 boss 20 high
+/// from the bottom of a 40 × 30 × 10 block, Circular Feature pattern about the block's corner edge, 20° apart. The
+/// copies overlap the seed boss above the block (chord 6.26 mm < 8); live makes them without and with Reapply.
+#[test]
+fn circular_feature_pattern_of_a_boss_overlapping_it_as_live() {
+    let mut t = T::new();
+    t.block(40.0, 30.0, 10.0);
+    let (_, regions) = t.sketch(&[], &[((30.0, 15.0), 4.0)]);
+    let boss = t.add("extrude", &[("entities", q(regions)), ("depth", e("20 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let corner = t.edges_where(|i| vertical(i) && (i.start.x - 0.04).abs() < 1e-9 && i.start.y.abs() < 1e-9);
+    assert_eq!(corner.len(), 1);
+    // The block, the boss above it and the copy's part outside the seed (two Ø8 circles 2 · √325 · sin 10° apart).
+    let (r, d) = (4.0f64, 2.0 * 325f64.sqrt() * 10f64.to_radians().sin());
+    let lens = 2.0 * r * r * (d / (2.0 * r)).acos() - d / 2.0 * (4.0 * r * r - d * d).sqrt();
+    let two = 12000.0 + 10.0 * (2.0 * std::f64::consts::PI * r * r - lens);
+    for (count, reapply) in [(2, false), (2, true), (4, false), (4, true)] {
+        let mut u = t.fork();
+        let params = [("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(boss)])), ("axis", q(corner.clone())), ("equalSpace", ParamValue::Bool(false)), ("angle", e("20 deg")), ("instanceCount", e(&count.to_string())), ("fullFeaturePattern", ParamValue::Bool(reapply))];
+        let p = u.add("circularPattern", &params);
+        let (st, msg, v) = status(&mut u, p);
+        assert_eq!(st, FeatureStatus::Ok, "×{count} reapply {reapply}: {msg:?}");
+        assert_eq!(u.regen().context.bodies.len(), 1, "×{count} reapply {reapply}: one part");
+        if count == 2 {
+            // (Within 1e-6: the volume integration over the cylinders' intersection curves.)
+            assert!((v - two).abs() < two * 1e-6, "×{count} reapply {reapply}: {v} mm³, want {two}");
+        }
+    }
+}
+
+/// psui FEATURE-PATTERN-BOSS-NOREAPPLY (2), as live (ps79, mistake-linear-pattern-feature-boss-reapply): the same boss
+/// patterned 8 mm (its diameter) along the block's side: above the block the copy touches the seed along a line. Live
+/// fails without and with Reapply rather than leave the part non-manifold.
+#[test]
+fn feature_pattern_of_a_boss_touching_it_along_a_line_fails_as_live() {
+    let mut t = T::new();
+    t.block(40.0, 30.0, 10.0);
+    let (_, regions) = t.sketch(&[], &[((30.0, 15.0), 4.0)]);
+    let boss = t.add("extrude", &[("entities", q(regions)), ("depth", e("20 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let side = t.edges_where(|i| (i.start.x - 0.04).abs() < 1e-9 && (i.end.x - 0.04).abs() < 1e-9 && i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9);
+    assert_eq!(side.len(), 1);
+    for (distance, fails) in [("8 mm", true), ("9 mm", false)] {
+        for reapply in [false, true] {
+            let mut u = t.fork();
+            let p = u.add("linearPattern", &[("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(boss)])), ("directionOne", q(side.clone())), ("distance", e(distance)), ("instanceCount", e("2")), ("fullFeaturePattern", ParamValue::Bool(reapply))]);
+            let (st, msg, v) = status(&mut u, p);
+            let label = format!("{distance} reapply {reapply}");
+            if fails {
+                assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("Could not pattern selected features.")), "{label}");
+                assert!((v - (12000.0 + 160.0 * std::f64::consts::PI)).abs() < 1e-3, "{label}: the part as it was, {v} mm³");
+            } else {
+                assert_eq!(st, FeatureStatus::Ok, "{label}: {msg:?}");
+                assert!((v - (12000.0 + 320.0 * std::f64::consts::PI)).abs() < 1e-3, "{label}: two bosses, {v} mm³");
+            }
+        }
+    }
+}
+
 /// SHELL-SLOW probe (qa bin/shelltime.py): 80 × 50 × h plate, Ø20 hole, the
 /// top face filleted R, the bottom removed; the Shell feature's time.
 /// `NOSHAPE_KERNEL_PROFILE=cpu cargo test -p noshape-model --test all kernel_robustness::shell_feature_time_probe -- --ignored --nocapture`

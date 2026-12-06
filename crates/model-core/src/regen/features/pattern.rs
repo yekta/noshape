@@ -1258,10 +1258,14 @@ fn feature_pattern(ev: &mut EvalCtx, instances: &[Instance]) -> FResult<()> {
     // failure as is (no fallback to the geometry).
     if ev.bool("fullFeaturePattern") {
         trace(ev, "re-applying the features (Reapply features)");
-        return reapply_features(ev, &feats, instances);
+        // A copy's Boolean refusing a non-manifold part is the pattern's failure (live mistake-linear-pattern-feature-boss-reapply).
+        if let Err(e) = reapply_features(ev, &feats, instances) {
+            return if e.message.contains("non-manifold") { err_at(&["instanceFunction"], "Could not pattern selected features.") } else { Err(e) };
+        }
+        return manifold_kept(ev, &feats, &before);
     }
     trace(ev, "geometry of the features (face / part patterns)");
-    match geometric_feature_pattern(ev, &feats, instances) {
+    let made = match geometric_feature_pattern(ev, &feats, instances) {
         Ok(()) => Ok(()),
         // Onshape's own failure (live G45): no re-apply.
         // Live L40: every instance off the part fails too.
@@ -1270,14 +1274,61 @@ fn feature_pattern(ev: &mut EvalCtx, instances: &[Instance]) -> FResult<()> {
         // the same instances by re-applying the features.
         Err(e) => {
             trace(ev, format!("geometry failed ({}): re-applying the features", e.message));
-            ev.ctx = before;
+            ev.ctx = before.clone();
             ev.warnings.truncate(warnings_before);
             match reapply_features(ev, &feats, instances) {
                 Ok(()) => Ok(()),
                 Err(_) => Err(e),
             }
         }
+    };
+    made.and_then(|()| manifold_kept(ev, &feats, &before))
+}
+
+/// Live (ps79 mistake-linear-pattern-feature-boss-reapply): bosses patterned to touch each other along a line, with
+/// or without Reapply, fail rather than leave a part non-manifold.
+fn manifold_kept(ev: &EvalCtx, feats: &[FeatureId], before: &crate::regen::context::Context) -> FResult<()> {
+    let add = |f: &FeatureId| matches!(ev.features.iter().find(|x| x.id == *f).and_then(|x| x.params.get("operationType")), Some(crate::params::ParamValue::Enum(o)) if o == "ADD");
+    if !feats.iter().any(add) {
+        return Ok(());
     }
+    let changed = ev.ctx.bodies.untracked().iter().filter(|b| b.kind == BodyKind::Solid && !before.bodies.untracked().iter().any(|x| Arc::ptr_eq(x, b)));
+    for b in changed {
+        let old: BTreeSet<&Name> = before.bodies.untracked().iter().find(|x| x.id == b.id).map(|x| x.faces.iter().collect()).unwrap_or_default();
+        if pinched(b, &old) {
+            return err_at(&["instanceFunction"], "Could not pattern selected features.");
+        }
+    }
+    Ok(())
+}
+
+/// Whether a face of `body` not among `old` touches another along a line with no edge there: two faces sharing
+/// vertices but no edge, the point between two of those vertices on both (OCCT's fuse of bosses touching along a line).
+fn pinched(body: &Body, old: &BTreeSet<&Name>) -> bool {
+    let (Ok(vf), Ok(ef)) = (body.shape.vertex_faces(), body.shape.edge_faces()) else { return false };
+    let new = |f: u32| body.faces.get(f as usize).is_none_or(|n| !old.contains(n));
+    let edged: BTreeSet<(u32, u32)> = ef.iter().filter_map(|fs| match fs[..] {
+        [a, b] => Some((a.min(b), a.max(b))),
+        _ => None,
+    }).collect();
+    let mut shared: std::collections::BTreeMap<(u32, u32), Vec<usize>> = std::collections::BTreeMap::new();
+    for (v, fs) in vf.iter().enumerate() {
+        for (i, &a) in fs.iter().enumerate() {
+            for &b in &fs[i + 1..] {
+                let pair = (a.min(b), a.max(b));
+                if a != b && (new(a) || new(b)) && !edged.contains(&pair) {
+                    shared.entry(pair).or_default().push(v);
+                }
+            }
+        }
+    }
+    let point = |v: usize| body.shape.sub_shape(ShapeType::Vertex, v).ok().and_then(|x| x.vertex_point().ok());
+    let on = |f: u32, p: DVec3| body.shape.sub_shape(ShapeType::Face, f as usize).ok().and_then(|x| x.project_point(p).ok()).is_some_and(|x| x.distance < 1e-7);
+    shared.iter().filter(|(_, vs)| vs.len() >= 2).any(|(&(a, b), vs)| {
+        let (Some(p), Some(q)) = (point(vs[0]), point(vs[1])) else { return false };
+        let mid = (p + q) * 0.5;
+        on(a, mid) && on(b, mid)
+    })
 }
 
 /// Copies of `sketches` moved to each instance, under ids of their own.
@@ -1694,8 +1745,8 @@ fn face_pattern_fails(body: &Body, faces: &[usize], instances: &[Instance], merg
 }
 
 /// Copies Onshape's face pattern (no Reapply) can't place (live "kern
-/// (10-23 22:00) patterns"): copies overlapping each other or the seed (R2:
-/// radial holes meeting at the cylinder's axis), and added or mirrored copies
+/// (10-23 22:00) patterns"): cut copies overlapping each other or the seed
+/// (R2: radial holes meeting at the cylinder's axis), and added or mirrored copies
 /// all off the part (O3's one copy, M2). Some copies off the part are skipped,
 /// added (oracle_p1 CV1, CP2) or removed (O1). The seed's tool is the feature
 /// evaluated as New where it stands.
@@ -1707,7 +1758,8 @@ fn copies_fail(ev: &EvalCtx, f: FeatureId, tool: &Shape, targets: &[usize], inst
     tools.extend(instances.iter().filter_map(|inst| k::transform(tool, &inst.t, false).ok().map(|r| r.shape)));
     let size = tool.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0);
     let boxes: Vec<Option<k::BoundingBox>> = tools.iter().map(|t| t.bounding_box(false).ok()).collect();
-    for i in 0..tools.len() {
+    // Added copies overlapping the seed are made (ps79 circular-pattern-feature-boss-reapply-ok: bosses 20° apart).
+    for i in 0..if add { 0 } else { tools.len() } {
         for j in i + 1..tools.len() {
             let (Some(a), Some(b)) = (&boxes[i], &boxes[j]) else { continue };
             // Copies side by side (boxes sharing a face) don't overlap.
