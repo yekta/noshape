@@ -1223,7 +1223,24 @@ fn face_uvs(sh: &k::Shape, m: &k::Tessellation) -> Vec<[f32; 2]> {
                 if ((hi - lo) - std::f64::consts::TAU).abs() > 1e-6 {
                     continue;
                 }
-                for t in m.indices[r.first_index as usize..(r.first_index + r.index_count) as usize].as_chunks::<3>().0 {
+                let tris = m.indices[r.first_index as usize..(r.first_index + r.index_count) as usize].as_chunks::<3>().0;
+                // A node on the seam takes the end its triangles' other nodes lie at (a projection near a seed gives
+                // either end).
+                let seam = |x: f64| (x - lo).abs() < 1e-7 || (hi - x).abs() < 1e-7;
+                let mut end: Vec<Option<f64>> = vec![None; uv.len()];
+                for t in tris {
+                    let at = t.map(|v| (v - r.first_vertex) as usize);
+                    let Some(&o) = at.iter().find(|&&o| !seam(uv[o][k])) else { continue };
+                    for &a in at.iter().filter(|&&a| seam(uv[a][k])) {
+                        end[a].get_or_insert(if uv[o][k] - lo > std::f64::consts::PI { hi } else { lo });
+                    }
+                }
+                for (q, e) in uv.iter_mut().zip(&end) {
+                    if let Some(e) = e {
+                        q[k] = *e;
+                    }
+                }
+                for t in tris {
                     let at = t.map(|v| (v - r.first_vertex) as usize);
                     let (min, max) = at.iter().fold((f64::MAX, f64::MIN), |(a, b), &v| (a.min(uv[v][k]), b.max(uv[v][k])));
                     if max - min > std::f64::consts::PI {
