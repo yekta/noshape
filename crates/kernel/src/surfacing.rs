@@ -428,11 +428,10 @@ pub fn fit_surface(points: &[DVec3], normals: &[(usize, DVec3)], opts: &SurfaceF
         let max_deviation = max_deviation(&face, points)?;
         return Ok(SurfaceFit { face, max_deviation });
     }
-    let heights = if opts.interpolate && points.len() <= 800 {
-        thin_plate_grid(&local, normals, &frame, lo, dx, dy, nx, ny)?
-    } else {
-        least_squares_grid(&local, lo, dx, dy, nx, ny)
-    };
+    if opts.interpolate && points.len() <= 800 {
+        return fit_thin_plate(&local, normals, points, &frame, lo, dx, dy, nx, ny, opts.tolerance, &bounds);
+    }
+    let heights = least_squares_grid(&local, lo, dx, dy, nx, ny);
     let face = grid_face(&frame, lo.x, dx, lo.y, dy, &heights, nx, ny, if opts.smooth { 5 } else { 8 }, opts.tolerance.max(1e-9), &bounds)?;
     let max_deviation = max_deviation(&face, points)?;
     Ok(SurfaceFit { face, max_deviation })
@@ -480,12 +479,37 @@ fn jacobi3(mut a: [[f64; 3]; 3]) -> ([f64; 3], [[f64; 3]; 3]) {
     ([a[0][0], a[1][1], a[2][2]], v)
 }
 
-/// Thin-plate spline through the points (plus tangent-plane helper points
-/// for normal constraints), sampled on the grid.
+/// Thin-plate height field through the points, interpolated on the grid. The cubic through the grid nodes misses
+/// the thin plate between them; the misses at the sites are fitted and added back until the points are within
+/// `tolerance` (live cs105-limit: 3e-4 mm).
 #[allow(clippy::too_many_arguments)]
-fn thin_plate_grid(local: &[(DVec2, f64)], normals: &[(usize, DVec3)], frame: &Plane, lo: DVec2, dx: f64, dy: f64, nx: usize, ny: usize) -> Result<Vec<f64>> {
-    let mut sites: Vec<(DVec2, f64)> = local.to_vec();
+fn fit_thin_plate(local: &[(DVec2, f64)], normals: &[(usize, DVec3)], points: &[DVec3], frame: &Plane, lo: DVec2, dx: f64, dy: f64, nx: usize, ny: usize, tolerance: f64, bounds: &[f64]) -> Result<SurfaceFit> {
     let extent = DVec2::new(dx * (nx - 1) as f64, dy * (ny - 1) as f64).length();
+    let (pos, vals): (Vec<DVec2>, Vec<f64>) = thin_plate_sites(local, normals, frame, extent)?.into_iter().unzip();
+    let [mut heights] = thin_plate(&pos, [vals.clone()], extent, lo, dx, dy, nx, ny)?;
+    let build = |heights: &[f64]| grid_face(frame, lo.x, dx, lo.y, dy, heights, nx, ny, 8, tolerance, bounds);
+    let mut face = build(&heights)?;
+    let mut dev = max_deviation(&face, points)?;
+    for _ in 0..4 {
+        if dev <= tolerance * 0.1 {
+            break;
+        }
+        let miss: Vec<f64> = pos.iter().zip(&vals).map(|(q, h)| Ok(h - frame.signed_distance(face.point_at_uv(q.x, q.y)?))).collect::<Result<_>>()?;
+        let [fix] = thin_plate(&pos, [miss], extent, lo, dx, dy, nx, ny)?;
+        let next: Vec<f64> = heights.iter().zip(&fix).map(|(h, d)| h + d).collect();
+        let next_face = build(&next)?;
+        let next_dev = max_deviation(&next_face, points)?;
+        if next_dev >= dev {
+            break;
+        }
+        (heights, face, dev) = (next, next_face, next_dev);
+    }
+    Ok(SurfaceFit { face, max_deviation: dev })
+}
+
+/// The thin plate's sites: the points plus tangent-plane helper points for normal constraints.
+fn thin_plate_sites(local: &[(DVec2, f64)], normals: &[(usize, DVec3)], frame: &Plane, extent: f64) -> Result<Vec<(DVec2, f64)>> {
+    let mut sites: Vec<(DVec2, f64)> = local.to_vec();
     let eps = extent * 0.01;
     let z = frame.unit_normal();
     let (ex, ey) = (frame.unit_x(), frame.unit_y());
@@ -500,9 +524,7 @@ fn thin_plate_grid(local: &[(DVec2, f64)], normals: &[(usize, DVec3)], frame: &P
             sites.push((q + DVec2::new(ox, oy), h + gx * ox + gy * oy));
         }
     }
-    let (pos, vals): (Vec<DVec2>, Vec<f64>) = sites.into_iter().unzip();
-    let [h] = thin_plate(&pos, [vals], extent, lo, dx, dy, nx, ny)?;
-    Ok(h)
+    Ok(sites)
 }
 
 /// Parametric thin-plate fit: each coordinate in the frame is its own spline
