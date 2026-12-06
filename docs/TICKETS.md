@@ -4,6 +4,13 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-06 05:5x: Revolve re-take (uipv-rv131, 10/12, green 8e3194100a)
+
+- [ ] P3 **REVOLVE-OP-ADD-ON-ERROR (core)** (rv131-axis-normal s7-s11): Revolve the block's top face about the vertical edge at
+  the origin (axis normal to the face, so the feature errors): live keeps the operation on New, ours switches it to Add once the
+  axis is picked (std's boolean edit logic picks Add only from a result that touches a part; a failed Revolve has none).
+  rv131-peek3 still differs on REVOLVE-SURFACE-REMEMBERED (open).
+
 ## qa 12-06 03:5x: network drive check of the 05:00 cut (6c11ff727f vs 0.4.86, compat/6c11ff72.txt)
 
 - [ ] P2 **NETSTORE-SECOND-OPENER-SSHFS (core)** (qa netstore.py on a real user-space fuse.sshfs mount, vibex9; 2ec7414931 +
@@ -58,7 +65,7 @@ cf137 Configurations 6/11, rc138 Routing curve 9/12, cell139 Table cells 5/12, c
 ma127 Material 10/12, bo128 Boolean 3/12, lp129 Linear pattern 12/13, tg130 Tag 6/11, rv131 Revolve 10/12, mf132 Move face 10/12, rp133 Replicate 1/12, pl134 Planar 5/6, sl134 Slider 4/5, ex135 Exploded view 0/6, np135 Named positions 0/5, vp136 View properties 4/10. bo128-wall-* and bo128-pin-* (7 takes, s12) are SKETCH-CAP-FACE-FRAME-ORIGIN (core), still open.
 - [ ] P2 **REPLICATE-MATCH-DROPDOWN (skasm)** (rp133-delete-copy, -features-hole, -indiv-mated-hole, -indiv-one, -indiv-two, -reedit-individual, -suppress, -tooltips s8, -peek1, -peek2 s5: 10 takes stop there): Replicate's unlabelled match dropdown reads "Match faces in parts" in live; ours has no value, and the runner finds no dropdown to pick "Match individual faces". rp133-ok-empty s8: after ✓ with nothing picked (title red on both), a hover on the Replicate 1 row: the row is in our list, but the runner finds it not shown.
 - [ ] P2 **EXPLODE-TRIAD-DRAG (skasm)** (all 6 ex135 takes, s7/s9): in an Explode step, a drag from the part's triad (world z +4 above the picked face) 80 px up moves live's part 6 mm along z; ours stays at 0.
-- [x] fixed, to verify (core 92ebf94146 12-04: Revolved face is perpendicular to axis.) P2 **REVOLVE-AXIS-NORMAL-NO-ERROR (core)** (rv131-axis-normal s8): Revolve axis = edge (0, 0, 3), normal to the face (20, 15, 10): live stays red, REVOLVE_PERPENDICULAR "Revolve 1 did not regenerate properly: Revolved face is perpendicular to axis."; ours ok.
+- [x] verified 12-06 uipv-rv131 (green 8e3194100a: Revolve 1 red from s7 on, as live; the take still differs on New/Add, REVOLVE-OP-ADD-ON-ERROR) P2 **REVOLVE-AXIS-NORMAL-NO-ERROR (core)** (rv131-axis-normal s8): Revolve axis = edge (0, 0, 3), normal to the face (20, 15, 10): live stays red, REVOLVE_PERPENDICULAR "Revolve 1 did not regenerate properly: Revolved face is perpendicular to axis."; ours ok.
 - [ ] P2 **MOVE-FACE-ROTATE-100-NO-ERROR (core)** (mf132-rotate-100 s21): Rotate 100 deg about an edge of the moved face: live's title turns red and ✓ gives DIRECT_EDIT_MOVE_FACE_FAILED "… Could not transform selected faces as requested."; ours ok.
 - [x] fixed (psui 12-04 23:48, to verify) P2 **MOVE-FACE-UP-TO-OFFSET-CHECKBOX (psui; core 12-04 20:1x: not the feature)** (mf132-up-to-face-offset s18): Up to entity (Part 2's top up to Part 1's top at (20, 20, 20)): both show the Offset distance checkbox unticked; the click on it ticks live's (a 0 mm field and a flip follow), but in ours the runner finds it not shown and it stays unticked. It is a FIRST_IN_ROW | DISPLAY_SHORT bool: its hit target.
 - [x] fixed (psui 12-04 23:48, to verify) P2 **DRW-VIEW-PROPS-FIELDS (psui, lead 12-04 20:0x; dx parked)** (vp136-cancel s5, -projected-orientation s5, -name-duplicate s12): View properties from a view's context menu: ours has no Rotation angle field; a projected view's (Right) dialog has no orientation dropdown (live: Right -> Top turns the whole family); Name "Front" on Right + OK: live accepts it (two views named Front), ours keeps Right.
