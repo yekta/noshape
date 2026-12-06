@@ -30,7 +30,8 @@ Take, first differing step, live / ours.
 - [ ] P2 **SKETCH-LINE-MENU-391 (psui)** (msr391-sketch-line-fresh s17, -sketch-line-used s7: a right-click on Sketch 1's line in the
   graphics, the only sketch: live [.. Hide, Curve/surface analysis…, Create Drawing of Sketch 1…, Select, Select other…, ..], ours
   adds "Hide other sketches", "Hide all sketches" after Hide and has no "Select").
-- msr391-loft-noguides s17 the part face menu has no "Section view…" (live row 8): MENUS-364-375. vw391-named-view s14 a right-drag
+- msr391-loft-noguides s17 the part face menu has no "Section view…" (live row 8): parked, waiting on LOFT-ANALYTIC-COAXIAL
+  (core). vw391-named-view s14 a right-drag
   of (150, 60) px from the isometric view: live direction (0.295, 0.753, -0.589), ours (0.948, 0.179, -0.262), ours turns about twice
   as far, as vw388-previous-view: VIEWS-AND-MENUS-382-388.
 
@@ -67,6 +68,11 @@ replay once landed. Of the 125 scored, 89 match. Take, first differing step, liv
   s5 "30.000"/"-30.000"; msp372-reclick-drop s11 "40.000"/"-40.000": the X/Y/Z deltas carry the opposite sign (pick order);
   msp372-chip-x s8: after the chip's x live's panel reads "Measure type:", ours still "Face of Extrude 1"; msp372-order-swap s8 live
   "Edge point", ours "Vertex of Extrude 1"; msp372-close-x s8 focus none/field).
+- [ ] P2 **LOFT-ANALYTIC-COAXIAL (core)** (msr391-loft-noguides: a Loft of two coaxial circles, r30 at z0 and r20 at z60. Live's
+  side face is analytic: its menu has "Curve/surface analysis…" and "Section view…", as a cylinder's face has, while a spline face
+  (appearance-spline-face) has no "Section view…". Ours is a B-spline: op_loft / loft_impl (kernel/cpp/features.cpp) has no
+  analytic step. Measure, mates and face types follow from it. psui's menu row waits on this: the gate (part-studio-ui menus.rs
+  `sectioned`, mod.rs `cylinder_face`) is per surface type, and live has no "Section view…" on a chamfer's cone.)
 - [ ] P2 **MENUS-364-375 (psui)** (right-click menus with a selection: cm375-edge-face-sel s5 row 7 "Section view…"/"Copy Part 1",
   cm375-empty-face-sel s5 row 0 "Edit Extrude 1…"/"Show all", cm375-row-face-sel s5 row 5 "Section view…"/"Suppress"; feature list:
   fl364-folder-drag-out s11 row 0 "Rename"/"Expand selected", fl364-row-ctrl-two s3 row 1 "Hide other sketches"/"Section view…",
