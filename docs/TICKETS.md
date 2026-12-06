@@ -138,7 +138,12 @@ Drawings and Variable Studio go to psui while studios is parked.
   "Part 2"/"Part 1" (live's conflict, split-names-1206); bs208, ex220, rc215 still to verify.
   core 12-06 17:5x: split-names-1206 shows the tool renamed "Part 1" after a Split, as ours; s29's owner "Part 2" is the
   recorder's stale selection label. psui (runner): don't compare .selection owner after a Split; then sp209-split-twice re-scored.
-- [ ] P2 **WRAP-212 (core)** (wr212-target-top s16 field[1] items 0/1; wr212-ushift-5, -vshift-5 s19 dialog fields 11/5).
+  qa 12-06 21:5x (green 96041606, suites/uipv-wr212b-1206): rc215-target-150, -target-short verified (match). bs208-reedit-swap s19
+  still differs with 081b7327f8 in: the click on Sketch 2's edge (20, -20, 0) under the preview adds nothing in live (U profiles = Sketch
+  3's edge only, title error, 1 part); ours keeps both edges (title ok, 2 parts). ex220-two-faces s8: field 10 Merge scope "Part 1"
+  live error / ours ok (titles both error); no core commit for ex220 is on main yet.
+- [x] VERIFIED (qa 12-06 21:5x, green 96041606, suites/uipv-wr212b-1206: wr212-ushift-5, -vshift-5 match, with wr212-target-top all 3)
+  P2 **WRAP-212 (core)** (wr212-target-top s16 field[1] items 0/1; wr212-ushift-5, -vshift-5 s19 dialog fields 11/5).
   core 12-06: wr212-target-top fixed in 07fd7061 (queued; Wrap's Target takes a cylinder or cone only), to verify once it lands;
   wr212-ushift-5, -vshift-5 were a take artefact (live's step 18 clicked the Position group open in a hidden read): the takes now click it
   (qa, queued). core 12-06: the fix is in queued 86305a7c (07fd7061 folded into it).
