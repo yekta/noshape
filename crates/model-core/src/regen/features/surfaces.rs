@@ -1529,6 +1529,23 @@ pub fn ruled_surface(ev: &mut EvalCtx) -> FResult<()> {
 
 // ------------------------------------------------------------------ mutual trim
 
+/// The other set's planar faces that meet `target` as whole planes (a cut ending inside the target runs on to its edges),
+/// or None if none meets it.
+fn extended_tools(ev: &EvalCtx, target: &Shape, tools: &Shape) -> FResult<Option<Shape>> {
+    let mut planes = Vec::new();
+    for f in tools.faces() {
+        let Some(pl) = f.face_plane().ok().flatten() else { continue };
+        if k::section(target, &f).is_ok_and(|r| !r.shape.edges().is_empty()) {
+            planes.push(super::helpers_a::big_plane_face(ev, &pl)?);
+        }
+    }
+    Ok(match planes.len() {
+        0 => None,
+        1 => planes.pop(),
+        _ => Some(Shape::compound(&planes)),
+    })
+}
+
 pub fn mutual_trim(ev: &mut EvalCtx) -> FResult<()> {
     // std mutualTrim.fs: a set of surfaces trimmed against another set (each
     // side's surfaces split by the other side's, one side of the cut kept),
@@ -1559,10 +1576,17 @@ pub fn mutual_trim(ev: &mut EvalCtx) -> FResult<()> {
     // Each surface split by the other set: its faces, their names and its connected sides.
     let mut splits = Vec::new();
     for (side, (mine, other, flip)) in [(&s1, &s2, ev.bool("keepOtherSide1")), (&s2, &s1, ev.bool("keepOtherSide2"))].into_iter().enumerate() {
-        let tool = tool_of(ev, other);
+        let whole = tool_of(ev, other);
         for &me in mine.iter() {
             let body = ev.ctx.bodies[me].clone();
-            let res = k::split(std::slice::from_ref(&body.shape), std::slice::from_ref(&tool), &k::BooleanOptions::default())?;
+            let mut tool = whole.clone();
+            let mut res = k::split(std::slice::from_ref(&body.shape), std::slice::from_ref(&tool), &k::BooleanOptions::default())?;
+            // std's opSplitFace "extendToCompletion": a cut that ends inside the face runs on to its edges (live
+            // c2-surf-intro-mutualtrim: a 25.4 mm square crossing part of a flat strip cuts the strip in two).
+            if res.shape.faces().len() < 2 && let Some(ext) = extended_tools(ev, &body.shape, &whole)? {
+                tool = ext;
+                res = k::split(std::slice::from_ref(&body.shape), std::slice::from_ref(&tool), &k::BooleanOptions::default())?;
+            }
             let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &Default::default(), None);
             let faces = res.shape.faces();
             let groups = if faces.len() < 2 { Vec::new() } else { side_groups(&faces, &tool) };
