@@ -637,7 +637,7 @@ impl PartStudioView {
         }
     }
 
-    fn with_sketch<R>(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut SketchEditor, &mut SketchData) -> R) -> Option<R> {
+    pub(super) fn with_sketch<R>(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut SketchEditor, &mut SketchData) -> R) -> Option<R> {
         // A dimension solve off the UI thread owns the sketch until it's in (`commit_dimension`).
         if self.ui.sketch_solve.is_some() {
             return None;
@@ -1108,6 +1108,14 @@ impl PartStudioView {
             true => data.sketch.entities().find(at_origin).map_or(e, |x| x.id),
             false => e,
         };
+        // On its own curve, a curve's end takes over 8 px before it and the curve is back at 9 (live hover-pick-1120;
+        // cn163-sym-lines s44: 9.4 px from a line's start, on the line, the line).
+        if data.sketch.point(e).is_some_and(|q| screen.as_ref().map_or((q - p).length(), |m| m.len(q - p)) > ed.world_per_px * 8.5) {
+            let owner = data.sketch.entities().filter(|x| x.kind() != noshape_sketch::EntityKind::Point && x.point_refs().contains(&e)).map(|x| x.id).find(|c| self.in_sketch_reach(*c, p, cx));
+            if owner.is_some() {
+                return owner;
+            }
+        }
         self.in_sketch_reach(e, p, cx).then_some(e)
     }
 
@@ -3526,9 +3534,11 @@ impl PartStudioView {
                     {
                         ed.set_pattern_count(h, n);
                     }
-                    // A Transform arrow's box stays open, its value retyped and selected (live sk28-transform-dimensioned
-                    // s30).
-                    if matches!(h, crate::sketch_mode::PatternHandle::MoveX | crate::sketch_mode::PatternHandle::MoveY) {
+                    // A Transform arrow's or ring's box stays open, its value retyped and selected (live
+                    // sk28-transform-dimensioned s30; tf203-ring-type: "90 deg").
+                    if matches!(h, crate::sketch_mode::PatternHandle::MoveX | crate::sketch_mode::PatternHandle::MoveY)
+                        || (h == crate::sketch_mode::PatternHandle::Rotate && this.sketch.as_ref().is_some_and(|ed| ed.tool == crate::sketch_mode::Tool::Transform))
+                    {
                         this.refresh_scene(false, cx);
                         this.show_xf_value(h, window, cx);
                         return;
@@ -6216,6 +6226,7 @@ impl PartStudioView {
             // at -27, -26) with a leader.
             let mut leader = false;
             let mut hang = false;
+            let mut side_leader = false;
             let (x, y, dx, dy) = match g.offset {
                 Some(o) => {
                     let Some((x, y)) = project(g.anchor + o) else { continue };
@@ -6270,6 +6281,11 @@ impl PartStudioView {
                         // Live 1716: below the curve on a short grey leader.
                         hang = true;
                         (x, y, -10.0 + 22.0 * kf, 14.0)
+                    } else if matches!(data.sketch.curve(g.entity), Some(noshape_sketch::Curve2::Circle { .. })) {
+                        // A circle's row: left of it at its centre's height, 10 px off the rim on a grey leader, more
+                        // glyphs to the right (live cc206-concentric-fixed-second sel and con, of156-fix-dim fix).
+                        side_leader = kf == 0.0;
+                        (x, y, -30.0 + 22.0 * kf, -9.0)
                     } else {
                         (x, y, 6.0 + 22.0 * kf, 6.0)
                     }
@@ -6280,6 +6296,9 @@ impl PartStudioView {
             let (bx, by) = ((x + dx).floor(), (y + dy).floor());
             if hang {
                 out.push(div().absolute().left(px(x)).top(px(y)).w(px(1.)).h(px(14.)).bg(rgb(0xa8b2bb)).into_any_element());
+            }
+            if side_leader {
+                out.push(div().absolute().left(px(x - 10.0)).top(px(y.floor())).w(px(10.)).h(px(1.)).bg(rgb(0xa8b2bb)).into_any_element());
             }
             if leader {
                 // Live: a 1 px #a8b2bb line from the box's corner to the point.

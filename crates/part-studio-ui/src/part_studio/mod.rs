@@ -3285,7 +3285,8 @@ impl PartStudioView {
                 feature.params.set("bodyType", ParamValue::Enum("SURFACE".into()));
             }
             let mut sel = self.selection.clone();
-            sel.extend(self.feature_preselection(&filters));
+            // A sketch selected in the list isn't a new sketch's plane (live tx199-bold-stored s38: Sketch plane empty).
+            sel.extend(self.feature_preselection(&filters).into_iter().filter(|r| type_id != "sketch" || !matches!(r, Reference::SketchRegion { .. })));
             // A Tag opening on Form takes none of it, the selection cleared (live tg219-presel-part: Part to add empty).
             if type_id == "tag" && feature.params.is("tagPurpose", "FORM") {
                 sel.clear();
@@ -3732,6 +3733,10 @@ impl PartStudioView {
         // before it and the row shows the error.
         if let Some(ed) = &self.sketch {
             ed.save_options_if_changed();
+        }
+        // A Transform still pending applies (live tf203-origin-coincident: the dragged line stored moved).
+        if self.sketch.as_ref().is_some_and(|ed| ed.tool == crate::sketch_mode::Tool::Transform) {
+            let _ = self.with_sketch(cx, |ed, d| ed.apply_pattern(d));
         }
         // The sketch's selected entities stay selected after ✓, as its entities (live used22-box-window and -crossing),
         // but not the Transform tool's (live sk39-transform-free-rect s41: leaving Transform always deselects).

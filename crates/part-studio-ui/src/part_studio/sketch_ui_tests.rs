@@ -3224,8 +3224,34 @@ fn an_open_under_defined_sketch_has_the_rows_badge(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).display.feature_state(id).map(|s| s.underdefined)), Some(true), "closed");
 }
 
+/// Live cn163-sym-lines s44 (hover-pick-1120: a line's end takes over 8 px before it, the line back at 9): a click on a
+/// line 9.4 px from its start takes the line; 7 px from its end, the end.
+#[gpui::test]
+fn a_click_on_a_line_past_its_ends_reach_takes_the_line(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "line-past-end-reach", Tool::Line);
+    let (a, b) = (glam::DVec2::new(500., 300.), glam::DVec2::new(650., 400.));
+    click(cx, window, &view, (a.x, a.y));
+    click(cx, window, &view, (b.x, b.y));
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    draw(cx, window);
+    let (line, end) = cx.update(|cx| {
+        let sk = view.read(cx).sketch_data(cx).unwrap().sketch.clone();
+        let l = sk.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).unwrap();
+        (l, sk.endpoints(l).unwrap().1)
+    });
+    let dir = (b - a).normalize();
+    for (q, want) in [(a + dir * 9.4, line), (b - dir * 7.0, end)] {
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection.clear()));
+        click(cx, window, &view, (q.x, q.y));
+        let sel = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+        assert_eq!(sel, vec![want], "at {q}");
+    }
+}
+
 /// qa session-1118 (live): with no tool, a rectangle's corner selected, then a click on the sketch's Origin: both
-/// selected, and i makes the corner coincident with it (ours: the Origin click cleared the selection).
+/// selected, and i makes the corner coincident with it (ours: the Origin click cleared the selection). The Origin
+/// clicked in the graphics measures with the corner (live sp202-arc-centre-origin: "Min dist").
 #[gpui::test]
 fn a_corner_and_the_origin_selected_take_a_coincident(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "origin-coincident", Tool::CornerRect);
@@ -3252,6 +3278,11 @@ fn a_corner_and_the_origin_selected_take_a_coincident(cx: &mut TestAppContext) {
         (ed.selection.clone(), ed.model_selection.clone())
     });
     assert_eq!((sel, model), (vec![corner], vec![Reference::Origin]), "both selected");
+    draw(cx, window);
+    cx.run_until_parked();
+    draw(cx, window);
+    let r = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"]["readout"][0]["name"].clone()).unwrap();
+    assert_eq!(r, "Min dist");
     keys(cx, window, &["i"]);
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let at = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.point(corner).unwrap());
@@ -13799,4 +13830,104 @@ fn a_face_clicked_in_a_sketch_is_selected(cx: &mut TestAppContext) {
     }));
     face_click(cx, true);
     assert_eq!(selected(cx), (vec![point], vec![top]), "the point and the face selected");
+}
+
+/// Live tf203-origin-coincident: a line moved with the Transform triad and the sketch closed with its ✓ (the move still
+/// pending) is stored moved.
+#[gpui::test]
+fn the_sketch_check_applies_a_pending_transform(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-xf-pending", Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (600., 400.));
+    keys(cx, window, &["escape"]);
+    let ends = |cx: &mut TestAppContext| cx.update(|cx| {
+        let first = |sk: &noshape_sketch::Sketch| sk.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).and_then(|l| Some((l.id, sk.point(l.point_refs()[0])?)));
+        let v = view.read(cx);
+        if let Some(d) = v.sketch_data(cx) {
+            return first(&d.sketch);
+        }
+        match v.studio(cx)?.features.iter().find(|f| f.type_id == "sketch")?.params.get("sketch") {
+            Some(noshape_model::ParamValue::Sketch(d)) => first(&d.sketch),
+            _ => None,
+        }
+    });
+    let (line, start) = ends(cx).expect("the line");
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![line]));
+    sketch_in_tool(cx, window, view.clone(), Tool::Transform);
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().xf_offset = DVec2::new(0.0099, 0.005)));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_none());
+    let (_, moved) = ends(cx).expect("the stored line");
+    assert!((moved - start - DVec2::new(0.0099, 0.005)).length() < 1e-9, "stored at {moved:?}, from {start:?}");
+}
+
+/// Live tf203-ring-type s37-s40: the Transform ring's box typed "90" and entered stays open, "90 deg" selected; the
+/// turn waits for the check.
+#[gpui::test]
+fn the_transform_rings_box_stays_after_enter(cx: &mut TestAppContext) {
+    use crate::sketch_mode::PatternHandle as H;
+    let (window, view) = sketch_with(cx, "sk-xf-ring-box", Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (600., 400.));
+    keys(cx, window, &["escape"]);
+    let line = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).unwrap());
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![line]));
+    sketch_in_tool(cx, window, view.clone(), Tool::Transform);
+    // (The ring dragged a little first, as the take: the box is drawn while there is a turn.)
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().xf_angle = 5f64.to_radians()));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.show_xf_value(H::Rotate, w, cx))).unwrap();
+    draw(cx, window);
+    let focused = cx.update_window(window, |_, w, cx| view.read(cx).ui_ref().and_then(|u| u.count_edit.as_ref()).map(|e| e.1.read(cx).focus_handle(cx).is_focused(w))).unwrap();
+    assert_eq!(focused, Some(true), "the ring's box, focused");
+    keys(cx, window, &["secondary-a", "9", "0", "enter"]);
+    let (angle, msg) = cx.update(|cx| (view.read(cx).sketch.as_ref().unwrap().xf_angle, view.read(cx).message.clone()));
+    assert!((angle - std::f64::consts::FRAC_PI_2).abs() < 1e-12, "{angle} {msg:?}");
+    let open = cx.update(|cx| view.read(cx).ui_ref().and_then(|u| u.count_edit.as_ref().map(|e| (e.0, e.1.read(cx).value().to_string()))));
+    assert_eq!(open, Some((H::Rotate, "90 deg".to_string())), "Enter leaves the box open, the value retyped");
+}
+
+/// Live cc206-concentric-fixed-second s46 (Show constraints on): the free circle clicked, then the Fixed one
+/// Shift-clicked on its rim at (48, 20): both selected (its Fix glyph sits left of it, not over the rim).
+#[gpui::test]
+fn a_fixed_circle_shift_clicked_on_its_rim_joins_the_selection(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-fixed-circle-shift", Tool::Select);
+    let (free, fixed) = cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, d| {
+            let free = d.sketch.add_circle(DVec2::new(0.0151451, 0.0150074), 0.0049566);
+            let fixed = d.sketch.add_circle(DVec2::new(0.0402033, 0.0202393), 0.0079856);
+            d.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: fixed }).unwrap();
+            (free, fixed)
+        }).unwrap()
+    })).unwrap();
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        // Live's camera: Top, centred on the Origin, 0.275365 mm per px.
+        v.viewport.update(cx, |vp, cx| {
+            vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::NEG_Z, glam::DVec3::Y);
+            vp.camera.target = glam::DVec3::ZERO;
+            vp.camera.projection = noshape_render::Projection::Orthographic;
+            vp.camera.distance = 0.275365e-3 * vp.size().y / (2.0 * (vp.camera.fov_y * 0.5).tan());
+            vp.request_frame(cx);
+        });
+        cx.notify();
+    }));
+    draw(cx, window);
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    for (x, y, shift) in [(20.0, 15.0, false), (48.0, 20.0, true)] {
+        let p = on_screen(cx, &view, DVec2::new(x * 1e-3, y * 1e-3));
+        let position = gpui_kit::point(origin.x + px(p.x as f32), origin.y + px(p.y as f32));
+        let modifiers = Modifiers { shift, ..Default::default() };
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(position, None, modifiers);
+        draw(cx, window);
+        let button = gpui_kit::MouseButton::Left;
+        cx.update_window(window, |_, w, cx| {
+            w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 1, first_mouse: false }), cx);
+            w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 1 }), cx);
+        })
+        .unwrap();
+        draw(cx, window);
+    }
+    let glyphs = cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().map(|g| (f64::from(g.2), f64::from(g.3))).collect::<Vec<_>>());
+    let rim = on_screen(cx, &view, DVec2::new(0.048, 0.020));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone()), vec![free, fixed], "glyphs {glyphs:?}, the rim at {rim:?}");
 }

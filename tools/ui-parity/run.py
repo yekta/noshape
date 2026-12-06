@@ -1142,6 +1142,33 @@ def shown_digit_readouts(a, b):
             y["value"] = u
 
 
+def solver_noise_parallel(a, b):
+    """SOLVER_NOISE_PARALLEL (lead 12-06, DECISIONS): two slanted sketch lines held parallel by a Parallel constraint
+    read "Angle 0.000 deg" in live (its parallel test is tighter than its solver's residue) and "Parallel dist" in ours;
+    an allowance, not a target (sd385-glyph-parallel s39). Ours stands in while its sketch has two such lines, parallel
+    and off the axes."""
+    ra = ((a or {}).get("measure") or {}).get("readout")
+    rb = ((b or {}).get("measure") or {}).get("readout")
+    if not (isinstance(ra, list) and isinstance(rb, list) and len(ra) == 1 and len(rb) == 1):
+        return
+    x, y = ra[0], rb[0]
+    if not (isinstance(x, dict) and isinstance(y, dict) and x.get("name") == "Angle" and x.get("value") in ("0.000", "180.000") and y.get("name") == "Parallel dist"):
+        return
+    if ((a or {}).get("selection") or {}).get("count") != 2 or ((b or {}).get("selection") or {}).get("count") != 2:
+        return
+    dirs = []
+    for g in ((b.get("sketch") or {}).get("geometry") or []):
+        pts = g.get("points") if isinstance(g, dict) and g.get("kind") == "line" else None
+        if not (isinstance(pts, list) and len(pts) == 2):
+            continue
+        dx, dy = pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]
+        n = (dx * dx + dy * dy) ** 0.5
+        if n > 1e-6 and abs(dx) > 1e-3 and abs(dy) > 1e-3:
+            dirs.append((dx / n, dy / n))
+    if any(abs(u[0] * v[1] - u[1] * v[0]) < 1e-4 for i, u in enumerate(dirs) for v in dirs[i + 1:]):
+        rb[0] = dict(x)
+
+
 def click_placed_points(a, b, pixel):
     """A sketch's geometry placed by free `sketch_point` clicks: a coordinate off whole mm on both sides, within two screen
     pixels on the sketch plane, reads as live's (the readouts' rule, [`click_placed_readouts`]: live's camera after Sketch
@@ -2557,6 +2584,7 @@ def compare(live, ours, whole_document=True):
         placed_alike(a, b)
         click_placed_readouts(a, b, pixel)
         shown_digit_readouts(a, b)
+        solver_noise_parallel(a, b)
         click_placed_points(a, b, pixel)
         cloud_menu(a, b)
         select_submenu_unread(a, b)

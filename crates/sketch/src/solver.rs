@@ -2161,6 +2161,12 @@ impl Sketch {
         self.loose_spline_ends(&[(dragged, DVec2::ZERO)])
     }
 
+    /// The end derivatives of the fit splines whose handles nothing but the spline holds, to put back after a
+    /// constraint moved their points (live sp202-spline-end-line-end: the end made Coincident, both derivatives kept).
+    pub fn free_fit_spline_ends(&self) -> Vec<(EntityId, (DVec2, DVec2))> {
+        self.loose_spline_ends(&[])
+    }
+
     /// The end derivatives of the fit splines whose handles nothing but the spline holds, the drag not taking them:
     /// a drag keeps them, the handles placed for them (live drag16-sk-spline-end, -spline-point; sketch-drag-1125:
     /// "stored end derivatives unchanged, handles recomputed").

@@ -1345,10 +1345,11 @@ impl PartStudioView {
             std::mem::swap(&mut out, &mut regions);
         }
         out.extend(regions);
-        // The Origin beside one of the sketch's own picks measures nothing (live s-arc#20: Origin + an arc reads its
-        // Radius); beside a model pick it counts (sketch-key-l-twice s12: with Front, "Min dist" 0).
+        // The list's Origin row beside one of the sketch's own picks measures nothing (live s-arc#20: Origin + an arc
+        // reads its Radius); beside a model pick it counts (sketch-key-l-twice s12: with Front, "Min dist" 0), and so
+        // does the Origin clicked in the graphics (sp202-arc-centre-origin: an arc's centre, "Min dist" 20.707).
         let own = ed.readout_entities().len() + ed.selected_regions.len();
-        if own == 1 && out.len() + ed.readout_entities().len() == 2 {
+        if own == 1 && out.len() + ed.readout_entities().len() == 2 && !ed.model_selection.contains(&Reference::Origin) {
             out.retain(|r| *r != Reference::Origin);
         }
         out

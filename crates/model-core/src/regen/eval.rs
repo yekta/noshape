@@ -1448,9 +1448,18 @@ impl<'a> EvalCtx<'a> {
                 && target.kind == BodyKind::Solid
                 && solids(&target.shape) == 1
                 && near.iter().all(|&i| solids(&tool_shapes[i]) == 1);
-            // A union of solids never comes out empty: OCCT's does round a twisted sweep about the part's own edge
-            // (live sw93-twist-flip: BOOLEAN_NON_MANIFOLD_RESULT, the part as it was).
-            if fuse_of_solids && solids(&res.shape) == 0 {
+            // A union of solids never comes out empty, nor without a tool's extent: OCCT's does round a twisted sweep about
+            // the part's own edge, empty or the part alone (live sw93-twist-flip: BOOLEAN_NON_MANIFOLD_RESULT, the part as
+            // it was).
+            // Boxes of B-spline faces from their poles can overshoot: a loss the quick boxes see is checked on exact ones.
+            let lost_tool = |exact: bool| {
+                let Ok(r) = res.shape.bounding_box(exact) else { return false };
+                near_shapes.iter().filter_map(|t| t.bounding_box(exact).ok()).any(|t| {
+                    let tol = 1e-6 + (t.max - t.min).length() * 1e-3;
+                    t.min.cmplt(r.min - tol).any() || t.max.cmpgt(r.max + tol).any()
+                })
+            };
+            if fuse_of_solids && (solids(&res.shape) == 0 || (lost_tool(false) && lost_tool(true))) {
                 return Err(FeatureError::new("Boolean operation would result in non-manifold body.".to_string()));
             }
             let apart = fuse_of_solids && solids(&res.shape) == 1 + near.len();

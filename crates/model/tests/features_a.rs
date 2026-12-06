@@ -234,6 +234,23 @@ fn a_twisted_sweep_about_the_parts_edge_is_non_manifold() {
     assert!((total_volume(&res.context) * 1e9 - 12000.0).abs() < 1e-6);
 }
 
+/// Live's sw93-twist-flip as clicked: the block's front face along its top right edge, the path flipped, Twist on: the
+/// union is non-manifold and the part stays as it was (OCCT's union was the block alone, the tool dropped).
+#[test]
+fn a_twisted_sweep_along_the_parts_flipped_edge_is_non_manifold() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.04, 0.03, "10 mm");
+    let res = t.regen();
+    let b = &res.context.bodies[0];
+    let (face, edge) = (face_with_normal(b, DVec3::NEG_Y), edge_near(b, DVec3::new(0.04, 0.015, 0.01)));
+    t.add("sweep", &[("profiles", q(vec![face])), ("path", q(vec![edge])), ("pathOppositeDirection", ParamValue::Bool(true)), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true)), ("hasTwist", ParamValue::Bool(true)), ("turns", e("1"))]);
+    let res = t.regen();
+    let st = res.display.features.last().unwrap();
+    assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Boolean operation would result in non-manifold body.")));
+    assert_eq!(res.context.bodies.len(), 1);
+    assert!((total_volume(&res.context) * 1e9 - 12000.0).abs() < 1e-6);
+}
+
 /// Two touching regions picked together sweep as one, its side faces where they met one face where they lie on one
 /// plane, as live (c2-genesis-trunk-hanger's Sweep 1: 73 faces, were 100): a 20 x 10 rectangle halved by a line, both
 /// halves swept 100 mm, one box of 6 faces.

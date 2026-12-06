@@ -853,6 +853,9 @@ pub struct SketchEditor {
     /// An arrow's or the square's press: where, and the move then (the drag adds the pointer's travel since: live
     /// sk2-1121 transform, a press on the Y shaft dragged 10 mm moved 9.9 mm).
     xf_grab: Option<(DVec2, DVec2)>,
+    /// The ring's press: the pointer's angle then less the turn (the drag turns by the pointer's sweep since: live
+    /// tf203-rect-rotate, a press just below the ring's handle dragged 5 degrees reads "5 deg").
+    xf_turn_grab: Option<f64>,
     /// A rotate / scale / arrow drag just ended: the view opens its value box for typing (live: its text selected).
     pub xf_released: Option<PatternHandle>,
     /// First fillet arc of the current fillet session (later fillets are equal to it).
@@ -1081,6 +1084,12 @@ impl Default for SketchOptions {
 }
 
 static SKETCH_OPTIONS: std::sync::Mutex<Option<SketchOptions>> = std::sync::Mutex::new(None);
+
+thread_local! {
+    /// The last placed text's font, Bold and Italic, which every new Text dialog opens with, in any sketch (live
+    /// tx199-bold-stored s50, tx187; the flips are not kept).
+    static LAST_TEXT_STYLE: std::cell::RefCell<Option<(String, bool, bool)>> = const { std::cell::RefCell::new(None) };
+}
 
 fn sketch_options_path() -> std::path::PathBuf {
     crate::config_dir().join("sketch-options.json")
@@ -1734,9 +1743,9 @@ impl SketchEditor {
             conic_rho: 0.5,
             text_string: "Default text".into(),
             text_height: 0.01,
-            text_font: noshape_sketch::text::SKETCH_DEFAULT_FONT.into(),
-            text_bold: false,
-            text_italic: false,
+            text_font: LAST_TEXT_STYLE.with_borrow(|t| t.as_ref().map_or_else(|| noshape_sketch::text::SKETCH_DEFAULT_FONT.into(), |t| t.0.clone())),
+            text_bold: LAST_TEXT_STYLE.with_borrow(|t| t.as_ref().is_some_and(|t| t.1)),
+            text_italic: LAST_TEXT_STYLE.with_borrow(|t| t.as_ref().is_some_and(|t| t.2)),
             text_flip_horizontal: false,
             text_flip_vertical: false,
             pending_text: None,
@@ -1763,6 +1772,7 @@ impl SketchEditor {
             xf_scale_box: None,
             xf_move_box: None,
             xf_grab: None,
+            xf_turn_grab: None,
             xf_released: None,
             fillet_session: None,
             pending_corner: None,
@@ -1864,10 +1874,13 @@ impl SketchEditor {
         // Fillet / Chamfer, a selected corner point not taken (live sc181-fillet-preselect, -chamfer-preselect).
         let left_pattern = self.tool != previous && matches!(previous, Tool::LinearPattern | Tool::CircularPattern);
         // Extend too (live cq197-extend-to-construction: nothing selected; Trim keeps it, cq173-trim-construction).
-        if self.tool.draws() || matches!(self.tool, Tool::Dimension | Tool::SplinePoint | Tool::Fillet | Tool::Chamfer | Tool::Extend) || left_pattern {
-            if std::mem::take(&mut self.construction_from_selection) && (self.selection.is_empty() || self.selection != self.construction_picked) {
-                self.construction = false;
-            }
+        let clears = self.tool.draws() || matches!(self.tool, Tool::Dimension | Tool::SplinePoint | Tool::Fillet | Tool::Chamfer | Tool::Extend) || left_pattern;
+        // Offset too, keeping its selection (live om204-offset-construction: `q` on a line, an empty click, Offset: a
+        // solid offset).
+        if (clears || self.tool == Tool::Offset) && std::mem::take(&mut self.construction_from_selection) && (self.selection.is_empty() || self.selection != self.construction_picked) {
+            self.construction = false;
+        }
+        if clears {
             self.selection.clear();
             self.selected_constraints.clear();
         }
@@ -3138,6 +3151,8 @@ impl SketchEditor {
                 _ => None,
             });
             self.xf_grab = matches!(h, PatternHandle::Move | PatternHandle::MoveX | PatternHandle::MoveY).then_some((p, self.xf_offset));
+            let m = self.pattern_center + self.xf_offset;
+            self.xf_turn_grab = (h == PatternHandle::Rotate && (p - m).length() > self.world_per_px * 3.0).then(|| (p - m).to_angle() - self.xf_angle);
             self.drag = Some(DragState::Handle(h));
             return EditOutcome::redraw();
         }
@@ -5206,6 +5221,7 @@ impl SketchEditor {
         let Some((origin, height)) = self.pending_text else { return EditOutcome::none() };
         match data.add_text(&self.text_string, &self.text_font, self.text_bold, self.text_italic, origin, height) {
             Ok(id) => {
+                LAST_TEXT_STYLE.set(Some((self.text_font.clone(), self.text_bold, self.text_italic)));
                 if let Some(t) = data.texts.iter_mut().find(|t| t.id == id) {
                     t.mirror_horizontal = self.text_flip_horizontal;
                     t.mirror_vertical = self.text_flip_vertical;
@@ -6376,6 +6392,9 @@ impl SketchEditor {
                 if r.is_ok() && self.xf_offset.length() > 1e-12 {
                     r = sk.transform(&ids, Transform::Translate(self.xf_offset));
                 }
+                if r.is_ok() {
+                    drop_ties_to_unmoved(sk, &ids);
+                }
                 r
             }
             _ => return EditOutcome::none(),
@@ -6940,10 +6959,11 @@ impl SketchEditor {
             }
             PatternHandle::Move => {
                 let (u, v) = self.xf_axes();
-                self.xf_offset = match self.xf_grab {
+                let d = match self.xf_grab {
                     Some((at, from)) => from + (p - at),
                     None => p - (u + v) * px * (XF_SQUARE_PX.0 + XF_SQUARE_PX.1) * 0.5 - self.pattern_center,
                 };
+                self.xf_offset = u * in_drag_steps(d.dot(u), px) + v * in_drag_steps(d.dot(v), px);
             }
             PatternHandle::MoveX | PatternHandle::MoveY => {
                 let (u, v) = self.xf_axes();
@@ -6952,18 +6972,15 @@ impl SketchEditor {
                     Some((at, from)) => (from + (p - at)).dot(a),
                     None => (p - a * px * (XF_ARROW_BASE_PX + XF_ARROW_HEAD_PX * 0.5) - self.pattern_center).dot(a),
                 };
-                self.xf_offset += a * (along - self.xf_offset.dot(a));
+                self.xf_offset += a * (in_drag_steps(along, px) - self.xf_offset.dot(a));
             }
             PatternHandle::Rotate => {
                 let d = p - (self.pattern_center + self.xf_offset);
                 if d.length() > px * 3.0 {
-                    let mut a = d.to_angle();
-                    // Snap to whole 15 degree steps near them; else whole degrees (live editing-gaps4: "20 deg").
-                    let step = 15f64.to_radians();
-                    if (a / step - (a / step).round()).abs() * step < 2f64.to_radians() {
-                        a = (a / step).round() * step;
-                    }
-                    self.xf_angle = a.to_degrees().round().to_radians();
+                    // 5 degree steps (live tf203-rect-rotate / -ring-type: a 3.7 degree sweep reads "5 deg"; editing-gaps4
+                    // "20 deg", tr171 "45 deg").
+                    let step = 5f64.to_radians();
+                    self.xf_angle = ((d.to_angle() - self.xf_turn_grab.unwrap_or(0.0)) / step).round() * step;
                 }
             }
             PatternHandle::Scale => {
@@ -7065,6 +7082,13 @@ impl SketchEditor {
         // This click places the dimension and opens its value box.
         let ids: Vec<EntityId> = self.picks.iter().map(|x| x.0).collect();
         let picks = std::mem::take(&mut self.picks);
+        // Live us189-dim-used, us201-construction-dim: a lone used curve, solid or construction, takes no dimension.
+        if let [e] = ids[..]
+            && !is_point(&data.sketch, e)
+            && data.external_refs.contains_key(&e.0)
+        {
+            return EditOutcome::redraw();
+        }
         // Live (behaviours "qa (2026-10-28) sketch.md 7.22", SKETCH-DIM-CURVE-PAIR):
         // the yellow warning bubble; the picks clear, the tool stays on.
         let Some(kind) = smart_dimension(&data.sketch, &ids, p).map(|k| circle_mode(&data.sketch, k, &picks, self.world_per_px)) else {
@@ -10454,7 +10478,8 @@ fn glyph_anchor(sk: &Sketch, id: EntityId) -> Option<DVec2> {
         return Some(p);
     }
     match sk.curve(id)? {
-        Curve2::Circle { center, radius } => Some(center + DVec2::from_angle(PI * 0.25) * radius),
+        // A circle's glyphs hang off its left (live cc206-concentric-fixed-second, of156-fix-dim).
+        Curve2::Circle { center, radius } => Some(center - DVec2::X * radius),
         _ => curve_mid(sk, id),
     }
 }
@@ -10837,10 +10862,14 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
         (ConstraintTool::Equal, [e]) if sk.kind(*e).is_some_and(|k| k.is_circular()) => sk.entity(*e).and_then(|x| x.center()).into_iter().collect(),
         _ => Vec::new(),
     };
+    let spline_ends = before.free_fit_spline_ends();
     let report = sk.solve_with(&noshape_sketch::SolveOptions { light, still, ..Default::default() });
     if !report.is_solved() && !sk.solved_beside_conflicts(&before, ids) {
         *sk = before;
         return false;
+    }
+    for (s, (a, b)) in spline_ends {
+        let _ = sk.set_fit_spline_end_derivatives(s, a, b);
     }
     true
 }
@@ -10869,8 +10898,18 @@ fn level_points(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
 /// cn163-concentric-arc: an arc with level ends lands on the circle's centre, its ends level with it; the solve alone
 /// folded the arc onto one point).
 fn carry_concentric(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId], light: &[EntityId]) {
-    let (ConstraintTool::Concentric, &[m], &[a, b]) = (c, light, ids) else { return };
-    let other = if m == a { b } else { a };
+    let (&[l], &[a, b]) = (light, ids) else { return };
+    let other = if l == a { b } else { a };
+    // A centre made Coincident carries its arc or circle too (live sp202-arc-centre-origin: the arc lands on the
+    // Origin whole, r 11.14 kept).
+    let m = match c {
+        ConstraintTool::Concentric => l,
+        ConstraintTool::Coincident => match sk.entities().find(|x| x.kind().is_circular() && x.center() == Some(l)) {
+            Some(x) => x.id,
+            None => return,
+        },
+        _ => return,
+    };
     let centre = |e: EntityId| sk.entity(e).and_then(|x| x.center()).or((is_point(sk, e)).then_some(e)).and_then(|p| sk.point(p));
     let (Some(from), Some(to), Some(own)) = (centre(m), centre(other), sk.entity(m).map(|x| x.point_refs())) else { return };
     // (A point goes straight there: the solve takes the earlier-made of two merged points' place.)
@@ -10893,26 +10932,57 @@ fn carry_concentric(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId], light:
     let _ = sk.remove_constraint(hold);
 }
 
+/// `v` in a manipulator's drag steps (live tf203: the Transform square and arrows move 9.9, 10.2, 5.0 mm).
+fn in_drag_steps(v: f64, world_per_px: f64) -> f64 {
+    let step = drag_step(world_per_px);
+    (v / step).round() * step
+}
+
+/// A transform deletes the constraints and dimensions tying what it moved to what it didn't (live tf203-dim-origin,
+/// -origin-coincident: a line's dimension to the Origin and its start's COINCIDENT with it).
+fn drop_ties_to_unmoved(sk: &mut Sketch, ids: &[EntityId]) {
+    let moved: Vec<EntityId> = ids.iter().flat_map(|e| sk.entity(*e).map(|x| x.point_refs().into_iter().chain([*e]).collect::<Vec<_>>()).unwrap_or_default()).filter(|e| sk.entity(*e).is_some_and(|x| !x.external)).collect();
+    let ties: Vec<ConstraintId> = sk
+        .constraints()
+        .filter(|k| {
+            let refs = k.kind.entities();
+            refs.iter().any(|e| moved.contains(e)) && refs.iter().any(|e| !moved.contains(e))
+        })
+        .map(|k| k.id)
+        .collect();
+    for c in ties {
+        let _ = sk.remove_constraint(c);
+    }
+}
+
 /// A turned selection's Horizontal and Vertical that no longer hold are removed (live tr171-ring-x: a horizontal line
-/// turned 45 deg keeps no constraint).
+/// turned 45 deg keeps no constraint); one turned square becomes the other (live tf203-ring-type: a HORIZONTAL line
+/// turned 90 deg stores VERTICAL).
 fn drop_turned_levels(sk: &mut Sketch, ids: &[EntityId]) {
     let moved: Vec<EntityId> = ids.iter().flat_map(|e| sk.entity(*e).map(|x| x.point_refs().into_iter().chain([*e]).collect::<Vec<_>>()).unwrap_or_default()).collect();
     let span = |a: EntityId, b: Option<EntityId>| match b {
         Some(b) => Some(sk.point(b)? - sk.point(a)?),
         None => sk.endpoints(a).and_then(|(s, e)| Some(sk.point(e)? - sk.point(s)?)),
     };
-    let broken: Vec<ConstraintId> = sk
+    let off = |x: f64, d: DVec2| x.abs() > 1e-9 * d.length().max(1e-3);
+    let broken: Vec<(ConstraintId, Option<ConstraintKind>)> = sk
         .constraints()
         .filter(|k| k.kind.entities().iter().any(|e| moved.contains(e)))
-        .filter(|k| match k.kind {
-            ConstraintKind::Horizontal { a, b } => span(a, b).is_some_and(|d| d.y.abs() > 1e-9 * d.length().max(1e-3)),
-            ConstraintKind::Vertical { a, b } => span(a, b).is_some_and(|d| d.x.abs() > 1e-9 * d.length().max(1e-3)),
-            _ => false,
+        .filter_map(|k| {
+            let (d, swapped) = match k.kind {
+                ConstraintKind::Horizontal { a, b } => (span(a, b)?, ConstraintKind::Vertical { a, b }),
+                ConstraintKind::Vertical { a, b } => (span(a, b)?, ConstraintKind::Horizontal { a, b }),
+                _ => return None,
+            };
+            let (along, across) = if matches!(k.kind, ConstraintKind::Horizontal { .. }) { (d.y, d.x) } else { (d.x, d.y) };
+            off(along, d).then(|| (k.id, (!off(across, d)).then_some(swapped)))
         })
-        .map(|k| k.id)
         .collect();
-    for c in broken {
+    for (c, swapped) in broken {
         let _ = sk.remove_constraint(c);
+        if let Some(kind) = swapped {
+            let _ = sk.add_constraint(kind);
+        }
     }
 }
 
@@ -11097,7 +11167,10 @@ fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId>
     // axis picked first, the last pick (live cn163-sym-line-first).
     if let (ConstraintTool::Symmetric, &[x, second, z]) = (c, ids) {
         let axis_first = sk.kind(x) == Some(EntityKind::Line) && sk.kind(z) != Some(EntityKind::Line);
-        return vec![if axis_first { z } else { second }];
+        // Two lone points: the first is mirrored (live cc206-symmetric-points).
+        let lone = |p: EntityId| is_point(sk, p) && !sk.entities().any(|e| e.id != p && e.point_refs().contains(&p));
+        let points = !axis_first && lone(x) && lone(second);
+        return vec![if axis_first { z } else if points { x } else { second }];
     }
     let [first, second] = ids else { return Vec::new() };
     if matches!(c, ConstraintTool::Horizontal | ConstraintTool::Vertical) && ids.iter().all(|e| sk.kind(*e) == Some(EntityKind::Line)) {
@@ -12717,6 +12790,50 @@ mod tests {
         assert_eq!(d.sketch.constraints().count(), 0, "no Horizontal left");
     }
 
+    /// Live tf203-ring-type: a horizontal line turned 90 deg about its start stores VERTICAL in place of HORIZONTAL.
+    #[test]
+    fn a_horizontal_line_turned_square_turns_vertical() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(mm(10.1885, 10.0508), mm(40.2033, 10.0508));
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+        ed.selection = vec![l];
+        ed.set_tool(Tool::Transform);
+        ed.apply_preselection(&mut d);
+        ed.xf_angle = std::f64::consts::FRAC_PI_2;
+        assert!(ed.apply_pattern(&mut d).changed);
+        assert!(d.sketch.solve().is_solved());
+        let kinds: Vec<ConstraintKind> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert_eq!(kinds, vec![ConstraintKind::Vertical { a: l, b: None }]);
+        let (_, e) = d.sketch.endpoints(l).unwrap();
+        assert!((d.sketch.point(e).unwrap() / 1e-3 - v(10.1885, 40.0656)).length() < 1e-3, "{:?}", d.sketch.point(e));
+    }
+
+    /// Live tf203-dim-origin / -origin-coincident: a line moved 10 mm up loses its dimension to the Origin and its
+    /// start's COINCIDENT with it, keeps its HORIZONTAL and LENGTH, and stays where it was moved.
+    #[test]
+    fn a_transform_drops_the_ties_to_what_it_left() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let o = origin_point(&mut d.sketch);
+        let l = d.sketch.add_line(mm(0.0, 0.0), mm(30.0, 0.0));
+        let start = d.sketch.endpoints(l).unwrap().0;
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Length { curve: l, value: 0.03 }).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Coincident { a: start, b: o }).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Distance { a: o, b: l, value: 0.0, mode: DistanceMode::Minimum }).ok();
+        ed.selection = vec![l];
+        ed.set_tool(Tool::Transform);
+        ed.apply_preselection(&mut d);
+        ed.xf_offset = mm(0.0, 10.0);
+        assert!(ed.apply_pattern(&mut d).changed);
+        d.sketch.solve();
+        let kinds: Vec<&str> = d.sketch.constraints().map(|c| match c.kind { ConstraintKind::Horizontal { .. } => "HORIZONTAL", ConstraintKind::Length { .. } => "LENGTH", _ => "other" }).collect();
+        assert_eq!(kinds, ["HORIZONTAL", "LENGTH"]);
+        let s = d.sketch.point(start).unwrap() / 1e-3;
+        assert!((s - v(0.0, 10.0)).length() < 1e-6, "{s}");
+    }
+
     #[test]
     fn transform_triad_follows_the_selection_until_its_center_is_dragged() {
         let (mut ed, mut d) = editor(Tool::Select);
@@ -12806,6 +12923,25 @@ mod tests {
 
     /// Live sk2-1121 transform: an arrow's drag shows the distance moved in a box up and right of the pointer, which
     /// stays where the drag left it and opens for typing; a typed distance sets the move along that arrow.
+    /// Live tf203-rect-rotate / -ring-type: a press just off the ring's handle turns by the pointer's sweep from it, in
+    /// 5 degree steps.
+    #[test]
+    fn transform_ring_turns_by_the_sweep_from_the_press() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.selection = vec![d.sketch.add_line(v(0.0, 0.0), v(0.01, 0.0))];
+        ed.set_tool(Tool::Transform);
+        ed.apply_preselection(&mut d);
+        let ring = ed.pattern_handles(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::Rotate).unwrap().1;
+        let m = ed.pattern_center + ed.xf_offset;
+        let turn = |q: DVec2, deg: f64| m + (q - m).rotate(DVec2::from_angle(deg.to_radians()));
+        let press = turn(ring, -1.2);
+        ed.tool_down(&mut d, press, None, false, false);
+        ed.tool_drag(&mut d, turn(press, 3.0));
+        ed.tool_drag(&mut d, turn(press, 3.7));
+        ed.tool_up(&mut d, turn(press, 3.7));
+        assert!((ed.xf_angle.to_degrees() - 5.0).abs() < 1e-9, "{}", ed.xf_angle.to_degrees());
+    }
+
     #[test]
     fn transform_arrow_drag_leaves_its_distance_box() {
         let (mut ed, mut d) = editor(Tool::Select);
@@ -15304,6 +15440,18 @@ mod tests {
         assert!(ed.text_bold && ed.text_italic && !ed.text_flip_vertical);
     }
 
+    /// Live tx199-bold-stored s50: a new sketch's Text dialog opens with the last placed text's Bold.
+    #[test]
+    fn a_new_sketchs_text_opens_with_the_last_texts_style() {
+        let (mut ed, mut d) = editor(Tool::Text);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(0.03, 0.01));
+        ed.text_bold = true;
+        assert!(ed.accept_text(&mut d).changed);
+        let (next, _) = editor(Tool::Text);
+        assert!(next.text_bold && !next.text_italic);
+    }
+
     #[test]
     fn text_dialog_is_provisional_and_validates_character_limit() {
         let (mut ed, mut d) = editor(Tool::Text);
@@ -16269,6 +16417,66 @@ mod tests {
         }
     }
 
+    /// Live sp202-arc-centre-origin: an arc's centre (20.10, 4.97) made Coincident with the Origin carries the arc whole,
+    /// its ends to (+-9.91, 5.08), r 11.14 kept.
+    #[test]
+    fn an_arcs_centre_coincident_with_the_origin_carries_the_arc() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let mut sk = Sketch::new();
+        let arc = sk.add_arc(mm(20.1017, 4.9691), mm(30.0148, 10.0508), mm(10.1885, 10.0508));
+        let origin = sk.use_external_point(DVec2::ZERO);
+        let centre = sk.entity(arc).and_then(|x| x.center()).unwrap();
+        let ids = [centre, origin];
+        assert!(apply_constraint(&mut sk, ConstraintTool::Coincident, &ids).is_ok_and(|n| n > 0));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Coincident, &ids));
+        let (s, e) = sk.endpoints(arc).unwrap();
+        let (s, e) = (sk.point(s).unwrap(), sk.point(e).unwrap());
+        assert!(sk.point(centre).unwrap().length() < 1e-9, "centre on the Origin");
+        assert!((s - mm(9.9131, 5.0817)).length() < 1e-6 && (e - mm(-9.9132, 5.0817)).length() < 1e-6, "carried whole: {s:?} {e:?}");
+    }
+
+    /// Live cc206-concentric-fixed-second s46: a free circle picked, then a Fixed one Shift-clicked: both selected.
+    #[test]
+    fn a_fixed_circle_shift_clicked_joins_the_selection() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let free = d.sketch.add_circle(mm(15.1451, 15.0074), 0.005);
+        let fixed = d.sketch.add_circle(mm(40.2033, 20.2393), 0.008);
+        assert!(apply_constraint(&mut d.sketch, ConstraintTool::Fix, &[fixed]).is_ok_and(|n| n > 0));
+        for (at, shift) in [(mm(20.1451, 15.0074), false), (mm(48.2033, 20.2393), true)] {
+            let h = d.sketch.pick(at, PX * 4.0);
+            ed.pointer_move(&mut d, at, shift, false);
+            ed.tool_down(&mut d, at, h, shift, false);
+            ed.tool_up(&mut d, at);
+        }
+        assert_eq!(ed.selection, vec![free, fixed]);
+    }
+
+    /// Live sp202-spline-end-line-end s46: a spline's end made Coincident with a line's start moves onto it, the
+    /// spline's end derivatives (30.285, 30.121) and (29.744, -30.1846) kept.
+    #[test]
+    fn a_splines_end_made_coincident_keeps_its_end_derivatives() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let mut sk = Sketch::new();
+        let line = sk.add_line(mm(40.2033, 0.0), mm(60.0296, 0.0));
+        let spline = sk.add_fit_spline(&[mm(0.0, 0.0), mm(15.1451, 10.0508), mm(30.0148, 0.0)]).unwrap();
+        let (d0, d1) = (mm(30.285, 30.121), mm(29.744, -30.1846));
+        sk.set_fit_spline_end_derivatives(spline, d0, d1).unwrap();
+        // As drawn: the line Horizontal, its start and the spline's end level with the Origin, the spline from it.
+        let o = origin_point(&mut sk);
+        let ((s0, end), start) = (sk.endpoints(spline).unwrap(), sk.endpoints(line).unwrap().0);
+        for k in [ConstraintKind::Horizontal { a: line, b: None }, ConstraintKind::Horizontal { a: start, b: Some(o) },
+            ConstraintKind::Horizontal { a: end, b: Some(o) }, ConstraintKind::Coincident { a: s0, b: o }] {
+            sk.add_constraint(k).unwrap();
+        }
+        let ids = [end, start];
+        assert!(apply_constraint(&mut sk, ConstraintTool::Coincident, &ids).is_ok_and(|n| n > 0));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Coincident, &ids));
+        assert!((sk.point(end).unwrap() - mm(40.2033, 0.0)).length() < 1e-6, "the spline's end moves: {:?} {:?}", sk.point(end), sk.point(start));
+        let (a, b) = sk.fit_spline_end_derivatives(spline).unwrap();
+        assert!((a - d0).length() < 1e-9 && (b - d1).length() < 1e-9, "{a:?} {b:?}");
+    }
+
     /// Live2 mirror-sym-1118: Symmetric on two lines and an axis: one mirror of the lines, the second line onto the
     /// Live maker-coincident-to-used s16: a free line's end (40.19, 6.09) made coincident with the used bottom line y 0:
     /// the whole line moves 6.09 mm down, its length and direction kept. A line tied to another keeps the least change:
@@ -16451,6 +16659,12 @@ mod tests {
         let (p, q) = (sk.add_point(mm(-9.9131, 5.0943)), sk.add_point(mm(15.1451, 10.0508)));
         run(&mut sk, ConstraintTool::Symmetric, &[axis, p, q]);
         assert!(near(sk.point(p).unwrap(), -9.9131, 5.0943) && near(sk.point(q).unwrap(), 9.9131, 5.0943), "the last moves: {}", sk.point(q).unwrap() / 1e-3);
+        // Live cc206-symmetric-points: two points picked before the line, the first is mirrored onto the second.
+        let mut sk = Sketch::new();
+        let axis = sk.add_line(mm(0.0, -9.7755), mm(0.0, 30.1525));
+        let (p, q) = (sk.add_point(mm(10.1885, 10.0508)), sk.add_point(mm(-4.9566, 20.2393)));
+        run(&mut sk, ConstraintTool::Symmetric, &[p, q, axis]);
+        assert!(near(sk.point(p).unwrap(), 4.9566, 20.2393) && near(sk.point(q).unwrap(), -4.9566, 20.2393), "the first moves: {}", sk.point(p).unwrap() / 1e-3);
         // Live cc192-concentric-point-circle: the point picked first goes to the circle's centre.
         let mut sk = Sketch::new();
         let pt = sk.add_point(mm(30.0148, 30.1525));
@@ -17353,6 +17567,26 @@ mod tests {
         assert_eq!(text.as_deref(), Some("30 mm"), "{picks:?}");
     }
 
+    /// Live us189-dim-used, us201-construction-dim: a used line, solid or construction, picked alone and placed adds no
+    /// dimension and opens no value box.
+    #[test]
+    fn a_lone_used_line_takes_no_dimension() {
+        for construction in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Dimension);
+            let l = d.sketch.add_line(v(0.01, 0.01), v(0.03, 0.01));
+            let _ = d.sketch.set_external(l, true);
+            let _ = d.sketch.set_construction(l, construction);
+            d.external_refs.insert(l.0, noshape_model::reference::Reference::Plane(noshape_model::reference::DatumPlane::Top));
+            click(&mut ed, &mut d, v(0.02, 0.01));
+            assert_eq!(ed.picks.len(), 1, "construction {construction}: the line is picked");
+            ed.pointer_move(&mut d, v(0.02, 0.015), false, false);
+            click(&mut ed, &mut d, v(0.02, 0.015));
+            assert!(ed.dim_edit.is_none(), "construction {construction}: no value box");
+            assert_eq!(d.sketch.constraints().count(), 0, "construction {construction}: no dimension");
+            assert!(ed.picks.is_empty() && ed.toast.is_none());
+        }
+    }
+
     #[test]
     fn dimension_click_sequence_opens_the_value_box() {
         let (mut ed, mut d) = editor(Tool::Dimension);
@@ -17503,6 +17737,11 @@ mod tests {
             ed.tool = t;
             assert!(!ed.construction_shown(&d), "{t:?}: off");
         }
+        // Live om204-offset-construction s38: deselected, then Offset: the offset is solid.
+        ed.tool = Tool::Select;
+        ed.selection.clear();
+        ed.set_tool(Tool::Offset);
+        assert!(!ed.construction, "Offset after an empty click: not construction");
 
         let (mut ed, mut d) = editor(Tool::Select);
         let c = d.sketch.add_circle(v(0.01, 0.01), 0.005);
