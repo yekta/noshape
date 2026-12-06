@@ -396,8 +396,8 @@ impl Marcher<'_> {
 
     /// Points on both surfaces, one at least on each section: where the boxes' cells overlap (each pair split, the
     /// larger cell in two along its longer side, down to a sixteenth of each box), a Newton step onto both from the
-    /// cells' middles. Tangent where a step stalls within [`COINCIDE`] with the normals within [`TOUCH_SIN`] of parallel; on
-    /// edges where it stalls so at a box's side.
+    /// cells' middles. Tangent where a step stalls within [`COINCIDE`] with the normals within [`TOUCH_SIN`] of parallel, or
+    /// lands off the shared edges with them so; on edges where it stalls so at a box's side.
     fn seeds(&self) -> Result<Vec<Station>, Fail> {
         type Cell = ((f64, f64), (f64, f64), DVec3, DVec3);
         let cell = |d: &Domain, u: (f64, f64), v: (f64, f64)| -> Cell {
@@ -482,6 +482,10 @@ impl Marcher<'_> {
             };
             if out.iter().any(|q| (q.p - s.p).length() <= 10.0 * self.eps) {
                 continue;
+            }
+            // (A section through it would fail as tangent only once traced and fitted: here before either.)
+            if normal(da, s.a).cross(normal(db, s.b)).length() < TOUCH_SIN && !self.on_shared(s.p) {
+                return Err(Fail::Tangent);
             }
             out.push(s);
         }
