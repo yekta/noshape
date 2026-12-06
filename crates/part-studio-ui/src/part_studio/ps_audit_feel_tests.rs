@@ -702,6 +702,30 @@ fn a_form_tag_takes_no_preselection(cx: &mut TestAppContext) {
     assert_eq!((purpose, part, selected), (true, vec![], 0), "(Form, Part to add, selected)");
 }
 
+/// Live tg219-switch-purpose s14: a Form Tag with Part 1 in Part to add, switched to Frame (Sketch profile active) and
+/// back to Form, has Part to add active again, filled as it is, not the empty Part to remove after it.
+#[gpui::test]
+fn a_tag_back_on_form_has_part_to_add_active(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-tag-back-on-form", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let part = cx.update(|cx| Reference::Body(view.read(cx).display.bodies[0].id.clone()));
+    let purpose = |cx: &mut TestAppContext, p: &str| cx.update(|cx| d.update(cx, |d, cx| d.set_value("tagPurpose", noshape_model::ParamValue::Enum(p.into()), cx)));
+    purpose(cx, "FORM");
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("positivePart", noshape_model::ParamValue::Query(vec![part]), cx)));
+    purpose(cx, "FRAME");
+    let on_frame = cx.update(|cx| d.read(cx).active_field());
+    purpose(cx, "FORM");
+    let on_form = cx.update(|cx| d.read(cx).active_field());
+    assert_eq!((on_frame, on_form), (Some("sketch"), Some("positivePart")), "(active on Frame, back on Form)");
+}
+
 /// Live tg110-form-add s10 (qa TAG-EDITED-ROW-RELATED): a Form Tag whose part lies away from the origin warns "Form
 /// origin mate connector is outside…" with that field empty, and the Tag 1 row is lit as related; a Form Tag around the
 /// origin (no warning) lights it too, by its Part to add (live tg166-form-part).

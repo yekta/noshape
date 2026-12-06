@@ -2933,6 +2933,30 @@ fn ctrl_z_with_a_cells_panel_open_changes_nothing(cx: &mut TestAppContext) {
     assert!(undo(cx), "Ctrl+Z with the panel closed: the document's Undo");
 }
 
+/// Live cell217-height-expr s13-s16: Enter in the Cell panel's Text height applies it and gives the keyboard back to the
+/// sheet, so Escape then closes the panel.
+#[gpui::test]
+fn enter_in_a_cells_text_height_gives_the_keyboard_back_to_the_sheet(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{Table, TableKind};
+    let (window, editor) = drawing(cx, "cell-height-enter");
+    cx.update_window(window, |_, _, cx| {
+        editor.update(cx, |e, cx| {
+            let id = e.current_sheet().next_table_id();
+            e.edit_sheet("Table", cx, |s| s.tables.push(Table::new(id, TableKind::General { cells: vec![vec!["a".into()]], title: None, header: false }, [200.0, 200.0])));
+            e.cell_sel = Some(crate::drawing_cells::CellSel { table: id, a: (0, 0), b: (0, 0) });
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let height = cx.update(|cx| editor.read(cx).cell_panel.as_ref().map(|p| p.height.clone())).expect("the cell's format panel");
+    cx.update_window(window, |_, w, cx| height.update(cx, |s, cx| s.focus(w, cx))).unwrap();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_keystrokes("enter");
+    draw(cx, window);
+    let on_sheet = cx.update_window(window, |_, w, cx| editor.read(cx).focus.is_focused(w)).unwrap();
+    assert!(on_sheet, "Enter: the keyboard back on the sheet");
+}
+
 /// Live drw-update-deleted-feature s9: Ø.394 placed and Esc, a Part Studio tab and back: nothing lit (Esc left it
 /// hovered, not selected); drw-dim-tab-switch3: Ø.394 clicked, the same round trip keeps it selected.
 #[gpui::test]
