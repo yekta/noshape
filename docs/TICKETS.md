@@ -14,6 +14,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   meet, each within 3-56 µm of a dimple's edge (live has 4 we lack, near (61.85, -39.12, 21.76), (89.40, 41.50, 6.03),
   (89.98, 42.66, 5.81), (41.51, 44.23, 4.92) mm; we have 2 live lacks, near (51.54, -50.79, 27.14), (65.41, 43.07, 4.93)). Not the
   Boolean. Live's fit of the profiles decides them.
+  core 12-06 17:1x: live's edges do run through the profiles (exact FS capture live/skasm/loft-1128: JKN 193.819560, sketch
+  193.819602); live.jsonl's lengths are float32 REST readings. The gap is the parameter across the profiles: live's face is a
+  natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
+  Rule asked of live: REQUESTS loft-vparam-1206.
 
 ## qa 12-06 15:5x: depth run-1449 (qa-depq, 116 takes on green a5de884d1: live's batches 376-392 with recordings; suites/uipdepq-1204/run-1449): 82/116 scenarios, 1957/2199 states
 

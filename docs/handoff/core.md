@@ -5,30 +5,24 @@
  LANDED 12-06: f3cf20fb11 Bohrungssitz circles (3.1 -> 1.9 s), 122f94efe4 manualblend Sweep 1 Hermite fit (14 -> 18/19,
    next difference Sketch 6), c422bcb8e4 rv131, 79040b957e pattern boss, 70870cb695 en106, ffbd9331a2 fl91, aa7354ee08 il118.
  QUEUED (watch; fix forward on fail):
-   5be81875 (core-ch): face_project_point_near polishes Newton's foot (guarded: only while the Hessian is positive
-     definite, revert if farther than the locator's) and keeps IN or ON feet. Gate: 63 fillet docs, no per-doc diff.
-     After it lands: rm vibex9 ~/agents/core-ch.
-   86305a7c (core-spf, 6 commits, folded b83b6009): sp209 face Split splitting nothing = INFO; wr212 Wrap Target cylinder
-     or cone only; ex220 an Extrude face along the first's normal fails; bs208 a held sketch curve under the open feature's
-     preview is clicked off (mod.rs before_sketch_curve_under); tg216-form-mc a MATE_CONNECTOR-filtered field makes an
-     in-feature connector (feature_dialog.rs takes_inference / pick_connector / add_picks); rc215 Routing curve Target
-     length (curves.rs target_length_spline: natural-spline derivatives at centripetal t scaled by one lambda, C1 cubic
-     with double interior knots, bisection) + kernel linear_props_precise refines each span until two splits agree
-     (OCCT's fixed Gauss read 120.025 for a 120.000 spline). Lead asked: measure matrix A/B before it lands
-     (core-scratch/mm/run.sh: psui the_measure_matrix_matches_lives_files with MEASURE_MATRIX_OUT, new vs HEAD~1
-     geom.cpp, vibex9 ~/tmp/core/mm-{new,old}; diff in core-scratch/mm/diff.txt).
- QUEUED 13:5x: ee197bb4 (core-sx): an Intersection of a free-form face is the kernel's exact B-spline (was a 13-sample fit;
-   manualblend Sketch 6's G3 spline now solves: 19/19, MANUALBLEND rows marked fixed-to-verify). update_external rebuilds
-   a BSpline's inner poles when the count changes (ends keep ids).
- QUEUED 15:38: 57bd521a (core-rl, stacked on ee197bb4): a ruled surface's far edge is interpolated on the base edge's
-   own parameters (spline_through_at in surfaces.rs; was chord length, so the ruled loft skewed every ruling): ruled
-   12/14 -> 14/14 to the end (Surface 2 6477.0, live 6477.0), mutualtrim 12/17 -> 14/17, lofts-projected and
-   enclose-thicken unchanged. T1 features_c::a_ruled_surface_from_a_spline_rules_matching_points (fails without: 4e-4).
- NOW: mutualtrim feature 14 Ruled surface 3 (ADD): box only; live's = ours + ~0.05 mm each side but y max (ours 280.465,
-   live 280.298) and z max (+0.073). Probe in core-ch (Mac) as before.
- WAITING ON LIVE: split-names-1206 (sp209-split-twice), routing-target-1206 (ours 120.000 vs live 120.0029: live's
-   poles), sweep-3dpath-surface-1206 (sweep fit generalization).
- NEXT: mutualtrim Ruled surface 3 (above); then the parked list below.
+   47098975 (core-ch, 2 commits; requeue of 5be81875 after its 15:42 fail): face_project_point_near polishes Newton's
+     foot and keeps IN or ON feet; export.rs face_uvs gives a seam node the end of the period its triangles lie at (ON feet
+     put seam nodes at either end: e2e gltf_compress failed every run, passes now). After it lands: rm vibex9 ~/agents/core-ch.
+   f3865696 (core-er, 90192df2): a sketch on a deleted feature's face misses its plane (regen/mod.rs own(): a feature no
+     body is named after counts as own), er387 "Select a sketch plane." 1 missing. T1 engine::a_sketch_on_a_deleted_extrudes_face_misses_its_plane.
+   86305a7c (core-spf, 6 commits): sp209/wr212/ex220/bs208/tg216/rc215 (see archive); measure matrix A/B before it lands
+     (core-scratch/mm/run.sh).
+   11a3e4cd (core-rl, 3 commits; folds 57bd521a and ee197bb4): Intersection of a free-form face = the kernel's exact
+     B-spline (manualblend 19/19); ruled surface far edge on the base edge's own parameters (spline_through_at) with the
+     surface's own end slopes (+ blend slope): ruled 14/14, mutualtrim 12 -> 16/17 (next: F16 Mutual trim 1, 4 faces vs 3),
+     lofts-projected 29/45 and enclose-thicken 35/35 unchanged. T1 features_c::a_ruled_surface_from_a_spline_rules_matching_points.
+ NOW: LOFT-FIT-CF-SURFACE-PATTERN. live.jsonl's 10-35 um shorter loft edges are float32 REST readings; live's exact
+   edges (live/skasm/loft-1128) are the profiles. Live's face = natural cubic across the 3 profiles at their own parameters,
+   middle profile at v = 0.49687 (ours: natural_loft's mean pointwise chord, 0.5003); 0.49687 gives live's 20480.05 mm²
+   (ours 20482.36). Rule unknown: REQUESTS loft-vparam-1206 (5 test lofts). Scripts core-scratch/lf/an*.py.
+ WAITING ON LIVE: loft-vparam-1206, split-names-1206 (sp209-split-twice), routing-target-1206 (ours 120.000 vs live
+   120.0029: live's poles), sweep-3dpath-surface-1206 (sweep fit generalization).
+ NEXT: loft-vparam rule into natural_loft; mutualtrim F16 Mutual trim 1; then the parked list below.
  PARKED: Halter F29 (V corners need native blend faces, 21dea6b448); knifehandle trimmed round (core-kh e6d7c5a270);
    Fillet tool-build speed; native blend faces (core-nb c97b35a5b9); MOVE-FACE-ROTATE-100-NO-ERROR; P3
    REVOLVE-SURFACE-REMEMBERED, TAG-PURPOSE-REMEMBERED; SPEED-CHAMFER-TANGENT-ARC (bool fast path candidate).
