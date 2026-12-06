@@ -2114,7 +2114,9 @@ pub fn routing_curve(ev: &mut EvalCtx) -> FResult<()> {
         let tangents: Vec<DVec3> = tangents.iter().map(|t| *t * (hi - lo).length()).collect();
         let nonzero = |t: &DVec3| t.length_squared() > 0.0;
         let inner = tangents.len() > 2 && tangents[1..tangents.len() - 1].iter().any(nonzero);
-        if !closed && !inner && tangents.iter().any(nonzero) {
+        if !closed && !tangents.iter().any(nonzero) && ev.bool("hasTargetLength") {
+            target_length_spline(&pts, ev.length("targetLength")?)?
+        } else if !closed && !inner && tangents.iter().any(nonzero) {
             let end = |t: Option<&DVec3>| t.copied().filter(nonzero);
             k::make_wire(&[fit_spline_edge(&pts, end(tangents.first()), end(tangents.last()))?])?
         } else if tangents.iter().any(nonzero) {
@@ -2129,6 +2131,103 @@ pub fn routing_curve(ev: &mut EvalCtx) -> FResult<()> {
     ev.computed.retain(|(k, _)| k != "curveLength");
     ev.computed.push(("curveLength".into(), crate::display::ComputedValue::Length(length)));
     add_wire_bodies(ev, vec![wire])
+}
+
+/// std's opFitSpline with a target length (live rc68-target-length: through the three corners at 120 mm a 6-pole, 10-knot
+/// cubic): the natural spline's derivatives at its points, all scaled by one factor till the curve is `target` long; a
+/// length out of reach is FIT_SPLINE_LENGTH_CONVERGENCE_FAILURE (rc215-target-short: 50 mm, under the 90 mm of chords).
+fn target_length_spline(pts: &[DVec3], target: f64) -> FResult<Shape> {
+    let fail = || err(crate::regen::custom_features::error_text("FIT_SPLINE_LENGTH_CONVERGENCE_FAILURE"));
+    let n = pts.len();
+    // Centripetal parameters on [0, 1], as the fit without a target.
+    let mut t = vec![0.0];
+    for w in pts.windows(2) {
+        t.push(t.last().unwrap() + (w[1] - w[0]).length().sqrt());
+    }
+    let span = t[n - 1];
+    t.iter_mut().for_each(|x| *x /= span);
+    let h: Vec<f64> = t.windows(2).map(|w| w[1] - w[0]).collect();
+    // The natural spline's derivatives (zero second derivative at the ends): a tridiagonal system, Thomas' sweep.
+    let (mut a, mut b, mut c, mut d) = (vec![0.0; n], vec![0.0; n], vec![0.0; n], vec![DVec3::ZERO; n]);
+    for i in 0..n {
+        if i > 0 {
+            a[i] = 1.0 / h[i - 1];
+            b[i] += 2.0 / h[i - 1];
+            d[i] += 3.0 * (pts[i] - pts[i - 1]) / (h[i - 1] * h[i - 1]);
+        }
+        if i + 1 < n {
+            c[i] = 1.0 / h[i];
+            b[i] += 2.0 / h[i];
+            d[i] += 3.0 * (pts[i + 1] - pts[i]) / (h[i] * h[i]);
+        }
+    }
+    for i in 1..n {
+        let f = a[i] / b[i - 1];
+        b[i] -= f * c[i - 1];
+        let prev = d[i - 1] * f;
+        d[i] -= prev;
+    }
+    let mut m = vec![DVec3::ZERO; n];
+    m[n - 1] = d[n - 1] / b[n - 1];
+    for i in (0..n - 1).rev() {
+        m[i] = (d[i] - m[i + 1] * c[i]) / b[i];
+    }
+    // Each span a cubic Bézier: the poles beside the points along their derivatives.
+    let poles = |s: f64| -> Vec<DVec3> {
+        let mut out = vec![pts[0]];
+        for i in 0..n - 1 {
+            out.push(pts[i] + m[i] * (s * h[i] / 3.0));
+            out.push(pts[i + 1] - m[i + 1] * (s * h[i] / 3.0));
+        }
+        out.push(pts[n - 1]);
+        out
+    };
+    // Gauss-Legendre (8 nodes) on 16 pieces of each span.
+    const G: [(f64, f64); 4] = [(0.183_434_642_495_649_8, 0.362_683_783_378_362), (0.525_532_409_916_329, 0.313_706_645_877_887_3), (0.796_666_477_413_626_7, 0.222_381_034_453_374_5), (0.960_289_856_497_536_3, 0.101_228_536_290_376_3)];
+    let length = |s: f64| -> f64 {
+        let p = poles(s);
+        let mut total = 0.0;
+        for i in 0..n - 1 {
+            let (b0, b3) = (pts[i], pts[i + 1]);
+            let (b1, b2) = (p[2 * i + 1], p[2 * i + 2]);
+            let speed = |u: f64| (3.0 * ((1.0 - u) * (1.0 - u) * (b1 - b0) + 2.0 * u * (1.0 - u) * (b2 - b1) + u * u * (b3 - b2))).length();
+            for j in 0..16 {
+                let (lo, w) = (j as f64 / 16.0, 1.0 / 16.0);
+                for (x, wt) in G {
+                    total += 0.5 * w * wt * (speed(lo + w * 0.5 * (1.0 - x)) + speed(lo + w * 0.5 * (1.0 + x)));
+                }
+            }
+        }
+        total
+    };
+    // The scale by bisection: from the chords (0) up, doubling the top till it passes the target.
+    let (mut lo, mut hi) = (0.0, 1.0);
+    if length(lo) > target {
+        return fail();
+    }
+    while length(hi) < target {
+        hi *= 2.0;
+        if hi > 1e6 {
+            return fail();
+        }
+    }
+    for _ in 0..100 {
+        let mid = 0.5 * (lo + hi);
+        if length(mid) < target {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    let mut knots = vec![0.0];
+    let mut mults = vec![4];
+    for &x in &t[1..n - 1] {
+        knots.push(x);
+        mults.push(2);
+    }
+    knots.push(1.0);
+    mults.push(4);
+    Ok(k::make_wire(&[k::make_bspline(&poles(0.5 * (lo + hi)), None, &knots, &mults, 3, false)?])?)
 }
 
 /// std's opFitSpline: a cubic B-spline through `pts` at their centripetal parameters on [0, 1], each end with its
