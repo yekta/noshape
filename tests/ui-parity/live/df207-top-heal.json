@@ -1,6 +1,6 @@
 {
  "scenario": "df207-top-heal",
- "recorded": "2026-12-05T11:39:24.384Z",
+ "recorded": "2026-12-06T12:16:24.197Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -14,7 +14,7 @@
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "cc5c1c8edeb81b159ea21a78",
+  "element": "22be207b0413e1c61ffc4b28",
   "start": "maker-plate",
   "startElement": "5b88416b84453bd45ea1be49",
   "runner": "live2 .nstate-uip-2.json"
@@ -111,7 +111,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 26444,
+   "ti": 28534,
    "pointer": {
     "at": [
      1000,
@@ -120,7 +120,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 26449,
+   "tdown": 28550,
    "state": {
     "focus": {
      "kind": "none"
@@ -205,8 +205,8 @@
     },
     "measure": null
    },
-   "t": 28412,
-   "te": 28412
+   "t": 30541,
+   "te": 30541
   },
   {
    "step": 2,
@@ -216,7 +216,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 28413,
+   "ti": 30541,
    "state": {
     "focus": {
      "kind": "none"
@@ -301,8 +301,8 @@
     },
     "measure": null
    },
-   "t": 31722,
-   "te": 31722
+   "t": 33933,
+   "te": 33933
   },
   {
    "step": 3,
@@ -313,10 +313,10 @@
     }
    },
    "ok": true,
-   "ti": 31722,
-   "tmove": 31775,
+   "ti": 33933,
+   "tmove": 33994,
    "moves": 1,
-   "tdown": 32080,
+   "tdown": 34323,
    "at": [
     971,
     58
@@ -348,7 +348,7 @@
       {
        "label": null,
        "kind": "enum",
-       "text": "Leave open",
+       "text": "Heal",
        "state": "ok"
       },
       {
@@ -378,7 +378,7 @@
        {
         "label": null,
         "kind": "enum",
-        "text": "Leave open",
+        "text": "Heal",
         "state": "ok"
        },
        {
@@ -479,8 +479,8 @@
     },
     "measure": null
    },
-   "t": 34874,
-   "te": 34874
+   "t": 37047,
+   "te": 37047
   },
   {
    "step": 4,
@@ -489,7 +489,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 34874,
+   "ti": 37047,
    "state": {
     "focus": {
      "kind": "field",
@@ -513,7 +513,7 @@
       {
        "label": null,
        "kind": "enum",
-       "text": "Leave open",
+       "text": "Heal",
        "state": "ok"
       },
       {
@@ -543,7 +543,7 @@
        {
         "label": null,
         "kind": "enum",
-        "text": "Leave open",
+        "text": "Heal",
         "state": "ok"
        },
        {
@@ -644,8 +644,8 @@
     },
     "measure": null
    },
-   "t": 39184,
-   "te": 39184
+   "t": 41449,
+   "te": 41449
   },
   {
    "step": 5,
@@ -655,7 +655,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 39184,
+   "ti": 41449,
    "state": {
     "focus": {
      "kind": "field",
@@ -679,7 +679,7 @@
       {
        "label": null,
        "kind": "enum",
-       "text": "Leave open",
+       "text": "Heal",
        "state": "ok"
       },
       {
@@ -709,7 +709,7 @@
        {
         "label": null,
         "kind": "enum",
-        "text": "Leave open",
+        "text": "Heal",
         "state": "ok"
        },
        {
@@ -810,11 +810,883 @@
     },
     "measure": null
    },
-   "t": 41872,
-   "te": 41872
+   "t": 44247,
+   "te": 44247
   },
   {
    "step": 6,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "*",
+     "pick": "Heal"
+    }
+   },
+   "ok": true,
+   "ti": 44248,
+   "tmove": 44334,
+   "moves": 2,
+   "tdown": 44731,
+   "at": [
+    343,
+    157
+   ],
+   "atExact": [
+    343,
+    157.328125
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "Delete face 1"
+    },
+    "dialog": {
+     "title": "Delete face 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Delete faces",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Heal",
+       "state": "ok"
+      },
+      {
+       "label": "Delete fillet faces",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Delete face 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Delete faces",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Heal",
+        "state": "ok"
+       },
+       {
+        "label": "Delete fillet faces",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Delete face 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Delete face 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 48258,
+   "te": 48258
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 48259,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "Delete face 1"
+    },
+    "dialog": {
+     "title": "Delete face 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Delete faces",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Heal",
+       "state": "ok"
+      },
+      {
+       "label": "Delete fillet faces",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Delete face 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Delete faces",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Heal",
+        "state": "ok"
+       },
+       {
+        "label": "Delete fillet faces",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Delete face 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Delete face 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 51054,
+   "te": 51054
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 51054,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "Delete face 1"
+    },
+    "dialog": {
+     "title": "Delete face 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Delete faces",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Heal",
+       "state": "ok"
+      },
+      {
+       "label": "Delete fillet faces",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Delete face 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Delete faces",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Heal",
+        "state": "ok"
+       },
+       {
+        "label": "Delete fillet faces",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Delete face 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Delete face 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 55557,
+   "te": 55557
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 55557,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "Delete face 1"
+    },
+    "dialog": {
+     "title": "Delete face 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Delete faces",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Heal",
+       "state": "ok"
+      },
+      {
+       "label": "Delete fillet faces",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Delete face 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Delete faces",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Heal",
+        "state": "ok"
+       },
+       {
+        "label": "Delete fillet faces",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Delete face 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Delete face 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 58239,
+   "te": 58239
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 58239,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "Delete face 1"
+    },
+    "dialog": {
+     "title": "Delete face 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Delete faces",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Heal",
+       "state": "ok"
+      },
+      {
+       "label": "Delete fillet faces",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Delete face 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Delete faces",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Heal",
+        "state": "ok"
+       },
+       {
+        "label": "Delete fillet faces",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Delete face 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Delete face 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 61068,
+   "te": 61068
+  },
+  {
+   "step": 11,
    "do": {
     "do": "click",
     "on": {
@@ -826,13 +1698,13 @@
     }
    },
    "ok": true,
-   "ti": 41872,
-   "tmove": 41907,
+   "ti": 61068,
+   "tmove": 61124,
    "moves": 1,
    "hover": [
     "JIa"
    ],
-   "tdown": 43228,
+   "tdown": 62782,
    "at": [
     1213,
     483
@@ -847,7 +1719,7 @@
     },
     "dialog": {
      "title": "Delete face 1",
-     "titleState": "ok",
+     "titleState": "error",
      "kind": "feature",
      "tabs": [],
      "fields": [
@@ -863,7 +1735,7 @@
       {
        "label": null,
        "kind": "enum",
-       "text": "Leave open",
+       "text": "Heal",
        "state": "ok"
       },
       {
@@ -879,7 +1751,7 @@
     "dialogs": [
      {
       "title": "Delete face 1",
-      "titleState": "ok",
+      "titleState": "error",
       "kind": "feature",
       "tabs": [],
       "fields": [
@@ -895,7 +1767,7 @@
        {
         "label": null,
         "kind": "enum",
-        "text": "Leave open",
+        "text": "Heal",
         "state": "ok"
        },
        {
@@ -952,20 +1824,20 @@
       },
       {
        "name": "Delete face 1",
-       "state": "ok",
+       "state": "error",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "edited selected ns-list-item-error"
       }
      ],
      "rollbackAfter": "Delete face 1"
     },
     "parts": [
-     "Surfaces (1)"
+     "Part 1"
     ],
-    "partsHeading": "Parts (0)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -1002,25 +1874,25 @@
     },
     "measure": null
    },
-   "t": 45431,
-   "te": 45431
+   "t": 65104,
+   "te": 65104
   },
   {
-   "step": 7,
+   "step": 12,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 45431,
+   "ti": 65104,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
      "title": "Delete face 1",
-     "titleState": "ok",
+     "titleState": "error",
      "kind": "feature",
      "tabs": [],
      "fields": [
@@ -1036,7 +1908,7 @@
       {
        "label": null,
        "kind": "enum",
-       "text": "Leave open",
+       "text": "Heal",
        "state": "ok"
       },
       {
@@ -1052,7 +1924,7 @@
     "dialogs": [
      {
       "title": "Delete face 1",
-      "titleState": "ok",
+      "titleState": "error",
       "kind": "feature",
       "tabs": [],
       "fields": [
@@ -1068,7 +1940,7 @@
        {
         "label": null,
         "kind": "enum",
-        "text": "Leave open",
+        "text": "Heal",
         "state": "ok"
        },
        {
@@ -1125,20 +1997,20 @@
       },
       {
        "name": "Delete face 1",
-       "state": "ok",
+       "state": "error",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "edited selected ns-list-item-error"
       }
      ],
      "rollbackAfter": "Delete face 1"
     },
     "parts": [
-     "Surfaces (1)"
+     "Part 1"
     ],
-    "partsHeading": "Parts (0)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -1175,24 +2047,24 @@
     },
     "measure": null
    },
-   "t": 48129,
-   "te": 48130
+   "t": 68013,
+   "te": 68013
   },
   {
-   "step": 8,
+   "step": 13,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 48130,
+   "ti": 68013,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
      "title": "Delete face 1",
-     "titleState": "ok",
+     "titleState": "error",
      "kind": "feature",
      "tabs": [],
      "fields": [
@@ -1208,7 +2080,7 @@
       {
        "label": null,
        "kind": "enum",
-       "text": "Leave open",
+       "text": "Heal",
        "state": "ok"
       },
       {
@@ -1224,7 +2096,7 @@
     "dialogs": [
      {
       "title": "Delete face 1",
-      "titleState": "ok",
+      "titleState": "error",
       "kind": "feature",
       "tabs": [],
       "fields": [
@@ -1240,7 +2112,7 @@
        {
         "label": null,
         "kind": "enum",
-        "text": "Leave open",
+        "text": "Heal",
         "state": "ok"
        },
        {
@@ -1297,20 +2169,20 @@
       },
       {
        "name": "Delete face 1",
-       "state": "ok",
+       "state": "error",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "edited selected ns-list-item-error"
       }
      ],
      "rollbackAfter": "Delete face 1"
     },
     "parts": [
-     "Surfaces (1)"
+     "Part 1"
     ],
-    "partsHeading": "Parts (0)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -1347,25 +2219,25 @@
     },
     "measure": null
    },
-   "t": 52415,
-   "te": 52415
+   "t": 72495,
+   "te": 72496
   },
   {
-   "step": 9,
+   "step": 14,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 52415,
+   "ti": 72496,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
      "title": "Delete face 1",
-     "titleState": "ok",
+     "titleState": "error",
      "kind": "feature",
      "tabs": [],
      "fields": [
@@ -1381,7 +2253,7 @@
       {
        "label": null,
        "kind": "enum",
-       "text": "Leave open",
+       "text": "Heal",
        "state": "ok"
       },
       {
@@ -1397,7 +2269,7 @@
     "dialogs": [
      {
       "title": "Delete face 1",
-      "titleState": "ok",
+      "titleState": "error",
       "kind": "feature",
       "tabs": [],
       "fields": [
@@ -1413,7 +2285,7 @@
        {
         "label": null,
         "kind": "enum",
-        "text": "Leave open",
+        "text": "Heal",
         "state": "ok"
        },
        {
@@ -1470,20 +2342,20 @@
       },
       {
        "name": "Delete face 1",
-       "state": "ok",
+       "state": "error",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "edited selected ns-list-item-error"
       }
      ],
      "rollbackAfter": "Delete face 1"
     },
     "parts": [
-     "Surfaces (1)"
+     "Part 1"
     ],
-    "partsHeading": "Parts (0)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -1520,11 +2392,11 @@
     },
     "measure": null
    },
-   "t": 55413,
-   "te": 55413
+   "t": 75625,
+   "te": 75625
   },
   {
-   "step": 10,
+   "step": 15,
    "do": {
     "do": "click",
     "on": {
@@ -1533,10 +2405,10 @@
     }
    },
    "ok": true,
-   "ti": 55413,
-   "tmove": 55461,
+   "ti": 75625,
+   "tmove": 75718,
    "moves": 2,
-   "tdown": 55836,
+   "tdown": 76081,
    "at": [
     343,
     173
@@ -1715,18 +2587,18 @@
     },
     "measure": null
    },
-   "t": 59315,
-   "te": 59315
+   "t": 79671,
+   "te": 79671
   },
   {
-   "step": 11,
+   "step": 16,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 59315,
+   "ti": 79671,
    "state": {
     "focus": {
      "kind": "field",
@@ -1897,17 +2769,17 @@
     },
     "measure": null
    },
-   "t": 61994,
-   "te": 61994
+   "t": 82441,
+   "te": 82441
   },
   {
-   "step": 12,
+   "step": 17,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 61994,
+   "ti": 82441,
    "state": {
     "focus": {
      "kind": "field",
@@ -2078,18 +2950,18 @@
     },
     "measure": null
    },
-   "t": 66344,
-   "te": 66344
+   "t": 86806,
+   "te": 86806
   },
   {
-   "step": 13,
+   "step": 18,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 66344,
+   "ti": 86806,
    "state": {
     "focus": {
      "kind": "field",
@@ -2260,11 +3132,11 @@
     },
     "measure": null
    },
-   "t": 69366,
-   "te": 69366
+   "t": 89908,
+   "te": 89908
   },
   {
-   "step": 14,
+   "step": 19,
    "do": {
     "do": "click",
     "on": {
@@ -2273,7 +3145,7 @@
     }
    },
    "ok": true,
-   "ti": 69366,
+   "ti": 89908,
    "checked_before": true,
    "via": "already ticked: no click",
    "state": {
@@ -2446,17 +3318,17 @@
     },
     "measure": null
    },
-   "te": 69449
+   "te": 90005
   },
   {
-   "step": 15,
+   "step": 20,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 69449,
+   "ti": 90005,
    "state": {
     "focus": {
      "kind": "field",
@@ -2627,17 +3499,17 @@
     },
     "measure": null
    },
-   "t": 72160,
-   "te": 72160
+   "t": 92794,
+   "te": 92794
   },
   {
-   "step": 16,
+   "step": 21,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 72160,
+   "ti": 92794,
    "state": {
     "focus": {
      "kind": "field",
@@ -2808,18 +3680,18 @@
     },
     "measure": null
    },
-   "t": 76473,
-   "te": 76473
+   "t": 97213,
+   "te": 97213
   },
   {
-   "step": 17,
+   "step": 22,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 76473,
+   "ti": 97213,
    "state": {
     "focus": {
      "kind": "field",
@@ -2990,8 +3862,8 @@
     },
     "measure": null
    },
-   "t": 79483,
-   "te": 79483,
+   "t": 100254,
+   "te": 100254,
    "liveRead": [
     {
      "read": "errdump",
@@ -3210,13 +4082,13 @@
    ]
   },
   {
-   "step": 18,
+   "step": 23,
    "do": {
     "do": "shot",
     "name": "picked"
    },
    "ok": true,
-   "ti": 83141,
+   "ti": 103981,
    "shot": "/root/live-scratch/uipshots/df207-top-heal-picked.png",
    "state": {
     "focus": {
@@ -3388,11 +4260,11 @@
     },
     "measure": null
    },
-   "t": 85151,
-   "te": 85151
+   "t": 106108,
+   "te": 106109
   },
   {
-   "step": 19,
+   "step": 24,
    "do": {
     "do": "click",
     "on": {
@@ -3400,10 +4272,10 @@
     }
    },
    "ok": true,
-   "ti": 85151,
-   "tmove": 85191,
+   "ti": 106109,
+   "tmove": 106160,
    "moves": 1,
-   "tdown": 85605,
+   "tdown": 106620,
    "at": [
     424,
     93
@@ -3505,17 +4377,17 @@
     },
     "measure": null
    },
-   "t": 87557,
-   "te": 87558
+   "t": 108614,
+   "te": 108614
   },
   {
-   "step": 20,
+   "step": 25,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 87558,
+   "ti": 108614,
    "state": {
     "focus": {
      "kind": "none"
@@ -3609,18 +4481,18 @@
     },
     "measure": null
    },
-   "t": 91835,
-   "te": 91835
+   "t": 113012,
+   "te": 113012
   },
   {
-   "step": 21,
+   "step": 26,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 2000
    },
    "ok": true,
-   "ti": 91835,
+   "ti": 113012,
    "state": {
     "focus": {
      "kind": "none"
@@ -3714,8 +4586,8 @@
     },
     "measure": null
    },
-   "t": 95617,
-   "te": 95617,
+   "t": 116833,
+   "te": 116833,
    "liveRead": [
     {
      "read": "topo",
@@ -3857,13 +4729,13 @@
    ]
   },
   {
-   "step": 22,
+   "step": 27,
    "do": {
     "do": "shot",
     "name": "ok"
    },
    "ok": true,
-   "ti": 106061,
+   "ti": 127148,
    "shot": "/root/live-scratch/uipshots/df207-top-heal-ok.png",
    "state": {
     "focus": {
@@ -3958,9 +4830,9 @@
     },
     "measure": null
    },
-   "t": 108061,
-   "te": 108062
+   "t": 129169,
+   "te": 129169
   }
  ],
- "t0_epoch_ms": 1796470738190
+ "t0_epoch_ms": 1796559355780
 }
