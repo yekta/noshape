@@ -1237,7 +1237,7 @@ fn loft_sections(ev: &EvalCtx, items: &[ParamValues], query_id: &str, wire: bool
             // A sketch region too (live c2-opt-loft-periodic-trim-thin's thin Loft 2).
             let regions: Vec<Reference> = refs.iter().filter(|r| matches!(r, Reference::SketchRegion { .. })).cloned().collect();
             if !regions.is_empty() {
-                for p in ev.profiles(&regions)? {
+                for p in ev.profiles_with(&regions, false)? {
                     if let Some(w) = p.shape.wires().first() {
                         wires.push(w.clone());
                     }

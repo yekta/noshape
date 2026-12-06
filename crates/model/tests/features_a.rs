@@ -4082,6 +4082,40 @@ fn remove_touching_a_part_tangentially_reports_the_miss() {
     assert_eq!((c.shape.count(noshape_kernel::ShapeType::Face), c.shape.count(noshape_kernel::ShapeType::Edge)), (3, 3));
 }
 
+/// A surface loft through a sketch region whose circle is drawn as 4 arcs keeps the arcs' joints as the section's
+/// vertices, as live (c2-surf-intro-simple's Loft 1: 98/94/81/87° arcs, not 4 quarter circles).
+#[test]
+fn surface_loft_through_a_region_keeps_its_arcs() {
+    let mut t = T::new();
+    let r = 10e-3;
+    let at = |deg: f64| DVec2::new(r * deg.to_radians().cos(), r * deg.to_radians().sin());
+    let joints = [0.0, 100.0, 190.0, 280.0];
+    let mut sk = noshape_sketch::Sketch::new();
+    for i in 0..4 {
+        sk.add_arc(DVec2::ZERO, at(joints[i]), at(if i == 3 { 360.0 } else { joints[i + 1] }));
+    }
+    let circle = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let plane = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("20 mm"))]);
+    let square = t.sketch(Reference::FeaturePlane(plane), rect(-6e-3, -6e-3, 6e-3, 6e-3));
+    let item = |r: Reference| {
+        let mut v = ParamValues::default();
+        v.set("wireProfileEntities", q(vec![r]));
+        v
+    };
+    let profiles = vec![item(t.regions(circle)[0].clone()), item(t.regions(square)[0].clone())];
+    let loft = t.add("loft", &[("bodyType", en("SURFACE")), ("wireProfilesArray", ParamValue::Array(profiles))]);
+    let res = t.regen();
+    let st = res.display.features.iter().find(|f| f.id == loft).unwrap();
+    assert_eq!(st.status, FeatureStatus::Ok, "{:?}", st.message);
+    let body = res.context.bodies.iter().find(|b| b.id.feature == loft).unwrap();
+    assert_eq!(body.shape.count(noshape_kernel::ShapeType::Face), 4);
+    let verts: Vec<DVec3> = body.shape.edges().iter().flat_map(|e| { let (a, b) = e.endpoints().unwrap(); [a, b] }).collect();
+    for deg in joints {
+        let p = at(deg).extend(0.0);
+        assert!(verts.iter().any(|v| v.distance(p) < 1e-9), "no vertex at the {deg}° joint");
+    }
+}
+
 /// Live "psb (10-26 c)": surface lofts along guides. Arcs in x = 0 and
 /// x = 30; the guide a 40 long block edge (LG1/LG2: Trim guides on stops at
 /// the profiles, off runs on to x = 40), a 50 long sheet edge (LG4) or an
