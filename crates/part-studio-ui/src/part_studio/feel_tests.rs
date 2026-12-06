@@ -1418,6 +1418,58 @@ fn a_vertex_under_the_origin_yields_to_its_edge(cx: &mut TestAppContext) {
     assert!(matches!(hover, Some(Reference::Vertex(_))), "the far corner: its vertex, got {hover:?}");
 }
 
+/// Live B357 dov357-origin-first (psui REQUESTS DIM-ORIGIN-VERTEX): in a sketch on the block's top face, the Dimension
+/// tool on the corner that sits on the sketch origin takes the x edge (readout Length 40), not the y edge or the vertex.
+#[gpui::test]
+fn the_dimension_tool_on_the_origin_corner_takes_the_x_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "origin-corner-dim", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.040, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, p: glam::DVec3| cx.update(|cx| view.read(cx).viewport.read(cx).project(p).unwrap());
+    let middle = at(cx, glam::DVec3::new(0.020, 0.015, 0.010));
+    pointer.move_to(cx, &view, middle);
+    let top = cx.update(|cx| view.read(cx).hover.clone());
+    assert!(matches!(top, Some(Reference::Face(_))), "the top face under the middle, got {top:?}");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![top.clone().unwrap()];
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(crate::sketch_mode::Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    let along = |cx: &mut TestAppContext, r: &Reference| cx.update(|cx| {
+        let v = view.read(cx);
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        body.edge_refs.iter().zip(&body.mesh.edges).find(|(e, _)| *e == r).map(|(_, pl)| glam::Vec3::from(*pl.last().unwrap()) - glam::Vec3::from(pl[0]))
+    });
+    let corner = at(cx, glam::DVec3::new(0.0, 0.0, 0.010));
+    let mut wrong = Vec::new();
+    for off in [DVec2::ZERO, DVec2::new(1.0, -1.0)] {
+        pointer.move_to(cx, &view, corner + off);
+        let hover = cx.update(|cx| view.read(cx).hover.clone());
+        let dir = match &hover {
+            Some(r @ Reference::Edge(_)) => along(cx, r),
+            _ => None,
+        };
+        if !dir.is_some_and(|d| d.y.abs() < 1e-6 && (d.x.abs() - 0.040).abs() < 1e-5) {
+            wrong.push(format!("{off} px from the origin corner: {hover:?} along {dir:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "the x edge, as live's Length 40:\n{}", wrong.join("\n"));
+}
+
 /// qa FEEL-PICK-FACE-OVER-HIDDEN-EDGE (live pick-matrix-1203 pk-occ-ps-ellipse-back, 0.357 mm a px): a click at (330, -4,
 /// 0), the extruded ellipse's bottom edge hidden behind its side face, takes that face; the top ellipse's line is 6.31 px
 /// off, out of an edge's reach over its face.
