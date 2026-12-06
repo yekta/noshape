@@ -1,0 +1,83 @@
+{
+ "name": "ms416-shift-range-down",
+ "about": "boss-block (Sketch 1, Extrude 1 block, Sketch 2, Extrude 2 boss on top): Sketch 1 clicked, Extrude 2 shift-clicked: rows selected (range incl. Sketch 2?), related, graphics; Escape. Live: Sketch 1 clicked, then Extrude 2 shift-clicked, selects the whole range: Sketch 1, Extrude 1, Sketch 2, Extrude 2, hidden sketches included. Escape with the pointer over the list keeps all four selected.",
+ "area": "part-studio",
+ "source": "live: feature list multi-select, batch 416, 2026-12-06",
+ "start": "boss-block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 1"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "first"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "range"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

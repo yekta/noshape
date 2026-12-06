@@ -1,0 +1,89 @@
+{
+ "name": "ms416-dblclick-with-two",
+ "about": "boss-block (Sketch 1, Extrude 1 block, Sketch 2, Extrude 2 boss on top): Extrude 1 clicked, Extrude 2 ctrl-clicked, then a double-click on Extrude 1: which dialog opens, selection; Escape. Live: with Extrude 1 selected and the Ctrl+click menu open on Extrude 2, a double-click on Extrude 1 opens no dialog: the clicks close the menu and Extrude 1 stays selected.",
+ "area": "part-studio",
+ "source": "live: feature list multi-select, batch 416, 2026-12-06",
+ "start": "boss-block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
