@@ -1205,6 +1205,20 @@ fn rows() -> Vec<Row> {
             l.drag(cx, from, to, true);
             expect((shown.as_deref(), gap, after), (Some("Rollback bar"), true, None), "(tooltip on hover, 6.5 px under the bar's centre, any tooltip after a drop on a row)")
         } },
+        Row { id: "rollback bar / dropped on a row's far side: that row's tooltip on the next hover", live: "the bar dropped 3 px into Fillet 1's top (Fillet 1 moves down under the bar), then the pointer onto Fillet 1: its tooltip 'Fillet 1' (live er391-rollback-above s20, er387-rollback-above)", gap: false, check: |l, cx| {
+            let (from, to) = (l.at(cx, "rollback"), l.at_y(cx, "feature:Extrude 3", 3.));
+            l.drag(cx, from, to, true);
+            let rolled = cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.rollback));
+            let at = l.at(cx, "feature:Extrude 3");
+            crate::ui_script::clear_tooltip();
+            l.event(cx, MouseMoveEvent { position: at, pressed_button: None, modifiers: NONE });
+            l.wait(cx, 1500);
+            let shown = crate::ui_script::shown_tooltip();
+            let h = f32::from(l.bounds(cx, "feature:Extrude 3").ok_or("no row")?.size.height);
+            let (from, to) = (l.at(cx, "rollback"), l.at_y(cx, "feature:Extrude 3", h - 6.));
+            l.drag(cx, from, to, true);
+            expect((rolled, shown.is_some_and(|t| t.starts_with("Extrude 3"))), (Some(6), true), "(rolled to before Extrude 3, its tooltip on the hover)")
+        } },
         Row { id: "rollback bar / held over Top: Top lit with its eye; no tooltip after the drop", live: "the bar dragged onto Top: Top's row lit (its hover band, its eye) and the plane, not the row under the clamped drop line; dropped there, no 'Top' tooltip (live sel-gestures-1122 bar-over-top-held, bar-released-over-top; qa FEEL-ROLLBACK-CLAMP-HOVER)", gap: false, check: |l, cx| {
             let (from, to) = (l.at(cx, "rollback"), l.at(cx, "feature:Top"));
             l.drag(cx, from, to, false);

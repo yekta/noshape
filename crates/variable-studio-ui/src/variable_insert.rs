@@ -132,7 +132,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
         .into_iter()
         .filter(|t| Some(t.id) != own)
         .filter_map(|t| match &t.content {
-            TabContent::VariableStudio(v) => Some((t.id, t.name.clone(), v.variables.iter().map(|x| x.name.clone()).filter(|n| !n.is_empty()).collect::<Vec<_>>(), v.configuration.clone())),
+            TabContent::VariableStudio(v) => Some((t.id, t.name.clone(), vars::studio_variable_names(src, t.id), v.configuration.clone())),
             _ => None,
         })
         .filter_map(|(id, name, vars, cfg)| {

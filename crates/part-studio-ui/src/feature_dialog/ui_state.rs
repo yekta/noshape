@@ -329,7 +329,7 @@ impl FeatureDialog {
                     // Live (behaviours "psui (2144)"): a field the feature's error blames is invalid, empty or not (drawn
                     // red only while another field is active), and so is one with missing picks; `redItems` are the
                     // entries drawn red.
-                    let missing = refs.iter().any(|r| self.ref_missing(r)) || self.field_error(s.id).is_some();
+                    let missing = refs.iter().any(|r| self.ref_missing(r)) || self.query_field_error(s.id, &refs).is_some();
                     fields.push(json!({ "label": label, "kind": "query", "items": items, "redItems": red_items, "active": active, "state": if missing { "error" } else { "ok" } }));
                 }
                 // A table (the Hole's type and size): one select per level, each with its own label (live's recorder
