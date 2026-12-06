@@ -1,0 +1,150 @@
+{
+ "name": "es233-bs-face",
+ "about": "curves: Boundary surface 1, U profiles Sketch 2's line and Sketch 3's line, \u2713; right-click the surface (20, -10, 10) in the graphics area (one Edit Sketch row or a submenu?); hover Edit sketches; Escape. Live: A right-click on the surface in the graphics area gives a menu that starts Edit Boundary surface 1\u2026 | Edit sketches \u25b8 | Show dimensions | Show dependencies of Boundary surface 1\u2026 \u2014 the same submenu, not one 'Edit Sketch N\u2026' row. Hovering Edit sketches lists 'Edit Sketch 2\u2026', 'Edit Sketch 3\u2026'.",
+ "area": "part-studio",
+ "source": "live REQUESTS 12-05 (psui EDIT-SKETCHES-SUBMENU), batch 233",
+ "start": "curves",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface",
+    "menu": "Boundary surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     20,
+     -10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Edit sketches"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "sub"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

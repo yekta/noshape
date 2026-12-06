@@ -1,0 +1,150 @@
+{
+ "name": "es233-bs-hover",
+ "about": "curves: Boundary surface 1, U profiles Sketch 2's line and Sketch 3's line (picked in list order), \u2713; right-click Boundary surface 1 in the feature list (the menu); hover Edit sketches (the submenu's rows, text and order); Escape. Live: The feature list's menu for Boundary surface 1: Rename | Edit\u2026 | Edit sketches \u25b8 | Show dimensions | Add selection to folder\u2026 | Suppress | Dynamic suppression \u25b8 | Add comment | Zoom to selection | Show dependencies\u2026 | Add appearance to feature\u2026 | Delete (separators after Rename, Show dimensions, Add selection to folder\u2026, Dynamic suppression, Add comment, Zoom to selection, Show dependencies\u2026, Add appearance to feature\u2026). Hovering Edit sketches opens a submenu to its right with two rows: 'Edit Sketch 2\u2026', 'Edit Sketch 3\u2026'.",
+ "area": "part-studio",
+ "source": "live REQUESTS 12-05 (psui EDIT-SKETCHES-SUBMENU), batch 233",
+ "start": "curves",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset surface",
+    "menu": "Boundary surface"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Boundary surface 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Edit sketches"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "sub"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

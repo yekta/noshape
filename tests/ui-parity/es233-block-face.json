@@ -1,0 +1,89 @@
+{
+ "name": "es233-block-face",
+ "about": "curves: right-click the block's top face (20, 15, 10) in the graphics area (Extrude 1 from one sketch: the Edit Sketch row's text); Escape. Live: The block's feature list menu for Extrude 1 (one sketch) has a single row 'Edit Sketch 1\u2026' after Edit\u2026, no submenu, and also offers Roll to here. The graphics right-click at (20, 15, 10) hit Sketch 3 instead (its menu starts 'Edit Sketch 3\u2026', Copy sketch entities).",
+ "area": "part-studio",
+ "source": "live REQUESTS 12-05 (psui EDIT-SKETCHES-SUBMENU), batch 233",
+ "start": "curves",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "list"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
