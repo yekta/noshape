@@ -32,20 +32,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-77 (12-06 16:42)
-QUEUED 5d0cd0c6 (folds 190a7ad5; lead reports): run-2326 + B391 fixes, Frame linked-doc rows, Fillet faulty, Measure
-edge point, and the run-1108 fixes: cm375 "Add appearance to n selections…", fl364 Hide other sketches with hidden
-sketches + folder rename focus, msr391-torus query_field_error, vi145 studio_variable_names (model-data variables.rs:
-own, then inserted studios'), asm371 MateDialogEvent::FieldFocused (chip x), er391/er387-rollback-above (feature row
-on_drop clears rollback_drop_row when the bar lands on the row's far side; rolled-back tip = name alone), sec386 chip x
-mark (section_dialog.rs "button:x:Section planes:i"). Then land.sh of 223e0a4200 (run.py stops its app on TERM/INT/HUP
-/exit, test_app_stop.py; lead item from qa) was running at 16:42: check its output / lead.
-REPLAY r63-q1449 RUNNING on vibex8 (bgz1j3b0c, r65 10 q1449, 2 h limit, waiting behind bool gate + skasm in the slot;
-list ~/tmp/psui/list-q1449.txt = qa run-1449 psui rows + run-1108 rechecks). Read ~/tmp/psui/r63-q1449/score.log.
-qa run-1449 rows (TICKETS ad1c627a7f): SECTION-VIEW-384-386, TABS-VERSIONS-378-381, VIEWS-AND-MENUS-382-388,
-IMPORT-EXPORT-377. Notes so far: exp377-asm-tab (on_click is left-only in gpui; cause unknown, see replay);
-vw388-zoom-window (part studio sets ZOOM_WINDOW_PROMPT on toggle; check why the state lacks it); er387-sketch-ref-gone
-(needs model-core: a Face of a deleted feature counts as resolving, eval.rs own_topo/region_or_part_resolves `_ => true`).
+## RESUME HERE: NOW-78 (12-06 17:11)
+QUEUED 37743234 (folds 5d0cd0c6 + 190a7ad5; lead reports): run-2326/B391/run-1108 fixes + 223e0a4200 run.py stops its
+app on TERM/INT/HUP/exit (test_app_stop.py). er387-sketch-ref-gone is core's (f3865696 / 90192df2): don't touch eval.rs.
+REPLAY r63-q1449 DONE (7/33, 407/586; jsons copied to /root/psui-scratch/q1449/; vibex8 release/incremental removed,
+target 9.6 GB). UNCOMMITTED in worktree psui (run-1449 fixes, not landed):
+- app ui_script.rs opens_on_tab: a first-step RIGHT-click on a doc tab doesn't open on it (exp377-asm-tab).
+- app workspace.rs: Feature Studio tab menu "Where used…" after Properties… (open_where_used; tab378-menus-types);
+  move_into(folder) puts the tab last (model-data Document::move_to_end_of_order, also ops ops/document.rs move to
+  folder; tab378-move-into-folder-undo; test folder_tests a_tab_moved_into_a_folder_goes_last_in_it); tab rename Enter
+  on an empty name keeps the field + DocEvent::Error "Tab name cannot be empty." (workspace_tests
+  enter_on_an_empty_tab_name_keeps_the_field).
+- tests/ui-parity/live/tab378-move-drag-undo.json: "edge" removed from the s3 drag (as skasm did for tab46, TICKETS 451).
+- part-studio-ui: ZOOM_WINDOW_PROMPT pub(super), exempt from the 5 s info timeout (vw388-zoom-window; sketch_ui_tests
+  zoom_window_prompt_stays_while_armed); Escape closing the material panel also closes the S mini toolbar
+  (pl383-material-search s15; NO TEST YET: add one beside ps_audit_feel_tests ~1091, open_material_panel + Cancel).
+- app-core os_menu.rs CtrlPressClosedMenu + viewport.rs: a Ctrl+click beside an open menu only closes it on the model
+  unless tool_captures_left (sketch keeps opening there); feel_tests a_click_beside_an_open_context_menu_only_closes_it
+  updated (sv382-ctrl-toggle s15).
+Tests bm1sl5bcn (vibex9: model-data folder test, zoom prompt, app tab rename) were running at 17:11; then run
+part-studio-ui a_click_beside_an_open_context_menu + app-core lib, clippy, commit "psui: …", land.sh.
+Live artefacts filed in live/REQUESTS.md (psui 12-06 16:57): two-blocks template planes hidden (sec384-front-menu,
+sec386-row-pick), sec386-arrow-click/-drag contradictions, fs-tab menus rerecord (Where used), ver381 lost steps +
+version-props modal-cancel, vw388/vw391 right-drag 43°. Also no-change: sec386-add-plane (click on the cut line z=10),
+ver381-delete-branch (live server latency).
+Still to look at from q1449: pl383-rename-dblclick, exp377-format-rows (s3 fields[0] live "Angular deviation (deg)"),
+imp377-parasolid (tab name "uip-block" vs "Assembly 1"), exp377-sketch-dxf (message "… has been imported. Open
+document"), asm371-chip-x-repick (s8 ok disabled), vi145-vs-chain (s24 tables[1].rows[0] height vs depth),
+er387-rollback-above (s1 fields[4] 2 mm vs 5 mm). Helper: python3 /root/psui-scratch/steps.py <take> <n>.
 Open, no rule from live: ud365 s30 (one take: undo emptying the Sketch plane focuses it), msr391-loft-noguides (Section
 view on a loft of circles, not on a chamfer cone; planarity is not the rule), msp372 Max-dist ties, tg219-switch-purpose.
 REQUESTS MSP372-CHIP-X-STEPS (15:04) for msp372 chip-x / close-x / order-swap / unit-swap.
