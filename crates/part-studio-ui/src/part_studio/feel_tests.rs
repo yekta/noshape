@@ -1387,6 +1387,37 @@ fn a_click_on_a_boss_tops_middle_picks_the_face(cx: &mut TestAppContext) {
     assert!(matches!(selection.as_slice(), [Reference::Face(_)]), "the boss's top face, got {selection:?}");
 }
 
+/// Live dov357 (block, Top view): the origin's glyph, drawn over everything, covers the block's corner over it: the
+/// pointer there lights an edge, not the vertex (dov357-origin-plain-click, -near-inside 4.8 px off); the far corner
+/// lights its vertex (dov357-far-first).
+#[gpui::test]
+fn a_vertex_under_the_origin_yields_to_its_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "origin-cover", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.040, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, p: glam::DVec3| cx.update(|cx| view.read(cx).viewport.read(cx).project(p).unwrap());
+    let corner = at(cx, glam::DVec3::new(0.0, 0.0, 0.010));
+    for off in [DVec2::ZERO, DVec2::new(3.4, -3.4)] {
+        pointer.move_to(cx, &view, corner + off);
+        let hover = cx.update(|cx| view.read(cx).hover.clone());
+        assert!(matches!(hover, Some(Reference::Edge(_))), "{off} px from the corner on the origin: an edge, got {hover:?}");
+    }
+    let far = at(cx, glam::DVec3::new(0.040, 0.030, 0.010));
+    pointer.move_to(cx, &view, far);
+    let hover = cx.update(|cx| view.read(cx).hover.clone());
+    assert!(matches!(hover, Some(Reference::Vertex(_))), "the far corner: its vertex, got {hover:?}");
+}
+
 /// qa FEEL-PICK-FACE-OVER-HIDDEN-EDGE (live pick-matrix-1203 pk-occ-ps-ellipse-back, 0.357 mm a px): a click at (330, -4,
 /// 0), the extruded ellipse's bottom edge hidden behind its side face, takes that face; the top ellipse's line is 6.31 px
 /// off, out of an edge's reach over its face.

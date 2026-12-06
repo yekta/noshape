@@ -74,6 +74,8 @@ struct PickRules {
     body: Arc<dyn Fn(u32) -> u32 + Send + Sync>,
     edge: noshape_render::EdgeDistanceFn,
     same: Arc<dyn Fn(u32) -> u32 + Send + Sync>,
+    cover: Option<(DVec3, f64)>,
+    point: Arc<dyn Fn(u32) -> Option<DVec3> + Send + Sync>,
     camera: Camera,
     size: DVec2,
     radius: f64,
@@ -86,7 +88,10 @@ impl PickRules {
     fn pick(&self, b: &PickBuffer, local: DVec2, skip: impl Fn(u32) -> bool) -> Option<u32> {
         let project = |p: DVec3| self.camera.project(p, self.size, self.radius);
         let at = ((local.x * self.scale) as i32, (local.y * self.scale) as i32);
-        let prio = |id| if skip(id) { i32::MIN } else { (self.prio)(id) };
+        // A point under the glyph drawn over everything is out of the pick (`Viewport::pick_cover`).
+        let cover = self.cover.and_then(|(at, r)| Some((project(at)?, r)));
+        let covered = |id| cover.is_some_and(|(c, r)| (self.point)(id).and_then(project).is_some_and(|q| q.distance(c) <= r));
+        let prio = |id| if skip(id) || covered(id) { i32::MIN } else { (self.prio)(id) };
         let centre = local.floor() + 0.5;
         let exact = |id| (self.edge)(id, if (self.class)(id) == noshape_render::PickClass::Line { centre } else { local }, &project);
         let id = b.pick_reaching_exact(at, self.reach, |id| (self.class)(id), |id| (self.body)(id), prio, exact)?;
@@ -598,6 +603,11 @@ pub struct Viewport {
     pub pick_edge_distance: noshape_render::EdgeDistanceFn,
     /// Each edge pick id's twin in an earlier body (the same line), which a pick of it gives instead.
     pub pick_same_edge: Arc<dyn Fn(u32) -> u32 + Send + Sync>,
+    /// A glyph drawn over everything (the origin's) and its radius in px: the point picks ([`Self::pick_point`]) under
+    /// it are covered (live dov357: the block's vertex on the sketch origin yields to its edge, the far corner doesn't).
+    pub pick_cover: Option<(DVec3, f64)>,
+    /// Each point pick id's world position (a model vertex), for [`Self::pick_cover`].
+    pub pick_point: Arc<dyn Fn(u32) -> Option<DVec3> + Send + Sync>,
     /// A finished box carries the pick ids inside it (read back from the GPU first). Off: the box's event goes out at
     /// the release, with no ids (a Part Studio works out what a box takes itself; the readback held its selection
     /// 4–5 frames, live recheck 11-18).
@@ -920,6 +930,8 @@ impl Viewport {
             pick_body: Arc::new(|_| 0),
             pick_edge_distance: Arc::new(|_, _, _| None),
             pick_same_edge: Arc::new(|id| id),
+            pick_cover: None,
+            pick_point: Arc::new(|_| None),
             box_by_pick: true,
             fit_bounds: None,
             fit_inset_left: 0.0,
@@ -1605,6 +1617,8 @@ impl Viewport {
             body: self.pick_body.clone(),
             edge: self.pick_edge_distance.clone(),
             same: self.pick_same_edge.clone(),
+            cover: self.pick_cover,
+            point: self.pick_point.clone(),
             camera: self.camera,
             size: self.size(),
             radius: self.scene_radius(),

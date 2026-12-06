@@ -169,6 +169,8 @@ const ZOOM_WINDOW_PROMPT: &str = "Drag to create zoom bounding box.";
 /// Select other's reach: live sel27-other-rclick-overlap lists Part 2's top edges 10.1 px from the pointer, not Part
 /// 1's edge 11.9 px away (live's camera, 0.275 mm/px).
 const SELECT_OTHER_PICK_PX: f64 = 11.;
+/// The origin glyph's radius (11 px across): a model vertex under it isn't picked (live dov357-near-inside: 4.8 px off).
+const ORIGIN_COVER_PX: f64 = 5.5;
 const SELECT_OTHER_MAX: usize = 20;
 pub(super) const SELECT_OTHER_SIZE: (f32, f32) = (220., 149.);
 /// Select other's height with nothing found ("(No selections found)", live 83 px).
@@ -1957,7 +1959,12 @@ impl PartStudioView {
         let body = built.picks.body_fn();
         let edge_distance = built.picks.edge_distance_fn(&self.display);
         let same_edge = built.picks.same_edge_fn(&self.display);
+        // The origin's 11 px glyph, drawn over everything, covers a vertex under it.
+        let cover = built.picks.has_origin().then_some((glam::DVec3::ZERO, ORIGIN_COVER_PX));
+        let point = built.picks.vertex_point_fn();
         self.viewport.update(cx, |vp, _| {
+            vp.pick_cover = cover;
+            vp.pick_point = point;
             vp.pick_priority = prio;
             vp.pick_class = class;
             vp.pick_body = body;

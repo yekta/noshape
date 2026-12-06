@@ -307,6 +307,15 @@ impl PickMap {
         (id > base && id - base <= count).then(|| (body, (id - base - 1) as usize, edge_base))
     }
     /// Each face and edge pick id's body (its slot + 1, 0 for other ids), for [`noshape_render::PickBuffer::pick_reaching`].
+    /// Each model vertex pick id's position; and whether the origin is among the picks (shown).
+    pub fn vertex_point_fn(&self) -> Arc<dyn Fn(u32) -> Option<DVec3> + Send + Sync> {
+        let points: Vec<Option<DVec3>> = self.iter().map(|t| if t.kind == PickKind::Vertex { t.anchor } else { None }).collect();
+        Arc::new(move |id| points.get((id as usize).checked_sub(1)?).copied().flatten())
+    }
+    pub fn has_origin(&self) -> bool {
+        self.iter().any(|t| t.kind == PickKind::Origin)
+    }
+
     pub fn body_fn(&self) -> Arc<dyn Fn(u32) -> u32 + Send + Sync> {
         let bodies: Vec<(u32, u32, u32, u32)> = self.bodies.iter().map(|b| (b.0, b.1, b.2, b.4)).collect();
         Arc::new(move |id| {
