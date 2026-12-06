@@ -1,0 +1,46 @@
+{
+ "name": "exp377-sketch-dxf",
+ "about": "doc-pin-block (Part Studio 1: block + pin; Assembly 1 empty): right-click the Sketch 1 row \u203a Export as DXF/DWG\u2026: the dialog's rows and defaults; Cancel. Live: Sketch 1's feature row menu \u203a Export as DXF/DWG\u2026 opens 'Export as DXF/DWG' with: File name 'Part Studio 1 - Sketch 1' (with a 'View export rules' link), Format DXF, Version Release 14, Use workspace units (on), Units Millimeter, Options Download, Export splines as polylines (off), Set z-height to zero and normals to positive (on). Cancel.",
+ "area": "documents",
+ "source": "live: import/export, batch 377, 2026-12-06",
+ "start": "doc-pin-block",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Export as DXF/DWG\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

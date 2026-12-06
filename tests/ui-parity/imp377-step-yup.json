@@ -1,0 +1,79 @@
+{
+ "name": "imp377-step-yup",
+ "about": "doc-new (Part Studio 1, Assembly 1): + \u203a Import\u2026 uip-hole-block.step with Orient imported models with Y Axis Up on: Import; the part's bounding box (Y up turned to Z up?). Live: Same dialog; ticking 'Orient imported models with Y Axis Up' and OK: the file's Y axis becomes Onshape's Z. uip-hole-block (40\u00d730\u00d710 mm in the file, x 0..40, y 0..30, z 0..10 when imported plainly) lands at x 0..40, y -10..0, z 0..30: a point (x, y, z) goes to (x, -z, y). One Part Studio tab named after the file (uip-hole-block) with the part 'Hole block', and the CAD Imports folder.",
+ "area": "documents",
+ "source": "live: import/export, batch 377, 2026-12-06",
+ "start": "doc-new",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Import\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "pick_files",
+   "files": [
+    "uip-hole-block.step"
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "modal"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Orient imported models with Y Axis Up"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000
+  },
+  {
+   "do": "shot",
+   "name": "imported"
+  }
+ ]
+}

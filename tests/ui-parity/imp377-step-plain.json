@@ -1,0 +1,64 @@
+{
+ "name": "imp377-step-plain",
+ "about": "doc-new (Part Studio 1, Assembly 1): + \u203a Import\u2026 uip-hole-block.step with defaults: Import; the bounding box (the reference for imp377-step-yup). Live: A single-part STEP with the default options: a Part Studio tab named after the file (uip-hole-block) is inserted after Part Studio 1, holding one part named from the file's product ('Hole block'), at the file's coordinates (x 0..40, y 0..30, z 0..10 mm). The STEP file itself goes into a 'CAD Imports' folder tab at the end of the tab bar.",
+ "area": "documents",
+ "source": "live: import/export, batch 377, 2026-12-06",
+ "start": "doc-new",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Import\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "pick_files",
+   "files": [
+    "uip-hole-block.step"
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "modal"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000
+  },
+  {
+   "do": "shot",
+   "name": "imported"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "name": "imp377-cancel",
+ "about": "doc-new (Part Studio 1, Assembly 1): + \u203a Import\u2026 uip-hole-block.step, then Cancel in the modal: does anything land (a file tab, a Part Studio)?. Live: Cancel in 'Import to Onshape' imports nothing: the tabs stay Part Studio 1 and Assembly 1, no CAD Imports folder, no file tab, no parts.",
+ "area": "documents",
+ "source": "live: import/export, batch 377, 2026-12-06",
+ "start": "doc-new",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Import\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "pick_files",
+   "files": [
+    "uip-hole-block.step"
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "modal"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000
+  },
+  {
+   "do": "shot",
+   "name": "cancelled"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "name": "exp377-asm-tab",
+ "about": "doc-pin-block (Part Studio 1: block + pin; Assembly 1 empty): Assembly 1 tab (empty) \u203a Export\u2026: the formats and rows offered for an assembly; Cancel. Live: The tab menu of an empty Assembly 1: Delete, Open in new browser tab, Rename, Properties\u2026, Duplicate, Copy to clipboard, Create Drawing of Assembly 1\u2026, Select as document thumbnail, Move to document\u2026, Export\u2026, Create task\u2026. Export\u2026 opens the Export dialog with no rows and the message 'Selected tab contains no supported geometry for export.'; Cancel.",
+ "area": "documents",
+ "source": "live: import/export, batch 377, 2026-12-06",
+ "start": "doc-pin-block",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Assembly 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Export\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

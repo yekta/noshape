@@ -1,0 +1,64 @@
+{
+ "name": "imp377-step-asm",
+ "about": "doc-new (Part Studio 1, Assembly 1): + \u203a Import\u2026 uip-asm.step (Assembly 1 = Part 1 + Sub(Part 2, Part 3)): the modal's rows for an assembly file; Import with defaults: the tabs that land (names, types), parts per Part Studio, bounding boxes. Live: + \u203a Import\u2026 with an assembly STEP (uip-asm.step: Assembly 1 \u203a Sub with 3 parts) opens 'Import to Onshape' with four checkboxes in order: Import appearances (on), Orient imported models with Y Axis Up (off), Create a composite part when importing multiple or non-solid bodies (off), Join adjacent surfaces (off). OK keeps the assembly structure: new tabs 'Assembly 1 (1)' (renamed because Assembly 1 exists), 'Sub' and one Part Studio 'uip-asm parts' with Part 1..3 (file colours kept), inserted right after the active Part Studio 1; the original Assembly 1 follows, and a 'CAD Imports' folder at the end holds the uip-asm.step file tab. Each new assembly gets a BOM element (BOM : Assembly 1 (1), BOM : Sub).",
+ "area": "documents",
+ "source": "live: import/export, batch 377, 2026-12-06",
+ "start": "doc-new",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Import\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "pick_files",
+   "files": [
+    "uip-asm.step"
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "modal"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000
+  },
+  {
+   "do": "shot",
+   "name": "imported"
+  }
+ ]
+}

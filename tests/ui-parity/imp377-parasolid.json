@@ -1,0 +1,64 @@
+{
+ "name": "imp377-parasolid",
+ "about": "doc-new (Part Studio 1, Assembly 1): + \u203a Import\u2026 uip-block.x_t (a Parasolid text file written by Noshape): the modal's rows for Parasolid; Import: tabs, parts, bounding box. Live: A Parasolid (.x_t) file gives five checkboxes: Import appearances (on), Import material density (off; Parasolid only), Orient imported models with Y Axis Up (off), Create a composite part when importing multiple or non-solid bodies (off), Join adjacent surfaces (off). OK makes a Part Studio tab 'uip-block' whose one part is also named 'uip-block' (the file carries no part name), at the file's coordinates (x 0..40, y 0..20, z 0..10 mm), plus the CAD Imports folder.",
+ "area": "documents",
+ "source": "live: import/export, batch 377, 2026-12-06",
+ "start": "doc-new",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Import\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "pick_files",
+   "files": [
+    "uip-block.x_t"
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "modal"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000
+  },
+  {
+   "do": "shot",
+   "name": "imported"
+  }
+ ]
+}

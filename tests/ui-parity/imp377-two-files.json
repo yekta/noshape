@@ -1,0 +1,65 @@
+{
+ "name": "imp377-two-files",
+ "about": "doc-new (Part Studio 1, Assembly 1): + \u203a Import\u2026 two files at once, uip-hole-block.step and uip-blend-block.step: the modal (one for both? Combine to a single Part Studio row?); Import with defaults: tabs and parts. Live: Picking two STEP files at once shows one 'Import to Onshape' dialog (the same four options) for both. OK makes one Part Studio tab per file, both after Part Studio 1 and in the order uip-blend-block then uip-hole-block, with parts 'Blend block' and 'Hole block', plus both files in the CAD Imports folder.",
+ "area": "documents",
+ "source": "live: import/export, batch 377, 2026-12-06",
+ "start": "doc-new",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Import\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "pick_files",
+   "files": [
+    "uip-hole-block.step",
+    "uip-blend-block.step"
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "modal"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000
+  },
+  {
+   "do": "shot",
+   "name": "imported"
+  }
+ ]
+}
