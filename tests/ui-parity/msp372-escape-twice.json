@@ -1,0 +1,79 @@
+{
+ "name": "msp372-escape-twice",
+ "about": "block: top face + front face, [ ; Escape (closes the panel? clears?); Escape again (clears the selection?). Live: Escape closes the panel and keeps both faces selected (the status bar shows Perp planes angle 90 deg). A second Escape doesn't clear the selection either.",
+ "area": "part-studio",
+ "source": "live: Measure panel interactions 12-06 (batch 372)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc-1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc-2"
+  }
+ ]
+}

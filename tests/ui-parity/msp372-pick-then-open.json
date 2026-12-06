@@ -1,0 +1,93 @@
+{
+ "name": "msp372-pick-then-open",
+ "about": "block: the top face picked, [ (the chip and rows); click the side face with the panel open (added?); click the front face; Escape. Live: The top face's Area shows in the status bar. [ opens the panel with that face as a chip and the bar readout empty. Further picks are added: with three faces the panel shows only Area 1900 mm2. Escape closes the panel and keeps all three faces selected.",
+ "area": "part-studio",
+ "source": "live: Measure panel interactions 12-06 (batch 372)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "pick-1"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "pick-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "pick-3"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

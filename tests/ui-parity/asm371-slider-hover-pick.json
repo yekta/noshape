@@ -1,0 +1,111 @@
+{
+ "name": "asm371-slider-hover-pick",
+ "about": "pin-block-apart: Slider mate: hover the pin's side (cylinder: axis connector?), click; hover the hole wall, click (preview); \u2713. Live: Pin side, then hole wall (cylinders: axis connectors at the faces' mid-heights). After the second click the pin sits in the hole at translation -60, 0, 5, and the flip toggle shows svg-icon-flip-direction-opposite. \u2713 gives Slider 1 OK.",
+ "area": "assembly",
+ "source": "live: mate creation flows 12-06 (batch 371)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Slider mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     63.54,
+     -3.54,
+     15
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover-1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     63.54,
+     -3.54,
+     15
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "pick-1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     -3.54,
+     3.54,
+     18
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -3.54,
+     3.54,
+     18
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "pick-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

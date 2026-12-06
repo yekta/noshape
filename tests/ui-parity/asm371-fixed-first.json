@@ -1,0 +1,79 @@
+{
+ "name": "asm371-fixed-first",
+ "about": "pin-block-apart: Fastened mate: the fixed block's hole top edge picked first, then the pin's bottom edge: which instance moves?; \u2713. Live: Picking the fixed block's hole edge first, then the pin's bottom edge: the free pin still moves (translation -60, 0, 20, the same as in the other order); the block stays. Chips are in pick order (Part 1 first). \u2713 gives Fastened 1 OK.",
+ "area": "assembly",
+ "source": "live: mate creation flows 12-06 (batch 371)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "pick-1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     65,
+     0,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "pick-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

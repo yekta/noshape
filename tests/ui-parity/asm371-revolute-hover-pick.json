@@ -1,0 +1,111 @@
+{
+ "name": "asm371-revolute-hover-pick",
+ "about": "pin-block-apart: Revolute mate: hover the pin's bottom edge (inferred centre), click; hover the hole's top edge (any preview before the click?), click (preview); \u2713. Live: Hovering the pin's bottom edge and then the hole's top edge moves nothing: there is no preview before the second click. The second click mates at once: the pin's bottom centre goes to the hole's top centre (pin translation -60, 0, 20). Chips: Mate connector of Part 2 <1>, Mate connector of Part 1 <1>. \u2713 gives Revolute 1 OK.",
+ "area": "assembly",
+ "source": "live: mate creation flows 12-06 (batch 371)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     65,
+     0,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover-1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     65,
+     0,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "pick-1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "pick-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

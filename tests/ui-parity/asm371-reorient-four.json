@@ -1,0 +1,135 @@
+{
+ "name": "asm371-reorient-four",
+ "about": "pin-block-apart: Revolute mate: pin bottom edge + hole top edge; Reorient secondary axis four times (90 deg each, back to the start?); \u2713. Live: Reorient secondary axis turns the pin 90 deg each time. Four clicks bring it back to the starting pose (-60, 0, 20, no rotation). \u2713 gives Revolute 1 OK.",
+ "area": "assembly",
+ "source": "live: mate creation flows 12-06 (batch 371)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     65,
+     0,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "preview"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Reorient secondary axis"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reo-1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Reorient secondary axis"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reo-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Reorient secondary axis"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reo-3"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Reorient secondary axis"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reo-4"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

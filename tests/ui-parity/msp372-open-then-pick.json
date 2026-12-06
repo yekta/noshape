@@ -1,0 +1,74 @@
+{
+ "name": "msp372-open-then-pick",
+ "about": "block: [ with nothing selected (empty panel); click the top face, then the front face (do picks go into the panel's field, additive?); Escape. Live: [ with nothing selected opens an empty panel with focus in its field. Clicks with the panel open are additive and go into the panel: one face gives Area 1200 mm2; two faces give Perp planes angle 90 deg, Area 1600 mm2, Max dist 50.990 mm and Min dist 0 mm. The status bar readout is empty while the panel is open. Escape closes the panel, keeps the selection and brings the status bar readout back.",
+ "area": "part-studio",
+ "source": "live: Measure panel interactions 12-06 (batch 372)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "pick-1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "pick-2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

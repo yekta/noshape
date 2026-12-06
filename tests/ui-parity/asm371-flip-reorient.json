@@ -1,0 +1,120 @@
+{
+ "name": "asm371-flip-reorient",
+ "about": "two-blocks: Fastened mate: Part 2's top face + Part 1's top face; Opposite direction, Reorient secondary axis, Opposite direction again (the pose after each); \u2713. Live: two-blocks, top face to top face: the preview already shows the flip toggle as opposite (Part 2 at -50, 10, 10). Opposite direction turns Part 2 over (-50, 30, 30, rotated). Reorient secondary axis then turns it 90 deg about the mate axis (10, -50, 30). Opposite again gives 30, -50, 10. \u2713 keeps the last pose (Fastened 1 OK).",
+ "area": "assembly",
+ "source": "live: mate creation flows 12-06 (batch 371)",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "preview"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "opp-1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Reorient secondary axis"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reo-1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "opp-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}
