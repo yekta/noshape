@@ -1248,6 +1248,47 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
 
 /// The first FeatureScript version whose Normal / Tangent ruled surface takes a sketch edge's reference faces
 /// (V2923_RULED_SURFACE_PROJECTED_EDGES).
+/// The cubic B-spline through `pts` at the parameters `t`, its knots averaged from them (The NURBS Book 9.8).
+fn spline_through_at(t: &[f64], pts: &[DVec3]) -> FResult<Option<Shape>> {
+    let n = pts.len();
+    let p = 3.min(n - 1);
+    let mut knots = vec![t[0]; p + 1];
+    knots.extend((1..n - p).map(|j| t[j..j + p].iter().sum::<f64>() / p as f64));
+    knots.extend(std::iter::repeat_n(t[n - 1], p + 1));
+    let a = nalgebra::DMatrix::from_fn(n, n, |r, c| basis_at(&knots, p, t[r])[c]);
+    let b = nalgebra::DMatrix::from_fn(n, 3, |r, c| pts[r][c]);
+    let Some(x) = a.lu().solve(&b) else { return Ok(None) };
+    let poles: Vec<DVec3> = (0..n).map(|r| DVec3::new(x[(r, 0)], x[(r, 1)], x[(r, 2)])).collect();
+    let mut distinct: Vec<f64> = Vec::new();
+    let mut mults: Vec<u32> = Vec::new();
+    for &u in &knots {
+        if distinct.last() == Some(&u) {
+            *mults.last_mut().unwrap() += 1;
+        } else {
+            distinct.push(u);
+            mults.push(1);
+        }
+    }
+    Ok(Some(k::make_bspline(&poles, None, &distinct, &mults, p as u32, false)?))
+}
+
+/// Every degree-`p` basis function of the clamped `knots` at `u` (Cox-de Boor; the last span holds the end).
+fn basis_at(knots: &[f64], p: usize, u: f64) -> Vec<f64> {
+    let m = knots.len() - 1;
+    let end = knots[m];
+    let last = knots.iter().rposition(|&x| x < end).unwrap_or(0);
+    let mut nb: Vec<f64> = (0..m).map(|i| if (knots[i] <= u && u < knots[i + 1]) || (i == last && u >= end) { 1.0 } else { 0.0 }).collect();
+    for d in 1..=p {
+        for i in 0..m - d {
+            let a = if knots[i + d] > knots[i] { (u - knots[i]) / (knots[i + d] - knots[i]) * nb[i] } else { 0.0 };
+            let b = if knots[i + d + 1] > knots[i + 1] { (knots[i + d + 1] - u) / (knots[i + d + 1] - knots[i + 1]) * nb[i + 1] } else { 0.0 };
+            nb[i] = a + b;
+        }
+    }
+    nb.truncate(m - p);
+    nb
+}
+
 const RULED_PROJECTED_EDGES_VERSION: u32 = 2923;
 
 pub fn ruled_surface(ev: &mut EvalCtx) -> FResult<()> {
@@ -1415,7 +1456,12 @@ pub fn ruled_surface(ev: &mut EvalCtx) -> FResult<()> {
             k::extrude(e, vecs[0])?
         } else {
             let far: Vec<DVec3> = pts.iter().zip(&vecs).map(|(p, d)| *p + *d).collect();
-            let far_edge = k::make_interpolated_spline(&far, &[], false)?;
+            // On the base edge's own parameters, so the loft rules each base point to its own far point.
+            let at: Vec<f64> = (0..=n).map(|i| info.first_param + (info.last_param - info.first_param) * i as f64 / n as f64).collect();
+            let far_edge = match spline_through_at(&at, &far)? {
+                Some(e) => e,
+                None => k::make_interpolated_spline(&far, &[], false)?,
+            };
             k::loft(&[k::make_wire(std::slice::from_ref(e))?, k::make_wire(&[far_edge])?], &k::LoftOptions { solid: false, ruled: true, closed: false, ..Default::default() })?
         };
         let nf = res.shape.count(ShapeType::Face);

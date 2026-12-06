@@ -2304,6 +2304,44 @@ fn a_normal_ruled_surface_from_a_sketch_edge_takes_its_versions_reference() {
     assert!(near(new.y.abs(), s, 1e-9) && near(new.z, mm(25.0) + c, 1e-9), "current: from the top face's normal (+z) {new:?}");
 }
 
+/// A ruled surface from a free-form edge rules each point of the edge to its own far point, as live (c2-surf-intro-ruled's
+/// Ruled surface 1: 6471.2 mm² against live's 6477.0, its far edge interpolated by chord length): a V2180 Normal ruled
+/// surface 20 deg off the Front plane's normal, 10 mm, from an unevenly spaced fit spline, its area that of the exact
+/// ruled surface (the edge's points and rulings integrated).
+#[test]
+fn a_ruled_surface_from_a_spline_rules_matching_points() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let points: Vec<DVec2> = [(0.0, 0.0), (4.0, 2.0), (9.0, 5.0), (60.0, 30.0), (90.0, 0.0), (95.0, -3.0)].iter().map(|&(x, y)| DVec2::new(mm(x), mm(y))).collect();
+    let spline = sk.add_fit_spline(&points).unwrap();
+    let sid = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+    s.add("ruledSurface", move |p| {
+        p.set("edges", q(Reference::SketchEntity { sketch: sid, entity: spline.0 }));
+        p.set("ruledType", en("NORMAL"));
+        p.set("angle", expr("20 deg"));
+        p.set("distance", expr("10 mm"));
+        p.set("asVersion", ParamValue::Text("V2180_REVERT_FIT_TOLERANCE".into()));
+    });
+    let r = s.ok();
+    let sheet = &r.context.bodies.last().unwrap().shape;
+    let base = sheet.edges().into_iter().find(|e| e.length().unwrap() > mm(50.0) && [0.0, 0.5, 1.0].iter().all(|f| {
+        let i = e.edge_info().unwrap();
+        e.point_at(i.first_param + (i.last_param - i.first_param) * f).unwrap().y.abs() < 1e-9
+    }));
+    let base = base.expect("the base edge on the Front plane");
+    let (info, angle, d, m) = (base.edge_info().unwrap(), 20f64.to_radians(), mm(10.0), 4000);
+    let rows: Vec<(DVec3, DVec3)> = (0..=m)
+        .map(|i| {
+            let u = info.first_param + (info.last_param - info.first_param) * i as f64 / m as f64;
+            let t = base.tangent_at(u).unwrap().normalize();
+            (base.point_at(u).unwrap(), glam::DQuat::from_axis_angle(t, angle) * DVec3::NEG_Y * d)
+        })
+        .collect();
+    let exact: f64 = rows.windows(2).map(|w| ((w[1].0 + w[1].1) - w[0].0).cross((w[0].0 + w[0].1) - w[1].0).length() / 2.0).sum();
+    let area = sheet.area().unwrap();
+    assert!((area - exact).abs() < exact * 2e-5, "area {} mm² vs the exact ruled surface's {} mm²", area * 1e6, exact * 1e6);
+}
+
 /// Ruled surface's top-level manipulators as std's addTopLevelManipulator (audit-part-studio M12): along Top from
 /// the block's front top edge, its far end overridden: the distance arrow at the free end, up Z, 10 mm; a drag to
 /// -20 mm runs std's change function (20 mm, opposite); Angle from vector adds the angle arc about the edge.
