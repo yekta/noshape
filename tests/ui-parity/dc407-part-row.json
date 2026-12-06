@@ -1,0 +1,64 @@
+{
+ "name": "dc407-part-row",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): double-click Part 1 in the Parts list: rename box, selection, zoom?; Escape. Live: double-clicking Part 1 in the Parts list opens nothing: no rename box, no dialog. Afterwards nothing is selected (the two clicks select it, then toggle it off). The camera does not move.",
+ "area": "part-studio",
+ "source": "live: double-click everywhere, batch 407, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 600
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

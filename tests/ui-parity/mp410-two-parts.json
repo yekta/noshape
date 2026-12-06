@@ -1,0 +1,73 @@
+{
+ "name": "mp410-two-parts",
+ "about": "overlap (Part 1 40x30x10, Part 2 x 30..50 y 10..20 z 0..15): Part 1 selected, Mass properties; then Part 2 clicked in the Parts list: added? totals (Volume, area, Center of mass) per part or summed?; Escape. Live: Part 1 alone gives Volume 12000 mm\u00b3 and area 3800 mm\u00b2. Clicking Part 2 in the Parts list adds it: Parts to measure = Part 1, Part 2, and one summed row each, Volume 15000 mm\u00b3 and Surface area 5100 mm\u00b2 (12000+3000 and 3800+1300; the parts overlap but are summed, not unioned). There are no materials, so mass, centre and moments are blank.",
+ "area": "part-studio",
+ "source": "live: Mass and section properties, batch 410, 2026-12-06",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Mass properties"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "name": "tb408-two-faces",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): top face and the right face (40,15,5) selected: toolbar tools. Live: with two faces selected, the toolbar is unchanged: only Undo and Redo are disabled.",
+ "area": "part-studio",
+ "source": "live: Part Studio toolbar, batch 408, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  }
+ ]
+}

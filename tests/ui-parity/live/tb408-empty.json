@@ -1,0 +1,1856 @@
+{
+ "scenario": "tb408-empty",
+ "recorded": "2026-12-06T14:44:51.846Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "c31a4628f3b019a3478a3d0c",
+  "start": "empty",
+  "startElement": "4eec9edd3fdbccf544498d1e",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": "Default geometry"
+  },
+  "parts": [],
+  "partsHeading": "Parts (0)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 28325,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 42341,
+   "te": 42341,
+   "liveRead": [
+    {
+     "read": "tbstate",
+     "result": [
+      [
+       "Undo (cmd+z/ctrl+z)",
+       42,
+       "D",
+       "",
+       "",
+       "0.5"
+      ],
+      [
+       "Redo (ctrl+y/shift+cmd+z)",
+       76,
+       "D",
+       "",
+       "",
+       "0.5"
+      ],
+      [
+       "Create new sketch (shift+s)",
+       114,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Extrude (shift+e)",
+       203,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Revolve (shift+w)",
+       237,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Sweep",
+       271,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Loft",
+       305,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Thicken",
+       339,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       371,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Fillet (shift+f)",
+       395,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       427,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Chamfer",
+       447,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Draft",
+       481,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       513,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Rib",
+       533,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Shell",
+       567,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Hole",
+       601,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "External thread",
+       635,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Linear pattern",
+       673,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       705,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Mirror",
+       725,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Boolean",
+       763,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Split",
+       797,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Transform",
+       831,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       863,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Delete part",
+       883,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Modify fillet",
+       921,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Delete face",
+       955,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Move face",
+       989,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Replace face",
+       1023,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Plane",
+       1061,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Offset surface",
+       1095,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       1127,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Helix",
+       1147,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       1179,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Mate connector (ctrl+m)",
+       1199,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Derived",
+       1233,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Variable",
+       1267,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       1299,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Composite part",
+       1319,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Tag",
+       1353,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Frame",
+       1391,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Frame trim",
+       1425,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Gusset",
+       1459,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "End cap",
+       1493,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Cut list",
+       1527,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Sheet metal model",
+       1565,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       1597,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Add custom features",
+       1621,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Custom features in this workspace",
+       1659,
+       "",
+       "",
+       "",
+       "1"
+      ]
+     ]
+    },
+    {
+     "read": "ddall",
+     "result": [
+      {
+       "group": [
+        "Thicken"
+       ],
+       "prev": "Thicken",
+       "self": "",
+       "hoverNew": 0,
+       "box": [
+        "os-tool-dropdown-content",
+        338,
+        75,
+        180,
+        69
+       ],
+       "rows": [
+        [
+         "Thicken",
+         "Thicken",
+         "T",
+         "",
+         [
+          340,
+          77,
+          176,
+          32
+         ],
+         "Create, add to, subtract from, or intersect parts by thickening surfaces or faces of solids."
+        ],
+        [
+         "Enclose",
+         "Enclose",
+         "T",
+         "",
+         [
+          340,
+          110,
+          176,
+          32
+         ],
+         "Create, add to, subtract from, or intersect parts by selecting faces, surfaces and parts that enclose a region."
+        ]
+       ],
+       "afterEsc": 0
+      },
+      {
+       "group": [
+        "Fillet (shift+f)"
+       ],
+       "prev": "Fillet (shift+f)",
+       "self": "",
+       "hoverNew": 0,
+       "box": [
+        "os-tool-dropdown-content",
+        394,
+        75,
+        180,
+        72
+       ],
+       "rows": [
+        [
+         "Fillet (shift+f)",
+         "Fillet shiftf",
+         "T",
+         "",
+         [
+          396,
+          77,
+          176,
+          35
+         ],
+         "Create constant, variable, partial, or asymmetric edge fillets, or create full round fillets. Specify measurement type (radius or width) and control type (dista"
+        ],
+        [
+         "Face blend",
+         "Face blend",
+         "T",
+         "",
+         [
+          396,
+          113,
+          176,
+          32
+         ],
+         "Blend 2 or more faces. Specify propagation, cross section type, measurement type, symmetry, control type, and trim type."
+        ]
+       ],
+       "afterEsc": 0
+      },
+      {
+       "group": [
+        "Draft"
+       ],
+       "prev": "Draft",
+       "self": "",
+       "hoverNew": 0,
+       "box": [
+        "os-tool-dropdown-content",
+        480,
+        75,
+        180,
+        69
+       ],
+       "rows": [
+        [
+         "Draft",
+         "Draft",
+         "T",
+         "",
+         [
+          482,
+          77,
+          176,
+          32
+         ],
+         "Add a draft angle to one or more faces by selecting a neutral plane or parting line."
+        ],
+        [
+         "Body draft",
+         "Body draft",
+         "T",
+         "",
+         [
+          482,
+          110,
+          176,
+          32
+         ],
+         "Apply draft to a part by selecting edges, faces, or the part itself."
+        ]
+       ],
+       "afterEsc": 0
+      },
+      {
+       "group": [
+        "Linear pattern"
+       ],
+       "prev": "Linear pattern",
+       "self": "",
+       "hoverNew": 0,
+       "box": [
+        "os-tool-dropdown-content",
+        672,
+        75,
+        180,
+        102
+       ],
+       "rows": [
+        [
+         "Linear pattern",
+         "Linear pattern",
+         "T",
+         "",
+         [
+          674,
+          77,
+          176,
+          32
+         ],
+         "Create, add to, subtract from, or intersect multiple instances of parts, faces, or features. Specify the direction, distance, and number of instances. Optionall"
+        ],
+        [
+         "Circular pattern",
+         "Circular pattern",
+         "T",
+         "",
+         [
+          674,
+          110,
+          176,
+          32
+         ],
+         "Create, add to, subtract from, or intersect multiple instances of parts, faces, or features. Specify the axis, angle, and number of instances. Optionally, speci"
+        ],
+        [
+         "Curve pattern",
+         "Curve pattern",
+         "T",
+         "",
+         [
+          674,
+          143,
+          176,
+          32
+         ],
+         "Create, add to, subtract from, or intersect multiple instances of parts, faces, or features. Specify the path, spacing type, and number of instances. Optionally"
+        ]
+       ],
+       "afterEsc": 0
+      },
+      {
+       "group": [
+        "Transform"
+       ],
+       "prev": "Transform",
+       "self": "",
+       "hoverNew": 0,
+       "box": [
+        "os-tool-dropdown-content",
+        830,
+        75,
+        180,
+        102
+       ],
+       "rows": [
+        [
+         "Transform",
+         "Transform",
+         "T",
+         "",
+         [
+          832,
+          77,
+          176,
+          32
+         ],
+         "Move, rotate, copy, or scale a part. Transform by mate connectors or translate by line, distance, or XYZ."
+        ],
+        [
+         "Wrap",
+         "Wrap",
+         "T",
+         "",
+         [
+          832,
+          110,
+          176,
+          32
+         ],
+         "Wrap faces or sketch entities around a cylindrical or conical part or surface. Create, add to, subtract from, or intersect solids. Create surfaces or split the "
+        ],
+        [
+         "Decal",
+         "Decal",
+         "T",
+         "",
+         [
+          832,
+          143,
+          176,
+          32
+         ],
+         "Apply an image onto an existing flat or cylindrical face of a part or surface. Specify the exact location, size and alignment of the applied image."
+        ]
+       ],
+       "afterEsc": 0
+      },
+      {
+       "group": [
+        "Offset surface"
+       ],
+       "prev": "Offset surface",
+       "self": "",
+       "hoverNew": 0,
+       "box": [
+        "os-tool-dropdown-content",
+        1094,
+        75,
+        180,
+        234
+       ],
+       "rows": [
+        [
+         "Offset surface",
+         "Offset surface",
+         "T",
+         "",
+         [
+          1096,
+          77,
+          176,
+          32
+         ],
+         "Create a new surface by offsetting an existing face, surface, or sketch region. To create a copy, set the offset distance to 0."
+        ],
+        [
+         "Boundary surface",
+         "Boundary surface",
+         "T",
+         "",
+         [
+          1096,
+          110,
+          176,
+          32
+         ],
+         "Create or add a surface specified by its boundary profiles."
+        ],
+        [
+         "Fill",
+         "Fill",
+         "T",
+         "",
+         [
+          1096,
+          143,
+          176,
+          32
+         ],
+         "Create or add to a surface by selecting a set of curves or edges to form a closed boundary. Specify the continuity condition for each selection."
+        ],
+        [
+         "Move boundary",
+         "Move boundary",
+         "T",
+         "",
+         [
+          1096,
+          176,
+          176,
+          32
+         ],
+         "Extend or trim the boundary edges of a surface."
+        ],
+        [
+         "Ruled surface",
+         "Ruled surface",
+         "T",
+         "",
+         [
+          1096,
+          209,
+          176,
+          32
+         ],
+         "Create or add a ruled surface from an existing edge, sketch line, or curve. Specify the ruled surface type, angle, distance, and corner type."
+        ],
+        [
+         "Mutual trim",
+         "Mutual trim",
+         "T",
+         "",
+         [
+          1096,
+          242,
+          176,
+          32
+         ],
+         "Trim two adjacent contiguous sets of surfaces by extending intersections to complete the trim:<br><ol><li>Select the first set of contiguous surfaces.</li><li>S"
+        ],
+        [
+         "Constrained surface",
+         "Constrained surface",
+         "T",
+         "",
+         [
+          1096,
+          275,
+          176,
+          32
+         ],
+         "Create a surface from a selection of points or mesh data within a specified tolerance. Optimization controls for performance or smoothness and deviation display"
+        ]
+       ],
+       "afterEsc": 0
+      },
+      {
+       "group": [
+        "Helix"
+       ],
+       "prev": "Helix",
+       "self": "",
+       "hoverNew": 0,
+       "box": [
+        "os-tool-dropdown-content",
+        1146,
+        75,
+        180,
+        399
+       ],
+       "rows": [
+        [
+         "Helix",
+         "Helix",
+         "T",
+         "",
+         [
+          1148,
+          77,
+          176,
+          32
+         ],
+         "Create a helix using a conical or cylindrical face, helix axis, or circular edge. Specify helix type, start and end conditions, number of revolutions, and helic"
+        ],
+        [
+         "3D fit spline",
+         "3D fit spline",
+         "T",
+         "",
+         [
+          1148,
+          110,
+          176,
+          32
+         ],
+         "Create a curve through a series of vertices or tangentially continuous edges. Specify direction, magnitude, and curvature conditions for the spline's start and "
+        ],
+        [
+         "Projected curve",
+         "Projected curve",
+         "T",
+         "",
+         [
+          1148,
+          143,
+          176,
+          32
+         ],
+         "Create a curve at the projection of an existing curve onto faces or 2 projected sketches by selecting 2 non-parallel sketches. The projections from 1 sketch mus"
+        ],
+        [
+         "Bridging curve",
+         "Bridging curve",
+         "T",
+         "",
+         [
+          1148,
+          176,
+          176,
+          32
+         ],
+         "Create a curve connecting any 2 points or vertices. Specify the continuity condition for each selection."
+        ],
+        [
+         "Composite curve",
+         "Composite curve",
+         "T",
+         "",
+         [
+          1148,
+          209,
+          176,
+          32
+         ],
+         "Create a single curve from multiple sketch entities, adjacent edges, and other curves. Each selection must meet at their vertices."
+        ],
+        [
+         "Intersection curve",
+         "Intersection curve",
+         "T",
+         "",
+         [
+          1148,
+          242,
+          176,
+          32
+         ],
+         "Create a curve at the intersection of 2 or more surfaces or faces. The selections must intersect."
+        ],
+        [
+         "Trim curve",
+         "Trim curve",
+         "T",
+         "",
+         [
+          1148,
+          275,
+          176,
+          32
+         ],
+         "Trim or extend existing curves by a distance or to a bounding entity."
+        ],
+        [
+         "Isocline",
+         "Isocline",
+         "T",
+         "",
+         [
+          1148,
+          308,
+          176,
+          32
+         ],
+         "Given input faces, angle and reference direction, creates isocline curves or split lines along isoclines."
+        ],
+        [
+         "Offset curve",
+         "Offset curve",
+         "T",
+         "",
+         [
+          1148,
+          341,
+          176,
+          32
+         ],
+         "Create and extend and/or split a new curve by offsetting edges on surrounding faces."
+        ],
+        [
+         "Isoparametric curve",
+         "Isoparametric curve",
+         "T",
+         "",
+         [
+          1148,
+          374,
+          176,
+          32
+         ],
+         "Create U or V curves on an existing surface. Specify a number of evenly spaced curves or create a set of curves using a location value or selected point."
+        ],
+        [
+         "Edit curve",
+         "Edit curve",
+         "T",
+         "",
+         [
+          1148,
+          407,
+          176,
+          32
+         ],
+         "Edit an existing curve or create a new curve by selecting sketch entities, edges, and/or curves to apply a simplified approximation, elevate the degree, reposit"
+        ],
+        [
+         "Routing curve",
+         "Routing curve",
+         "T",
+         "",
+         [
+          1148,
+          440,
+          176,
+          32
+         ],
+         "Create an interpolated spline or polyline with optional radii through points defined by dragging a manipulator, selecting mate connectors or vertices, sampling "
+        ]
+       ],
+       "afterEsc": 0
+      },
+      {
+       "group": [
+        "Variable"
+       ],
+       "prev": "Variable",
+       "self": "",
+       "hoverNew": 0,
+       "box": [
+        "os-tool-dropdown-content",
+        1266,
+        75,
+        180,
+        69
+       ],
+       "rows": [
+        [
+         "Variable",
+         "Variable",
+         "T",
+         "",
+         [
+          1268,
+          77,
+          176,
+          32
+         ],
+         "Create a variable in this Part Studio for use in dimensions and expressions. In any numeric field, use # and the variable name."
+        ],
+        [
+         "Query variable",
+         "Query variable",
+         "T",
+         "",
+         [
+          1268,
+          110,
+          176,
+          32
+         ],
+         "Create a query variable in this Part Studio for use in other features."
+        ]
+       ],
+       "afterEsc": 0
+      },
+      {
+       "group": [
+        "Sheet metal model"
+       ],
+       "prev": "Sheet metal model",
+       "self": "",
+       "hoverNew": 0,
+       "box": [
+        "os-tool-dropdown-content",
+        1564,
+        75,
+        199,
+        498
+       ],
+       "rows": [
+        [
+         "Sheet metal model",
+         "Sheet metal model",
+         "T",
+         "",
+         [
+          1566,
+          77,
+          195,
+          32
+         ],
+         "Create sheet metal parts by converting existing parts, extruding sketches, or thickening faces or sketches. Operations on sheet metal models are automatically r"
+        ],
+        [
+         "Flange",
+         "Flange",
+         "T",
+         "",
+         [
+          1566,
+          110,
+          195,
+          32
+         ],
+         "Create a wall, connected by a bend, for each selected edge of an existing sheet metal part. Specify flange alignment, end type, and angle control type."
+        ],
+        [
+         "Hem",
+         "Hem",
+         "T",
+         "",
+         [
+          1566,
+          143,
+          195,
+          32
+         ],
+         "Create hems on existing sheet metal parts. Specify hem type, base alignment, and corner type."
+        ],
+        [
+         "Tab",
+         "Tab",
+         "T",
+         "",
+         [
+          1566,
+          176,
+          195,
+          32
+         ],
+         "Add a tab to a sheet metal flange, remove interfering material, or bridge 2 flanges from the same sheet metal model."
+        ],
+        [
+         "Bend",
+         "Bend",
+         "T",
+         "",
+         [
+          1566,
+          209,
+          195,
+          32
+         ],
+         "Bend a sheet metal model along a reference line, with additional bend control options."
+        ],
+        [
+         "Jog",
+         "Jog",
+         "T",
+         "",
+         [
+          1566,
+          242,
+          195,
+          32
+         ],
+         "Offset a sheet metal model at a reference line with two bends in opposite directions with additional jog controls."
+        ],
+        [
+         "Form",
+         "Form",
+         "T",
+         "",
+         [
+          1566,
+          275,
+          195,
+          32
+         ],
+         "Create form features on existing sheet metal parts. Form tools are selected from a predefined library."
+        ],
+        [
+         "Sheet metal loft",
+         "Sheet metal loft",
+         "T",
+         "",
+         [
+          1566,
+          308,
+          195,
+          32
+         ],
+         "Create or add to existing sheet metal parts by selecting two profiles to loft. Adjust chordal tolerance to change loft resolution. Rips are automatically added "
+        ],
+        [
+         "Make joint",
+         "Make joint",
+         "T",
+         "",
+         [
+          1566,
+          341,
+          195,
+          32
+         ],
+         "Create a bend or rip joint on adjacent walls. Specify bend radius or rip style."
+        ],
+        [
+         "Corner",
+         "Corner",
+         "T",
+         "",
+         [
+          1566,
+          374,
+          195,
+          32
+         ],
+         "Modify an individual sheet metal corner by selecting an edge, vertex, or face of the existing corner. Specify corner relief type and scale."
+        ],
+        [
+         "Bend relief",
+         "Bend relief",
+         "T",
+         "",
+         [
+          1566,
+          407,
+          195,
+          32
+         ],
+         "Modify an individual sheet metal bend relief. Specify bend relief type and scale."
+        ],
+        [
+         "Corner break",
+         "Corner break",
+         "T",
+         "",
+         [
+          1566,
+          440,
+          195,
+          32
+         ],
+         "Break the corner on existing sheet metal parts by applying a fillet or chamfer. Select a corner edge or vertex and specify corner break type and size. Recommend"
+        ],
+        [
+         "Finish sheet metal model",
+         "Finish sheet metal model",
+         "T",
+         "",
+         [
+          1566,
+          473,
+          195,
+          32
+         ],
+         "Deactivate the sheet metal models to continue editing with non-sheet metal features. Features created on deactivated sheet metal parts are not represented in th"
+        ],
+        [
+         "Flex PCB model",
+         "Flex PCB model",
+         "T",
+         "",
+         [
+          1566,
+          506,
+          195,
+          32
+         ],
+         "Create flexible PCB parts by converting existing parts, extruding sketches, or thickening faces or sketches. Operations on PCB models are automatically represen"
+        ],
+        [
+         "Finish flex PCB model",
+         "Finish flex PCB model",
+         "T",
+         "",
+         [
+          1566,
+          539,
+          195,
+          32
+         ],
+         "Deactivate and optionally unfold the PCB model to continue editing with non-PCB features."
+        ]
+       ],
+       "afterEsc": 0
+      },
+      {
+       "group": [],
+       "prev": "",
+       "self": "Custom features in this workspace",
+       "hoverNew": 0,
+       "box": [
+        "os-tool-dropdown-content",
+        1658,
+        75,
+        180,
+        69
+       ],
+       "rows": [
+        [
+         "Audit parts",
+         "Ap Audit parts",
+         "T",
+         "",
+         [
+          1660,
+          77,
+          176,
+          32
+         ],
+         "<i>Feature from current workspace</i>"
+        ],
+        [
+         "Cyl probe",
+         "Cp Cyl probe",
+         "T",
+         "",
+         [
+          1660,
+          110,
+          176,
+          32
+         ],
+         "<i>Feature from current workspace</i>"
+        ]
+       ],
+       "afterEsc": 0
+      }
+     ]
+    },
+    {
+     "read": "tbstate",
+     "result": [
+      [
+       "Undo (cmd+z/ctrl+z)",
+       42,
+       "D",
+       "",
+       "",
+       "0.5"
+      ],
+      [
+       "Redo (ctrl+y/shift+cmd+z)",
+       76,
+       "D",
+       "",
+       "",
+       "0.5"
+      ],
+      [
+       "Create new sketch (shift+s)",
+       114,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Extrude (shift+e)",
+       203,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Revolve (shift+w)",
+       237,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Sweep",
+       271,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Loft",
+       305,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Thicken",
+       339,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       371,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Fillet (shift+f)",
+       395,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       427,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Chamfer",
+       447,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Draft",
+       481,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       513,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Rib",
+       533,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Shell",
+       567,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Hole",
+       601,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "External thread",
+       635,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Linear pattern",
+       673,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       705,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Mirror",
+       725,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Boolean",
+       763,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Split",
+       797,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Transform",
+       831,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       863,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Delete part",
+       883,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Modify fillet",
+       921,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Delete face",
+       955,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Move face",
+       989,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Replace face",
+       1023,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Plane",
+       1061,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Offset surface",
+       1095,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       1127,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Helix",
+       1147,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       1179,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Mate connector (ctrl+m)",
+       1199,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Derived",
+       1233,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Variable",
+       1267,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       1299,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Composite part",
+       1319,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Tag",
+       1353,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Frame",
+       1391,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Frame trim",
+       1425,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Gusset",
+       1459,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "End cap",
+       1493,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Cut list",
+       1527,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Sheet metal model",
+       1565,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "\u25be",
+       1597,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Add custom features",
+       1621,
+       "",
+       "",
+       "",
+       "1"
+      ],
+      [
+       "Custom features in this workspace",
+       1659,
+       "",
+       "",
+       "",
+       "1"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "shot",
+    "name": "none"
+   },
+   "ok": true,
+   "ti": 101723,
+   "shot": "/root/live-scratch/uipshots/tb408-empty-none.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 114323,
+   "te": 114323
+  }
+ ],
+ "t0_epoch_ms": 1796568263618
+}

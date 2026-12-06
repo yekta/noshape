@@ -1,0 +1,72 @@
+{
+ "name": "dc407-edge",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): double-click the top front edge (20,0,10): selection (edge, its loop/chain?); Escape. Live: double-clicking the top front edge opens nothing and nothing is selected afterwards (no loop or chain). The camera does not move.",
+ "area": "part-studio",
+ "source": "live: double-click everywhere, batch 407, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

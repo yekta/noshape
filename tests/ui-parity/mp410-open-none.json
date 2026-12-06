@@ -1,0 +1,42 @@
+{
+ "name": "mp410-open-none",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): nothing selected, Mass properties: the panel (tabs, Parts to measure, rows, units); Escape. Live: with nothing selected, Mass properties opens as a feature-style dialog 'Mass and section properties' with Part and Face tabs (Part selected). It holds Parts to measure (empty, active), Mate connector for reference frame, Show calculation variance, and the rows Mass (with an Override checkbox), Volume, Surface area, Center of mass (Override; three values), and Mass moments of inertia (lb mm\u00b2) (Override; Lxx Lxy Lxz Lyx Lyy Lyz Lzx Lzy Lzz). All values are blank. Escape closes it.",
+ "area": "part-studio",
+ "source": "live: Mass and section properties, batch 410, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Mass properties"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

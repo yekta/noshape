@@ -1,0 +1,19 @@
+{
+ "name": "tb411-pick-row",
+ "about": "block (Fillet in front first, restored if not; 40x30x10; Sketch 1, Extrude 1): Fillet's caret, the second row picked: which dialog opens, does the front tool of the group change?; Escape; the caret again and the Fillet row picked back (restore); the group read. Live: in the Fillet dropdown, the rows are Fillet and Face blend. Picking Face blend makes it the group's front tool, and it stays in front after Escape. Picking Fillet from the dropdown puts Fillet back in front. A new document copy shows Fillet in front again (tt409-fillet-tool).",
+ "area": "part-studio",
+ "source": "live: Part Studio toolbar retake, batch 411, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

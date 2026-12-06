@@ -1,0 +1,57 @@
+{
+ "name": "mp410-preselect-face",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): the top face selected first, Mass properties: which tab opens, what is measured?; Escape. Live: with the top face selected first, Mass properties opens on the Part tab and measures its part: Parts to measure = Part 1 (the selection becomes the body), Volume 12000 mm\u00b3, area 3800 mm\u00b2.",
+ "area": "part-studio",
+ "source": "live: Mass and section properties, batch 410, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Mass properties"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "face"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
