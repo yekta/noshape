@@ -1,0 +1,45 @@
+{
+ "name": "sec384-front-menu",
+ "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10): right-click the Front plane row \u203a menu rows; Section view\u2026: the dialog with Front picked?. Live: The Front plane row's menu: Rename, New sketch\u2026, Offset plane\u2026, Size to Part Studio, Show, Show all planes, Section view\u2026, Add comment, Zoom to selection, View normal to, Show dependencies\u2026. Section view\u2026 opens the dialog with 'Section plane 1 (Front)'.",
+ "area": "view",
+ "source": "live: section view, batch 384, 2026-12-06",
+ "start": "two-blocks",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Section view\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  }
+ ]
+}

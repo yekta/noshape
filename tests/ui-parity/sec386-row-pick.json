@@ -1,0 +1,66 @@
+{
+ "name": "sec386-row-pick",
+ "about": "two-blocks; Section view\u2026 from the Front plane row's menu, then a click on the Right plane row in the feature list: replaces or adds a section plane?. Live: Section view\u2026 from the Front row's menu, then a click on the Right plane row, adds a plane: Section planes reads 'Section plane 1 (Front)', 'Section plane 2 (Right)'. The two planes cut together.",
+ "area": "view",
+ "source": "live: section view, batch 386, 2026-12-06",
+ "start": "two-blocks",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Section view\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Right"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "right"
+  }
+ ]
+}

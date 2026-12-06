@@ -1,0 +1,49 @@
+{
+ "name": "sec384-open-face",
+ "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10): right-click Part 1's front face (y 0) \u203a Section view\u2026: the dialog's rows, buttons and titles, the graphics (cut at y 0?). Live: Right-click Part 1's front face (y 0) \u203a Section view\u2026 opens the 'Section view' feature dialog: tabs Exclude (selected) and Include, a Section planes box already holding 'Section plane 1 (Front)' (the face's plane, named by the parallel default plane; active), an empty 'Items to exclude' box, and an enabled OK. There is no offset field and no flip button.",
+ "area": "view",
+ "source": "live: section view, batch 384, 2026-12-06",
+ "start": "two-blocks",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Section view\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  }
+ ]
+}
