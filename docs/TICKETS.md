@@ -112,6 +112,8 @@ Drawings and Variable Studio go to psui while studios is parked.
   fails as live; ours 120.000 vs live 120.0029 at 120 mm, live request routing-target-1206), to verify once it lands.
   qa 12-06 15:57 (green 5ea90d4c): sp209-face-extends, -face-two-tools verified (match); sp209-split-twice s29 still
   "Part 2"/"Part 1" (live's conflict, split-names-1206); bs208, ex220, rc215 still to verify.
+  core 12-06 17:5x: split-names-1206 shows the tool renamed "Part 1" after a Split, as ours; s29's owner "Part 2" is the
+  recorder's stale selection label. psui (runner): don't compare .selection owner after a Split; then sp209-split-twice re-scored.
 - [ ] P2 **WRAP-212 (core)** (wr212-target-top s16 field[1] items 0/1; wr212-ushift-5, -vshift-5 s19 dialog fields 11/5).
   core 12-06: wr212-target-top fixed in 07fd7061 (queued; Wrap's Target takes a cylinder or cone only), to verify once it lands;
   wr212-ushift-5, -vshift-5 were a take artefact (live's step 18 clicked the Position group open in a hidden read): the takes now click it
