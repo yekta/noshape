@@ -5519,7 +5519,8 @@ pub(super) fn made_by(r: &Reference, f: FeatureId) -> bool {
 pub(super) fn surface_fits(s: &noshape_kernel::Surface, filter: QueryFilter) -> bool {
     match s {
         noshape_kernel::Surface::Plane(_) => filter.intersects(QueryFilter::PLANAR_FACE),
-        noshape_kernel::Surface::Cylinder { .. } => filter.intersects(QueryFilter(QueryFilter::CYLINDRICAL_FACE.0 | QueryFilter::CURVED_FACE.0)),
+        // (std's GeometryType.CYLINDER || GeometryType.CONE: Wrap's Target, Helix's "Conical or cylindrical face".)
+        noshape_kernel::Surface::Cylinder { .. } | noshape_kernel::Surface::Cone { .. } => filter.intersects(QueryFilter(QueryFilter::CYLINDRICAL_FACE.0 | QueryFilter::CURVED_FACE.0)),
         _ => filter.intersects(QueryFilter::CURVED_FACE),
     }
 }
@@ -5816,6 +5817,18 @@ mod box_take_tests {
         assert!(super::surface_fits(&plane, extrude));
         assert!(!super::surface_fits(&cylinder, extrude));
         assert!(super::surface_fits(&cylinder, QueryFilter::PLANAR_FACE | QueryFilter::CYLINDRICAL_FACE));
+    }
+
+    /// Live wr212-target-top: Wrap's Target (std: a cylinder or a cone) refuses the cylinder's flat top.
+    #[test]
+    fn a_cylinder_or_cone_field_takes_no_plane() {
+        use noshape_kernel::{Plane, Surface};
+        let target = QueryFilter::CYLINDRICAL_FACE;
+        let cone = Surface::Cone { origin: glam::DVec3::ZERO, axis: glam::DVec3::Z, x_dir: glam::DVec3::X, ref_radius: 0.01, half_angle: 0.2, apex: glam::DVec3::new(0.0, 0.0, -0.05) };
+        let cylinder = Surface::Cylinder { origin: glam::DVec3::ZERO, axis: glam::DVec3::Z, x_dir: glam::DVec3::X, radius: 0.01 };
+        assert!(super::surface_fits(&cone, target));
+        assert!(super::surface_fits(&cylinder, target));
+        assert!(!super::surface_fits(&Surface::Plane(Plane::xy()), target));
     }
 
     /// Live mf57-top-face: Modify fillet's "Fillet faces to modify" (std: no planes) takes no plain top face, a fillet's

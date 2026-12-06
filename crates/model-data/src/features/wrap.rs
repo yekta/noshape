@@ -19,7 +19,7 @@ pub fn wrap() -> FeatureType {
         operation_type(solid),
         // wrap.fs / live L20: Tools planar only, Target a cylinder or cone.
         ParamSpec::query("source", "Tools", QueryFilter::PLANAR_FACE | QueryFilter::SKETCH_REGION).hints(Hints::INITIAL_FOCUS),
-        ParamSpec::query1("destination", "Target", QueryFilter::CYLINDRICAL_FACE | QueryFilter::FACE),
+        ParamSpec::query1("destination", "Target", QueryFilter::CYLINDRICAL_FACE),
         ParamSpec::flip("flipAlignment", "Flip alignment"),
         ParamSpec::bool("trim", "Trim to target", false).visible(|v| !v.is("resultType", "IMPRINT")),
         ParamSpec::bool("customAnchors", "Specify anchor points", false),
