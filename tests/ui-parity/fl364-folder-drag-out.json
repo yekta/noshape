@@ -1,0 +1,124 @@
+{
+ "name": "fl364-folder-drag-out",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): Sketch 2 and Extrude 2 into a New folder; the folder row right-clicked, Expand \u25b8 hovered (its submenu), its first row clicked, then drag Extrude 2 out to the top edge of Sketch 3: allowed?. Live: the folder's Expand \u25b8 submenu has two rows, Expand selected | Expand all; Expand selected opens New folder (2) (Sketch 2, Extrude 2 shown under it, the folder row stays selected). Dragging Extrude 2 to the bottom edge of Sketch 3 moves the whole folder: the order becomes Sketch 3, New folder (2), Sketch 2, Extrude 2, Extrude 3 (Extrude 2 doesn't leave the folder; no error). Ctrl+Z puts Sketch 3 back below the folder.",
+ "area": "part-studio",
+ "source": "live: feature list 12-06 (batch 370 retake)",
+ "start": "spline-parts",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "New folder"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "New folder (2)"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Expand"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "submenu"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "expanded"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Extrude 2"
+   },
+   "to": {
+    "feature": "Sketch 3",
+    "edge": "bottom"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "out"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}
