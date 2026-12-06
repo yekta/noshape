@@ -43,6 +43,14 @@ Drawings and Variable Studio go to psui while studios is parked.
   related false/true; Tag's context menu row 3: tg216-delete, tg219-rename, -suppress s18 "Hide"/"Suppress"; tg219-presel-part s5 focus
   "Part to add"/"Part to remove"; tg216-form-mc s16 dialog ok/error). core 12-06: tg216-form-mc fixed in queued 86305a7c (a field
   taking only mate connectors makes one inside the feature from a pick, chip "Mate connector"), to verify once it lands.
+- [ ] P2 **WRAP-212 (core)** (wr212-target-top s16 field[1] items 0/1; wr212-ushift-5, -vshift-5 s19 dialog fields 11/5).
+  core 12-06: wr212-target-top fixed in 07fd7061 (queued; Wrap's Target takes a cylinder or cone only), to verify once it lands;
+  wr212-ushift-5, -vshift-5 were a take artefact (live's step 18 clicked the Position group open in a hidden read): the takes now click it
+  (qa, queued).
+- [ ] P2 **TAG-216-219 (psui; tg216-form-mc to core)** (feature list after a Tag: tg216-frame-texts s23, tg219-frame-reedit-escape
+  s17, -reedit-sketch-off s18 Sketch 1 row hidden true/false; tg216-form-remove-same s12, tg219-switch-purpose s11, -two-tags s25 a row
+  related false/true; Tag's context menu row 3: tg216-delete, tg219-rename, -suppress s18 "Hide"/"Suppress"; tg219-presel-part s5 focus
+  "Part to add"/"Part to remove"; tg216-form-mc s16 dialog ok/error).
 - [ ] P2 **VARIABLE-STUDIO-UNDO-214 (psui)** (vi214-edit-reference, -move-down, -moveup-undo, -table-menu-two, -table-rename,
   -undo-remove s8: after the Variable Studio edit live's undo is enabled, ours not; vi214-tab-delete-confirm s22 Extrude 1 row
   error/ok after the Variable Studio tab is deleted).
@@ -54,6 +62,7 @@ Drawings and Variable Studio go to psui while studios is parked.
   ex220-arrow-nudge s8: dragging Extrude's arrow 1 mm, live focus the Depth field, ours none; cut list menu row: cl218-delete s15
   "Show dependencies…"/"Zoom to selection", cl218-suppress-frame s15 "Update linked document…"/"Zoom to selection").
 - [ ] P3 **REMEMBERED-207-211 (live)** (df207-bottom-open, -top-heal s3 "Leave open", df207-right-heal, -two-fillets s3 "Cap": live's
+- [x] fixed, to verify (live 838b2377 + 94afcc5c 12-06: each take now sets the option in the dialog as it opens, Leave open / Heal / Heal / Heal / Radius; results unchanged) P3 **REMEMBERED-207-211 (live)** (df207-bottom-open, -top-heal s3 "Leave open", df207-right-heal, -two-fillets s3 "Cap": live's
   Delete face opens on the last fill, ours "Heal"; fa211-fillet-after s16 Fillet opens on "Width" (cross section remembered), ours
   "Radius"): the takes carry no reset; live to re-record from a fresh dialog state or set the option in the take.
 
