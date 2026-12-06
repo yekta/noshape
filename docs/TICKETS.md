@@ -4,6 +4,50 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-06 11:4x: depth run-2326 (qa-depq, 248 takes on green 6bd4766c7: batches 199-220 first run; suites/uipdepq-1204/run-2326): 162/248 scenarios, 7092/7830 states
+
+Take, first differing step, live / ours. `python3 /root/qa-scratch/bin/uipwhy.py <run> <take>` gives the actions before it. us201-midpoint,
+-mirror-about-used, -mirror-the-used, -symmetric did not run (next pass). Not filed: tf203-box-all s51, -rect-move s53 (drag ends 10 mm
+apart, 30.30/20.10), tf203-scale-circle, -scale-half (focus.kind other/none): live's random Transform empty click, as tr165 (12-05).
+Drawings and Variable Studio go to psui while studios is parked.
+
+- [ ] P2 **SKETCH-PICKS-199-204 (skasm)** (cc206-concentric-fixed-second s46 selection 2/0; cc206-symmetric-points s50 x -4.957/-10.189;
+  om204-conic-apex-drag s18, -conic-apex-drag2 s18, -offset-conic s18: the conic's points.length 0/3; om204-mirror-across s23,
+  -mirror-across2 s45: entity "line"/"circle"; om204-offset-arc-inside s29 constraint HORIZONTAL/COINCIDENT; om204-offset-construction
+  s35 tool "Offset"/"Construction"; om204-slot-spline s30 x -7.1113/-7.11; tx199-bold-stored s38 dialog error/ok; tx199-font-roboto s18
+  Font "Roboto"/"Open Sans").
+- [ ] P2 **SKETCH-PICKS-201-203 (skasm)** (sp202-arc-centre-origin s31 tool null/"Construction"; sp202-arc-midpoint-point s41 y
+  -5.053/4.045; sp202-arc3-collinear s18 entities 1/0; sp202-spline-end-line-end s46 derivative 30.285/33.704; tf203-construction-direct
+  s30 tool "Transform"/"Construction"; tf203-dim-origin s60 dimensions 0/1; tf203-origin-coincident s44 HORIZONTAL/COINCIDENT;
+  tf203-rect-rotate s38, -ring-type s29 focus "5 deg"/"4 deg"; tf203-x-type s31 "0 mm"/"1.928 mm", -y-type-neg s31 "0 mm"/"2.203 mm";
+  us201-construction-dim s72 focus none/other; us201-copy-paste s66 y -4.792/-24.820; us201-extend-to-used s62 entities 1/2;
+  us201-q-then-face s48 "construction line"/"line"; us201-tangent-circle s62 entities 3/2; us201-undo-q s66 tool "Construction"/null).
+- [ ] P2 **SWEEP-210 (skasm, with SWEEP-L-PATH-AND-THIN)** (sw210-intersect s16: ours "Selected tools and targets do not intersect.",
+  live none; sw210-keep-orientation s18 field[1] error/ok; sw210-reverse-chain s14: the path picked in reverse order, live New, ours
+  Add; sw210-thin s16 dialog error/ok).
+- [ ] P2 **FEATURES-208-215 (core)** (bs208-reedit-swap s19 Boundary surface re-edit, the edge (20, -20, 0) swapped: live error, ours
+  ok; ex220-two-faces s8 Extrude of the top face and the side face (40, 15, 5): live error, ours ok; rc215-target-150 s17, -target-short
+  s17 focus "Routing curve (150 mm)" / "(0 mm)", ours "(91.693 mm)"; sp209-face-extends s16, -face-two-tools s16 Split by a face: live
+  ok, ours error; sp209-split-twice s29 the picked part "Part 2"/"Part 1").
+- [ ] P2 **WRAP-212 (core)** (wr212-target-top s16 field[1] items 0/1; wr212-ushift-5, -vshift-5 s19 dialog fields 11/5).
+- [ ] P2 **TAG-216-219 (psui; tg216-form-mc to core)** (feature list after a Tag: tg216-frame-texts s23, tg219-frame-reedit-escape
+  s17, -reedit-sketch-off s18 Sketch 1 row hidden true/false; tg216-form-remove-same s12, tg219-switch-purpose s11, -two-tags s25 a row
+  related false/true; Tag's context menu row 3: tg216-delete, tg219-rename, -suppress s18 "Hide"/"Suppress"; tg219-presel-part s5 focus
+  "Part to add"/"Part to remove"; tg216-form-mc s16 dialog ok/error).
+- [ ] P2 **VARIABLE-STUDIO-UNDO-214 (psui)** (vi214-edit-reference, -move-down, -moveup-undo, -table-menu-two, -table-rename,
+  -undo-remove s8: after the Variable Studio edit live's undo is enabled, ours not; vi214-tab-delete-confirm s22 Extrude 1 row
+  error/ok after the Variable Studio tab is deleted).
+- [ ] P2 **DRAWING-217-213 (psui)** (cell217-font-list s10 ours "field:Font is not shown"; cell217-delete-key s12 live's Cell dialog
+  (Insert row above…) stays open; cell217-height-1 s13 annotation x 125.6/129.6; cell217-height-expr s13 "0.1000"/"0.1200";
+  cell217-height-mm s13 "3.0000"/"0.1181" (mm vs in); dp213-tol-deviation s10 text "1.575"/"1.575 .000 .000", -tol-limits s10
+  "1.575"/"1.575 1.575", -value-escape s10 "2"/"1.575").
+- [ ] P3 **PICKS-AND-MENUS-212-220 (psui)** (wr212-presel s3: F then the face (-3, -10, 15): live picks the FACE, ours a SKETCH_ENTITY;
+  ex220-arrow-nudge s8: dragging Extrude's arrow 1 mm, live focus the Depth field, ours none; cut list menu row: cl218-delete s15
+  "Show dependencies…"/"Zoom to selection", cl218-suppress-frame s15 "Update linked document…"/"Zoom to selection").
+- [ ] P3 **REMEMBERED-207-211 (live)** (df207-bottom-open, -top-heal s3 "Leave open", df207-right-heal, -two-fillets s3 "Cap": live's
+  Delete face opens on the last fill, ours "Heal"; fa211-fillet-after s16 Fillet opens on "Width" (cross section remembered), ours
+  "Radius"): the takes carry no reset; live to re-record from a fresh dialog state or set the option in the take.
+
 ## qa 12-06 11:2x: psui's "to verify" rows re-taken (vfy1206, 77 takes, green 6c11ff727: 72/77)
 
 - [ ] P2 **SWEEP-L-PATH-AND-THIN (skasm)** (seen past SWEEP-TAB-CLICK-FOCUS; behaviours as in the takes):
