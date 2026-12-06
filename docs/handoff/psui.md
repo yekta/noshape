@@ -32,39 +32,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-76 (12-06 15:42)
-QUEUED 190a7ad5 (4 commits; lead reports): run-2326 fixes + Frame linked-doc rows (lead ruling); B391 fixes (sketch-line
-Select rows, Tag keeps Part to add, VS rename title / Edit reference drilled, cell height Enter); Fillet failing on one
-edge sets faulty ["entities"] (detail.rs fillet; test features_c a_too_big_fillet_on_one_edge_blames_its_field); Measure
-treats Reference::Implicit (edge point) as a connector: reads vertex -> point (measure.rs measure_picks + test); state
-dump: suppressed before rolled-back (fl364-rolled-suppress); app ui_script.rs: key step before any pointer step moves the
-pointer to live_from() (ks374-idle-letters); 12 B391 scenarios seeded with "remembered" (seed.py).
-LOCAL in worktree psui, UNCOMMITTED, untested (test on vibex9, then commit + land):
-- mod.rs row menu: faces selected in graphics -> "Add appearance to {n+1} selections…" (cm375-row-face-sel s5).
-- mod.rs multi-select menu: Hide other / all sketches also when the studio has other sketches (other_sketches; live
-  fl364-row-ctrl-two s3; mod-click-toggle / rclick-other-selected have one sketch only).
-- ui_script.rs unlabelled_input_focused: folder_renaming input counts (fl364-folder-rename s11).
-- feature_dialog.rs query_field_error(id, refs): field_error or a blamed entry under Error; used by the query render
-  (error/tip) and ui_state "state" (msr391-torus s3).
-REPLAY r63-q1108v (vibex8, r65 10 q1108v; list = run-1108 49 takes + 14 verify): 45/63. Open from it:
-- vi145-vs-chain s24: Insert Variable Studio drilled into VS2 lists its own vars (depth, width) THEN those it inherits
-  from its insert of VS1 (count, height); ours own only. variable_insert.rs ~158 (drilled listing). Doing next.
-- msp372 chip-x, -chip-x-second, -close-x, -order-swap s8, -unit-swap s8: scenarios lack the × / unit steps (out of band):
-  REQUESTS MSP372-CHIP-X-STEPS 15:04. msp372-type-swap/-pick-then-open/-reclick-drop: Max dist ties between symmetric
-  corner pairs (live picks the (0,0)-(40,30) diagonal, ours the other); no rule derivable, left open.
-- tg219-switch-purpose s14: live lights Extrude 1 (Part 1 in re-activated Part to add); ours not (behaviors.rs
-  related_features tag_pick rule from tg166-form-part). Needs "picked in this activation" tracking; open.
-- fl364-folder-drag-out s11: live lists the main menu while Expand ▸ hovered (elsewhere live lists the submenu): artefact.
-- asm371-chip-x-repick s8, ud365-undo-in-sketch-after-ok-feature s30 (focus field/none), er391-rollback-above s20
-  (tooltip "Fillet 1" ours null): not looked at yet.
-- ks374, hs373, fl364-rolled-suppress, er391 x6, vi214/cell217/msr391-sketch-line verify takes: match now.
-REPLAY r63-b391 (14:47) 34/60 + b391s seeded 4/12 (rest fixed by the Fillet change). Open from B391: msr391-loft-noguides
-(live: Section view… on a loft side between flat profiles; behaviours "Face menus (psui MENU-SELECT-SECTION-RULES)"
-54146: not on chamfer cone, fillet torus, sweep side, extruded spline face; implement: Section view by planarity);
-cl218-suppress-frame differs by the ruled disabled rows; vw391-named-view (REQUESTS 14:52); cell217-height-1/-mm s13;
-tg219-reedit-sketch-off s21, ex220-arrow-nudge, wr212-presel s3.
-Older open: sv382-ctrl-toggle s15, text23-hover-select s33, text23-off-face, ROW-MENU-APPEARANCE-MIXED P3, S-TOOLBAR-POINTER
-retake; q6a/q6b rerun, fa143-r-neg s5, core's cap-face sketch origin.
+## RESUME HERE: NOW-77 (12-06 16:42)
+QUEUED 5d0cd0c6 (folds 190a7ad5; lead reports): run-2326 + B391 fixes, Frame linked-doc rows, Fillet faulty, Measure
+edge point, and the run-1108 fixes: cm375 "Add appearance to n selections…", fl364 Hide other sketches with hidden
+sketches + folder rename focus, msr391-torus query_field_error, vi145 studio_variable_names (model-data variables.rs:
+own, then inserted studios'), asm371 MateDialogEvent::FieldFocused (chip x), er391/er387-rollback-above (feature row
+on_drop clears rollback_drop_row when the bar lands on the row's far side; rolled-back tip = name alone), sec386 chip x
+mark (section_dialog.rs "button:x:Section planes:i"). Then land.sh of 223e0a4200 (run.py stops its app on TERM/INT/HUP
+/exit, test_app_stop.py; lead item from qa) was running at 16:42: check its output / lead.
+REPLAY r63-q1449 RUNNING on vibex8 (bgz1j3b0c, r65 10 q1449, 2 h limit, waiting behind bool gate + skasm in the slot;
+list ~/tmp/psui/list-q1449.txt = qa run-1449 psui rows + run-1108 rechecks). Read ~/tmp/psui/r63-q1449/score.log.
+qa run-1449 rows (TICKETS ad1c627a7f): SECTION-VIEW-384-386, TABS-VERSIONS-378-381, VIEWS-AND-MENUS-382-388,
+IMPORT-EXPORT-377. Notes so far: exp377-asm-tab (on_click is left-only in gpui; cause unknown, see replay);
+vw388-zoom-window (part studio sets ZOOM_WINDOW_PROMPT on toggle; check why the state lacks it); er387-sketch-ref-gone
+(needs model-core: a Face of a deleted feature counts as resolving, eval.rs own_topo/region_or_part_resolves `_ => true`).
+Open, no rule from live: ud365 s30 (one take: undo emptying the Sketch plane focuses it), msr391-loft-noguides (Section
+view on a loft of circles, not on a chamfer cone; planarity is not the rule), msp372 Max-dist ties, tg219-switch-purpose.
+REQUESTS MSP372-CHIP-X-STEPS (15:04) for msp372 chip-x / close-x / order-swap / unit-swap.
+Hosts: vibex8 target cleaned 16:20 (9.6 GB, release only: keep it < 20 GB, rm release/incremental after replays);
+replay scripts r65/r66 trap EXIT/TERM/HUP/INT (DECISIONS bb26bfe85b: stop what you start).
+Older open: cl218-suppress-frame, vw391-named-view (REQUESTS 14:52), cell217-height s13, tg219-reedit-sketch-off s21,
+ex220-arrow-nudge, wr212-presel s3, sv382-ctrl-toggle s15, text23-hover-select s33, text23-off-face, q6a/q6b rerun,
+fa143-r-neg s5, cs105, cfg46.
 Open:
 - (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
   Symmetrical" (996,603) after field click (809,693), mod+a, .01, Enter; live opens its list. The unit test
