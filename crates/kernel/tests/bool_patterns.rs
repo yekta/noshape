@@ -4045,19 +4045,22 @@ fn a_boss_lofted_from_a_slots_top_fuses_to_it() {
     assert_eq!(r.shape.count(k::ShapeType::Face), c.summary.faces);
 }
 
-/// c2-impeller-loft's Fillet 3 cut (recorded): an edge of a tool runs past a free-form face of the impeller 1 mm from
-/// that face's edges, the vertex it leaves by 1.6 mm tolerant, near two others: noshape's Boolean declines. The edges
-/// lying in other faces come first, so it declines before asking OCCT's sections (one pair's took 9.7 s).
+/// c2-impeller-loft's Fillet 3 cut (recorded): a tool's edges lie on an extrusion of the impeller, where OCCT's
+/// projection made their curves 2.5 mm off and the result held only by raising them that far (0.03% of the volume
+/// short). noshape's Boolean takes it from those edges' points instead: valid, OCCT's counts and volume.
 #[test]
-fn impeller_cut_declines_before_the_sections() {
+fn impeller_cut_takes_its_tools_edges_on_an_extrusion() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
     let c = k::bool_corpus::load(&dir, "a7c0bb71d1230b3b").expect("the recorded cut");
     k::set_rust_boolean_only(true);
     let r = k::boolean(c.op, &c.objects, &c.tools, &c.opts);
-    let (why, ahead) = (k::last_rust_decline(), k::last_ahead());
+    let why = k::last_rust_decline();
     k::set_rust_boolean_only(false);
-    assert!(r.is_err(), "noshape's Boolean took it");
-    assert_eq!((why.as_str(), ahead), ("a point near two vertices", 0));
+    let r = r.unwrap_or_else(|e| panic!("noshape's Boolean declined: {why} ({e})"));
+    let v = r.shape.volume().unwrap();
+    assert!(r.shape.is_valid() && (v - c.summary.volume).abs() <= 1e-6 * c.summary.volume, "valid {}, volume {v} against OCCT's {}", r.shape.is_valid(), c.summary.volume);
+    let counts = |s: &k::Shape| [k::ShapeType::Face, k::ShapeType::Edge, k::ShapeType::Vertex].map(|t| s.count(t));
+    assert_eq!(counts(&r.shape), [c.summary.faces, c.summary.edges, c.summary.vertices]);
 }
 
 /// A fuse whose plane cuts a cone in a hyperbola (recorded, fuzz seed 1860): OCCT's section there is an approximated

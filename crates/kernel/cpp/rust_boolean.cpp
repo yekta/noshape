@@ -19,6 +19,7 @@
 #include <BRepAlgoAPI_Fuse.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRep_Builder.hxx>
+#include <BRep_TEdge.hxx>
 #include <BRep_Tool.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepCheck_Result.hxx>
@@ -900,6 +901,8 @@ rust::String brep_body_of(const OcShape& s, BrepBody& out)
   }
 }
 
+static gp_Pnt2d next_uv(const occ::handle<ShapeAnalysis_Surface>& q, const occ::handle<Geom_Surface>& s, const gp_Pnt2d& uv, const gp_Pnt& p);
+
 namespace
 {
 
@@ -1528,6 +1531,75 @@ static occ::handle<Geom2d_Curve> revolution_line_pcurve(const TopoDS_Edge& e, co
       return occ::handle<Geom2d_Curve>();
     if (mids_off > knots_off + 0.1 * tol_e)
       continue;
+    dev = std::max(knots_off, mids_off);
+    NCollection_Array1<gp_Pnt2d> poles(1, n + 1);
+    NCollection_Array1<double>   knots(1, n + 1);
+    NCollection_Array1<int>      mults(1, n + 1);
+    for (int j = 0; j <= n; ++j)
+    {
+      poles(j + 1) = uv[j];
+      knots(j + 1) = a + (z - a) * j / n;
+      mults(j + 1) = j == 0 || j == n ? 2 : 1;
+    }
+    return new Geom2d_BSplineCurve(poles, knots, mults, 1);
+  }
+  return occ::handle<Geom2d_Curve>();
+}
+
+// How far edge `e`'s curve on face `f` lies from its own curve, at 16 even steps: OCCT's projection's curve on an
+// extrusion came out 2.5 mm off a tool's edge lying on it within 1.2e-6 (c2-impeller-loft's Fillet 3 cut).
+static double pcurve_off(const TopoDS_Edge& e, const TopoDS_Face& f)
+{
+  double                          a = 0, z = 0, c0 = 0, c1 = 0;
+  const occ::handle<Geom_Curve>   c  = BRep_Tool::Curve(e, a, z);
+  const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, f, c0, c1);
+  TopLoc_Location                 fl;
+  const occ::handle<Geom_Surface> s = BRep_Tool::Surface(f, fl);
+  if (c.IsNull() || pc.IsNull() || s.IsNull())
+    return 0;
+  double worst = 0;
+  for (int j = 0; j <= 16; ++j)
+  {
+    const double   t = a + (z - a) * j / 16;
+    const gp_Pnt2d q = pc->Value(t);
+    worst            = std::max(worst, s->Value(q.X(), q.Y()).Transformed(fl.Transformation()).Distance(c->Value(t)));
+  }
+  return worst;
+}
+
+// Edge `e`'s curve on face `f` where its own curve lies on the surface within 10 `tol`: straight between its points'
+// (u, v) (each found from the one before) at 2 to 256 even steps of its parameters, the fewest whose middles are as
+// close as those points (within 0.1 `tol`), and in `dev` how far it is from the curve; null otherwise.
+static occ::handle<Geom2d_Curve> sampled_pcurve(const TopoDS_Edge& e, const TopoDS_Face& f, double tol, double& dev)
+{
+  double                          a = 0, z = 0;
+  const occ::handle<Geom_Curve>   c = BRep_Tool::Curve(e, a, z);
+  TopLoc_Location                 fl;
+  const occ::handle<Geom_Surface> s = BRep_Tool::Surface(f, fl);
+  if (c.IsNull() || s.IsNull() || z - a < 1e-12)
+    return occ::handle<Geom2d_Curve>();
+  const gp_Trsf         to_s = fl.Transformation().Inverted();
+  const occ::handle<ShapeAnalysis_Surface> sas = new ShapeAnalysis_Surface(s);
+  const auto            at3   = [&](double t) { return c->Value(t).Transformed(to_s); };
+  const auto            off   = [&](const gp_XY& q, double t) { return s->Value(q.X(), q.Y()).Distance(at3(t)); };
+  std::vector<gp_Pnt2d> uv;
+  for (int n = 2; n <= 256; n *= 2)
+  {
+    uv.clear();
+    uv.push_back(sas->ValueOfUV(at3(a), 0.01 * tol));
+    for (int j = 1; j <= n; ++j)
+      uv.push_back(next_uv(sas, s, uv.back(), at3(a + (z - a) * j / n)));
+    double knots_off = 0, mids_off = 0;
+    for (int j = 0; j <= n; ++j)
+      knots_off = std::max(knots_off, off(uv[j].XY(), a + (z - a) * j / n));
+    if (knots_off > 10 * tol)
+      return occ::handle<Geom2d_Curve>();
+    for (int j = 0; j < n; ++j)
+      mids_off = std::max(mids_off, off(0.5 * (uv[j].XY() + uv[j + 1].XY()), a + (z - a) * (j + 0.5) / n));
+    if (mids_off > knots_off + 0.1 * tol && n < 256)
+      continue;
+    if (mids_off > 10 * tol)
+      return occ::handle<Geom2d_Curve>();
     dev = std::max(knots_off, mids_off);
     NCollection_Array1<gp_Pnt2d> poles(1, n + 1);
     NCollection_Array1<double>   knots(1, n + 1);
@@ -2427,7 +2499,16 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
           // cones' apexes at one point), this face's.)
           if (!BRep_Tool::Degenerated(es[k]))
           {
+            // (Off its curve past its tolerance (the projection raises it): made from its points instead, where
+            // they lie on the surface.)
+            const double tol_k = BRep_Tool::Tolerance(es[k]);
             BOPTools_AlgoTools2D::BuildPCurveForEdgeOnFace(es[k], sf);
+            if (pcurve_off(es[k], sf) > tol_k)
+              if (const occ::handle<Geom2d_Curve> sp = sampled_pcurve(es[k], sf, tol_k, dev); !sp.IsNull())
+              {
+                bb.UpdateEdge(es[k], sp, s, loc, std::max(tol_k, 1.05 * dev + 1e-12));
+                occ::down_cast<BRep_TEdge>(es[k].TShape())->Tolerance(std::max(tol_k, 1.05 * dev + 1e-12));
+              }
             continue;
           }
           pf = degenerate_pcurve(se, sf, a, z);
