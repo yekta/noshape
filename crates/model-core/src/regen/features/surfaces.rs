@@ -1248,17 +1248,36 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
 
 /// The first FeatureScript version whose Normal / Tangent ruled surface takes a sketch edge's reference faces
 /// (V2923_RULED_SURFACE_PROJECTED_EDGES).
-/// The cubic B-spline through `pts` at the parameters `t`, its knots averaged from them (The NURBS Book 9.8).
-fn spline_through_at(t: &[f64], pts: &[DVec3]) -> FResult<Option<Shape>> {
+/// The cubic B-spline through `pts` at the parameters `t` (n >= 3), its knots there and its derivatives `d0`, `d1` at
+/// the ends (The NURBS Book 9.2.2).
+fn spline_through_at(t: &[f64], pts: &[DVec3], d0: DVec3, d1: DVec3) -> FResult<Option<Shape>> {
     let n = pts.len();
-    let p = 3.min(n - 1);
+    if n < 4 {
+        return Ok(None);
+    }
+    let p = 3;
     let mut knots = vec![t[0]; p + 1];
-    knots.extend((1..n - p).map(|j| t[j..j + p].iter().sum::<f64>() / p as f64));
+    knots.extend_from_slice(&t[1..n - 1]);
     knots.extend(std::iter::repeat_n(t[n - 1], p + 1));
-    let a = nalgebra::DMatrix::from_fn(n, n, |r, c| basis_at(&knots, p, t[r])[c]);
-    let b = nalgebra::DMatrix::from_fn(n, 3, |r, c| pts[r][c]);
+    let poles_n = n + 2;
+    let mut a = nalgebra::DMatrix::<f64>::zeros(poles_n, poles_n);
+    let mut b = nalgebra::DMatrix::<f64>::zeros(poles_n, 3);
+    for (r, (&u, q)) in t.iter().zip(pts).enumerate() {
+        for (c, v) in basis_at(&knots, p, u).into_iter().enumerate() {
+            a[(r, c)] = v;
+        }
+        for k in 0..3 {
+            b[(r, k)] = q[k];
+        }
+    }
+    let (s0, s1) = (p as f64 / (t[1] - t[0]), p as f64 / (t[n - 1] - t[n - 2]));
+    (a[(n, 0)], a[(n, 1)]) = (-s0, s0);
+    (a[(n + 1, poles_n - 2)], a[(n + 1, poles_n - 1)]) = (-s1, s1);
+    for k in 0..3 {
+        (b[(n, k)], b[(n + 1, k)]) = (d0[k], d1[k]);
+    }
     let Some(x) = a.lu().solve(&b) else { return Ok(None) };
-    let poles: Vec<DVec3> = (0..n).map(|r| DVec3::new(x[(r, 0)], x[(r, 1)], x[(r, 2)])).collect();
+    let poles: Vec<DVec3> = (0..poles_n).map(|r| DVec3::new(x[(r, 0)], x[(r, 1)], x[(r, 2)])).collect();
     let mut distinct: Vec<f64> = Vec::new();
     let mut mults: Vec<u32> = Vec::new();
     for &u in &knots {
@@ -1419,6 +1438,7 @@ pub fn ruled_surface(ev: &mut EvalCtx) -> FResult<()> {
         // Ruling vectors, with vertex overrides blended in from the edge ends.
         let mut vecs: Vec<DVec3> = dirs.iter().map(|d| *d * dist).collect();
         let tangents = [e.tangent_at(info.first_param)?, e.tangent_at(info.last_param)?];
+        let mut blend_slope = DVec3::ZERO;
         for (end, idx) in [0usize, n].into_iter().enumerate() {
             let p = pts[idx];
             let Some((_, item)) = overrides.iter().find(|(q, _)| (*q - p).length() < 1e-7) else { continue };
@@ -1445,6 +1465,7 @@ pub fn ruled_surface(ev: &mut EvalCtx) -> FResult<()> {
                 dir * d_len
             };
             let delta = target - vecs[idx];
+            blend_slope += delta * if idx == 0 { -1.0 } else { 1.0 } / (info.last_param - info.first_param);
             for (i, v) in vecs.iter_mut().enumerate() {
                 let s = i as f64 / n as f64;
                 let w = if idx == 0 { 1.0 - s } else { s };
@@ -1456,9 +1477,19 @@ pub fn ruled_surface(ev: &mut EvalCtx) -> FResult<()> {
             k::extrude(e, vecs[0])?
         } else {
             let far: Vec<DVec3> = pts.iter().zip(&vecs).map(|(p, d)| *p + *d).collect();
-            // On the base edge's own parameters, so the loft rules each base point to its own far point.
+            // On the base edge's own parameters, so the loft rules each base point to its own far point, and with the
+            // far curve's own end derivatives, so the surface's normal along its end rulings is the exact one (a
+            // Tangent ruled surface off an end ruling: mutualtrim's Ruled surface 3, live's flat square).
             let at: Vec<f64> = (0..=n).map(|i| info.first_param + (info.last_param - info.first_param) * i as f64 / n as f64).collect();
-            let far_edge = match spline_through_at(&at, &far)? {
+            let ruled_at = |u: f64| -> FResult<DVec3> {
+                let p = e.point_at(u)?;
+                Ok(p + dir_at(p, e.tangent_at(u)?)?.0 * dist)
+            };
+            let h = (info.last_param - info.first_param) * 1e-4;
+            let (u0, u1) = (info.first_param, info.last_param);
+            let d0 = (ruled_at(u0 + h)? * 4.0 - ruled_at(u0)? * 3.0 - ruled_at(u0 + 2.0 * h)?) / (2.0 * h) + blend_slope;
+            let d1 = (ruled_at(u1)? * 3.0 - ruled_at(u1 - h)? * 4.0 + ruled_at(u1 - 2.0 * h)?) / (2.0 * h) + blend_slope;
+            let far_edge = match spline_through_at(&at, &far, d0, d1)? {
                 Some(e) => e,
                 None => k::make_interpolated_spline(&far, &[], false)?,
             };
