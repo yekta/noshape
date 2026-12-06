@@ -388,6 +388,9 @@ pub struct Instance {
     /// border, as its fill: seen edge-on its near side would hide the
     /// sketch curves lying in the plane).
     pub pick_behind: bool,
+    /// Lines picked over the faces in front of them (no depth test in the pick pass): the part edges of the Translucent
+    /// mode, picked through the part (live vw395-translucent s12: an edge behind the top face).
+    pub pick_over: bool,
     /// Picked like an opaque mesh even when translucent (depth written, the
     /// nearest wins): a part made see-through by its appearance or the
     /// Translucent mode (live: such a part is picked normally; Alt picks
@@ -518,6 +521,7 @@ impl Instance {
             pick_only: false,
             pick_through: false,
             pick_behind: false,
+            pick_over: false,
             pick_solid: false,
             pick_plane: None,
             pick_base: 0,
@@ -624,6 +628,11 @@ impl Instance {
     /// See [`Instance::pick_behind`].
     pub fn pick_behind(mut self) -> Self {
         self.pick_behind = true;
+        self
+    }
+    /// See [`Instance::pick_over`].
+    pub fn pick_over(mut self) -> Self {
+        self.pick_over = true;
         self
     }
     /// See [`Instance::pick_plane`].
@@ -1187,6 +1196,7 @@ impl Scene {
                     && a.layer == b.layer
                     && a.pick_only == b.pick_only
                     && a.pick_through == b.pick_through
+                    && a.pick_over == b.pick_over
                     && a.pick_base == b.pick_base
                     && a.compare == b.compare
             })
@@ -1295,7 +1305,7 @@ impl Scene {
             format!("{:?}{:?}", i.color_mode, i.zebra).hash(&mut h);
             (i.pickable, i.ignore_clip, i.no_bounds, i.back_silhouette, i.unlit, i.preview, i.preview_lit, i.selected_only, i.unlit_only, i.decal_selected, i.layer).hash(&mut h);
             (i.hidden_only, i.over_transparent, i.region_tint, i.over_lines, i.part_edges, i.backed, i.front_only, i.closed, i.on_top, i.pick_only, i.pick_behind, i.pick_solid).hash(&mut h);
-            (i.pick_base, i.hatch_id, i.reflection.is_some(), i.compare, i.body, i.mesh_lod, i.line_lod, i.lod_box, i.see_through_self, i.outline_through).hash(&mut h);
+            (i.pick_base, i.hatch_id, i.reflection.is_some(), i.compare, i.body, i.mesh_lod, i.line_lod, i.lod_box, i.see_through_self, i.outline_through, i.pick_over).hash(&mut h);
         }
         self.states.hash(&mut h);
         (self.hover_outline, self.hover_outline_rgb, self.body_outline, self.body_outline_rgb, self.no_occlusion, self.clip_selected, self.clip_hovered, self.section_interference).hash(&mut h);

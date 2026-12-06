@@ -995,28 +995,33 @@ pub fn mass_properties(ctx: &Context, bodies: &[crate::reference::BodyId], densi
     let mut volume = 0.0;
     let mut area = 0.0;
     let mut mass = 0.0;
-    let mut have_density = true;
     let mut com = DVec3::ZERO;
     // (weight, own center, inertia about the own center, weighted).
     let mut parts: Vec<(f64, DVec3, glam::DMat3)> = Vec::new();
     // Only parts (solids) have mass properties: Onshape's dialog can't
     // measure a surface, wire or point (live qa4 round 4 s3: an open loft
     // surface leaves Parts to measure, Volume and Surface area blank).
-    for b in ctx.bodies.iter().filter(|b| b.kind == crate::display::BodyKind::Solid && (bodies.is_empty() || bodies.contains(&b.id))) {
+    let measured = || ctx.bodies.iter().filter(|b| b.kind == crate::display::BodyKind::Solid && (bodies.is_empty() || bodies.contains(&b.id)));
+    // A part without a material is left out of the mass, centre and inertia while another has one (live
+    // mp410-two-parts-material: its volume and area still count); with none, they are per unit density.
+    let have_density = measured().any(|b| densities(&b.id).is_some());
+    let mut any = false;
+    for b in measured() {
         let Ok(p) = k::mass_properties(&b.shape) else { continue };
         let Ok(s) = k::surface_properties(&b.shape) else { continue };
-        let rho = densities(&b.id);
-        if rho.is_none() {
-            have_density = false;
-        }
-        let w = p.mass * rho.unwrap_or(1.0);
+        any = true;
         volume += p.mass;
         area += s.mass;
+        let rho = densities(&b.id);
+        if have_density && rho.is_none() {
+            continue;
+        }
+        let w = p.mass * rho.unwrap_or(1.0);
         mass += w;
         com += p.center * w;
         parts.push((w, p.center, p.inertia * rho.unwrap_or(1.0)));
     }
-    if parts.is_empty() {
+    if !any {
         return None;
     }
     let total = if mass > 0.0 { mass } else { 1.0 };

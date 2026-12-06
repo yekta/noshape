@@ -555,6 +555,11 @@ fn rows() -> Vec<Row> {
             l.right_click(cx, "feature:Extrude 2");
             expect(l.menu(cx), names(&["Add selection to folder…", "Hide other sketches", "Hide all sketches", "Section view…", "Suppress", "Dynamic suppression", "Clear selection", "Edit sketch appearance…", "Add appearance to feature…", "Delete"]), "rows")
         } },
+        Row { id: "menu / a feature, a hidden sketch Ctrl+clicked", live: "Add selection to folder… | Show all sketches | Section view… | … (live ms416-ctrl-toggle s17: the sketch isn't drawn, so no Hide other / all)", gap: false, check: |l, cx| {
+            l.click(cx, "feature:Extrude 1", NONE);
+            l.click(cx, "feature:Sketch 1", CTRL);
+            expect(l.menu(cx), names(&["Add selection to folder…", "Show all sketches", "Section view…", "Suppress", "Dynamic suppression", "Clear selection", "Edit sketch appearance…", "Add appearance to feature…", "Delete"]), "rows")
+        } },
         Row { id: "menu / a feature and a part, on the feature", live: "the one-feature menu with Clear selection before Show dependencies…", gap: false, check: |l, cx| {
             l.click(cx, "feature:Extrude 1", NONE);
             l.click(cx, "part:Part 2", NONE);

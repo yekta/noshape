@@ -1778,9 +1778,14 @@ impl PartStudioView {
 /// pressed, it holds the keyboard as live's does (analysis-zebra-flip-edges: the checkbox focused), read by
 /// [`PartStudioView::ui_state`] until the next press in the graphics.
 pub(super) fn marked_check(label: &str, cb: impl IntoElement, cx: &mut Context<PartStudioView>) -> Stateful<Div> {
-    let name = format!("checkbox:{label}");
+    marked_check_as(format!("checkbox:{label}"), label, cb, cx)
+}
+
+/// [`marked_check`] found by `name` (a mark: `checkbox:Override#1`, the second Override), holding the keyboard as
+/// `label`.
+pub(super) fn marked_check_as(name: String, label: &str, cb: impl IntoElement, cx: &mut Context<PartStudioView>) -> Stateful<Div> {
     let focused = label.to_string();
-    crate::ui_script::mark(div().id(SharedString::from(format!("mc-{label}"))).child(cb), move || name).on_mouse_down(
+    crate::ui_script::mark(div().id(SharedString::from(format!("mc-{name}"))).child(cb), move || name).on_mouse_down(
         MouseButton::Left,
         cx.listener(move |this, _: &MouseDownEvent, window, cx| {
             this.ui.panel_check_focus = Some(focused.clone());

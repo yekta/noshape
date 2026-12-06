@@ -6310,9 +6310,12 @@ impl PartStudioView {
         };
         let (sketches_shown, other_sketches, other_hidden, planes, sketch_swatch) = {
             let this = view.read(cx);
+            // A hidden sketch selected before the menu is drawn, as a shown one (live fl364-row-ctrl-two); one only
+            // Ctrl+clicked isn't (ms416-ctrl-toggle s17: Show all sketches).
+            let drawn = sketches.iter().any(|f| this.selected_features.contains(f));
             (
                 this.display.sketches.iter().any(|s| sketches.contains(&s.feature) && !s.hidden),
-                this.display.sketches.iter().any(|s| !sketches.contains(&s.feature)),
+                drawn && this.display.sketches.iter().any(|s| !sketches.contains(&s.feature)),
                 this.display.sketches.iter().any(|s| !sketches.contains(&s.feature) && s.hidden),
                 others.iter().any(|f| this.display.planes.iter().any(|p| p.reference == Reference::FeaturePlane(*f))),
                 sketches.first().map(|s| this.sketch_swatch(*s, cx)),
@@ -6353,6 +6356,8 @@ impl PartStudioView {
             // other sketches, hidden too (live fl364-row-ctrl-two: Sketch 2 of three; not cp415-feature-menu-two, its
             // only sketch hidden, both rows selected), or on a selected folder's row (live list-1119 p6).
             m = m.item(item("Hide other sketches", Box::new(move |this, _, cx| this.hide_sketches(Some(keep), cx)))).item(item("Hide all sketches", Box::new(|this, _, cx| this.hide_sketches(None, cx))));
+        } else if !sketches.is_empty() && !sketches_shown && other_hidden {
+            m = m.item(item("Show all sketches", Box::new(|this, _, cx| this.show_all_sketches(cx))));
         }
         if !sketches.is_empty() || planes {
             m = m.item(section);
@@ -7964,7 +7969,9 @@ impl PartStudioView {
                 self.ui.message_timed = Some(key.clone());
                 // A notice with a link stays as long as it says (live 2351: Merge ≈ 35 s; ws-1118: Deleted workspace ≈ 30 s).
                 let link = self.doc.read(cx).notice_link(&msg).map(|l| l.stays);
-                let stays = link.unwrap_or(Duration::from_secs(5));
+                // A canceled sketch's Restore stays about 30 s too (live vw395-orient-normal: 25 s on, gone by 32 s).
+                let restore = self.canceled_edit.as_ref().is_some_and(|c| c.3 == msg);
+                let stays = link.unwrap_or(Duration::from_secs(if restore { 30 } else { 5 }));
                 self.ui.message_until = Some((cx.background_executor().now() + stays, link));
                 cx.spawn(async move |this, cx| {
                     // Each input in the window pushes a linked notice's close back (`DocModel::notice_input`).
@@ -8949,7 +8956,13 @@ impl Render for PartStudioView {
                     // Live (dialogs-1118): once Tab has taken the keyboard out of the dialog, Esc leaves it open.
                     let out = e.dialog.read(cx).tabbed_out && !e.dialog.read(cx).focus_handle(cx).contains_focused(window, cx);
                     if !out {
+                        // The Configurations list keeps the keyboard it had (live cf137-switch-dialog-open s29).
+                        let list = this.ui.cfg_selects.values().map(|(s, _)| s.clone()).find(|s| s.read(cx).has_focus(window));
                         this.cancel_edit(window, cx);
+                        if let Some(s) = list {
+                            let h = s.update(cx, |s, cx| s.focus_handle(cx));
+                            window.focus(&h, cx);
+                        }
                     }
                 } else if this.close_tool_panel(window, cx) {
                 } else {

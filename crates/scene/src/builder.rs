@@ -878,6 +878,9 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             }
             let edges = Instance::new(Drawable::Lines(cached.edges.clone())).with_color(edge_color).pick_base(edge_base).line_scale(opts.graphics.line_width).layer(1).part_edges();
             let edges = if opts.section_skip.contains(&b.id) { edges.ignore_clip() } else { edges };
+            // Translucent: the edges behind the part are picked through it (live vw395-translucent s12).
+            let through = opts.display_mode == DisplayMode::Translucent;
+            let edges = if through { edges.pick_over() } else { edges };
             // Shaded mode hides edges visually but keeps them pickable.
             let tangent = (opts.tangent_edges != TangentEdges::Visible && b.kind != BodyKind::Wire && opts.display_mode != DisplayMode::Shaded).then(|| {
                 match cache.tangent.get(&key) {
@@ -903,7 +906,8 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 // tangent ones dash-dot); all of them stay pickable.
                 Some(t) => {
                     scene.instances.push(edges.pick_only());
-                    scene.instances.push(Instance::new(Drawable::Lines(t.sharp)).with_color(edge_color).pick_base(edge_base).line_scale(opts.graphics.line_width).layer(1).part_edges());
+                    let sharp = Instance::new(Drawable::Lines(t.sharp)).with_color(edge_color).pick_base(edge_base).line_scale(opts.graphics.line_width).layer(1).part_edges();
+                    scene.instances.push(if through { sharp.pick_over() } else { sharp });
                     if opts.tangent_edges == TangentEdges::Phantom {
                         // Phantom edges: Graphics preferences width (0.5 px default) and color.
                         let c = theme::lin(opts.graphics.phantom_color);

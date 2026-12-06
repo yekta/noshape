@@ -579,6 +579,9 @@ pub struct UiState {
     /// stores it on the part; the mass box while it is typed into.
     pub mass_override_edit: Option<(BodyId, Option<f64>)>,
     pub mass_override_input: Option<(Entity<gpui_kit::component::input::InputState>, Subscription)>,
+    /// The Mass box opened by ticking Override, nothing typed yet: the keyboard reads as the checkbox's (live
+    /// mp413-override-mass s20), typing replaces the mass (s23).
+    pub mass_override_ticked: bool,
     /// Center of mass / inertia Override changed in the open dialog (live2 mass-override-1119): the part and the
     /// override (m in the Part Studio; kg·m² about the centre, column by column; None = unticked).
     pub com_override_edit: Option<(BodyId, Option<[f64; 3]>)>,
@@ -1109,6 +1112,7 @@ impl UiState {
             face_mass_job: None,
             mass_override_edit: None,
             mass_override_input: None,
+            mass_override_ticked: false,
             com_override_edit: None,
             inertia_override_edit: None,
             mass_cell_input: None,

@@ -7959,6 +7959,34 @@ fn switching_configurations_greys_nothing_and_spins_only_past_900_ms(cx: &mut Te
     assert_eq!((spinner(cx), greyed(cx), changed), (false, 0, true), "(spinner, grey rows, B drawn) once regenerated");
 }
 
+/// Live cf137-switch-dialog-open: a configuration picked with the feature's dialog open shows its configured value there
+/// (Depth 25 mm -> B's 40 mm).
+#[gpui::test]
+fn a_configuration_picked_with_a_dialog_open_shows_its_value(cx: &mut TestAppContext) {
+    let (window, view) = one_part(cx, "cfg-switch-dialog");
+    let (input, id) = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let id = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "extrude")).map(|f| f.id).expect("Extrude 1");
+            let mut input = String::new();
+            v.edit_config("Configure", cx, |ps| {
+                input = noshape_ops::config::add_input(ps, "List");
+                let b = noshape_ops::config::add_option(ps, &input, "B".into()).expect("row B");
+                noshape_ops::config::configure_parameter(ps, id, "depth", &input);
+                noshape_ops::config::set_configured_text(ps, 0, &b, "40 mm".into());
+            });
+            (input, id)
+        })
+    });
+    wait_until(cx, window, |cx| view.read(cx).pending.is_none());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    draw(cx, window);
+    let depth = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).edit.as_ref().and_then(|e| e.dialog.read(cx).shown_text("depth", cx)));
+    let before = depth(cx);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_config_value(&input, "B".into(), w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!((before.is_some(), depth(cx).as_deref()), (true, Some("40 mm")), "Depth before ({before:?}) and after B");
+}
+
 /// Live2 ours-1118 prefs: with "Display parts list properties" on, each part's row carries its state pill ("In progress"
 /// while none is set); off, none.
 #[gpui::test]
@@ -12426,6 +12454,17 @@ fn a_canceled_new_sketch_says_so_and_restore_reopens_it(cx: &mut TestAppContext)
         (v.studio(cx).map_or(0, |s| s.features.len()), v.message.as_ref().map(|(_, t)| t.clone()))
     });
     assert_eq!(message.as_deref(), Some("Sketch 1 has been canceled."));
+    // Live vw395-orient-normal s19: opening Camera and render options keeps the toast.
+    draw(cx, window);
+    let menu = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("camera-menu").expect("the camera menu button");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(menu.center(), Modifiers::default());
+    draw(cx, window);
+    // Past the 5 s of other info toasts (live vw395-orient-normal: Restore still offered 25 s on).
+    cx.executor().advance_clock(std::time::Duration::from_secs(8));
+    draw(cx, window);
+    let kept = cx.update(|cx| view.read(cx).message.as_ref().map(|(_, t)| t.clone()));
+    assert_eq!(kept.as_deref(), Some("Sketch 1 has been canceled."), "kept with the camera menu open, 8 s on");
+    keys(cx, window, &["escape"]);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.restore_canceled_edit(w, cx))).unwrap();
     wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
     let (lines, after) = cx.update(|cx| {

@@ -27,6 +27,14 @@ impl PartStudioView {
         } else if let Some((label, st)) = self.ui.var_input.as_ref().and_then(|d| d.focused_field(window, cx)) {
             // The Variable input dialog's field (live: its label, "Name" on opening).
             crate::feature_dialog::field_focus(label, st)
+        } else if let Some(st) = self.ui.mass_override_input.as_ref().map(|(i, _)| i.read(cx)).filter(|st| st.focus_handle(cx).is_focused(window)) {
+            // Mass's Override box: the checkbox's until typed into (live mp413-override-mass s20, s23: no label).
+            let mut f = crate::feature_dialog::field_focus("", st);
+            f["label"] = Value::Null;
+            if self.ui.mass_override_ticked {
+                f = json!({ "kind": "field", "label": "Mass", "text": "on", "selection": null, "all": false });
+            }
+            f
         } else if let Some((label, st)) = self.ui.material_panel.as_ref().and_then(|m| m.focused_custom_field(window, cx)) {
             crate::feature_dialog::field_focus(label, st)
         } else if let Some(st) = dim_box {
@@ -87,8 +95,9 @@ impl PartStudioView {
         } else if self.ui.measure_pinned && !self.ui.measure_keyboard_left && self.focus.is_focused(window) {
             // [ › Measure: its selection field has the keyboard (live key-bracket-measure) till a click in the graphics.
             json!({ "kind": "field", "label": "Select entities to measure", "text": null, "selection": null, "all": false })
-        } else if let Some(l) = self.ui.panel_check_focus.as_ref().filter(|_| (self.ui.draft.is_some() || self.ui.analysis_tool.is_some()) && self.focus.is_focused(window)) {
-            // A pressed analysis checkbox (live analysis-zebra-flip-edges, analysis-draft-undercut-off).
+        } else if let Some(l) = self.ui.panel_check_focus.as_ref().filter(|_| (self.ui.draft.is_some() || self.ui.analysis_tool.is_some() || self.show_mass) && self.focus.is_focused(window)) {
+            // A pressed analysis or Mass properties checkbox (live analysis-zebra-flip-edges, analysis-draft-undercut-off,
+            // mp410-variance s20).
             json!({ "kind": "field", "label": l, "text": null, "selection": null, "all": false })
         } else if let Some(d) = self.ui.draft.as_ref().filter(|_| self.focus.is_focused(window)) {
             // Draft analysis: its active field has the keyboard (live analysis-draft: "Entities to check" once the

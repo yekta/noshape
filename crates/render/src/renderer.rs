@@ -1547,6 +1547,7 @@ fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Insta
             return;
         }
         let (behind, lines): (Vec<usize>, Vec<usize>) = lists.lines.iter().partition(|&&i| instances[i].pick_behind);
+        let (over, lines): (Vec<usize>, Vec<usize>) = lines.into_iter().partition(|&i| instances[i].pick_over);
         draw(pass, &flat, &pipelines.mesh_pick_plane);
         draw(pass, &behind, &pipelines.line_pick_behind);
         draw(pass, &lit, &pipelines.mesh_pick_transparent);
@@ -1567,6 +1568,8 @@ fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Insta
         // region lying exactly on a face wins even though the two
         // triangulations differ; parts in front of a region still win.
         draw(pass, &lists.pick_priority, &pipelines.mesh_pick_priority);
+        // Before the other lines: those in front of the faces still win over them.
+        draw(pass, &over, &pipelines.line_pick_over);
         draw(pass, &lines, &pipelines.line_pick);
         draw(pass, &lists.points, &pipelines.point_pick);
     } else {
@@ -2388,6 +2391,8 @@ struct Pipelines {
     line_pick: Lazy,
     /// [`Instance::pick_behind`] lines: no depth writes.
     line_pick_behind: Lazy,
+    /// [`Instance::pick_over`] lines: no depth test.
+    line_pick_over: Lazy,
     point_pick: Lazy,
     /// Opaque image texels (alpha >= 0.5), writing depth.
     image_opaque: Lazy,
@@ -2439,6 +2444,7 @@ impl Pipelines {
             &self.mesh_pick_priority,
             &self.line_pick,
             &self.line_pick_behind,
+            &self.line_pick_over,
             &self.point_pick,
             &self.image_opaque,
             &self.image_soft,
@@ -3135,6 +3141,7 @@ impl Renderer {
         // gusset-new-edit-reedit, gusset-rectangle-aligned: Part 1's).
         let line_pick = lazy(LayoutKind::Main, P { label: "line-pick", vs: "vs_line", fs: "fs_line_pick", buffers: LINE_BUFFERS, format: PICK_FORMAT, blend: None, depth: Some((true, wgpu::CompareFunction::Greater)), bias: EDGE_DEPTH_BIAS, samples: 1 }, PLAIN);
         let line_pick_behind = lazy(LayoutKind::Main, P { label: "line-pick-b", vs: "vs_line", fs: "fs_line_pick", buffers: LINE_BUFFERS, format: PICK_FORMAT, blend: None, depth: Some((false, ge)), bias: EDGE_DEPTH_BIAS, samples: 1 }, PLAIN);
+        let line_pick_over = lazy(LayoutKind::Main, P { label: "line-pick-o", vs: "vs_line", fs: "fs_line_pick", buffers: LINE_BUFFERS, format: PICK_FORMAT, blend: None, depth: Some((false, always)), bias: EDGE_DEPTH_BIAS, samples: 1 }, PLAIN);
         let point_pick = lazy(LayoutKind::Main, P { label: "point-pick", vs: "vs_point", fs: "fs_point_pick", buffers: POINT_BUFFERS, format: PICK_FORMAT, blend: None, depth: Some((true, ge)), bias: POINT_DEPTH_BIAS, samples: 1 }, PLAIN);
         let image_opaque = lazy(LayoutKind::Image, P { label: "image", vs: "vs_image", fs: "fs_image_opaque", buffers: IMAGE_BUFFERS, format: COLOR_FORMAT, blend: premul, depth: Some((true, ge)), bias: none, samples: msaa }, PLAIN);
         let image_soft = lazy(LayoutKind::Image, P { label: "image-soft", vs: "vs_image", fs: "fs_image_soft", buffers: IMAGE_BUFFERS, format: COLOR_FORMAT, blend: premul, depth: Some((false, ge)), bias: none, samples: msaa }, PLAIN);
@@ -3183,6 +3190,7 @@ impl Renderer {
             mesh_pick_priority,
             line_pick,
             line_pick_behind,
+            line_pick_over,
             point_pick,
             image_opaque,
             image_soft,

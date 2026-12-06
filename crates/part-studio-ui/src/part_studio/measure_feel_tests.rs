@@ -964,3 +964,36 @@ fn compare_lights_nothing_hovered_and_a_click_selects_the_face_and_its_feature_r
     assert_eq!((selected, rows), (vec![face], vec![Some(extrude2)]), "a click selects the face and Extrude 2's row");
     assert_eq!((after, rows_after.last().copied().flatten()), (Vec::new(), None), "a second click deselects both");
 }
+
+/// Live mp410-two-parts-material: with one of two parts in a material, the other is left out of the mass (the mass is
+/// the first's alone) while the volumes still add up.
+#[gpui::test]
+fn mass_leaves_out_a_part_without_a_material(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "mass-one-material", 1.0);
+    let Reference::Body(p2) = b.reference(cx, E::Part("Part 2")).unwrap() else { panic!("Part 2") };
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        let tab = v.tab;
+        v.doc.update(cx, |doc, cx| doc.edit_studio(tab, "Material", cx, |ps| ps.part_properties.entry(p2.clone()).or_default().density = Some(8000.0)));
+    }));
+    let window = b.window;
+    wait_until(cx, window, |cx| !b.view.read(cx).ui_busy());
+    // (Mass, Volume) of the parts measured: the number after "Mass" and Volume's.
+    let read = |cx: &mut TestAppContext, parts: &[&'static str]| {
+        let refs: Vec<Reference> = parts.iter().map(|p| b.reference(cx, E::Part(p)).unwrap()).collect();
+        cx.update(|cx| b.view.update(cx, |v, cx| {
+            v.set_show_mass(false, cx);
+            v.selection = refs.clone();
+            v.open_mass(cx);
+        }));
+        let text = |s: &serde_json::Value, k: usize| s["fields"][k]["text"].as_str().unwrap_or_default().to_string();
+        let volume = |s: &serde_json::Value| s["fields"].as_array().and_then(|f| f.iter().find(|f| f["label"] == "Volume")).and_then(|f| f["text"].as_str()).unwrap_or_default().to_string();
+        wait_until(cx, window, |cx| b.view.read(cx).ui.mass_state.as_ref().is_some_and(|s| !volume(s).is_empty()));
+        draw(cx, window);
+        let s = cx.update(|cx| b.view.read(cx).ui.mass_state.clone()).unwrap_or_default();
+        let mass = s["fields"].as_array().and_then(|f| f.iter().position(|f| f["label"] == "Mass")).map(|k| text(&s, k + 1)).unwrap_or_default();
+        (mass, volume(&s))
+    };
+    let (alone, one) = read(cx, &["Part 2"]);
+    let (both, two) = read(cx, &["Part 1", "Part 2"]);
+    assert!(!alone.is_empty() && both == alone && two != one, "Part 2: {alone} / {one}; with Part 1 (no material): {both} / {two}");
+}

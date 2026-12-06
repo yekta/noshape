@@ -349,6 +349,11 @@ fn control_name(t: &Value) -> Option<String> {
     if let Some(text) = t.get("select_other_row").and_then(Value::as_str) {
         return Some(format!("select_other_row:{text}#{}", t.get("index").and_then(Value::as_u64).unwrap_or(1).saturating_sub(1)));
     }
+    // The n-th of a panel's same-named checkboxes (`"index"` from 0; the first goes by its label alone): Mass
+    // properties' three Overrides (live mp413-override-com).
+    if let (Some(c), Some(i)) = (t.get("checkbox").and_then(Value::as_str), t.get("index").and_then(Value::as_u64)) {
+        return Some(if i == 0 { format!("checkbox:{c}") } else { format!("checkbox:{c}#{i}") });
+    }
     // A face / edge / vertex point with an `instance` is geometry (in that part's coordinates), not the list row.
     let geometry = ["face", "edge", "vertex"].iter().any(|k| t.get(*k).is_some_and(Value::is_array));
     ["tool", "field", "feature", "part", "menu", "tab", "checkbox", "group", "list_row", "dropdown", "instance", "mate", "doc_tab", "config_more", "config_row", "config_param", "sheet_tab", "sheet_ref", "sheet_table", "panel_row", "panel_more", "caret", "context_more", "navbar", "nav", "doc_row", "history_row", "var_cell", "var_header", "table_title", "table_header", "crumb", "col_header", "col_grip", "row_icon", "recent_card", "editor", "cp_header", "notice", "profile_badge", "table_cell", "measure_value", "toggle", "expander", "array_item"]

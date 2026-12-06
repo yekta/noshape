@@ -1571,10 +1571,11 @@ impl PartStudioView {
         // Measure, Analysis tools and Mass properties (20 px icons).
         let pal = p();
         let (measure_on, mass_on) = (self.ui.measure_pinned, self.show_mass);
-        // Live (ui-mass/07): Mass properties keeps the readout for its reference field's connector, else none while
-        // it is open (measure-mass-1118); a pinned Measure panel replaces it.
+        // Live (ui-mass/07): Mass properties keeps the readout for its reference field's connector, and on its Face
+        // tab for the faces (mp412-two-faces-wait: Area 1200), else none while it is open (measure-mass-1118); a
+        // pinned Measure panel replaces it.
         let mass_ref = mass_on && self.ui.mass_ref_active;
-        let readout = if !measure_on && (self.edit.is_none() || self.sketch_model_readout()) && (mass_ref || (!mass_on && !self.model_picks().is_empty())) {
+        let readout = if !measure_on && (self.edit.is_none() || self.sketch_model_readout()) && (mass_ref || ((!mass_on || self.ui.mass_faces) && !self.model_picks().is_empty())) {
             self.selection_readout(cx)
         } else {
             // (The state's readout goes with it: a dialog's OK clears the selection, live's measure is then null.) The
@@ -1755,7 +1756,8 @@ impl PartStudioView {
             // centroid in the face's plane axes (b·h³/12 for a rectangle) and
             // the polar moment; faces that aren't coplanar blank everything.
             title = "Mass properties (faces)";
-            let faces: Vec<Reference> = self.selection.iter().filter(|r| matches!(r, Reference::Face(_))).cloned().collect();
+            // A closed sketch's region measures as a face (live mp410-sketch-region: "Face of Sketch 1", 607.48 mm²).
+            let faces: Vec<Reference> = self.selection.iter().filter(|r| matches!(r, Reference::Face(_) | Reference::SketchRegion { .. })).cloned().collect();
             let names: Vec<String> = {
                 let label = self.labeler(cx);
                 faces.iter().map(|r| label(r)).collect()
@@ -2189,10 +2191,10 @@ impl PartStudioView {
                     body = body
                         .child(field("Faces to measure", fv.faces.clone(), true, false, false).mt(px(5.)).mb(px(0.)))
                         .child(field("Mate connector for reference frame", Vec::new(), false, false, false).mt(px(5.)).mb(px(0.)))
-                        .child(div().mt(px(9.)).h(px(27.)).child(crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().mt(px(9.)).h(px(27.)).child(super::analysis_tools::marked_check("Show calculation variance", crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.mass_variance = !this.ui.mass_variance;
                             cx.notify();
-                        }))))
+                        })), cx)))
                         .child(value_row("Surface area".into(), if blank { String::new() } else { fv.area.clone() }).mt(px(2.)).h(px(26.)))
                         .child(value_row("Perimeter".into(), if blank { String::new() } else { fv.perimeter.clone() }).mt(px(2.)).h(px(26.)))
                         .child(h_flex().mt(px(2.)).h(px(27.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child(format!("Area moment of inertia ({})", fv.unit))));
@@ -2216,10 +2218,10 @@ impl PartStudioView {
                     // Center of mass / inertia Override (live2 mass-override-1119): ticking keeps the values shown,
                     // which become editable.
                     let more = m.more_overrides.clone();
-                    let override_check = |id: &'static str, inertia: bool, cx: &mut Context<Self>| match more.clone() {
+                    let override_check = |id: &'static str, inertia: bool, label: String, cx: &mut Context<Self>| match more.clone() {
                         Some(o) => {
                             let on = if inertia { o.inertia_on } else { o.com_on };
-                            crate::ui::os_checkbox(id, "Override", on)
+                            let check = crate::ui::os_checkbox(id, "Override", on)
                                 .debug_selector(move || id.to_string())
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     this.ui.mass_cell_input = None;
@@ -2229,8 +2231,8 @@ impl PartStudioView {
                                         this.ui.com_override_edit = Some((o.body.clone(), (!on).then(|| o.com.to_array())));
                                     }
                                     cx.notify();
-                                }))
-                                .into_any_element()
+                                }));
+                            super::analysis_tools::marked_check_as(format!("checkbox:Override#{}", 1 + inertia as usize), &label, check, cx).into_any_element()
                         }
                         None => disabled_check(id).into_any_element(),
                     };
@@ -2276,22 +2278,28 @@ impl PartStudioView {
                         // Live (dom/dialog-mass-properties.txt): the rows from here are
                         // 27 / 26 / 29 px tall, 2 px apart (3 px above X): X, Y and Z
                         // sit 31 px apart, the inertia rows 28.
-                        .child(div().mt(px(9.)).h(px(27.)).child(crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().mt(px(9.)).h(px(27.)).child(super::analysis_tools::marked_check("Show calculation variance", crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.mass_variance = !this.ui.mass_variance;
                             cx.notify();
-                        }))))
+                        })), cx)))
                         // Nothing measured: Mass's Override is greyed like the others (live part-studio/2382).
                         .child(h_flex().mt(px(2.)).h(px(27.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child("Mass")).child(match &m.override_part {
                             // Ticking keeps the shown mass and doesn't focus the box.
                             Some((body, on, kg)) if m.mass_override_enabled() => {
                                 let (body, on, kg) = (body.clone(), *on, *kg);
-                                crate::ui::os_checkbox("mass-override", "Override", on)
-                                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                                        this.ui.mass_override_input = None;
-                                        this.ui.mass_override_edit = Some((body.clone(), (!on).then_some(kg)));
-                                        cx.notify();
-                                    }))
-                                    .into_any_element()
+                                let shown = m.mass.clone().unwrap_or_default();
+                                // Ticked, the box takes what is typed next, the checkbox keeping the keyboard till then
+                                // (live mp413-override-mass s20-s23).
+                                let check = crate::ui::os_checkbox("mass-override", "Override", on).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                                    this.ui.mass_override_input = None;
+                                    this.ui.mass_override_edit = Some((body.clone(), (!on).then_some(kg)));
+                                    if !on {
+                                        this.edit_mass_override(body.clone(), kg, shown.clone(), window, cx);
+                                        this.ui.mass_override_ticked = true;
+                                    }
+                                    cx.notify();
+                                }));
+                                super::analysis_tools::marked_check_as("checkbox:Override".into(), "Mass", check, cx).into_any_element()
                             }
                             _ => disabled_check("mass-override").into_any_element(),
                         }).child(match (&self.ui.mass_override_input, &m.override_part) {
@@ -2305,7 +2313,7 @@ impl PartStudioView {
                         }))
                         .child(h_flex().h(px(26.)).mt(px(2.)).child(div().pl(px(5.)).pr(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child("Volume")).child(precise_value("volume", m.volume.clone(), cx).mr(px(5.))))
                         .child(h_flex().h(px(26.)).mt(px(2.)).child(div().pl(px(5.)).pr(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child("Surface area")).child(precise_value("area", m.area.clone(), cx).mr(px(5.))))
-                        .child(h_flex().mt(px(2.)).h(px(27.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child("Center of mass")).child(override_check("com-override", false, cx)))
+                        .child(h_flex().mt(px(2.)).h(px(27.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child("Center of mass")).child(override_check("com-override", false, "Center of mass".into(), cx)))
                         .children([("X", 0xbd3039u32, "axis-arrow-x", "cx"), ("Y", 0x009400, "axis-arrow-y", "cy"), ("Z", 0x1651b0, "axis-arrow-z", "cz")].into_iter().zip(m.center.iter()).enumerate().map(|(k, ((l, c, g, key), v))| {
                             let value = match more.as_ref().filter(|o| o.com_on) {
                                 Some(o) => override_cell(k, key, v.clone(), o, cx),
@@ -2313,7 +2321,7 @@ impl PartStudioView {
                             };
                             h_flex().mt(px(if k == 0 { 3. } else { 2. })).h(px(29.)).child(axis(l, c, g)).child(div().flex_1().flex().mr(px(5.)).child(value))
                         }))
-                        .child(h_flex().mt(px(2.)).h(px(27.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child(format!("Mass moments of inertia ({})", m.inertia_unit))).child(override_check("moi-override", true, cx)));
+                        .child(h_flex().mt(px(2.)).h(px(27.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child(format!("Mass moments of inertia ({})", m.inertia_unit))).child(override_check("moi-override", true, format!("Mass moments of inertia ({})", m.inertia_unit), cx)));
                     for (r, row_names) in MOMENT_NAMES.iter().enumerate() {
                         let mut row = h_flex().mt(px(2.)).h(px(26.)).px(px(5.)).gap(px(8.));
                         for (c, &n) in row_names.iter().enumerate() {
@@ -2640,7 +2648,11 @@ fn face_area_moments(props: &[noshape_kernel::MassProperties], p0: &noshape_kern
         let d = p.center - c;
         s += DMat3::from_diagonal(DVec3::splat(tr / 2.0)) - t + DMat3::from_cols(d * d.x, d * d.y, d * d.z) * p.mass;
     }
-    let (u, v) = (p0.unit_x(), p0.unit_y());
+    // The axes are the normal's default frame, not the face's own (live mp412-two-faces-coplanar: a block's front face,
+    // normal -Y, reads Lxx 53333.333 = ∫x² dA over its 40 mm width; chk21-mass-face: the top face's Lxx is ∫y² dA).
+    let n = p0.normal.normalize();
+    let u = default_x(n);
+    let v = n.cross(u);
     let g = |a: DVec3, b: DVec3| a.dot(s * b);
     let f4 = si.powi(4);
     // Live (skb/852): "26666.667", and "0" (not "0.000") for a zero.
@@ -2651,6 +2663,22 @@ fn face_area_moments(props: &[noshape_kernel::MassProperties], p0: &noshape_kern
     };
     let (ixx, iyy, ixy) = (g(v, v), g(u, u), -g(u, v));
     ([[fmt(ixx), fmt(ixy)], [fmt(ixy), fmt(iyy)]], fmt(ixx + iyy))
+}
+
+/// A plane's X direction from its normal alone, as a frame given only an axis takes it (gp_Ax2's rule): the normal
+/// turned toward its smallest component's axis.
+fn default_x(n: DVec3) -> DVec3 {
+    let (a, b, c) = (n.x.abs(), n.y.abs(), n.z.abs());
+    let x = if b <= a && b <= c {
+        if a > c { DVec3::new(-n.z, 0.0, n.x) } else { DVec3::new(n.z, 0.0, -n.x) }
+    } else if a <= b && a <= c {
+        if b > c { DVec3::new(0.0, -n.z, n.y) } else { DVec3::new(0.0, n.z, -n.y) }
+    } else if a > b {
+        DVec3::new(-n.y, n.x, 0.0)
+    } else {
+        DVec3::new(n.y, -n.x, 0.0)
+    };
+    x.normalize()
 }
 
 /// The Part tab of Mass and section properties, formatted.
@@ -2772,7 +2800,7 @@ fn face_mass_ui_state(f: &FaceMassView, ref_active: bool, reference: Option<Stri
         num("Lzz", f.polar.as_deref().unwrap_or_default()),
     ];
     json!({
-        "title": "Mass and section properties", "titleState": "ok", "kind": "feature",
+        "title": "Mass and section properties", "titleState": if f.coplanar || f.faces.is_empty() { "ok" } else { "error" }, "kind": "feature",
         "tabs": [{ "label": "Part", "selected": false }, { "label": "Face", "selected": true }],
         "fields": fields, "error": null, "ok": if edited { "enabled" } else { "disabled" },
     })
@@ -2926,6 +2954,9 @@ impl PartStudioView {
         let input = cx.new(|cx| InputState::new(window, cx).default_value(text));
         let sub = cx.subscribe_in(&input, window, move |this: &mut Self, st, ev: &InputEvent, window, cx| {
             let enter = matches!(ev, InputEvent::PressEnter { .. });
+            if matches!(ev, InputEvent::Change) {
+                this.ui.mass_override_ticked = false;
+            }
             if !enter && !matches!(ev, InputEvent::Blur) {
                 return;
             }

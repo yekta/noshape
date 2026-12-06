@@ -3142,8 +3142,15 @@ impl Viewport {
     /// A click (left button, or a one-finger tap) at a viewport point.
     /// `click_count`: the OS's (2 for a double-click), handed with the click's event however late its pick comes back.
     fn click_at(&mut self, p: DVec2, modifiers: Modifiers, click_count: usize, cx: &mut Context<Self>) {
-        if self.frame_behind() {
+        // A click never overtakes one whose pick is still on its way (a double-click's second click answered from the
+        // cache before its first: the face selected again, live dc411-face-click-dbl).
+        let click = |purpose: &PickPurpose| matches!(purpose, PickPurpose::Click { .. });
+        if self.frame_behind() || self.picks_after_frame.iter().any(|(_, purpose)| click(purpose)) {
             return self.pick_after_frame(p, PickPurpose::Click { position: p, modifiers, click_count }, cx);
+        }
+        if self.pick_requests.values().any(|r| click(&r.2)) {
+            let (x, y) = self.device_px(p);
+            return self.request_pick(PickRect::around(x, y, PICK_HALF), PickPurpose::Click { position: p, modifiers, click_count });
         }
         match self.pick_at(p) {
             Some(pick) => {

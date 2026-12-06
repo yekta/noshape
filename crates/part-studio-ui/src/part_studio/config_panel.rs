@@ -3447,7 +3447,30 @@ impl PartStudioView {
             let change = crate::doc_model::ClientChange::Config { tab: self.tab, before, after: self.config_values.clone() };
             self.doc.update(cx, |d, cx| d.push_client_change(Some(change), cx));
         }
+        self.show_configured_in_dialog(cx);
         self.config_dirty(cx);
+    }
+
+    /// An open dialog's configured parameters show the configuration just picked (live cf137-switch-dialog-open:
+    /// Large picked, Depth 10 mm -> 20 mm).
+    fn show_configured_in_dialog(&mut self, cx: &mut Context<Self>) {
+        let Some(dialog) = self.edit.as_ref().map(|e| e.dialog.clone()) else { return };
+        let id = dialog.read(cx).feature.id;
+        let Some(studio) = self.studio(cx) else { return };
+        let Some(index) = studio.index_of(id) else { return };
+        let shown = studio.configuration.for_editing(&studio.features[index], &self.config_values);
+        let params: Vec<(String, ParamValue)> = studio
+            .configuration
+            .configured
+            .iter()
+            .filter(|c| c.feature == id && c.param != noshape_model::configuration::SUPPRESSED_PARAM)
+            .filter_map(|c| shown.params.get(&c.param).map(|v| (c.param.clone(), v.clone())))
+            .collect();
+        dialog.update(cx, |d, cx| {
+            for (path, v) in params {
+                d.set_value_logic(&path, v, cx);
+            }
+        });
     }
 
     /// Undo or Redo of a configuration switch.

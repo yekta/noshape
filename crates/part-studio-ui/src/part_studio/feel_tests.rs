@@ -130,6 +130,48 @@ fn at_scale(cx: &mut TestAppContext, window: AnyWindowHandle, scale: f32) {
     draw(cx, window);
 }
 
+/// Live vw395-translucent s12: in Translucent mode an edge behind the part is picked through it (a click on the top
+/// face where the far bottom edge lies behind it selects that edge); with edges shaded the face in front is.
+#[gpui::test]
+fn translucent_picks_an_edge_behind_a_face(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _top, _) = block_part(cx, "translucent-edge-behind");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let bottom: Vec<(Reference, DVec2)> = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let vp = v.viewport.read(cx);
+        let s = |p: &[f32; 3]| vp.project(glam::DVec3::new(p[0] as f64, p[1] as f64, p[2] as f64));
+        let low_z = b.mesh.positions.iter().map(|p| p[2]).fold(f32::MAX, f32::min);
+        b.edge_refs
+            .iter()
+            .zip(&b.mesh.edges)
+            .filter(|(_, pl)| pl.iter().all(|p| (p[2] - low_z).abs() < 1e-7))
+            .filter_map(|(r, pl)| {
+                let (a, z) = (s(pl.first()?)?, s(pl.last()?)?);
+                Some((r.clone(), a + (z - a) * 0.25))
+            })
+            .collect()
+    });
+    let mode = |cx: &mut TestAppContext, m: crate::scene_builder::DisplayMode| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_display_mode(m, w, cx))).unwrap();
+        pointer.settle(cx, &view);
+    };
+    let hover_at = |cx: &mut TestAppContext, at: DVec2| {
+        pointer.move_to(cx, &view, DVec2::new(5.0, 5.0));
+        pointer.move_to(cx, &view, at);
+        cx.update(|cx| view.read(cx).hover.clone())
+    };
+    let hidden: Vec<(Reference, DVec2)> = bottom.into_iter().filter(|(_, at)| matches!(hover_at(cx, *at), Some(Reference::Face(_)))).collect();
+    assert!(!hidden.is_empty(), "a bottom edge behind a face");
+    mode(cx, crate::scene_builder::DisplayMode::Translucent);
+    for (edge, at) in hidden {
+        assert_eq!(hover_at(cx, at), Some(edge.clone()), "Translucent: the edge behind lit at {at}");
+    }
+}
+
 /// Outside sketch mode a click acts on exactly what is lit (lead 11-12, after the sketch reach fix), and an edge lights
 /// as live's (live/feel/3d.json "hover_reach_px", a level edge: lights at 6–7 px) on either side, over the background
 /// and over its own face, and lets go past its hold. The pointer moves across a part edge a quarter along it, toward
