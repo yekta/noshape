@@ -2089,6 +2089,9 @@ pub fn enclose(ev: &mut EvalCtx) -> FResult<()> {
     let mut shapes: Vec<Shape> = Vec::new();
     let mut names: Vec<crate::naming::ShapeNames> = Vec::new();
     let mut owners: Vec<BodyId> = Vec::new();
+    // A part whose faces are picked stays in the merge scope (std's exclusion subtracts faces from bodies); std deletes
+    // the picked faces' parts afterwards, so a part goes only if one of them is still as it was.
+    let mut face_owners: Vec<(BodyId, Shape)> = Vec::new();
     for r in refs {
         match r {
             Reference::Body(id) => {
@@ -2103,8 +2106,11 @@ pub fn enclose(ev: &mut EvalCtx) -> FResult<()> {
                     let b = &ev.ctx.bodies[bi];
                     let f = b.shape.sub_shape(ShapeType::Face, fi)?;
                     names.push(sub_names(b, &f));
-                    shapes.push(f);
-                    owners.push(b.id.clone());
+                    shapes.push(f.clone());
+                    match b.kind {
+                        BodyKind::Solid => face_owners.push((b.id.clone(), f)),
+                        _ => owners.push(b.id.clone()),
+                    }
                 }
             }
             // Live L31: sketch regions can be picked.
@@ -2164,7 +2170,19 @@ pub fn enclose(ev: &mut EvalCtx) -> FResult<()> {
         remove_bodies(ev, &owners);
     }
     let scope = ids_to_indices(ev, &scope);
-    ev.apply_operation(tools, &op, scope, BodyKind::Solid)
+    ev.apply_operation(tools, &op, scope, BodyKind::Solid)?;
+    if !ev.bool("keepTools") {
+        let as_was = |a: &Shape, b: &Shape| {
+            let (Ok(ba), Ok(bb)) = (a.bounding_box(false), b.bounding_box(false)) else { return false };
+            let (Ok(sa), Ok(sb)) = (a.area(), b.area()) else { return false };
+            (sa - sb).abs() <= 1e-9 * sa.max(1e-12) && (ba.min - bb.min).abs().max_element() < 1e-9 && (ba.max - bb.max).abs().max_element() < 1e-9
+        };
+        let mut gone: Vec<BodyId> = face_owners.iter().filter(|(id, f)| ev.ctx.body(id).is_some_and(|b| b.shape.faces().iter().any(|g| as_was(f, g)))).map(|(id, _)| id.clone()).collect();
+        gone.sort();
+        gone.dedup();
+        remove_bodies(ev, &gone);
+    }
+    Ok(())
 }
 
 // ------------------------------------------------------------------ rib

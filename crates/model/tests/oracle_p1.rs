@@ -183,6 +183,42 @@ fn fill_tangent_to_four_walls_builds_with_a_warning_as_live() {
     }
 }
 
+/// Live en106-intersect-all, -merge-all, -merge-scope, -remove-scope (qa ENCLOSE-ERRORS-AND-EDIT): Enclose of five faces
+/// of a 20 x 20 x 5 box (all but its back) and a plane through its middle: the box stays in the merge scope (std's
+/// exclusion subtracts faces from parts) and is deleted afterwards only if a picked face is still as it was. Intersect
+/// or Add with all: ok, no part left; Remove from the box: its back half (1000 mm³) stays.
+#[test]
+fn an_enclose_of_a_parts_faces_merges_with_it_then_deletes_it_as_std() {
+    for (op, all, left) in [("INTERSECT", true, None), ("ADD", true, None), ("INTERSECT", false, None), ("REMOVE", false, Some(1000.0))] {
+        let mut s = Studio::new();
+        let r = s.sketch(top(), |sk| rect(sk, (30.0, -10.0), (50.0, 10.0)));
+        s.add("extrude", |p| {
+            p.set("entities", ParamValue::Query(vec![r[0].clone()]));
+            p.set("depth", mm(5.0));
+        });
+        let r = s.regen();
+        let part = Reference::Body(r.context.bodies[0].id.clone());
+        let mut picks: Vec<Reference> = [(40.0, -10.0, 2.5), (45.0, -5.0, 5.0), (50.0, -7.0, 1.5), (30.0, -5.0, 2.5), (40.0, -5.0, 0.0)].iter().map(|&(x, y, z)| face_at(&r, DVec3::new(x, y, z))).collect();
+        picks.push(Reference::Plane(DatumPlane::Front));
+        s.add("enclose", |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set("operationType", en(op));
+            p.set("defaultScope", ParamValue::Bool(all));
+            if !all {
+                p.set("booleanScope", q(part));
+            }
+        });
+        let r = s.regen();
+        let st = r.display.features.last().unwrap();
+        assert_ne!(st.status, FeatureStatus::Error, "{op} {all}: {:?}", st.message);
+        let solids: Vec<f64> = r.context.bodies.iter().filter(|b| b.kind == BodyKind::Solid).map(|b| b.shape.volume().unwrap() * 1e9).collect();
+        match left {
+            None => assert!(solids.is_empty(), "{op} {all}: {solids:?}"),
+            Some(v) => assert!(solids.len() == 1 && (solids[0] - v).abs() < 1e-6, "{op} {all}: {solids:?}"),
+        }
+    }
+}
+
 /// Live fl91-curvature-front / -tangent-front (qa FILL-ADJACENT-FACE-ERROR): a row of a box's four top edges, Curvature
 /// or Tangency, with only the front wall as its Adjacent faces: the other three edges aren't on it, FILL_SURFACE_FAIL.
 #[test]
