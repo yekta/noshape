@@ -396,7 +396,7 @@ impl Marcher<'_> {
 
     /// Points on both surfaces, one at least on each section: where the boxes' cells overlap (each pair split, the
     /// larger cell in two along its longer side, down to a sixteenth of each box), a Newton step onto both from the
-    /// cells' middles.
+    /// cells' middles. Tangent where a step stalls within [`COINCIDE`] with the normals within [`TOUCH_SIN`] of parallel.
     fn seeds(&self) -> Result<Vec<Station>, Fail> {
         type Cell = ((f64, f64), (f64, f64), DVec3, DVec3);
         let cell = |d: &Domain, u: (f64, f64), v: (f64, f64)| -> Cell {
@@ -456,9 +456,18 @@ impl Marcher<'_> {
             }
         }
         let mut out: Vec<Station> = Vec::new();
+        // (Whether the surfaces come within OCCT's confusion with near-parallel normals where they don't meet: tangent
+        // there, which no Newton step closes.)
+        let mut touch = false;
         for (x, y) in leaves {
             let mid = |c: &Cell| DVec2::new(0.5 * (c.0.0 + c.0.1), 0.5 * (c.1.0 + c.1.1));
-            let Some(s) = self.onto_both(mid(&x), mid(&y)) else { continue };
+            let s = match self.onto_both(mid(&x), mid(&y)) {
+                Ok(s) => s,
+                Err((s, r)) => {
+                    touch |= r <= COINCIDE && normal(da, s.a).cross(normal(db, s.b)).length() < TOUCH_SIN;
+                    continue;
+                }
+            };
             if out.iter().any(|q| (q.p - s.p).length() <= 10.0 * self.eps) {
                 continue;
             }
@@ -472,24 +481,31 @@ impl Marcher<'_> {
             };
             near(da, s.a) || near(db, s.b)
         };
+        if touch {
+            return Err(Fail::Tangent);
+        }
         out.sort_by_key(|s| !rim(s));
         Ok(out)
     }
 
     /// A point on both surfaces near (a on the first, b on the second): Newton's least-change steps on Sa(a) = Sb(b),
     /// kept within the boxes (a parameter at its box's side the step would take past it held there: else a section
-    /// along the side only creeps toward it, a halving a step). None where it doesn't converge.
-    fn onto_both(&self, a: DVec2, b: DVec2) -> Option<Station> {
+    /// along the side only creeps toward it, a halving a step). Where it doesn't converge, the last step's points and
+    /// their distance.
+    fn onto_both(&self, a: DVec2, b: DVec2) -> Result<Station, (Station, f64)> {
         let lo = [self.da.uv[0], self.da.uv[2], self.db.uv[0], self.db.uv[2]];
         let hi = [self.da.uv[1], self.da.uv[3], self.db.uv[1], self.db.uv[3]];
         let mut x = [a.x, a.y, b.x, b.y];
+        let mut last = (Station { p: DVec3::ZERO, a, b }, f64::INFINITY);
         for _ in 0..40 {
             let [pa, au, av, ..] = self.da.s.derivs(x[0], x[1]);
             let [pb, bu, bv, ..] = self.db.s.derivs(x[2], x[3]);
             let r = pa - pb;
+            let s = Station { p: 0.5 * (pa + pb), a: DVec2::new(x[0], x[1]), b: DVec2::new(x[2], x[3]) };
             if r.length() <= self.eps {
-                return Some(Station { p: 0.5 * (pa + pb), a: DVec2::new(x[0], x[1]), b: DVec2::new(x[2], x[3]) });
+                return Ok(s);
             }
+            last = (s, r.length());
             // (The least-change step -(JᵀJ + λ)⁻¹ Jᵀ r over the free parameters, J = [au av -bu -bv]; λ a 1e-10 of
             // its trace, the step all but the least-norm one.)
             let cols = [au, av, -bu, -bv];
@@ -510,7 +526,8 @@ impl Marcher<'_> {
                     m[i][i] += 1e-10 * trace;
                     rhs[i] = -cols[i].dot(r);
                 }
-                step = solve4(m, rhs)?;
+                let Some(st) = solve4(m, rhs) else { return Err(last) };
+                step = st;
                 let mut held = false;
                 for k in 0..4 {
                     if free[k] && ((x[k] <= lo[k] && step[k] < 0.0) || (x[k] >= hi[k] && step[k] > 0.0)) {
@@ -526,7 +543,7 @@ impl Marcher<'_> {
                 x[k] = (x[k] + if free[k] { step[k] } else { 0.0 }).clamp(lo[k], hi[k]);
             }
         }
-        None
+        Err(last)
     }
 
     /// Why a walk can't go on where the normals at `s` are parallel: the surfaces coincide around it (points of the
@@ -1045,5 +1062,25 @@ mod tests {
         }
         // (Each loop about 2π·0.6 long and a little more: between 3.77 and 4.5.)
         assert!(length > 2.0 * 3.77 && length < 2.0 * 4.5, "{length}");
+    }
+
+    /// A cylinder (a rational circle extruded) with a plane just clear of its top along a ruling: they only touch,
+    /// which no Newton step closes; tangent, the pair's sections OCCT's.
+    #[test]
+    fn a_plane_touching_an_extruded_circle_is_tangent() {
+        let w = std::f64::consts::FRAC_1_SQRT_2;
+        let circle = NurbsCurve {
+            degree: 2,
+            knots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0, 4.0],
+            poles: [(1.0, 0.0), (1.0, 1.0), (0.0, 1.0), (-1.0, 1.0), (-1.0, 0.0), (-1.0, -1.0), (0.0, -1.0), (1.0, -1.0), (1.0, 0.0)].iter().map(|&(x, z)| DVec3::new(x, -2.0, z)).collect(),
+            weights: vec![1.0, w, 1.0, w, 1.0, w, 1.0, w, 1.0],
+            spans: Default::default(),
+        };
+        let cylinder = FreeSurface::Extrusion { c: circle, d: DVec3::Y };
+        let z = 1.0 + 1e-9;
+        let plane = FreeSurface::Extrusion { c: line(DVec3::new(-2.0, -2.0, z), DVec3::new(2.0, -2.0, z)), d: DVec3::Y };
+        let a = Domain { s: &cylinder, uv: [0.0, 4.0, 0.0, 4.0], edges: &[] };
+        let b = Domain { s: &plane, uv: [0.0, 1.0, 0.0, 4.0], edges: &[] };
+        assert!(matches!(sections(a, b), Err(Fail::Tangent)));
     }
 }
