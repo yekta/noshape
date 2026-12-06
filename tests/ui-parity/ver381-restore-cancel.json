@@ -1,0 +1,71 @@
+{
+ "name": "ver381-restore-cancel",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): V1 row \u203a Restore to Main\u2026: the confirm dialog's title, text and buttons; Cancel: nothing changes. Live: V1 \u203a Restore to Main\u2026 opens 'Restoring changes into Main from V1': Overall restore strategy with Keep Main (No changes) or Replace with V1 (1 change), then a Tabs section ('1 tab has changes': Part Studio 1, Edited, with a tab restore strategy 'Replace with V1'; '1 tab has no changes': Assembly 1), and Restore / Cancel. Cancel changes nothing.",
+ "area": "documents",
+ "source": "live: versions and history part 2 / import, batch 381, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "history_row": "V1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Restore to Main\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "cancelled"
+  }
+ ]
+}

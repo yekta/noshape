@@ -1,0 +1,2145 @@
+{
+ "scenario": "ver381-entry-open",
+ "recorded": "2026-12-06T08:14:16.897Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+ },
+ "live": {
+  "document": "23450bb6a314bac566027b33",
+  "workspace": "706fc4e46b8516f9f35cf6f7",
+  "element": "3f34bd542b3dd107af78d09f",
+  "start": "doc-versions",
+  "startElement": "3f34bd542b3dd107af78d09f",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 2"
+  },
+  "parts": [
+   "Part 1",
+   "Part 2"
+  ],
+  "partsHeading": "Parts (2)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null,
+  "document": {
+   "workspace": "Main",
+   "history": null,
+   "compare": null,
+   "tabs": [
+    {
+     "name": "Part Studio 1",
+     "kind": "partstudio",
+     "active": true
+    },
+    {
+     "name": "Assembly 1",
+     "kind": "assembly",
+     "active": false
+    }
+   ],
+   "folder": null,
+   "renaming": null,
+   "panel": null,
+   "switcher": null
+  },
+  "variables": null,
+  "featurestudio": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Versions and history"
+    }
+   },
+   "ok": true,
+   "ti": 23738,
+   "tmove": 23821,
+   "moves": 1,
+   "tdown": 24161,
+   "at": [
+    20,
+    57
+   ],
+   "atExact": [
+    19.5,
+    56.5
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": true
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 26393,
+   "te": 26394
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500
+   },
+   "ok": true,
+   "ti": 26394,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": true
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 30763,
+   "te": 30763,
+   "liveRead": [
+    {
+     "read": "showch-main",
+     "result": {
+      "x": 246.1328125,
+      "y": 223.5,
+      "tag": "SPAN",
+      "cls": "n-changes"
+     }
+    }
+   ]
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 35474,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": true
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Extrude 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Sketch 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 38872,
+   "te": 38872,
+   "liveRead": [
+    {
+     "read": "after-main1-l",
+     "result": {
+      "x": 160,
+      "y": 237.5,
+      "text": "",
+      "cls": "os-flex-table-row separator ng-star-inserted",
+      "n": 7
+     }
+    }
+   ]
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000
+   },
+   "ok": true,
+   "ti": 44516,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": false
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Extrude 2",
+       "kind": "change",
+       "selected": true
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Sketch 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 49440,
+   "te": 49440
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 49440,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": false
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Extrude 2",
+       "kind": "change",
+       "selected": true
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Sketch 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 52461,
+   "te": 52461,
+   "liveRead": [
+    {
+     "read": "ws",
+     "result": {
+      "url": {
+       "wvm": "w",
+       "id": "706fc4e46b8516f9f35cf6f7",
+       "e": null
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-12-06T08:13:39 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": [
+        "History changes are view only. Viewing Part Studio 1 :: Add feature : Extrude 2"
+       ]
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         1570.796,
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "read": "hrows",
+     "result": {
+      "head": [
+       "Name Modified"
+      ],
+      "rows": [
+       {
+        "cls": "ng-star-inserted",
+        "text": "Main 2 changes Loopelf Loopelf 8:13 AM Today",
+        "y": 187,
+        "h": 50
+       },
+       {
+        "cls": "separator ng-star-inserted",
+        "text": "",
+        "y": 237,
+        "h": 1
+       },
+       {
+        "cls": "change ng-star-inserted selected",
+        "text": "Part Studio 1 :: Add feature : Extrude 2",
+        "y": 238,
+        "h": 30
+       },
+       {
+        "cls": "change ng-star-inserted",
+        "text": "Part Studio 1 :: Add feature : Sketch 2",
+        "y": 268,
+        "h": 30
+       },
+       {
+        "cls": "separator ng-star-inserted",
+        "text": "",
+        "y": 298,
+        "h": 1
+       },
+       {
+        "cls": "ng-star-inserted",
+        "text": "V1 Show changes\u2026 Loopelf Loopelf 8:13 AM Today",
+        "y": 299,
+        "h": 50
+       },
+       {
+        "cls": "ng-star-inserted",
+        "text": "Start Loopelf Loopelf 8:13 AM Today",
+        "y": 349,
+        "h": 50
+       }
+      ]
+     }
+    },
+    {
+     "read": "panel",
+     "result": {
+      "selects": [],
+      "panels": [
+       {
+        "cls": "panel-content-pane",
+        "text": "Versions and history Name Modified Main 2 changes Loopelf Loopelf 8:13 AM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 8:13 AM Today Start Loopelf Loopelf 8:13 AM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version Right-click on a row to perform actions"
+       },
+       {
+        "cls": "document-panel model-flyout-versions-history",
+        "text": "Versions and history Name Modified Main 2 changes Loopelf Loopelf 8:13 AM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 8:13 AM Today Start Loopelf Loopelf 8:13 AM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version Right-click on a row to perform actions"
+       },
+       {
+        "cls": "document-panel-header",
+        "text": "Versions and history"
+       },
+       {
+        "cls": "document-panel-header-title ellipseOverflowText",
+        "text": "Versions and history"
+       },
+       {
+        "cls": "document-panel-main-content",
+        "text": "Name Modified Main 2 changes Loopelf Loopelf 8:13 AM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 8:13 AM Today Start Loopelf Loopelf 8:13 AM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version"
+       },
+       {
+        "cls": "document-panel-footer",
+        "text": "Right-click on a row to perform actions"
+       },
+       {
+        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
+        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
+       },
+       {
+        "cls": "panel-content-pane os-row-splitter-container",
+        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "shot",
+    "name": "entry"
+   },
+   "ok": true,
+   "ti": 59005,
+   "shot": "/root/live-scratch/uipshots/ver381-entry-open-entry.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": false
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Extrude 2",
+       "kind": "change",
+       "selected": true
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Sketch 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 61078,
+   "te": 61078,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "document-panel model-flyout-versions-history",
+       "text": "Versions and history | Name | Modified | Main |  2 changes | Loopelf Loopelf | 8:13 AM Today | Part Studio 1 :: Add feature : Extrude 2 | Part Studio 1 :: Add feature : Sketch 2 | V1 |  Show changes\u2026 | Loopelf Loopelf | 8:13 AM Today | Start | Loopelf Loopelf | 8:13 AM Today | Workspace | Version | Change | Release candidate | Release | Contains obsoletion | Automatic version | Right-click on a row to perform actions",
+       "inputs": [
+        {
+         "l": "Search history",
+         "t": "text",
+         "v": ""
+        }
+       ],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 62974,
+   "pointer": {
+    "at": [
+     160,
+     237
+    ],
+    "hover": [],
+    "element": "div#graphItem-.os-flex-table-row.separator"
+   },
+   "tdown": 62980,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": false
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Extrude 2",
+       "kind": "change",
+       "selected": true
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Sketch 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 66351,
+   "te": 66351
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 66351,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": false
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Extrude 2",
+       "kind": "change",
+       "selected": true
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Sketch 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 69123,
+   "te": 69123
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 69123,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": false
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Extrude 2",
+       "kind": "change",
+       "selected": true
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Sketch 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 72361,
+   "te": 72361,
+   "liveRead": [
+    {
+     "read": "ws",
+     "result": {
+      "url": {
+       "wvm": "w",
+       "id": "706fc4e46b8516f9f35cf6f7",
+       "e": null
+      },
+      "configuration": null,
+      "ui": {
+       "tabs": [
+        [
+         "Part Studio 1",
+         "active"
+        ],
+        [
+         "Assembly 1",
+         ""
+        ]
+       ],
+       "nav": [
+        "live2 uip doc-versions 2026-12-06T08:13:39 Main 0 0 0",
+        "Main"
+       ],
+       "viewOnly": [
+        "History changes are view only. Viewing Part Studio 1 :: Add feature : Extrude 2"
+       ]
+      },
+      "elements": [
+       [
+        "Part Studio 1",
+        "PARTSTUDIO"
+       ],
+       [
+        "Assembly 1",
+        "ASSEMBLY"
+       ],
+       [
+        "BOM : Assembly 1",
+        "BILLOFMATERIALS"
+       ]
+      ],
+      "studios": {
+       "Part Studio 1": {
+        "volumes": [
+         1570.796,
+         12000
+        ],
+        "features": [
+         [
+          "Sketch 1",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 1",
+          "extrude",
+          "",
+          ""
+         ],
+         [
+          "Sketch 2",
+          "newSketch",
+          "",
+          ""
+         ],
+         [
+          "Extrude 2",
+          "extrude",
+          "",
+          ""
+         ]
+        ],
+        "parts": [
+         "Part 1",
+         "Part 2"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "read": "hrows",
+     "result": {
+      "head": [
+       "Name Modified"
+      ],
+      "rows": [
+       {
+        "cls": "ng-star-inserted",
+        "text": "Main 2 changes Loopelf Loopelf 8:13 AM Today",
+        "y": 187,
+        "h": 50
+       },
+       {
+        "cls": "separator ng-star-inserted",
+        "text": "",
+        "y": 237,
+        "h": 1
+       },
+       {
+        "cls": "change ng-star-inserted selected",
+        "text": "Part Studio 1 :: Add feature : Extrude 2",
+        "y": 238,
+        "h": 30
+       },
+       {
+        "cls": "change ng-star-inserted",
+        "text": "Part Studio 1 :: Add feature : Sketch 2",
+        "y": 268,
+        "h": 30
+       },
+       {
+        "cls": "separator ng-star-inserted",
+        "text": "",
+        "y": 298,
+        "h": 1
+       },
+       {
+        "cls": "ng-star-inserted",
+        "text": "V1 Show changes\u2026 Loopelf Loopelf 8:13 AM Today",
+        "y": 299,
+        "h": 50
+       },
+       {
+        "cls": "ng-star-inserted",
+        "text": "Start Loopelf Loopelf 8:13 AM Today",
+        "y": 349,
+        "h": 50
+       }
+      ]
+     }
+    },
+    {
+     "read": "panel",
+     "result": {
+      "selects": [],
+      "panels": [
+       {
+        "cls": "panel-content-pane",
+        "text": "Versions and history Name Modified Main 2 changes Loopelf Loopelf 8:13 AM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 8:13 AM Today Start Loopelf Loopelf 8:13 AM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version Right-click on a row to perform actions"
+       },
+       {
+        "cls": "document-panel model-flyout-versions-history",
+        "text": "Versions and history Name Modified Main 2 changes Loopelf Loopelf 8:13 AM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 8:13 AM Today Start Loopelf Loopelf 8:13 AM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version Right-click on a row to perform actions"
+       },
+       {
+        "cls": "document-panel-header",
+        "text": "Versions and history"
+       },
+       {
+        "cls": "document-panel-header-title ellipseOverflowText",
+        "text": "Versions and history"
+       },
+       {
+        "cls": "document-panel-main-content",
+        "text": "Name Modified Main 2 changes Loopelf Loopelf 8:13 AM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 8:13 AM Today Start Loopelf Loopelf 8:13 AM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version"
+       },
+       {
+        "cls": "document-panel-footer",
+        "text": "Right-click on a row to perform actions"
+       },
+       {
+        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
+        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
+       },
+       {
+        "cls": "panel-content-pane os-row-splitter-container",
+        "text": "Features (8) Default geometry Origin Top Front Right Sketch 1 Extrude 1 Sketch 2 Extrude 2 Parts (2) Part 1 Part 2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "shot",
+    "name": "after-esc"
+   },
+   "ok": true,
+   "ti": 79459,
+   "shot": "/root/live-scratch/uipshots/ver381-entry-open-after-esc.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 355.772,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": false
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Extrude 2",
+       "kind": "change",
+       "selected": true
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Sketch 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 81534,
+   "te": 81534,
+   "liveRead": [
+    {
+     "read": "deep",
+     "result": [
+      {
+       "cls": "flyout-toggle-button",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
+       ]
+      },
+      {
+       "cls": "document-panel model-flyout-versions-history",
+       "text": "Versions and history | Name | Modified | Main |  2 changes | Loopelf Loopelf | 8:13 AM Today | Part Studio 1 :: Add feature : Extrude 2 | Part Studio 1 :: Add feature : Sketch 2 | V1 |  Show changes\u2026 | Loopelf Loopelf | 8:13 AM Today | Start | Loopelf Loopelf | 8:13 AM Today | Workspace | Version | Change | Release candidate | Release | Contains obsoletion | Automatic version | Right-click on a row to perform actions",
+       "inputs": [
+        {
+         "l": "Search history",
+         "t": "text",
+         "v": ""
+        }
+       ],
+       "buttons": []
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "t0_epoch_ms": 1796544833386
+}

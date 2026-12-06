@@ -1,0 +1,76 @@
+{
+ "name": "ver381-merge-cancel",
+ "about": "doc-branches (doc-versions plus branch B1 from V1 with Sketch 3 + Extrude 3 cut): B1 row \u203a Merge into current workspace\u2026 (Main open): the merge dialog / preview, its rows and buttons; Cancel. Live: With Main open, B1 \u203a Merge into current workspace\u2026 opens 'Merging changes into Main from B1': Overall merge strategy Keep Main (0 tabs have changes, Compare with base) or Replace with B1 (1 tab has changes, Compare with base); a Tabs section with columns Changes in Main / Changes in B1 and a tab merge strategy (Part Studio 1: No changes / Edited, 'Replace with B1'; Assembly 1 has no changes); Merge / Cancel. Cancel changes nothing.",
+ "area": "documents",
+ "source": "live: versions and history part 2 / import, batch 381, 2026-12-06",
+ "start": "doc-branches",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "history_row": "B1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Merge into current workspace\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "merge"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "cancelled"
+  }
+ ]
+}

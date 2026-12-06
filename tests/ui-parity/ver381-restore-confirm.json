@@ -1,0 +1,103 @@
+{
+ "name": "ver381-restore-confirm",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): V1 row \u203a Restore to Main\u2026, confirm: Main's features and parts afterwards (Extrude 2 pin gone?), the history rows (a restore entry?); then Ctrl+Z: is the restore undone?. Live: Restore in that dialog replaces Main with V1: the pin (Part 2 from Extrude 2) is gone and only Part 1 remains; the history list keeps Main, V1, Start (Main's time updates). Ctrl+Z afterwards does not undo the restore (still only Part 1).",
+ "area": "documents",
+ "source": "live: versions and history part 2 / import, batch 381, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "history_row": "V1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Restore to Main\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "restored"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}

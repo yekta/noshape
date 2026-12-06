@@ -1,0 +1,62 @@
+{
+ "name": "ver381-version-in-branch",
+ "about": "doc-branches (doc-versions plus branch B1 from V1 with Sketch 3 + Extrude 3 cut): switch to B1 in the history list, then Create version\u2026: the dialog title (from B1) and default name (V2?); Cancel. Live: After switching to B1 from the list, Create version\u2026 opens 'Create version from B1' with Name 'V2' (the document-wide next number) and Description; Cancel.",
+ "area": "documents",
+ "source": "live: versions and history part 2 / import, batch 381, 2026-12-06",
+ "start": "doc-branches",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "history_row": "B1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Create version\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "name": "ver381-open-version",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): Versions and history open, click the V1 row: the document opens V1 (view only? URL v/, breadcrumb, feature list without Extrude 2); then click Main: back. Live: Clicking the V1 row opens the version: the URL switches to /v/<version id>, the top bar reads 'Versions are view only. Viewing V1.' with a 'Return to Main' link, and V1 becomes the selected row. Clicking Main returns to the workspace (URL /w/, no view-only bar).",
+ "area": "documents",
+ "source": "live: versions and history part 2 / import, batch 381, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "history_row": "V1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "v1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "history_row": "Main"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "main"
+  }
+ ]
+}

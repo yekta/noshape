@@ -1,0 +1,71 @@
+{
+ "name": "ver381-delete-branch",
+ "about": "doc-branches (doc-versions plus branch B1 from V1 with Sketch 3 + Extrude 3 cut): B1 row \u203a Delete (Main open): a confirm dialog? its text; confirm: the history rows without B1. Live: B1 \u203a Delete asks 'Delete workspace?' ('This will delete workspace B1.', Delete / Cancel). Delete removes the B1 row (Main, V1, Start remain) and shows a toast 'Deleted workspace B1.' with Restore and Close.",
+ "area": "documents",
+ "source": "live: versions and history part 2 / import, batch 381, 2026-12-06",
+ "start": "doc-branches",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "history_row": "B1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "confirm"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  }
+ ]
+}

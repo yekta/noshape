@@ -1,0 +1,43 @@
+{
+ "name": "ver381-show-changes",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): Versions and history open, Show changes\u2026 on the Main row: which change entries appear (names, order, where) and how the list looks. Live: Show changes\u2026 on the Main row (its link reads 'Show changes\u2026', a span.n-changes) expands Main in place: the row then reads 'Main 2 changes', followed by a separator, the change entries newest first ('Part Studio 1 :: Add feature : Extrude 2', 'Part Studio 1 :: Add feature : Sketch 2') and another separator, then V1 and Start as before.",
+ "area": "documents",
+ "source": "live: versions and history part 2 / import, batch 381, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "panel"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "changes"
+  }
+ ]
+}

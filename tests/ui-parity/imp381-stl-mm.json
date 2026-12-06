@@ -1,0 +1,80 @@
+{
+ "name": "imp381-stl-mm",
+ "about": "doc-new (Part Studio 1, Assembly 1): + \u203a Import\u2026 uip-box.stl: the Units the modal opens on (Inch remembered from the previous Inch import?); Units set to Millimeter; Import: the bounding box (30\u00d720\u00d710 mm). Live: Importing uip-box.stl again: the dialog opens on Units Millimeter, so the Inch chosen in the earlier STL import (imp377-stl-inch) was not remembered. With Millimeter the box lands as 30\u00d720\u00d710 mm (x 0..30, y 0..20, z 0..10), a Part Studio tab 'uip-box' with 'Part 1'.",
+ "area": "documents",
+ "source": "live: versions and history part 2 / import, batch 381, 2026-12-06",
+ "start": "doc-new",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Import\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "pick_files",
+   "files": [
+    "uip-box.stl"
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "modal"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Units",
+    "pick": "Millimeter"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000
+  },
+  {
+   "do": "shot",
+   "name": "imported"
+  }
+ ]
+}

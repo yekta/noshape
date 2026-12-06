@@ -1,0 +1,47 @@
+{
+ "name": "ver381-entry-menu",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): Show changes\u2026 on Main, then right-click the row right below Main (the newest change entry?): menu rows; Escape. Live: Right-clicking at the top of Main's expanded change list (the newest entry, Extrude 2) opens a short menu: Open, Open in new browser tab, Copy link, Compare. No Restore or Branch rows.",
+ "area": "documents",
+ "source": "live: versions and history part 2 / import, batch 381, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "changes"
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

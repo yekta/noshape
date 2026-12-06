@@ -1,0 +1,57 @@
+{
+ "name": "ver381-entry-open",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): Show changes\u2026 on Main, then click the row right below Main: what opens (view only? the URL, breadcrumb, feature list); then Escape. Live: Clicking the newest change entry (Add feature : Extrude 2) selects it and shows that point in history: the top bar reads 'History changes are view only. Viewing Part Studio 1 :: Add feature : Extrude 2'; the breadcrumb still names Main. Escape does not leave it (the entry stays selected and view only).",
+ "area": "documents",
+ "source": "live: versions and history part 2 / import, batch 381, 2026-12-06",
+ "start": "doc-versions",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Versions and history"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "entry"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "after-esc"
+  }
+ ]
+}
