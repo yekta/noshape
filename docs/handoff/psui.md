@@ -32,21 +32,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-70 (12-06 09:15)
-LANDED 49993549 (B363). QUEUED 648163f3 (B373/B375: Dimension previews the hovered 2nd entity (scene dimension_preview);
-a new mate clears selected + ui.entity_sel; right-click empty with a selection = its menu; edge/midpoint right-clicked with
-a face selected = the mixed menu (subject = selection + target); feature row + face selected = Section view…; ks374
-Fillet scenarios seeded remembered 2 mm). Mac suites green on it (scene 352, psui 993, asm 278). Reported to the lead.
-RUNNING on vibex8 (vibex9 queue is qa's): r65 10 b373 nw (started 08:30; lists ~/tmp/psui/list-b373.txt = hs373/cm375/
-ks374, list-nw.txt; out ~/tmp/psui/r63-b373/, r63-nw/score.log on vibex8). b373 was 26/37 before the fixes.
-Read nw: dov357, es233 rows, tg166 retakes (TAG-FIRST-FIELD), text23.
-Open from B373-375: ROW-MENU-APPEARANCE-MIXED (P3 TICKETS: "Add appearance to 2 selections…" needs a feature+face
-appearance target); s idle shortcut toolbar (ks374-idle-letters s24): live had no pointer over the graphics, asked
-REQUESTS S-TOOLBAR-POINTER. Mate dialog planar face triad-only / row hover: in hs373-asm-* (read in the b373 rerun).
-B374 rest (Escape/Enter/arrows/Ctrl+Z in dialogs) = the ks374 takes in that rerun.
-After: check the next ci.yml Windows run; remove worktree psui-p0. Next: q6a/q6b rerun, fa143-r-neg s5, core's TICKETS
-row "cap-face sketch origin is live picking Mate connector 1" (0b5b8c4a11, to psui).
-
+## RESUME HERE: NOW-71 (12-06 10:29)
+QUEUED 7db7415b (folds 648163f3 B373/B375; + a press inside a text's letter measures that region after a hover settled
+on its strokes (sketch.rs letter_region_at, text23-hover-select s24); tg166 retakes seed remembered Tag purpose Form again
+(live's retake still opens on Form: TAG-FIRST-FIELD fixed, to verify); run.py select_submenu_unread reads Edit sketches ▸,
+shown_digit_readouts treats mm2 as mm²). Reported to the lead.
+b373 rerun 35/37 (was 26): left cm375-row-face-sel (ROW-MENU-APPEARANCE-MIXED P3) and ks374-idle-letters s24 (REQUESTS
+S-TOOLBAR-POINTER). nw 47/62: open es233-loft3-face (Section view… on a loft face) and es233-block-face (Select ▸ on a
+shown line's menu; our rule from nav-feel-1119 L3-line says none) -> REQUESTS MENU-SELECT-SECTION-RULES (10:09);
+text23-off-face s27 (live 8 SKETCH_ENTITY + 1 FACE of 9 text regions, ours 9 SKETCH_ENTITY; rule unclear, low).
+RUNNING on vibex8 (bbvhgeg8q, started 10:28): r65 10 b38y = live's sv382/pl383/sd385 (37, NOT on main yet: copied
+untracked into worktree psui from live's queue commits; delete them by exact name before a land if live's land first)
++ tg166 x2, text23-hover-select/-delete, es233-*. Out ~/tmp/psui/r63-b38y/score.log on vibex8. Then turn B382/B383/B385
+differences into fixes + UI tests (behaviours.md "live batch 382/383/385").
+Done: ci.yml Windows green; worktree psui-p0 removed. Next: q6a/q6b rerun, fa143-r-neg s5, core's TICKETS row
+"cap-face sketch origin is live picking Mate connector 1".
 Open:
 - (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
   Symmetrical" (996,603) after field click (809,693), mod+a, .01, Enter; live opens its list. The unit test
