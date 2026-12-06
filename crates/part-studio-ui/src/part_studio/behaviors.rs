@@ -5697,7 +5697,12 @@ pub(super) fn field_takes_points(f: QueryFilter) -> bool {
     if f.intersects(QueryFilter::NO_EDGE_POINT) {
         return false;
     }
-    f.intersects(QueryFilter(QueryFilter::VERTEX.0 | QueryFilter::SKETCH_POINT.0 | QueryFilter::POINT_BODY.0)) || (f.intersects(QueryFilter::MATE_CONNECTOR) && !f.intersects(QueryFilter(QueryFilter::ANY_EDGE.0 | QueryFilter::LINEAR_EDGE.0)))
+    // A parts field's points are point bodies and connectors, not an edge's midpoint (live hs363-transform-field: the
+    // edge's middle lights Part 1).
+    let parts = f.intersects(QueryFilter::BODY);
+    f.intersects(QueryFilter(QueryFilter::VERTEX.0 | QueryFilter::SKETCH_POINT.0))
+        || (!parts && f.intersects(QueryFilter::POINT_BODY))
+        || (!parts && f.intersects(QueryFilter::MATE_CONNECTOR) && !f.intersects(QueryFilter(QueryFilter::ANY_EDGE.0 | QueryFilter::LINEAR_EDGE.0)))
 }
 
 #[cfg(test)]
@@ -5779,6 +5784,7 @@ mod field_point_tests {
         assert!(field_takes_points(QueryFilter::MATE_CONNECTOR));
         assert!(field_takes_points(QueryFilter::SKETCH_POINT | QueryFilter::MATE_CONNECTOR));
         assert!(!field_takes_points(QueryFilter::ANY_EDGE | QueryFilter::VERTEX | QueryFilter::NO_EDGE_POINT));
+        assert!(!field_takes_points(QueryFilter::BODY | QueryFilter::WIRE_BODY | QueryFilter::POINT_BODY | QueryFilter::MATE_CONNECTOR), "Transform's parts");
     }
 }
 

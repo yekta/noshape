@@ -1470,6 +1470,64 @@ fn the_dimension_tool_on_the_origin_corner_takes_the_x_edge(cx: &mut TestAppCont
     assert!(wrong.is_empty(), "the x edge, as live's Length 40:\n{}", wrong.join("\n"));
 }
 
+
+/// Live B363 hs363-*-field (the block, f): what lights under the top face, the top front edge's middle and the vertex
+/// (40, 0, 10) with each dialog's first field active. Fillet: the vertex lights the vertical edge under it; Plane: the
+/// vertex as a point; Shell's Faces to remove: a face for each; Transform's parts: Part 1 for each, the edge's middle
+/// too; Extrude on Surface (Sketch curves to extrude): nothing.
+#[gpui::test]
+fn what_lights_under_each_dialogs_first_field_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let kind = |r: &Reference| match r {
+        Reference::Face(_) => "face",
+        Reference::Edge(e) if !format!("{e:?}").contains("Cap") => "vertical edge",
+        Reference::Edge(_) => "edge",
+        Reference::Vertex(_) => "vertex",
+        Reference::Implicit { .. } => "point",
+        Reference::Body(_) => "part",
+        _ => "other",
+    };
+    let mut got = Vec::new();
+    for feature in ["fillet", "cPlane", "shell", "transform", "extrude"] {
+        let (window, view) = part_studio_from(cx, &format!("hs363-{feature}"), Some(starts["block"].clone()));
+        wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+        cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(noshape_render::StandardView::Isometric);
+            vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.026, size.x / size.y);
+            vp.request_frame(cx);
+        });
+        draw(cx, window);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(feature, w, cx))).unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+        if feature == "extrude" {
+            let dialog = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone());
+            cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| { let fh = gpui::Focusable::focus_handle(d, cx); w.focus(&fh, cx); d.set_value("bodyType", noshape_model::ParamValue::Enum("SURFACE".into()), cx); })).unwrap();
+            draw(cx, window);
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        }
+        let pointer = Pointer::new(cx, window, &view);
+        let mut lit = Vec::new();
+        for p in [[20., 15., 10.], [20., 0., 10.], [40., 0., 10.]] {
+            let q = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from(p) * 1e-3).unwrap());
+            pointer.move_to(cx, &view, q + DVec2::new(30.0, 30.0));
+            pointer.move_to(cx, &view, q);
+            lit.push(cx.update(|cx| view.read(cx).highlighted_hover(cx)).iter().map(kind).collect::<Vec<_>>().join("+"));
+        }
+        got.push(format!("{feature}: {}", lit.join(", ")));
+    }
+    assert_eq!(got, [
+        "fillet: face, edge, vertical edge",
+        "cPlane: face, point, vertex",
+        "shell: face, face, face",
+        "transform: part, part, part",
+        "extrude: , , ",
+    ], "(top face, the top front edge's middle, the vertex (40, 0, 10)) lit");
+}
+
 /// qa FEEL-PICK-FACE-OVER-HIDDEN-EDGE (live pick-matrix-1203 pk-occ-ps-ellipse-back, 0.357 mm a px): a click at (330, -4,
 /// 0), the extruded ellipse's bottom edge hidden behind its side face, takes that face; the top ellipse's line is 6.31 px
 /// off, out of an edge's reach over its face.
