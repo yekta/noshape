@@ -1402,6 +1402,8 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
   R4 end circles. The meeting is near-tangent, so its place is ill-conditioned: live leaves two vertices 0.7 um apart (and its
   circle's vertices 46 deg round from ours), ours one, as OCCT. Held as a Parasolid artifact (lead 11-28): open only if a
   user-visible difference turns up there.
+  Rerun 12-06 on 9b42aad871 (the families and intersector on): unchanged, still the document's first difference. Held (lead 12-06):
+  merging at 0.7 um would reach every corpus to save 4 edges.
 
 - [ ] P3 **BOOL-SURFACE-PATTERN-GRAZING-SLIVERS (bool)** (cf-surface-pattern #36 Surface Pattern 3, a custom
   feature: 85 spheres cut into the thickened loft): ours 129/386/259 faces/edges/vertices, live 131/387/258. The 85-sphere cut
@@ -1419,6 +1421,9 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
   the overlap to the upper plate and moves the lower round's line onto the upper's y (a 2.5 um snap, well past the inputs' 1e-7 m);
   ours keeps both lines and a 2.5 um step: a vertex and an edge more than live (884/2406/1345 vs 884/2405/1344 faces/edges/vertices).
   Held (lead 11-28): open only if a user-visible difference turns up there.
+  Rerun 12-06 on 9b42aad871 (the families and intersector on), gamma and wire-clip alike: unchanged, still the documents' first
+  difference, the volume 699569.00 mm³ against live's 699571.09 (-2.09, 3e-6). Held (lead 12-06): a 2.5 um merge, 25x the inputs'
+  tolerance, would reach every corpus to save one edge and one vertex of 2405.
 
 ## bool, 2026-11-22 (c2-gamma-imported's Boolean 1; lead 06:2x: per-pair tolerances P1, staged, after the in-flight stack)
 - [x] Fixed (asm 11-22 16:3x: the Origin row hovered draws an 18 px light orange disc under the origin ring, the ring in the hover's orange). P0 **FEEL-ASM-ORIGIN-ROW-HOVER (asm)** (qa 11-22 15:5x, green 049f4e313, cell hl-a03): hovering the instance list's Origin row lights the origin glyph in live (an orange disc ~#F6C58A over the point, live hover-list-1122 a03_f-vp; a01 shows it black); ours keeps it black (our glyph also reads as a broken ring, live a ring with a centre dot). tickets/asm-origin-row-hover-049f.png (live a03, live a01, ours a03). The feel doc's "Origin row hovered: nothing lit" contradicts live's own picture.
