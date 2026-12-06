@@ -2546,9 +2546,15 @@ impl SketchEditor {
             let n = (self.polygon_base_sides as f64 + delta.round()).clamp(3.0, 50.0) as usize;
             self.polygon_sides = n;
         }
-        if self.tool == Tool::CenterArc && self.clicks.len() == 2 {
+        // The sweep from a centre point arc's start, or an elliptical arc's (live sc149-ellarc-below: clockwise).
+        let from = match (self.tool, self.clicks.len()) {
+            (Tool::CenterArc, 2) => Some(1),
+            (Tool::EllipticalArc, 3) => Some(2),
+            _ => None,
+        };
+        if let Some(k) = from {
             let c = self.clicks[0].pos;
-            let prev = self.cursor.unwrap_or(self.clicks[1].pos);
+            let prev = self.cursor.unwrap_or(self.clicks[k].pos);
             let delta = ((p - c).to_angle() - (prev - c).to_angle() + PI).rem_euclid(TAU) - PI;
             self.center_arc_sweep += delta;
         } else {
@@ -4642,10 +4648,14 @@ impl SketchEditor {
                 let ccw = self.center_arc_sweep >= 0.0;
                 let id = sk.center_point_arc(c[0].pos, c[1].pos, c[2].pos, ccw);
                 if let Some(noshape_sketch::Geometry::Arc { center, start, end }) = sk.entity(id).map(|e| e.geometry.clone()) {
+                    // The ends snap level or plumb with a free centre but store nothing (live dt157-center-arc).
                     for inf in c.iter_mut().filter_map(|k| k.inference.as_mut()) {
-                        for a in &mut inf.constraints {
-                            *a = retarget_auto(*a, ARC_CENTRE, center);
-                        }
+                        inf.constraints.retain(|a| auto_target(a) != Some(ARC_CENTRE));
+                    }
+                    // The third click only sets the sweep: level with the Origin there stores nothing either (live
+                    // dt157-center-arc-below: the end on the circle, 0.14 mm above the axis).
+                    if let Some(inf) = c[2].inference.as_mut() {
+                        inf.constraints.retain(|a| matches!(a, AutoConstraint::CoincidentPoint(_) | AutoConstraint::OnCurve(_)));
                     }
                     attach(sk, center, None, &c[0]);
                     let (s_click, e_click) = if ccw { (&c[1], &c[2]) } else { (&c[2], &c[1]) };
@@ -4845,8 +4855,11 @@ impl SketchEditor {
                 }
                 let c: Vec<Click> = std::mem::take(&mut self.clicks);
                 let Some((center, major, minor)) = construction_ellipse(c[0].pos, c[1].pos, c[2].pos) else { return EditOutcome::redraw() };
-                let t0 = noshape_sketch::sketch::ellipse_param(center, major, minor, c[2].pos);
-                let mut t1 = noshape_sketch::sketch::ellipse_param(center, major, minor, c[3].pos);
+                // Counter-clockwise from the third click unless the cursor went the other way.
+                let ccw = self.center_arc_sweep >= 0.0;
+                let (s_click, e_click) = if ccw { (&c[2], &c[3]) } else { (&c[3], &c[2]) };
+                let t0 = noshape_sketch::sketch::ellipse_param(center, major, minor, s_click.pos);
+                let mut t1 = noshape_sketch::sketch::ellipse_param(center, major, minor, e_click.pos);
                 while t1 <= t0 {
                     t1 += TAU;
                 }
@@ -4856,8 +4869,9 @@ impl SketchEditor {
                         attach(sk, ctr, None, &c[0]);
                     }
                     if let Some((s, en)) = e.endpoints() {
-                        attach(sk, s, Some(id), &c[2]);
-                        let en = attach(sk, en, Some(id), &c[3]);
+                        let s = attach(sk, s, Some(id), s_click);
+                        let en = attach(sk, en, Some(id), e_click);
+                        let en = if ccw { en } else { s };
                         // The end snapped to an axis point lines up with the centre (live sc149-ellarc: HORIZONTAL).
                         let quadrant = c[3].inference.as_ref().is_some_and(|i| i.kind == InferenceKind::Quadrant && i.entity.is_none());
                         if let (true, Some(ctr), Some(q), Some(m)) = (quadrant, e.center(), sk.point(en), e.center().and_then(|x| sk.point(x))) {
@@ -7896,8 +7910,9 @@ impl SketchEditor {
                             let pts: Vec<DVec2> = (0..=72).map(|i| at(i as f64 / 72.0 * TAU)).collect();
                             poly(&pts, preview_color, true);
                             if anchors.len() == 3 {
-                                let t0 = noshape_sketch::sketch::ellipse_param(ctr, major, minor, anchors[2]);
-                                let mut t1 = noshape_sketch::sketch::ellipse_param(ctr, major, minor, c);
+                                let (from, to) = if self.center_arc_sweep >= 0.0 { (anchors[2], c) } else { (c, anchors[2]) };
+                                let t0 = noshape_sketch::sketch::ellipse_param(ctr, major, minor, from);
+                                let mut t1 = noshape_sketch::sketch::ellipse_param(ctr, major, minor, to);
                                 while t1 <= t0 {
                                     t1 += TAU;
                                 }
@@ -10694,16 +10709,78 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
     // Live (live2 11-17 part 2b): the first-picked entity stays, the second-picked moves (placed as live places it).
     place_second_line(sk, c, ids);
     level_lines(sk, c, ids);
+    level_points(sk, c, ids);
     carry_text_box(sk, c, ids);
     carry_free_line(sk, c, ids);
     mirror_second_line(sk, c, ids);
-    let light = if centers.is_empty() { what_moves(sk, c, ids) } else { centers };
-    let report = sk.solve_with(&noshape_sketch::SolveOptions { light, ..Default::default() });
+    let mut light = if centers.is_empty() { what_moves(sk, c, ids) } else { centers };
+    // A whole circle or ellipse made Tangent shifts, its radii kept (live cn195-tangent-circles-rev).
+    if let (ConstraintTool::Tangent, &[m]) = (c, &light[..])
+        && matches!(sk.kind(m), Some(EntityKind::Circle | EntityKind::Ellipse))
+        && let Some(centre) = sk.entity(m).and_then(|x| x.center())
+    {
+        light = vec![centre];
+    }
+    carry_concentric(sk, c, ids, &light);
+    // Equal resizes an arc or circle about its centre, whichever was picked first (live cc192-equal-arc-first-circle).
+    let still = match (c, &light[..]) {
+        (ConstraintTool::Equal, [e]) if sk.kind(*e).is_some_and(|k| k.is_circular()) => sk.entity(*e).and_then(|x| x.center()).into_iter().collect(),
+        _ => Vec::new(),
+    };
+    let report = sk.solve_with(&noshape_sketch::SolveOptions { light, still, ..Default::default() });
     if !report.is_solved() && !sk.solved_beside_conflicts(&before, ids) {
         *sk = before;
         return false;
     }
     true
+}
+
+/// Horizontal or Vertical on two points swings a lone second point round the first onto its level or plumb, their
+/// distance kept (live cn195-horizontal-points-rev: (-9.91, 10.05) round (20.10, 18.04) to (-10.96, 18.04)).
+fn level_points(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
+    let &[first, second] = ids else { return };
+    let horizontal = match c {
+        ConstraintTool::Horizontal => true,
+        ConstraintTool::Vertical => false,
+        _ => return,
+    };
+    let lone = |p: EntityId| sk.kind(p) == Some(EntityKind::Point) && !sk.entity(p).is_some_and(|e| e.external)
+        && !sk.entities().any(|x| x.id != p && x.point_refs().contains(&p)) && !sk.constraints().any(|k| k.kind.entities().contains(&p) && !k.kind.entities().contains(&first));
+    let (Some(a), Some(b)) = (sk.point(first), sk.point(second)) else { return };
+    if !lone(second) || sk.kind(first) != Some(EntityKind::Point) {
+        return;
+    }
+    let d = b - a;
+    let to = if horizontal { DVec2::new(d.length().copysign(d.x), 0.0) } else { DVec2::new(0.0, d.length().copysign(d.y)) };
+    let _ = sk.set_point(second, a + to);
+}
+
+/// Concentric carries the moving curve whole onto the other's centre before the solve, its size kept (live
+/// cn163-concentric-arc: an arc with level ends lands on the circle's centre, its ends level with it; the solve alone
+/// folded the arc onto one point).
+fn carry_concentric(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId], light: &[EntityId]) {
+    let (ConstraintTool::Concentric, &[m], &[a, b]) = (c, light, ids) else { return };
+    let other = if m == a { b } else { a };
+    let centre = |e: EntityId| sk.entity(e).and_then(|x| x.center()).or((is_point(sk, e)).then_some(e)).and_then(|p| sk.point(p));
+    let (Some(from), Some(to), Some(own)) = (centre(m), centre(other), sk.entity(m).map(|x| x.point_refs())) else { return };
+    // (A point goes straight there: the solve takes the earlier-made of two merged points' place.)
+    if is_point(sk, m) {
+        let _ = sk.set_point(m, to);
+        return;
+    }
+    for q in own {
+        if let Some(x) = sk.point(q) {
+            let _ = sk.set_point(q, x + (to - from));
+        }
+    }
+    // Its radius held while its ends settle, then let go.
+    let Some(Curve2::Arc { radius, .. }) = sk.curve(m) else { return };
+    let Ok(hold) = sk.add_constraint(ConstraintKind::Radius { curve: m, value: radius }) else { return };
+    let before = sk.clone();
+    if !sk.solve_with(&noshape_sketch::SolveOptions { light: vec![m], ..Default::default() }).is_solved() {
+        *sk = before;
+    }
+    let _ = sk.remove_constraint(hold);
 }
 
 /// A turned selection's Horizontal and Vertical that no longer hold are removed (live tr171-ring-x: a horizontal line
@@ -10903,12 +10980,14 @@ fn equal_mover(sk: &Sketch, first: EntityId, second: EntityId) -> EntityId {
 }
 
 /// What a constraint from two picks moves, the rest held where it can be (live2 11-17): the second pick; a point and a
-/// circle, arc or ellipse made coincident, the point, or, when the point can't move (a model vertex, a fixed point),
+/// circle, arc or ellipse made coincident or concentric, the point, or, when the point can't move (a model vertex, a fixed point),
 /// the curve's centre, so it shifts the shortest way with its radii kept.
 fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId> {
-    // Symmetric about a line: the second is mirrored, taking the first's size (live cc153-symmetric-circles).
-    if let (ConstraintTool::Symmetric, &[_, second, _]) = (c, ids) {
-        return vec![second];
+    // Symmetric about a line: the second is mirrored, taking the first's size (live cc153-symmetric-circles); the
+    // axis picked first, the last pick (live cn163-sym-line-first).
+    if let (ConstraintTool::Symmetric, &[x, second, z]) = (c, ids) {
+        let axis_first = sk.kind(x) == Some(EntityKind::Line) && sk.kind(z) != Some(EntityKind::Line);
+        return vec![if axis_first { z } else { second }];
     }
     let [first, second] = ids else { return Vec::new() };
     if matches!(c, ConstraintTool::Horizontal | ConstraintTool::Vertical) && ids.iter().all(|e| sk.kind(*e) == Some(EntityKind::Line)) {
@@ -10918,11 +10997,31 @@ fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId>
         return vec![equal_mover(sk, *first, *second)];
     }
     let pinned = |p: EntityId| sk.entity(p).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: p });
-    if matches!(c, ConstraintTool::Coincident | ConstraintTool::Pierce) {
+    // (Concentric too, whichever was picked first: live cc192-concentric-point-circle.)
+    if matches!(c, ConstraintTool::Coincident | ConstraintTool::Pierce | ConstraintTool::Concentric) {
         let (point, curve) = if is_point(sk, *first) { (*first, *second) } else { (*second, *first) };
         if is_point(sk, point) && !is_point(sk, curve) && let Some(center) = sk.entity(curve).and_then(|e| e.center()) {
             return vec![if pinned(point) { center } else { point }];
         }
+    }
+    // A lone point made a line's midpoint goes there, the line kept (live cn163-midpoint-point-line).
+    if c == ConstraintTool::Midpoint && ids.iter().any(|e| sk.kind(*e) == Some(EntityKind::Line))
+        && let Some(p) = [*first, *second].into_iter().find(|e| sk.kind(*e) == Some(EntityKind::Point) && !pinned(*e))
+        && !sk.entities().any(|x| x.id != p && x.point_refs().contains(&p))
+    {
+        return vec![p];
+    }
+    // A second pick with a point on the Origin or a fixed point can't shift: it stays and a free first moves (live
+    // cc192-tangent-line-arc: an arc ending on the Origin, the line moves down to it).
+    let anchored = |x: EntityId| {
+        let own = sk.entity(x).map(|e| e.point_refs()).unwrap_or_default();
+        pinned(x) || sk.constraints().any(|k| match k.kind {
+            ConstraintKind::Coincident { a, b } => (own.contains(&a) && pinned(b)) || (own.contains(&b) && pinned(a)),
+            _ => false,
+        })
+    };
+    if anchored(*second) && !anchored(*first) {
+        return vec![*first];
     }
     vec![*second]
 }
@@ -10939,8 +11038,19 @@ fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     if pinned(*first) && pinned(*second) {
         return;
     }
-    // (A used second line: the first moves instead, live us189-parallel.)
-    let swapped = if equal { equal_mover(sk, *first, *second) == *first } else { pinned(*second) };
+    // A second line that can't turn (used, or held by its own Horizontal) and a first that can: the first moves instead
+    // (live us189-parallel; cn195-parallel-free-rev, cn163-parallel-order).
+    let held_by = |of: &[EntityId], other: EntityId| sk.constraints().any(|k| {
+        let on = k.kind.entities();
+        on.iter().any(|x| of.contains(x)) && !on.contains(&other)
+    });
+    let can_turn = |x: EntityId, other: EntityId| {
+        let Some((s, e)) = sk.endpoints(x) else { return false };
+        let shared = sk.entities().any(|y| y.id != x && y.point_refs().iter().any(|p| *p == s || *p == e));
+        !pinned(x) && !shared && !held_by(&[x], other) && !(held_by(&[s], other) && held_by(&[e], other))
+    };
+    let turns_first = matches!(c, ConstraintTool::Parallel | ConstraintTool::Perpendicular) && !can_turn(*second, *first) && can_turn(*first, *second);
+    let swapped = if equal { equal_mover(sk, *first, *second) == *first } else { pinned(*second) || turns_first };
     let (first, second) = if swapped { (second, first) } else { (first, second) };
     let (Some(Curve2::Line { a: a1, b: b1 }), Some(Curve2::Line { a, b })) = (sk.curve(*first), sk.curve(*second)) else { return };
     let Some((s, e)) = sk.endpoints(*second) else { return };
@@ -12806,7 +12916,8 @@ mod tests {
     /// Live sk2-1121 dim-circle-centres: a circle's centre picked by Dimension shows Construction active; a line's end
     /// (dim-hv-two-points) doesn't.
     /// Live cparc-end-1121: a centre point arc's end clicked on a line's end, on its circle or a few pixels off, makes no
-    /// COINCIDENT (to the end or the line), only VERTICAL to the centre, and keeps the start click's radius.
+    /// COINCIDENT (to the end or the line) and keeps the start click's radius; nor VERTICAL to the centre (live stores
+    /// nothing for the sweep click, dt157-center-arc-below).
     #[test]
     fn a_centre_point_arc_end_takes_no_point() {
         for off in [0.0, 3.0 * PX] {
@@ -12822,7 +12933,7 @@ mod tests {
             let Some(Curve2::Arc { radius, .. }) = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).and_then(|e| d.sketch.curve(e.id)) else { panic!() };
             let on_line = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if [a, b].iter().any(|e| *e == end || *e == l)));
             let vertical = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. }));
-            assert_eq!((on_line, vertical, (radius - 0.02).abs() < 1e-9), (false, true, true), "off {off}: radius {radius}");
+            assert_eq!((on_line, vertical, (radius - 0.02).abs() < 1e-9), (false, false, true), "off {off}: radius {radius}");
         }
     }
 
@@ -13292,6 +13403,35 @@ mod tests {
         let ((a, b), (c, d)) = (line(used), line(own));
         assert!(a.distance(v(-0.009952, -0.0047919)) < 1e-9 && b.distance(v(0.0300575, -0.0047919)) < 1e-9, "the used line stays: {a} {b}");
         assert!(c.distance(v(0.0, -0.0197418)) < 1e-6 && d.distance(v(0.0211122, -0.0197418)) < 1e-6, "turned about its start: {c} {d}");
+    }
+
+    /// Live cn195-parallel-free-rev, -perpendicular-free-rev, cn163-parallel-order: a free line picked before a
+    /// Horizontal one turns to it (Parallel about its midpoint or its one held end, Perpendicular about where the lines
+    /// cross), its length kept; the Horizontal line stays.
+    #[test]
+    fn a_line_picked_before_a_horizontal_one_turns_to_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let line = |sk: &Sketch, l| match sk.curve(l) { Some(Curve2::Line { a, b }) => (a, b), _ => panic!("a line") };
+        for (c, held, from, to) in [
+            (ConstraintTool::Parallel, false, (mm(5.23, 10.05), mm(35.25, 25.2)), (mm(3.43, 17.62), mm(37.05, 17.62))),
+            (ConstraintTool::Perpendicular, false, (mm(15.15, 5.09), mm(35.25, 25.2)), (mm(0.28, 11.25), mm(0.28, 39.68))),
+            (ConstraintTool::Parallel, true, (mm(0.0, 10.05), mm(30.01, 25.2)), (mm(0.0, 10.05), mm(33.62, 10.05))),
+        ] {
+            let mut sk = Sketch::new();
+            let level = sk.add_line(mm(5.23, -9.78), mm(40.2, -9.78));
+            sk.add_constraint(ConstraintKind::Horizontal { a: level, b: None }).unwrap();
+            let own = sk.add_line(from.0, from.1);
+            if held {
+                let origin = origin_point(&mut sk);
+                let (start, _) = sk.endpoints(own).unwrap();
+                sk.add_constraint(ConstraintKind::Vertical { a: start, b: Some(origin) }).unwrap();
+            }
+            assert_eq!(apply_constraint(&mut sk, c, &[own, level]), Ok(1), "{c:?}");
+            assert!(solve_after_constraint(&mut sk, c, &[own, level]), "{c:?} solves");
+            let ((a, b), (p, q)) = (line(&sk, level), line(&sk, own));
+            assert!(a.distance(mm(5.23, -9.78)) < 1e-9 && b.distance(mm(40.2, -9.78)) < 1e-9, "{c:?}: the Horizontal line stays: {a} {b}");
+            assert!(p.distance(to.0) < 2e-5 && q.distance(to.1) < 2e-5, "{c:?} held {held}: turned to {p} {q}, live {} {}", to.0, to.1);
+        }
     }
 
     /// Live ui-parity used22-equal-to-used s21: Equal on an own line then a used one leaves the used line and grows the
@@ -16014,11 +16154,11 @@ mod tests {
             let (s, e) = sk.endpoints(a).unwrap();
             (sk.point(sk.entity(a).unwrap().center().unwrap()).unwrap(), sk.point(s).unwrap(), sk.point(e).unwrap())
         };
-        for c in [ConstraintTool::Concentric, ConstraintTool::Equal] {
+        for (c, arc_first) in [(ConstraintTool::Concentric, false), (ConstraintTool::Equal, false), (ConstraintTool::Equal, true)] {
             let mut sk = Sketch::new();
             let circle = sk.add_circle(mm(15.1451, 15.0074), 4.9566e-3);
             let arc = sk.add_arc(mm(60.1673, 4.7438), mm(70.2181, 10.0508), mm(50.1165, 10.0508));
-            run(&mut sk, c, &[circle, arc]);
+            run(&mut sk, c, &if arc_first { [arc, circle] } else { [circle, arc] });
             let (ctr, a, b) = arc_pts(&sk, arc);
             assert!(near(sk.point(sk.entity(circle).unwrap().center().unwrap()).unwrap(), 15.1451, 15.0074), "{c:?}: the circle stays");
             if c == ConstraintTool::Concentric {
@@ -16032,6 +16172,66 @@ mod tests {
         let pt = sk.add_point(mm(40.2033, 5.0943));
         run(&mut sk, ConstraintTool::Coincident, &[pt, ell]);
         assert!(near(sk.point(pt).unwrap(), 33.6966, 11.8521), "{}", sk.point(pt).unwrap() / 1e-3);
+        // Live cc192-tangent-line-arc: an arc ending on the Origin stays, the line picked first comes down to it.
+        let mut sk = Sketch::new();
+        let o = origin_point(&mut sk);
+        let line = sk.add_line(mm(0.0, 10.0508), mm(30.0148, 10.0508));
+        let arc = sk.add_arc(mm(10.0508, -5.0529), mm(20.1017, 0.0), mm(0.0, 0.0));
+        let ((l0, _), (a0, a1)) = (sk.endpoints(line).unwrap(), sk.endpoints(arc).unwrap());
+        for k in [ConstraintKind::Horizontal { a: line, b: None }, ConstraintKind::Vertical { a: l0, b: Some(o) }, ConstraintKind::Horizontal { a: a0, b: Some(o) }, ConstraintKind::Coincident { a: a1, b: o }] {
+            sk.add_constraint(k).unwrap();
+        }
+        run(&mut sk, ConstraintTool::Tangent, &[line, arc]);
+        let (ctr, a, _) = arc_pts(&sk, arc);
+        assert!(near(ctr, 10.0508, -5.0529) && near(a, 20.1017, 0.0), "the arc stays: {ctr} {a}");
+        assert!(near(sk.point(l0).unwrap(), 0.0, 6.1966), "the line comes down: {}", sk.point(l0).unwrap() / 1e-3);
+        // Live cn163-concentric-arc: an arc with level ends lands whole on the circle's centre.
+        let mut sk = Sketch::new();
+        let o = origin_point(&mut sk);
+        let circle = sk.add_circle(mm(0.0, 0.0), 10.1894e-3);
+        let arc = sk.add_arc(mm(30.1525, -5.0529), mm(40.2033, 0.0), mm(20.1017, 0.0));
+        let ((a0, a1), c0) = (sk.endpoints(arc).unwrap(), sk.entity(circle).unwrap().center().unwrap());
+        for k in [ConstraintKind::Coincident { a: c0, b: o }, ConstraintKind::Horizontal { a: a0, b: Some(o) }, ConstraintKind::Horizontal { a: a1, b: Some(a0) }] {
+            sk.add_constraint(k).unwrap();
+        }
+        run(&mut sk, ConstraintTool::Concentric, &[circle, arc]);
+        let (ctr, a, b) = arc_pts(&sk, arc);
+        assert!(near(ctr, 0.0, 0.0) && near(a, 11.2495, 0.0) && near(b, -11.2495, 0.0), "moved whole: {ctr} {a} {b}");
+        // Live cn163-midpoint-point-line: the point picked first goes to the line's middle.
+        let mut sk = Sketch::new();
+        let line = sk.add_line(mm(0.0, 0.0), mm(40.2033, 0.0));
+        let pt = sk.add_point(mm(10.1885, 15.0074));
+        run(&mut sk, ConstraintTool::Midpoint, &[pt, line]);
+        assert!(near(sk.point(pt).unwrap(), 20.1017, 0.0), "the point moves: {}", sk.point(pt).unwrap() / 1e-3);
+        // Live cn195-horizontal-points-rev, -vertical-points: the second point swings round the first.
+        for (c, a, b, want) in [(ConstraintTool::Horizontal, (20.1017, 18.0364), (-9.9131, 10.0508), (-10.9573, 18.0364)), (ConstraintTool::Vertical, (-9.9131, 10.0508), (20.1017, 18.0364), (-9.9131, 41.1098))] {
+            let mut sk = Sketch::new();
+            let (p, q) = (sk.add_point(mm(a.0, a.1)), sk.add_point(mm(b.0, b.1)));
+            run(&mut sk, c, &[p, q]);
+            assert!(near(sk.point(p).unwrap(), a.0, a.1) && near(sk.point(q).unwrap(), want.0, want.1), "{c:?}: {}", sk.point(q).unwrap() / 1e-3);
+        }
+        // Live cn195-tangent-circles-rev: the circle on the Origin stays, the free one picked first comes to it.
+        let mut sk = Sketch::new();
+        let o = origin_point(&mut sk);
+        let held = sk.add_circle(mm(0.0, 0.0), 10.1894e-3);
+        let free = sk.add_circle(mm(30.0148, 5.0943), 6.058e-3);
+        let c0 = sk.entity(held).unwrap().center().unwrap();
+        sk.add_constraint(ConstraintKind::Coincident { a: c0, b: o }).unwrap();
+        run(&mut sk, ConstraintTool::Tangent, &[free, held]);
+        let Some(Curve2::Circle { center, radius }) = sk.curve(free) else { panic!("the circle") };
+        assert!(near(center, 16.0184, 2.7187) && (radius - 6.058e-3).abs() < 1e-7, "comes over: {center} {radius}");
+        // Live cn163-sym-line-first: the line picked first, the last point is mirrored onto the other.
+        let mut sk = Sketch::new();
+        let axis = sk.add_line(mm(0.0, -9.7755), mm(0.0, 30.1525));
+        let (p, q) = (sk.add_point(mm(-9.9131, 5.0943)), sk.add_point(mm(15.1451, 10.0508)));
+        run(&mut sk, ConstraintTool::Symmetric, &[axis, p, q]);
+        assert!(near(sk.point(p).unwrap(), -9.9131, 5.0943) && near(sk.point(q).unwrap(), 9.9131, 5.0943), "the last moves: {}", sk.point(q).unwrap() / 1e-3);
+        // Live cc192-concentric-point-circle: the point picked first goes to the circle's centre.
+        let mut sk = Sketch::new();
+        let pt = sk.add_point(mm(30.0148, 30.1525));
+        let circle = sk.add_circle(mm(15.1451, 15.0074), 4.9566e-3);
+        run(&mut sk, ConstraintTool::Concentric, &[pt, circle]);
+        assert!(near(sk.point(pt).unwrap(), 15.1451, 15.0074), "the point moves: {}", sk.point(pt).unwrap() / 1e-3);
         let mut sk = Sketch::new();
         let arc = sk.add_arc(mm(60.1673, 4.7438), mm(70.2181, 10.0508), mm(50.1165, 10.0508));
         let pt = sk.add_point(mm(45.1599, 25.1959));
@@ -17956,6 +18156,34 @@ mod tests {
         assert_eq!(kinds, ["coincident", "horizontal", "horizontal", "vertical"]);
     }
 
+    /// Live sc149-ellarc-below: the minor click below, the end swept clockwise to the far side: the arc runs from the end
+    /// counter-clockwise to the minor point (params pi to 3pi/2).
+    #[test]
+    fn an_elliptical_arc_swept_clockwise_runs_the_short_way() {
+        let (mut ed, mut d) = editor(Tool::EllipticalArc);
+        for p in [v(0.0, 0.0), v(0.02, 0.0), v(0.0, -0.008), v(-0.02, 0.0)] {
+            click(&mut ed, &mut d, p);
+        }
+        let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::EllipticalArc).map(|e| e.id).expect("the arc");
+        let Some(Curve2::EllipticalArc { start_param, end_param, .. }) = d.sketch.curve(arc) else { panic!("its curve") };
+        assert!((start_param.rem_euclid(TAU) - PI).abs() < 1e-6 && (end_param - start_param - PI / 2.0).abs() < 1e-6, "{start_param} {end_param}");
+    }
+
+    /// Live of156-mirror-follow: dragging a mirrored circle's rim out resizes it and its mirror image.
+    #[test]
+    fn a_mirrored_circles_rim_drags_both() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let axis = d.sketch.add_line(mm(0.0, -9.7755), mm(0.0, 30.1525));
+        let a = d.sketch.add_circle(mm(15.1451, 10.0508), 4.9566e-3);
+        let b = d.sketch.add_circle(mm(-15.1451, 10.0508), 4.9566e-3);
+        d.sketch.add_constraint(ConstraintKind::Symmetric { a, b, axis }).unwrap();
+        d.sketch.solve();
+        drag(&mut ed, &mut d, mm(20.1017, 10.0508), mm(25.0, 10.0508));
+        let r = |e: EntityId| match d.sketch.curve(e) { Some(Curve2::Circle { radius, .. }) => radius / 1e-3, _ => 0.0 };
+        assert!((r(a) - 9.85).abs() < 0.1 && (r(b) - r(a)).abs() < 1e-6, "{} {}", r(a), r(b));
+    }
+
     #[test]
     fn elliptical_arc_four_clicks() {
         let (mut ed, mut d) = editor(Tool::EllipticalArc);
@@ -18138,10 +18366,10 @@ mod tests {
     }
 
     /// Live infer-arc-circle-1125 (0.293 mm a px): a circle's radius point at a line's end that is also its tangent
-    /// point stores COINCIDENT to the end and no TANGENT (the point wins); a centre-point arc's start straight above its
-    /// centre stores VERTICAL to it and its end at 180 degrees HORIZONTAL.
+    /// point stores COINCIDENT to the end and no TANGENT (the point wins). Live dt157-center-arc: a centre-point arc's
+    /// start straight above a free centre and its end at 180 degrees snap plumb and level but store nothing.
     #[test]
-    fn circle_and_centre_arc_snaps_store_as_live() {
+    fn circle_snaps_store_and_a_free_centre_arcs_snaps_do_not() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let (mut ed, mut d) = editor(Tool::Circle);
         ed.world_per_px = 0.293e-3;
@@ -18166,15 +18394,24 @@ mod tests {
         let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).map(|e| e.id).expect("the arc");
         let centre = d.sketch.entity(arc).unwrap().center().unwrap();
         let (s0, s1) = d.sketch.endpoints(arc).unwrap();
-        let with = |k: &ConstraintKind, horizontal: bool| match k {
-            ConstraintKind::Horizontal { a, b: Some(b) } if horizontal => Some((*a, *b)),
-            ConstraintKind::Vertical { a, b: Some(b) } if !horizontal => Some((*a, *b)),
-            _ => None,
-        };
+        let at = |p: EntityId| d.sketch.point(p).unwrap();
+        let (c, p0, p1) = (at(centre), at(s0), at(s1));
+        assert!((p0.x - c.x).abs() < 1e-9 && (p1.y - c.y).abs() < 1e-9, "start plumb, end level with the centre: {c:?} {p0:?} {p1:?}");
         let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
-        let pairs = |h: bool| kinds.iter().filter_map(|k| with(k, h)).filter(|(a, b)| *a == centre || *b == centre).map(|(a, b)| if a == centre { b } else { a }).collect::<Vec<_>>();
-        let (v_pts, h_pts) = (pairs(false), pairs(true));
-        assert!(v_pts.len() == 1 && h_pts.len() == 1 && v_pts[0] != h_pts[0] && [s0, s1].contains(&v_pts[0]) && [s0, s1].contains(&h_pts[0]), "start VERTICAL, end HORIZONTAL to the centre: {kinds:?}");
+        assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. })), "a free centre stores nothing (live dt157-center-arc): {kinds:?}");
+        // Live dt157-center-arc-below: the third click near the Origin's level stores nothing, the end stays on the circle.
+        let (mut ed, mut d) = editor(Tool::CenterArc);
+        ed.world_per_px = 0.293e-3;
+        for q in [mm(10.0, 10.0), mm(20.0, 10.0), mm(10.0, 0.1)] {
+            ed.pointer_move(&mut d, q, false, false);
+            click(&mut ed, &mut d, q);
+        }
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(kinds.is_empty(), "nothing stored: {kinds:?}");
+        let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).map(|e| e.id).expect("the arc");
+        let (c, (s0, s1)) = (d.sketch.point(d.sketch.entity(arc).unwrap().center().unwrap()).unwrap(), d.sketch.endpoints(arc).unwrap());
+        let r: Vec<f64> = [s0, s1].iter().map(|p| (d.sketch.point(*p).unwrap() - c).length()).collect();
+        assert!((r[0] - r[1]).abs() < 1e-9 && (c - mm(10.0, 10.0)).length() < 1e-9, "{c:?} {r:?}");
     }
 
     /// Live (sketch-mirror-preselected-batch): a left-to-right box over a line and a circle selects the two, not their

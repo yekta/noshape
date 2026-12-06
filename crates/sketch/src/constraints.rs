@@ -658,7 +658,14 @@ impl Sketch {
                         let pick = |t: f64| signed_line_dist(center + m * t.cos() + n * t.sin(), p, q).abs();
                         let t = if pick(t0) <= pick(t0 + PI) { t0 } else { t0 + PI };
                         aux.push(t);
-                    }
+                    } else if ka.is_circular() && kb.is_elliptical()
+                    && let (Some(c), Some(Curve2::Ellipse { center, major, minor } | Curve2::EllipticalArc { center, major, minor, .. })) =
+                        (self.center_pos(a), self.curve(b))
+                {
+                    // The contact starts where the line from the ellipse's centre to the circle's crosses it.
+                    let (u, d) = (major.normalize_or_zero(), c - center);
+                    aux.push((u.perp_dot(d) / minor).atan2(u.dot(d) / major.length()));
+                }
             }
             K::Normal { line, curve } => {
                 h.end_b = self.nearest_end(*curve, *line);

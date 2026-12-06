@@ -211,6 +211,9 @@ pub(crate) enum EqKind {
     EllipseTangent,
     /// Inputs c, mx, my, minor, t, l0, l1: E(t) on the line.
     EllipseOnLine,
+    /// Inputs c, mx, my, minor, t, q, then the radius (one value, or a centre and a rim point): q on the normal at
+    /// E(t) (`normal`), or q at the radius from E(t). A circle centred at q touches the ellipse at E(t).
+    EllipseCircle { normal: bool },
     /// Sum of oriented curvatures at a joint (G2), times `scale` (the square
     /// of a length of the geometry when it was built, so the residual is a
     /// length as the positions' are: in 1/length it was too small next to
@@ -547,6 +550,15 @@ fn kernel<T: Num>(kind: &EqKind, x: &[T]) -> T {
                 let d = l1.sub(l0);
                 d.cross(de) / (d.norm() * de.norm())
             }
+        }
+        EqKind::EllipseCircle { normal } => {
+            let (e, de) = ellipse_eval(x, x[5]);
+            let d = V2::at(x, 6).sub(e);
+            if *normal {
+                return d.dot(de) / de.norm();
+            }
+            let r = if x.len() > 9 { V2::at(x, 10).sub(V2::at(x, 8)).norm() } else { x[8] };
+            d.norm() - r
         }
         EqKind::Curvature { a, b, scale } => {
             let na = a.arity();
@@ -1634,6 +1646,19 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 let inp = cat(&[&e, &[t], &l]);
                 self.push(EqKind::EllipseOnLine, inp.clone());
                 self.push(EqKind::EllipseTangent, inp);
+                Ok(())
+            }
+            // Touching anywhere: the ellipse's parameter at the contact is the constraint's own (live
+            // cc192-tangent-ellipse-circle).
+            (x, k) if x.is_circular() && k.is_elliptical() => {
+                let (cc, e, t) = (self.center(a)?, self.ell(b)?, self.lk.aux(0));
+                let r = match self.radius(a)? {
+                    Rad::Param(r) => vec![r],
+                    Rad::Dist(p, q) => vec![p[0], p[1], q[0], q[1]],
+                };
+                let inp = cat(&[&e, &[t], &cc, &r]);
+                self.push(EqKind::EllipseCircle { normal: true }, inp.clone());
+                self.push(EqKind::EllipseCircle { normal: false }, inp);
                 Ok(())
             }
             _ => Err(format!("tangent not supported between {ka:?} and {kb:?}")),

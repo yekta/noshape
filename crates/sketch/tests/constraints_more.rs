@@ -888,3 +888,29 @@ fn a_polygons_seed_side_deleted_keeps_the_pattern() {
         assert!((c + DVec2::from_angle(angle).rotate(s - c) - i).length() < 1e-9, "{s} {i} {angle}");
     }
 }
+
+/// Live cc192-tangent-ellipse-circle: a circle straight above an ellipse made Tangent to it drops onto its top, the
+/// ellipse and the radius kept; an arc inside an ellipse touches it from within.
+#[test]
+fn a_circle_tangent_to_an_ellipse_touches_it() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let mut sk = Sketch::new();
+    let e = sk.add_ellipse(mm(20.1, 15.0), mm(15.15, 0.0), 7.16e-3);
+    let c = sk.add_circle(mm(20.1, 40.07), 4.96e-3);
+    let before = solved(&mut sk).dof.unwrap();
+    sk.add_constraint(ConstraintKind::Tangent { a: c, b: e }).unwrap();
+    let r = solved(&mut sk);
+    assert_eq!(r.dof, Some(before - 1));
+    let Some(Curve2::Circle { center, radius }) = sk.curve(c) else { panic!("the circle") };
+    let Some(Curve2::Ellipse { center: ec, major, minor }) = sk.curve(e) else { panic!("the ellipse") };
+    eprintln!("circle {center:?} r {radius} ellipse {ec:?} {major:?} {minor}");
+    assert!((center.x - ec.x).abs() < 1e-7 && (center.y - (ec.y + minor + radius)).abs() < 1e-7, "on the top: {center:?} {ec:?}");
+    let mut sk = Sketch::new();
+    let e = sk.add_ellipse(mm(0.0, 0.0), mm(20.0, 0.0), 10e-3);
+    let a = sk.add_arc(mm(8.0, 2.0), mm(12.0, 2.0), mm(8.0, 6.0));
+    sk.add_constraint(ConstraintKind::Tangent { a: e, b: a }).unwrap();
+    solved(&mut sk);
+    let Some(Curve2::Arc { center, radius, .. }) = sk.curve(a) else { panic!("the arc") };
+    let near = sk.curve(e).unwrap().closest(center).1;
+    assert!(((near - center).length() - radius).abs() < 1e-9 && center.length() < 15e-3, "touches from within: {center:?} {radius}");
+}
