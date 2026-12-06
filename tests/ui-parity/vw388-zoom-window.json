@@ -1,0 +1,82 @@
+{
+ "name": "vw388-zoom-window",
+ "about": "block (40x30x10): menu \u203a Zoom to window, then a left drag around the block's top-left quarter: the camera. Live: Zoom to window arms without changing the camera. A left drag from the block's corner (0,0,10) to the top face centre zooms there, with the target at (8.2,10.2,8.2) mm and the direction unchanged.",
+ "area": "view",
+ "source": "live: view navigation, batch 388, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Zoom to window"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "armed"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     0,
+     0,
+     10
+    ]
+   },
+   "to": {
+    "world": [
+     20,
+     15,
+     10
+    ]
+   },
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "zoomed"
+  }
+ ]
+}

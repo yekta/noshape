@@ -1,0 +1,60 @@
+{
+ "name": "vw388-zoom-selection",
+ "about": "block (40x30x10): select the top face, then the menu: does Zoom to selection appear?; click it: the camera. Live: With the top face selected, Zoom to selection in the camera menu centres on it, with the target at (19.0,16.8,8.8) mm, the direction unchanged and the face still selected.",
+ "area": "view",
+ "source": "live: view navigation, batch 388, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Zoom to selection"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "zoomed"
+  }
+ ]
+}

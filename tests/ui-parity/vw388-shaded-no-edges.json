@@ -1,0 +1,119 @@
+{
+ "name": "vw388-shaded-no-edges",
+ "about": "block (40x30x10): menu \u203a Shaded with edges \u25b8 Shaded without edges: the picture (edges gone); the menu row now; restore Shaded with edges. Live: Shaded with edges \u25b8 Shaded without edges removes the block's black edges and only those pixels change. Choosing Shaded with edges again restores the picture pixel for pixel.",
+ "area": "view",
+ "source": "live: view navigation, batch 388, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Shaded with edges"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Shaded without edges"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "no-edges"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu-after"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Shaded without edges"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Shaded with edges"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "restored"
+  }
+ ]
+}

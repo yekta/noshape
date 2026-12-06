@@ -1,0 +1,107 @@
+{
+ "name": "vw388-perspective",
+ "about": "block (40x30x10): menu \u203a Perspective view: camera.orthographic false, the picture; wheel in at the top face \u00d73 in perspective; menu \u203a Perspective view again (restore): orthographic. Live: Perspective view sets camera.orthographic false; the direction, up and target don't change. Three wheel steps in at the top face move the target toward the pointer (0,0,0 \u2192 4.3,3.9,2.1 mm). Perspective view again returns to orthographic with that target kept.",
+ "area": "view",
+ "source": "live: view navigation, batch 388, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Perspective view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "persp"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": -120,
+   "times": 3
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "persp-zoom"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Camera and render options"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Perspective view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "ortho"
+  }
+ ]
+}
