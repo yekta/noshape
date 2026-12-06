@@ -1,0 +1,88 @@
+{
+ "name": "dr359-auto-advance",
+ "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): click the top face, then the right face without clicking a field: does focus move to Entities to draft after the Neutral plane is filled, or does the right face replace the plane?. Live: once Neutral plane takes the top face, focus moves on to Entities to draft (empty, red). The right face clicked next goes into Entities to draft; the Neutral plane is not replaced.",
+ "area": "part-studio",
+ "source": "live: depth batch 359 (Draft), 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Draft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "plane"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "second"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ],
+ "remembered": {
+  "draft": {
+   "angle:Degree": {
+    "angle": "6 deg"
+   }
+  }
+ }
+}

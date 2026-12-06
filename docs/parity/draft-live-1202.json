@@ -1,5 +1,5 @@
 {
- "source": "live batch 99 (standing approval: Draft)",
+ "source": "live batch 99 (standing approval: Draft); live depth batch 359 (picks twice, auto-advance, preselect, drag, undo, Escape, re-edit, edge as neutral, hover, tab switch)",
  "start": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10), the front face (20, 0, 5), the right face (40, 15, 5); edges bottom front (20, 0, 0), top front (20, 0, 10); Top in the feature list.",
  "note": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10), the front face (20, 0, 5), the right face (40, 15, 5); edges bottom front (20, 0, 0), top front (20, 0, 10); Top in the feature list. Draft remembers its Draft angle (the last ✓'s) but not its tab: before the batch it opened at 6 deg (the default second angle reads 3 deg); after a ✓ at 5 deg on the Neutral plane tab it opened at 5 deg, after a ✓ on the Parting line tab it opened on Neutral plane. Every take opened at 6 deg except as noted; restored to 6 deg after dr99-angle (a ✓ at 6 deg, then a peek at 6 deg).",
  "takes": {
@@ -2812,6 +2812,42 @@
      "errors": {}
     }
    ]
+  },
+  "dr359-face-twice": {
+   "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): Neutral plane the top face, Entities to draft the front face, then the front face again: removed on the second click?. Live: clicking the front face a second time removes it: Entities to draft goes back to empty and turns red (error); Neutral plane keeps the top face."
+  },
+  "dr359-auto-advance": {
+   "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): click the top face, then the right face without clicking a field: does focus move to Entities to draft after the Neutral plane is filled, or does the right face replace the plane?. Live: once Neutral plane takes the top face, focus moves on to Entities to draft (empty, red). The right face clicked next goes into Entities to draft; the Neutral plane is not replaced."
+  },
+  "dr359-preselect-face": {
+   "about": "block, f: the front face selected first, then Draft: which field takes it (Neutral plane or Entities to draft)?. Live: the preselected front face goes into Neutral plane, not Entities to draft. Entities to draft is empty and red, and Draft 1 is in error."
+  },
+  "dr359-preselect-two": {
+   "about": "block, f: the top face then Shift the front face selected, then Draft: where do the two faces go?. Live: with the top and front faces preselected, Neutral plane takes one face (Face of Extrude 1) and Entities to draft stays empty and red: the second face is not used. Draft 1 is in error."
+  },
+  "dr359-drag-face": {
+   "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): Neutral plane the top face, Entities the front face; then drag from the front face's middle 60 px up, held, then released: does an angle manipulator follow (the Draft angle while held and after)?. Live: a drag from the drafted front face, held and released, changes nothing: Draft angle stays 6 deg, with no manipulator."
+  },
+  "dr359-undo-in-dialog": {
+   "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): Neutral plane the top face, Entities the front and right faces, then Ctrl+Z inside the dialog: the right face removed, or the dialog closed?. Live: Ctrl+Z inside the dialog removes the last pick (Entities to draft goes from 2 faces to 1); the dialog stays open."
+  },
+  "dr359-escape-preview": {
+   "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): Neutral plane the top face, Entities the front face (preview), then Escape: no Draft feature, the part as before?. Live: Escape with a filled dialog closes it: no Draft feature, Part 1 as before."
+  },
+  "dr359-reedit-add": {
+   "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): top face / front face, ✓; re-edit Draft 1, Entities to draft, add the right face, ✓: both faces drafted?. Live: Draft 1 regenerates OK. On re-edit, Entities to draft shows the front face; the right face is added (2 chips), and after ✓ Draft 1 is OK."
+  },
+  "dr359-edge-neutral": {
+   "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): click the top front edge (20, 0, 10) with Neutral plane focused: taken or refused? then Entities the front face. Live: clicking the top front edge with Neutral plane focused fills it with a Face of Extrude 1, not the edge: the face beside the edge is taken. The front face then goes into Entities to draft."
+  },
+  "dr359-hover-entities": {
+   "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): Neutral plane the top face, Entities to draft focused, the pointer resting on the front face 1.5 s (the hover look, a preview?), then on the right face. Live: resting the pointer on the front face, then the right face, with Entities to draft focused adds nothing (the field stays empty and red)."
+  },
+  "dr359-pl-edge-twice": {
+   "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): Parting line tab, Pull direction the top face, Parting edges the bottom front edge, then that edge again: removed?. Live: Parting line tab: a second click on the bottom front edge removes it from Parting edges (empty, red); Pull direction keeps the top face."
+  },
+  "dr359-tab-switch": {
+   "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): Neutral plane the top face, Entities the front face, then the Parting line tab, then back to Neutral plane: are the picks kept on each tab?. Live: the Parting line tab has its own fields: Pull direction (empty, red), Parting edges (empty), One sided. Back on Neutral plane, the top face and front face are still filled."
   }
  }
 }

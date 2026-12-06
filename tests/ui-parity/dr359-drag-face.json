@@ -1,0 +1,133 @@
+{
+ "name": "dr359-drag-face",
+ "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): Neutral plane the top face, Entities the front face; then drag from the front face's middle 60 px up, held, then released: does an angle manipulator follow (the Draft angle while held and after)?. Live: a drag from the drafted front face, held and released, changes nothing: Draft angle stays 6 deg, with no manipulator.",
+ "area": "part-studio",
+ "source": "live: depth batch 359 (Draft), 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Draft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Entities to draft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "filled"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -60
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ],
+ "remembered": {
+  "draft": {
+   "angle:Degree": {
+    "angle": "6 deg"
+   }
+  }
+ }
+}

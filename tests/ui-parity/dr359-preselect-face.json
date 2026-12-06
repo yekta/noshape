@@ -1,0 +1,69 @@
+{
+ "name": "dr359-preselect-face",
+ "about": "block, f: the front face selected first, then Draft: which field takes it (Neutral plane or Entities to draft)?. Live: the preselected front face goes into Neutral plane, not Entities to draft. Entities to draft is empty and red, and Draft 1 is in error.",
+ "area": "part-studio",
+ "source": "live: depth batch 359 (Draft), 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Draft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ],
+ "remembered": {
+  "draft": {
+   "angle:Degree": {
+    "angle": "6 deg"
+   }
+  }
+ }
+}

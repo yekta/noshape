@@ -1,0 +1,85 @@
+{
+ "name": "dr359-preselect-two",
+ "about": "block, f: the top face then Shift the front face selected, then Draft: where do the two faces go?. Live: with the top and front faces preselected, Neutral plane takes one face (Face of Extrude 1) and Entities to draft stays empty and red: the second face is not used. Draft 1 is in error.",
+ "area": "part-studio",
+ "source": "live: depth batch 359 (Draft), 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Draft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ],
+ "remembered": {
+  "draft": {
+   "angle:Degree": {
+    "angle": "6 deg"
+   }
+  }
+ }
+}
