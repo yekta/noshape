@@ -36,6 +36,8 @@ pub enum MateDialogEvent {
     ConfigureParam(&'static str),
     /// A checkbox was clicked: it keeps the keyboard focus (live asm-slider-limits).
     CheckboxFocused(&'static str),
+    /// A chip's × leaves its box the keyboard (live asm371-chip-x-repick s8).
+    FieldFocused,
     Cancel,
 }
 
@@ -1101,6 +1103,7 @@ impl MateDialog {
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     this.clear_slot(field, cx);
+                                    cx.emit(MateDialogEvent::FieldFocused);
                                 })),
                         )
                     })

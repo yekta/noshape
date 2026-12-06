@@ -1002,6 +1002,8 @@ impl PartStudioView {
             .map(|r| &r.1)
             .into_iter()
             .chain(self.folder_prompt.as_ref().map(|f| &f.0))
+            // A folder's name being edited (live fl364-folder-rename s11).
+            .chain(self.folder_renaming.as_ref().map(|r| &r.1))
             .chain(self.ui.part_renaming.as_ref().map(|r| &r.1))
             .chain(self.ui.dg_renaming.as_ref().map(|r| &r.1))
             .chain(self.named_views.as_ref().map(|n| &n.0))

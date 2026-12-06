@@ -2789,6 +2789,10 @@ impl AssemblyView {
             MateDialogEvent::HoverField => this.refresh_scene(false, cx),
             MateDialogEvent::ConfigureParam(param) => this.configure_mate_param(param, cx),
             MateDialogEvent::CheckboxFocused(label) => this.ui.checkbox_focus = Some(label),
+            MateDialogEvent::FieldFocused => {
+                this.ui.checkbox_focus = None;
+                this.ui.mate_field_focus = true;
+            }
             MateDialogEvent::Solve => {
                 if let Some(s) = &mut this.mate {
                     s.solve_all = true;

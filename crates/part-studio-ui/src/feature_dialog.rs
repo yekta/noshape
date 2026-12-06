@@ -1845,6 +1845,16 @@ impl FeatureDialog {
         failing || self.ref_missing(r)
     }
 
+    /// A query field at fault: named by the error, or holding an entry the failure blames (live msr391-torus s3,
+    /// er391-fail-edit-fix s3: a fillet too big for its one edge).
+    pub(crate) fn query_field_error(&self, id: &str, refs: &[Reference]) -> Option<String> {
+        self.field_error(id).or_else(|| {
+            let (FeatureStatus::Error, msg) = self.status.as_ref()? else { return None };
+            let blamed = !self.invalid_input && self.feature.type_id != "sketch" && refs.iter().any(|r| self.blamed.contains(r) && !matches!(r, Reference::SketchRegion { .. }));
+            blamed.then(|| msg.clone())
+        })
+    }
+
     pub(crate) fn ref_missing(&self, r: &Reference) -> bool {
         let own = matches!(r, Reference::MateConnector { feature, .. } if self.feature.sub_features.iter().any(|s| s.id == *feature));
         !own && (self.missing)(r)
@@ -3964,10 +3974,10 @@ impl FeatureDialog {
                 let empty = refs.is_empty();
                 // Live (dialogs/*-error): a field the error points at is
                 // pink with a red border; hovering it shows the message.
-                let error = if active || cs_open { None } else { self.field_error(s.id) };
+                let error = if active || cs_open { None } else { self.query_field_error(s.id, &refs) };
                 // The active box stays blue, but its hover still says what is wrong (live errors-1123 */empty: "Select
                 // face or sketch region to extrude.").
-                let tip_error = if cs_open { None } else { self.field_error(s.id) };
+                let tip_error = if cs_open { None } else { self.query_field_error(s.id, &refs) };
                 let caption = div()
                     .px(px(6.))
                     // Live (dom/dialog-extrude-new): the empty field is 26 px
