@@ -1,0 +1,110 @@
+{
+ "name": "mp410-face-tab",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): Mass properties with nothing selected, the Face tab clicked: its fields; the top face (20,15,10) clicked: area, centroid, units; the right face (40,15,5) clicked: totals; Escape. Live: the Face tab shows Faces to measure, Mate connector for reference frame, Show calculation variance, Surface area, Perimeter, Area moment of inertia (mm\u2074) Lxx Lxy Lyx Lyy, and Polar moment of inertia (mm\u2074) Lzz. The top face (40x30) gives area 1200 mm\u00b2, perimeter 140 mm, Lxx 90000, Lyy 160000, Lzz 250000 (about the face's centroid). Adding the right face (not coplanar) blanks every value; both faces are listed as 'Face of Extrude 1'.",
+ "area": "part-studio",
+ "source": "live: Mass and section properties, batch 410, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Mass properties"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "face-tab"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "one-face"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "two-faces"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

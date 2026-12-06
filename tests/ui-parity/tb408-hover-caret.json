@@ -1,0 +1,38 @@
+{
+ "name": "tb408-hover-caret",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): hover the Fillet dropdown caret 1500 ms without a click: does the dropdown open on hover?; then hover the Fillet tool itself. Live: hovering the Fillet caret for 1.5 s does not open the dropdown, and neither does hovering the Fillet tool: the list opens only on a click.",
+ "area": "part-studio",
+ "source": "live: Part Studio toolbar, batch 408, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     436,
+     58
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "caret-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     411,
+     58
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "tool-hover"
+  }
+ ]
+}

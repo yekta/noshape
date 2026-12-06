@@ -1,0 +1,44 @@
+{
+ "name": "tt409-sketch-tool",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): hover the Sketch tool 3.5 s: the tooltip sampler log (ms after the pointer left empty space ~600 ms before the hover; 20 ms samples): when it shows, when it expands, its text and look; then the pointer moves away and when it hides. Live: 'Create new sketch (shift+s)' (156x26 px) shows shortly after the pointer arrives (about 0.1 s in the tt411 retakes); 2.1 s later it expands to 400x70 px with 'A sketch is the basis for all parts. Select a plane, planar face, or mate connector on which to create a new sketch.' The expanded box is drawn at y 23, over the toolbar rather than below it. It hides when the pointer leaves (about 0.13 s in the tt411 retakes).",
+ "area": "part-studio",
+ "source": "live: tooltips, batch 409, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     155,
+     58
+    ]
+   },
+   "ms": 3500
+  },
+  {
+   "do": "shot",
+   "name": "tip"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 1500
+  }
+ ]
+}

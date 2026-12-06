@@ -1,0 +1,30 @@
+{
+ "name": "tb408-sketch-row",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): the Sketch 1 row selected: toolbar tools. Live: with the Sketch 1 row selected, the toolbar is unchanged: only Undo and Redo are disabled.",
+ "area": "part-studio",
+ "source": "live: Part Studio toolbar, batch 408, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "sketch-row"
+  }
+ ]
+}

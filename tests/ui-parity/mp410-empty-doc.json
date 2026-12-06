@@ -1,0 +1,42 @@
+{
+ "name": "mp410-empty-doc",
+ "about": "empty document: Mass properties: the panel with no parts; Escape. Live: in an empty document the panel opens the same, with Part and Face tabs, an empty Parts to measure and all values blank.",
+ "area": "part-studio",
+ "source": "live: Mass and section properties, batch 410, 2026-12-06",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Mass properties"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
