@@ -1,23 +1,23 @@
 {
  "scenario": "dg393-drag-header",
- "recorded": "2026-12-06T12:43:58.385Z",
+ "recorded": "2026-12-06T20:06:42.373Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   992
+   1079
   ],
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "808c4c69f1271b3573215da6",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "28b19534737bec7cd9008a1c",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -87,9 +87,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 460.686,
+   "width_mm": 419.494,
    "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "mmPerPixel": 0.250744,
    "orthographic": true
   },
   "measure": null
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 30282,
-   "tmove": 30346,
+   "ti": 26350,
+   "tmove": 26403,
    "moves": 1,
-   "tdown": 30677,
+   "tdown": 26714,
    "at": [
     411,
     58
@@ -116,258 +116,6 @@
     410.515625,
     58
    ],
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to fillet",
-     "dialog": "Fillet"
-    },
-    "dialog": {
-     "title": "Fillet",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Edge",
-       "selected": true
-      },
-      {
-       "label": "Full round",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Entities to fillet",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Tangent propagation",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Measurement",
-       "kind": "enum",
-       "text": "Radius",
-       "state": "ok"
-      },
-      {
-       "label": "Control",
-       "kind": "enum",
-       "text": "Distance",
-       "state": "ok"
-      },
-      {
-       "label": "Radius",
-       "kind": "number",
-       "text": "3 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Asymmetric",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Partial fillet",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Variable fillet",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Allow edge overflow",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Smooth fillet corners",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "disabled"
-    },
-    "dialogs": [
-     {
-      "title": "Fillet",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Edge",
-        "selected": true
-       },
-       {
-        "label": "Full round",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Entities to fillet",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Tangent propagation",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       },
-       {
-        "label": "Measurement",
-        "kind": "enum",
-        "text": "Radius",
-        "state": "ok"
-       },
-       {
-        "label": "Control",
-        "kind": "enum",
-        "text": "Distance",
-        "state": "ok"
-       },
-       {
-        "label": "Radius",
-        "kind": "number",
-        "text": "3 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Asymmetric",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Partial fillet",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Variable fillet",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Allow edge overflow",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       },
-       {
-        "label": "Smooth fillet corners",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "disabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 32930,
-   "te": 32930
-  },
-  {
-   "step": 2,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 1500
-   },
-   "ok": true,
-   "ti": 32930,
    "state": {
     "focus": {
      "kind": "field",
@@ -418,7 +166,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -500,7 +248,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -610,15 +358,276 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 37006,
-   "te": 37006
+   "t": 29337,
+   "te": 29338
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 29338,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Entities to fillet",
+     "dialog": "Fillet 1"
+    },
+    "dialog": {
+     "title": "Fillet 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Edge",
+       "selected": true
+      },
+      {
+       "label": "Full round",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Entities to fillet",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Measurement",
+       "kind": "enum",
+       "text": "Radius",
+       "state": "ok"
+      },
+      {
+       "label": "Control",
+       "kind": "enum",
+       "text": "Distance",
+       "state": "ok"
+      },
+      {
+       "label": "Radius",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Fillet 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Edge",
+        "selected": true
+       },
+       {
+        "label": "Full round",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Entities to fillet",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Measurement",
+        "kind": "enum",
+        "text": "Radius",
+        "state": "ok"
+       },
+       {
+        "label": "Control",
+        "kind": "enum",
+        "text": "Distance",
+        "state": "ok"
+       },
+       {
+        "label": "Radius",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 32940,
+   "te": 32940
   },
   {
    "step": 3,
@@ -633,20 +642,20 @@
     }
    },
    "ok": true,
-   "ti": 37006,
-   "tmove": 37118,
+   "ti": 32940,
+   "tmove": 32998,
    "moves": 1,
    "hover": [
     "JHV"
    ],
-   "tdown": 38714,
+   "tdown": 34438,
    "at": [
-    1145,
-    506
+    1152,
+    548
    ],
    "atExact": [
-    1145.4001500855486,
-    505.70763489509716
+    1151.5765756582832,
+    547.902402655626
    ],
    "state": {
     "focus": {
@@ -697,7 +706,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -781,7 +790,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -897,15 +906,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 41194,
-   "te": 41194
+   "t": 36631,
+   "te": 36631
   },
   {
    "step": 4,
@@ -915,7 +924,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 41194,
+   "ti": 36631,
    "state": {
     "focus": {
      "kind": "none"
@@ -965,7 +974,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1049,7 +1058,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1165,15 +1174,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 44307,
-   "te": 44307
+   "t": 39654,
+   "te": 39655
   },
   {
    "step": 5,
@@ -1183,7 +1192,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 44307,
+   "ti": 39655,
    "state": {
     "focus": {
      "kind": "none"
@@ -1233,7 +1242,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1317,7 +1326,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1433,15 +1442,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 47229,
-   "te": 47229,
+   "t": 42499,
+   "te": 42500,
    "liveRead": [
     {
      "read": "dlgrect",
@@ -1566,13 +1575,13 @@
        {
         "t": "Parts (1)",
         "cls": "ns-list-item-not-selectable os-parts-headi",
-        "y": 652,
+        "y": 709,
         "icons": []
        },
        {
         "t": "Part 1",
         "cls": "related-highlight",
-        "y": 678,
+        "y": 735,
         "icons": []
        }
       ],
@@ -1590,7 +1599,7 @@
     "name": "before"
    },
    "ok": true,
-   "ti": 51015,
+   "ti": 46231,
    "shot": "/root/live-scratch/uipshots/dg393-drag-header-before.png",
    "state": {
     "focus": {
@@ -1641,7 +1650,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1725,7 +1734,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1841,15 +1850,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 53201,
-   "te": 53201
+   "t": 48357,
+   "te": 48357
   },
   {
    "step": 7,
@@ -1870,7 +1879,7 @@
     "moves": 15
    },
    "ok": true,
-   "ti": 53201,
+   "ti": 48357,
    "dragPx": [
     [
      330,
@@ -1881,10 +1890,10 @@
      243
     ]
    ],
-   "tmove": 53243,
+   "tmove": 48387,
    "moves": 16,
-   "tdown": 53599,
-   "tup": 55990,
+   "tdown": 48740,
+   "tup": 51025,
    "state": {
     "focus": {
      "kind": "none"
@@ -1934,7 +1943,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2018,7 +2027,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2134,15 +2143,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 58001,
-   "te": 58001
+   "t": 52937,
+   "te": 52937
   },
   {
    "step": 8,
@@ -2152,7 +2161,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 58001,
+   "ti": 52937,
    "state": {
     "focus": {
      "kind": "none"
@@ -2202,7 +2211,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2286,7 +2295,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2402,15 +2411,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 61158,
-   "te": 61158
+   "t": 55973,
+   "te": 55973
   },
   {
    "step": 9,
@@ -2420,7 +2429,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 61158,
+   "ti": 55973,
    "state": {
     "focus": {
      "kind": "none"
@@ -2470,7 +2479,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2554,7 +2563,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2670,15 +2679,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 64039,
-   "te": 64039,
+   "t": 58812,
+   "te": 58812,
    "liveRead": [
     {
      "read": "dlgrect",
@@ -2803,13 +2812,13 @@
        {
         "t": "Parts (1)",
         "cls": "ns-list-item-not-selectable os-parts-headi",
-        "y": 652,
+        "y": 709,
         "icons": []
        },
        {
         "t": "Part 1",
         "cls": "related-highlight",
-        "y": 678,
+        "y": 735,
         "icons": []
        }
       ],
@@ -2827,7 +2836,7 @@
     "name": "dragged"
    },
    "ok": true,
-   "ti": 67913,
+   "ti": 62506,
    "shot": "/root/live-scratch/uipshots/dg393-drag-header-dragged.png",
    "state": {
     "focus": {
@@ -2878,7 +2887,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2962,7 +2971,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -3078,15 +3087,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 70122,
-   "te": 70122
+   "t": 64550,
+   "te": 64550
   },
   {
    "step": 11,
@@ -3097,10 +3106,10 @@
     }
    },
    "ok": true,
-   "ti": 70122,
-   "tmove": 70161,
+   "ti": 64550,
+   "tmove": 64599,
    "moves": 1,
-   "tdown": 70450,
+   "tdown": 64889,
    "at": [
     752,
     243
@@ -3177,15 +3186,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 72691,
-   "te": 72691
+   "t": 66891,
+   "te": 66891
   },
   {
    "step": 12,
@@ -3195,7 +3204,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 72691,
+   "ti": 66891,
    "state": {
     "focus": {
      "kind": "none"
@@ -3264,15 +3273,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 76325,
-   "te": 76325
+   "t": 70563,
+   "te": 70563
   },
   {
    "step": 13,
@@ -3283,10 +3292,10 @@
     }
    },
    "ok": true,
-   "ti": 76325,
-   "tmove": 76380,
+   "ti": 70563,
+   "tmove": 70605,
    "moves": 1,
-   "tdown": 76687,
+   "tdown": 70910,
    "at": [
     411,
     58
@@ -3345,7 +3354,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -3427,7 +3436,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -3537,15 +3546,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 79054,
-   "te": 79054
+   "t": 72879,
+   "te": 72879
   },
   {
    "step": 14,
@@ -3555,7 +3564,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 79054,
+   "ti": 72879,
    "state": {
     "focus": {
      "kind": "field",
@@ -3606,7 +3615,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -3688,7 +3697,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -3798,15 +3807,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 82392,
-   "te": 82392
+   "t": 76210,
+   "te": 76210
   },
   {
    "step": 15,
@@ -3821,20 +3830,20 @@
     }
    },
    "ok": true,
-   "ti": 82392,
-   "tmove": 82431,
+   "ti": 76210,
+   "tmove": 76242,
    "moves": 1,
    "hover": [
     "JHV"
    ],
-   "tdown": 83770,
+   "tdown": 77567,
    "at": [
-    1145,
-    506
+    1152,
+    548
    ],
    "atExact": [
-    1145.4001500855486,
-    505.70763489509716
+    1151.5765756582832,
+    547.902402655626
    ],
    "state": {
     "focus": {
@@ -3885,7 +3894,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -3969,7 +3978,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -4085,15 +4094,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 85752,
-   "te": 85752
+   "t": 79622,
+   "te": 79622
   },
   {
    "step": 16,
@@ -4103,7 +4112,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 85752,
+   "ti": 79622,
    "state": {
     "focus": {
      "kind": "none"
@@ -4153,7 +4162,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -4237,7 +4246,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -4353,15 +4362,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 88795,
-   "te": 88795
+   "t": 82631,
+   "te": 82631
   },
   {
    "step": 17,
@@ -4371,7 +4380,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 88796,
+   "ti": 82631,
    "state": {
     "focus": {
      "kind": "none"
@@ -4421,7 +4430,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -4505,7 +4514,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -4621,15 +4630,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 91659,
-   "te": 91659,
+   "t": 85471,
+   "te": 85471,
    "liveRead": [
     {
      "read": "dlgrect",
@@ -4754,13 +4763,13 @@
        {
         "t": "Parts (1)",
         "cls": "ns-list-item-not-selectable os-parts-headi",
-        "y": 652,
+        "y": 709,
         "icons": []
        },
        {
         "t": "Part 1",
         "cls": "related-highlight",
-        "y": 678,
+        "y": 735,
         "icons": []
        }
       ],
@@ -4778,7 +4787,7 @@
     "name": "reopened"
    },
    "ok": true,
-   "ti": 95434,
+   "ti": 89314,
    "shot": "/root/live-scratch/uipshots/dg393-drag-header-reopened.png",
    "state": {
     "focus": {
@@ -4829,7 +4838,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -4913,7 +4922,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -5029,15 +5038,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 97733,
-   "te": 97733
+   "t": 91408,
+   "te": 91408
   },
   {
    "step": 19,
@@ -5058,7 +5067,7 @@
     "moves": 15
    },
    "ok": true,
-   "ti": 97733,
+   "ti": 91408,
    "dragPx": [
     [
      630,
@@ -5069,10 +5078,10 @@
      93
     ]
    ],
-   "tmove": 97778,
+   "tmove": 91434,
    "moves": 16,
-   "tdown": 98186,
-   "tup": 100588,
+   "tdown": 91790,
+   "tup": 93992,
    "state": {
     "focus": {
      "kind": "none"
@@ -5122,7 +5131,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -5206,7 +5215,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -5322,15 +5331,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 102633,
-   "te": 102633
+   "t": 95949,
+   "te": 95949
   },
   {
    "step": 20,
@@ -5340,7 +5349,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 102633,
+   "ti": 95949,
    "state": {
     "focus": {
      "kind": "none"
@@ -5390,7 +5399,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -5474,7 +5483,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -5590,15 +5599,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 105724,
-   "te": 105724
+   "t": 98992,
+   "te": 98992
   },
   {
    "step": 21,
@@ -5608,7 +5617,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 105724,
+   "ti": 98992,
    "state": {
     "focus": {
      "kind": "none"
@@ -5658,7 +5667,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -5742,7 +5751,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -5858,15 +5867,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 108595,
-   "te": 108595,
+   "t": 101826,
+   "te": 101826,
    "liveRead": [
     {
      "read": "dlgrect",
@@ -5991,13 +6000,13 @@
        {
         "t": "Parts (1)",
         "cls": "ns-list-item-not-selectable os-parts-headi",
-        "y": 652,
+        "y": 709,
         "icons": []
        },
        {
         "t": "Part 1",
         "cls": "related-highlight",
-        "y": 678,
+        "y": 735,
         "icons": []
        }
       ],
@@ -6015,7 +6024,7 @@
     "name": "back"
    },
    "ok": true,
-   "ti": 112313,
+   "ti": 105477,
    "shot": "/root/live-scratch/uipshots/dg393-drag-header-back.png",
    "state": {
     "focus": {
@@ -6066,7 +6075,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -6150,7 +6159,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -6266,15 +6275,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 114398,
-   "te": 114398
+   "t": 107539,
+   "te": 107539
   },
   {
    "step": 23,
@@ -6285,10 +6294,10 @@
     }
    },
    "ok": true,
-   "ti": 114398,
-   "tmove": 114450,
+   "ti": 107539,
+   "tmove": 107586,
    "moves": 1,
-   "tdown": 114772,
+   "tdown": 107905,
    "at": [
     452,
     93
@@ -6365,15 +6374,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 116815,
-   "te": 116815
+   "t": 109917,
+   "te": 109917
   },
   {
    "step": 24,
@@ -6383,7 +6392,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 116816,
+   "ti": 109917,
    "state": {
     "focus": {
      "kind": "none"
@@ -6452,16 +6461,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 120480,
-   "te": 120480
+   "t": 113551,
+   "te": 113551
   }
  ],
- "t0_epoch_ms": 1796561008243
+ "t0_epoch_ms": 1796587576122
 }

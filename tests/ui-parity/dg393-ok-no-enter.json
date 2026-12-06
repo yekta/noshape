@@ -100,6 +100,17 @@
   {
    "do": "shot",
    "name": "ok2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
   }
  ]
 }
