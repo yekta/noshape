@@ -1,5 +1,5 @@
 {
- "source": "live 2026-12-03 23:14-23:27 UTC, depth batch 137 (Configurations); start block",
+ "source": "live 2026-12-03 23:14-23:27 UTC, depth batch 137 (Configurations); start block; live batch 366/368 (input undo, cell Escape and Tab, delete the active row, row undo)",
  "takes": {
   "cf137-cell-negative": "List input (Default, Large), Extrude 1 Depth configured; Large:Depth typed -5: accepted (no invalid style). Large picked: Extrude 1 OK, the part 5 mm thick (6000 mm\u00b3): the negative depth extrudes the other way.",
   "cf137-cell-zero": "Large:Depth typed 0: the cell is not marked invalid. Large picked: Extrude 1 errors and Part 1 is gone (the Mass properties part click finds nothing).",
@@ -11,6 +11,11 @@
   "cf137-undo-cell": "Large:Depth 20, Extrude 1 clicked, mod+z: Redo becomes available (the cell edit is undone).",
   "cf137-switch-dialog-open": "Large:Depth 20, Extrude 1 open (Depth 10 mm), Large picked in the selector: the open dialog's Depth turns 20 mm; Escape; the part is 20 mm (24000 mm\u00b3).",
   "cf137-row-name-empty": "Large's Name cell cleared, Enter: the name comes back as Large.",
-  "cf137-duplicate-row-values": "Large:Depth 20, row Large's Duplicate row: a row Copy of Large is added below it."
+  "cf137-duplicate-row-values": "Large:Depth 20, row Large's Duplicate row: a row Copy of Large is added below it.",
+  "cv366-cfg-cell-escape": "with Extrude 1 Depth configured (columns Extrude 1 / Depth; rows Default 10 mm, Large 10 mm), 20 typed into Large:Depth then Escape reverts the cell to 10 mm; the cell stays selected (the table cell at 1348, 288 has focus); Part 1 unchanged.",
+  "cv366-cfg-cell-tab": "12 typed into Default:Depth then Tab keeps it (Default 12 mm, Large 10 mm); focus moves to the next table cell (rect 1208, 288, 140 x 34).",
+  "cv366-cfg-delete-active-row": "Large:Depth 20 entered; Large picked as the active configuration. Deleting the Large row from its menu leaves only Default (10 mm), so Default becomes the active configuration; focus drops to the page body. Part 1 stays listed throughout.",
+  "cv366-cfg-input-undo": "Add configuration input gives the table Configuration (the input's name) with one row Default and the 'No features are configured' hint; focus goes to an empty text input in the table (rect 1208, 254, 139 x 33). Ctrl+Z with that focus removes nothing: the input and its Default row stay, undo stays enabled and redo greyed out; Ctrl+Y changes nothing either.",
+  "cv366-cfg-name-cell-undo": "a row Large added (the next empty row cell selected); Ctrl+Z does not remove the row: the table still lists Default and Large, undo stays enabled and redo greyed out."
  }
 }

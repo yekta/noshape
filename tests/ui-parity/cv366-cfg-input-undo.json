@@ -1,0 +1,62 @@
+{
+ "name": "cv366-cfg-input-undo",
+ "about": "block, Configuration panel, Add configuration input: then Ctrl+Z: the input removed (panel empty)? Ctrl+Y (the configuration table and the focused element read before each shot). Live: Add configuration input gives the table Configuration (the input's name) with one row Default and the 'No features are configured' hint; focus goes to an empty text input in the table (rect 1208, 254, 139 x 33). Ctrl+Z with that focus removes nothing: the input and its Default row stay, undo stays enabled and redo greyed out; Ctrl+Y changes nothing either.",
+ "area": "part-studio",
+ "source": "live: configurations and variables batch 366, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "added"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "redo"
+  }
+ ]
+}

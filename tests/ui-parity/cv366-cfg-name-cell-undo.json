@@ -1,0 +1,68 @@
+{
+ "name": "cv366-cfg-name-cell-undo",
+ "about": "block, Configuration panel, Add configuration input: a row Large, then Ctrl+Z: the row removed or only its name? (the configuration table and the focused element read before each shot). Live: a row Large added (the next empty row cell selected); Ctrl+Z does not remove the row: the table still lists Default and Large, undo stays enabled and redo greyed out.",
+ "area": "part-studio",
+ "source": "live: configurations and variables batch 366, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_cell": ":Name"
+   }
+  },
+  {
+   "do": "type",
+   "text": "Large"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "row"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}

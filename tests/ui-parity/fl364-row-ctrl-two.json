@@ -1,0 +1,51 @@
+{
+ "name": "fl364-row-ctrl-two",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): click the Sketch 2 row, Ctrl+click the Extrude 3 row: two rows selected, not a range? (any menu opened is dumped). Live: Ctrl+click on the Extrude 3 row does not add it: it opens the context menu of the current selection (Sketch 2's: Add selection to folder\u2026 | Hide other sketches, Hide all sketches, Section view\u2026, Suppress, Dynamic suppression \u25b8 | Clear selection | Edit sketch appearance\u2026, Add appearance to feature\u2026 | Delete); the selection stays Sketch 2 alone (1).",
+ "area": "part-studio",
+ "source": "live: feature list batch 364, 2026-12-06",
+ "start": "spline-parts",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 3"
+   },
+   "mods": "mod"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ]
+}
