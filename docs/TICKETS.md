@@ -4,6 +4,16 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-06 03:5x: network drive check of the 05:00 cut (6c11ff727f vs 0.4.86, compat/6c11ff72.txt)
+
+- [ ] P2 **NETSTORE-SECOND-OPENER-SSHFS (core)** (qa netstore.py on a real user-space fuse.sshfs mount, vibex9; 2ec7414931 +
+  410286ba59): one CLI process opens ns-net.noshape on the share and edits it; a second CLI process on the same machine and mount
+  then opens it too, where 2ec7414931 says a second opener is told "This document is open on another computer.". The other 6 steps
+  pass (open, no -wal/-shm on the share, edit kept, journal DELETE there and WAL locally, the release opens the edited file). Not a
+  regression: 0.4.86 has no network-drive handling. Possibly sshfs not passing the exclusive lock through, or 410286ba59's unlocked
+  read ("shown, never written back") meaning a read-only second opener: core to rule which. Known fail in the cut check until then
+  (lead 12-06). Rerun: `bash /root/qa-scratch/bin/netstore.sh 0.4.86` (COMPAT_HOST=vibex9).
+
 ## qa 12-05 23:5x: depth run-1246 (qa-depq, 347 takes on green 7b7330000: live's Show constraints re-takes + batches 159-200; suites/uipdepq-1204/run-1246): 234/347 scenarios, 13209/14270 states
 
 Take, first differing step, live / ours. `python3 /root/qa-scratch/bin/uipwhy.py <run> <take>` gives the actions before it.
