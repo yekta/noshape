@@ -1,0 +1,99 @@
+{
+ "name": "cp415-feature-keys-same",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): Extrude 1 row clicked, Ctrl+C; pointer over the list, Ctrl+V: rows; then empty graphics clicked, Ctrl+V: rows. Live: Ctrl+C on the selected Extrude 1 row, then Ctrl+V over the list and again over the graphics, pastes nothing. The rows stay Sketch 1, Extrude 1.",
+ "area": "part-studio",
+ "source": "live: copy and paste, batch 415, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "mod+c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "mod+v"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "paste-list"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     80,
+     80,
+     0
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     80,
+     80,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "mod+v"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "paste-graphics"
+  }
+ ]
+}

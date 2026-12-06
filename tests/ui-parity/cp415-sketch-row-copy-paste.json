@@ -1,0 +1,106 @@
+{
+ "name": "cp415-sketch-row-copy-paste",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): Sketch 1 row \u203a Copy sketch; Front plane row \u203a Paste sketch: new row, selection after the paste, graphics; Escape. Live: Sketch 1 \u203a Copy sketch, then Front \u203a Paste sketch adds 'Sketch 2'. All 4 of its entities stay selected (status bar 'Length 140.000 mm'), and Escape does not clear them.",
+ "area": "part-studio",
+ "source": "live: copy and paste, batch 415, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 1"
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Copy sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Front"
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "front-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Paste sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "pasted"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

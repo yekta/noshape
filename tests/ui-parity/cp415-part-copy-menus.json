@@ -1,0 +1,135 @@
+{
+ "name": "cp415-part-copy-menus",
+ "about": "doc-tabs: Part Studio 1's Part 1 row right-click: the menu; 'Copy Part 1'; Part Studio 2: right-click the Top plane row, then the empty graphics: the menus (Paste part?). Live: the part row menu has 'Copy Part 1'. After it, Part Studio 2's Top plane menu has no paste row (Rename, New sketch\u2026, Offset plane\u2026, \u2026). The empty-graphics menu is Show all, Select, Zoom to fit, Isometric.",
+ "area": "part-studio",
+ "source": "live: copy and paste, batch 415, 2026-12-06",
+ "start": "doc-tabs",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "part-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Copy Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Top"
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "top-menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     80,
+     80,
+     0
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "world": [
+     80,
+     80,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "graphics-menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
