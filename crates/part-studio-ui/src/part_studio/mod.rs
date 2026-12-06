@@ -7424,6 +7424,7 @@ impl PartStudioView {
         let used_sketches: Vec<(FeatureId, String)> = self.studio(cx).filter(|_| !tag).map(|s| edit_sketches(&s.features, f)).unwrap_or_default();
         let linked_doc = noshape_ops::workspace_update::linked_feature(&f.type_id).map(|(x, _)| x.path);
         let linked_outdated = self.ui.outdated_linked.contains(&id);
+        let library_link = library_link(f);
         let feature_name = f.name.clone();
         // A Variable's row has no Rename nor Zoom to selection (live var-delete-used-variable s11), a Delete part's no Zoom
         // to selection (live dp59-suppress s8).
@@ -7755,6 +7756,17 @@ impl PartStudioView {
             }
             m = dynamic(m.item(suppress), window, cx);
             m = configure(m, window, cx);
+            // A profile from a library (live cl218-suppress-frame s15): Update linked document… off, the library being
+            // current; Open linked document opens a user library's document, a built-in profile's has none.
+            if let Some(path) = library_link.clone() {
+                m = m.item(crate::os_menu::OsMenuItem::new("Update linked document…".to_string()).disabled(true));
+                m = match path {
+                    Some(path) => m.item(item("Open linked document", Box::new(move |this, _, cx| {
+                        let _ = crate::part_studio_hooks::open_document_window(path.clone(), this.gpu.clone(), cx);
+                    }))),
+                    None => m.item(crate::os_menu::OsMenuItem::new("Open linked document".to_string()).disabled(true)),
+                };
+            }
             if let Some((tab, name)) = derived_source.clone() {
                 m = m.separator().item(item(&format!("Switch to {name}"), Box::new(move |_, _, cx| cx.emit(PartStudioEvent::ActivateTab(tab)))).icon_name("part-studio"));
             }
@@ -9356,6 +9368,21 @@ pub fn typed_name(f: &noshape_model::partstudio::Feature) -> String {
 }
 
 /// Whether a name gets its feature type in brackets (see [`typed_name`]).
+/// A feature taking standard content from a library: `Some(None)` for a built-in one (no document), `Some(path)` for
+/// a document of the user's frame profiles library.
+fn library_link(f: &Feature) -> Option<Option<std::path::PathBuf>> {
+    if f.type_id != "frame" {
+        return None;
+    }
+    let value = f.params.text("profileSketch");
+    let base = value.split_once('\t').map_or(value, |(b, _)| b);
+    if base.starts_with("frame-library:") {
+        return Some(None);
+    }
+    let lib = noshape_ops::forms_library::last(noshape_ops::forms_library::Kind::Frames)?;
+    lib.find(base).map(|(doc, _)| Some(doc.path.clone()))
+}
+
 fn needs_type_tag(name: &str, type_name: &str) -> bool {
     !type_name.is_empty() && !format!(" {} ", name.to_lowercase()).contains(&type_name.to_lowercase())
 }

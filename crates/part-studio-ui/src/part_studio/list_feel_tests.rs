@@ -2273,3 +2273,27 @@ fn a_cut_lists_row_menu_has_no_zoom_or_appearance(cx: &mut TestAppContext) {
     let want = ["Rename", "Edit…", "Add selection to folder…", "Suppress", "Dynamic suppression", "Show dependencies…", "Delete"];
     assert_eq!(l.menu(cx), want.map(String::from).to_vec(), "Cut list 1's menu");
 }
+
+/// A Frame of a built-in profile: Update linked document… and Open linked document after Dynamic suppression, both
+/// off, the library having no document and being current (live cl218-suppress-frame s15; Add comment is cloud).
+#[gpui::test]
+fn a_library_frames_row_menu_has_its_linked_document_rows_off(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[0, 0], [80, 0]] }, { "line": [[0, 40], [60, 40]] }] },
+        { "type": "frame", "name": "Frame 1", "params": { "selections": ["Sketch 1 edges"] } },
+        { "type": "cutlist", "name": "Cut list 1", "params": { "selectAllFrames": true } }
+    ] });
+    let (window, view) = part_studio_from(cx, "list-frame-linked-menu", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).has_frames());
+    draw(cx, window);
+    let l = List { window, view };
+    l.right_click(cx, "feature:Frame 1");
+    let want = ["Rename", "Edit…", "Edit Sketch 1…", "Show dimensions", "Add selection to folder…", "Suppress", "Dynamic suppression",
+        "Update linked document…", "Open linked document", "Zoom to selection", "Show dependencies…", "Roll to here",
+        "Add appearance to feature…", "Delete"];
+    assert_eq!(l.menu(cx), want.map(String::from).to_vec(), "Frame 1's menu");
+    let enabled = |label: &str| cx.update(|cx| crate::os_menu::open_menu(cx).and_then(|m| m.read(cx).enabled(label)));
+    assert_eq!(enabled("Update linked document…"), Some(false));
+    assert_eq!(enabled("Open linked document"), Some(false));
+    assert_eq!(enabled("Suppress"), Some(true));
+}
