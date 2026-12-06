@@ -26,6 +26,17 @@
    "name": "panel"
   },
   {
+   "do": "click",
+   "on": {
+    "button": "Show changes:Main"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
    "do": "wait",
    "until": "ms",
    "ms": 1500

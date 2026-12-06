@@ -1,23 +1,23 @@
 {
  "scenario": "ver381-entry-menu",
- "recorded": "2026-12-06T08:12:43.698Z",
+ "recorded": "2026-12-06T18:25:36.237Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   992
+   1079
   ],
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "78788013d90c415d6d580e5e",
-  "workspace": "08e3ede1b46c28b8670e178e",
-  "element": "2da6334120e79cfcee1bb9f5",
+  "document": "72eef1873cef61b23839707f",
+  "workspace": "4043411ab5be2c2397b499cc",
+  "element": "aae9e5f012682564eb42f4b9",
   "start": "doc-versions",
-  "startElement": "2da6334120e79cfcee1bb9f5",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "aae9e5f012682564eb42f4b9",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -106,9 +106,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 460.686,
+   "width_mm": 419.494,
    "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "mmPerPixel": 0.250744,
    "orthographic": true
   },
   "measure": null,
@@ -146,10 +146,10 @@
     }
    },
    "ok": true,
-   "ti": 22840,
-   "tmove": 22912,
+   "ti": 22730,
+   "tmove": 22819,
    "moves": 1,
-   "tdown": 23233,
+   "tdown": 23156,
    "at": [
     20,
     57
@@ -245,9 +245,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 323.961,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -291,8 +291,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 25616,
-   "te": 25617
+   "t": 25336,
+   "te": 25336
   },
   {
    "step": 2,
@@ -302,7 +302,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 25617,
+   "ti": 25336,
    "state": {
     "focus": {
      "kind": "none"
@@ -390,9 +390,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 323.961,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -436,29 +436,30 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 30134,
-   "te": 30134,
-   "liveRead": [
-    {
-     "read": "showch-main",
-     "result": {
-      "x": 246.1328125,
-      "y": 223.5,
-      "tag": "SPAN",
-      "cls": "n-changes"
-     }
-    }
-   ]
+   "t": 29753,
+   "te": 29753
   },
   {
    "step": 3,
    "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 1500
+    "do": "click",
+    "on": {
+     "button": "Show changes:Main"
+    }
    },
    "ok": true,
-   "ti": 34923,
+   "ti": 29753,
+   "tmove": 29800,
+   "moves": 1,
+   "tdown": 30145,
+   "at": [
+    246,
+    224
+   ],
+   "atExact": [
+    246.1328125,
+    223.5
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -546,9 +547,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 323.961,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -602,18 +603,18 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 38269,
-   "te": 38269
+   "t": 32008,
+   "te": 32008
   },
   {
    "step": 4,
    "do": {
     "do": "wait",
     "until": "ms",
-    "ms": 1200
+    "ms": 1500
    },
    "ok": true,
-   "ti": 38269,
+   "ti": 32008,
    "state": {
     "focus": {
      "kind": "none"
@@ -701,9 +702,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 323.961,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -757,16 +758,171 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 41479,
-   "te": 41479,
+   "t": 35375,
+   "te": 35375
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 35375,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 323.961,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": true
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Extrude 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Sketch 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 38417,
+   "te": 38417,
    "liveRead": [
     {
      "read": "ws",
      "result": {
       "url": {
        "wvm": "w",
-       "id": "08e3ede1b46c28b8670e178e",
-       "e": "2da6334120e79cfcee1bb9f5"
+       "id": "4043411ab5be2c2397b499cc",
+       "e": "aae9e5f012682564eb42f4b9"
       },
       "configuration": null,
       "ui": {
@@ -781,7 +937,7 @@
         ]
        ],
        "nav": [
-        "live2 uip doc-versions 2026-12-06T08:12:07 Main 0 0 0",
+        "live2 uip doc-versions 2026-12-06T18:24:59 Main 0 0 0",
         "Main"
        ],
        "viewOnly": []
@@ -849,7 +1005,7 @@
       "rows": [
        {
         "cls": "selected ng-star-inserted",
-        "text": "Main 2 changes Loopelf Loopelf 8:12 AM Today",
+        "text": "Main 2 changes Loopelf Loopelf 6:25 PM Today",
         "y": 187,
         "h": 50
        },
@@ -879,13 +1035,13 @@
        },
        {
         "cls": "ng-star-inserted",
-        "text": "V1 Show changes\u2026 Loopelf Loopelf 8:12 AM Today",
+        "text": "V1 Show changes\u2026 Loopelf Loopelf 6:25 PM Today",
         "y": 299,
         "h": 50
        },
        {
         "cls": "ng-star-inserted",
-        "text": "Start Loopelf Loopelf 8:12 AM Today",
+        "text": "Start Loopelf Loopelf 6:25 PM Today",
         "y": 349,
         "h": 50
        }
@@ -899,11 +1055,11 @@
       "panels": [
        {
         "cls": "panel-content-pane",
-        "text": "Versions and history Name Modified Main 2 changes Loopelf Loopelf 8:12 AM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 8:12 AM Today Start Loopelf Loopelf 8:12 AM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version Right-click on a row to perform actions"
+        "text": "Versions and history Name Modified Main 2 changes Loopelf Loopelf 6:25 PM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 6:25 PM Today Start Loopelf Loopelf 6:25 PM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version Right-click on a row to perform actions"
        },
        {
         "cls": "document-panel model-flyout-versions-history",
-        "text": "Versions and history Name Modified Main 2 changes Loopelf Loopelf 8:12 AM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 8:12 AM Today Start Loopelf Loopelf 8:12 AM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version Right-click on a row to perform actions"
+        "text": "Versions and history Name Modified Main 2 changes Loopelf Loopelf 6:25 PM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 6:25 PM Today Start Loopelf Loopelf 6:25 PM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version Right-click on a row to perform actions"
        },
        {
         "cls": "document-panel-header",
@@ -915,7 +1071,7 @@
        },
        {
         "cls": "document-panel-main-content",
-        "text": "Name Modified Main 2 changes Loopelf Loopelf 8:12 AM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 8:12 AM Today Start Loopelf Loopelf 8:12 AM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version"
+        "text": "Name Modified Main 2 changes Loopelf Loopelf 6:25 PM Today Part Studio 1 :: Add feature : Extrude 2 Part Studio 1 :: Add feature : Sketch 2 V1 Show changes\u2026 Loopelf Loopelf 6:25 PM Today Start Loopelf Loopelf 6:25 PM Today Workspace Version Change Release candidate Release Contains obsoletion Automatic version"
        },
        {
         "cls": "document-panel-footer",
@@ -935,13 +1091,13 @@
    ]
   },
   {
-   "step": 5,
+   "step": 6,
    "do": {
     "do": "shot",
     "name": "changes"
    },
    "ok": true,
-   "ti": 48636,
+   "ti": 45205,
    "shot": "/root/live-scratch/uipshots/ver381-entry-menu-changes.png",
    "state": {
     "focus": {
@@ -1030,9 +1186,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 323.961,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -1086,8 +1242,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 51011,
-   "te": 51011,
+   "t": 47309,
+   "te": 47309,
    "liveRead": [
     {
      "read": "deep",
@@ -1108,7 +1264,7 @@
       },
       {
        "cls": "document-panel model-flyout-versions-history",
-       "text": "Versions and history | Name | Modified | Main |  2 changes | Loopelf Loopelf | 8:12 AM Today | Part Studio 1 :: Add feature : Extrude 2 | Part Studio 1 :: Add feature : Sketch 2 | V1 |  Show changes\u2026 | Loopelf Loopelf | 8:12 AM Today | Start | Loopelf Loopelf | 8:12 AM Today | Workspace | Version | Change | Release candidate | Release | Contains obsoletion | Automatic version | Right-click on a row to perform actions",
+       "text": "Versions and history | Name | Modified | Main |  2 changes | Loopelf Loopelf | 6:25 PM Today | Part Studio 1 :: Add feature : Extrude 2 | Part Studio 1 :: Add feature : Sketch 2 | V1 |  Show changes\u2026 | Loopelf Loopelf | 6:25 PM Today | Start | Loopelf Loopelf | 6:25 PM Today | Workspace | Version | Change | Release candidate | Release | Contains obsoletion | Automatic version | Right-click on a row to perform actions",
        "inputs": [
         {
          "l": "Search history",
@@ -1125,46 +1281,30 @@
        "buttons": []
       }
      ]
-    },
-    {
-     "read": "after-main1-r",
-     "result": {
-      "x": 160,
-      "y": 237.5,
-      "text": "",
-      "cls": "os-flex-table-row separator ng-star-inserted",
-      "n": 7
-     }
-    },
-    {
-     "read": "menu2",
-     "result": {
-      "cls": "dropdown-menu list-no-icons osx-context-menu",
-      "rect": [
-       160,
-       237,
-       194,
-       118
-      ],
-      "items": [
-       "Open",
-       "Open in new browser tab",
-       "Copy link",
-       "Compare"
-      ]
-     }
     }
    ]
   },
   {
-   "step": 6,
+   "step": 7,
    "do": {
-    "do": "shot",
-    "name": "menu"
+    "do": "rclick",
+    "on": {
+     "history_row": "Part Studio 1 :: Add feature : Extrude 2"
+    }
    },
    "ok": true,
-   "ti": 59494,
-   "shot": "/root/live-scratch/uipshots/ver381-entry-menu-menu.png",
+   "ti": 49299,
+   "tmove": 49331,
+   "moves": 1,
+   "tdown": 49687,
+   "at": [
+    70,
+    253
+   ],
+   "atExact": [
+    70,
+    253
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -1178,7 +1318,9 @@
       "Open",
       "Open in new browser tab",
       "Copy link",
-      "Compare"
+      "Compare",
+      "View in repair",
+      "Create version here\u2026"
      ],
      "highlighted": null,
      "disabled": []
@@ -1262,9 +1404,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 323.961,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -1318,26 +1460,215 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 61591,
-   "te": 61591
+   "t": 51657,
+   "te": 51657,
+   "liveRead": [
+    {
+     "read": "menu2",
+     "result": {
+      "cls": "dropdown-menu list-no-icons osx-context-menu",
+      "rect": [
+       70,
+       253,
+       194,
+       172
+      ],
+      "items": [
+       "Open",
+       "Open in new browser tab",
+       "Copy link",
+       "Compare",
+       "View in repair",
+       "Create version here\u2026"
+      ]
+     }
+    }
+   ]
   },
   {
-   "step": 7,
+   "step": 8,
+   "do": {
+    "do": "shot",
+    "name": "menu"
+   },
+   "ok": true,
+   "ti": 53535,
+   "shot": "/root/live-scratch/uipshots/ver381-entry-menu-menu.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Open",
+      "Open in new browser tab",
+      "Copy link",
+      "Compare",
+      "View in repair",
+      "Create version here\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 323.961,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": [
+      {
+       "name": "Main",
+       "kind": "workspace",
+       "selected": true
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Extrude 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "Part Studio 1 :: Add feature : Sketch 2",
+       "kind": "change",
+       "selected": false
+      },
+      {
+       "name": "V1",
+       "kind": "version",
+       "selected": false
+      },
+      {
+       "name": "Start",
+       "kind": "start",
+       "selected": false
+      }
+     ],
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": "Versions and history",
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 55613,
+   "te": 55613
+  },
+  {
+   "step": 9,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 61591,
+   "ti": 55613,
    "pointer": {
     "at": [
-     160,
-     237
+     70,
+     253
     ],
     "hover": [],
     "element": "div.angular-bootstrap-contextmenu.dropdown"
    },
-   "tdown": 61597,
+   "tdown": 55617,
    "state": {
     "focus": {
      "kind": "none"
@@ -1425,9 +1756,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 323.961,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -1481,18 +1812,18 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 65018,
-   "te": 65018
+   "t": 59011,
+   "te": 59011
   },
   {
-   "step": 8,
+   "step": 10,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 800
    },
    "ok": true,
-   "ti": 65018,
+   "ti": 59011,
    "state": {
     "focus": {
      "kind": "none"
@@ -1580,9 +1911,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 323.961,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -1636,9 +1967,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 67645,
-   "te": 67645
+   "t": 61680,
+   "te": 61680
   }
  ],
- "t0_epoch_ms": 1796544741015
+ "t0_epoch_ms": 1796581513743
 }

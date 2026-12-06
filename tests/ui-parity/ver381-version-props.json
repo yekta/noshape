@@ -1,6 +1,6 @@
 {
  "name": "ver381-version-props",
- "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): V1 row \u203a Properties\u2026: the dialog's fields (name, description, ...); Cancel. Live: V1 \u203a Properties\u2026 opens a 'Properties' dialog titled V1 / Version with Name * (V1), Description, Category and an Onshape Version field, and the buttons Apply, Save, Close (no Cancel).",
+ "about": "doc-versions (block; V1; then Sketch 2 + Extrude 2 pin in Main): V1 row \u203a Properties\u2026: the dialog's fields (name, description, ...); Cancel. Live: V1 \u203a Properties\u2026 (V1's menu: Open, Open in new browser tab, Branch to create workspace\u2026, Copy link, Compare, View in repair, Restore to Main\u2026, Properties\u2026, Publish FeatureScript\u2026) opens a 'Properties' dialog titled V1 / Version with Name * (V1), Description, Category and an Onshape Version field, and the buttons Apply, Save, Close (no Cancel). Close shuts it.",
  "area": "documents",
  "source": "live: versions and history part 2 / import, batch 381, 2026-12-06",
  "start": "doc-versions",
@@ -50,7 +50,7 @@
   {
    "do": "click",
    "on": {
-    "button": "modal-cancel"
+    "button": "Close"
    }
   },
   {
