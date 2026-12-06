@@ -2355,7 +2355,8 @@ impl PartStudioView {
     }
 
     /// A shown sketch's curve under the pointer on the open feature's own preview, for a field that takes it (live
-    /// lf115-path-sections s18: Loft's Path takes Sketch 4's line through the loft's preview).
+    /// lf115-path-sections s18: Loft's Path takes Sketch 4's line through the loft's preview), or holds it (live
+    /// bs208-reedit-swap s19: a reopened Boundary surface's U profile clicked on its preview's edge unpicks it).
     fn before_sketch_curve_under(&self, position: glam::DVec2, cx: &App) -> Option<scene_builder::PickTarget> {
         let dialog = self.edit.as_ref()?.dialog.read(cx);
         let (_, filter, _) = dialog.active_filter()?;
@@ -2365,7 +2366,7 @@ impl PartStudioView {
         for sk in self.display.sketches.iter().filter(|s| !s.hidden && !s.on_flat && s.feature != dialog.feature.id) {
             for c in sk.curves.iter().filter(|c| !c.handle && !c.external) {
                 let r = Reference::SketchEntity { sketch: sk.feature, entity: c.entity };
-                if !kind_matches(PickKind::SketchCurve, &r, filter) || dialog.selected_refs().contains(&r) {
+                if !kind_matches(PickKind::SketchCurve, &r, filter) {
                     continue;
                 }
                 for w in c.points.windows(2) {

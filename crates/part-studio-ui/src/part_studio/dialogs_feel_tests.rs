@@ -2582,6 +2582,33 @@ fn a_click_through_the_preview_takes_the_plane_behind_unless_the_model_is_in_fro
     assert_eq!((open, behind_the_block), (Some(Reference::Plane(DatumPlane::Right)), None));
 }
 
+/// Live bs208-reedit-swap s19: a Boundary surface's U profile clicked again where its preview's edge lies over it
+/// unpicks it (the sketch line under the pointer, though the dialog holds it).
+#[gpui::test]
+fn a_held_sketch_line_under_the_preview_is_clicked_off(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "dlg-bsurf-held-curve", Some(starts["curves"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.sketches.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("boundarySurface", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    draw(cx, window);
+    let (line, mid) = cx.update(|cx| {
+        let v = view.read(cx);
+        let sk = v.display.sketches.iter().find(|s| !s.hidden && s.curves.iter().any(|c| !c.handle && !c.external)).expect("a shown sketch line");
+        let c = sk.curves.iter().find(|c| !c.handle && !c.external).unwrap();
+        let (a, b) = (c.points[0], c.points[c.points.len() - 1]);
+        let mid = glam::DVec3::new(f64::from(a[0] + b[0]), f64::from(a[1] + b[1]), f64::from(a[2] + b[2])) * 0.5;
+        (Reference::SketchEntity { sketch: sk.feature, entity: c.entity }, mid)
+    });
+    let at = cx.update(|cx| view.read(cx).viewport.read(cx).project(mid)).expect("on screen");
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Boundary surface dialog").dialog.clone());
+    let under = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).before_sketch_curve_under(at, cx).map(|t| t.reference));
+    let free = under(cx);
+    cx.update(|cx| dialog.update(cx, |d, cx| { d.add_pick(line.clone(), cx); }));
+    let held = under(cx);
+    assert_eq!((free, held), (Some(line.clone()), Some(line)));
+}
+
 #[gpui::test]
 fn a_part_mirror_leaves_a_preselected_origin_out(cx: &mut TestAppContext) {
     use noshape_model::reference::DatumPlane;
