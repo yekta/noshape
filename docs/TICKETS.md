@@ -43,14 +43,6 @@ Drawings and Variable Studio go to psui while studios is parked.
   related false/true; Tag's context menu row 3: tg216-delete, tg219-rename, -suppress s18 "Hide"/"Suppress"; tg219-presel-part s5 focus
   "Part to add"/"Part to remove"; tg216-form-mc s16 dialog ok/error). core 12-06: tg216-form-mc fixed in queued 86305a7c (a field
   taking only mate connectors makes one inside the feature from a pick, chip "Mate connector"), to verify once it lands.
-- [ ] P2 **WRAP-212 (core)** (wr212-target-top s16 field[1] items 0/1; wr212-ushift-5, -vshift-5 s19 dialog fields 11/5).
-  core 12-06: wr212-target-top fixed in 07fd7061 (queued; Wrap's Target takes a cylinder or cone only), to verify once it lands;
-  wr212-ushift-5, -vshift-5 were a take artefact (live's step 18 clicked the Position group open in a hidden read): the takes now click it
-  (qa, queued).
-- [ ] P2 **TAG-216-219 (psui; tg216-form-mc to core)** (feature list after a Tag: tg216-frame-texts s23, tg219-frame-reedit-escape
-  s17, -reedit-sketch-off s18 Sketch 1 row hidden true/false; tg216-form-remove-same s12, tg219-switch-purpose s11, -two-tags s25 a row
-  related false/true; Tag's context menu row 3: tg216-delete, tg219-rename, -suppress s18 "Hide"/"Suppress"; tg219-presel-part s5 focus
-  "Part to add"/"Part to remove"; tg216-form-mc s16 dialog ok/error).
 - [ ] P2 **VARIABLE-STUDIO-UNDO-214 (psui)** (vi214-edit-reference, -move-down, -moveup-undo, -table-menu-two, -table-rename,
   -undo-remove s8: after the Variable Studio edit live's undo is enabled, ours not; vi214-tab-delete-confirm s22 Extrude 1 row
   error/ok after the Variable Studio tab is deleted).
@@ -129,7 +121,7 @@ cf137 Configurations 6/11, rc138 Routing curve 9/12, cell139 Table cells 5/12, c
 - [ ] P3 **CONFIG-FOCUS (psui)** (cf137-cell-text, -cell-zero s27, -row-name-empty s20, -switch-dialog-open s26, -unconfigure s30): focus after the configuration panel edits differs (none / other / field). fa143-hex-invalid, -r-abc s9: live puts the old value back into the focused field ("9DCFED", "157"), ours leaves it empty; fa143-r-neg s5 focus none in live.
 - [ ] P3 **VARIABLE-STUDIO-INSERT (psui)** (vi145-tab-delete s21: deleting a used Variable Studio tab opens live's "Delete tabs" modal; ours none. vi145-vs-insert-twice s11: the Insert dialog's second checkbox is unticked in live, ticked in ours.)
 - [x] re-taken, to verify (live 3624afed; qa-retake56 re-queues it) P3 **TAKES-VI145-VARIABLES (live)** (vi145-ps-cancel-depth, -ps-depth-then-remove, -ps-insert-undo, -ps-shadow, -ps-shadow-moveup, -vs-chain s3-19): live's state has no "variables" while the Part Studio's Variable table is open (null at every step); ours lists it: read the table, or drop the key.
-- [ ] P3 **SPLIT-SWEEP (psui / core)** (sp147-presel s3: a face click before Split selects 1 in live, 0 in ours: psui; passes 12-05 12:37, 19/19 on vibex8. sw148-add s12: Sweep Add that changes nothing gives live's "Boolean resulted in no geometry change…" message; ours none: core.)
+- [ ] P3 **SPLIT-SWEEP (psui / core)** (sp147-presel s3: a face click before Split selects 1 in live, 0 in ours: psui; passes 12-05 12:37, 19/19 on vibex8. sw148-add s12: Sweep Add that changes nothing gives live's "Boolean resulted in no geometry change…" message; ours none: core. core 12-06: sw148-add matches on green 1405fd72 (21/21 states, run.py), nothing left.)
 
 ## qa 12-04 19:5x: depth 127-136 first run (qa-dep127, 116 takes: 75 on green b62cac9d2, 41 on f30205eec; suites/uipdep127-1204): 65/116 scenarios, 2438/2987 states
 ma127 Material 10/12, bo128 Boolean 3/12, lp129 Linear pattern 12/13, tg130 Tag 6/11, rv131 Revolve 10/12, mf132 Move face 10/12, rp133 Replicate 1/12, pl134 Planar 5/6, sl134 Slider 4/5, ex135 Exploded view 0/6, np135 Named positions 0/5, vp136 View properties 4/10. bo128-wall-* and bo128-pin-* (7 takes, s12) are SKETCH-CAP-FACE-FRAME-ORIGIN (core), still open.
@@ -1506,7 +1498,7 @@ and opt-mirror-pattern-ops rerun after a script error (results to follow).
   f9ad07b50), variable_set {variable: "do"}.
 
 ## qa, 2026-11-21 (compat alerts on green 2407ded2)
-- [ ] P2 **MANUALBLEND-SWEEP1-FIT (core, lead 11-30 16:0x)**: c2-surf-workshop-manualblend 12/19, first difference Sweep 2
+- [x] fixed, to verify (core 122f94efe4 12-06 Sweep 1 Hermite fit + ee197bb4 queued: exact Intersections let Sketch 6 solve; parity 19/19 matches to the end) P2 **MANUALBLEND-SWEEP1-FIT (core, lead 11-30 16:0x)**: c2-surf-workshop-manualblend 12/19, first difference Sweep 2
   (Surface 3 8223.07 mm², live 8224.95). Root (live capture manualblend-ic1-normals-1130): our Loft 1 and Sweep 1 match live at
   every 3x3 uv grid point (0 µm, 0°), but between the nodes our Sweep 1 fit wanders: at Intersection curve 1's start live's
   Sweep 1 face is 1.15 µm / 0.105° off ours, at its end 4.6 µm / 0.0038°. IC1's tangent (our n1 x n2) is then 0.0375° off
@@ -1514,7 +1506,7 @@ and opt-mirror-pattern-ops rerun after a script error (results to follow).
   live 30042.99. A tighter MakePipeShell tolerance (size*1e-6 -> 1e-8) changes nothing (same 1.148 µm / 0.10526°, Sweep 2
   8223.07): the difference is the pipe shell's approximation itself, not its tolerance. Next idea: live's sweep surface
   degree/knots (ask live for Sweep 1's BSpline description).
-- [ ] P1 **MANUALBLEND-BOUNDARY1 (core, lead 11-21 05:1x)**: c2-surf-workshop-manualblend's Boundary surface 1 (feature 18)
+- [x] fixed, to verify (core 12-06: Boundary surface 1 matches live in the 19/19 run with ee197bb4, queued) P1 **MANUALBLEND-BOUNDARY1 (core, lead 11-21 05:1x)**: c2-surf-workshop-manualblend's Boundary surface 1 (feature 18)
   builds on live: status OK, Surface 3 a sheet of 1 face, 2 edges and 2 vertices, 1593.76 mm². In 0.4.63 ours gave a Warning
   ("Boundary conditions are not applied yet; profiles are matched by position") with Surface 3 at 2 faces / 2 edges / 1 vertex.
   Since green c44c0240 (compat 05:14) it fails: "Could not create boundary surface with given information. Check profile order,
