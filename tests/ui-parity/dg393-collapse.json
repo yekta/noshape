@@ -1,0 +1,102 @@
+{
+ "name": "dg393-collapse",
+ "about": "block (40x30x10); Fillet on the top front edge: double-click the dialog's header (px 330,93), then click it once: collapse / expand?. Live: A double-click on the header, and then a single click, leaves the dialog open and full size (246,79, 220\u00d7380, not collapsed). Only the title's width changes (164 \u2192 136 px, header icons shown on hover).",
+ "area": "dialogs",
+ "source": "live: feature dialogs, batch 393, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "px": [
+     330,
+     93
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     330,
+     93
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "click"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  }
+ ]
+}
