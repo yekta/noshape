@@ -1,0 +1,88 @@
+{
+ "name": "lf360-region-twice",
+ "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): the bottom region, then it again: removed from Profiles on the second click?. Live: the bottom region clicked a second time is removed: Profiles goes empty, Loft 1 is in error and the selection is 0.",
+ "area": "part-studio",
+ "source": "live: depth batch 360 (Loft), 2026-12-06",
+ "start": "loft-guides",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Loft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10.6,
+     -10.6,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "once"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10.6,
+     -10.6,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "twice"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ],
+ "remembered": {
+  "loft": {
+   "": {
+    "bodyType": "SOLID"
+   }
+  }
+ }
+}

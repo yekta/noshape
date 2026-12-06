@@ -1,0 +1,88 @@
+{
+ "name": "lf360-escape-preview",
+ "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): both regions (preview), then Escape: no Loft feature, no part?. Live: Escape with both regions picked (preview Part 1) closes the dialog: no Loft feature, no part.",
+ "area": "part-studio",
+ "source": "live: depth batch 360 (Loft), 2026-12-06",
+ "start": "loft-guides",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Loft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10.6,
+     -10.6,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     7.1,
+     -7.1,
+     60
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "preview"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ],
+ "remembered": {
+  "loft": {
+   "": {
+    "bodyType": "SOLID"
+   }
+  }
+ }
+}

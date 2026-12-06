@@ -1,5 +1,5 @@
 {
- "source": "live batch 115 (standing approval: Loft)",
+ "source": "live batch 115 (standing approval: Loft); live depth batch 360 (picks twice, pick order, preselect, undo, Escape, an edge refused, re-edit guides, tab switch, hover, sketch rows)",
  "start": "loft-guides: Sketch 1 on Top a circle r 30 at the origin; Plane 1 = Top offset 60 mm; Sketch 2 on Plane 1 a circle r 20 (z 60); Sketch 3 on Front two guide lines (30, 0)-(20, 60) and (-30, 0)-(-20, 60); Sketch 4 on Right the line (0, 0, 0)-(0, 0, 60). Regions picked at (10.6, -10.6, 0) and (7.1, -7.1, 60), circle edges at (21.213, -21.213, 0) and (14.142, -14.142, 60). Volumes, areas, faces and edges from b88/topo.js",
  "note": "loft-guides: Sketch 1 on Top a circle r 30 at the origin; Plane 1 = Top offset 60 mm; Sketch 2 on Plane 1 a circle r 20 (z 60); Sketch 3 on Front two guide lines (30, 0)-(20, 60) and (-30, 0)-(-20, 60); Sketch 4 on Right the line (0, 0, 0)-(0, 0, 60). Regions picked at (10.6, -10.6, 0) and (7.1, -7.1, 60), circle edges at (21.213, -21.213, 0) and (14.142, -14.142, 60). Volumes, areas, faces and edges from b88/topo.js. Loft remembers its tab (Solid, Surface or Thin), not the thicknesses, end conditions, Path or Guides. The account opened on Solid, New, None and None before the batch and again after it (lf115-peek2, after the Solid takes).",
  "takes": {
@@ -2476,6 +2476,39 @@
      "errors": {}
     }
    ]
+  },
+  "lf360-region-twice": {
+   "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): the bottom region, then it again: removed from Profiles on the second click?. Live: the bottom region clicked a second time is removed: Profiles goes empty, Loft 1 is in error and the selection is 0."
+  },
+  "lf360-order-reversed": {
+   "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): the top region first, then the bottom one, ✓: the same part and volume as bottom-first? the profile order in the list. Live: picking the top region first gives Profiles Face of Sketch 2, Face of Sketch 1, in pick order; the preview is OK. ✓ makes Part 1."
+  },
+  "lf360-preselect": {
+   "about": "loft-guides, f: the bottom region selected first, then Loft: taken into Profiles?. Live: the preselected bottom region is taken into Profiles (Face of Sketch 1). Loft 1 is in error until a second profile is added."
+  },
+  "lf360-undo-in-dialog": {
+   "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): both regions, then Ctrl+Z inside the dialog: the last profile removed or the dialog closed?. Live: Ctrl+Z inside the dialog removes the last profile (Face of Sketch 2). The dialog stays open, in error, with Face of Sketch 1, and the preview part goes."
+  },
+  "lf360-escape-preview": {
+   "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): both regions (preview), then Escape: no Loft feature, no part?. Live: Escape with both regions picked (preview Part 1) closes the dialog: no Loft feature, no part."
+  },
+  "lf360-edge-in-profiles": {
+   "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): with Profiles focused click a guide line (25, 0, 30): taken as a profile or refused? then both regions. Live: a guide line clicked with Profiles focused is refused: Profiles stays empty and nothing is selected. The two regions then fill it and the preview is OK."
+  },
+  "lf360-reedit-guides": {
+   "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): both regions, ✓; re-edit Loft 1, tick Guides and continuity, the two guide lines, ✓. Live: on re-edit, ticking Guides and continuity and clicking the two guide lines gives Guides 'Edge of Sketch 3' x2. ✓ keeps Part 1."
+  },
+  "lf360-tab-switch": {
+   "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): both regions, then the Surface tab, then Thin, then back to Solid (no ✓): are the profiles kept on each tab?. Live: the profiles are kept on every tab. Surface makes 'Surfaces (1)' and adds Trim profiles; Thin shows Mid plane, Thickness 1 5 mm, Thickness 2 0 mm, Trim profiles and Trim ends. Back on Solid it is Part 1 again."
+  },
+  "lf360-hover-region": {
+   "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): the bottom region picked, the pointer resting on the top region 1.5 s (the hover look), then on the guide line. Live: resting the pointer on the top region, then on a guide line, adds nothing: Profiles keeps only Face of Sketch 1 and the dialog stays in error."
+  },
+  "lf360-sketch-row": {
+   "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): with Profiles focused click Sketch 2 in the feature list, then Sketch 1: the whole sketch region taken?. Live: clicking Sketch 2 in the feature list with Profiles focused adds 'Faces of Sketch 2' (the whole sketch). Sketch 1 then adds 'Faces of Sketch 1', and the preview is OK (Part 1)."
+  },
+  "lf360-guide-twice": {
+   "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): both regions, Guides and continuity ticked, a guide line, then it again: removed from Guides?. Live: a guide line clicked a second time is removed from Guides (empty); the preview stays OK."
   }
  }
 }

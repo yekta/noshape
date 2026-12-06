@@ -1,0 +1,103 @@
+{
+ "name": "lf360-edge-in-profiles",
+ "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): with Profiles focused click a guide line (25, 0, 30): taken as a profile or refused? then both regions. Live: a guide line clicked with Profiles focused is refused: Profiles stays empty and nothing is selected. The two regions then fill it and the preview is OK.",
+ "area": "part-studio",
+ "source": "live: depth batch 360 (Loft), 2026-12-06",
+ "start": "loft-guides",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Loft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     25,
+     0,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10.6,
+     -10.6,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     7.1,
+     -7.1,
+     60
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "regions"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ],
+ "remembered": {
+  "loft": {
+   "": {
+    "bodyType": "SOLID"
+   }
+  }
+ }
+}
