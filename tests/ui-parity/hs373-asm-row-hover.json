@@ -1,0 +1,102 @@
+{
+ "name": "hs373-asm-row-hover",
+ "about": "pin-block-apart: Fastened mate open; base, the instance list row Part 2 <1> hovered (does the pin light in the view?), the row Part 1 <1>, back to empty; Escape. Live: With Fastened mate open, hovering the instance list row Part 2 <1> lights the whole pin orange in the view; the row Part 1 <1> lights the whole block. Back in empty space the view is nearly the base (about 970 px of thin differences). The dialog stays empty.",
+ "area": "assembly",
+ "source": "live: hover x state part 2, batch 373, 2026-12-06",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "row-pin"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "row-block"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ]
+}
