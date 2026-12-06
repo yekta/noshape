@@ -533,6 +533,14 @@ impl OsMenu {
             .collect()
     }
 
+    /// Whether the row labelled `label` can be clicked (UI tests).
+    pub fn enabled(&self, label: &str) -> Option<bool> {
+        self.items.iter().find_map(|i| match i {
+            OsMenuItem::Item { label: l, .. } | OsMenuItem::Submenu { label: l, .. } if l.as_ref() == label => Some(i.clickable()),
+            _ => None,
+        })
+    }
+
     /// The app icon of the row labelled `label` (UI tests).
     pub fn named_icon(&self, label: &str) -> Option<SharedString> {
         self.items.iter().find_map(|i| match i {
