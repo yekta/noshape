@@ -1,0 +1,95 @@
+{
+ "name": "lf360-match-connections",
+ "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): both regions, then tick Connections (the Match connections option): what fields appear, the preview. Live: ticking Connections shows a Match connections list under it (empty); Profiles keep Face of Sketch 1 and Face of Sketch 2, the preview stays OK, Part 1 shown, selection 0.",
+ "area": "part-studio",
+ "source": "live: depth batch 360 (Loft), 2026-12-06",
+ "start": "loft-guides",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Loft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10.6,
+     -10.6,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     7.1,
+     -7.1,
+     60
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Connections"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "match"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ],
+ "remembered": {
+  "loft": {
+   "": {
+    "bodyType": "SOLID"
+   }
+  }
+ }
+}

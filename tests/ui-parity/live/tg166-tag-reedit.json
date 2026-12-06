@@ -1,6 +1,6 @@
 {
  "scenario": "tg166-tag-reedit",
- "recorded": "2026-12-04T22:35:23.902Z",
+ "recorded": "2026-12-06T03:00:54.255Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "4051797c18fc77ee52ad9441",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "75fb1e3f523de97b430b5403",
   "start": "block",
-  "startElement": "d0643b8ab31b96fd21acb45e",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 26316,
-   "tmove": 26367,
+   "ti": 26352,
+   "tmove": 26426,
    "moves": 1,
-   "tdown": 26681,
+   "tdown": 26764,
    "at": [
     1369,
     58
@@ -291,8 +291,8 @@
     },
     "measure": null
    },
-   "t": 29811,
-   "te": 29811
+   "t": 29541,
+   "te": 29541
   },
   {
    "step": 2,
@@ -301,7 +301,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 29811,
+   "ti": 29541,
    "state": {
     "focus": {
      "kind": "field",
@@ -477,8 +477,8 @@
     },
     "measure": null
    },
-   "t": 34163,
-   "te": 34163
+   "t": 34051,
+   "te": 34051
   },
   {
    "step": 3,
@@ -488,7 +488,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 34163,
+   "ti": 34051,
    "state": {
     "focus": {
      "kind": "field",
@@ -664,8 +664,8 @@
     },
     "measure": null
    },
-   "t": 36903,
-   "te": 36903
+   "t": 36796,
+   "te": 36796
   },
   {
    "step": 4,
@@ -673,14 +673,15 @@
     "do": "click",
     "on": {
      "dropdown": "*",
-     "pick": "Form"
-    }
+     "pick": "Frame"
+    },
+    "why": "the last Tag's purpose committed as Frame (\u2713 then Ctrl+Z), as a fresh session opens it (psui TG166-RETAKE); Escape alone does not change what Tag opens with"
    },
    "ok": true,
-   "ti": 36904,
-   "tmove": 36965,
+   "ti": 36796,
+   "tmove": 36856,
    "moves": 2,
-   "tdown": 37318,
+   "tdown": 37203,
    "at": [
     343,
     121
@@ -692,14 +693,8 @@
    "state": {
     "focus": {
      "kind": "field",
-     "tag": "input",
-     "label": null,
-     "text": "",
-     "selection": [
-      0,
-      0
-     ],
-     "all": false,
+     "tag": "div",
+     "label": "Sketch profile",
      "dialog": "Tag 1"
     },
     "dialog": {
@@ -711,40 +706,45 @@
       {
        "label": null,
        "kind": "enum",
-       "text": "Form",
+       "text": "Frame",
        "state": "ok"
       },
       {
-       "label": "Part to add",
+       "label": "Sketch profile",
        "kind": "query",
        "items": [],
        "active": true,
        "state": "ok"
       },
       {
-       "label": "Part to remove",
-       "kind": "query",
-       "items": [],
-       "active": false,
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
        "state": "ok"
       },
       {
-       "label": "Sketch for flat view",
-       "kind": "query",
-       "items": [],
-       "active": false,
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
        "state": "ok"
       },
       {
-       "label": "Form origin mate connector",
-       "kind": "query",
-       "items": [],
-       "active": false,
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
        "state": "ok"
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
@@ -756,40 +756,45 @@
        {
         "label": null,
         "kind": "enum",
-        "text": "Form",
+        "text": "Frame",
         "state": "ok"
        },
        {
-        "label": "Part to add",
+        "label": "Sketch profile",
         "kind": "query",
         "items": [],
         "active": true,
         "state": "ok"
        },
        {
-        "label": "Part to remove",
-        "kind": "query",
-        "items": [],
-        "active": false,
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
         "state": "ok"
        },
        {
-        "label": "Sketch for flat view",
-        "kind": "query",
-        "items": [],
-        "active": false,
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
         "state": "ok"
        },
        {
-        "label": "Form origin mate connector",
-        "kind": "query",
-        "items": [],
-        "active": false,
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
         "state": "ok"
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
@@ -835,7 +840,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -870,8 +875,8 @@
     },
     "measure": null
    },
-   "t": 40840,
-   "te": 40840
+   "t": 40603,
+   "te": 40603
   },
   {
    "step": 5,
@@ -881,18 +886,12 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 40840,
+   "ti": 40604,
    "state": {
     "focus": {
      "kind": "field",
-     "tag": "input",
-     "label": null,
-     "text": "",
-     "selection": [
-      0,
-      0
-     ],
-     "all": false,
+     "tag": "div",
+     "label": "Sketch profile",
      "dialog": "Tag 1"
     },
     "dialog": {
@@ -904,35 +903,1331 @@
       {
        "label": null,
        "kind": "enum",
-       "text": "Form",
+       "text": "Frame",
        "state": "ok"
       },
       {
-       "label": "Part to add",
+       "label": "Sketch profile",
        "kind": "query",
        "items": [],
        "active": true,
        "state": "ok"
       },
       {
-       "label": "Part to remove",
-       "kind": "query",
-       "items": [],
-       "active": false,
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
        "state": "ok"
       },
       {
-       "label": "Sketch for flat view",
-       "kind": "query",
-       "items": [],
-       "active": false,
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
        "state": "ok"
       },
       {
-       "label": "Form origin mate connector",
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 43319,
+   "te": 43319
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "click",
+    "on": {
+     "feature": "Sketch 1"
+    }
+   },
+   "ok": true,
+   "ti": 43319,
+   "tmove": 43681,
+   "moves": 1,
+   "tdown": 44090,
+   "at": [
+    70,
+    287
+   ],
+   "atExact": [
+    70,
+    287
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Sketch profile",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [
+        "Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [
+         "Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Sketch 1",
+       "id": "FAgvuZAayZRza3J_0"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": true,
+       "cls": "related-highlight  ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 46298,
+   "te": 46298
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 46298,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Sketch profile",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [
+        "Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [
+         "Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Sketch 1",
+       "id": "FAgvuZAayZRza3J_0"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": true,
+       "cls": "related-highlight  ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 49412,
+   "te": 49412
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 49412,
+   "tmove": 49481,
+   "moves": 1,
+   "tdown": 49864,
+   "at": [
+    424,
+    93
+   ],
+   "atExact": [
+    424,
+    93
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 51853,
+   "te": 51853
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 51853,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 56254,
+   "te": 56254
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 56254,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 59565,
+   "te": 59565
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "key",
+    "key": "mod+z"
+   },
+   "ok": true,
+   "ti": 59565,
+   "pointer": {
+    "at": [
+     424,
+     93
+    ],
+    "hover": [
+     "FAgvuZAayZRza3J_0"
+    ],
+    "element": "canvas#canvas"
+   },
+   "tdown": 59571,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 61453,
+   "te": 61453
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 61453,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 65758,
+   "te": 65758
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 65758,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 69078,
+   "te": 69078
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 69078,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 72119,
+   "te": 72119
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Tag"
+    }
+   },
+   "ok": true,
+   "ti": 72119,
+   "tmove": 72152,
+   "moves": 1,
+   "tdown": 72508,
+   "at": [
+    1369,
+    58
+   ],
+   "atExact": [
+    1368.515625,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Sketch profile",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
        "kind": "query",
        "items": [],
-       "active": false,
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
        "state": "ok"
       }
      ],
@@ -949,35 +2244,40 @@
        {
         "label": null,
         "kind": "enum",
-        "text": "Form",
+        "text": "Frame",
         "state": "ok"
        },
        {
-        "label": "Part to add",
+        "label": "Sketch profile",
         "kind": "query",
         "items": [],
         "active": true,
         "state": "ok"
        },
        {
-        "label": "Part to remove",
-        "kind": "query",
-        "items": [],
-        "active": false,
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
         "state": "ok"
        },
        {
-        "label": "Sketch for flat view",
-        "kind": "query",
-        "items": [],
-        "active": false,
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
         "state": "ok"
        },
        {
-        "label": "Form origin mate connector",
-        "kind": "query",
-        "items": [],
-        "active": false,
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
         "state": "ok"
        }
       ],
@@ -1063,11 +2363,791 @@
     },
     "measure": null
    },
-   "t": 43630,
-   "te": 43630
+   "t": 74456,
+   "te": 74456
   },
   {
-   "step": 6,
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "dialog"
+   },
+   "ok": true,
+   "ti": 74456,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Sketch profile",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 78790,
+   "te": 78790
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 78790,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Sketch profile",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Frame",
+       "state": "ok"
+      },
+      {
+       "label": "Sketch profile",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Standard",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Description",
+       "kind": "text",
+       "text": "",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Additional columns",
+       "kind": "other",
+       "text": "Additional columns Add Column",
+       "state": "ok"
+      },
+      {
+       "label": "Show default points",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Frame",
+        "state": "ok"
+       },
+       {
+        "label": "Sketch profile",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Standard",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Description",
+        "kind": "text",
+        "text": "",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Additional columns",
+        "kind": "other",
+        "text": "Additional columns Add Column",
+        "state": "ok"
+       },
+       {
+        "label": "Show default points",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 81548,
+   "te": 81548
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "*",
+     "pick": "Form"
+    }
+   },
+   "ok": true,
+   "ti": 81548,
+   "tmove": 81592,
+   "moves": 2,
+   "tdown": 81935,
+   "at": [
+    343,
+    121
+   ],
+   "atExact": [
+    343,
+    121
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Part to add",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Form",
+       "state": "ok"
+      },
+      {
+       "label": "Part to add",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Part to remove",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Sketch for flat view",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Form origin mate connector",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Form",
+        "state": "ok"
+       },
+       {
+        "label": "Part to add",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Part to remove",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Sketch for flat view",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Form origin mate connector",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 85342,
+   "te": 85342
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 85342,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Part to add",
+     "dialog": "Tag 1"
+    },
+    "dialog": {
+     "title": "Tag 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Form",
+       "state": "ok"
+      },
+      {
+       "label": "Part to add",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Part to remove",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Sketch for flat view",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Form origin mate connector",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Tag 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Form",
+        "state": "ok"
+       },
+       {
+        "label": "Part to add",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Part to remove",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Sketch for flat view",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Form origin mate connector",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Tag 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Tag 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 88047,
+   "te": 88048
+  },
+  {
+   "step": 20,
    "do": {
     "do": "click",
     "on": {
@@ -1075,10 +3155,10 @@
     }
    },
    "ok": true,
-   "ti": 43630,
-   "tmove": 43671,
+   "ti": 88048,
+   "tmove": 88086,
    "moves": 1,
-   "tdown": 44066,
+   "tdown": 88449,
    "at": [
     356,
     154
@@ -1136,7 +3216,7 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
@@ -1181,7 +3261,7 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
@@ -1227,7 +3307,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -1262,18 +3342,18 @@
     },
     "measure": null
    },
-   "t": 46039,
-   "te": 46039
+   "t": 90339,
+   "te": 90339
   },
   {
-   "step": 7,
+   "step": 21,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 46039,
+   "ti": 90339,
    "state": {
     "focus": {
      "kind": "field",
@@ -1323,7 +3403,7 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
@@ -1368,7 +3448,7 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
@@ -1414,7 +3494,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -1449,11 +3529,11 @@
     },
     "measure": null
    },
-   "t": 48776,
-   "te": 48776
+   "t": 93064,
+   "te": 93064
   },
   {
-   "step": 8,
+   "step": 22,
    "do": {
     "do": "click",
     "on": {
@@ -1461,10 +3541,10 @@
     }
    },
    "ok": true,
-   "ti": 48776,
-   "tmove": 49138,
+   "ti": 93064,
+   "tmove": 93407,
    "moves": 1,
-   "tdown": 49495,
+   "tdown": 93742,
    "at": [
     112,
     690
@@ -1652,18 +3732,18 @@
     },
     "measure": null
    },
-   "t": 51657,
-   "te": 51657
+   "t": 95993,
+   "te": 95993
   },
   {
-   "step": 9,
+   "step": 23,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 51657,
+   "ti": 95993,
    "state": {
     "focus": {
      "kind": "field",
@@ -1843,11 +3923,11 @@
     },
     "measure": null
    },
-   "t": 54415,
-   "te": 54415
+   "t": 98709,
+   "te": 98709
   },
   {
-   "step": 10,
+   "step": 24,
    "do": {
     "do": "click",
     "on": {
@@ -1855,10 +3935,10 @@
     }
    },
    "ok": true,
-   "ti": 54415,
-   "tmove": 54484,
+   "ti": 98709,
+   "tmove": 98749,
    "moves": 1,
-   "tdown": 54859,
+   "tdown": 99100,
    "at": [
     356,
     232
@@ -2046,18 +4126,18 @@
     },
     "measure": null
    },
-   "t": 56775,
-   "te": 56775
+   "t": 100956,
+   "te": 100956
   },
   {
-   "step": 11,
+   "step": 25,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 56775,
+   "ti": 100956,
    "state": {
     "focus": {
      "kind": "field",
@@ -2237,11 +4317,11 @@
     },
     "measure": null
    },
-   "t": 59509,
-   "te": 59509
+   "t": 103701,
+   "te": 103701
   },
   {
-   "step": 12,
+   "step": 26,
    "do": {
     "do": "click",
     "on": {
@@ -2249,10 +4329,10 @@
     }
    },
    "ok": true,
-   "ti": 59509,
-   "tmove": 59849,
+   "ti": 103701,
+   "tmove": 104046,
    "moves": 1,
-   "tdown": 60191,
+   "tdown": 104397,
    "at": [
     70,
     287
@@ -2450,18 +4530,18 @@
     },
     "measure": null
    },
-   "t": 62211,
-   "te": 62211
+   "t": 106332,
+   "te": 106332
   },
   {
-   "step": 13,
+   "step": 27,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 62211,
+   "ti": 106332,
    "state": {
     "focus": {
      "kind": "field",
@@ -2651,11 +4731,11 @@
     },
     "measure": null
    },
-   "t": 64957,
-   "te": 64957
+   "t": 109033,
+   "te": 109033
   },
   {
-   "step": 14,
+   "step": 28,
    "do": {
     "do": "click",
     "on": {
@@ -2663,10 +4743,10 @@
     }
    },
    "ok": true,
-   "ti": 64957,
-   "tmove": 65005,
+   "ti": 109033,
+   "tmove": 109070,
    "moves": 1,
-   "tdown": 65389,
+   "tdown": 109436,
    "at": [
     424,
     93
@@ -2759,17 +4839,17 @@
     },
     "measure": null
    },
-   "t": 67387,
-   "te": 67387
+   "t": 111358,
+   "te": 111359
   },
   {
-   "step": 15,
+   "step": 29,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 67387,
+   "ti": 111359,
    "state": {
     "focus": {
      "kind": "none"
@@ -2854,18 +4934,18 @@
     },
     "measure": null
    },
-   "t": 71773,
-   "te": 71773
+   "t": 115668,
+   "te": 115668
   },
   {
-   "step": 16,
+   "step": 30,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 2000
    },
    "ok": true,
-   "ti": 71773,
+   "ti": 115668,
    "state": {
     "focus": {
      "kind": "none"
@@ -2950,17 +5030,17 @@
     },
     "measure": null
    },
-   "t": 75582,
-   "te": 75582
+   "t": 119483,
+   "te": 119483
   },
   {
-   "step": 17,
+   "step": 31,
    "do": {
     "do": "shot",
     "name": "tag"
    },
    "ok": true,
-   "ti": 75582,
+   "ti": 119483,
    "shot": "/root/live-scratch/uipshots/tg166-tag-reedit-tag.png",
    "state": {
     "focus": {
@@ -3046,11 +5126,11 @@
     },
     "measure": null
    },
-   "t": 77595,
-   "te": 77595
+   "t": 121521,
+   "te": 121521
   },
   {
-   "step": 18,
+   "step": 32,
    "do": {
     "do": "dblclick",
     "on": {
@@ -3058,10 +5138,10 @@
     }
    },
    "ok": true,
-   "ti": 77595,
-   "tmove": 77936,
+   "ti": 121521,
+   "tmove": 121874,
    "moves": 1,
-   "tdown": 78330,
+   "tdown": 122200,
    "at": [
     90,
     339
@@ -3259,17 +5339,17 @@
     },
     "measure": null
    },
-   "t": 80509,
-   "te": 80509
+   "t": 124497,
+   "te": 124497
   },
   {
-   "step": 19,
+   "step": 33,
    "do": {
     "do": "wait",
     "until": "dialog"
    },
    "ok": true,
-   "ti": 80509,
+   "ti": 124497,
    "state": {
     "focus": {
      "kind": "field",
@@ -3459,18 +5539,18 @@
     },
     "measure": null
    },
-   "t": 84861,
-   "te": 84861
+   "t": 128883,
+   "te": 128883
   },
   {
-   "step": 20,
+   "step": 34,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 84861,
+   "ti": 128883,
    "state": {
     "focus": {
      "kind": "field",
@@ -3660,8 +5740,8 @@
     },
     "measure": null
    },
-   "t": 87581,
-   "te": 87581,
+   "t": 131595,
+   "te": 131595,
    "liveRead": [
     {
      "read": "dlgdom",
@@ -3943,13 +6023,13 @@
    ]
   },
   {
-   "step": 21,
+   "step": 35,
    "do": {
     "do": "shot",
     "name": "open"
    },
    "ok": true,
-   "ti": 91241,
+   "ti": 135268,
    "shot": "/root/live-scratch/uipshots/tg166-tag-reedit-open.png",
    "state": {
     "focus": {
@@ -4140,11 +6220,11 @@
     },
     "measure": null
    },
-   "t": 93269,
-   "te": 93269
+   "t": 137338,
+   "te": 137338
   },
   {
-   "step": 22,
+   "step": 36,
    "do": {
     "do": "click",
     "on": {
@@ -4152,10 +6232,10 @@
     }
    },
    "ok": true,
-   "ti": 93269,
-   "tmove": 93298,
+   "ti": 137338,
+   "tmove": 137382,
    "moves": 1,
-   "tdown": 93701,
+   "tdown": 137798,
    "at": [
     356,
     162
@@ -4353,18 +6433,18 @@
     },
     "measure": null
    },
-   "t": 95567,
-   "te": 95567
+   "t": 139679,
+   "te": 139679
   },
   {
-   "step": 23,
+   "step": 37,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 95567,
+   "ti": 139679,
    "state": {
     "focus": {
      "kind": "field",
@@ -4554,8 +6634,8 @@
     },
     "measure": null
    },
-   "t": 98296,
-   "te": 98296,
+   "t": 142397,
+   "te": 142397,
    "liveRead": [
     {
      "read": "dlgdom",
@@ -4837,13 +6917,13 @@
    ]
   },
   {
-   "step": 24,
+   "step": 38,
    "do": {
     "do": "shot",
     "name": "field"
    },
    "ok": true,
-   "ti": 101975,
+   "ti": 146147,
    "shot": "/root/live-scratch/uipshots/tg166-tag-reedit-field.png",
    "state": {
     "focus": {
@@ -5034,11 +7114,11 @@
     },
     "measure": null
    },
-   "t": 103980,
-   "te": 103980
+   "t": 148124,
+   "te": 148124
   },
   {
-   "step": 25,
+   "step": 39,
    "do": {
     "do": "click",
     "on": {
@@ -5046,10 +7126,10 @@
     }
    },
    "ok": true,
-   "ti": 103980,
-   "tmove": 104320,
+   "ti": 148124,
+   "tmove": 148459,
    "moves": 1,
-   "tdown": 104684,
+   "tdown": 148805,
    "at": [
     112,
     690
@@ -5237,18 +7317,18 @@
     },
     "measure": null
    },
-   "t": 106588,
-   "te": 106588
+   "t": 150736,
+   "te": 150736
   },
   {
-   "step": 26,
+   "step": 40,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 106588,
+   "ti": 150736,
    "state": {
     "focus": {
      "kind": "field",
@@ -5428,8 +7508,8 @@
     },
     "measure": null
    },
-   "t": 109318,
-   "te": 109318,
+   "t": 153505,
+   "te": 153505,
    "liveRead": [
     {
      "read": "dlgdom",
@@ -5718,13 +7798,13 @@
    ]
   },
   {
-   "step": 27,
+   "step": 41,
    "do": {
     "do": "shot",
     "name": "pick1"
    },
    "ok": true,
-   "ti": 112961,
+   "ti": 157216,
    "shot": "/root/live-scratch/uipshots/tg166-tag-reedit-pick1.png",
    "state": {
     "focus": {
@@ -5905,11 +7985,11 @@
     },
     "measure": null
    },
-   "t": 114972,
-   "te": 114972
+   "t": 159278,
+   "te": 159278
   },
   {
-   "step": 28,
+   "step": 42,
    "do": {
     "do": "click",
     "on": {
@@ -5917,10 +7997,10 @@
     }
    },
    "ok": true,
-   "ti": 114972,
-   "tmove": 115309,
+   "ti": 159278,
+   "tmove": 159617,
    "moves": 1,
-   "tdown": 115595,
+   "tdown": 159896,
    "at": [
     112,
     690
@@ -6112,18 +8192,18 @@
     },
     "measure": null
    },
-   "t": 117508,
-   "te": 117508
+   "t": 161892,
+   "te": 161892
   },
   {
-   "step": 29,
+   "step": 43,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 117508,
+   "ti": 161892,
    "state": {
     "focus": {
      "kind": "field",
@@ -6307,8 +8387,8 @@
     },
     "measure": null
    },
-   "t": 120228,
-   "te": 120228,
+   "t": 164663,
+   "te": 164663,
    "liveRead": [
     {
      "read": "dlgdom",
@@ -6590,13 +8670,13 @@
    ]
   },
   {
-   "step": 30,
+   "step": 44,
    "do": {
     "do": "shot",
     "name": "pick2"
    },
    "ok": true,
-   "ti": 123884,
+   "ti": 168339,
    "shot": "/root/live-scratch/uipshots/tg166-tag-reedit-pick2.png",
    "state": {
     "focus": {
@@ -6781,17 +8861,17 @@
     },
     "measure": null
    },
-   "t": 125903,
-   "te": 125903
+   "t": 170330,
+   "te": 170330
   },
   {
-   "step": 31,
+   "step": 45,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 125903,
+   "ti": 170330,
    "pointer": {
     "at": [
      112,
@@ -6802,7 +8882,7 @@
     ],
     "element": "span.os-part-list-name.os-list-item-name"
    },
-   "tdown": 125910,
+   "tdown": 170335,
    "state": {
     "focus": {
      "kind": "none"
@@ -6887,18 +8967,18 @@
     },
     "measure": null
    },
-   "t": 129378,
-   "te": 129378
+   "t": 173779,
+   "te": 173779
   },
   {
-   "step": 32,
+   "step": 46,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 129378,
+   "ti": 173779,
    "state": {
     "focus": {
      "kind": "none"
@@ -6983,9 +9063,9 @@
     },
     "measure": null
    },
-   "t": 132116,
-   "te": 132116
+   "t": 176482,
+   "te": 176482
   }
  ],
- "t0_epoch_ms": 1796423697674
+ "t0_epoch_ms": 1796526028018
 }

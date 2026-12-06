@@ -1,0 +1,47 @@
+{
+ "name": "if362-cube-edge-top-front",
+ "about": "block (40 x 30 x 10, Part 1), isometric: hover then click the view cube at px (1816, 154) on the Top/Front edge, between the Top face (1803..1855, 128..153) and the Front face (1795..1834, 157..201): a highlight band, and a view along the edge?. Live: hovering px (1816, 154) lights a 516 px patch in (188,226,247) at x 1790..1816, y 126..190 (the cube's left side, not a band along the Top/Front edge). The click turns to a fitted Left view, direction (1,0,0), up +Z, width 297.4 mm.",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 362, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1816,
+     154
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "edge-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1816,
+     154
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  }
+ ]
+}

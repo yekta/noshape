@@ -1,5 +1,5 @@
 {
- "source": "live batch 115 (standing approval: Loft); live depth batch 360 (picks twice, pick order, preselect, undo, Escape, an edge refused, re-edit guides, tab switch, hover, sketch rows)",
+ "source": "live batch 115 (standing approval: Loft); live depth batch 360 (picks twice, pick order, preselect, undo, Escape, an edge refused, re-edit guides, tab switch, hover, sketch rows); live batch 362 (Connections ticked)",
  "start": "loft-guides: Sketch 1 on Top a circle r 30 at the origin; Plane 1 = Top offset 60 mm; Sketch 2 on Plane 1 a circle r 20 (z 60); Sketch 3 on Front two guide lines (30, 0)-(20, 60) and (-30, 0)-(-20, 60); Sketch 4 on Right the line (0, 0, 0)-(0, 0, 60). Regions picked at (10.6, -10.6, 0) and (7.1, -7.1, 60), circle edges at (21.213, -21.213, 0) and (14.142, -14.142, 60). Volumes, areas, faces and edges from b88/topo.js",
  "note": "loft-guides: Sketch 1 on Top a circle r 30 at the origin; Plane 1 = Top offset 60 mm; Sketch 2 on Plane 1 a circle r 20 (z 60); Sketch 3 on Front two guide lines (30, 0)-(20, 60) and (-30, 0)-(-20, 60); Sketch 4 on Right the line (0, 0, 0)-(0, 0, 60). Regions picked at (10.6, -10.6, 0) and (7.1, -7.1, 60), circle edges at (21.213, -21.213, 0) and (14.142, -14.142, 60). Volumes, areas, faces and edges from b88/topo.js. Loft remembers its tab (Solid, Surface or Thin), not the thicknesses, end conditions, Path or Guides. The account opened on Solid, New, None and None before the batch and again after it (lf115-peek2, after the Solid takes).",
  "takes": {
@@ -2509,6 +2509,9 @@
   },
   "lf360-guide-twice": {
    "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): both regions, Guides and continuity ticked, a guide line, then it again: removed from Guides?. Live: a guide line clicked a second time is removed from Guides (empty); the preview stays OK."
+  },
+  "lf360-match-connections": {
+   "about": "loft-guides (Sketch 1 circle at z 0, Plane 1, Sketch 2 circle at z 60, Sketch 3 guide lines at x +-25), f, Loft (Solid remembered): both regions, then tick Connections (the Match connections option): what fields appear, the preview. Live: ticking Connections shows a Match connections list under it (empty); Profiles keep Face of Sketch 1 and Face of Sketch 2, the preview stays OK, Part 1 shown, selection 0."
   }
  }
 }

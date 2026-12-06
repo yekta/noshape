@@ -1,0 +1,47 @@
+{
+ "name": "if362-cube-edge-top-right",
+ "about": "block (40 x 30 x 10, Part 1), isometric: hover then click the view cube at px (1852, 150) on the Top/Right edge, between the Top face and the Right face (1843..1866, 148..198): a highlight band, and a view along the edge?. Live: hovering px (1852, 150) lights a 705 px patch in (188,226,247) at x 1819..1867, y 124..181. The click turns to a fitted Back view, direction (0,-1,0), up +Z, width 297.4 mm.",
+ "area": "part-studio",
+ "source": "live: interaction feel batch 362, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1852,
+     150
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "edge-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1852,
+     150
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  }
+ ]
+}

@@ -1,18 +1,82 @@
 {
  "name": "tg166-tag-reedit",
- "remembered": {
-  "tag": {
-   "": {
-    "purpose": "Form",
-    "showDefaultPoints": true
-   }
-  }
- },
- "about": "block (Sketch 1, Extrude 1 makes Part 1); each step's state has the feature rows' related flags; Tag 1 (Form, Part 1) \u2713; Tag 1 edited (read), Part to add clicked (read), Part 1 clicked (read: removed from the field?), Part 1 clicked again (read): related rows each time?. Live: editing Tag 1 (Part to add Part 1 x, Sketch for flat view Sketch 1 x) relates Extrude 1 and Tag 1 (selection 1), and still after Part to add is clicked; clicking Part 1 removes it from the field (Part to add empty, the title turns to the error style) and no row is related; clicking Part 1 again puts it back (Part 1 x) and relates Tag 1 only, not Extrude 1",
+ "about": "block (Sketch 1, Extrude 1 makes Part 1); each step's state has the feature rows' related flags; Tag opened, Frame, Sketch 1, \u2713, Ctrl+Z (the last purpose Frame, as a fresh session); Tag 1 (Form, Part 1) \u2713; Tag 1 edited (read), Part to add clicked (read), Part 1 clicked (read: removed from the field?), Part 1 clicked again (read): related rows each time?. Live: after the prefix (Frame committed then undone) the new Tag opens on Frame (Sketch profile, Standard). Tag 1 made as Form with Part 1 and Sketch 1. Re-opened: Extrude 1 and Tag 1 are related-highlighted, Part to add reads Part 1. Clicking Part to add keeps both related. Part 1 clicked once removes it: Part to add empty, Tag 1 in error, no related rows. Clicked again: Part 1 back, Tag 1 ok, Extrude 1 related again.",
  "area": "part-studio",
- "source": "live: psui TAG-FORM-RELATED-ROW, 2026-12-04",
+ "source": "live: psui TAG-FORM-RELATED-ROW, 2026-12-04; retaken 12-06 with the last Tag purpose Frame first (batch 362: Frame committed then undone, psui TG166-RETAKE)",
  "start": "block",
  "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Frame"
+   },
+   "why": "the last Tag's purpose committed as Frame (\u2713 then Ctrl+Z), as a fresh session opens it (psui TG166-RETAKE); Escape alone does not change what Tag opens with"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
   {
    "do": "click",
    "on": {
