@@ -1,8 +1,8 @@
 {
  "name": "dt158-center-arc-path-below",
- "about": "Sketch on Top, n: Center point arc, centre (10, 10), start (20, 10), the pointer moved down round through (17, 3) and (13, 0.5), end (10, 0): does the pointer's path send the arc the short way below?. Live: the short quarter below: from (20.10, 10.05) clockwise to (10.19, 0.14), r 9.91 (the same arc as with a straight move to the end)",
+ "about": "Sketch on Top, n: Center point arc, centre (10, 10), start (20, 10), the pointer moved down round through (17, 3) and (13, 0.5), end (10, 0): does the pointer's path send the arc the short way below?. Live: the short quarter below: from (20.10, 10.05) clockwise to (10.19, 0.14), r 9.91 (the same arc as with a straight move to the end). Retaken 12-06 with Show constraints on (live's box was already ticked): still no constraints, no dimensions besides those typed.",
  "area": "sketch",
- "source": "live: depth batch 158 (sketch Spline control point, Center point arc direction), 2026-12-04",
+ "source": "live: depth batch 158 (sketch Spline control point, Center point arc direction), 2026-12-04; retaken 12-06 with Show constraints ticked (batch 355)",
  "start": "empty",
  "steps": [
   {
@@ -30,6 +30,19 @@
   {
    "do": "key",
    "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": true
+   },
+   "why": "live's account had Show constraints on when this take was recorded; set:true ticks it on both sides, only if unticked."
   },
   {
    "do": "wait",

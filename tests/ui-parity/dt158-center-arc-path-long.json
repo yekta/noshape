@@ -1,8 +1,8 @@
 {
  "name": "dt158-center-arc-path-long",
- "about": "Sketch on Top, n: Center point arc, centre (10, 10), start (20, 10), the pointer moved up round through (17, 17), (10, 20), (3, 17), (0, 10), end (10, 0): three quarters the long way?. Live: the pointer going round above makes the long way: three quarters (270 degrees) counter-clockwise from (20.10, 10.05) over the top to (10.19, 0.14)",
+ "about": "Sketch on Top, n: Center point arc, centre (10, 10), start (20, 10), the pointer moved up round through (17, 17), (10, 20), (3, 17), (0, 10), end (10, 0): three quarters the long way?. Live: the pointer going round above makes the long way: three quarters (270 degrees) counter-clockwise from (20.10, 10.05) over the top to (10.19, 0.14). Retaken 12-06 with Show constraints on (live's box was already ticked): still no constraints, no dimensions besides those typed.",
  "area": "sketch",
- "source": "live: depth batch 158 (sketch Spline control point, Center point arc direction), 2026-12-04",
+ "source": "live: depth batch 158 (sketch Spline control point, Center point arc direction), 2026-12-04; retaken 12-06 with Show constraints ticked (batch 355)",
  "start": "empty",
  "steps": [
   {
@@ -30,6 +30,19 @@
   {
    "do": "key",
    "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": true
+   },
+   "why": "live's account had Show constraints on when this take was recorded; set:true ticks it on both sides, only if unticked."
   },
   {
    "do": "wait",
