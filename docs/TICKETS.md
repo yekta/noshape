@@ -27,6 +27,9 @@ Take, first differing step, live / ours.
   er391-fail-in-dialog, -fail-row "3 mm"; er391-fail-menu-suppress, -rollback-above "2 mm"; msr391-torus "8 mm"; msr391-cone s1
   Chamfer type "Distance and angle"/"Equal distance"): the account's remembered radius / chamfer type left by an earlier take, as
   batches 387/390 (batch 417). Retake each after its restore take.
+  qa 12-06 19:5x depth run-1910 (green 01dc942a7, batch 393: 0/7): dg393-collapse, -edit-cancel-keeps, -edit-dblclick, -edit-menu,
+  -ok-no-enter, -preview-slider s1 Fillet radius "3 mm"/"5 mm" too; dg393-drag-header s1 live's Fillet reads ok with no edge picked
+  (title "Fillet"), ours error ("Fillet 1"): read before the dialog settled? Retake batch 393 after a restore take as well.
 - [ ] P2 **SKETCH-LINE-MENU-391 (psui)** (msr391-sketch-line-fresh s17, -sketch-line-used s7: a right-click on Sketch 1's line in the
   graphics, the only sketch: live [.. Hide, Curve/surface analysis…, Create Drawing of Sketch 1…, Select, Select other…, ..], ours
   adds "Hide other sketches", "Hide all sketches" after Hide and has no "Select").
