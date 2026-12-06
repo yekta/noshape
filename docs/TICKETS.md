@@ -4,6 +4,29 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-06 14:5x: depth run-1108 (qa-depq, 314 takes on green 80dd766a4: batches 221-375 first run; suites/uipdepq-1204/run-1108): 89/314 scenarios, 2436/2736 states
+
+189 takes have no live recording on main (bo229, ch222, ch224, cp227, dov357, dr359, es233, ex220-pick-twice, fl221, if356, if358,
+lf360, lp226, mc232, mi228, pl230, rv223, sh225; the files are untracked in live's worktree, live told 12-06 14:5x): not scored, they
+replay once landed. Of the 125 scored, 89 match. Take, first differing step, live / ours.
+
+- [ ] P2 **MEASURE-PANEL-372 (psui)** (msp372-chip-x-second s5, -unit-swap s5 "-20.000"/"20.000"; msp372-pick-then-open s7, -type-swap
+  s5 "30.000"/"-30.000"; msp372-reclick-drop s11 "40.000"/"-40.000": the X/Y/Z deltas carry the opposite sign (pick order);
+  msp372-chip-x s8: after the chip's x live's panel reads "Measure type:", ours still "Face of Extrude 1"; msp372-order-swap s8 live
+  "Edge point", ours "Vertex of Extrude 1"; msp372-close-x s8 focus none/field).
+- [ ] P2 **MENUS-364-375 (psui)** (right-click menus with a selection: cm375-edge-face-sel s5 row 7 "Section view…"/"Copy Part 1",
+  cm375-empty-face-sel s5 row 0 "Edit Extrude 1…"/"Show all", cm375-row-face-sel s5 row 5 "Section view…"/"Suppress"; feature list:
+  fl364-folder-drag-out s11 row 0 "Rename"/"Expand selected", fl364-row-ctrl-two s3 row 1 "Hide other sketches"/"Section view…",
+  fl364-folder-rename s11 focus field/other, fl364-rolled-suppress s7 Suppress on a rolled-back row: live "suppressed", ours
+  "rolled-back").
+- [ ] P2 **FOCUS-AND-KEYS-365-374 (psui)** (ks374-idle-letters s24: an idle letter key opens nothing in live, ours the shortcut
+  toolbar; asm371-chip-x-repick s8, ud365-undo-in-sketch-after-ok-feature s30 focus field/none; hs373-asm-preselected s3: live's
+  selection 0, ours 1).
+- VARIABLE-STUDIO-UNDO-214 (psui) also: vi145-ps-cancel-depth s7, -ps-depth-then-remove, -ps-insert-undo, -ps-shadow-moveup,
+  -ps-shadow s8, vi145-vs-chain, -vs-insert-twice s6: undo enabled in live, not ours.
+- REMEMBERED-207-211 (live) also: ks374-fillet-* x8 s3 Fillet opens on "2 mm" (ours 5 mm); hs363-fillet-field s3,
+  -preselect-fillet s5 on "0.024 mm": the last radius of live's session; the takes carry no reset.
+
 ## qa 12-06 11:4x: depth run-2326 (qa-depq, 248 takes on green 6bd4766c7: batches 199-220 first run; suites/uipdepq-1204/run-2326): 162/248 scenarios, 7092/7830 states
 
 Take, first differing step, live / ours. `python3 /root/qa-scratch/bin/uipwhy.py <run> <take>` gives the actions before it. us201-midpoint,
