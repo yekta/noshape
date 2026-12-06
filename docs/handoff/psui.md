@@ -32,24 +32,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-72 (12-06 11:56)
-QUEUED 0b0a372f (4 commits; folds 7db7415b): vi214 Insert pick gives Undo back (variable_insert set_ref, UPDATING);
-dimension palette Esc commits (close_palette(cx), no accept arg), Deviation/Limits not in the ui reading; Cell panel Font
-"field:Font"; Tag row Hide (hideable "tag"); Form Tag takes no preselection; a Tag's sketches stay hidden while edited
-(edit_uses: tag first); runner: studioOnly opens the Part Studio (app ui_script opens_on_tab), eye-part falls back to the
-feature row eye, tg166 seed tagPurpose FORM, run.py select_unread for a panel's native select, shown_digit_readouts mm2.
-Reported to the lead. Matrix 144/144, drawing-ui 221 ok, app insert tests ok.
-RUNNING vibex8: bsczza0s2 = r65 10 q2326 (qa run-2326 rows TAG-216-219, VARIABLE-STUDIO-UNDO-214, DRAWING-217-213,
-PICKS-AND-MENUS-212-220; 34 takes; list ~/tmp/psui/list-q2326.txt; out ~/tmp/psui/r63-q2326/score.log). Built before the
-edit_uses/eye fixes: rerun those takes after. Then fix what differs (cell217 height/delete-key, wr212-presel, ex220-arrow-
-nudge, cl218 menus, tg216/219 related rows, vi214-tab-delete-confirm s22 Extrude 1 error right after the VS tab delete).
-Open: sv382-ctrl-toggle s15 (Ctrl+click on a face with the menu open: live closes only; but feel test
-a_click_beside_an_open_context_menu_only_closes_it = live sketch-used-ctrl-multiselect s81 opens a new menu: conflict,
-change reverted; ask live). pl383-material-search (Material open + typed "Steel": live s toolbar only, ours Shift+S
-sketch), pl383-rename-dblclick (typed "Base": live s toolbar, ours none), text23-hover-select s33 (selection 1 vs 5),
-sd385-glyph-parallel (artefact). REQUESTS MENU-SELECT-SECTION-RULES (es233 Section view on loft face, line Select ▸).
-text23-off-face (FACE kind). b373 35/37 (ROW-MENU-APPEARANCE-MIXED P3, S-TOOLBAR-POINTER retake). Untracked dov357/es233
-live/ copies (18) in worktree psui: not on main, harmless.
+## RESUME HERE: NOW-73 (12-06 12:41)
+QUEUED 0b0a372f (lead reports). LOCAL in worktree psui, NOT landed: f8853f1230 (qa run-2326 fixes): Tag row menu Expand/
+Collapse after Show dependencies… (mod.rs is_tag); edited Tag row related only for a working first Form Tag (behaviors.rs
+related_features: FORM, Part to add, no Error status, no earlier Form Tag on the part); Cut list row no Zoom/appearance
+(cut_list); S toolbar over the lists (behaviors.rs shortcut_toolbar_key: window mouse vs viewport bounds), Shift+S with
+the Material dialog open = S toolbar (NewSketch handler); previewed VS table title "" (variable_studio.rs ui_table);
+TabsChanged regenerates when element_variables differ from ui.regen_vars (VS tab delete fails Extrude 1); Cell panel
+Text height parse_cell_height (leading number, drawing units); drawing Delete with cell_sel does nothing.
+Tests: part-studio batch PASSED (cut list menu, Tag unlit/lit, S toolbar, list matrix). Waiting: bkaijhxp7
+(deleting_the_variable_studio_fails_the_feature_using_it + batch, vibex8), biuqidqe9 (drawing-ui delete_with_a_cell_selected,
+a_cells_text_height, ctrl_z cell panel). Still to run: app `-p noshape --bin noshape -- a_pick_in_insert_variable_studio`
+(the preview title check). Then land f8853f1230 (touch -c, land.sh), then rerun the 22 differing q2326 takes
+(r65 10 q2326b; list from ~/tmp/psui/r63-q2326/score.log non-match lines).
+q2326 replay: 12/34 before these fixes. Open from it: ex220-arrow-nudge (live 3.1 px drag moved Depth; manip-drag-1125 says
+nothing through 4 px: REQUESTS ARROW-DRAG-THRESHOLD-RETAKE 12:38); cl218-suppress-frame (Frame row: live Update linked
+document… + Open linked document after Dynamic suppression; our frame library has no document: decision for the lead,
+not yet sent); wr212-presel s3 (live region at ~6.3 px from the square's line, ours the line: arc-reach-1203 took a line
+6.62 px off over its region; needs exact pixel coords); cell217-height-1 s13 (table position after 1 in height: live
+moves x -4.2 / y -18.6, ours y -11.2; live text "{\H1;}").
+live's partial MENU-SELECT-SECTION-RULES answer: Section view… only on the loft side so far (not cone/torus/sweep/spline
+faces); every sketch-line menu has Select ▸ and Select other…, fresh or used → check ours against es233 takes.
+Open (older): sv382-ctrl-toggle s15 (conflicts with sketch-used-ctrl-multiselect s81; ask live), text23-hover-select s33
+(selection 1 vs 5), text23-off-face (FACE kind), b373 ROW-MENU-APPEARANCE-MIXED P3, S-TOOLBAR-POINTER retake.
 Next: q6a/q6b rerun, fa143-r-neg s5, core's "cap-face sketch origin is live picking Mate connector 1".
 Open:
 - (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
