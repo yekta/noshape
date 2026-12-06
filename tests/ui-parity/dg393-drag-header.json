@@ -1,0 +1,162 @@
+{
+ "name": "dg393-drag-header",
+ "about": "block (40x30x10); Fillet on the top front edge: drag the dialog by its header (px 330,93) by (+300,+150): the rect; \u00d7; reopen a Fillet: where does it open?; drag it back by (-300,-150) (restore). Live: Dragging the header by (+300,+150) moves the dialog from 246,79 to 546,229 (220\u00d7380). After \u00d7, the next Fillet opens at 546,229, so the position is remembered. Dragging it back by (-300,-150) puts it at 246,79 again.",
+ "area": "dialogs",
+ "source": "live: feature dialogs, batch 393, 2026-12-06",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     330,
+     93
+    ]
+   },
+   "to": {
+    "rel_px": [
+     300,
+     150
+    ]
+   },
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "reopened"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     630,
+     243
+    ]
+   },
+   "to": {
+    "rel_px": [
+     -300,
+     -150
+    ]
+   },
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "back"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  }
+ ]
+}
