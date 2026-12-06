@@ -59,6 +59,11 @@ fn along_its_plane_at_an_end(profile: &Shape, normal: DVec3, path: &Shape) -> Op
     None
 }
 
+/// Whether a line of the path runs in the profile's plane.
+fn slides_in_its_plane(normal: DVec3, path: &Shape) -> bool {
+    path.edges().iter().any(|e| e.edge_info().is_ok_and(|i| matches!(i.curve, k::Curve::Line { .. }) && (i.end - i.start).normalize_or_zero().dot(normal.normalize_or_zero()).abs() < 1e-6))
+}
+
 /// Whether the path runs along the profile's plane where it comes nearest the profile (its tangent there square to
 /// the profile's normal): live's sweep then meets itself.
 pub fn along_its_plane(profile: &Shape, normal: DVec3, path: &Shape) -> bool {
@@ -800,14 +805,20 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
         // both are the same.)
         // A path leaving the profile along its own plane sweeps it flat into itself (live sw93-path-apart: the front face
         // along the top back edge, SWEEP_SELF_INT).
+        // Kept square, the profile slides flat along a straight piece of the path in its own plane (live
+        // sw210-keep-orientation: the front face along the top back edge, the Sweep path red).
+        if keep && slides_in_its_plane(p.frame.normal, &path) {
+            return crate::regen::eval::err_at(&["path"], SWEEP_FAILED);
+        }
         if lock_faces.is_none() && along_its_plane_at_an_end(&p.shape, p.frame.normal, &path).unwrap_or_else(|| along_its_plane(&p.shape, p.frame.normal, &path)) {
             return err("Result of sweep intersects itself, adjust path or profile selections.");
         }
         let mitred = k::SweepOptions { transition: k::SweepTransition::RightCorner, ..opts.clone() };
         let solid_ok = |r: &k::OpResult| r.shape.count(ShapeType::Solid) > 0 && r.shape.is_valid();
-        // Where OCCT's sweeps fail or come out invalid: a closed polygon path swept piece by piece, mitred (a profile
-        // reaching the polygon's centre: asm-bjr-config's Sweep 1).
-        let pieces = || (!path_open && lock_faces.is_none() && opts.scale_end == 1.0 && opts.twist == 0.0).then(|| k::sweep_mitred_lines(&p.shape, &path).ok()).flatten().filter(solid_ok);
+        // Where OCCT's sweeps fail or come out invalid: a polygon path swept piece by piece, mitred (a profile reaching
+        // the polygon's centre: asm-bjr-config's Sweep 1; live sw93-chain: the front face turned down the back edge,
+        // reaching just to the bend).
+        let pieces = || ((!path_open || (!keep && lock_dir.is_none())) && lock_faces.is_none() && opts.scale_end == 1.0 && opts.twist == 0.0).then(|| k::sweep_mitred_lines(&p.shape, &path).ok()).flatten().filter(solid_ok);
         let (res, valid) = match sweep(&p.shape, Some(&p.frame), &mitred) {
             Ok(r) if solid_ok(&r) => (r, true),
             _ => match sweep(&p.shape, Some(&p.frame), &opts) {

@@ -1630,8 +1630,10 @@ OpOut op_divide_closed(const OcShape& s)
 
 // ---------------------------------------------------------------- sweep
 
-// A planar profile swept round a closed path of straight segments with mitred corners: a prism per segment, cut at
-// the planes halving its two corners, the pieces fused and their faces on one surface merged. For a profile OCCT's
+// A planar profile swept along a path of straight segments with mitred corners: a prism per segment, cut at the
+// planes halving its two corners (an open path's ends square to it), the pieces fused and their faces on one surface
+// merged. On an open path a segment whose two cuts cross inside the profile fails, as live's sweep (sw210-reverse-
+// chain: a 40 mm profile turned round a 20 mm segment), and one meeting just at its edge holds (sw93-chain). For a profile OCCT's
 // pipe can't take round the corners: one reaching the polygon's centre, where every corner's halving plane meets
 // (asm-bjr-config's Sweep 1: a hexagonal cover swept from its centre to its rim; live 14 faces). History as the
 // sweep's: the profile's edges generate the side faces (args: profile, path).
@@ -1649,22 +1651,28 @@ OpOut op_sweep_mitred_lines(const OcShape& profile, const OcShape& path)
     fail_op("a mitred sweep takes a planar profile");
   const gp_Dir      np = fs.Plane().Axis().Direction();
   const TopoDS_Wire sw = as_wire(path.shape, "sweep path");
-  if (!BRep_Tool::IsClosed(sw))
-    fail_op("a mitred sweep takes a closed path");
+  const bool          closed = BRep_Tool::IsClosed(sw);
   std::vector<gp_Pnt> pts;
+  TopoDS_Vertex       last;
   for (BRepTools_WireExplorer x(sw); x.More(); x.Next())
   {
     if (BRepAdaptor_Curve(x.Current()).GetType() != GeomAbs_Line)
       fail_op("a mitred sweep takes a path of straight segments");
     pts.push_back(BRep_Tool::Pnt(x.CurrentVertex()));
+    TopoDS_Vertex a, b;
+    TopExp::Vertices(x.Current(), a, b, true);
+    last = b;
   }
   const int n = (int)pts.size();
-  if (n < 3)
+  if (!closed && !last.IsNull())
+    pts.push_back(BRep_Tool::Pnt(last));
+  const int npts = (int)pts.size();
+  if (n < (closed ? 3 : 2))
     fail_op("a mitred sweep takes three segments or more");
-  // The path's plane (Newell's normal); every corner on it.
+  // The path's plane (Newell's normal, an open path closed by its chord); every corner on it.
   gp_XYZ nz(0, 0, 0);
-  for (int i = 0; i < n; ++i)
-    nz += pts[i].XYZ() ^ pts[(i + 1) % n].XYZ();
+  for (int i = 0; i < npts; ++i)
+    nz += pts[i].XYZ() ^ pts[(i + 1) % npts].XYZ();
   if (nz.Modulus() < 1e-12)
     fail_op("a mitred sweep takes a planar path");
   const gp_Dir        nrm(nz);
@@ -1673,13 +1681,15 @@ OpOut op_sweep_mitred_lines(const OcShape& profile, const OcShape& path)
   double              span = 0;
   for (int i = 0; i < n; ++i)
   {
-    const gp_Vec v(pts[i], pts[(i + 1) % n]);
+    const gp_Vec v(pts[i], pts[(i + 1) % npts]);
     len[i] = v.Magnitude();
     if (len[i] < Precision::Confusion() || std::abs(gp_Vec(pts[0], pts[i]).Dot(gp_Vec(nrm))) > 1e-7)
       fail_op("a mitred sweep takes a planar path of segments");
     t[i] = gp_Dir(v);
     span = std::max(span, len[i]);
   }
+  if (std::abs(gp_Vec(pts[0], pts[npts - 1]).Dot(gp_Vec(nrm))) > 1e-7)
+    fail_op("a mitred sweep takes a planar path of segments");
   // The segment the profile stands on, square to it.
   int    k   = -1;
   gp_Pnt foot;
@@ -1701,7 +1711,7 @@ OpOut op_sweep_mitred_lines(const OcShape& profile, const OcShape& path)
   BRepBndLib::Add(face, pb, false);
   const double size = std::sqrt(pb.SquareExtent()) + foot.Distance(gp_Pnt((pb.CornerMin().XYZ() + pb.CornerMax().XYZ()) / 2));
   // Each corner's turn below 150 degrees (its halving plane within reach of the prisms).
-  for (int i = 0; i < n; ++i)
+  for (int i = closed ? 0 : 1; i < n; ++i)
     if (t[(i + n - 1) % n].Angle(t[i]) > 150.0 * M_PI / 180.0)
       fail_op("a path corner too sharp for a mitred sweep");
   const double ext = 4.0 * size;
@@ -1725,11 +1735,27 @@ OpOut op_sweep_mitred_lines(const OcShape& profile, const OcShape& path)
     BRepPrimAPI_MakePrism    prism(copy.Shape(), gp_Vec(t[i]) * (len[i] + 2 * ext), false, true);
     if (!prism.IsDone())
       fail_op("mitred sweep: a segment's prism failed");
-    const gp_Dir     ms(gp_Vec(t[(i + n - 1) % n]) + gp_Vec(t[i]));
-    const gp_Dir     me(gp_Vec(t[i]) + gp_Vec(t[(i + 1) % n]));
+    const gp_Dir ms = !closed && i == 0 ? t[i] : gp_Dir(gp_Vec(t[(i + n - 1) % n]) + gp_Vec(t[i]));
+    const gp_Dir me = !closed && i == n - 1 ? t[i] : gp_Dir(gp_Vec(t[i]) + gp_Vec(t[(i + 1) % n]));
+    if (!closed)
+    {
+      // Along the segment, each profile point's start cut before its end cut.
+      for (TopExp_Explorer ex(copy.Shape(), TopAbs_EDGE); ex.More(); ex.Next())
+      {
+        BRepAdaptor_Curve c(TopoDS::Edge(ex.Current()));
+        for (int j = 0; j <= 16; ++j)
+        {
+          const gp_Pnt q  = c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * j / 16.0);
+          const double s0 = gp_Vec(q, pts[i]).Dot(gp_Vec(ms)) / t[i].Dot(ms);
+          const double s1 = gp_Vec(q, pts[i + 1]).Dot(gp_Vec(me)) / t[i].Dot(me);
+          if (s1 < s0 - 1e-7 * (1 + size))
+            fail_op("mitred sweep: the profile reaches past a segment's corners");
+        }
+      }
+    }
     BRepAlgoAPI_Cut  cut;
     cut.SetArguments(single(prism.Shape()));
-    cut.SetTools(to_list({beyond(pts[i], ms.Reversed()), beyond(pts[(i + 1) % n], me)}));
+    cut.SetTools(to_list({beyond(pts[i], ms.Reversed()), beyond(pts[(i + 1) % npts], me)}));
     cut.Build();
     if (cut.HasErrors())
       fail_op("mitred sweep: a segment's mitre cut failed");

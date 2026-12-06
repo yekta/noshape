@@ -172,6 +172,18 @@ fn fit_surface_through_points() {
 }
 
 #[test]
+fn fit_surface_meets_its_tolerance_at_the_points() {
+    // Live cs105-limit: three top corners and one bottom corner of a 40 x 30 x 10 mm block, 0.01 mm tolerance;
+    // live's maximum deviation is 3.2e-4 mm.
+    let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
+    let pts = [mm(0.0, 0.0, 10.0), mm(40.0, 0.0, 10.0), mm(40.0, 30.0, 10.0), mm(40.0, 0.0, 0.0)];
+    let fit = fit_surface(&pts, &[], &SurfaceFitOptions { tolerance: 1e-5, interpolate: true, smooth: false }).unwrap();
+    assert!(fit.max_deviation < 1e-6, "deviation {}", fit.max_deviation);
+    let worst = pts.iter().map(|p| fit.face.project_point(*p).unwrap().distance).fold(0.0, f64::max);
+    assert!(worst < 1e-6, "projected deviation {worst}");
+}
+
+#[test]
 fn fit_surface_turns_onto_a_normal_in_its_plane() {
     // Live's cs-bspline-1203 / -vary-1203 takes: the top corners of a 40 x 30
     // block, the first (then the first two) with a normal along the front edge
