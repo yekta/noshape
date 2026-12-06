@@ -1,0 +1,47 @@
+{
+ "name": "vs418-value-bare-number",
+ "about": "vs-vars (Variable Studio 1: width 40 mm, height 30 mm, count 4; Part Studio 1: Sketch 1, Extrude 1): height's Value '25' (no unit) + Enter: '25 mm'?. Live: height's Value '25' with no unit + Enter shows 25 mm, with no error: a bare number in a Length variable takes the document unit.",
+ "area": "studios",
+ "source": "live: Variable Studio and assembly instances, batch 418, 2026-12-06",
+ "start": "vs-vars",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Variable Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "height:Value"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "25"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "bare"
+  }
+ ]
+}

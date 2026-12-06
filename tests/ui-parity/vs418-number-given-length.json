@@ -1,0 +1,58 @@
+{
+ "name": "vs418-number-given-length",
+ "about": "vs-vars (Variable Studio 1: width 40 mm, height 30 mm, count 4; Part Studio 1: Sketch 1, Extrude 1): count (a Number) Value '4 mm' + Enter: an error? the type?. Live: count (a Number) given '4 mm' + Enter keeps the text '4 mm'. The Value cell turns pink with a red outline, and hovering it shows 'Error regenerating.'. The Type stays Number.",
+ "area": "studios",
+ "source": "live: Variable Studio and assembly instances, batch 418, 2026-12-06",
+ "start": "vs-vars",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Variable Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "count:Value"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "4 mm"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "count-mm"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "var_cell": "count:Value"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  }
+ ]
+}

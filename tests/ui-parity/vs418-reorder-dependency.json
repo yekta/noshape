@@ -1,0 +1,77 @@
+{
+ "name": "vs418-reorder-dependency",
+ "about": "vs-vars (Variable Studio 1: width 40 mm, height 30 mm, count 4; Part Studio 1: Sketch 1, Extrude 1): height's Value '#width * 2' (80 mm); then drag height's row above width's: an error (used before defined)?. Live: height's Value '#width * 2' + Enter shows 80 mm. Dragging height's row above width's reorders the table (height, width, count); height's cell then shows the text '#width * 2', turns pink, and hovering it shows 'Error regenerating.'. A variable can't use one defined below it.",
+ "area": "studios",
+ "source": "live: Variable Studio and assembly instances, batch 418, 2026-12-06",
+ "start": "vs-vars",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Variable Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "height:Value"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "#width * 2"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "dep"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "var_cell": "height:Name"
+   },
+   "to": {
+    "var_cell": "width:Name",
+    "edge": "top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "var_cell": "height:Value"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  }
+ ]
+}
