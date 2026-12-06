@@ -14,11 +14,13 @@ fields get focus events as on a desktop.
 """
 
 import argparse
+import atexit
 import datetime
 import json
 import math
 import re
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -322,6 +324,38 @@ def recorded_canvas_width(live):
 APP_CANVAS_WIDTH = 1673
 
 
+
+# The apps this run started: stopped by their own pids however the run ends (a TERM, INT or HUP, an exception, exit),
+# so none outlives a killed run.py (qa: an app kept running after its run was stopped).
+APPS = set()
+
+
+def spawn_app(cmd, **kw):
+    proc = subprocess.Popen(cmd, **kw)
+    APPS.add(proc)
+    return proc
+
+
+def stop_apps():
+    for p in list(APPS):
+        if p.poll() is None:
+            p.kill()
+            p.wait()
+        APPS.discard(p)
+
+
+def _stop_apps_and_exit(sig, _frame):
+    stop_apps()
+    sys.exit(128 + sig)
+
+
+def guard_apps():
+    atexit.register(stop_apps)
+    for name in ("SIGTERM", "SIGINT", "SIGHUP"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), _stop_apps_and_exit)
+
+
 def run_one(app, scenario, out, display, timeout, height=None, live=None):
     env = dict(os.environ)
     if height:
@@ -374,7 +408,7 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         out.unlink()
     # The app's log goes to a file, never a pipe read at the end: a full pipe (16 KB at first on macOS) stops the app.
     log = open(Path(config, "stderr.log"), "w+", encoding="utf-8", errors="replace")
-    proc = subprocess.Popen([app], env=env, stdout=subprocess.DEVNULL, stderr=log)
+    proc = spawn_app([app], env=env, stdout=subprocess.DEVNULL, stderr=log)
     t = time.time()
     while proc.poll() is None and time.time() - t < timeout:
         # Focus it until its first frames are up (a window not mapped yet ignores it).
@@ -389,6 +423,7 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     if timed_out:
         proc.kill()
         proc.wait()
+    APPS.discard(proc)
     log.seek(0)
     err = log.read()
     log.close()
@@ -2741,4 +2776,5 @@ def main():
 
 
 if __name__ == "__main__":
+    guard_apps()
     sys.exit(main())
