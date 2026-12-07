@@ -7,42 +7,28 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-06 22:56 RESUME HERE (newest; the 22:12 block below still holds for skasm-qa/skasm-thin).
-  skasm-qa 75b5f7d5 not landed at 22:56 (the lead reports; don't poll). Then do the 22:12 NEXT list.
-  NEW worktree skasm-xf (branch agent/skasm-xf) = skasm-thin + dacd888220: (1) a Transform arrow drag under 10 px
-  is dropped at release, box reads 0 (scene sketch_mode.rs XF_ARROW_MIN_DRAG_PX; live xf-mirror-1206 tf399-x-drag-2/4/10;
-  tf203-x-type/-y-type-neg); (2) Mirror refuses a circle crossing its line, silently, line unselected
-  (circle_crosses_line; om399-mirror-across2 = om204-mirror-across2). Mac: scene 342 ok (2 new tests), psui 991 ok.
-  Replay xf1 RUNNING on vibex8 (uip-xf1; local log /root/skasm-scratch/xf1.log; scenarios /home/ngyekta/tmp/skasm/xf1:
-  tf203/tr165/tr171/sk28/sketch-transform/mirror + the 4 new takes). Green -> queue skasm-xf after skasm-thin
-  (same rebase care), tick tf203-x-type/-y-type-neg, om204-mirror-across2. Staged next: xf2 (offset/slot set,
-  /home/ngyekta/tmp/skasm/xf2) — replay it to see what's left of om204 conic/slot rows (conic points fix is on main).
-  om204-mirror-across (no circle near a line's midpoint): live flags a possible runner effect: parked, needs a hand check.
-  SPLINE OFFSET (om204-slot-spline, om190-offset-spline), found, NOT landed: live's copy = clamped cubic over the
-  source's parameter, poles by interpolating the exact offset at Greville points, knots dyadic, spans halved while the
-  fit strays > ~8e-8 m (15 samples/span; exact on both takes, tol 7.6e-8..8.8e-8). Patch:
-  /root/skasm-scratch/slot/greville-offset.patch (tools.rs greville_offset + sketch test, passes). Dropped because
-  equations.rs offset_pairs pairs copy↔master by offset chord length and place_spline_offsets refits with fit_offset:
-  onshape_ux a_slot_on_a_spline_wraps_it / _follows_a_big_move fail. Needs pairing by source parameter for such copies
-  (old docs' chord-length copies must keep theirs) + the refit via greville_offset. Scripts /root/skasm-scratch/slot/.
-  Conic/ellipse sources: live's knots aren't dyadic in Bezier param or arc length: unsolved.
-  Worktrees: skasm-qa, skasm-thin, skasm-xf, skasm-handoff, skasm-mac (Mac at a6eaa94ce2, refetch). Mac scripts macqa23
-  (scene sketch_mode), macqa24 (psui part_studio), macqa25 (sketch all + scene).
-- 12-06 22:12 RESUME HERE (newest; replaces the 20:56 block).
-  skasm-qa QUEUED 75b5f7d5 (not landed at 22:12). psui's stack rebases onto it: if 75b5f7d5 FAILS, tell psui (roster id)
-  and fix forward from skasm-qa (same worktree requeue).
-  skasm-thin = 9a442a618c (skasm-qa) + 9df2411ebc (sw93-thin UI test) + 95f53253b1 (sw93-thin fix: a straight wall wire
-  is planeless; OCCT find_plane lent it a face's plane) + 56c13acf4d (msr397 fix: inference.rs anchor-chain branch
-  offers no Perpendicular to a horizontal/vertical previous segment; the H/V hint tied with it, noise picked).
-  All verified: replays sw93-thin 28/28, msr397 + 8 chain scenarios 201/201; Mac sketch 50, scene 340, psui 991,
-  model thin 33. NEXT when 75b5f7d5 lands: rebase skasm-thin onto origin/main (drops 9a442a618c), squash only after a
-  clean rebase, land.sh, report QUEUED; tick TICKETS (docs-only): SWEEP-FAILS-IN-LIVE sw93-twist-flip,
-  us201-construction-dim (row ~108), SWEEP-L-PATH-AND-THIN sw93-thin, SKETCH-POLYLINE-CORNER-HORIZONTAL-397;
-  rm skasm-qa + host copies (vibe2/vibex8/Mac ~/agents/skasm-qa); rm vibex8 ~/tmp/skasm/th1.
-  NEXT after: parked rows (om204-slot-spline, om204-offset-conic, tf203-x-type/-y-type-neg, om204-mirror-across,
-  us201-tangent-circle/-copy-paste/-extend-to-used, pg164 polygon rows).
-  Worktrees: skasm-qa, skasm-thin, skasm-handoff, skasm-mac. Mac scripts macqa14 (scene+psui ~25 min),
-  macqa18 (model all + model-core lib), macqa20 (pre-land set), macqa21 (model thin + thin UI test), macqa22 (sketch+scene+psui).
+- 12-07 00:10 RESUME HERE (newest; replaces the 12-06 22:56 and 22:12 blocks, now in the archive).
+  QUEUED, not landed at 12-07 00:10 (lead reports; don't poll): skasm-thin 450c8f81 (sw93-thin trim warning + msr397
+  Horizontal corner); skasm-xf ffe44944 = 450c8f81 + short Transform arrow drag dropped / Mirror refuses a crossing
+  circle. skasm-qa landed 9247d20793 (worktree + host copies removed); TICKETS ticked ac946d1836. xf1 replay: the 3
+  target rows match; 9 others (tf203-rect-move, sk28-transform-*, sketch-mirror-construction-line,
+  sketch-transform-escape-no-change, tr165-circle-x, tr171-arrow-click) differ identically on a baseline: not ours.
+  When skasm-xf lands: tick tf203-x-type/-y-type-neg + om204-mirror-across2 (SKETCH-PICKS row), rm skasm-thin/skasm-xf
+  and their vibe2/vibex8 ~/agents copies. If either fails: fix forward from the same worktree.
+  NEW worktree skasm-off (branch agent/skasm-off) = dacd888220 + f682028967 (rebase onto main once skasm-xf lands):
+  live's spline offset (greville_offset in tools.rs: clamped cubic over the source parameter through the exact offset
+  at Greville points, dyadic spans halved while > 8e-8 m, 512 spans max); ConstraintKind::Offset gains
+  `by_param` (serde default false: old docs' chord-length copies keep chord pairing; slot-on-spline sets true);
+  offset_pairs/spline_offset/place_spline_offsets pair by parameter when by_param (refit = interpolate at the copy's
+  own knots); offset_num_grad: exact sparse gradient in a polynomial copy's poles (numeric only in r + master);
+  dof.rs SPARSE_RESIDUAL_TOL 1e-6: the sparse rank pass (>150 unknowns, no column pivoting) left ~1e-7 of dependent
+  rows as fake pivots (two 43-pole sides: DOF 4 vs dense 6, Diameter conflicting). Mac: sketch all ok (231 + 50),
+  scene 342 ok. RUNNING: Mac onshape_ux + psui part_studio (/root/skasm-scratch/macqa30.log), xf2 replay on vibex8
+  (/root/skasm-scratch/xf2.log; offset/slot/conic set). Both green -> land.sh from skasm-off after skasm-xf.
+  Parked: om204-mirror-across (needs a hand check), conic/ellipse offsets (live's knots unsolved), us201-tangent-circle/
+  -copy-paste/-extend-to-used (live request used-1206 unanswered), pg164 polygon rows.
+  Worktrees: skasm-thin, skasm-xf, skasm-off, skasm-handoff, skasm-mac. Mac scripts macqa25 (sketch all + scene),
+  macqa24 (psui part_studio), macqa30 (onshape_ux + psui part_studio).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
