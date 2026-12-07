@@ -1,41 +1,43 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-07 19:58 UTC. Read docs/DECISIONS.md
+Updated 2026-12-07 21:43 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 21:05 RESUME HERE (newest; replaces the 20:42 block).
-  P0 FIRST (lead, user's agent via MCP). Worktree skasm-si, branch agent/skasm-p0 (on main), UNCOMMITTED:
-  ops/sketch_edit.rs offset(): typed distance text goes into the open distance box (apply_dimension) = expression
-  kept (VERIFIED: e2e sketch_offset_keeps_its_distance_expression passes, "2 * 3 mm").
-  ops/sketch.rs: slot `width` option (top level + per shape; slot_width() types into the Ø dim), a pending slot is
-  committed after the clicks (one click works), description corrected (live: pointer never sets the width,
-  behaviours 7835). docs/AGENT_API.md regenerated (copied back from the Mac run, 3-line diff). The probe test is
-  REMOVED; new e2e tests at the end of crates/ops/tests/e2e.rs.
-  OPEN: e2e sketch_slot_width_sets_its_diameter FAILS: with width "2 * 5 mm" typed the sketch reports "fully
-  defined" (expected under defined: the centreline's length is free) and the line end moved to 40.00084. With the
-  default Ø20 (two clicks) probe b said under defined dof 1. So the slot's DOF / solve after the Ø edit is wrong:
-  likely the user's "over-defines when dimensioned". Investigate the slot's Offset{reference,curve,master_ref,..}
-  equations (sketch equations.rs ~325, offset_pairs) and the DOF analysis after apply_dimension. Then fix, rerun
-  /root/tmp/skasm/mac-p0d.sh (fix its first cargo line: one test name filter only), clippy, land from skasm-si.
-  Fillet (1): NOT reproduced (rectangle, triangle, L 6 corners, line loop, curve pairs: all arcs inside). Offset DOF:
-  true in every case (rect 2 then 1 then 0; open chain 4 = live's free ends); over-defines only on a redundant 2nd
-  parallel side dimension. Tell the lead exactly this with the probe inputs (mac-p0c.out).
-  ASM-453: asm453a replay: hud-commit-then-drag now passes the button, differs at s13 (drag rotation 0.449 vs 1.0,
-  the parked drag-solve family); fastened/slider-drag-after-ok match.
-  QUEUED c53a37b1 from skasm-b454 (9 commits, folded 6762810f): B454/B455/B458 fixes, si451, fillet arrow
-  (b00c6ffd44), drawing Delete (0e4ece36fa), Escape out of a red fillet clears the corner (345a84f91a). b458e and
-  dr443h (5/5) replays confirm. DRW454-BALLOON (qa TICKETS) is fixed by a47862b195 in it: tick when it lands.
-  STACKED in skasm-b454 after it, NOT landed: 91624990c5 asm HUD marks (cherry-pick of d282cf7a04), ef90e670f4 +
-  45db2f35b7 cd458-rect-corner-origin live defect (selection, measure), 5b732b35e7 drop onto a line's extension by the
-  pointer + Origin level partner unless dropped on it (cd458-line-end-onto-end matches in b458f). Waiting on replays
-  drop1/drop2 (49 sketch drag takes) and asm453a (hud-commit-then-drag, fastened/slider after ok): if clean, land.sh.
-  PARKED: fl458-arrow-drag-in/-mid (live s = ours + 0.345 mm along the bisector, exact 0.7 / 4.6 mm; needs a capture
-  with several drag lengths); cd458-fillet-arc-end-drag (live's press grabs the R label over the arc end; label
-  position unknown); ASM-453 revolute row (63.34 vs 63.9 deg).
+- 12-07 21:43 RESUME HERE (newest; replaces the 21:05 block).
+  DONE, QUEUED 870866b7 from skasm-si (branch agent/skasm-p0): 4b112c7386 sketch_offset keeps its typed expression;
+  870866b7f6 slot: the side's Offset row at the end cap (zero at the solution) is skipped in sketch equations.rs (a
+  typed Ø had made the sketch fully defined), `width` option, description fixed; tests e2e sketch_slot_width_sets_its_
+  diameter, sketch solver a_slots_new_width_keeps_its_centerlines_freedom. Reported to the lead.
+  QUEUED 94bcc4ad from skasm-b454 (14 commits: the old c53a37b1 stack + 91624990c5 + ef90e670f4 + 5b732b35e7 +
+  45db2f35b7 + bd2ae40c0b, the latter = Origin level partner only when the POINTER is level too: fixed my regression
+  sk28-split-point-drag / sk36-split-rect-bottom-then-drag extra HORIZONTAL). drop1 24/25 (sk31-busy-drag-free-rect
+  s76 redo, not checked vs main), drop2 19/24 (pg164 parked; sketch-spline-handle-tip-drag s10 measure readout not
+  checked vs main). Tick DRW454-BALLOON (a47862b195) when 94bcc4ad lands.
+  FILLET P0: not reproduced, 34 runs reported to the lead (one call == one corner per call, all arcs inside): 16
+  shapes x points/pairs + a # of crossing lines in both pair orders. Nothing more unless the lead sends the user's sketch.
+  NOW: USE-EDGES REGION P0 (lead 21:2x; user: an extrude's picked regions bounded by Use/Convert lines came out wrong
+  after an upstream size change; live: region identity follows its bounding edges). Worktree skasm-si (on top of the
+  queued 870866b7), UNCOMMITTED probes at the end of crates/ops/tests/e2e.rs: an_extruded_region_of_used_edges_
+  follows_them_when_the_part_grows (rect 40x20 Use'd on its top face, divider at x 10/30, extrude left/right, width
+  40 -> 60: CORRECT in all 4) and probe_use_regions_more (hole/disc/edges/depth variants). Found so far: a divider drawn
+  from the bottom edge's middle snaps MIDPOINT (moves with the edge: fine); a half-disc region whose divider leaves the
+  circle falls back to the whole disc (find_region_in Jaccard, sketch regions.rs 1286). OPEN: after the hole's Ø or
+  position changed in Sketch 1, Sketch 2's regions were unchanged: check (run bm9lwl71p prints part 1's volume and both
+  sketches' circles: /root/tmp/skasm/mac-use3.out) whether the used circle failed to follow (= likely the user's bug:
+  stale projected edges -> wrong regions) or the probe's dimension calls didn't take. Then fix with an e2e test (keep
+  the 4-case test as a guard, drop probe_use_regions_more), land from skasm-si, report the sha.
+  NEXT: B465 paste (live a67ada31): Ctrl+V pastes at once about centred on the pointer, nothing follows the pointer
+  after; the copy keeps its own constraints and dimensions but drops its coincident to the Origin; same into another
+  sketch; pointer over the feature list -> the paste lands far left. Then qa DEPTH-0750 left: drw431-dim-frame-edge
+  s10 annotations live 0 / ours 1 (steps 8-9 skipped as live defect; 052c39c2ad).
+  Mac scripts: /root/tmp/skasm/mac-fo.sh (one test filter, --nocapture, PROBE lines); run with
+  NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat script)" after touch -c of the diff files.
+  PARKED: fl458-arrow-drag-in/-mid (live s = ours + 0.345 mm along the bisector); cd458-fillet-arc-end-drag (R label
+  position unknown); ASM-453 revolute row (63.34 vs 63.9 deg) and hud-commit-then-drag s13 (drag rotation 0.449 vs 1.0).
   Parked older: pg164, om204-mirror-across, conic/ellipse offsets, us201.
   Scripts /root/skasm-scratch/bin: uipr3.sh replay (rb.sh bash -c "$(cat uipr3.sh)" _ <out> <scenarios dir> <names>),
   touch -c the diff files first (rb.sh keeps mtimes). sc455 = B455/B458 takes (/home/ngyekta/tmp/skasm/sc455).
