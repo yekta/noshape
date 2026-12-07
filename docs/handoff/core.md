@@ -57,6 +57,13 @@ Queued earlier: 37d7699b (crash guard) carrying 12d887a4 (Enclose 1) and 68a9b7a
      the three-face ball live's A rolls on JfW + JfO (support switch), not JfC. NEXT: check live's A surface near Jhd
      (f29.json: is Jhd a contact line, A's radius there 2 mm to JfO?), then build A's run-on with JfO as the second
      support past the ball. Script ~/tmp/core/probev2.sh on vibex8 (run via rb.sh: bash /home/ngyekta/tmp/core/...).
+     CORRECTION from f29.json result[18] (A = JhG, 2.708): A spans only y 0..1.37, x 5..7, z -41.68..-44.54; its
+     edges: JhV seam with A' at y=0, Jhh contact on plane x=5 (Jhi) up to (5,1.369,-42.426), Jhd 0.32 mm on Jha
+     (8.0 mm2, not a fillet) to the crease start (5.026,1.141,-42.655), crease JhJ with B (JhC) to P_C
+     (7,0.634,-44.544), JhZ on JhS (x=7) back to (7,0,-43.902). So live's A does NOT run on past P_C; our A run-on
+     cap sits at z -45.85 (beyond live's A, where B is: probe pt (3.696,0.93,-45.241) lies on B) = A must end at
+     the crease with B everywhere; MUTUAL's B ball face (extended 3r) doesn't reach the cap. Try: A's run-on kept
+     inside B's run-on's complement using B's whole run-on SOLID (cut A by B's tool, then union), not a face.
    - Then: impeller Fillet 3 1330/100 (min_distance x133 1.0 s, bounding_box x192, op_split x12 0.45 s; perf dwarf
      failed, use NOSHAPE_DIST_TRACE run of core-scratch/fil/f3perf.sh-like rollback), Chamfer
      Stevenrohr Halterung 142/15, knifehandle Fillet 3 365/11.
