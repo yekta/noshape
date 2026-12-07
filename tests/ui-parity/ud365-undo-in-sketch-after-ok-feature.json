@@ -1,5 +1,6 @@
 {
  "name": "ud365-undo-in-sketch-after-ok-feature",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "about": "block (40 x 30 x 10, Part 1), f: Fillet \u2713; then Sketch on Top, n, a line (0, -10)-(20, -10); Ctrl+Z twice inside the sketch: the line, then does the second reach the Fillet outside the sketch?. Live: inside Sketch 2 the first Ctrl+Z removes the line; the second undoes the sketch plane pick: Sketch plane empty, Sketch 2 in error, the message 'Select a sketch plane', undo greyed out. It never reaches Fillet 1.",
  "area": "part-studio",
  "source": "live: undo/redo batch 365, 2026-12-06",

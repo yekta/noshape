@@ -813,7 +813,7 @@ impl FeatureDialog {
         !active.contains('.') && !shown_before.contains(&active)
     }
 
-    fn selection_empty(&self, path: &str) -> bool {
+    pub(crate) fn selection_empty(&self, path: &str) -> bool {
         match self.get_value(path) {
             Some(ParamValue::Array(items)) => items.is_empty(),
             Some(ParamValue::Query(q)) => q.is_empty(),
@@ -1816,6 +1816,17 @@ impl FeatureDialog {
 
     /// Replace the whole draft (dialog-local undo/redo) and rebuild the
     /// value fields from it.
+    /// An undo that emptied the Sketch dialog's plane gives that field the keyboard (live ud365-undo-in-sketch-after-ok-feature
+    /// s30: focused, and two Escapes keep it).
+    pub fn focus_emptied_plane(&mut self, was_empty: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let path = "sketchPlane";
+        if self.feature.type_id != "sketch" || was_empty || !self.selection_empty(path) || self.active_query.as_deref() != Some(path) {
+            return;
+        }
+        self.keyboard_left = false;
+        window.focus(&self.tab_stop(&format!("q:{path}"), cx), cx);
+    }
+
     pub fn restore_draft(&mut self, feature: Feature, cx: &mut Context<Self>) {
         self.feature = feature;
         self.inputs.clear();

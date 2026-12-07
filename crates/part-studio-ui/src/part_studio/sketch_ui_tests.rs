@@ -786,6 +786,14 @@ fn picking_the_sketch_plane_is_an_undo_step(cx: &mut TestAppContext) {
     assert_eq!(state(cx), (false, true));
     wait_until(cx, window, |cx| view.read(cx).sketch.is_none());
     assert!(cx.update(|cx| view.read(cx).sketch.is_none()), "the plane is un-picked");
+    // The emptied plane field has the keyboard (live ud365-undo-in-sketch-after-ok-feature s30).
+    let focus = cx
+        .update_window(window, |_, w, cx| {
+            let d = view.read(cx).edit.as_ref().unwrap().dialog.read(cx);
+            (d.focused_control(w, cx), d.ui_focus(w, cx).and_then(|f| f["label"].as_str().map(str::to_string)))
+        })
+        .unwrap();
+    assert_eq!(focus, (Some("q:sketchPlane".to_string()), Some("Sketch plane".to_string())), "(keyboard, focus label)");
 }
 
 /// Live 1853 (c): a plane selected before Sketch isn't an undo step.
