@@ -19,6 +19,11 @@
    after the first; that knot DOES carry a 3rd-derivative jump: dof = points + one derivative per point). Its rule is
    still unknown: constrained minima (bending, jerk, speed, pole distance, elastica), Gauss-Newton min-norm paths and
    tension families all miss by 4-20 mm (core-scratch/sw/rt4-rt8.py). FIT_SPLINE_LENGTH_NO_LINE / _NO_DOF not done.
+ LOFT 3 (singularities) IN FLIGHT in core-iso, uncommitted (STATE "before compaction 10"): Match tangent to a point
+   (kernel loft_to_point start_faces) gives 3455.36 vs live 3459.51/3480.95, but Thicken - Successful went 410 ms -> 32 s
+   (OCCT intersection join fails after 31 s; has_fading_crease no longer fires). Needs a narrower join guard first;
+   TMPDBG probes in features.cpp to remove. workshop-loft F13: 4 open profiles to a point, one chained guide; needs
+   corner matching in loft_guided_open (first profile 3 edges, others 1).
  NEXT: the Loft group (workshop-singularities, workshop-pipe Loft 600.16 vs 596.66, opt-loft-continuity, workshop-loft
    "Loft guides with more than two profiles", transform-loft). Fillet 1 release timing (ticket only if >=100 ms and
    >=2x live 4.9 s) at the next release build.
