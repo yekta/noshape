@@ -64,6 +64,12 @@ Queued earlier: 37d7699b (crash guard) carrying 12d887a4 (Enclose 1) and 68a9b7a
      cap sits at z -45.85 (beyond live's A, where B is: probe pt (3.696,0.93,-45.241) lies on B) = A must end at
      the crease with B everywhere; MUTUAL's B ball face (extended 3r) doesn't reach the cap. Try: A's run-on kept
      inside B's run-on's complement using B's whole run-on SOLID (cut A by B's tool, then union), not a face.
+     12-07 late: NOSHAPE_V_MUTUAL+NOSHAPE_V_COMMON (new switch: wedge = common(ran A, ran B) fused, own tools kept):
+     54 faces, worse; the crease points come out ON B (good) but A's 0.9267 cap SURVIVES the common = it lies inside
+     B's run-on too: B's run-on overshoots there (the region past live's crease toward z -45.8 is in both run-ons
+     and in the air). So the fix is in what bounds BOTH run-ons past the three-face ball (the third face of each:
+     JfW for B, JfO/Jha for A, as solids' half-spaces), not mutual cuts. probev3.sh on vibex8. All V_* switches +
+     props.rs DIST trace are uncommitted in core-pl: strip before any commit.
    - Then: impeller Fillet 3 1330/100 (min_distance x133 1.0 s, bounding_box x192, op_split x12 0.45 s; perf dwarf
      failed, use NOSHAPE_DIST_TRACE run of core-scratch/fil/f3perf.sh-like rollback), Chamfer
      Stevenrohr Halterung 142/15, knifehandle Fillet 3 365/11.
