@@ -1,35 +1,20 @@
 {
  "name": "un414-inch-measure",
- "about": "block (40x30x10; Sketch 1, Extrude 1): Length Inch; the 40 mm top edge clicked: the status-bar readout; the top face shift-added; Escape. Workspace units restored to Millimeter / Degree / Pound, 0.123, at the end.. Live: with Length Inch, a click at the 40 mm edge's middle picks its midpoint (a POINT of the edge): the status bar reads Point X 0.787 Y 0.000 Z 0.394 in. Shift-adding the top face reads 'Min dist 0.000 in'. After the units restore the same readout reads mm.",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): Length Inch; the 40 mm top edge clicked: the status-bar readout; the top face shift-added; Escape. Workspace units restored to Millimeter / Degree / Pound, 0.123, at the end.. Live: Workspace units are set from the document's \u2630 menu \u203a Workspace units\u2026: the panel opens with Length, Angle, Mass and the decimal-places selects; Length Inch, then \u2713, and the dialog closes. Clicking the edge at (20,0,10) selects its midpoint (POINT of EDGE) and the measure readout shows the point's X 0.787 in, Y 0.000 in, Z 0.394 in; Shift-clicking the face at y=15 adds it and the readout becomes Min dist 0.000 in. Three Escapes with the pointer in the graphics left both picks selected and the readout in place. Restoring Length to Millimeter (\u2630 \u203a Workspace units\u2026 \u203a \u2713) changes the open readout in place to Min dist 0.000 mm, without reselecting.",
  "area": "part-studio",
- "source": "live: workspace units, display decimals and Line-tool double-clicks, batch 414, 2026-12-06",
+ "source": "live: workspace units, display decimals and Line-tool double-clicks, batch 414, 2026-12-06; re-recorded 2026-12-07 with the menu and panel as separate steps (psui request)",
  "start": "block",
  "studioOnly": true,
  "steps": [
   {
-   "do": "click",
-   "on": {
-    "button": "Document menu"
-   }
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
   },
   {
-   "do": "click",
-   "on": {
-    "menu": "Workspace units\u2026"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Length default unit",
-    "pick": "Inch"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "button": "ok"
-   }
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
   },
   {
    "do": "wait",
@@ -139,64 +124,14 @@
    "ms": 600
   },
   {
-   "do": "click",
-   "on": {
-    "button": "Document menu"
-   }
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
   },
   {
-   "do": "click",
-   "on": {
-    "menu": "Workspace units\u2026"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Length default unit",
-    "pick": "Millimeter"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Length display decimals",
-    "pick": "0.123"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Angle default unit",
-    "pick": "Degree"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Angle display decimals",
-    "pick": "0.123"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Mass default unit",
-    "pick": "Pound"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Mass display decimals",
-    "pick": "0.123"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "button": "ok"
-   }
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
   },
   {
    "do": "wait",

@@ -1,0 +1,60 @@
+{
+ "name": "tt444-short-hover-away6s",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): hover Extrude 300 ms, away 6 s, then Extrude 800 ms, away: the tooltip sampler log (ms after the pointer left empty space ~600 ms before the hover; 20 ms samples; the pointer moves are logged too, so delays count from the last move): when it shows, when it expands, its text and look; then the pointer moves away and when it hides. Live: As tt444-short-hover-away3s with 6 s away (7.6 s measured): the short tip shows 70-80 ms after the pointer returns and the expanded tip 2.2 s after that return; the expand timer restarts on every arrival.",
+ "area": "part-studio",
+ "source": "live: tooltip expand timer reset check (psui request 12-06 19:34), batch 444, 2026-12-07",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     219,
+     58
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 6000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     219,
+     58
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     750
+    ]
+   },
+   "ms": 1500
+  }
+ ]
+}

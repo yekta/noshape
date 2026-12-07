@@ -1,35 +1,20 @@
 {
  "name": "un414-radian-measure",
- "about": "block (40x30x10; Sketch 1, Extrude 1): Angle Radian; the top face then the front face shift-clicked: the angle readout; Escape. Workspace units restored to Millimeter / Degree / Pound, 0.123, at the end.. Live: with Angle Radian, the top face plus the front face reads 'Perp planes angle 1.571 rad'; after the restore, 90.000 deg.",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): Angle Radian; the top face then the front face shift-clicked: the angle readout; Escape. Workspace units restored to Millimeter / Degree / Pound, 0.123, at the end.. Live: Workspace units Angle set to Radian from \u2630 \u203a Workspace units\u2026 \u203a \u2713. Clicking the face at y=15 shows Area 1200.000 mm2 (length units unchanged); Shift-clicking the side face at y=0 gives Perp planes angle 1.571 rad. Three Escapes left both faces selected and the readout in place. Restoring Angle to Degree changes the open readout in place to 90.000 deg.",
  "area": "part-studio",
- "source": "live: workspace units, display decimals and Line-tool double-clicks, batch 414, 2026-12-06",
+ "source": "live: workspace units, display decimals and Line-tool double-clicks, batch 414, 2026-12-06; re-recorded 2026-12-07 with the menu and panel as separate steps (psui request)",
  "start": "block",
  "studioOnly": true,
  "steps": [
   {
-   "do": "click",
-   "on": {
-    "button": "Document menu"
-   }
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
   },
   {
-   "do": "click",
-   "on": {
-    "menu": "Workspace units\u2026"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Angle default unit",
-    "pick": "Radian"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "button": "ok"
-   }
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
   },
   {
    "do": "wait",
@@ -130,64 +115,14 @@
    "ms": 600
   },
   {
-   "do": "click",
-   "on": {
-    "button": "Document menu"
-   }
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
   },
   {
-   "do": "click",
-   "on": {
-    "menu": "Workspace units\u2026"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Length default unit",
-    "pick": "Millimeter"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Length display decimals",
-    "pick": "0.123"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Angle default unit",
-    "pick": "Degree"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Angle display decimals",
-    "pick": "0.123"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Mass default unit",
-    "pick": "Pound"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "field": "Mass display decimals",
-    "pick": "0.123"
-   }
-  },
-  {
-   "do": "click",
-   "on": {
-    "button": "ok"
-   }
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
   },
   {
    "do": "wait",
