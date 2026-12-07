@@ -1,0 +1,152 @@
+{
+ "name": "hx457-hover-circles",
+ "about": "pin (\u00d810 x 30 on Top), Helix open (Cylinder/Cone, Conical or cylindrical face active); pointer at rest on empty space (base), on the top circular edge (5,0,30), the bottom circle (5,0,0), and the side face (0,5,15) for reference, 1.5 s each, no clicks: what lights. Live: Helix open (Conical or cylindrical face active): resting on the top circle, the bottom circle or the side face lights the same thing, the cylindrical side face (648 px orange ~255,198,133 over the pin's 41 x 125 px silhouette, identical in all three). The circle edge itself never lights on its own; off the pin nothing is lit.",
+ "area": "part-studio",
+ "source": "live batch 457 (core 12-07 15:28 / 16:09)",
+ "start": "pin",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     5,
+     0,
+     30
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "top-circle"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     5,
+     0,
+     0
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "bottom-circle"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     0,
+     5,
+     15
+    ]
+   },
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "side-face"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

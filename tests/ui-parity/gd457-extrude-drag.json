@@ -1,0 +1,114 @@
+{
+ "name": "gd457-extrude-drag",
+ "about": "block (40 x 30 x 10), Extrude open (Faces and sketch regions active): press on the top face at (15,15,10), drag to (25,15,10), hold 1 s, release: box? anything added?. Live: Extrude open (Faces and sketch regions active): the same drag draws the window box; nothing is added to the field.",
+ "area": "part-studio",
+ "source": "live batch 457 (core 12-07 15:28 / 16:09)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     15,
+     15,
+     10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "extrude-press-at"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     15,
+     15,
+     10
+    ]
+   },
+   "to": {
+    "world": [
+     25,
+     15,
+     10
+    ]
+   },
+   "hold": true,
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "extrude-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "extrude-released"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}
