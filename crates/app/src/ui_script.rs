@@ -1088,7 +1088,8 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                     let to = step.get("to").cloned().unwrap_or(Value::Null);
                     let from = cx.update(|_, cx| locate(&target, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string()));
                     // `{"rel_px": [dx, dy]}`: that many pixels from the start (live section-view-drag-offset).
-                    let to = match (rel_px(&to), &from) {
+                    let path = path_moves(&to);
+                    let to = match (path.as_ref().and_then(|m| m.last()).map(|m| m.0).or_else(|| rel_px(&to)), &from) {
                         (Some(d), Ok(a)) => Ok(*a + d),
                         _ => cx.update(|_, cx| locate(&to, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string())),
                     };
@@ -1115,7 +1116,11 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             let plan = drag_plan(&step);
                             let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseDown(MouseDownEvent { button: plan.button, position: a, modifiers: mods, click_count: 1, first_mouse: false }), cx));
                             pointer = Some(b);
-                            for k in 1..=plan.moves {
+                            for &(d, wait) in path.iter().flatten() {
+                                let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: a + d, pressed_button: Some(plan.button), modifiers: mods }), cx));
+                                sleep(cx, wait).await;
+                            }
+                            for k in (1..=plan.moves).filter(|_| path.is_none()) {
                                 let p = a + (b - a) * (k as f32 / plan.moves as f32);
                                 let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: Some(plan.button), modifiers: mods }), cx));
                                 if k < plan.moves || plan.settle {
@@ -1881,6 +1886,22 @@ fn rel_px(to: &Value) -> Option<Point<Pixels>> {
     Some(point(px(d.get(0)?.as_f64()? as f32), px(d.get(1)?.as_f64()? as f32)))
 }
 
+/// A drag's `"to": {"path_px": [[dx, dy], …], "pause_ms": 150}`: one held drag through waypoints (offsets from the start),
+/// as live's runner: 10 px moves 60 ms apart, then `pause_ms` still at each waypoint. The moves' offsets and waits.
+fn path_moves(to: &Value) -> Option<Vec<(Point<Pixels>, u64)>> {
+    let pause = to["pause_ms"].as_u64().unwrap_or(150);
+    let mut at = point(px(0.), px(0.));
+    let mut moves = Vec::new();
+    for w in to.get("path_px")?.as_array()? {
+        let t = point(px(w.get(0)?.as_f64()? as f32), px(w.get(1)?.as_f64()? as f32));
+        let d = t - at;
+        let n = ((f32::from(d.x).hypot(f32::from(d.y)) / 10.0).ceil() as usize).max(1);
+        moves.extend((1..=n).map(|i| (at + d * (i as f32 / n as f32), if i == n { 60 + pause } else { 60 })));
+        at = t;
+    }
+    (!moves.is_empty()).then_some(moves)
+}
+
 /// How a document "drag" step moves: its button (`"button"`: "left", "right" or "middle"), `"moves"` (15) and
 /// `"interval_ms"` (30) between them. A left drag waits the interval after its last move too (live's runner); a right or
 /// middle one lets go at once, a flick (qa FEEL-NAV-INERTIA). `"hold": true` keeps the button down for the shot; a
@@ -1937,6 +1958,19 @@ mod tests {
         use gpui_kit::{point, px};
         assert_eq!(super::rel_px(&json!({ "rel_px": [0, 20] })), Some(point(px(0.), px(20.))));
         assert_eq!(super::rel_px(&json!({ "world": [20, 15, 22] })), None);
+    }
+
+    /// vw388-previous-view's retake: a 150x60 px right drag in 10 px moves, held still 300 ms before release (live batch 449).
+    #[test]
+    fn a_drag_can_follow_waypoints_and_hold_still_before_release() {
+        use gpui_kit::{point, px};
+        let m = super::path_moves(&json!({ "path_px": [[150, 60]], "pause_ms": 300 })).unwrap();
+        assert_eq!(m.len(), 17);
+        assert_eq!(m[0].1, 60);
+        assert_eq!(*m.last().unwrap(), (point(px(150.), px(60.)), 360));
+        let two = super::path_moves(&json!({ "path_px": [[0, 20], [0, 0]] })).unwrap();
+        assert_eq!((two.len(), two[1].1, two[3]), (4, 210, (point(px(0.), px(0.)), 210)));
+        assert!(super::path_moves(&json!({ "rel_px": [0, 20] })).is_none());
     }
 
     /// A drag step's button, moves and interval: the left drag as live's runner's unless said; a right one a flick.
