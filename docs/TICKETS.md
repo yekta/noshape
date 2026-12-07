@@ -41,9 +41,12 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
-## qa 12-07 17:59: depth run-1429 part 1 (qa-depq, 75 takes on green 5eb37e694: batches 442-455; suites/uipdepq-1204/run-1429): 42/75 scenarios, 1887/2138 states
+## qa 12-07 17:59: depth run-1429 (qa-depq, 75 takes on green 5eb37e694 + 3 on ae1fe88b7: batches 442-455; suites/uipdepq-1204/run-1429): 43/78 scenarios, 1906/2159 states
 
-Take, first differing step, live / ours. Part 2 (3 takes on ae1fe88b) still running.
+Take, first differing step, live / ours.
+
+- [ ] P2 **TOOLTIP-444-HOVER-BACK (psui)**: tt444-short-hover-away3s and -away6s s4 (on ae1fe88b): back on Extrude after hovering away
+  3 s / 6 s, live shows the long tooltip ("Extrude (shift+e) Create, add to, subtract from, ...") and ours only "Extrude (shift+e)".
 
 - [ ] P2 **TAKES-452-HOLE-REMEMBERED (live)**: all 9 failing hole452-* takes (chain-metric, -chain-inch, -gap-up-to-next-ok, -gap-blind-25-ok,
   -gap-through-all-ok, -box-corner-vertex-ok, -enter-depth, -shift-tab-order, -tab-order) s1: live's Hole opens at "M5x0.80 ↧ 12 mm" (a tapped
