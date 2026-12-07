@@ -877,7 +877,8 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 Some((label, on)) if what == "click" => checkbox_checked(&read(cx).await, label) == Some(on),
                 _ => false,
             };
-            let what = if already { "hover" } else { what };
+            // Live's `move` is a timed pointer move: a hover here (hs442-dim-tool-glyph s51).
+            let what = if already || what == "move" { "hover" } else { what };
             // The pointer's target, before the match (a click, double click, right click or hover).
             let found = if matches!(what, "click" | "dblclick" | "rclick" | "hover") {
                 let mut found = cx.update(|_, cx| fsv.as_ref().and_then(|v| v.read(cx).ui_target_point(&target, cx)).unwrap_or_else(|| locate(&target, &ps, &asm, &drw, cx))).unwrap_or_else(|e| Err(e.to_string()));
