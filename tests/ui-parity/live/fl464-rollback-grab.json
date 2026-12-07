@@ -1,0 +1,760 @@
+{
+ "scenario": "fl464-rollback-grab",
+ "recorded": "2026-12-07T20:10:15.309Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   1079
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "aa3f3c7ccb6fc8c2abee51af",
+  "start": "block-fillet",
+  "startElement": "d3bca677d5f7c6608a737ac2",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Fillet 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Fillet 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 419.494,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.250744,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 27065,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 30438,
+   "te": 30438,
+   "liveRead": [
+    {
+     "read": "grab",
+     "result": {
+      "rect": [
+       45,
+       362,
+       190,
+       7
+      ],
+      "cs": "auto",
+      "probe": [
+       [
+        -8,
+        "os-list-item-label",
+        "auto"
+       ],
+       [
+        -6,
+        "os-list-item-label",
+        "auto"
+       ],
+       [
+        -4,
+        "ns-list-item-rollbackbar",
+        "auto"
+       ],
+       [
+        -2,
+        "ns-list-item-rollbackbar",
+        "auto"
+       ],
+       [
+        0,
+        "ns-list-item-rollbackbar",
+        "auto"
+       ],
+       [
+        2,
+        "ns-list-item-rollbackbar",
+        "auto"
+       ],
+       [
+        4,
+        "os-list-item-label",
+        "auto"
+       ],
+       [
+        6,
+        "os-list-item-label",
+        "auto"
+       ],
+       [
+        8,
+        "os-list-item-label",
+        "auto"
+       ]
+      ],
+      "rows": [
+       [
+        "Default geometry",
+        144,
+        26
+       ],
+       [
+        "Origin",
+        170,
+        26
+       ],
+       [
+        "Top",
+        196,
+        26
+       ],
+       [
+        "Front",
+        222,
+        26
+       ],
+       [
+        "Right",
+        248,
+        26
+       ],
+       [
+        "Sketch 1",
+        274,
+        26
+       ],
+       [
+        "Extrude 1",
+        300,
+        26
+       ],
+       [
+        "Fillet 1",
+        326,
+        26
+       ],
+       [
+        "",
+        352,
+        26
+       ],
+       [
+        "Parts (1)",
+        709,
+        26
+       ],
+       [
+        "Part 1",
+        735,
+        26
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "hover",
+    "on": {
+     "rollback_bar": true
+    },
+    "ms": 1000
+   },
+   "ok": true,
+   "ti": 32314,
+   "tmove": 32386,
+   "moves": 1,
+   "at": [
+    140,
+    365
+   ],
+   "atExact": [
+    140,
+    365
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": "Rollback bar",
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 35062,
+   "te": 35062
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 35062,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 37179,
+   "te": 37179,
+   "liveRead": [
+    {
+     "read": "dlgdom",
+     "result": null
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "shot",
+    "name": "hover"
+   },
+   "ok": true,
+   "ti": 40907,
+   "shot": "/root/live-scratch/uipshots/fl464-rollback-grab-hover.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 42946,
+   "te": 42946,
+   "liveRead": [
+    {
+     "read": "grab",
+     "result": {
+      "rect": [
+       45,
+       362,
+       190,
+       7
+      ],
+      "cs": "auto",
+      "probe": [
+       [
+        -8,
+        "os-list-item-label",
+        "auto"
+       ],
+       [
+        -6,
+        "os-list-item-label",
+        "auto"
+       ],
+       [
+        -4,
+        "ns-list-item-rollbackbar",
+        "auto"
+       ],
+       [
+        -2,
+        "ns-list-item-rollbackbar",
+        "auto"
+       ],
+       [
+        0,
+        "ns-list-item-rollbackbar",
+        "auto"
+       ],
+       [
+        2,
+        "ns-list-item-rollbackbar",
+        "auto"
+       ],
+       [
+        4,
+        "os-list-item-label",
+        "auto"
+       ],
+       [
+        6,
+        "os-list-item-label",
+        "auto"
+       ],
+       [
+        8,
+        "os-list-item-label",
+        "auto"
+       ]
+      ],
+      "rows": [
+       [
+        "Default geometry",
+        144,
+        26
+       ],
+       [
+        "Origin",
+        170,
+        26
+       ],
+       [
+        "Top",
+        196,
+        26
+       ],
+       [
+        "Front",
+        222,
+        26
+       ],
+       [
+        "Right",
+        248,
+        26
+       ],
+       [
+        "Sketch 1",
+        274,
+        26
+       ],
+       [
+        "Extrude 1",
+        300,
+        26
+       ],
+       [
+        "Fillet 1",
+        326,
+        26
+       ],
+       [
+        "",
+        352,
+        26
+       ],
+       [
+        "Parts (1)",
+        709,
+        26
+       ],
+       [
+        "Part 1",
+        735,
+        26
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "t0_epoch_ms": 1796674188362
+}

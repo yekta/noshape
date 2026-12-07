@@ -1,0 +1,84 @@
+{
+ "name": "fl464-rollback-drag-timing",
+ "about": "block-fillet (Sketch 1, Extrude 1, Fillet 1): drag the bar held over Extrude 1 (where the line lands, shot), release (bar after Extrude 1?; the regenerated wait step's time = view update); then drag it to after Sketch 1, then back after Fillet 1 (each timed by its wait step). Live: Held over Extrude 1's row: a 2 px #1651B0 drop line at y 325..326 (the gap between Extrude 1 and Fillet 1), the row under the pointer light blue (222,241,251), and the bar still drawn at its old place (362..368) until release. Released: the bar moves into its own row under Extrude 1 (bar at y 336..342), Fillet 1 turns rolled-back, Parts (1). After Sketch 1: Extrude 1 and Fillet 1 rolled back, Parts (0). Back to the end: all OK, Parts (1). Each move is an undo step. The ms timings are in fl464-rollback-view-timing (this take's state reads stalled ~31 s per step while features were rolled back, so its step times are not view times).",
+ "area": "part-studio",
+ "source": "live: feature list feel, batch 464, 2026-12-07",
+ "start": "block-fillet",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "rollback_bar": true
+   },
+   "to": {
+    "rollback_to": "Extrude 1"
+   },
+   "hold": true,
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "after-ex1-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "after-ex1"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "rollback_bar": true
+   },
+   "to": {
+    "rollback_to": "Sketch 1"
+   },
+   "hold": false,
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "after-sk1"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "rollback_bar": true
+   },
+   "to": {
+    "rollback_to": "Fillet 1"
+   },
+   "hold": false,
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

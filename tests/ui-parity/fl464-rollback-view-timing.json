@@ -1,0 +1,158 @@
+{
+ "name": "fl464-rollback-view-timing",
+ "about": "block-fillet (Sketch 1, Extrude 1, Fillet 1): the rollback bar dragged (CDP press, 15 moves 16 ms apart, release) to after Extrude 1, the end, after Sketch 1, the end, after Right (top), the end; a 4 s screencast each: ms from release to the first graphics change and to settle. Live: Screencast from the mouse release (6 drags, 15 moves 16 ms apart): the list redraws in 13..76 ms (1..4 frames); the 3D view first changes 295..568 ms after release (after Extrude 1: 568, end: 332, after Sketch 1: 459, end: 295, after Right: 479, end: 511) and is settled by 0.9..1.25 s. To the top (after Right): every feature rolled back, Parts (0).",
+ "area": "part-studio",
+ "source": "live: feature list feel, batch 464, 2026-12-07",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "drag",
+   "on": {
+    "rollback_bar": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "t0"
+  },
+  {
+   "do": "drag",
+   "on": {
+    "rollback_bar": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "t1"
+  },
+  {
+   "do": "drag",
+   "on": {
+    "rollback_bar": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "t2"
+  },
+  {
+   "do": "drag",
+   "on": {
+    "rollback_bar": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "t3"
+  },
+  {
+   "do": "drag",
+   "on": {
+    "rollback_bar": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "t4"
+  },
+  {
+   "do": "drag",
+   "on": {
+    "rollback_bar": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "t5"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "name": "fl464-rollback-grab",
+ "about": "block-fillet (Sketch 1, Extrude 1, Fillet 1): probe the rollback bar: its rect, cursor, and what is under the pointer from 8 px above to 8 px below its centre line (DOM, no pointer); hover the bar (shot). Live: The bar (ns-list-item-rollbackbar) is 190x7 px at page x 45..235, y 362..368, centred in its own empty 26 px row (352..378) under Fillet 1. Only those 7 px grab it: elementFromPoint gives the bar at -4..+2 px from its middle and the row label at -6/+4 and beyond, so there is no padded grab zone. The cursor stays default (cursor: auto) on it. Hovered it draws rgb(200,217,226) (the hover colour already recorded).",
+ "area": "part-studio",
+ "source": "live: feature list feel, batch 464, 2026-12-07",
+ "start": "block-fillet",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "rollback_bar": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "name": "fl464-rename-dblclick-f2",
+ "about": "block-fillet (Sketch 1, Extrude 1, Fillet 1): click Extrude 1's row, F2 (rename?); Escape; double-click the row's name (edit dialog or rename?). Live: F2 after a row click: nothing (no box, focus unchanged). Double-click on the row opens Extrude 1's edit dialog (Fillet 1 rolled back meanwhile), not a rename; Escape closes it, all OK.",
+ "area": "part-studio",
+ "source": "live: feature list feel, batch 464, 2026-12-07",
+ "start": "block-fillet",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "F2"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "f2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

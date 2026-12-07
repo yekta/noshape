@@ -1,0 +1,107 @@
+{
+ "name": "fl464-multi-shift-ctrl",
+ "about": "block-fillet (Sketch 1, Extrude 1, Fillet 1): click Extrude 1, Shift+click Fillet 1 (range), then mod+click Extrude 1 (toggle off or context menu?); Escape. Live: Click Extrude 1, Shift+click Fillet 1: both selected (rows rgb(170,220,240)), the bar's row grey. Ctrl+click Extrude 1 on Linux opens the row context menu; the selection stays two. Escape closes the menu and keeps both selected (Escape does not clear the list selection). The next plain click on Sketch 1 added it (three selected), as if Ctrl were still down after the menu took its key-up: treat as a Linux/Chrome menu quirk, not a rule. Ctrl+click Fillet 1 opened the menu again.",
+ "area": "part-studio",
+ "source": "live: feature list feel, batch 464, 2026-12-07",
+ "start": "block-fillet",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "shift"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "mods": "mod"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "mod"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "mods": "mod"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "mod-add"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
