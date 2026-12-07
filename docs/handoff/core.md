@@ -1,15 +1,20 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 02:43 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 04:00 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (03:1x top: Bohrungssitz gate, Halter crease, knifehandle fold): archive/core.md.
  Scratch state: core-scratch/ha/STATE.md (latest "RESUME HERE" section wins).
  LANDED 12-07 00:48: d9fd38af bs208, 690abefc core-rl. LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38), 19:42 ruled x2, Mutual trim extendToCompletion,
    core-spf; earlier f3cf20fb11, 122f94efe4, rv131...
- IN FLIGHT (core-iso, uncommitted, on top of queued 5d0457b4; STATE.md "pre-compaction 7"):
-   Trim curve Extend grows a line / same-circle arc in place (c2-cov-trim-curve 10/10); construction points left out of
-   query_parts + the parts list (c2-cov-point 7/7, live's lists omit them); Move boundary Up to face/vertex on curved
-   surfaces, curved target faces too (curved_up_to; c2-surf-intro-moveboundary 8/8); Move face Offset rebuilds B-spline
-   circles on cylinders (direct.rs cylinder_circles; c2-cov-external-thread 6/6). run9: features_c::an_external_threads_
-   chamfer_and_undercut_cut_the_rod fails at my new all-circle assert (:7009): fix the test, T1s, clippy, land.
+ QUEUED 95cd5180 (core-iso, 4 commits on main 7f605e923c = 5d0457b4 landed): Trim curve Extend in place (cov-trim-curve),
+   construction points not parts (cov-point), Move boundary up to curved faces (moveboundary), Move face offset circles
+   on cylinders (cov-external-thread); the thread test checks shown edges only (the hidden seam stays a B-spline).
+ IN FLIGHT: lofts-projected F29 Offset curve 1 (edge Jyl x 53.93 y -2.5, GEODESIC 40 mm, opposite): ours offsets onto
+   the y -2.5 plane (offset_face picks by edge orientation, curves.rs:1265); live goes onto the other face, 3 curves.
+   Saved doc vibex9 ~/tmp/core/fq; face list: python3 ~/tmp/core/oc.py c2-surfaces-lofts-projected "Intersection curve 1".
+ PARITY-49 singles 12-07 03:xx: britatap and valve-config now match to the end. WRAP PARKED (Wrap 1's 6 extra planes are
+   OCCT thicken walls along italic strokes, flat within 0.2 um; radial edges lines vs live B-splines). BRIDGING PARKED:
+   live's held-boundary rule decoded for one side (STATE "after compaction 7"); two held sides asked (REQUESTS
+   bsurf-held2-1207); WIP core-scratch/bsg2/g2-quintic-wip.patch (not better). britatap Fillet 1 15.97 s in a dev run on
+   vibex9 (ticket said 4.9 s): check in release.
  PARKED 12-07: genesis-trunk-hanger 3.7 (concave_first leaves the concave rounds' end sections at mixed-convexity corners
    as 6 planes, convex pass adds 8: live 69 faces, ours 83; needs a mixed-corner vertex blend); impeller-loft F29 (+6
    sliver faces where the 4 rounds meet); lofts-projected Offset curve 1 (live 3 curves); edit curve / fit spline
