@@ -2584,6 +2584,11 @@ impl SketchEditor {
         self.pointer_rests &= self.cursor == Some(p);
         self.dim_pick_rests &= self.cursor == Some(p);
         self.cursor = Some(p);
+        // Trim keeps the selection it started with until the pointer first comes over sketch geometry (live
+        // hs442-presel-trim s38: an empty hover keeps it, the line's piece drops it).
+        if self.tool == Tool::Trim && !self.selection.is_empty() && data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref()).is_some() {
+            self.selection.clear();
+        }
         if self.tool == Tool::Extend && self.extend_end.is_some() {
             self.extend_crossed |= self.extend_preview(&data.sketch, p).is_some_and(|(_, on)| on.is_some());
         }
@@ -18054,6 +18059,21 @@ mod tests {
             (Tool::Trim, 1, 0, Tool::Trim, 0),
             (Tool::Mirror, 1, 0, Tool::Mirror, 1),
         ], "(tool, selected when it starts, selected after a click on the line, the tool after it, lines)");
+    }
+
+    /// Live hs442-presel-trim: Trim keeps the selected line while the pointer moves over empty space, and drops it once
+    /// the pointer comes over a curve.
+    #[test]
+    fn trim_drops_the_selection_at_the_first_hover_over_a_curve() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        d.sketch.add_line(v(0.02, -0.06), v(0.04, -0.06));
+        click(&mut ed, &mut d, v(0.025, -0.06));
+        ed.set_tool(Tool::Trim);
+        ed.apply_preselection(&mut d);
+        ed.pointer_move(&mut d, v(0.03, -0.02), false, false);
+        let over_empty = ed.selection.len();
+        ed.pointer_move(&mut d, v(0.03, -0.06), false, false);
+        assert_eq!((over_empty, ed.selection.len()), (1, 0), "(selected over empty space, over the line)");
     }
 
     #[test]
