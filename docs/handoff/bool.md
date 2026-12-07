@@ -2,39 +2,33 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 12:50 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 16:01 UTC.
 
-## RESUME HERE (12-07 15:13 UTC)
-- QUEUED 65aff0c9 (bool-gen, 2 commits: HALTER fuse taken, Mac release "Fillet Stevenrohr zum Halter" 3187 -> 1333 ms,
-  live 54; rest is core's fillet). Its gate FAILed only on the Halter fuse itself (parity56 551c0611: OCCT's counts, valid,
-  volume; history differs where OCCT is asymmetric across the mirror plane, ours = OCCT's +y both sides): lead 12-07 landed
-  it (DECISIONS). Remove worktree bool-gen and vibex8 ~/agents/bool-gen once on main. bool-tan/bool-thk landed, removed.
-- NOW, GENESIS (lead 12-07, 1-day timebox from ~12:10; report at day's end whether it can land, else parked). Live times
-  (live.jsonl 12-07): "3" 330 ms, Fillet 1 116, 1.5 295, 3.7 85, Rib 1 404.
-  (a) bool-gns 85b4a37a03 (on bool-gen): the 1+30 fuse (ef2c54da) is FILLET 1, not "3": sloped_side (a planar sliver 1.5
-  deg off another tool's face is on its side) + the self-touching decline (7de67304) removed: one shell, the two 0.28 mm
-  edges in four faces, = OCCT exactly (614/1660/1040, 1 solid). cli-chamfer-hang-pre test passes both ways (no longer
-  reaches that branch). T1 genesis_wedges_fused_touching_each_other_along_edges (+ data ef2c54da896537d9); bool_patterns
-  201 ok, brep ok. Mac release A/B alternated x2: Fillet 1 513 -> 128 ms (live 116); "3" unchanged 2085.
-  GATE RUNNING: unit bool-gate-gns (gate-gns.sh) -> /root/bool-scratch/gate-gns.out; flagged 551c0611 is decided. On
-  clean: land from bool-gns (diff --stat, touch -c, NOSHAPE_LAND_QUEUE_HOST=vibe2 land.sh), report (case list in body).
-  (b) Fillet "3" 2130 ms = op_boolean 1566 (NOSHAPE_KERNEL_PROFILE): a 1+16 cut (object 156 faces, 16 wedge prisms
-  5/9/6, tol 1e-7) declined twice: 74a0cf6c (OCCT 880 ms, "a piece's point on another solid's face") and cbe9def1
-  (fused tools, 616 ms, "a piece's point near its face's boundary" = parked grazing class). OCCT's own result is INVALID
-  both times (2 solids, edges in 3 faces, 6.7 mm vertices); the recorded fused-tools path gave valid 178 faces. So the bar
-  is live: body 242 faces (Mirror 1) -> 284 at "3" (ours differs from #62 3.7 on, core's slivers). PROBE RUNNING on the
-  Mac: gnc2-mac.sh (TMPDBG prints at both decline sites, bool-mt worktree, uncommitted debug in boolean.rs + probe diff)
-  -> ymini2 ~/noshape-host/tmp/bool-perfeat/gnc/<case>-dbg. Cases: .../genrec (all 77 genesis Booleans, recorded with
-  bin-ops-b). If not takeable today: report "stays parked" with that evidence.
+## RESUME HERE (12-07 16:01 UTC)
+- QUEUED 93b4c22c (bool-gns, 1 commit): genesis Fillet 1's 1+30 fuse (ef2c54da) taken as OCCT's: sloped_side (a
+  planar sliver 1.5 deg off another tool's face is on its side); a solid touching itself along an edge between four
+  faces is one shell with that edge in four faces (614/1660/1040 = OCCT). The self-touch decline stays where the edge
+  lies inside two faces (cylinders touching along a line: bool-corpus 45f9c5b6, OCCT keeps both faces whole; live fails
+  the feature pattern, kernel_robustness::feature_pattern_of_a_boss_touching_it_along_a_line_fails_as_live): a subset of
+  main's decline. Mac release Fillet 1 513 -> 128 ms (live 116). Gate (before the scoped decline) flagged 551c0611
+  (Halter, decided), 2f2340cb/e36bbb68 (this fuse: OCCT's tree path says Modified where ours says Kept, same places),
+  45f9c5b6 (fixed); listed in the commit body. On a failed land: fix forward from bool-gns.
+- HALTER landed (d2d86535e7, 3187 -> 1333 ms). bool-gen removed.
+- GENESIS fillet "3" (2085 ms vs live 330) PARKED, timebox closed 12-07 (reported): its 1+16 cut (74a0cf6c "a piece's
+  point on another solid's face", cbe9def1 "near its face's boundary") is the grazing class: a wedge's spline flank 1.1
+  um off the part's spline face (antiparallel, tol 5.1 um), 0.06-0.3 mm pieces; 3-point 0.2 mm slivers 0.5-1.4 um off
+  their face's bound (tol 12 um). Needs coincident spline faces. OCCT's own result invalid there (bar = live: 242 -> 284
+  faces at "3"). Evidence: ymini2 ~/noshape-host/tmp/bool-perfeat/gnc/<case>-dbg.
 - Probe kit (never commit): /root/bool-scratch/gns-probe-replay.diff (probe_b26 + solids/shells + edges in >2 faces),
-  scripts gns1-4.sh (vibex8 agents/bool-keep), gen{c,p,r}-mac.sh + gnc{1,2}-mac.sh (ymini2 ~/noshape-host/bool-keep).
+  scripts gns1-6.sh (vibex8 agents/bool-keep; gns5 = NOSHAPE_BREP_DIFF of flagged cases), gen{c,p,r}-mac.sh,
+  gnc{1,2}-mac.sh, c45-mac.sh (ymini2 ~/noshape-host/bool-keep).
 - Decline ranking (12-07): vibex8 ~/tmp/bool/recdec/decl.txt, docmap/map.txt (case -> doc).
-- Worktrees: bool-gen (queued), bool-gns (genesis, gating), bool-mt (Mac, detached at old 6eed87e417 + debug edits:
-  git checkout before reuse), bool-gate-base, bool-rec, bool-handoff. vibex8 cleaned 12-07 (67%): keep bool-gate/occt
-  (OCCT result cache). Mac release binaries ymini2 ~/noshape-host/tmp/bool-perfeat (bin-ops-a = bool-gen, -b = bool-gns).
+- Worktrees: bool-gns (queued; remove it + vibex8 ~/agents/bool-gns, bool-gns-gate once on main), bool-mt (Mac, clean,
+  detached at old 6eed87e417), bool-gate-base, bool-rec, bool-handoff. vibex8 73%: keep bool-gate/occt (OCCT result
+  cache). Mac A/B binaries ymini2 ~/noshape-host/tmp/bool-perfeat (bin-ops-a/-b): delete after the land.
 
 ## Parked (lead)
-- Grazing sections (a section touching a face edge near-tangent): genesis 4fa221df (sliver pieces 0.5-1.4 um off the
+- Grazing sections (a section touching a face edge near-tangent): genesis fillet "3"'s 1+16 cut (74a0cf6c, cbe9def1), 4fa221df (sliver pieces 0.5-1.4 um off the
   bound, tol 12 um, OCCT 2.6 s), 8bcb1d20, 674f398f; britatap Fillet 1, Halter, genesis 1+30 fuses.
 - nurbs x sphere sections stay OCCT's for good (cf-surface-pattern SP3: live 131/387/258, ours with them 129/382/255).
 - knifehandle Fillet 1: the trimmed round (DECISIONS cdbe49cf21), core's.
