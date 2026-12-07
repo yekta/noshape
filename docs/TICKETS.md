@@ -26,9 +26,9 @@ Take, first differing step, live / ours. vw395-unshaded passes.
 - [x] fixed, to verify (skasm 450c8f81 queued 12-06) P1 **SKETCH-POLYLINE-CORNER-HORIZONTAL-397 (skasm)** (msr397-revolve-spline s13): a line chain (30,0) -> (20,0) -> (20,30)
   -> (30,30) on Front; the last segment, horizontal and square to the vertical one before it: live stores HORIZONTAL, ours
   PERPENDICULAR (constraints[4]). Same rule as SKETCH-LINE-STORES-PERPENDICULAR, here at a chain's corner.
-- [ ] P2 **TOAST-CLOSED-BY-CAMERA-MENU-395 (psui)** (vw395-orient-normal s19): after Escape and the cancel button, the toast "Sketch 2
+- [x] fixed, to verify (psui 0811d1a32d 12-07: Restore toast stays 30 s as live) P2 **TOAST-CLOSED-BY-CAMERA-MENU-395 (psui)** (vw395-orient-normal s19): after Escape and the cancel button, the toast "Sketch 2
   has been canceled. Restore ×" stays open in live when "Camera and render options" is clicked; ours closes it at that click.
-- [ ] P2 **TRANSLUCENT-PICK-EDGE-395 (psui)** (vw395-translucent s12): in Translucent render mode a click on Part 1's face at
+- [x] fixed, to verify (psui 0811d1a32d 12-07: Translucent edges pick over the faces in front) P2 **TRANSLUCENT-PICK-EDGE-395 (psui)** (vw395-translucent s12): in Translucent render mode a click on Part 1's face at
   (20, 15, 10) selects an EDGE in live (id JHh), ours the FACE.
 
 ## qa 12-06 17:4x: depth run-1614 (qa-depq, 33 takes on green 5ea90d4c8: live's batches 391-392; suites/uipdepq-1204/run-1614): 20/33 scenarios, 1274/1413 states
