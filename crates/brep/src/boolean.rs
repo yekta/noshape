@@ -2116,9 +2116,9 @@ impl Ctx<'_> {
             // (Its middle touching the boundary, elsewhere off it past the section's tolerance: judged from where it
             // is farthest, the touch found from there (a sheet's section with an offset wall touching the wall's edge
             // 27 nm off at its middle, 80 um off at its end: OCCT's sliver up to the touch, c2-parting-line-draft's
-            // Split).)
+            // Split). A free-form face's only: elsewhere a touch declines.)
             let (mid, dist) = match path {
-                Path::Nurbs { .. } if dist <= GREY * tol => (1..8)
+                Path::Nurbs { .. } if dist <= GREY * tol && matches!(self.faces[f].s, Surf::Nurbs { .. }) => (1..8)
                     .map(|k| c2.at((a.0 + (b.0 - a.0) * k as f64 / 8.0 - t0) / (t1 - t0)))
                     .map(|q| (q, distance_with(q, &bound, spans)))
                     .filter(|x| x.1 > vtol)

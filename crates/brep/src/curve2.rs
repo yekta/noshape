@@ -869,6 +869,8 @@ impl C2 {
         // tol long have hundreds of chords each, every pair of them close (an impeller's 50 um pieces of a line:
         // 170 000 Newton runs a pair).)
         let mut tried: std::collections::HashSet<[i64; 4]> = std::collections::HashSet::new();
+        // (Runs that may wander farther than 8 chords from their seed, see below.)
+        let mut wander = 16usize;
         let cell = tol.max(1e-12 * scale);
         let mut chords = |ia: std::ops::Range<usize>, ib: std::ops::Range<usize>, out: &mut Vec<(f64, f64)>| {
             for i in ia {
@@ -893,7 +895,7 @@ impl C2 {
                     }
                     let (s0, t0) = ((i as f64 + 0.5) / na as f64, (j as f64 + 0.5) / nb as f64);
                     let (mut s, mut t) = (s0, t0);
-                    let mut ok = false;
+                    let (mut ok, mut wandered) = (false, false);
                     for _ in 0..40 {
                         let f = self.at(s) - o.at(t);
                         let (da, db) = (self.deriv1(s), -o.deriv1(t));
@@ -905,11 +907,17 @@ impl C2 {
                         let dt = -da.perp_dot(f) / det;
                         s += ds;
                         t += dt;
-                        // (A crossing is found from the chords it is on, a step or so away: a run wandering farther
-                        // off finds none another seed doesn't (a section along an edge closer than the chords'
-                        // bulge: 2000 seeds of 40 steps for one crossing).)
-                        if !(-0.5..=1.5).contains(&s) || !(-0.5..=1.5).contains(&t) || (s - s0).abs() * na as f64 > 8.0 || (t - t0).abs() * nb as f64 > 8.0 {
+                        if !(-0.5..=1.5).contains(&s) || !(-0.5..=1.5).contains(&t) {
                             break;
+                        }
+                        // (A crossing is mostly found from the chords it is on, a step or so away: past 8 chords off
+                        // only the first 16 runs go on (a section along an edge closer than the chords' bulge: 2000
+                        // seeds of 40 steps for one crossing; a knurl's cap edges' near-tangent crossing far off).)
+                        if !wandered && ((s - s0).abs() * na as f64 > 8.0 || (t - t0).abs() * nb as f64 > 8.0) {
+                            if wander == 0 {
+                                break;
+                            }
+                            (wander, wandered) = (wander - 1, true);
                         }
                         if ds.abs() < 1e-15 && dt.abs() < 1e-15 {
                             ok = true;
