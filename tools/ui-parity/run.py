@@ -253,7 +253,9 @@ def live_pointer_from(live):
 def live_jumps(live):
     """Per scenario step (numbered from 1), whether live's recorder jumped the pointer straight to it: a timed step
     (`liveTiming`, no `moves`) clicks where it measures, without the moves on the way (sel27-select-menu-face-chain s5:
-    from Select ▸ to its submenu's row without crossing the main menu's rows, which closes the submenu)."""
+    from Select ▸ to its submenu's row without crossing the main menu's rows, which closes the submenu). A `subclick`
+    read clicked the next step's submenu row in the page, so that click jumps too (es233-loft3-click-3 s43: a diagonal
+    path to the third row crosses Show dimensions, which closes Edit sketches ▸ in live and ours)."""
     try:
         d = json.loads(Path(live).read_text())
     except (OSError, ValueError, TypeError):
@@ -264,6 +266,9 @@ def live_jumps(live):
         if isinstance(n, int) and n >= 1 and isinstance(s.get("liveTiming"), dict) and "moves" not in s:
             out += [False] * (n - len(out))
             out[n - 1] = True
+        if isinstance(n, int) and n >= 1 and any(str(r.get("read") or "").startswith("subclick") for r in s.get("liveRead") or [] if isinstance(r, dict)):
+            out += [False] * (n + 1 - len(out))
+            out[n] = True
     return out
 
 
