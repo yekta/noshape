@@ -2426,6 +2426,11 @@ impl PartStudioView {
         if model {
             return None;
         }
+        self.plane_on_ray(o, d)
+    }
+
+    /// The nearest shown plane's square the ray meets.
+    fn plane_on_ray(&self, o: glam::DVec3, d: glam::DVec3) -> Option<scene_builder::PickTarget> {
         let (_, plane) = self.display.planes.iter().filter(|p| !p.hidden).filter_map(|p| {
             let f = &p.frame;
             let along = d.dot(f.normal);
@@ -3082,15 +3087,25 @@ impl PartStudioView {
         }
         // The Sketch plane field shown active takes a plane or a face, never the sketch's own entities (live
         // sh419-edit-plane-top-face s11: Front plane under the pointer).
-        if self.sketch.is_some() && self.plane_field_shown(cx) && matches!(ev, ViewportEvent::Click { .. } | ViewportEvent::Hover(_)) {
+        // (In sketch mode the left button comes as ToolDown / ToolUp: the release picks, the sketch sees none of it.)
+        if self.sketch.is_some() && self.plane_field_shown(cx) && matches!(ev, ViewportEvent::Click { .. } | ViewportEvent::Hover(_) | ViewportEvent::ToolDown { .. } | ViewportEvent::ToolDrag { .. } | ViewportEvent::ToolUp { .. } | ViewportEvent::PointerMove { .. }) {
             let id = self.viewport.read(cx).pick_at_pointer_without(&|i| !self.built.as_ref().and_then(|b| b.picks.get(i)).is_some_and(|t| matches!(t.kind, PickKind::Plane | PickKind::Face))).flatten();
+            // (Planes the sketch hides from the pick buffer: the nearest square on the pointer's ray.)
+            let target = id.and_then(|i| self.built.as_ref()?.picks.get(i).cloned()).or_else(|| {
+                let (o, d) = self.viewport.read(cx).ray(self.viewport.read(cx).pointer_position());
+                self.plane_on_ray(o, d)
+            });
             match ev {
-                ViewportEvent::Hover(_) => self.apply_hover_pick(id, vp, window, cx),
-                _ => {
-                    if let Some(t) = id.and_then(|i| self.built.as_ref()?.picks.get(i).cloned()) {
+                ViewportEvent::Hover(_) => {
+                    let id = target.as_ref().and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied());
+                    self.apply_hover_pick(id, vp, window, cx);
+                }
+                ViewportEvent::Click { .. } | ViewportEvent::ToolUp { .. } => {
+                    if let Some(t) = target {
                         self.pick(t, cx);
                     }
                 }
+                _ => {}
             }
             return;
         }

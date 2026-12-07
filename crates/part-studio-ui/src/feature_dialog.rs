@@ -1184,6 +1184,11 @@ impl FeatureDialog {
             self.advance_query_focus(&path);
             self.focus_active_pending = self.active_query.as_deref().is_some_and(|q| q != path) && self.feature.type_id != "sketch";
         }
+        // A filled Sketch plane lets its field go after any pick (defocusFilledSketchPlaneQLV; live
+        // sh419-edit-plane-top-face s11: a click in the graphics, the field no longer active).
+        if self.feature.type_id == "sketch" && path == "sketchPlane" && full && added {
+            self.active_query = None;
+        }
         self.changed(cx);
         cx.notify();
         true
