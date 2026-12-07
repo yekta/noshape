@@ -1159,6 +1159,11 @@ fn offset_edges(ev: &mut EvalCtx, found: &[(usize, usize)], edges: &[Shape], tar
         {
             return Ok(wires.iter().map(|es| k::make_wire(es)).collect::<Result<Vec<_>, _>>()?);
         }
+        if let [(e, f)] = picks.as_slice()
+            && let Some(pieces) = walked_offset(&ev.ctx.bodies[found[0].0].shape, e, f, d)?
+        {
+            return Ok(pieces.iter().map(|p| k::make_wire(std::slice::from_ref(p))).collect::<Result<Vec<_>, _>>()?);
+        }
     }
     let Some(pl) = face.face_plane()? else {
         let body = ev.ctx.bodies.iter().find(|b| b.shape.index_of(&face, ShapeType::Face).is_some()).map(|b| b.shape.clone());
@@ -1382,6 +1387,104 @@ fn join_lines(lines: &[(DVec3, DVec3)], closed: bool) -> FResult<Option<Vec<Shap
         edges.extend(after[i].take());
     }
     Ok(Some(edges))
+}
+
+/// A straight edge's geodesic offset that runs off its face: each cross-section walked `d` round the part, a curve for
+/// each run of the edge whose walks end on one face (live lofts-projected: 40 mm round a 5 mm tab, three curves, on
+/// the tab's far side above and below the plate and on the plate's side between). None while the walk stays on `face`.
+fn walked_offset(body: &Shape, edge: &Shape, face: &Shape, d: f64) -> FResult<Option<Vec<Shape>>> {
+    if !matches!(edge.edge_curve()?, k::Curve::Line { .. }) {
+        return Ok(None);
+    }
+    let (a, b) = edge.endpoints()?;
+    let t = (b - a).normalize();
+    let faces = body.faces();
+    let near = |s: &Shape, q: DVec3| k::make_vertex(q).and_then(|v| k::distance(s, &v)).map(|x| x.distance).unwrap_or(f64::INFINITY);
+    // Where the walk from the edge's point at `s` ends, and the face it ends on.
+    let walk = |s: f64| -> FResult<Option<(DVec3, usize)>> {
+        let Ok(Some((q, _))) = section_walk(body, face, a + (b - a) * s, t, d) else { return Ok(None) };
+        Ok(faces.iter().position(|f| near(f, q) < 1e-7).map(|i| (q, i)))
+    };
+    let Some((_, stayed)) = section_walk(body, face, (a + b) * 0.5, t, d)? else { return Ok(None) };
+    if stayed {
+        return Ok(None);
+    }
+    const N: usize = 16;
+    let mut keys = Vec::with_capacity(N);
+    for i in 0..N {
+        let Some((_, f)) = walk((i as f64 + 0.5) / N as f64)? else { return Ok(None) };
+        keys.push(f);
+    }
+    // Each run's span of the edge, its ends found by halving between samples that end on different faces.
+    // The edge's ends: 1 µm in, as live's offsets (0.7 µm). Sections that near a face snap onto it or don't close: a
+    // run's last sample is 10 µm or more in, carried on straight to there.
+    let len = (b - a).length();
+    let eps = 1e-6 / len;
+    let inside = |from: f64, dir: f64| -> FResult<Option<f64>> {
+        let mut m = 10.0 * eps;
+        while m < 1e-3 / len {
+            if walk(from + dir * m)?.is_some() {
+                return Ok(Some(from + dir * m));
+            }
+            m *= 4.0;
+        }
+        Ok(None)
+    };
+    let (Some(first), Some(last)) = (inside(0.0, 1.0)?, inside(1.0, -1.0)?) else { return Ok(None) };
+    // Each run's span (its first and last parameters whose walks end on its face), found by
+    // halving from both sides between samples that end on different faces (between them sections don't close).
+    let edge_of = |key: usize, mut ok: f64, mut off: f64| -> FResult<f64> {
+        while (off - ok).abs() * len > 1e-7 {
+            let m = (ok + off) * 0.5;
+            if walk(m)?.is_some_and(|(_, f)| f == key) {
+                ok = m;
+            } else {
+                off = m;
+            }
+        }
+        Ok(ok)
+    };
+    let corners: Vec<f64> = body.vertices().iter().filter_map(|v| v.vertex_point().ok()).map(|v| (v - a).dot(t) / len).collect();
+    let mut spans: Vec<((f64, f64), (f64, f64))> = Vec::new();
+    let mut lo = (first, eps);
+    for i in 1..N {
+        if keys[i] == keys[i - 1] {
+            continue;
+        }
+        let (s0, s1) = ((i as f64 - 0.5) / N as f64, (i as f64 + 0.5) / N as f64);
+        // The runs meet at the body's vertex there (the section through it doesn't close), 0.7 µm short of it each: the
+        // one level between the samples, else the one nearest where the halvings meet.
+        let mut levels: Vec<f64> = corners.iter().copied().filter(|&c| (s0..=s1).contains(&c)).collect();
+        levels.sort_by(f64::total_cmp);
+        levels.dedup_by(|x, y| (*x - *y).abs() * len < 1e-9);
+        let at = if let [c] = levels.as_slice() {
+            *c
+        } else {
+            let (end, start) = (edge_of(keys[i - 1], s0, s1)?, edge_of(keys[i], s1, s0)?);
+            let mid = (end + start) / 2.0;
+            levels.iter().copied().filter(|&c| (end - eps..=start + eps).contains(&c)).min_by(|x, y| (x - mid).abs().total_cmp(&(y - mid).abs())).unwrap_or(mid)
+        };
+        let (to1, to0) = (at - 0.7 * eps, at + 0.7 * eps);
+        let (Some(u1), Some(u0)) = (inside(to1, -1.0)?, inside(to0, 1.0)?) else { return Ok(None) };
+        spans.push((lo, (u1, to1)));
+        lo = (u0, to0);
+    }
+    spans.push((lo, (last, 1.0 - eps)));
+    let mut pieces = Vec::new();
+    for ((u0, to0), (u1, to1)) in spans {
+        let mut at = Vec::new();
+        for j in 0..=8 {
+            let s = u0 + (u1 - u0) * j as f64 / 8.0;
+            let Some((q, _)) = walk(s)? else { return Ok(None) };
+            at.push((s, q));
+        }
+        let reach = |(s, q): (f64, DVec3), (sn, qn): (f64, DVec3), to: f64| q + (q - qn) * ((s - to) / (sn - s));
+        let mut pts: Vec<DVec3> = at.iter().map(|&(_, q)| q).collect();
+        pts[0] = reach(at[0], at[1], to0);
+        pts[8] = reach(at[8], at[7], to1);
+        pieces.push(k::make_interpolated_spline(&pts, &[], false)?);
+    }
+    Ok(Some(pieces))
 }
 
 /// The point `d` from `p` along the cross-section of `body` normal to `t`, setting off onto `face`, and whether it is

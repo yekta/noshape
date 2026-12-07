@@ -7250,6 +7250,46 @@ fn offset_curve_runs_down_the_fillets_round_a_top_face() {
     assert_eq!((curves(1, "25 mm").len(), curves(2, "25 mm").len(), curves(4, "25 mm").len()), (1, 2, 4), "live at 25 mm: a curve per edge");
 }
 
+/// A tab's side edge offset 30 mm (geodesic) round the tab, past its 20 mm face: where the tab stands out of the plate the
+/// walk runs round its end onto its far side, through the plate onto the plate's side, three curves (live
+/// c2-surfaces-lofts-projected "Offset curve 1": 40 mm round a 22 mm tab, three curves, 11.54, 25 and 12.82 mm).
+#[test]
+fn offset_curve_walks_round_a_tab_onto_its_far_side_and_the_plate() {
+    let mut s = Studio::new();
+    let box_on_top = |s: &mut Studio, pts: &[(f64, f64)], depth: &'static str, add: bool| {
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, pts, true);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr(depth));
+            p.set("symmetric", ParamValue::Bool(true));
+            if add {
+                p.set("operationType", en("ADD"));
+                p.set("defaultScope", ParamValue::Bool(true));
+            }
+        });
+    };
+    box_on_top(&mut s, &[(0.0, -20.0), (30.0, -20.0), (30.0, 20.0), (0.0, 20.0)], "10 mm", false);
+    box_on_top(&mut s, &[(30.0, -2.5), (50.0, -2.5), (50.0, 2.5), (30.0, 2.5)], "30 mm", true);
+    let r = s.ok();
+    let edge = edge_near(&r, 0, DVec3::new(mm(50.0), mm(-2.5), mm(3.0)));
+    s.add("offsetCurveOnFace", move |p| {
+        p.set("edges", q(edge));
+        p.set("distance", expr("30 mm"));
+    });
+    let r = s.ok();
+    let mut got: Vec<(f64, [f64; 3])> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).flat_map(|b| b.shape.edges()).map(|e| {
+        let (a, b) = e.endpoints().unwrap();
+        let m = (a + b) * 0.5e3;
+        (e.length().unwrap() * 1e3, [m.x, m.y, m.z])
+    }).collect();
+    got.sort_by(|a, b| a.1[2].total_cmp(&b.1[2]));
+    let want = [(10.0, [35.0, 2.5, -10.0]), (10.0, [30.0, -12.5, 0.0]), (10.0, [35.0, 2.5, 10.0])];
+    assert!(got.len() == 3 && got.iter().zip(&want).all(|((l, m), (wl, wm))| (l - wl).abs() < 0.01 && (0..3).all(|j| (m[j] - wm[j]).abs() < 1e-3)), "{got:?}, want {want:?}");
+}
+
 /// Two sharp top edges of a block meeting at a corner, offset 25 mm down its 20 mm sides: both run over the bottom rim
 /// and cross there, one curve (live oc125-p1-loop "Curves (1)"; cv50's filleted loop at 25 mm, whose ends don't cross,
 /// a curve each).
