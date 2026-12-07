@@ -40,6 +40,19 @@ endBoundEntityFace). Fix: drop_missing_regions / drop_filtered_picks skip parame
 psui-p0 (remove once landed). Ticket-doc rows on a deleted feature's geometry are right (lead 17:20: accepted; qa
 checks the other 7 on the green).
 
+## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
+
+1. Esc with the mouse button still held on Extrude's/Fillet's arrow cancels the whole dialog at once.
+2. During the arrow drag Depth/Radius is focused with its text selected.
+3. The depth arrow doesn't snap to faces.
+4. Fillet hover on a tangent chain lights only the hovered edge; a click on another chain member adds a 2nd entry.
+5. Boolean: hover lights alike in Tools and Targets; a part already in the active field doesn't light; a Parts-list
+   row click adds the part to Tools; a row hover lights the part in 3D.
+
+In flight (uncommitted in psui, on top of 3b7bfe7095): sh419 s11 fix (dialog takes the keyboard back from
+q:sketchPlane after the pick: plane_let_go) and pl230 (cPlane arrow base = face uv middle, as ev_plane). Mac lib run
+b657jc1we -> resp/set-test.log; then land the stack.
+
 ## RESUME HERE: NOW-93 (12-07 16:27)
 
 QUEUED 49c05fa1 (4): the 3 of be208d7c (f36fd4a5b2 B442 colours, d6bc8f1456 hole452 seeds, 840e142dcb Sketch plane
