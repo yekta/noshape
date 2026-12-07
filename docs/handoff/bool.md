@@ -2,13 +2,35 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 20:01 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 20:58 UTC.
 
-## RESUME HERE (12-07 20:01 UTC)
-- NOW (lead 12-07 20:0x): speed of the C++ build + check in rust_boolean.cpp and of the OCCT sections ahead
-  (SectionSource::ahead -> occt_ahead): in every own-Boolean call. Measure the saving across the 140-model survey (total,
-  and features moved under 2x live). Land on a clean gate. Stay out of op_fillet (core's). Skipped (lead): the edges
-  trial in rounds 2+ (~20 ms Mac) and fewer Newton starts on pieces (~15 ms).
+## RESUME HERE (12-07 20:58 UTC)
+- P0 FIRST (lead 12-07 20:3x, user): an Add or Remove extrude sketched exactly on the target part's face fails "Selected
+  tools and targets do not intersect" (Add: tool touches the target along a whole face, live merges into one part;
+  Remove: goes into the part and cuts). Reproduce through ops on a block, also with NOSHAPE_BOOL_RUST=0 (ours or the
+  classification before it), fix, e2e test in crates/ops/tests/e2e.rs, clean gate, report the sha.
+  State: NOT reproduced yet. Worktree bool-p0add (branch bool-p0add at origin/main 53fe6467de, empty) for the fix.
+  Scratch repro (uncommitted, in worktree bool-gns's crates/ops/tests/e2e.rs: #[ignore] fn tmp_repro_on_face; run
+  vibex8 `rb-main.sh bash ~/agents/bool-keep/repro.sh` from bool-gns, release, warm target; prints TMPREPRO lines, both
+  Booleans). Results: block from Top/Front/Right plane, centred 80x40x20 and offset [10,5]-[50,35]x15, every one of
+  the 6 faces, small circle at the face centroid (sketch frame from sketch_get "frame"): ADD and REMOVE all Ok, both
+  Booleans. Whole-outline rectangle on the top face: ADD +16000 / REMOVE -16000 Ok. A profile straddling the face edge
+  is split by the face's edges into regions (regions[0] was the outside part: correct "No merge scope" / "do not
+  intersect", NOT the bug). RUNNING at handoff: the whole-outline rectangle on every face/plane/offset (task output
+  lost at compaction: rerun repro.sh). Next if still no repro: other end types (Up to next/face, Through all), a
+  face of a part made by a Boolean (ours), face picked as the extrude entity, sketch via the app path; the errors are
+  raised in model-core regen/eval.rs:1296 (all_as_before after boolean_into_with) and features/basic.rs:210.
+  Ask the lead for the user's document if the matrix stays clean. Remove tmp_repro_on_face from bool-gns after.
+- THEN (lead 12-07 20:0x): speed of the C++ build + check in rust_boolean.cpp and of the OCCT sections ahead, in
+  every own-Boolean call; measure across the 140-model survey (total + features moved under 2x live); clean gate;
+  not op_fillet. Mac baseline DONE: bin-ops-a = c6fd18e667 (bool-gns HEAD), profiled survey (NOSHAPE_KERNEL_PROFILE)
+  in ymini2 ~/noshape-host/tmp/bool-perfeat/sv-a/<model>.out (svp-mac.sh <tag>; local driver svp-a.sh). Findings:
+  boolean.rust.build's timer spans check too (build itself ~0.17 s of impeller's 1.1 s; check 0.94 s, vibex8).
+  Impeller checks: 92 calls, 1230 ms, 2888 result faces, 1836 an input's own unchanged ("Same") faces; inputs
+  almost never our checked results (myCheckedValid) and almost never the same input twice (65 faces), so skipping
+  checked inputs' Same faces (/root/bool-scratch/chk-known.diff) saves ~nothing: dropped. Probe:
+  chk-probe2.diff. Next idea: whether input faces can be taken valid (OCCT-made inputs) needs a lead ruling; else
+  the check's own cost (BRepCheck per face) and the sections ahead's empty pairs.
 - QUEUED c1c2aa3d (c6fd18e667: free::apart's Bézier hulls made once; bit-identical). Gate clean (rc 3 knurls; replay
   4886 -> 4886, differing 85 -> 85). Mac A/B boolean.rust: Halter 473/430 -> 368/350 ms, Fillet 3 296/254 -> 244/232,
   Fillet 4 140/146 -> 129/125, Chamfer 85/77 -> 61/60.
