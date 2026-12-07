@@ -1,11 +1,12 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 02:10 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 01:45 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (03:1x top: Bohrungssitz gate, Halter crease, knifehandle fold): archive/core.md.
  Scratch state: core-scratch/ha/STATE.md (latest "RESUME HERE" section wins).
  LANDED 12-07 00:48: d9fd38af bs208, 690abefc core-rl. LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38), 19:42 ruled x2, Mutual trim extendToCompletion,
    core-spf; earlier f3cf20fb11, 122f94efe4, rv131...
  QUEUED (watch; fix forward on fail):
-   2f39031d (core-iso, folds 1112ad85): Isoparametric curve = the face's UIso/VIso; Isocline runs along one surface
+   5d0457b4 (core-iso, folds 2f39031d/1112ad85; + a twisted sweep's tol0 size*1e-7: c2-opt-sweep-twist-scale
+     5 -> 6/7): Isoparametric curve = the face's UIso/VIso; Isocline runs along one surface
      parameter = that iso edge (c2-cov-isoparametric-curve matches to the end; isocline-query-tag next: F13 Composite
      part); + an Add fill joins only surfaces one of its edges lies on (3 interior samples per edge: a closed edge's
      midpoint sat on a vertex Surface 1 touches). projected-curve-enclose 7 -> 8/11 (next Enclose 1 vol 1.4e-6 rel);
@@ -20,8 +21,13 @@
    surface), and that explains ~0.006 of the 0.043 mm² gap. Dump vibex9 ~/tmp/core/fin/d/fillet-0.
    FILL G0 (workshop-fill 5.15%, intro-examples 3.84% short): neither plate nor Coons styles give live's area; asked
    live for the surfaces (REQUESTS fill-g0-1207).
-   NEXT: Sweep group: workshop-sweep F2 Sweep 1 area 0.002% (probe core-scratch/sw/ws.sh, sweep dump vibex9
-     ~/tmp/core/sw/d), then cpcurves Sweep 5 (8/8/0 vs live 8/9/2), manualblend, opt-sweep-twist-scale; then Fillet.
+   SWEEP group: workshop-sweep and manualblend match to the end. twist-scale Sweep 2 (2 turns, scale 0.5): ours 2100.000036
+     = exact for a linear scale (3600*int (1-t/2)^2); live 2097.84 (int s^2 = 0.58273): live's scale law unknown, parked.
+     cpcurves Sweep 5 (THIN ADD to Main pipe) PARKED: live splits the inner r16 circle at the pipe/sweep junction into
+     44.3 + 56.2 mm arcs (vertices at 0 and -158.7 deg about +y in x=-18.72); ours one ring. Likely Parasolid's B-spline
+     thicken offset crossing the pipe's exact circle. Probe core-scratch/sw/cpc.py.
+   NOW: Fillet group (hunting-knife F51, body-draft-naming F8, genesis-trunk-hanger F62, impeller-loft F29); run
+     core-scratch/sw/f4.sh -> sw/f4.log.
  INTRO-SIMPLE: the 0.2% left is LOFT-FIT's k (live 0.66624 vs chord 0.655), parked below.
  ROUTING-TARGET-LENGTH: live's 6-pole rule not found (core-scratch/rt/c1-c8.py); landed version is exact on length but
    7/20/35 mm off live's shape at 100/120/150 mm. Waiting on REQUESTS routing-target2-1206.
