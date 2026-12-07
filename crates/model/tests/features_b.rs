@@ -1123,6 +1123,8 @@ fn curves_from_sketch_and_edges() {
     });
     let r = s.ok();
     assert!(near(wire_length(&r, 1), 0.05, 1e-9), "extended length {}", wire_length(&r, 1));
+    // The end line grows in place (live c2-cov-trim-curve: an extended line stays one edge).
+    assert_eq!(r.context.bodies[1].shape.edges().len(), 2);
     // The start end was extended (nearest the help point) to x = -10 mm. Trim at x = 10 mm.
     s.add("cPlane", |p| {
         p.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Right)]));

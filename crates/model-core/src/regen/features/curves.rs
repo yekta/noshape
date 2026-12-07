@@ -915,22 +915,37 @@ pub fn move_curve_boundary(ev: &mut EvalCtx) -> FResult<()> {
             if dist < 1e-12 {
                 continue;
             }
-            let ext = match end_edge.edge_curve()? {
+            // A line or arc grows in place, one edge (live c2-cov-trim-curve's Trim curve 2: the line 40 -> 55 mm long, 1 edge).
+            let (a, b) = end_edge.endpoints()?;
+            let far = if (a - p).length() < (b - p).length() { b } else { a };
+            let grown = match end_edge.edge_curve()? {
                 k::Curve::Circle { center, axis, radius, .. } if ev.is("extensionShape", "CURVATURE") => {
                     // Continue along the circle by the arc length.
                     let ang = dist / radius;
                     let r0 = p - center;
                     let sense = if axis.cross(r0).dot(t) >= 0.0 { 1.0 } else { -1.0 };
                     let rot = |a: f64| center + DQuat::from_axis_angle(axis.normalize(), sense * a) * r0;
-                    k::make_arc_3pts(p, rot(ang * 0.5), rot(ang))?
+                    let total = end_edge.length()? / radius + ang;
+                    let back = |a: f64| center + DQuat::from_axis_angle(axis.normalize(), sense * a) * (far - center);
+                    if total < std::f64::consts::TAU - 1e-6 {
+                        (k::make_arc_3pts(far, back(total * 0.5), back(total))?, true)
+                    } else {
+                        (k::make_arc_3pts(p, rot(ang * 0.5), rot(ang))?, false)
+                    }
                 }
-                _ => k::make_line(p, p + t * dist)?,
+                k::Curve::Line { .. } => (k::make_line(far, p + t * dist)?, true),
+                _ => (k::make_line(p, p + t * dist)?, false),
             };
             let mut all: Vec<Shape> = chain.iter().map(|(e, _)| e.clone()).collect();
-            if at_end {
-                all.push(ext);
-            } else {
-                all.insert(0, ext);
+            match (grown, at_end) {
+                ((e, true), true) => {
+                    if let Some(l) = all.last_mut() {
+                        *l = e;
+                    }
+                }
+                ((e, true), false) => all[0] = e,
+                ((e, false), true) => all.push(e),
+                ((e, false), false) => all.insert(0, e),
             }
             let wire = k::make_wire(&all)?;
             replace_wire_body(ev, bi, wire);
