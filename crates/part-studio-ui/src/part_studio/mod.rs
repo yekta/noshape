@@ -2333,15 +2333,18 @@ impl PartStudioView {
     fn before_edge_under(&self, position: glam::DVec2, cx: &App) -> Option<scene_builder::PickTarget> {
         let dialog = self.edit.as_ref()?.dialog.read(cx);
         let (_, filter, _) = dialog.active_filter()?;
-        if !filter.intersects(noshape_model::params::QueryFilter::EDGE) {
+        use noshape_model::params::QueryFilter as Q;
+        if !filter.intersects(Q(Q::EDGE.0 | Q::LINEAR_EDGE.0 | Q::CIRCULAR_EDGE.0)) {
             return None;
         }
+        // (An axis field's edge, held, clicked again comes out: live cp227-axis-twice, rv223-axis-twice.)
+        let held_out = filter.intersects(Q::EDGE);
         let before = self.ui.preview_before.as_ref()?;
         let vp = self.viewport.read(cx);
         let mut nearest: Option<(f64, &Reference, glam::DVec3)> = None;
         for b in before.bodies.iter().filter(|b| !b.hidden) {
             for (r, pl) in b.edge_refs.iter().zip(&b.mesh.edges) {
-                if behaviors::made_by(r, dialog.feature.id) || dialog.selected_refs().contains(r) {
+                if behaviors::made_by(r, dialog.feature.id) || (held_out && dialog.selected_refs().contains(r)) {
                     continue;
                 }
                 let pts: Vec<glam::DVec3> = pl.iter().map(|p| glam::DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]))).collect();
