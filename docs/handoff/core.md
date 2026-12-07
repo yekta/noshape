@@ -1,15 +1,27 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 04:00 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 05:20 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (03:1x top: Bohrungssitz gate, Halter crease, knifehandle fold): archive/core.md.
  Scratch state: core-scratch/ha/STATE.md (latest "RESUME HERE" section wins).
  LANDED 12-07 00:48: d9fd38af bs208, 690abefc core-rl. LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38), 19:42 ruled x2, Mutual trim extendToCompletion,
    core-spf; earlier f3cf20fb11, 122f94efe4, rv131...
- QUEUED 95cd5180 (core-iso, 4 commits on main 7f605e923c = 5d0457b4 landed): Trim curve Extend in place (cov-trim-curve),
-   construction points not parts (cov-point), Move boundary up to curved faces (moveboundary), Move face offset circles
-   on cylinders (cov-external-thread); the thread test checks shown edges only (the hidden seam stays a B-spline).
- IN FLIGHT: lofts-projected F29 Offset curve 1 (edge Jyl x 53.93 y -2.5, GEODESIC 40 mm, opposite): ours offsets onto
-   the y -2.5 plane (offset_face picks by edge orientation, curves.rs:1265); live goes onto the other face, 3 curves.
-   Saved doc vibex9 ~/tmp/core/fq; face list: python3 ~/tmp/core/oc.py c2-surfaces-lofts-projected "Intersection curve 1".
+ LANDED 12-07 ~04:50: 95cd5180 (trim-curve, cov-point, moveboundary, external-thread).
+ QUEUED 03acccf8 (core-iso): Offset curve walks a straight edge round the part (curves.rs walked_offset: section
+   walks per run, runs split where the end face changes, snapped to the body vertex, 0.7 um short); lofts-projected
+   29 -> 35/45. Test features_c::offset_curve_walks_round_a_tab_onto_its_far_side_and_the_plate.
+ IN FLIGHT (core-iso, UNCOMMITTED, T1s running as run39 = core-scratch/sw/run39.log; t1d.sh): qa TICKETS 3cd131349b:
+   (1) bs208-reedit-swap s23: feature_dialog add_picks array path: a removal with keyboard_left (graphics) no longer
+   disarms the advance (refill -> V profiles, selection cleared); test dialogs_feel_tests::a_held_sketch_line_under_
+   the_preview_is_clicked_off extended. (2) ex220-two-faces s8: extrude.rs error_refs only when the error names no
+   field (faces field not red); features_a::extrude_of_faces_... checks error_refs 0. If green: commit as 2 commits,
+   land.sh from core-iso (stacks on 03acccf8), tell qa.
+ NEXT: lofts-projected F35 Fill 5 (6 G0 edges incl. our offset/bridging curves): live INFO status, 6 'other' edges
+   (ours 5 lines + 1), area 1525.6995 vs live 1525.8563 (1.03e-4 low). live fill-g0-1207 answered: spline fills =
+   cubic plate-like fit on a larger metre-knotted domain, trimmed; their edges are OTHER even for line boundaries
+   (quad); analytic results keep lines/circles (arcs2 cylinder). OCCT MakeFilling params at features.cpp:16038.
+   Then bridging (live bsurf-held2-1207 answered: V0t/V1t cases all BSURF_INCONSISTENT; variant S level ends: h11 =
+   h00 2781.8828, h12 2810.8021, h22 WARNING 2790.6890 5x5, h21 2791.0151, h0c INFO 2791.0150) and routing-target2
+   (answered: target length adds a knot 1/3 into each span after the first; iterative to 8e-5). Fillet 1 release
+   timing (lead: ticket only if >=100 ms and >=2x live 4.9 s) at the next release build.
  PARITY-49 singles 12-07 03:xx: britatap and valve-config now match to the end. WRAP PARKED (Wrap 1's 6 extra planes are
    OCCT thicken walls along italic strokes, flat within 0.2 um; radial edges lines vs live B-splines). BRIDGING PARKED:
    live's held-boundary rule decoded for one side (STATE "after compaction 7"); two held sides asked (REQUESTS
