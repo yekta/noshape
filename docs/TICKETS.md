@@ -4,6 +4,28 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## live 12-07 05:0x: drawings basics, batch 441 (04f9699244, tests/ui-parity/dr441-*, behaviours "Drawings basics (batch 441)"); owner drawing (lead assigns)
+Live's behaviour as recorded; ours not yet replayed on these takes, so a row may already match: replay first, close those that do.
+- [ ] P2 **DRW441-INSERT-THEN-PROJECT (drawing)** (dr441-insert-diagonal, -insert-above-below, -insert-esc-before-place): Escape before placing the first view ends Insert view with nothing on the sheet. After the base view is placed the tool becomes Projected view from it: a click up-right places an Isometric (parent Front), straight above places Top. The next click (right of / below the base) places nothing.
+- [ ] P2 **DRW441-PROJECTED-NAMES (drawing)** (dr441-projected-from-top): Projected view, click Top as the parent, then click left of it: a view named "Left" (kind projected, parent Top), snapped in line. The tool stays on until Escape.
+- [ ] P2 **DRW441-DELETE-PARENT-VIEW (drawing)** (dr441-view-delete-parent): right-click › Delete on a parent view: no dialog. Its children stay in place and lose the parent: projected children become base views, and the Isometric keeps kind isometric with parent none. Ctrl+Z restores the view and the parent links.
+- [ ] P2 **DRW441-DIM-VIEWS (drawing)** (dr441-dim-two-views, -dim-iso-edge, -dim-delete-undo):
+  - The units are inches ("1.575" for the 40 mm edge).
+  - After the first edge, a pick in a second view is ignored.
+  - On the Isometric view the dimension is the projected length (1.286 = 1.575 x sqrt(2/3)).
+  - The tool stays on after placing; one Escape ends it.
+  - Delete removes a selected dimension with no dialog; Ctrl+Z / Ctrl+Y bring it back and remove it again.
+- [ ] P2 **DRW441-SECTION-PLACE (drawing)** (dr441-section-two-labels, -section-empty-click, -section-esc-before-place):
+  - The panel has Vertical / Horizontal / Angular, Section id "A", Show cut geometry only and Section depth.
+  - Horizontal: one edge click sets the cut line and the next click places the view at once (name "Section", kind section, note "SECTION A - A"), and the tool ends by itself. The second section is "SECTION B - B".
+  - Clicks on the empty sheet are cut-line points (the first starts the line, the second draws it, no view yet).
+  - Escape before placing leaves nothing.
+- [ ] P2 **DRW441-EXPORT-REMEMBERS-FORMAT (drawing)** (dr441-export-dxf, -export-empty-drawing):
+  - Export Drawing's PDF and DXF option lists are as in behaviours.
+  - The format is remembered per account: after a DXF export the next Export… on any drawing opens on DXF.
+  - Export closes the modal with no message, also on an empty sheet.
+  - The drawing tab menu: Delete, Open in new browser tab, Rename, Properties…, Duplicate, Copy to clipboard, Select as document thumbnail, Move to document…, Export…, Create task….
+
 ## bool via lead 12-06 16:5x: cf-surface-pattern feature 36 (Surface Pattern 3)
 
 - [ ] P2 **LOFT-FIT-CF-SURFACE-PATTERN (core)** Live's Loft 1 (feature 5) doesn't run exactly through its sketch profiles: its edges
