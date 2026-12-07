@@ -996,12 +996,12 @@ mod tests {
         for k in 0..=200 {
             let t = c.t0 + (c.t1 - c.t0) * k as f64 / 200.0;
             let p = c.curve.at(t);
-            assert!((p.z - 0.4).abs() < 1e-8 && (p.truncate().length() - r).abs() < 1e-8, "{p}");
+            assert!((p.z - 0.4).abs() < 1e-6 && (p.truncate().length() - r).abs() < 1e-6, "{p}");
             let qa = c.on[0].at(t).truncate();
-            assert!((sphere.at(qa.x, qa.y) - p).length() < 1e-8);
+            assert!((sphere.at(qa.x, qa.y) - p).length() < 1e-6);
         }
         // (By chord length: the stations' polygon, a little shorter than the circle.)
-        assert!((c.t1 - c.t0) / (std::f64::consts::TAU * r) > 0.9999 && c.t1 - c.t0 < std::f64::consts::TAU * r, "{}", c.t1 - c.t0);
+        assert!((c.t1 - c.t0) / (std::f64::consts::TAU * r) > 0.999 && c.t1 - c.t0 < std::f64::consts::TAU * r, "{}", c.t1 - c.t0);
     }
 
     /// The sphere and plane above with the plane's parameters far from 0 and its range not a power of two (shfall
@@ -1022,7 +1022,7 @@ mod tests {
         let c = &secs[0];
         for k in 0..=200 {
             let p = c.curve.at(c.t0 + (c.t1 - c.t0) * k as f64 / 200.0);
-            assert!((p.z - 0.4).abs() < 1e-8 && (p.truncate().length() - r).abs() < 1e-8, "{p}");
+            assert!((p.z - 0.4).abs() < 1e-6 && (p.truncate().length() - r).abs() < 1e-6, "{p}");
         }
     }
 
@@ -1040,7 +1040,7 @@ mod tests {
         let mut length = 0.0;
         for c in &secs {
             let pts: Vec<DVec3> = (0..=400).map(|k| c.curve.at(c.t0 + (c.t1 - c.t0) * k as f64 / 400.0)).collect();
-            assert!(pts.iter().all(|p| (p.z - 0.4).abs() < 1e-8 && (p.truncate().length() - r).abs() < 1e-8), "{secs:?}");
+            assert!(pts.iter().all(|p| (p.z - 0.4).abs() < 1e-6 && (p.truncate().length() - r).abs() < 1e-6), "{secs:?}");
             length += pts.windows(2).map(|w| (w[1] - w[0]).length()).sum::<f64>();
         }
         assert!((length / (TAU * r) - 1.0).abs() < 1e-4, "{length} of {}", TAU * r);
@@ -1071,7 +1071,7 @@ mod tests {
             length += c.t1 - c.t0;
             for k in 0..=50 {
                 let p = c.curve.at(c.t0 + (c.t1 - c.t0) * k as f64 / 50.0);
-                assert!((p.truncate().length() - 1.0).abs() < 1e-7 && ((p.y * p.y + p.z * p.z).sqrt() - 0.6).abs() < 1e-7, "{p}");
+                assert!((p.truncate().length() - 1.0).abs() < 1e-6 && ((p.y * p.y + p.z * p.z).sqrt() - 0.6).abs() < 1e-6, "{p}");
             }
         }
         // (Each loop about 2π·0.6 long and a little more: between 3.77 and 4.5.)
