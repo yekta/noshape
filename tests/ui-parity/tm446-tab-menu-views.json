@@ -1,0 +1,47 @@
+{
+ "name": "tm446-tab-menu-views",
+ "about": "block-drawing (40 x 30 x 10 block, 4 views, ANSI A inch sheet), in the other lane document: the drawing tab's right-click menu ('Change to version\u2026'?), with the client's build markers, the document's versions and the drawing's references (b446/js/build.js). Live: The 4-view drawing's tab menu (right-click on its own tab): Delete, Open in new browser tab, Rename, Properties\u2026, Duplicate, Copy to clipboard, Change to version\u2026, Select as document thumbnail, Move to document\u2026, Export\u2026, Create task\u2026. Change to version\u2026 is there although the document's only version is the empty Start version (the drawing references the workspace's Part Studio 1). Escape closes the menu.",
+ "area": "drawing",
+ "source": "live: drawing tab menu, batch 446, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part 1 Drawing 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
