@@ -2,31 +2,17 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 20:58 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 21:29 UTC.
 
-## RESUME HERE (12-07 20:58 UTC)
-- P0 FIRST (lead 12-07 20:3x, user): an Add or Remove extrude sketched exactly on the target part's face fails "Selected
-  tools and targets do not intersect" (Add: tool touches the target along a whole face, live merges into one part;
-  Remove: goes into the part and cuts). Reproduce through ops on a block, also with NOSHAPE_BOOL_RUST=0 (ours or the
-  classification before it), fix, e2e test in crates/ops/tests/e2e.rs, clean gate, report the sha.
-  State: NOT reproduced yet. Worktree bool-p0add (branch bool-p0add at origin/main 53fe6467de, empty) for the fix.
-  Scratch repro (uncommitted, in worktree bool-gns's crates/ops/tests/e2e.rs: #[ignore] fn tmp_repro_on_face; run
-  vibex8 `rb-main.sh bash ~/agents/bool-keep/repro.sh` from bool-gns, release, warm target; prints TMPREPRO lines, both
-  Booleans). Results: block from Top/Front/Right plane, centred 80x40x20 and offset [10,5]-[50,35]x15, every one of
-  the 6 faces, small circle at the face centroid (sketch frame from sketch_get "frame"): ADD and REMOVE all Ok, both
-  Booleans. Whole-outline rectangle on the top face: ADD +16000 / REMOVE -16000 Ok. A profile straddling the face edge
-  is split by the face's edges into regions (regions[0] was the outside part: correct "No merge scope" / "do not
-  intersect", NOT the bug). Whole-outline rectangle (corners from the face's vertices) on every face/plane/offset:
-  all 72 Ok, both Booleans. Next if still no repro: other end types (Up to next/face, Through all), a
-  face of a part made by a Boolean (ours), face picked as the extrude entity, sketch via the app path; the errors are
-  raised in model-core regen/eval.rs:1296 (all_as_before after boolean_into_with) and features/basic.rs:210.
-  Lead 12-07 21:0x: no user document (never ask the user); likely an agent building geometry through the MCP; hunt
-  <= 1 h after compaction, cases: (1) sketch on an offset / mate-connector plane whose offset equals the face height
-  only by arithmetic (inch values, 25.4 conversions, 0.1+0.2, expressions); (2) faces of parts made by Booleans,
-  patterns, Transform/Move, mirror; (3) Remove extruded AWAY from the part (does live say exactly "Selected tools and
-  targets do not intersect"? check live behaviours.md), Add touching only along a face with a reversed normal;
-  (4) Up to / Through all ends. Not reproduced -> report to the lead how it was tried (passed to the user). Remove tmp_repro_on_face from bool-gns after.
-- THEN (lead 12-07 20:0x): speed of the C++ build + check in rust_boolean.cpp and of the OCCT sections ahead, in
+## RESUME HERE (12-07 21:29 UTC)
+- P0 extrude-on-face (lead 12-07): FIXED, QUEUED 0a9a73d0 (worktree bool-p0add), reported to the lead 21:28. Cause:
+  ops feature_add given operationType REMOVE + booleanScope ran std's editing logic with the scope "specified", so
+  canSetBooleanFlip skipped the flip (Remove pointed away: "Selected tools and targets do not intersect.", both
+  Booleans). Fix: ops feature.rs dialog_logic leaves booleanScope out of `specified` when operationType is given too
+  (the dialog picks the operation first). e2e feature_add_on_a_face_with_its_merge_scope; ops suite 540 ok (Mac).
+  Scratch matrix (offset planes by arithmetic, Boolean/pattern/mirror/Move parts, Blind/Through all/Up to next) clean
+  after the fix; the scratch tests were removed from bool-gns. If 0a9a73d0 fails: fix forward in bool-p0add.
+- NOW (lead 12-07 20:0x): speed of the C++ build + check in rust_boolean.cpp and of the OCCT sections ahead, in
   every own-Boolean call; measure across the 140-model survey (total + features moved under 2x live); clean gate;
   not op_fillet. Mac baseline DONE: bin-ops-a = c6fd18e667 (bool-gns HEAD), profiled survey (NOSHAPE_KERNEL_PROFILE)
   in ymini2 ~/noshape-host/tmp/bool-perfeat/sv-a/<model>.out (svp-mac.sh <tag>; local driver svp-a.sh). Findings:
