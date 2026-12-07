@@ -2,25 +2,25 @@
  RESUME HERE (12-06 23:55 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (03:1x top: Bohrungssitz gate, Halter crease, knifehandle fold): archive/core.md.
  Scratch state: core-scratch/ha/STATE.md (latest "RESUME HERE" section wins).
- LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38), 19:42 ruled x2, Mutual trim extendToCompletion,
+ LANDED 12-07 00:48: d9fd38af bs208, 690abefc core-rl. LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38), 19:42 ruled x2, Mutual trim extendToCompletion,
    core-spf; earlier f3cf20fb11, 122f94efe4, rv131...
  QUEUED (watch; fix forward on fail):
-   690abefc (core-rl, rebased; 03d24b3b's cone/seams/crease LANDED 22:46): a surface loft through a region keeps a
-     circle drawn as arcs (intro-simple Loft 1 19194.8 -> 19445.1 mm², live 19485.6); ex220-two-faces Merge scope in
-     error. After it lands: psui unparks msr391-loft-noguides.
+   1112ad85 (core-iso): Isoparametric curve = the face's UIso/VIso; Isocline runs along one surface parameter = that
+     iso edge (c2-cov-isoparametric-curve matches to the end; c2-cov2-isocline-query-tag next: F13 Composite part).
    6b664bc3 (core-er, er387): an unresolved sketch plane goes to ev.refused (1 missing selection), err_at sketchPlane;
      replaces f3865696 (its regen/mod.rs `own` dropped flats'/in-context/derived refs, reverted). Model tests 774 ok.
-   d9fd38af (core-bs, bs208 s19): our ✓ hides the feature's sketches, so a reopened dialog's held line was unclickable;
-     before_sketch_curve_under now takes a hidden sketch's curve while held. GPU-pick UI test
-     dialogs::a_held_sketch_line_under_the_preview_is_clicked_off (real clicks). qa told; ex220 answered.
  NOW (lead 12-06 23:xx): PARITY-49: parity index 140/189; list each non-matching doc's first differing feature from qa's
    run 1205-0608-30e3d19d, group by feature type, report, then take core-area ones by docs moved (Booleans to bool).
    Ranking (core-scratch/p49/groups.md): tail fin 4, Loft 6, iso curve types 2, Fill 3, Sweep 4, Fillet 4, singles.
    TAIL FIN PARKED: exact rolling-ball contact on our fillet input at y=254 = 33.940739394 = live (probe
    core-scratch/fin/fb2.cpp); OCCT ChFi3d's stripe end gives 33.940348 at any SetParams/scale (it walks the real
    surface), and that explains ~0.006 of the 0.043 mm² gap. Dump vibex9 ~/tmp/core/fin/d/fillet-0.
-   IN FLIGHT core-iso (uncommitted): Isoparametric curve = the face's UIso/VIso (k::face_iso_edge), Isocline's runs
-   along one surface parameter = that iso (surfacing.cpp emit): live's lines/circles. Kernel isocline tests pass.
+   FILL G0 (workshop-fill 5.15%, intro-examples 3.84% short): neither plate nor Coons styles give live's area; asked
+   live for the surfaces (REQUESTS fill-g0-1207).
+   IN FLIGHT core-iso branch core-fill-1207 (uncommitted, on 1112ad85): projected-curve-enclose Fill 2 (ADD) refills
+   the projected-curve loop, coincident with Fill 1's Surface 1; join_surface sews it to Surface 1 AND Surface 2 (a
+   4-face solid, 12809.88 = live's 7737.66 + 5072.22); live joins Surface 2 only. Trying: skip a target the tool face
+   duplicates. State and probe: core-scratch/ha/STATE.md "pre-compaction 5".
  INTRO-SIMPLE: the 0.2% left is LOFT-FIT's k (live 0.66624 vs chord 0.655), parked below.
  ROUTING-TARGET-LENGTH: live's 6-pole rule not found (core-scratch/rt/c1-c8.py); landed version is exact on length but
    7/20/35 mm off live's shape at 100/120/150 mm. Waiting on REQUESTS routing-target2-1206.
