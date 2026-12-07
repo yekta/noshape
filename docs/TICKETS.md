@@ -41,6 +41,28 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-07 17:59: depth run-1429 part 1 (qa-depq, 75 takes on green 5eb37e694: batches 442-455; suites/uipdepq-1204/run-1429): 42/75 scenarios, 1887/2138 states
+
+Take, first differing step, live / ours. Part 2 (3 takes on ae1fe88b) still running.
+
+- [ ] P2 **TAKES-452-HOLE-REMEMBERED (live)**: all 9 failing hole452-* takes (chain-metric, -chain-inch, -gap-up-to-next-ok, -gap-blind-25-ok,
+  -gap-through-all-ok, -box-corner-vertex-ok, -enter-depth, -shift-tab-order, -tab-order) s1: live's Hole opens at "M5x0.80 ↧ 12 mm" (a tapped
+  M5 left from an earlier Hole in live's session), ours at "Ø 6.35 mm ↧ 12 mm"; the takes carry no "remembered" seed. Retake after a restore take
+  (as TAKES-221-229-LEFTOVER-VALUES) or record the seed.
+- [ ] P2 **RUNNER-MOVE-STEP-442 (psui)**: the runner has no `move` step ({"do": "move", "on": {"sketch_point": [x, y]}}): hs442-line-tool-hover s46,
+  -sel-glyph-hover s38, -dim-tool-glyph s51, -trim-hover s54, -line-rubber-snap s53, -sel-dim-hover s53, si451-time s29 fail "unknown step move".
+- [ ] P2 **DEPTH-1429-SKETCH-DRAWING (skasm)**: sh455-origin-vertical s11, sh455-line s21 .undo.redo live true / ours false; hs442-presel-trim s38
+  selection 0/1; si451-drag-onto-selected s40 measure live null / ours a Point readout. Drawings: dr443-centerline-same-edge-twice s5 annotations
+  0/1; -centermark-delete-undo s4 and -ordinate-add-after-escape s19 drawing selection 1/0; -centerline-delete-undo s10 selection 0/1;
+  -vprops-cancel s5 dialog text[20] "Label" / "Scale label"; -centermark-isometric-hole s4 dialog text length 7/5; -note-enter-two-lines s12
+  text "ONE\\PTWO" / "ONE TWO".
+- [ ] P2 **FILLET-DRAG-221 (core)**: fl221-conic-drag s20 (radius arrow dragged with Control Conic) Radius live "0.024 mm" / ours "5 mm";
+  fl221-two-edges-drag s20 entities live 2 / ours 3.
+- [ ] P2 **DEPTH-1429-PSUI (psui)**: hole452-extrude-enter-depth s7 live's Extrude closes on Enter in the depth field, ours stays open;
+  tm446-tab-menu-empty-then-view s1 drawing tab live "Part 1 Drawing 2" / ours "Part 1 Drawing 1" (0/25).
+- [ ] P2 **ASM-453 (lead to route)**: asm453-revolute-drag-after-ok s13 instance 1 transform[0] 0.4486 / 0.4399; asm453-hud-commit-then-drag s10
+  "Commit current mate and start a new mate" button not shown.
+
 ## qa 12-07 14:2x: depth run-0750 (qa-depq, 165 takes on green 4831942be: batches 387-441 not yet run + the batch 393/417/422 retakes; suites/uipdepq-1204/run-0750): 89/165 scenarios, 3220/3896 states
 
 Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already filed elsewhere: dr441-* (DRW441-*, skasm), rh439-helix-pitch-zero and
