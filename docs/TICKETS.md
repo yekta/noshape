@@ -68,6 +68,10 @@ Take, first differing step, live / ours.
   requeued on a green with it. Was: tt444-short-hover-away3s and -away6s s4 (on ae1fe88b): back on Extrude after hovering away
   3 s / 6 s, live shows the long tooltip ("Extrude (shift+e) Create, add to, subtract from, ...") and ours only "Extrude (shift+e)".
 
+- [ ] P2 **TAKES-459-FILLET-REMEMBERED (live)**: 10 B459/B460 takes (fe459-click-again, -click-chain-off, -click-chain-on,
+  -click-propagated-member, -hover-chain, fe460-repick-further, -repick-list-x, -repick-two-edges, ma459-fillet-esc-held,
+  tm460-dialog-open) open Fillet at Radius "2 mm" (live's per-account remembered radius), ours at the default "5 mm"; the
+  takes carry no seed, so every later state differs too (psui r120, 12-07). Retake after zz466-fillet-restore (5 mm).
 - [x] P2 **TAKES-452-HOLE-REMEMBERED (live)**: all 9 failing hole452-* takes (chain-metric, -chain-inch, -gap-up-to-next-ok, -gap-blind-25-ok,
   -gap-through-all-ok, -box-corner-vertex-ok, -enter-depth, -shift-tab-order, -tab-order) s1: live's Hole opens at "M5x0.80 ↧ 12 mm" (a tapped
   M5 left from an earlier Hole in live's session), ours at "Ø 6.35 mm ↧ 12 mm"; the takes carry no "remembered" seed. Retake after a restore take
