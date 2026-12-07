@@ -32,34 +32,39 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-85 (12-07 00:56)
-LANDED through 0811d1a32d (qa run-2027 + B407 leftovers); TICKETS TOAST-CLOSED-BY-CAMERA-MENU-395 and
-TRANSLUCENT-PICK-EDGE-395 marked fixed (d298b85e2d). QUEUED 88fa18d6 (2 commits, lead told 00:5x):
-- Mass (B407 r100): faces that aren't coplanar mark "Faces to measure" (menus.rs field invalid + face_mass_ui_state
-  `bad`); an Override toggled at all keeps ✓ enabled (changed = com_edit/inertia_edit is_some, mass edit any >0);
-  Mass Override focus text null (run.py drops a checkbox's "on").
-- dc411-face-click-dbl: two causes, both fixed (test feel_tests a_selected_face_double_clicked_ends_deselected, real
-  MouseDown/Up cc 1+2 in one update): (1) a click answer re-asked after a frame was overtaken by the next click's:
-  viewport clicks carry `order`, answer_click emits them in order (held_clicks); (2) GPUI delivers emits after the
-  update, so a single left_click_count field read at handling was the NEXT click's: now ViewportEvent::ClickCount(n)
-  is emitted just before each Click, part studio stores ui.click_count (early return in on_viewport_event) and takes
-  it at the double-click check. take_click_count / left_click_count removed.
-RUNNING r101 on vibex8 (log /root/psui-scratch/resp/r101.log, out ~/tmp/psui/r63-rd, list rd): msr391-loft-noguides
-(core's coaxial loft e099b6b8af/ecf588ca0b landed: unpark, TICKETS row if it matches) + live's right-drag retakes
-(7c6c193111, ac02c8527c on main): view-right-drag-100/-200/-on-face/-tiny/-up, view-shift-right-drag,
-vw388-previous-view, vw391-named-view. Ours: navigation.rs rotation_per_px = 2π·3/canvas diagonal (Onshape's own
-formula); live 0.558°/px = a 1935 px diagonal: if ours differ, check the replay canvas size vs live's before
-changing the rate.
-Still open from B407: mp410-variance s20 (± bound 3.625e-10 vs live 1.156e-9 lb, low); un414 (12 takes) recorder gap
-(REQUESTS 19:34); fa143-r-neg s5 timing, low.
+## RESUME HERE: NOW-86 (12-07 03:58)
+LANDED: 88fa18d6 (Mass B407 + dc411 double-click: viewport ClickCount event before each Click, clicks answered in order).
+QUEUED 58e2bf68 (3 commits, lead told 03:50; fix forward if it fails):
+- right-drag: navigation.rs drag_rotate = ONE turn about -(up·dx + right·dy) by |delta|·rate (live vw388: 150×60 px =
+  90.15°; was yaw+pitch 100.5°). Residual ~1.5° (mostly roll) vs live remains, unexplained (not rounding of moves);
+  vw388/vw391 may still differ at 3 decimals. The 6 straight right-drag takes match (rate verified, r101).
+- ui_script.rs: a script's history_row "… :: Add feature : X" is looked up as our "Insert feature" (run.py already
+  compares them equal; live REST-built starts say Add). ver381-entry-menu/-open.
+- B438 cascading errors: model-core eval.rs own_topo counts a deleted feature's face/edge/vertex as missing (Assembly
+  context ids exempt) -> "1 missing selection"; feature_dialog: a missing face in a field taking planes reads "Missing
+  Entity", gone-creator labels before `unresolved`; ui_state: field error only when ALL picks missing (or blamed);
+  mod.rs failed_sketch (sketch, not drawn, errored): Show dimensions, Section view…, Edit sketch appearance…, no Hide,
+  no eye; ui_script row hidden false for an errored sketch. Tests: e2e deleting_the_extrude_under_a_fillet_and_a_sketch_…,
+  list_feel_tests a_sketch_that_lost_its_plane_…, a_fillet_with_a_missing_edge_beside_a_good_one_….
+- msr391-loft-noguides (live 4/4 stable): axial_section_face = cylinder, or cone not a Chamfer's -> Section view… (no
+  View normal to). Rule inferred (chamfer cone/torus/sphere/spline: none); REQUESTS "psui 12-07 02:40" asks live for
+  the surface type. ops ui_parity resolve() now recurses into array params (Loft sheetProfilesArray in starts).
+B437 hover part 3: all 13 takes match (r102), nothing to do.
+RUNNING r103 on vibex9 (log /root/psui-scratch/resp/r103.log, out ~/tmp/psui/r63-v438, list v438): the 8 ce438 takes,
+msr391-loft-noguides, vw388, vw391, ver381-entry-menu/-open with the 58e2bf68 stack. Read, fix forward what differs
+(two-level-cascade: Extrude 2 tooltip "2 missing selections" in live, unchecked).
+NEXT: TICKETS FIELD-ESCAPE-REVERTS-INVALID (P2, skasm from B439, rh439-helix-pitch-zero s16, rh439-rib-thickness-zero
+s16): Escape in a number box holding an invalid 0 puts back the last good value. Then ud365 s30 when live's clean
+retake lands (stable 4/4: undo emptying Sketch plane focuses it), cl218-override-p2 (stable 4/4: a real gap).
+Then trim vibex9 target (release/incremental) < 20 GB.
+Test filter gotcha: vendor/gpui-pre-macos deprecation warnings flood a "^warning|-->" grep on the Mac: use t115.sh's f().
 Diff helpers: /root/psui-scratch/bin/alldiffs-h.py <ours dir> <names> (live takes from psui-handoff),
 bin/lsteps.py <name> [from] [to] [ours dir]. Replays: rb.sh bash -c "$(cat /root/psui-scratch/resp/r65.sh)" r65 10 <list>
 (list ~/tmp/psui/list-<list>.txt on the host; ~/tmp/psui/affected.txt must exist). Results to fetch:
 scp 'vibex8:tmp/psui/r63-<list>/*.json' into a /root/psui-scratch dir.
 Hosts: vibex8 psui target trimmed to 9.6 GB 00:5x (debug removed; it regrows to ~28 GB with tests: trim after each).
 un414 (11 takes) = recorder gap (menu/panel not recorded), filed in live/REQUESTS.md 19:34; tt409 expand rule asked too.
-Open, no rule from live: ud365 s30 (one take: undo emptying the Sketch plane focuses it), msr391-loft-noguides (Section
-view on a loft of circles, not on a chamfer cone; planarity is not the rule), msp372 Max-dist ties, tg219-switch-purpose.
+Open, no rule from live: msp372 Max-dist ties, tg219-switch-purpose.
 REQUESTS MSP372-CHIP-X-STEPS (15:04) for msp372 chip-x / close-x / order-swap / unit-swap.
 Hosts: vibex9 7.6 GB (release only: keep it < 20 GB, rm release/incremental after replays);
 replay scripts r65/r66 trap EXIT/TERM/HUP/INT (DECISIONS bb26bfe85b: stop what you start).
