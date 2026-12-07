@@ -5965,7 +5965,10 @@ impl SketchEditor {
                         // the axis took a HORIZONTAL between them).
                         let was = self.drag_origin.as_ref().and_then(|o| Some((o.point(id)?, o.point(other)?)));
                         let level_before = |h: bool| was.is_some_and(|(a, b)| if h { (a.y - b.y).abs() < 1e-12 } else { (a.x - b.x).abs() < 1e-12 });
-                        [(dy, DVec2::new(pos.x, q.y), true), (dx, DVec2::new(q.x, pos.y), false)].into_iter().filter(|(d, _, h)| *d <= r && (other == noshape_sketch::ORIGIN || !level_before(*h)) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
+                        // With the Origin, the pointer level too: a split point held on its line, the pointer off it,
+                        // takes nothing (live sk28-split-point-drag, sk36-split-rect-bottom-then-drag).
+                        let pointer_level = |h: bool| other != noshape_sketch::ORIGIN || self.cursor.is_none_or(|c| seen(if h { DVec2::new(0.0, c.y - q.y) } else { DVec2::new(c.x - q.x, 0.0) }) <= r);
+                        [(dy, DVec2::new(pos.x, q.y), true), (dx, DVec2::new(q.x, pos.y), false)].into_iter().filter(|(d, _, h)| *d <= r && pointer_level(*h) && (other == noshape_sketch::ORIGIN || !level_before(*h)) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0))
                     .map(|(_, other, at, h)| (other, at, Drop::Level(h)))
@@ -15261,6 +15264,17 @@ mod tests {
         assert_eq!(level(&d), 1);
         drag(&mut ed, &mut d, v(0.03, 0.0), v(0.04, 0.0));
         assert_eq!(level(&d), 2);
+        // A joint held on the level line, the pointer pulled off it, takes none (live sk28-split-point-drag).
+        let (mut ed, mut d) = editor(Tool::Line);
+        for p in [v(0.0, 0.0), v(0.01, 0.0), v(0.03, 0.0)] {
+            click(&mut ed, &mut d, p);
+        }
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        ed.selection.clear();
+        let before = level(&d);
+        drag(&mut ed, &mut d, v(0.01, 0.0), v(0.0098, 0.008));
+        assert_eq!(level(&d), before);
     }
 
     #[test]
