@@ -32,38 +32,39 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-91 (12-07 13:28)
+## RESUME HERE: NOW-92 (12-07 15:3x)
 
-LANDED b5a4b66d. QUEUED cc7ba7be (4): Trim keeps its starting selection until the pointer first comes over a curve
-(hs442-presel-trim s38, scene test); runner plays live's timed `move` step as a hover (6 hs442 takes stopped on it);
-Undo emptying a sketch's plane makes its field active (ud365 s30); plane-field click routing (first version).
-UNCOMMITTED in worktree psui (r114 on vibex8 tests them, log resp/r114.log, list h452 = hole452-* + sh419-edit-plane-
-top-face/-front + ud365-dialog-undo-redo-pick):
-- mod.rs: with plane_field_shown (sketch.rs) the viewport's Click/ToolUp picks (pick buffer Plane|Face, else
-  plane_on_ray = nearest shown plane square, factored out of before_plane_under) and ToolDown/ToolDrag/PointerMove are
-  swallowed; Hover lights that target. r113 showed the Click-only version did nothing (sketch mode sends ToolDown/Up).
-  Commit as "psui: ... (live sh419-edit-plane-top-face s11)" when sh419-top-face reads Front plane.
-- hole452-* seeds: "remembered" hole METRIC/SIMPLE/iso Tapped,Straight tap,M5,0.80 mm (Coarse),Normal (+endStyleV2
-  THROUGH for gap-blind-25 / gap-up-to-next) in 8 takes (NOT enter-depth: live's retake carries its own). Live's account
-  was left on Tapped M5 (all older live Hole takes open at Ø 6.35). r113 with Fit None: titles matched, fit differed.
-  Commit "psui: hole452 takes seeded with live's remembered Hole settings" after r114.
-B452: live retakes fbf5556b/c9f923f4 (enter-depth: click depth {field:'',index:2}, mod+a, 7, Enter commits with dialog
-open, 2nd Enter = OK, Hole and Extrude; tt444 hovers "tip_now": read at the real dwell). Rebase once they land and replay
-h452. Hole preview: live ~1.4 s after the point click (dialog fills ~0.6 s): ours only no slower.
-B442: r109 (resp/r109.log) 7/18: 6 hs442 takes stopped on `move` (fixed), presel-trim fixed; tt444 diffs were live's
-timing (retaken), un414 = UNITS-414-DOC-MENU. r108 died at the background limit (nothing ran); r111 (vibex9, resp/
-r111.log) replays hs + ms with the new binary, then r112 (r103 rerun, list v438 incl. vw388/vw391) starts by itself.
-Colour rules still to verify with shots (r67s.sh, hb.py, findings.txt in live2-scratch/l24/b442): scene sketch_mode.rs
-~8630 related = picked() lights a selected glyph's entities yellow at base (live: likely unlit; hover orange while the
-selected glyph is hovered; a selected dimension's line hover orange always).
-B453 (asm453 takes landed on main 12-07 ~12:30, 8 takes, start pin-block-apart): not replayed yet. Rules: pick reach
-vertex 0-6 px, edge to 9 px, then face; connector = picked entity's nearest inference point at any distance (corner
-POINT, edge MID_POINT, hole edge CENTER, face CENTROID); after OK a drag turns a Revolute about its axis only (150 px =
-63.3 deg), slides a Slider only (120 px = 9.65 mm), moves nothing for Fastened; with the heads-up next mate open a drag
-neither moves nor picks. Mate-solver rows -> core in TICKETS. Make list-asm on vibex9 and replay.
-Open: ce438-sketch-plane-repick s26 (live enters sketch mode on a plane-less sketch; maybe core).
-NEXT: commit+land after r114; r111 results (B442 fixes, msr391); B452 replay after retakes land; B453 replay; df part
-(DRAG-FOCUS-224-232) as its own run; then ARROW-DRAG-401-404, MENUS-399-416, UNITS-414-DOC-MENU, RUNNER-TARGETS-356-413.
+QUEUED be208d7c (3): f36fd4a5b2 B442 colours (scene sketch_mode.rs overlay ~8630: related = lit_picks; the glyph under
+the pointer, selected or not, and every selected dimension light their entities PREHIGHLIGHT #FFC685, over a selection
+too; a selected glyph off the pointer lights nothing; tests a_selected_glyph_lights_its_line_only_under_the_pointer +
+a_selected_dimension_hovered_lights_its_line_orange updated; measured from live shots /root/live-scratch/uipshots/
+hs442-*.png with /root/psui-scratch/b442/cols.py); d6bc8f1456 hole452 seeds (+ length:Millimeter holeDiameterV3 5.5,
+tapDrillDiameterV3 4.2, holeDepthV3 12, tappedDepthV3 2.92 mm, tapClearance 11.35; gap-through-all-ok opens UP_TO_NEXT,
+gap-blind-25 / gap-up-to-next THROUGH); 840e142dcb Sketch plane field: mod.rs routing (ToolUp picks, plane_on_ray
+fallback) + feature_dialog add_picks: a filled sketchPlane lets the field go (active_query None) after any pick.
+t138 (Mac): 956/957, the one failure is core's a_mate_connector_pick_is_two_undo_steps ("first redo", macOS only;
+lead told). cc7ba7be and earlier LANDED.
+B442: r111 hs 14/18 = all 14 hs442 takes match state; tt444 x2 wait for live retake c9f923f4 (tip_now), un414 x2 =
+UNITS-414-DOC-MENU. Colours: still to confirm with our own shots (r67s.sh hs442-sel-glyph-hover/-sel-dim-hover/
+-multi-sel-hover, then cols.py on both).
+msr391 (r111 ms 6/8): cone fields[2] live "Equal distance" ours "Distance and angle", torus fields[4] 5 vs 8 mm. qa
+dropped my er387/er391/msr391 seeds (stale after live's clean retakes, queued 14:2x): replay after that lands.
+B452: r114: titles OK after seeds; diffs were fields 8/9/15/16 (now seeded) and sh419-top-face s11 active (fixed).
+RUNNING r116 (vibex9, resp/r116.log, list h452) with all of it. hole452-enter-depth / -extrude-enter-depth: live
+retake c9f923f4 not on main yet; when it lands, its remembered says "endStyle": rename to endStyleV2 and add the
+length seeds above. Our Enter in a number field already commits, 2nd Enter = OK.
+B453 NEXT: RUNNING r115 (vibex9, resp/r115.log): r65 10 asm v438 (list-asm = 8 asm453 takes; then the r103 rerun
+v438 incl. vw388/vw391). r112 never ran (30-min background limit killed it with its remote). Rules: pick reach vertex
+0-6 px, edge to 9 px, then face; connector = nearest inference point (corner POINT, edge MID_POINT, hole edge CENTER,
+face CENTROID); after OK a drag turns a Revolute only about its axis (150 px = 63.3 deg), slides a Slider (120 px =
+9.65 mm), Fastened moves nothing; with the heads-up next mate open a drag neither moves nor picks. Mate-solver rows ->
+core in TICKETS.
+qa run-0750 (TICKETS 66d5153338) my sections: ASM-MEASURE-436 (P1), ASM-INSERT-AND-ROWS-418, VIEW-PREFS-434, tooltip/
+menu part of CASCADE-438, FOCUS-393-419 (dg393 live none / ours field), VARIABLES-418. Repro suites/uipdepq-1204/run-0750.
+NEXT: r116 + r115 results; B453 fixes; colour shots check; then DRAG-FOCUS-224-232, ARROW-DRAG-401-404, MENUS-399-416,
+UNITS-414-DOC-MENU, RUNNER-TARGETS-356-413, the qa sections above.
+Open: ce438-sketch-plane-repick s26 (maybe core).
+ALWAYS run_in_background with timeout 7200000 (r108/r112/r115/t137 all died at the 30-min default).
 Gotchas: sketch UI tests' filter is part_studio::sketch::ui_tests:: (t131/t134 ran 0 tests); after a rebase touch -c the
 files main changed (Mac compiled stale drawing views.rs, t134).
 Mac rb.sh runs can wait >30 min for a slot behind skasm: always run_in_background with timeout 7200000.
