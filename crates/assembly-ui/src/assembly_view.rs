@@ -6403,7 +6403,8 @@ impl AssemblyView {
                             .text_color(pal.text)
                             .tooltip(crate::ui::tooltip("Solve full assembly"))
                             .child("Solve")
-                            .on_click(move |_, _, cx| d4.update(cx, |_, cx| cx.emit(MateDialogEvent::Solve))),
+                            .on_click(move |_, _, cx| d4.update(cx, |_, cx| cx.emit(MateDialogEvent::Solve)))
+                            .map(|d| crate::ui_script::mark(d, || "button:Solve full assembly".into())),
                     )
                     .child(
                         div()
@@ -6418,7 +6419,8 @@ impl AssemblyView {
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Commit current mate and start a new mate"))
                             .child(crate::ui::glyph("check", 18., gpui_kit::white()))
-                            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.accept_mate_and_new(window, cx))),
+                            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.accept_mate_and_new(window, cx)))
+                            .map(|d| crate::ui_script::mark(d, || "button:Commit current mate and start a new mate".into())),
                     )
                     .child(
                         div()
