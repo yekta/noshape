@@ -1,47 +1,51 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-07 07:23 UTC. Read docs/DECISIONS.md
+Updated 2026-12-07 08:13 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 07:23 RESUME HERE (newest; replaces the earlier 12-07 block).
-  LANDED: 45de25f8 (Helix face field), skasm-off as d1f837d857 (worktree removed), TICKETS a5ef75fbed.
-  QUEUED (lead reports; don't poll): 80ca7e57 from skasm-hx: Transform matches live on all 19 confirmed rows (replay
-  19/19 on vibex8; Mac scene sketch_mode 346 ok, psui part_studio 1008 ok). Includes split_from_unmoved (our Line tool
-  shares one point between a line and one drawn from its end; live a COINCIDENT: Transform now gives the unselected
-  curve its own copy: tr165-connected-line). On land: rm skasm-hx worktree, vibex8 ~/agents/skasm-hx and ~/tmp/skasm/tr.
-  IN FLIGHT, worktree skasm-drw (agent/skasm-drw, from main): WIP commit 5770de7ff5 "skasm: wip drw441", NOT YET BUILT:
-  - Projected view chains (live behaviours 14843 "the parent becomes the view just placed"): after a placement the tool's
-    parent = the placed view (drawing_tools.rs Projected click); pending_view refuses, from a projected parent, a
-    diagonal, a direction back toward its own parent, or any from an isometric parent; the old qa session-1118 rule
-    (continuation: no diagonal) is gone with field insert_continuation (live dr441-insert-diagonal places an Isometric).
-    feel.rs test renamed insert_views_continuation_chains_from_the_view_placed (rewritten to live).
-  - Delete parent frees projected children: drawing views.rs free_projected_children (child -> Base, own standard
-    orientation or Isometric, custom_frame only if not standard, scale/rotation kept); DrawingEditor::delete_view
-    (drawing_view.rs) used by context menu/props/extra; Delete key: scene commit.rs deleted_views + free before
-    delete_selection. TODO: same in ops (crates/ops/src/ops/drawing_tools.rs:3401 dt::delete_selection) + an e2e test,
-    a drawing-ui test (Front deleted: Top/Right base, Isometric isometric, Ctrl+Z restores).
-  - tools/ui-parity/run.py old_reader_insert_view: drops Insert view's select options (and our `options` indices) where
-    live's recorder (from 11-27) doesn't list them.
-  Next: build + Mac drawing/drawing-ui/scene tests (baseline at main a5ef75fbed: drawing 270 ok, drawing-ui 224 ok),
-  replay dr441 (names skasm-scratch/dr-names.txt; scenarios = repo tests/ui-parity; uipr3.sh _ drN tests/ui-parity ...).
-  dr441 replay dr1 (main): 6/13 match. Remaining: dim-two-views s6 annotations live 0 / ours 1; export-dxf s1 tab menu
-  row 6 "Change to version…" / ours "Select as document thumbnail"; view-delete-parent s0 right-click on a view selects
-  an EDGE in live (ours VIEW) + the delete cascade (fixed in WIP); insert-above-below/-diagonal (chain, WIP).
-  LIVE TAKE FLAW (tell live): dr441-export-empty-drawing, -insert-above-below, -insert-diagonal, -insert-esc-before-place
-  were recorded in the wrong start doc ("audit 1943 parts" chooser, tab "Part 1 Drawing 2"): re-record needed; with the
-  tab renamed export-empty-drawing matches (local compare dir /root/skasm-scratch/dr, ours/ = uip-dr1 copies).
-  QUEUE after DRW441 (lead 12-07): qa depth run-2148 sections in TICKETS (3dc6170cc7): SKETCH-399-415 first (user focus),
-  then THIN-SWEEP-405-TABS; then B443 (drawings part 2) when live records it.
-  Parked (reasons sent to lead): pg164 polygon drags (live's solver shrinks the hexagon, no fixed point), om204-mirror-
-  across (hand check), conic/ellipse offsets, us201 (used-1206 unanswered).
-  Worktrees: skasm-hx (queued), skasm-drw (WIP), skasm-handoff, skasm-mac (at main a5ef75fbed). Mac scripts: macqa35
-  (scene sketch_mode + psui part_studio; set +e so both run), macdrw1 (drawing + drawing-ui), macqa33/34.
-  GOTCHA: never chain `cd <wt> && ...; git checkout --detach FETCH_HEAD` after a command that can fail (it detached
-  skasm-hx once): `cd <wt> || exit 1` first.
+- 12-07 08:13 RESUME HERE (newest; replaces the 07:23 block).
+  QUEUED (lead reports; don't poll): 80ca7e57 from skasm-hx (Transform, 19/19). On land: rm skasm-hx worktree, vibex8
+  ~/agents/skasm-hx and ~/tmp/skasm/tr.
+  IN FLIGHT, worktree skasm-drw (agent/skasm-drw, base a5ef75fbed): WIP commits 5770de7ff5..ed482d6b68 (squash before land):
+  - Projected view chains (parent = view just placed; from a projected parent no diagonal / no way back / nothing from
+    an isometric parent); feel test insert_views_continuation_chains_from_the_view_placed.
+  - Delete parent frees projected children (views.rs free_projected_children; DrawingEditor::delete_view; Delete key;
+    ops drawing_delete too) + e2e deleting_a_parent_view_frees_its_projected_views + drawing-ui test
+    deleting_a_parent_view_frees_its_projected_views (undo restores).
+  - Dimension tool: with one pick, a click on another view's edge is ignored (scene smart.rs smart_takes/smart_click;
+    live dr441-dim-two-views) + feel test the_dimension_tool_ignores_a_second_pick_in_another_view (reads drawing_sheet,
+    not current_sheet: the preview holds the pending dim).
+  - Tab menu Change to version… on an active drawing with views even with only Start (workspace.rs `referenced`; live
+    tm446 12-07: shows once the drawing references a Part Studio, likely an Onshape release after 11-27); run.py
+    old_drawing_menu_without_change_to_version drops ours in takes before 2026-11-28 lacking it (+ test_compare case).
+  - run.py: a shot step keeps the right-clicked view (view_frame_late); old_reader_insert_view (Insert view options).
+  - Scenarios: sw405-thin-mid/-region/-top "remembered" sweep bodyType THIN (live opened on Thin from an earlier take);
+    live_defects from the circle click on om400-circle-near-shots/-on-line, om403-circle-drag-near/-near-esc/-near-x30
+    (live creates no circle near a line's midpoint: failure, not copied).
+  Mac (skasm-mac at 868cef9ef7): drawing 270 ok, drawing-ui all ok (225+2 new), scene drawing_tools 15 ok, ops e2e
+  drawing 52 ok, clippy clean (scene, drawing-ui, ops). Not yet run on Mac: app (workspace.rs change) -> land.sh clippy.
+  Replay dr2 (vibex8, before the dims/run.py fixes): 6/13; view-delete-parent then matches with the run.py fix (local
+  compare /root/skasm-scratch/dr, ours2/). Insert-* and export-empty-drawing: live B446 retakes from block-drawing-empty
+  (recorder fix) coming with live's next batch -> replay those then.
+  RUNNING: dr3 replay (bg; log /root/skasm-scratch/dr3.log; synced before ed482d6b68) = dr441-dim-two-views,
+  -view-delete-parent + sk-names.txt (om400/403/399, cp415, sw405 x5). Outputs vibex8 ~/tmp/skasm/uip-dr3 (rm after).
+  Next: read dr3 (grep score/differs); replay dr441-export-dxf (dr4) for the Change to version row; then squash, land
+  from skasm-drw, report. Open sketch rows: om400-circle-noline s19 constraints 0/1, om403-circle-line-later s39
+  (centre 2 mm from the line: ours COINCIDENT, likely 7.2 vs live's 7.9 px click under INFERENCE_PX 7.5: check zoom),
+  cp415-line-to-sketch2 s30, cp415-paste-twice s33, om399-mirror-across2 s37 (live mirrors nothing for a circle
+  crossing its line: likely live failure -> live_defects once dr3 shows the diff is only that). sw405-thin-flip/-tips
+  s17: live keeps New because its thin sweep fails (THIN_SWEEP_THICKEN_FAILED: 5 mm walls on a 10 mm face meet), so
+  std's booleanStepEditLogic catch keeps New; ours goes Add -> check whether ours builds there (dr3).
+  QUEUE after DRW441: B443 drawings part 2 (live dae45a4d: 13 dr443 takes; dims, ordinate groups, centerlines /
+  centermarks, notes, View properties); SKETCH-399-415 / THIN-SWEEP-405-TABS rows above (TICKETS 3dc6170cc7).
+  Parked (reasons sent to lead): pg164, om204-mirror-across, conic/ellipse offsets, us201.
+  Worktrees: skasm-hx (queued), skasm-drw (WIP), skasm-handoff, skasm-mac. Mac scripts macdrw2 (all drawing+ops e2e
+  drawing+clippy), macdrw3 (drawing-ui, scene, clippy), macdrw4 (two feel tests).
+  GOTCHA: never chain `cd <wt> && ...; git checkout --detach FETCH_HEAD` after a command that can fail.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
