@@ -1971,6 +1971,24 @@ fn a_sketch_on_an_in_feature_mate_connector() {
     assert_eq!(e.param.as_deref(), Some("plane"), "{e:?}");
 }
 
+/// A Point feature's construction point is in no parts list (live: the UI and REST parts lists leave construction
+/// points out; c2-cov-point lists only its two parts after Point 1).
+#[test]
+fn a_construction_point_is_not_a_part() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "point-not-a-part.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-20, -15], [20, 15]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }));
+    let edges = call(&mut ctx, "query_entities", json!({ "kind": "edges", "direction": [1, 0, 0], "near": [0, -15, 10], "limit": 1 }));
+    let edge = edges["edges"][0]["id"].as_str().unwrap().to_string();
+    let p = call(&mut ctx, "feature_add", json!({ "type": "cPoint", "params": { "pointType": "EDGE_POINT", "entities": [edge], "parameter": "0.5" } }));
+    assert_eq!(p["feature_status"]["status"], "Ok", "{p}");
+    let parts = call(&mut ctx, "query_parts", json!({}));
+    let names: Vec<&str> = parts["parts"].as_array().unwrap().iter().filter_map(|x| x["name"].as_str()).collect();
+    assert_eq!(names, ["Part 1"], "{parts}");
+}
+
 /// An in-feature construction point (Onshape's "Edge point" sub-feature, live 2422: c2-hex-bookcase-derived's
 /// "cross-section" Plane through a point a quarter along an edge): `{"point": {cPoint parameters}}` in a selection
 /// makes it inside the feature, the plane goes through it, and no point stays in the Part Studio.

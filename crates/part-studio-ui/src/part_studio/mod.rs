@@ -9604,6 +9604,8 @@ pub(super) fn part_section(b: &noshape_model::display::BodyDisplay) -> &'static 
         _ if b.composite.is_some() => "composites",
         noshape_model::display::BodyKind::Solid => "parts",
         noshape_model::display::BodyKind::Surface => "surfaces",
+        // Construction points are in no section (live: the UI and REST parts lists leave them out).
+        noshape_model::display::BodyKind::Point => "points",
         _ => "curves",
     }
 }

@@ -178,11 +178,13 @@ fn parts(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
     });
     let measures = volumes.into_iter().zip(areas).zip(boxes).map(|((v, a), bb)| (v.into_inner().flatten(), a.into_inner().flatten(), bb.into_inner().flatten()));
+    // (Not construction points: live's parts lists leave them out, c2-cov-point's Point 1.)
     let out: Vec<Value> = r
         .context
         .bodies
         .iter()
         .zip(measures)
+        .filter(|(b, _)| b.kind != noshape_model::display::BodyKind::Point)
         .map(|(b, (volume, area, bbox))| {
             let d = r.display.body(&b.id);
             let shown = b.shape.shown_topology().unwrap_or_default();
