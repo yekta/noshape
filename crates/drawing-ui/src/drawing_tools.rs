@@ -469,8 +469,9 @@ impl DrawingEditor {
         if self.selection.is_empty() || self.cell_sel.is_some() {
             return;
         }
-        // An automatic centermark isn't deleted and stays selected (live dr443-centermark-delete-undo).
-        let (kept, sel): (Vec<Sel>, Vec<Sel>) = std::mem::take(&mut self.selection).into_iter().partition(|s| matches!(s, Sel::AutoCentermark(..)));
+        // An automatic centermark or a view's edge isn't deleted and stays selected; nothing else selected, Delete
+        // makes no undo step (live dr443-centermark-delete-undo: the hole's edge stays, undo stays off).
+        let (kept, sel): (Vec<Sel>, Vec<Sel>) = std::mem::take(&mut self.selection).into_iter().partition(|s| matches!(s, Sel::AutoCentermark(..) | Sel::Edge(..)));
         self.selection = kept;
         if sel.is_empty() {
             return;

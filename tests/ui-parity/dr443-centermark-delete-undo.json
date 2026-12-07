@@ -4,6 +4,7 @@
  "area": "drawing",
  "source": "live: drawings part 2, batch 443, 2026-12-07",
  "start": "hole-plate-drawing",
+ "live_defects": [{"steps": [[13, 17]], "keys": ["drawing.selection"], "why": "Live keeps a view edge selected through Escape here (its readout), though the same Escape after the first ordinate group clears it (dr443-ordinate-add-after-escape step 9); ours clears it at Escape"}],
  "steps": [
   {
    "do": "click",

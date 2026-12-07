@@ -3262,3 +3262,22 @@ fn delete_with_a_cell_selected_keeps_the_table(cx: &mut TestAppContext) {
     let (tables, panel) = cx.update(|cx| (editor.read(cx).current_sheet().tables.len(), editor.read(cx).cell_panel_sel().is_some()));
     assert_eq!((tables, panel), (1, true), "(tables, the Cell panel open) after Delete");
 }
+
+/// Live dr443-centermark-delete-undo: Delete with a view's edge selected deletes nothing, keeps the edge selected and
+/// makes no undo step.
+#[gpui::test]
+fn delete_with_a_view_edge_selected_does_nothing(cx: &mut TestAppContext) {
+    use noshape_model::drawing::ViewId;
+    use noshape_scene::drawing_tools::Sel;
+    let (window, editor) = drawing(cx, "edge-delete-key");
+    let sel = vec![Sel::Edge(ViewId(1), 3)];
+    cx.update_window(window, |_, _, cx| {
+        editor.update(cx, |e, cx| {
+            e.selection = sel.clone();
+            e.delete_selection(cx);
+        })
+    })
+    .unwrap();
+    let (kept, undo) = cx.update(|cx| (editor.read(cx).selection.clone(), editor.read(cx).doc.read(cx).can_undo()));
+    assert_eq!((kept, undo), (sel, false));
+}
