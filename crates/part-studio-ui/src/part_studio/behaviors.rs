@@ -5461,6 +5461,11 @@ impl PartStudioView {
             // the owner. Only once an origin is picked: a new connector opens
             // with the owner empty and Attachment None (live 10-27, also with
             // one part).
+            // Live mc232-face-twice: the owner taken out leaves no attachment.
+            "mateConnector" if user_set.contains("ownerPart") && params.query("ownerPart").is_empty() && !user_set.contains("attachmentOption") && !params.is("attachmentOption", "NONE") => {
+                changes.push(("attachmentOption", ParamValue::Enum("NONE".into())));
+                changes.push(("attachTo", ParamValue::Query(Vec::new())));
+            }
             "mateConnector" if !user_set.contains("ownerPart") && params.query("ownerPart").is_empty() && !params.query("originQuery").is_empty() => {
                 let origin = params.query("originQuery").first().cloned();
                 let parts: Vec<BodyId> = ctx.map(|c| c.bodies.iter().map(|b| b.id.clone()).collect()).unwrap_or_default();
@@ -5577,6 +5582,8 @@ pub(super) fn made_by(r: &Reference, f: FeatureId) -> bool {
     }
     match r {
         Reference::Face(n) | Reference::Edge(n) | Reference::Vertex(n) => name(n, f),
+        // A Mate connector's own glyph (live mc232-face-twice: the second click on its face goes to the face).
+        Reference::MateConnector { feature, .. } => *feature == f,
         _ => false,
     }
 }

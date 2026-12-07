@@ -2474,7 +2474,10 @@ impl PartStudioView {
             Some((_, r)) if !hover || drawn(&r) => (r, PickKind::SketchRegion),
             _ => (nearest.map(|(_, r)| r.clone())?, PickKind::Face),
         };
-        if behaviors::made_by(&reference, dialog.feature.id) || dialog.selected_refs().contains(&reference) {
+        // (A held face is still the way to its part in a field that takes parts: live mc232-face-twice, the
+        // connector's face clicked again takes Part 1 out of Select owner entity.)
+        let takes_faces = dialog.active_filter().is_none_or(|(_, f, _)| f.intersects(noshape_model::params::QueryFilter::FACE));
+        if behaviors::made_by(&reference, dialog.feature.id) || (takes_faces && dialog.selected_refs().contains(&reference)) {
             return None;
         }
         Some(scene_builder::PickTarget { reference, kind, anchor: None })

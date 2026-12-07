@@ -977,6 +977,37 @@ fn a_mate_connector_wins_over_its_face_across_its_disc(cx: &mut TestAppContext) 
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live mc232-face-twice: a Mate connector's face clicked again where its own preview glyph sits goes to the face, which
+/// takes Part 1 out of Select owner entity (active after the first pick): the owner field empties and Attachment turns None.
+#[gpui::test]
+fn a_mate_connectors_face_clicked_twice_takes_its_owner_out(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, top, _) = block_part(cx, "connector-face-twice");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("mateConnector", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone()).expect("the dialog"));
+    cx.update(|cx| dialog.update(cx, |d, cx| d.add_pick(top.clone(), cx)));
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.connectors.is_empty());
+    let fields = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let p = &dialog.read(cx).feature.params;
+            (p.query("originQuery").len(), p.query("ownerPart").len(), p.enum_("attachmentOption").to_string())
+        })
+    };
+    assert_eq!(fields(cx), (1, 1, "TO_SELECTION".to_string()), "(origin, owner, attachment) after the first pick");
+    let o = cx.update(|cx| {
+        let v = view.read(cx);
+        v.viewport.read(cx).project(v.display.connectors[0].origin).unwrap()
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, o);
+    pointer.click(cx, &view, o);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(fields(cx), (1, 0, "NONE".to_string()), "(origin, owner, attachment) after the second click");
+}
+
 /// Live shortcuts-ps-1118: after a view key (Shift+1 Front) whatever comes under the resting pointer lights once the
 /// view has moved; the pointer doesn't need to move.
 #[gpui::test]
