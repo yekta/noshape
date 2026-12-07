@@ -295,12 +295,12 @@ pub fn rotation_per_px(viewport: DVec2, touch: bool) -> f64 {
     std::f64::consts::TAU * cycles / viewport.length().max(1.0)
 }
 
-/// Free 3D rotate for a drag `delta` (logical px, y down): about the camera's
-/// up axis, then its right axis, through `pivot`.
+/// Free 3D rotate for a drag `delta` (logical px, y down): one turn about the
+/// screen axis across the drag, by the drag's length, through `pivot` (live
+/// vw388: 150×60 px turn 90.15°, not a yaw plus a pitch).
 pub fn drag_rotate(camera: &mut Camera, delta: DVec2, viewport: DVec2, pivot: DVec3, touch: bool) {
-    let r = rotation_per_px(viewport, touch);
-    rotate_about(camera, camera.up(), -delta.x * r, pivot);
-    rotate_about(camera, camera.right(), -delta.y * r, pivot);
+    let axis = -(camera.up() * delta.x + camera.right() * delta.y);
+    rotate_about(camera, axis, delta.length() * rotation_per_px(viewport, touch), pivot);
 }
 
 /// Constrained rotate's up axis (`axisRotateUpAxis`: world Z).
@@ -1332,6 +1332,21 @@ mod tests {
         let pivot = c.target;
         drag_rotate(&mut c, DVec2::new(0.0, 20.0), vp, pivot, false);
         assert!((c.eye() - eye).dot(up) > 0.0);
+    }
+
+    #[test]
+    fn a_diagonal_drag_turns_once_about_the_axis_across_it() {
+        // Live vw388-previous-view s2 (canvas diagonal for 0.558°/px): a 150×60 px right-drag from the isometric view
+        // turns 90.15° and looks along (0.896, 0.291, -0.335); a yaw then a pitch turned 100.5°.
+        let vp = DVec2::new(1673.0, 973.0) * (1935.0 / DVec2::new(1673.0, 973.0).length());
+        let mut c = Camera { rotation: Camera::look_rotation(DVec3::new(-0.433013, 0.75, -0.5), DVec3::new(-0.25, 0.433013, 0.866025)), ..Default::default() };
+        let start = c.rotation;
+        let pivot = c.target;
+        drag_rotate(&mut c, DVec2::new(150.0, 60.0), vp, pivot, false);
+        let deg = c.rotation.angle_between(start).to_degrees();
+        assert!((deg - 90.15).abs() < 0.1, "turned {deg:.2}°");
+        let live = DVec3::new(0.89616, 0.291159, -0.334848);
+        assert!(c.forward().angle_between(live).to_degrees() < 1.5, "looks along {:?}", c.forward());
     }
 
     #[test]
