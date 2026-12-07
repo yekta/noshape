@@ -7691,6 +7691,41 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         }
         found
     };
+    // (Piece `pi` of a plane against `t` where its point is on one plane face of `t`, well inside its bound, that it
+    // meets at an angle (a 0.5 mm sliver of a fused wedge's flank 1.5 deg off another wedge's face, genesis-trunk-hanger's
+    // 1+30 fuse): all of it on one side of that plane and past the band there is on that side of `t`; else None.)
+    let sloped_side = |pi: usize, t: usize| -> Option<State> {
+        let f = pieces[pi].face;
+        if !matches!(cx.faces[f].s, Surf::Plane { .. }) {
+            return None;
+        }
+        let tol = cx.args_band(cx.faces[f].arg, cx.solids[t].arg);
+        let q = pieces[pi].inside;
+        let mut near = cx.solids[t].faces.iter().copied().filter(|&g| {
+            let gf = &cx.faces[g];
+            boxes_meet(q, q, gf.lo, gf.hi, GREY * tol) && free::surface_distance(gf, q) <= GREY * tol && cx.bound(g).is_ok_and(|gb| inside2(gf.to2(q), gb) || distance2(gf.to2(q), gb) <= GREY * tol)
+        });
+        let (Some(g), None) = (near.next(), near.next()) else { return None };
+        let gf = &cx.faces[g];
+        let gb = cx.bound(g).ok()?;
+        if !matches!(gf.s, Surf::Plane { .. }) || !inside2(gf.to2(q), gb) || distance2(gf.to2(q), gb) <= GREY * tol {
+            return None;
+        }
+        let n = cx.normal_at(g, q);
+        if n.dot(cx.normal_at(f, q)).abs() >= 1.0 - 1e-4 {
+            return None;
+        }
+        let side = |p: DVec3| (p - gf.to3(gf.to2(p))).dot(n);
+        let (lo, hi) = pieces[pi].loops.iter().flatten().map(|&(s, rev)| side(cx.p(sedges[s].seg.v[usize::from(rev)]))).fold((f64::MAX, f64::MIN), |(lo, hi), d| (lo.min(d), hi.max(d)));
+        let dq = side(q);
+        if lo >= -1e-3 * tol && hi > tol && dq > 0.0 {
+            Some(State::Out)
+        } else if hi <= 1e-3 * tol && lo < -tol && dq < 0.0 {
+            Some(State::In)
+        } else {
+            None
+        }
+    };
     // (Each solid's state at a point of piece `pi`, its own or (below) another.)
     // (Pieces of faces with coincident ones by their curves: one bounded by the same curves as a piece of a coincident
     // face is on it, whatever that face's own boundary (a Shell slab's offset cone's rulings starting 1.3 mm from
@@ -7815,6 +7850,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                     }
                     Err(Decline(w)) if w == "a piece's point on another solid's face" && let Some(st) = tangent_side(pi, t) => st,
                     Err(Decline(w)) if w == "a piece's point on another solid's face" && let Some(st) = lies_on(pi, t) => st,
+                    Err(Decline(w)) if w == "a piece's point on another solid's face" && let Some(st) = sloped_side(pi, t) => st,
                     r => r?,
                 },
             };
@@ -8169,7 +8205,8 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         return Err(Decline("a non-manifold result"));
     }
     // Seams: an edge one face uses both ways; any other edge two faces once each, or four where two solids touch
-    // along it (each face paired with the one across the material at it, as OCCT's).
+    // along it (each face paired with the one across the material at it, as OCCT's) or one solid touches itself between
+    // four faces (one shell through both pairs, the edge in its four faces, as OCCT's: genesis-trunk-hanger's 1+30 fuse).
     let mut touching: Vec<[usize; 2]> = Vec::new();
     let mut touching_edges: HashSet<usize> = HashSet::default();
     for (&s, u) in &uses {
@@ -8218,12 +8255,14 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             }
         }
     }
-    // (Each touching edge's two pairs in solids of their own: a solid touching itself along an edge (one shell
-    // through both pairs) is OCCT's, as before; its pairing moved an older release's saved references, qa's
-    // cli-chamfer-hang-pre.)
+    // (A solid touching itself along a line inside two of its faces, tangent there: OCCT keeps both faces whole (two
+    // cylinders touching along a line, bool-corpus 45f9c5b6; live fails a feature pattern of them, ps79).)
     for two in touching.chunks(2) {
         let shell = |p: usize, comp: &mut [usize]| kept.binary_search(&p).map(|k| find(comp, k));
-        if shell(two[0][0], &mut comp) == shell(two[1][0], &mut comp) {
+        let mut faces = [two[0][0], two[0][1], two[1][0], two[1][1]].map(|p| pieces[p].face);
+        faces.sort_unstable();
+        let inside_two = faces[0] == faces[1] && faces[2] == faces[3];
+        if inside_two && shell(two[0][0], &mut comp) == shell(two[1][0], &mut comp) {
             return Err(Decline("a non-manifold result"));
         }
     }

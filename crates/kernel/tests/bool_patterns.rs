@@ -3888,6 +3888,17 @@ fn halter_round_edge_leaving_a_round_inside_its_face() {
     assert!(worst < 1e-4, "a vertex's tolerance {worst}");
 }
 
+/// c2-genesis-trunk-hanger's fuse of a part and 30 small wedges (recorded, Fillet 1): a 0.5 mm sliver of one wedge's
+/// flank lies 1.5 deg off another's face, and wedges' corners touch other wedges' walls along 0.28 mm edges: one solid
+/// touching itself, those edges each in four faces of its one shell, as OCCT's.
+#[test]
+fn genesis_wedges_fused_touching_each_other_along_edges() {
+    let r = valid_as_occt("ef2c54da896537d9", 1e-9);
+    assert_eq!((r.count(k::ShapeType::Solid), r.count(k::ShapeType::Shell)), (1, 1));
+    let four = r.edge_faces().unwrap().iter().filter(|f| f.len() == 4).count();
+    assert_eq!(four, 2);
+}
+
 /// c2-impeller-loft's Fillet 3 fuse (recorded): a fillet tool's sections kiss the body's free-form bottom face's
 /// edge four times, OCCT's vertex at each 0.1-0.3 um off; a body edge's vertex of 43 um on a tool cylinder's seam:
 /// noshape's Boolean takes it, valid, OCCT's counts, its volume within 1e-6.
