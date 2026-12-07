@@ -13160,3 +13160,20 @@ fn a_document_on_a_network_drive_opens_edits_and_saves() {
     noshape_store::force_volume(&key, None);
     noshape_store::force_volume(&path, None);
 }
+
+/// Live keeps an offset's distance as typed: an expression stays one (P0, an agent's sketch_offset "2 * 3 mm").
+#[test]
+fn sketch_offset_keeps_its_distance_expression() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "offset_expression.noshape", "plane:top");
+    let l = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[0, 0], [40, 0]] }));
+    let line = id_of(created(&l, "line")[0]);
+    let o = call(&mut ctx, "sketch_offset", json!({ "sketch": sk, "entities": [line], "distance": "2 * 3 mm", "toward": [20, 10] }));
+    assert!(near(&created(&o, "line")[0]["start"], 0.0, 6.0), "{o}");
+    let st = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+    let dist: Vec<&Value> = st["constraints"].as_array().unwrap().iter().filter(|c| c["type"] == "Distance").collect();
+    assert_eq!(dist.len(), 1, "{st}");
+    assert_eq!(dist[0]["expression"], json!("2 * 3 mm"), "{st}");
+    // Live REST (psb 10-24): the copy's ends are free, so one line from the Origin and its copy have 3 degrees of freedom.
+    assert_eq!((st["status"].clone(), st["dof"].clone()), (json!("under defined"), json!(3)), "{st}");
+}

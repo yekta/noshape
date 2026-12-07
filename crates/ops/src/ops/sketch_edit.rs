@@ -407,6 +407,7 @@ fn chamfer(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 
 fn offset(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
+    let units = od.doc().settings.units;
     let vars = variables_at(od, tab)?;
     let mut t = target(od, tab, a)?;
     let before = existing(&t);
@@ -435,12 +436,14 @@ fn offset(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     let mut ed = editor(&t);
     ed.set_tool(Tool::Offset);
+    let mut typed = None;
     if let Some(v) = a.get("distance") {
         let d = quantity(v, Dim::LENGTH, &t, &vars, "distance")?;
         if d <= 0.0 {
             return Err(OpError::param("distance", "must be greater than zero (use `toward` or `flip` for the side)"));
         }
         ed.offset_distance = d;
+        typed = Some(value_text(v)?);
     }
     // Select the curves, then the tool (the preselection becomes the offset).
     ed.selection = curves;
@@ -471,6 +474,11 @@ fn offset(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         ed.offset_flip = !ed.offset_flip;
     }
     let changed = ed.commit_offset(&mut t.data).changed;
+    // Its distance's value box takes what was typed, an expression kept as live keeps it.
+    if let (Some(text), Some(cid)) = (&typed, ed.dim_edit.take().map(|d| d.constraint)) {
+        ed.apply_dimension(&mut t.data, cid, text, &units, &vars).map_err(|m| OpError::param("distance", &m))?;
+    }
+    ed.dim_edit = None;
     finish(od, t, &ed, changed, &before)
 }
 
