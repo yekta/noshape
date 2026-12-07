@@ -32,30 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-87 (12-07 06:15)
-LANDED (by 06:10): right-drag one-turn (navigation.rs drag_rotate) and the Add/Insert feature runner fix.
-QUEUED cdee02c8 (4 commits, lead told 06:12; folds 58e2bf68 and ee6d1c5c; fix forward if it fails):
-- B438 cascading errors (model-core eval.rs own_topo: a deleted feature's face counts missing, but only a PLAIN id
-  (feature.0 != 0 && >>48 == 0); context ids (bit 62) and sheet metal flat ids (bit 60) resolve outside the studio's
-  bodies: counting them broke the flat-view sketch tests). Loft cone Section view… (rule inferred, REQUESTS 02:40).
-- feature_dialog labels: `unresolved` (creator stands) first -> "Missing Face of Open U"; `missing_entity(path, r)`
-  (face, creator gone, field takes planes) -> plain "Missing Entity", not red, field ok (ce438-sketch-plane-repick s26).
-- mod.rs row tooltip: a sketch with an error and missing>0 (lost its plane) has no "(Hidden)" (two-level-cascade s35).
-- B439 FIELD-ESCAPE-REVERTS-INVALID: feature_dialog `good_texts` (valid text a regen didn't blame; seeded at
-  ensure_input unless already blamed; updated in set_faulty); Cancel on a number box whose applied value is blamed
-  (Error status), out of range or not evaluating -> set_escape_text(good) + revert_escape: value back, box blurred,
-  dialog open. Test fields_feel escape_in_a_failing_box_puts_its_good_value_back (Shell thickness 0). Gap: our
-  Extrude fails Depth 0 without blaming depth (Escape there still closes); live unchecked.
-Mac tests: list/feedback/fields/flat 40/40, model-core lib 154, ops missing e2e 6. Full part-studio-ui lib last run
-(t119) showed only the 4 failures fixed since.
-r103 (before the fix-forward): 8/13 match. Fixed since: fillet-edge-repick, sketch-plane-repick, two-level-cascade.
-vw388 s3 / vw391 s14: ours 95.6°/101° vs live 90.15°. Same canvas (1673x973). The runner drags 15 straight steps; the
-extra is our post-release inertia (end_nav: no inertia below 20 fps, Onshape performStopRotationAnimation); live's
-software-GL Chrome is likely < 20 fps so it never spins. WAITS on live's retake (REQUESTS "psui 12-07 05:22": hold
-still before release; live/psui/rdrag-1207/). No code change meanwhile.
-NEXT: after cdee02c8 lands, rebase the worktree and re-run r103 (rb.sh vibex9, r65 10 v438, log resp/r10x.log;
-timeout 7200000), fix forward. Then ud365 s30 (live's clean retake b65ffd1a77 landed: undo emptying Sketch plane
-focuses it), cl218-override-p2 (stable 4/4, a real gap). Trim vibex9 target (release/incremental) < 20 GB.
+## RESUME HERE: NOW-88 (12-07 07:58)
+
+QUEUED 0d5dd41b (5 commits; folds cdee02c8): B438 + fix-forward, B439 Escape good value, Missing Entity plain + no
+(Hidden), tt444 toolbar tip expand timer restarts on each return (on_release reset; chrome matrix row updated).
+UNPUSHED in worktree psui: 3303f6f7fe ud365/ce438 s30: Undo emptying a sketch's plane focuses the Sketch plane field;
+its q: tab stop reads focused only while active (ui_state.rs); ud365 scenario seeds remembered fillet radius 2 mm.
+Mac tests 27/27 ok (t127). Replay r106 (vibex9, list pf: ud365, ce438-sketch-plane-repick, sh419-edit-plane-front,
+-top-face; log resp/r106.log, results ~/tmp/psui/r63-pf) was building at 07:27: if clean, land.sh (after its BUILT).
+r104/r105: cl218-override-p2 now MATCHES; ud365 only s3-7 radius (seeded now) + s30-36 focus (3303f6f7fe).
+
+NEXT (lead order): 1) r103 rerun once 0d5dd41b lands (rb.sh vibex9, r65 10 v438). 2) B442 P0 (live e812f58b: 14
+hs442-* sketch hover x state takes + un414 re-takes): replay when e812f58b lands; scene/sketch-mode visual fixes are
+mine, solver side -> skasm. 3) qa run-2148 (TICKETS 3dc6170cc7, out /root/qa-scratch/suites/uipdepq-1204/run-2148/out):
+DRAG-FOCUS-224-232 P1 (~25 takes): (a) focused field before a manipulator drag kept during hold in both, ours drops it
+at release (ch224, cp227, lp226, mc232): press code mod.rs ~2527 sets keyboard_left on ToolDown yet hold still shows
+focus: unexplained, write a gpui test (feel_tests.rs:271 drives ToolDown/ToolUp); (b) Plane offset / Extrude depth
+arrow drag focuses its value box, all selected, from the drag start (pl230-*, ad401, pl230-reedit from Entities);
+manipulators.rs 909/953 already do it for Fillet. Then ARROW-DRAG-401-404, MENUS-399-416, UNITS-414-DOC-MENU,
+RUNNER-TARGETS-356-413. 4) msr391: fold lm444 (dae45a4d; live/psui/loft-menu-1207): Section view... on cone side AND
+planar cap, not surface-type based; ours matches that; msr391-cone / -spline-face drop it for another reason (open).
+vw388/391 wait on live's retake (live/psui/rdrag-1207). Trim vibex9 target (release/incremental) < 20 GB.
 Mac rb.sh runs can wait >30 min for a slot behind skasm: always run_in_background with timeout 7200000.
 Test filter gotcha: vendor/gpui-pre-macos deprecation warnings flood a "^warning|-->" grep on the Mac: use t115.sh's f().
 Diff helpers: /root/psui-scratch/bin/alldiffs-h.py <ours dir> <names> (live takes from psui-handoff),
@@ -63,7 +60,6 @@ bin/lsteps.py <name> [from] [to] [ours dir]. Replays: rb.sh bash -c "$(cat /root
 (list ~/tmp/psui/list-<list>.txt on the host; ~/tmp/psui/affected.txt must exist). Results to fetch:
 scp 'vibex8:tmp/psui/r63-<list>/*.json' into a /root/psui-scratch dir.
 Hosts: vibex8 psui target trimmed to 9.6 GB 00:5x (debug removed; it regrows to ~28 GB with tests: trim after each).
-un414 (11 takes) = recorder gap (menu/panel not recorded), filed in live/REQUESTS.md 19:34; tt409 expand rule asked too.
 Open, no rule from live: msp372 Max-dist ties, tg219-switch-purpose.
 REQUESTS MSP372-CHIP-X-STEPS (15:04) for msp372 chip-x / close-x / order-swap / unit-swap.
 Hosts: vibex9 7.6 GB (release only: keep it < 20 GB, rm release/incremental after replays);
