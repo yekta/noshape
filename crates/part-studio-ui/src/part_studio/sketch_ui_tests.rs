@@ -782,6 +782,39 @@ fn a_plane_picked_into_the_shown_sketch_plane_field_lets_it_go(cx: &mut TestAppC
     assert_eq!(field(cx), (serde_json::json!(["Front plane"]), serde_json::json!(false)), "once the sketch is on Front");
 }
 
+/// Live B465: Ctrl+V with the pointer over the feature list pastes the copy centred on the pointer's place projected
+/// on the sketch plane, off the graphics to the left, not where the pointer last was over them.
+#[gpui::test]
+fn a_paste_with_the_pointer_over_the_feature_list_lands_left_of_the_graphics(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-paste-list", Tool::Circle);
+    click(cx, window, &view, (600., 400.));
+    click(cx, window, &view, (640., 400.));
+    keys(cx, window, &["escape"]);
+    let newest = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx)?;
+        let c = d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle).max_by_key(|e| e.id.0)?;
+        Some((c.id, d.sketch.point(d.sketch.entity(c.id)?.center()?)?))
+    });
+    let (id, centre) = newest(cx).expect("the circle");
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![id]));
+    keys(cx, window, &["secondary-c"]);
+    let list = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature-list").expect("the feature list");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(list.origin.x + px(40.), list.center().y), None, Modifiers::default());
+    draw(cx, window);
+    keys(cx, window, &["secondary-v"]);
+    let (pasted, at) = newest(cx).expect("the pasted circle");
+    assert_ne!(pasted, id, "a copy pasted");
+    // The graphics' left edge on the plane, at the pointer's height.
+    let left = cx.update(|cx| {
+        let vp = view.read(cx).viewport.read(cx);
+        let y = f64::from(f32::from(list.center().y - vp.origin().y));
+        let (o, d) = vp.ray(DVec2::new(0.0, y));
+        view.read(cx).sketch.as_ref().and_then(|ed| ed.plane_point(o, d))
+    });
+    let left = left.expect("the left edge on Top");
+    assert!(at.x < left.x - 1e-6 && (at.x - centre.x).abs() > 1e-6, "left of the graphics' edge {left:?}: {at:?}");
+}
+
 /// Live 1853: a sketch started with no plane, Top then picked: picking the
 /// plane is an undo step (Undo on), and Undo past the line un-picks it (the
 /// plane field empty again, out of the sketch editor).

@@ -7103,6 +7103,19 @@ impl PartStudioView {
     /// uip sketch-entity-copy-paste: a click on it keeps the tool and the pick).
     fn paste_sketch_entities(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) else { return };
+        // Live B465: with the pointer over the feature list the copy goes to the pointer's place projected on the
+        // sketch plane (far off to the left), not where it last was over the graphics.
+        let vp = self.viewport.read(cx);
+        if !vp.pointer_inside() {
+            let (origin, mouse) = (vp.origin(), window.mouse_position());
+            let rel = DVec2::new(f64::from(f32::from(mouse.x - origin.x)), f64::from(f32::from(mouse.y - origin.y)));
+            let (o, d) = vp.ray(pointer_pixel_point(rel));
+            if let Some(ed) = &mut self.sketch
+                && let Some(q) = ed.plane_point(o, d)
+            {
+                ed.cursor = Some(q);
+            }
+        }
         if self.with_sketch(cx, |ed, data| ed.paste_clipboard(data, &text)) == Some(true) {
             self.regen_sync(window, cx);
         }
