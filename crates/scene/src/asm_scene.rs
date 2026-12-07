@@ -3,6 +3,7 @@
 //! transform, so moving instances (drag, animation, explode) never
 //! re-uploads geometry. Pick ids map back to (instance path, reference).
 
+use std::hash::{Hash as _, Hasher as _};
 use crate::builder::{PickKind, MESH_LINE_COLOR};
 use crate::palette as theme;
 use glam::{DMat4, DVec3, Mat4};
@@ -126,6 +127,8 @@ pub struct AsmGpuCache {
     /// The unit cube of the occurrences' lowest level of detail
     /// ([`Instance::lod_box`]).
     lod_box: Option<MeshHandle>,
+    /// Per (mesh, its face colours' hash): the mesh coloured per vertex by its faces' appearances.
+    colored: HashMap<(usize, u64), (Weak<MeshBuffers>, MeshHandle)>,
 }
 
 pub struct AsmBuilt {
@@ -262,9 +265,16 @@ pub fn occurrence_signature(result: &AssemblyResult) -> Vec<u64> {
         out.extend(o.coarser.iter().map(|m| Arc::as_ptr(m) as usize as u64));
         out.push(Arc::as_ptr(&o.context) as usize as u64);
         out.extend(o.color.iter().map(|c| u64::from(c.to_bits())));
+        out.push(o.face_colors.as_deref().map_or(0, |f| face_colors_hash(f.as_slice())));
         out.push(u64::from(o.levels_from) | u64::from(o.hidden) << 8 | u64::from(o.mirrored) << 9 | (o.kind as u64) << 10);
     }
     out
+}
+
+fn face_colors_hash(faces: &[Option<[f32; 4]>]) -> u64 {
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    faces.iter().for_each(|c| c.map(|c| c.map(f32::to_bits)).hash(&mut h));
+    h.finish()
 }
 
 fn to_mat4(m: &DMat4) -> Mat4 {
@@ -275,6 +285,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
     let mut scene = Scene::default();
     let mut picks = AsmPickMap::default();
     cache.bodies.retain(|_, (w, _)| w.strong_count() > 0);
+    cache.colored.retain(|_, (m, _)| m.strong_count() > 0);
     cache.tangent.retain(|_, (w, _)| w.strong_count() > 0);
     cache.hidden_edges.retain(|_, (w, _)| w.strong_count() > 0);
     let t0 = std::time::Instant::now();
@@ -350,7 +361,22 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
                 }
             };
             if !gone && (!sketch || !mesh.indices.is_empty()) {
-                let mut inst = Instance::new(Drawable::Mesh(cached.mesh.clone())).with_color(color).with_transform(t).pick_base(face_base).zebra(opts.zebra.filter(|_| !dimmed && !sketch)).reflection(opts.reflection.clone().filter(|_| !dimmed && !sketch)).depth_rank(oi);
+                // Face and feature appearances: the mesh coloured per vertex (the part's colour where alpha is 0).
+                let colored = o.face_colors.as_ref().filter(|_| !sketch).and_then(|faces| {
+                    let key = (Arc::as_ptr(mesh) as usize, face_colors_hash(faces));
+                    if let Some((_, handle)) = cache.colored.get(&key) {
+                        return Some(handle.clone());
+                    }
+                    let colors = noshape_model::display::vertex_colors_of(mesh, faces)?;
+                    let handle = up.upload_mesh_colored(&mesh.positions, &mesh.normals, &crate::builder::face_pick_ids(mesh), &colors, &mesh.indices);
+                    cache.colored.insert(key, (Arc::downgrade(mesh), handle.clone()));
+                    Some(handle)
+                });
+                let shaded = match colored {
+                    Some(h) => Instance::new(Drawable::Mesh(h)).per_primitive_color(),
+                    None => Instance::new(Drawable::Mesh(cached.mesh.clone())),
+                };
+                let mut inst = shaded.with_color(color).with_transform(t).pick_base(face_base).zebra(opts.zebra.filter(|_| !dimmed && !sketch)).reflection(opts.reflection.clone().filter(|_| !dimmed && !sketch)).depth_rank(oi);
                 // Sketch regions are pickable faces (live 601).
                 if dimmed && !opts.pick_dimmed {
                     inst = inst.unpickable();
@@ -1874,6 +1900,7 @@ mod display_level_tests {
             body_name: "Part 1".into(),
             kind: BodyKind::Solid,
             color: [0.5; 4],
+            face_colors: None,
             mesh: Arc::new(grid(20)),
             coarser: vec![coarse],
             levels_from: 0,

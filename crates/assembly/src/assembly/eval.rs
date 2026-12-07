@@ -58,6 +58,9 @@ pub fn matrix_frame(m: &DMat4) -> Frame {
     Frame::new(t, r.normalize())
 }
 
+/// Each face's own colour (linear RGBA, by face index).
+pub type FaceColors = Arc<Vec<Option<[f32; 4]>>>;
+
 /// One displayed body of one occurrence.
 #[derive(Clone)]
 pub struct PartOccurrence {
@@ -72,6 +75,9 @@ pub struct PartOccurrence {
     pub kind: BodyKind,
     /// Linear RGBA.
     pub color: [f32; 4],
+    /// Each face's own colour (linear RGBA, by face index): its Part Studio's face and feature appearances, an
+    /// import's colours; none when no face has one.
+    pub face_colors: Option<FaceColors>,
     pub mesh: Arc<MeshBuffers>,
     /// The body's coarser display levels ([`crate::display::BodyDisplay::coarser`]);
     /// none with "Use best available tessellation".
@@ -2606,7 +2612,13 @@ impl AssemblyEvaluator {
         let best: std::collections::HashSet<InstanceId> = assembly.instances.iter().filter(|i| i.best_tessellation).map(|i| i.id).collect();
         let best_occ = |path: &[InstanceId]| assembly.occurrences.iter().any(|(p, s)| s.best_tessellation && path.starts_with(p));
         let mut used_fine = std::collections::HashSet::new();
+        // Per displayed body (its mesh: one per configuration): its faces' own colours.
+        let mut face_colors: HashMap<usize, Option<FaceColors>> = HashMap::new();
         for leaf in &leaves {
+            let studio = doc.tab(leaf.studio).and_then(|t| match &t.content {
+                TabContent::PartStudio(ps) if leaf.external.is_none() => Some(ps),
+                _ => None,
+            });
             for b in &leaf.regen.display.bodies {
                 if let Some(id) = &leaf.body
                     && &b.id != id
@@ -2619,6 +2631,14 @@ impl AssemblyEvaluator {
                 if leaf.body.is_none() && (b.hidden || open_composite || matches!(b.kind, BodyKind::Wire | BodyKind::Point)) {
                     continue;
                 }
+                let faces = face_colors
+                    .entry(Arc::as_ptr(&b.mesh) as usize)
+                    .or_insert_with(|| {
+                        let own: HashSet<FeatureId> = studio.map(|ps| ps.features.iter().map(|f| f.id).collect()).unwrap_or_default();
+                        let c = crate::display::face_appearance_colors(b, studio.map_or(&[][..], |ps| ps.appearances.as_slice()), &own);
+                        c.iter().any(Option::is_some).then(|| Arc::new(c))
+                    })
+                    .clone();
                 occurrences.push(PartOccurrence {
                     path: leaf.path.clone(),
                     body: b.id.clone(),
@@ -2628,6 +2648,7 @@ impl AssemblyEvaluator {
                     body_name: b.name.clone(),
                     kind: b.kind,
                     color: b.color,
+                    face_colors: faces,
                     mesh: match leaf.path.first().filter(|p| best.contains(p) || open_composite || best_occ(&leaf.path)).and_then(|_| leaf.regen.context.body(&b.id)) {
                         Some(body) => {
                             // An open composite has no mesh of its own in its Part Studio: Auto's, unless drawn with the best

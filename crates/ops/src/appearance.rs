@@ -3,7 +3,7 @@
 //! `crates/app/src/part_studio/material_panel.rs` and `appearance.rs`.
 
 use noshape_model::partstudio::{Appearance, AppearanceTarget, FaceAppearance, PartStudio, TessQuality};
-use noshape_model::reference::{BodyId, FeatureId, Reference, Role, TopoName};
+use noshape_model::reference::{BodyId, FeatureId, Reference};
 
 /// A Material Library tab's Update… (also the history text).
 pub const UPDATE_MATERIAL_LIBRARY: &str = "Update material library";
@@ -14,12 +14,7 @@ pub fn srgb_to_lin(c: u8) -> f32 {
     if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
 }
 
-/// Linear 0..1 to sRGB 0..255.
-pub fn lin_to_srgb(c: f32) -> u8 {
-    let c = c.clamp(0.0, 1.0);
-    let s = if c <= 0.0031308 { c * 12.92 } else { 1.055 * c.powf(1.0 / 2.4) - 0.055 };
-    (s * 255.0).round() as u8
-}
+pub use noshape_model::display::lin_to_srgb;
 
 /// Parse `#rrggbb` / `rrggbb` / `rgb`.
 pub fn parse_hex(text: &str) -> Option<[u8; 3]> {
@@ -86,74 +81,7 @@ pub fn face_appearance_name(all: &[FaceAppearance], index: usize) -> Option<Stri
     matches!(a.target, AppearanceTarget::Faces(_)).then(|| format!("Face appearance {n}"))
 }
 
-/// Per-vertex sRGB colors of a body mesh: faces with a custom appearance
-/// get its color, others alpha 0 (the part color). `own` lists the studio's
-/// features: a feature's appearance also covers the faces of the bodies it
-/// made that came from elsewhere (a Derived's, named after their source).
-pub fn face_colors(body: &noshape_model::display::BodyDisplay, appearances: &[FaceAppearance], own: &std::collections::HashSet<FeatureId>) -> Option<Vec<[u8; 4]>> {
-    let mut colors: Option<Vec<[u8; 4]>> = None;
-    // Colours the features gave faces (an import's) first.
-    for (fi, c) in body.face_colors.iter().enumerate() {
-        let (Some(c), Some(&(first, count))) = (c, body.mesh.face_ranges.get(fi)) else { continue };
-        let c = [lin_to_srgb(c[0]), lin_to_srgb(c[1]), lin_to_srgb(c[2]), 255];
-        let v = colors.get_or_insert_with(|| vec![[0; 4]; body.mesh.positions.len()]);
-        for &i in &body.mesh.indices[first as usize..(first + count) as usize] {
-            if let Some(slot) = v.get_mut(i as usize) {
-                *slot = c;
-            }
-        }
-    }
-    for (fi, k) in face_appearances_of(body, appearances, own).into_iter().enumerate() {
-        let (Some(a), Some(&(first, count))) = (k.and_then(|k| appearances.get(k)), body.mesh.face_ranges.get(fi)) else { continue };
-        let c = [lin_to_srgb(a.color[0]), lin_to_srgb(a.color[1]), lin_to_srgb(a.color[2]), 255];
-        let v = colors.get_or_insert_with(|| vec![[0; 4]; body.mesh.positions.len()]);
-        for &i in &body.mesh.indices[first as usize..(first + count) as usize] {
-            if let Some(slot) = v.get_mut(i as usize) {
-                *slot = c;
-            }
-        }
-    }
-    colors
-}
-
-/// The face / feature appearance (index in `all`) each face of `body` shows (by face index): the last one covering
-/// it; suppressed ones leave the part's colour (live 2292). `own` lists the studio's features: a feature's appearance
-/// also covers the faces of the bodies it made that came from elsewhere (a Derived's, named after their source).
-pub fn face_appearances_of(body: &noshape_model::display::BodyDisplay, all: &[FaceAppearance], own: &std::collections::HashSet<FeatureId>) -> Vec<Option<usize>> {
-    let mut out = vec![None; body.face_refs.len()];
-    for (k, a) in all.iter().enumerate().filter(|(_, a)| !a.suppressed) {
-        for (fi, r) in body.face_refs.iter().enumerate() {
-            let from = match r {
-                Reference::Face(n) => lineage(n),
-                _ => Vec::new(),
-            };
-            let hit = match &a.target {
-                AppearanceTarget::Faces(faces) => faces.contains(r) || faces.iter().any(|f| matches!(f, Reference::Face(m) if from.contains(&m))),
-                AppearanceTarget::Feature(f) => r.depends_on() == Some(*f) || from.iter().any(|m| m.creator() == Some(*f)) || (body.id.feature == *f && r.depends_on().is_none_or(|d| !own.contains(&d))),
-            };
-            if hit {
-                out[fi] = Some(k);
-            }
-        }
-    }
-    out
-}
-
-/// The faces a face stands for: the faces it was split from and those a pattern, mirror or transform copied it from
-/// (live appearance-1123 Q5: split pieces and copies keep their source's face and feature appearances).
-fn lineage(n: &TopoName) -> Vec<&TopoName> {
-    let mut out = Vec::new();
-    let mut todo = vec![n];
-    while let Some(n) = todo.pop() {
-        out.push(n);
-        match n {
-            TopoName::Split { parent, .. } => todo.push(parent),
-            TopoName::Face { role: Role::Copy { of, .. }, .. } => todo.push(of),
-            _ => {}
-        }
-    }
-    out
-}
+pub use noshape_model::display::{face_appearance_colors, face_appearances_of, face_colors};
 
 pub const RENAME_APPEARANCE: &str = "Rename appearance";
 pub const SUPPRESS_APPEARANCE: &str = "Suppress appearance";

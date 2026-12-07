@@ -1441,7 +1441,7 @@ fn placement_matrix(m: &[f64; 12]) -> glam::Mat4 {
 }
 
 /// Per-vertex local face id (1-based) from face index ranges.
-fn face_pick_ids(m: &noshape_model::display::MeshBuffers) -> Vec<u32> {
+pub(crate) fn face_pick_ids(m: &noshape_model::display::MeshBuffers) -> Vec<u32> {
     let mut pick_ids = vec![0u32; m.positions.len()];
     for (fi, &(start, count)) in m.face_ranges.iter().enumerate() {
         for &ix in &m.indices[start as usize..(start + count) as usize] {

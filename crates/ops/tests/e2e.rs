@@ -13391,15 +13391,15 @@ fn an_open_document_picks_up_another_processs_edits_and_never_writes_over_them()
     assert_eq!(d["units"]["length"], "in", "the CLI's units kept: {}", d["units"]);
 }
 
-/// render_image draws face and feature appearances as the app's viewport does (user's agent 12-07: dark ports,
-/// screens and labels rendered in the part's grey).
+/// render_image draws face and feature appearances as the app's viewport does, in a Part Studio and in an assembly
+/// (user's agent 12-07: dark ports, screens and labels rendered in the part's colour).
 #[test]
 fn render_image_draws_face_and_feature_appearances() {
     let mut ctx = Ctx::new();
     block_with_hole(&mut ctx, "render-appearances.noshape");
-    let pixel = |ctx: &mut Ctx| {
-        let file = scratch("render-appearances.png");
-        call(ctx, "render_image", json!({ "view": "top", "width": 200, "height": 150, "file": file.to_str().unwrap() }));
+    let file = scratch("render-appearances.png");
+    let pixel = |ctx: &mut Ctx, tab: &str| {
+        call(ctx, "render_image", json!({ "tab": tab, "view": "top", "width": 200, "height": 150, "file": file.to_str().unwrap() }));
         let bytes = std::fs::read(&file).unwrap();
         let mut r = png::Decoder::new(std::io::Cursor::new(&bytes)).read_info().unwrap();
         let mut buf = vec![0; r.output_buffer_size().unwrap()];
@@ -13409,13 +13409,16 @@ fn render_image_draws_face_and_feature_appearances() {
         let i = ((info.height as usize / 2) * info.width as usize + info.width as usize * 7 / 10) * n;
         [buf[i], buf[i + 1], buf[i + 2]]
     };
-    let grey = pixel(&mut ctx);
-    assert!(grey[0].abs_diff(grey[1]) < 12 && grey[1].abs_diff(grey[2]) < 30, "the part's own colour first: {grey:?}");
+    let blue = pixel(&mut ctx, "Part Studio 1");
+    assert!(blue[2] > blue[0].saturating_add(30), "Part 1's own light blue first: {blue:?}");
     call(&mut ctx, "part_set_appearance", json!({ "feature": "Extrude 1", "color": "#c80000" }));
-    let red = pixel(&mut ctx);
+    let red = pixel(&mut ctx, "Part Studio 1");
     assert!(red[0] > red[1].saturating_add(60) && red[0] > red[2].saturating_add(60), "the feature's red: {red:?}");
     let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, 0, 1], "limit": 1 }))["faces"][0]["id"].as_str().unwrap().to_string();
     call(&mut ctx, "part_set_appearance", json!({ "faces": [top], "color": "#101010" }));
-    let dark = pixel(&mut ctx);
+    let dark = pixel(&mut ctx, "Part Studio 1");
     assert!(dark.iter().all(|&c| c < 70), "the face's near-black over the feature's red: {dark:?}");
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+    let dark = pixel(&mut ctx, "Assembly 1");
+    assert!(dark.iter().all(|&c| c < 70), "the assembly draws the part's face appearance: {dark:?}");
 }
