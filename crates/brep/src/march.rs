@@ -774,8 +774,9 @@ pub fn sections(a: Domain, b: Domain) -> Result<Vec<Section>, Fail> {
 
 /// The pair families whose sections the Boolean takes from here rather than OCCT: none of their pairs' sections
 /// differing from OCCT's over the corpora, parity56 and the knurls (`brep_replay::free_sections_vs_occt`, lead 11-26).
-/// Not sphere x sphere: its sections are circles, which OCCT makes exactly.
-pub const FAMILIES: [&str; 14] = ["extrusion x extrusion", "extrusion x nurbs", "extrusion x rational nurbs", "extrusion x revolution", "extrusion x sphere", "extrusion x torus", "nurbs x rational nurbs", "nurbs x revolution", "nurbs x sphere", "nurbs x torus", "rational nurbs x rational nurbs", "rational nurbs x torus", "revolution x revolution", "sphere x torus"];
+/// Not sphere x sphere: its sections are circles, which OCCT makes exactly. Not nurbs x sphere for now: cf-surface-pattern's
+/// Surface Pattern 3 loses 4 edges with it and takes twice as long.
+pub const FAMILIES: [&str; 13] = ["extrusion x extrusion", "extrusion x nurbs", "extrusion x rational nurbs", "extrusion x revolution", "extrusion x sphere", "extrusion x torus", "nurbs x rational nurbs", "nurbs x revolution", "nurbs x torus", "rational nurbs x rational nurbs", "rational nurbs x torus", "revolution x revolution", "sphere x torus"];
 
 /// Each pair's sections (faces of `bodies`, by argument) where they are this marcher's for the Boolean: a pair of
 /// [`FAMILIES`] marched without failing, no section of it coming within [`ALONG`] of an edge of each face anywhere
