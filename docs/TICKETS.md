@@ -31,7 +31,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 Take, first differing step, live / ours. vw395-unshaded passes.
 
-- [x] fixed, to verify (skasm 450c8f81 queued 12-06) P1 **SKETCH-POLYLINE-CORNER-HORIZONTAL-397 (skasm)** (msr397-revolve-spline s13): a line chain (30,0) -> (20,0) -> (20,30)
+- [x] fixed, to verify (skasm d4342422fd 12-06) P1 **SKETCH-POLYLINE-CORNER-HORIZONTAL-397 (skasm)** (msr397-revolve-spline s13): a line chain (30,0) -> (20,0) -> (20,30)
   -> (30,30) on Front; the last segment, horizontal and square to the vertical one before it: live stores HORIZONTAL, ours
   PERPENDICULAR (constraints[4]). Same rule as SKETCH-LINE-STORES-PERPENDICULAR, here at a chain's corner.
 - [x] fixed, to verify (psui 0811d1a32d 12-07: Restore toast stays 30 s as live) P2 **TOAST-CLOSED-BY-CAMERA-MENU-395 (psui)** (vw395-orient-normal s19): after Escape and the cancel button, the toast "Sketch 2
@@ -119,12 +119,12 @@ Take, first differing step, live / ours. `python3 /root/qa-scratch/bin/uipwhy.py
 apart, 30.30/20.10), tf203-scale-circle, -scale-half (focus.kind other/none): live's random Transform empty click, as tr165 (12-05).
 Drawings and Variable Studio go to psui while studios is parked.
 
-- [ ] P2 **SKETCH-PICKS-199-204 (skasm)** (cc206-concentric-fixed-second s46 selection 2/0; cc206-symmetric-points s50 x -4.957/-10.189;
+- [ ] om204-mirror-across2 fixed, to verify (skasm e94e08a85d 12-07); om204-slot-spline fixed, to verify (skasm fd39aabc queued 12-07) P2 **SKETCH-PICKS-199-204 (skasm)** (cc206-concentric-fixed-second s46 selection 2/0; cc206-symmetric-points s50 x -4.957/-10.189;
   om204-conic-apex-drag s18, -conic-apex-drag2 s18, -offset-conic s18: the conic's points.length 0/3; om204-mirror-across s23,
   -mirror-across2 s45: entity "line"/"circle"; om204-offset-arc-inside s29 constraint HORIZONTAL/COINCIDENT; om204-offset-construction
   s35 tool "Offset"/"Construction"; om204-slot-spline s30 x -7.1113/-7.11; tx199-bold-stored s38 dialog error/ok; tx199-font-roboto s18
   Font "Roboto"/"Open Sans").
-- [ ] us201-construction-dim fixed, to verify (skasm 9247d20793 12-06) P2 **SKETCH-PICKS-201-203 (skasm)** (sp202-arc-centre-origin s31 tool null/"Construction"; sp202-arc-midpoint-point s41 y
+- [ ] us201-construction-dim fixed, to verify (skasm 9247d20793 12-06); tf203-x-type, -y-type-neg fixed, to verify (skasm e94e08a85d 12-07) P2 **SKETCH-PICKS-201-203 (skasm)** (sp202-arc-centre-origin s31 tool null/"Construction"; sp202-arc-midpoint-point s41 y
   -5.053/4.045; sp202-arc3-collinear s18 entities 1/0; sp202-spline-end-line-end s46 derivative 30.285/33.704; tf203-construction-direct
   s30 tool "Transform"/"Construction"; tf203-dim-origin s60 dimensions 0/1; tf203-origin-coincident s44 HORIZONTAL/COINCIDENT;
   tf203-rect-rotate s38, -ring-type s29 focus "5 deg"/"4 deg"; tf203-x-type s31 "0 mm"/"1.928 mm", -y-type-neg s31 "0 mm"/"2.203 mm";
@@ -179,7 +179,7 @@ Drawings and Variable Studio go to psui while studios is parked.
 
 ## qa 12-06 11:2x: psui's "to verify" rows re-taken (vfy1206, 77 takes, green 6c11ff727: 72/77)
 
-- [x] fixed, to verify (sw93-chain skasm 029498705c; sw93-thin skasm 450c8f81 queued 12-06) P2 **SWEEP-L-PATH-AND-THIN (skasm)** (seen past SWEEP-TAB-CLICK-FOCUS; behaviours as in the takes):
+- [x] fixed, to verify (sw93-chain skasm 029498705c; sw93-thin skasm d4342422fd 12-06) P2 **SWEEP-L-PATH-AND-THIN (skasm)** (seen past SWEEP-TAB-CLICK-FOCUS; behaviours as in the takes):
   sw93-chain s21: the front face along the top right edge (40, 15, 10) then the back right vertical edge (40, 30, 5) (an L path):
   live's Sweep 1 stays ok (New: Part 2 12000 mm³), ours turns red. sw93-thin s24: Thin tab, the top front edge along the top
   right edge, ✓: live Sweep 1 WARNING THIN_SWEEP_FAILED_TO_FIND_TRIM_PLANES_WARNING (the row flagged, Part 1 18000 mm³, a 5 mm

@@ -7,34 +7,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 00:10 RESUME HERE (newest; replaces the 12-06 22:56 and 22:12 blocks, now in the archive).
-  QUEUED, not landed at 12-07 00:10 (lead reports; don't poll): skasm-thin 450c8f81 (sw93-thin trim warning + msr397
-  Horizontal corner); skasm-xf ffe44944 = 450c8f81 + short Transform arrow drag dropped / Mirror refuses a crossing
-  circle. skasm-qa landed 9247d20793 (worktree + host copies removed); TICKETS ticked ac946d1836. xf1 replay: the 3
-  target rows match; 9 others (tf203-rect-move, sk28-transform-*, sketch-mirror-construction-line,
-  sketch-transform-escape-no-change, tr165-circle-x, tr171-arrow-click) differ identically on a baseline: not ours.
-  When skasm-xf lands: tick tf203-x-type/-y-type-neg + om204-mirror-across2 (SKETCH-PICKS row), rm skasm-thin/skasm-xf
-  and their vibe2/vibex8 ~/agents copies. If either fails: fix forward from the same worktree.
-  NEW worktree skasm-off (branch agent/skasm-off) = dacd888220 + f682028967 (rebase onto main once skasm-xf lands):
-  live's spline offset (greville_offset in tools.rs: clamped cubic over the source parameter through the exact offset
-  at Greville points, dyadic spans halved while > 8e-8 m, 512 spans max); ConstraintKind::Offset gains
-  `by_param` (serde default false: old docs' chord-length copies keep chord pairing; slot-on-spline sets true);
-  offset_pairs/spline_offset/place_spline_offsets pair by parameter when by_param (refit = interpolate at the copy's
-  own knots); offset_num_grad: exact sparse gradient in a polynomial copy's poles (numeric only in r + master);
-  dof.rs SPARSE_RESIDUAL_TOL 1e-6: the sparse rank pass (>150 unknowns, no column pivoting) left ~1e-7 of dependent
-  rows as fake pivots (two 43-pole sides: DOF 4 vs dense 6, Diameter conflicting). Mac (ymini2): sketch all ok
-  (231 + 50, onshape_ux 61 with the new serde test), scene 342, psui part_studio 991: ALL GREEN.
-  xf2 replay (12-07 01:26): 15/20, om204-slot-spline + every slot row match. Differ: maker-spline-face-use-offset s30 entities
-  4/0, om190-offset-delete-copy s38 selection, om190-offset-ellipse s32 / om190-offset-spline s31 / om204-offset-conic
-  s35 focus.kind other/none. Baseline of those 5 on skasm-xf RUNNING (vibex8, /root/skasm-scratch/xb2.log, uip-xb2).
-  Same on baseline -> land.sh from skasm-off (after skasm-xf; rebase/squash care), tick om204-slot-spline and
-  om190-offset-spline poles; clear vibex8 uip-xf2 + uip-xb2. Differs -> fix (maker-spline-face-use-offset first).
+- 12-07 02:30 RESUME HERE (newest; replaces the 12-07 00:10 block).
+  QUEUED, not landed (lead reports; don't poll): skasm-off fd39aabc (1 commit on main after e94e08a85d): live's spline
+  offset (greville_offset in tools.rs: clamped cubic over the source parameter through the exact offset at Greville
+  points, dyadic spans halved while > 8e-8 m, 512 max); ConstraintKind::Offset `by_param` (serde default false; slot on
+  a spline sets true: pair by parameter, refit = interpolate at the copy's knots); offset_num_grad (exact sparse gradient
+  in the copy's poles); dof.rs SPARSE_RESIDUAL_TOL 1e-6 (dependent rows' ~1e-7 remainders were fake pivots). Mac (ymini2)
+  all green. xf2 replay 15/20; the 5 others differ outside the spline code (maker-spline-face-use-offset s30 entities
+  before the offset step, offset rows' focus.kind other/none after Enter, om190-offset-delete-copy a line offset's
+  DISTANCE text pick): not this change. TICKETS ticked (om204-slot-spline queued). If it fails: fix forward from skasm-off.
+  Landed: skasm-thin d4342422fd, skasm-xf e94e08a85d (worktrees + host copies removed, TICKETS ticked).
   NEXT (lead 12-07): live's B439 sketch rows if mine (Projected curve's "First sketch" doesn't advance: two sketches
   in one field fail with the different-sketches error).
   Parked: om204-mirror-across (needs a hand check), conic/ellipse offsets (live's knots unsolved), us201-tangent-circle/
   -copy-paste/-extend-to-used (live request used-1206 unanswered), pg164 polygon rows.
-  Worktrees: skasm-thin, skasm-xf, skasm-off, skasm-handoff, skasm-mac. Mac scripts macqa25 (sketch all + scene),
-  macqa24 (psui part_studio), macqa30 (onshape_ux + psui part_studio).
+  Worktrees: skasm-off, skasm-handoff, skasm-mac. Mac scripts macqa25 (sketch all + scene), macqa24 (psui part_studio),
+  macqa30 (onshape_ux + psui part_studio).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
