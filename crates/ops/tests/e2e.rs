@@ -7303,6 +7303,39 @@ fn feature_add_makes_the_dialogs_choices() {
     assert_eq!(call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().len(), 2);
 }
 
+/// Add and Remove sketched on a part's face with the part given as merge scope: the dialog picks the operation
+/// before the scope, so the Remove still turns into the part (it read "Selected tools and targets do not
+/// intersect." pointing away), and the Add merges into it.
+#[test]
+fn feature_add_on_a_face_with_its_merge_scope() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "on-face-scope.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [60, 40]] }));
+    let r = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "10 mm" } }));
+    let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+    let volume = |ctx: &mut Ctx| num(&call(ctx, "query_mass_properties", json!({}))["volume"]);
+    let extrude = |ctx: &mut Ctx, rect: Value, op: &str| {
+        let faces = call(ctx, "query_entities", json!({ "kind": "faces" }));
+        let top = faces["faces"].as_array().unwrap().iter().filter(|f| f["surface"] == "plane" && num(&f["normal"][2]) > 0.99).max_by(|a, b| num(&a["centroid"][2]).total_cmp(&num(&b["centroid"][2]))).unwrap()["id"].clone();
+        let sk = call(ctx, "sketch_create", json!({ "plane": top }))["sketch"].as_str().unwrap().to_string();
+        call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": rect }));
+        let r = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+        let ex = call(ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "5 mm", "operationType": op, "booleanScope": [part] } }));
+        assert_eq!(ex["feature_status"]["status"], "Ok", "{op}: {ex}");
+        call(ctx, "feature_get", json!({ "feature": ex["feature"] }))
+    };
+    let v0 = volume(&mut ctx);
+    extrude(&mut ctx, json!([[0, 0], [60, 40]]), "ADD");
+    assert_eq!(call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().len(), 1, "merged into the block");
+    let v1 = volume(&mut ctx);
+    assert!((v1 - v0 - 12000.0).abs() < 0.5, "{v0} -> {v1}");
+    let cut = extrude(&mut ctx, json!([[10, 10], [30, 30]]), "REMOVE");
+    assert_eq!(cut["params"]["oppositeDirection"], true, "into the part: {cut}");
+    let v2 = volume(&mut ctx);
+    assert!((v1 - v2 - 2000.0).abs() < 0.5, "{v1} -> {v2}");
+}
+
 /// The sketch dimension's menu: driven / driving, tolerance and precision
 /// (a diameter; line lengths take none, as the menu), configure /
 /// unconfigure.

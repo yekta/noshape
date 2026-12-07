@@ -354,7 +354,9 @@ fn dialog_logic(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, fe
         let ctx = od.regenerate_with(tab, None, |o| o.upto = Some(index))?.context;
         // Its in-feature mate connectors exist for it (a Hole reaches the parts from them).
         let ctx = noshape_model::regen::with_sub_features(ctx, feature, &units);
-        let specified: Vec<String> = given.keys().cloned().collect();
+        // A merge scope given with the operation is picked after it, as in the dialog: std's flip of a Remove into
+        // the part (canSetBooleanFlip) skips a scope the user picked first.
+        let specified: Vec<String> = given.keys().filter(|k| !(k.as_str() == "booleanScope" && given.contains_key("operationType"))).cloned().collect();
         let ty = feature.feature_type();
         let shown = |k: &str| ty.and_then(|t| t.param(k)).is_some_and(|s| !s.hints.has(noshape_model::params::Hints::ALWAYS_HIDDEN));
         let mut old = noshape_model::params::ParamValues::default();
