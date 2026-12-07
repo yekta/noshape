@@ -1,37 +1,38 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-07 18:25 UTC. Read docs/DECISIONS.md
+Updated 2026-12-07 19:05 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 18:25 RESUME HERE (newest; replaces the 16:25 block).
-  LANDED: B451 (82f5ea215d; qa told, rerun armed). QUEUED: cp415 readout fe86c431 (skasm-si), drw431 56b25230
-  (skasm-b443; -frame-edge s8-9 live_defect: live lists the frame dim only at Esc), B454 f5f3f659 (skasm-b454: 7/7 dr454,
-  callout/BOM takes match; Underline border sets Tight Fit). After they land: remove worktrees skasm-si, skasm-b443 and
-  their vibex8 ~/agents copies by exact name.
-  ON TOP OF B454 in skasm-b454 (committed, not landed): 6e53a9c79c B455 fixes (dimension placed across the line from its
-  point gives none; an Extend press-drag picks nothing: DragState::ExtendPick), d023db7be4 note paragraphs read "\P"
-  (DEPTH-1429 dr443-note-enter-two-lines). Replays running: uip-b455e (sc455 dir: pt-line + extend takes), uip-b455f
-  (extend/point-line/note regressions). If green: land from skasm-b454.
-  UNCOMMITTED in skasm-b454 (B458): no second Length dimension on a line (dd458-redundant-dup, test
-  a_second_length_dimension_on_a_line_is_not_made); fillet arrow over-drag release says nothing (fl458-arrow-drag-out,
-  -too-big; test fillet_overdrag_turns_red_and_drags_back updated). Mac run /root/tmp/skasm/mac-b458a.out.
-  B455 (live e1b33fad, still in the land queue): 25/27 matched before fixes. Takes staged with runner files in
-  vibex8 ~/tmp/skasm/sc455 (+ local /root/tmp/skasm/sc455): replay with uipr3 _ <out> /home/ngyekta/tmp/skasm/sc455 <names>.
-  B458 (live 099e6db0, 21 takes, staged in the same dir): 11/21 match (all hd458 Delete, rect corner free/width-dim,
-  dd458 driven dblclick takes). OPEN: fl458-arrow-drag-in/-mid radius live = ours + 0.834 mm (about 1 px per axis at
-  0.2507 mm/px; recorder rounding or a real arrow offset: unresolved); fl458 out/too-big: live's preview grows without
-  red past the short side, Enter commits nothing; cd458-line-end-onto-end and dd458-driven-to-driving s41: live adds a
-  release inference (COINCIDENT onto the vertical line's extension / a 2nd HORIZONTAL); cd458-rect-corner-origin: a drag
-  from the origin corner selects 1 line in live, 2 in ours (box select?); cd458-fillet-arc-end-drag s37 not looked at.
-  DEPTH-1429-SKETCH-DRAWING (TICKETS 4f42145c62): baseline replay uip-d1429 on main (11 takes) running; vprops Label
-  already handled on main.
+- 12-07 19:05 RESUME HERE (newest; replaces the 18:25 block).
+  QUEUED: cp415 readout fe86c431, drw431 56b25230, B454 f5f3f659. After they land: remove worktrees skasm-si (vibex8
+  copy already removed), skasm-b443 and its vibex8 ~/agents copy, by exact name.
+  STACK in skasm-b454 on top of B454 (committed, not landed; land from skasm-b454 once the checks below pass):
+  6e53a9c79c B455 (dimension placed across the line from its point gives none; Extend press-drag picks nothing via
+  DragState::ExtendPick): uip-b455e 8/8 incl. both fixed takes. d023db7be4 note paragraphs "\P" (harmless: note takes
+  match; dr443-note-enter-two-lines already matched on main). e2a5e5dc88 B458: no 2nd Length dimension on a line, fillet
+  arrow over-drag release says nothing (Mac scene 353 ok).
+  UNCOMMITTED in skasm-b454: DEPTH-1429 si451-drag-onto-selected: sketch Measure readout hidden while geometry is dragged
+  (menus.rs selection_readout + ui_script.rs ui_sketch_measure, ed.geometry_dragging()). Mac run
+  /root/tmp/skasm/mac-psm.out (part-studio-ui measure tests + clippy): if ok commit.
+  PENDING replays (results in /root/tmp/skasm/uip-*.out): b458c (sc455: dd458-redundant-dup, fl458 out/out-enter/
+  too-big/hover, dd458 dblclick takes), b458d (si451 + 7 sketch-dim takes), te150base (te150-ext-twice,
+  te150b-ext-twice on main: they show 3 lines vs live 2 in uip-b455f at a Line-tool step; expected to fail on main too,
+  i.e. not ours; if they pass on main, the stack broke them).
+  B455 (live e1b33fad, in the land queue) and B458 (live 099e6db0) takes staged with the runner's files in vibex8
+  ~/tmp/skasm/sc455 (local copy /root/tmp/skasm/sc455): uipr3 _ <out> /home/ngyekta/tmp/skasm/sc455 <names>.
+  B458 OPEN: fl458-arrow-drag-in/-mid radius live = ours + 0.834 mm (~1 px per axis at 0.2507 mm/px; unresolved);
+  fl458 out/too-big: live's preview grows without red past the short side, Enter commits nothing (check b458c for what
+  else differs); cd458-line-end-onto-end and dd458-driven-to-driving s41: live adds a release inference (COINCIDENT on
+  the vertical line's extension / a 2nd HORIZONTAL); cd458-rect-corner-origin: a drag from the origin corner selects 1
+  line in live, 2 in ours; cd458-fillet-arc-end-drag s37 not looked at (behaviours: unresolved in live too).
+  DEPTH-1429-SKETCH-DRAWING (TICKETS 4f42145c62): 6/11 match on main; sh455 redo rows already live_defects on main;
+  si451 fix above; dr443 centermark-delete-undo s13 / ordinate-add-after-escape s19 still OPEN (cause unknown).
   NEXT: ASM-453 (lead): asm453-revolute-drag-after-ok s13 transform 0.4486 vs live 0.4399; asm453-hud-commit-then-drag
   s10 the HUD's "Commit current mate and start a new mate" button missing.
-  OPEN dr443 centermark-delete-undo s13, ordinate-add-after-escape s19 (cause unknown, see archive).
   Parked: pg164, om204-mirror-across, conic/ellipse offsets, us201.
   Scripts /root/skasm-scratch/bin: uipr3.sh replay (run as rb.sh bash -c "$(cat uipr3.sh)" _ <out> tests/ui-parity <names>),
   mac scripts in /root/tmp/skasm/mac-*.sh (NOSHAPE_RB_HOST=ymini2 rb.sh bash -c "$(cat …)").
