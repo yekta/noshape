@@ -1,41 +1,37 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-07 11:35 UTC. Read docs/DECISIONS.md
+Updated 2026-12-07 18:25 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 16:25 RESUME HERE (newest; replaces the 14:00 block).
-  LANDED: B443 (a9ec6c692b). QUEUED: B451 stack as b977ea25 (skasm-si; ab5a2f97 had failed on a ui_script.rs conflict,
-  rebased): sketch selection drag, thin Sweep off-path SWEEP_FAILED on every branch (sw405-thin-region 52/52), paste
-  lands on the mean of the copied curves' centres (cp415 x 27.58). When b977ea25 lands: tell qa SKETCH-399-415 +
-  THIN-SWEEP-405-TABS fixed (they rerun); remove worktree skasm-si and its vibex8 ~/agents copy by exact name.
-  THIN RECHECK done: sw405-thin-mid/-flip/-tips match on main (reported to lead).
-  cp415 (qa DEPTH-0750-SKETCH-DRAWING) UNCOMMITTED in skasm-si: sketch_mode.rs selection_readout: pasted total Length only
-  for >2 entities (two pasted lines read "Perp lines angle", live s41) + check in the paste test. Mac run
-  /root/tmp/skasm/mac-si5.out (scene lib + clippy). If ok: commit, replay cp415-two-lines-coincident, land.
-  B454 UNCOMMITTED in skasm-b454 (main + cherry-picked live takes, now on main as 959828aa13: rebase drops it):
-  baseline 5/7 (bom-table-place, 4 hole callouts match). Fixes: Callout panel readout = text "Callout" + fields Border
-  shape/size, options marked (panel_text); callout {bom.item} only with a BOM table in the drawing (build.rs
-  callout_text; tests updated: callout_on_an_edge_shows_its_parts_bom_item, old_callout_on_an_edge_finds_its_part);
-  a just-placed table is let go by the next tool (set_tool; feel test a_just_placed_table_is_let_go_by_the_next_tool);
-  dr454-balloon-no-bom / -after-bom live_defects (tool ends during the recorder's long probes, s10 / s24). Mac run
-  /root/tmp/skasm/mac-b454b.out (drawing callout tests, ops drawing e2e, clippy). Then replay the 7 dr454 + drw-callout*
-  takes, land.
-  drw431 (qa DEPTH-0750) UNCOMMITTED in skasm-b443 (on main): Dimension tool: the border frame line is a first pick
-  (SHEET_VIEW line, its own length), a click on it with a pick made does nothing (frame_line_at); a smart-tool point pick
-  reads EDGE+ (drw431-dim-vertex-frame). Test the_dimension_tool_dimensions_the_frame_line_alone (fixed its counts to
-  ui annotations; rerun /root/tmp/skasm/mac-b443f.sh). Then replay drw431-dim-edge-frame/-frame-edge/-vertex-frame, land.
-  OPEN dr443 centermark-delete-undo s13, ordinate-add-after-escape s19: tried keeping a hovered edge / new ordinate lit
-  through Esc: no change in replay (our click selects the auto centermark; the ordinate's text is outside Top's box), so
-  reverted. Live keeps Top lit after Esc in both; cause unknown (likely the pixel reader).
-  NEXT after B454: B455 (live e1b33fad, 27 sketch-feel takes, behaviours "Sketch interaction feel"): replay all, rank by
-  how far off. Live: a dimension's line follows its dragged text; an arc/circle dimension measures to the clicked side
-  of the rim and a drag never switches it; a point-to-line dimension placed beyond the line gives none; drag-trim is one
-  undo per trimmed piece; Extend has no hover preview; sketch box select takes geometry only (no constraint icons or
-  dimensions).
+- 12-07 18:25 RESUME HERE (newest; replaces the 16:25 block).
+  LANDED: B451 (82f5ea215d; qa told, rerun armed). QUEUED: cp415 readout fe86c431 (skasm-si), drw431 56b25230
+  (skasm-b443; -frame-edge s8-9 live_defect: live lists the frame dim only at Esc), B454 f5f3f659 (skasm-b454: 7/7 dr454,
+  callout/BOM takes match; Underline border sets Tight Fit). After they land: remove worktrees skasm-si, skasm-b443 and
+  their vibex8 ~/agents copies by exact name.
+  ON TOP OF B454 in skasm-b454 (committed, not landed): 6e53a9c79c B455 fixes (dimension placed across the line from its
+  point gives none; an Extend press-drag picks nothing: DragState::ExtendPick), d023db7be4 note paragraphs read "\P"
+  (DEPTH-1429 dr443-note-enter-two-lines). Replays running: uip-b455e (sc455 dir: pt-line + extend takes), uip-b455f
+  (extend/point-line/note regressions). If green: land from skasm-b454.
+  UNCOMMITTED in skasm-b454 (B458): no second Length dimension on a line (dd458-redundant-dup, test
+  a_second_length_dimension_on_a_line_is_not_made); fillet arrow over-drag release says nothing (fl458-arrow-drag-out,
+  -too-big; test fillet_overdrag_turns_red_and_drags_back updated). Mac run /root/tmp/skasm/mac-b458a.out.
+  B455 (live e1b33fad, still in the land queue): 25/27 matched before fixes. Takes staged with runner files in
+  vibex8 ~/tmp/skasm/sc455 (+ local /root/tmp/skasm/sc455): replay with uipr3 _ <out> /home/ngyekta/tmp/skasm/sc455 <names>.
+  B458 (live 099e6db0, 21 takes, staged in the same dir): 11/21 match (all hd458 Delete, rect corner free/width-dim,
+  dd458 driven dblclick takes). OPEN: fl458-arrow-drag-in/-mid radius live = ours + 0.834 mm (about 1 px per axis at
+  0.2507 mm/px; recorder rounding or a real arrow offset: unresolved); fl458 out/too-big: live's preview grows without
+  red past the short side, Enter commits nothing; cd458-line-end-onto-end and dd458-driven-to-driving s41: live adds a
+  release inference (COINCIDENT onto the vertical line's extension / a 2nd HORIZONTAL); cd458-rect-corner-origin: a drag
+  from the origin corner selects 1 line in live, 2 in ours (box select?); cd458-fillet-arc-end-drag s37 not looked at.
+  DEPTH-1429-SKETCH-DRAWING (TICKETS 4f42145c62): baseline replay uip-d1429 on main (11 takes) running; vprops Label
+  already handled on main.
+  NEXT: ASM-453 (lead): asm453-revolute-drag-after-ok s13 transform 0.4486 vs live 0.4399; asm453-hud-commit-then-drag
+  s10 the HUD's "Commit current mate and start a new mate" button missing.
+  OPEN dr443 centermark-delete-undo s13, ordinate-add-after-escape s19 (cause unknown, see archive).
   Parked: pg164, om204-mirror-across, conic/ellipse offsets, us201.
   Scripts /root/skasm-scratch/bin: uipr3.sh replay (run as rb.sh bash -c "$(cat uipr3.sh)" _ <out> tests/ui-parity <names>),
   mac scripts in /root/tmp/skasm/mac-*.sh (NOSHAPE_RB_HOST=ymini2 rb.sh bash -c "$(cat …)").
