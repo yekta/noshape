@@ -20,7 +20,12 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 20:58 UT
   all 72 Ok, both Booleans. Next if still no repro: other end types (Up to next/face, Through all), a
   face of a part made by a Boolean (ours), face picked as the extrude entity, sketch via the app path; the errors are
   raised in model-core regen/eval.rs:1296 (all_as_before after boolean_into_with) and features/basic.rs:210.
-  Ask the lead for the user's document if the matrix stays clean. Remove tmp_repro_on_face from bool-gns after.
+  Lead 12-07 21:0x: no user document (never ask the user); likely an agent building geometry through the MCP; hunt
+  <= 1 h after compaction, cases: (1) sketch on an offset / mate-connector plane whose offset equals the face height
+  only by arithmetic (inch values, 25.4 conversions, 0.1+0.2, expressions); (2) faces of parts made by Booleans,
+  patterns, Transform/Move, mirror; (3) Remove extruded AWAY from the part (does live say exactly "Selected tools and
+  targets do not intersect"? check live behaviours.md), Add touching only along a face with a reversed normal;
+  (4) Up to / Through all ends. Not reproduced -> report to the lead how it was tried (passed to the user). Remove tmp_repro_on_face from bool-gns after.
 - THEN (lead 12-07 20:0x): speed of the C++ build + check in rust_boolean.cpp and of the OCCT sections ahead, in
   every own-Boolean call; measure across the 140-model survey (total + features moved under 2x live); clean gate;
   not op_fillet. Mac baseline DONE: bin-ops-a = c6fd18e667 (bool-gns HEAD), profiled survey (NOSHAPE_KERNEL_PROFILE)
