@@ -489,11 +489,29 @@ fn feature_type(ctx: &mut Ctx, a: &Args, id: &str) -> Result<&'static features::
     features::get(id).ok_or_else(|| OpError::param("type", &format!("unknown feature type `{id}`; see feature_types")))
 }
 
+/// What a parameter's dialog label leaves to the picture: (feature type, parameter id, note).
+const PARAM_NOTES: &[(&str, &str, &str)] = &[
+    ("extrude", "oppositeDirection", "Flips the first side against the profile's normal; secondDirectionOppositeDirection counts from the normal too, so the second side runs opposite the first only while the two flips differ"),
+    (
+        "extrude",
+        "secondDirectionOppositeDirection",
+        "Counts from the profile's normal, as oppositeDirection does (not from the first side): the second side runs opposite the first while the two flips differ, the same way when they are equal. Left out, it follows oppositeDirection so the sides stay opposite",
+    ),
+];
+
 fn schema(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let ty = feature_type(ctx, a, a.str("type")?)?;
     let units = ctx.doc(a.opt_str("doc")?).map(|od| od.doc().settings.units).unwrap_or_default();
     let defaults = noshape_model::partstudio::PartStudio::new().new_feature(ty.id, &units).map(|f| f.params);
     let mut params = values::feature_schema(&ty.params, &units, defaults.as_ref());
+    if let Some(props) = params.get_mut("properties").and_then(Value::as_object_mut) {
+        for (_, id, note) in PARAM_NOTES.iter().filter(|(t, ..)| *t == ty.id) {
+            if let Some(Value::String(d)) = props.get_mut(*id).and_then(|p| p.get_mut("description")) {
+                d.push_str(". ");
+                d.push_str(note);
+            }
+        }
+    }
     let mut out = json!({
         "type": ty.id,
         "name": ty.name,

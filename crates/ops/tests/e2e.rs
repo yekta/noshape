@@ -752,6 +752,31 @@ fn new_sketch(ctx: &mut Ctx, file: &str, plane: &str) -> String {
     call(ctx, "sketch_create", json!({ "plane": plane }))["sketch"].as_str().unwrap().to_string()
 }
 
+/// Extrude's second direction flips against the profile's normal, as the first does (std extrude.fs: the sides run
+/// apart while the two flips differ). Live's REST results for a 10 mm first and 4 mm second side (core 12-07):
+/// unflipped -4..10 / 4..10, first flipped -10..-4 / -10..4 for secondDirectionOppositeDirection true / false; left
+/// out, it follows the first flip so the sides stay apart. feature_schema says so.
+#[test]
+fn extrude_second_direction_flips_from_the_normal() {
+    let mut ctx = Ctx::new();
+    let s = new_sketch(&mut ctx, "second-direction.noshape", "plane:top");
+    let rect = call(&mut ctx, "sketch_draw", json!({ "sketch": s, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    let region = rect["regions"][0]["id"].as_str().unwrap().to_string();
+    for (opp, second, z) in [(false, Some(true), [-4.0, 10.0]), (false, Some(false), [4.0, 10.0]), (true, Some(true), [-10.0, -4.0]), (true, Some(false), [-10.0, 4.0]), (false, None, [-4.0, 10.0]), (true, None, [-10.0, 4.0])] {
+        let mut params = json!({ "entities": [region], "depth": "10 mm", "oppositeDirection": opp, "hasSecondDirection": true, "secondDirectionDepth": "4 mm" });
+        if let Some(b) = second {
+            params["secondDirectionOppositeDirection"] = json!(b);
+        }
+        let f = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": params }))["feature"].as_str().unwrap().to_string();
+        let b = &call(&mut ctx, "query_parts", json!({}))["parts"][0]["bounding_box"];
+        assert!((num(&b["min"][2]) - z[0]).abs() < 1e-6 && (num(&b["max"][2]) - z[1]).abs() < 1e-6, "opp {opp} second {second:?}: {b}");
+        call(&mut ctx, "feature_delete", json!({ "features": [f] }));
+    }
+    let schema = call(&mut ctx, "feature_schema", json!({ "type": "extrude", "all": true }));
+    let note = schema["params"]["properties"]["secondDirectionOppositeDirection"]["description"].as_str().unwrap();
+    assert!(note.contains("Counts from the profile's normal"), "{note}");
+}
+
 #[test]
 fn sketch_trim_extend_split() {
     let mut ctx = Ctx::new();
