@@ -89,6 +89,7 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
 
 ## qa 12-07 01:0x: compat 640b74e5 vs 0.4.87 (qa-scratch/compat/640b74e5.txt): user documents SAME, NETSTORE 7/7
 
+- [ ] P1 **KNIFEHANDLE-FILLET1-ERROR (core, from bool 12-07)** (corpus c2-surf-workshop-knifehandle, feature 31 "Fillet 1"): ours ERROR "Failed to fillet selections.", live OK ("Handle" 2/1/1 faces/edges/vertices, live 6/10/7). Not the own Boolean: it fails the same with NOSHAPE_BOOL_RUST=0 (OCCT only; Mac release ops build of main 41610b4677, 12-07 09:1x). Regressed between 12-02 (FILLET-CUTTER-RAILS-OFF-BODY: parity matched) and 12-06 12:04 (bool gate suite: 31/32, first difference Fillet 1; earlier suites stopped at Mutual trim 1 first).
 - [ ] P1 **SURFACE-PATTERN-TOPOLOGY-640B (bool)** (corpus cf-surface-pattern, last feature Surface Pattern 5): Part 1 faces / edges /
   vertices: live 131 / 387 / 258 (108150.5 mm³); 0.4.87 and 34549565 129 / 386 / 259 (108172.1); 640b74e5 129 / 382 / 255 (108172.0):
   4 edges and 4 vertices fewer, further from live. New between 34549565 and 640b74e5; the solid-modelling commits in that range are
