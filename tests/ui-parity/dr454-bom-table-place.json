@@ -1,0 +1,74 @@
+{
+ "name": "dr454-bom-table-place",
+ "about": "Assembly drawing (pin-block, Revolute): BOM table tool, click the sheet at (200,190) mm; the table's rows and columns (and any dialog), Escape. Live: BOM table tool on the pin-block assembly drawing: dialog fields Use existing, Template, BOM type, Order; one click on the sheet places the table at once (no \u2713): header Item, Quantity, Part number, Description, rows 1 / 1 and 2 / 1 (Flattened, template Follow assembly).",
+ "area": "drawing",
+ "source": "live batch 454 (lead 12-07: drawings part 3)",
+ "start": "pin-block-asm-drawing",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "BOM table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "tool"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     200,
+     190
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

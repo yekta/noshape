@@ -1,0 +1,96 @@
+{
+ "name": "dr454-hole-callout-tapped",
+ "about": "Hole callout on Hole 1 (ISO tapped M6x1 through, three holes) in the Top view: click the hole circle at (10,10), place below: the callout text, Escape. Live: Hole/thread callout on the ISO M6x1 tapped through hole (three holes): displayedValue 3X \u00d8.197 (the 5 mm tap drill), threadSpecification M6x1.00 in the callout data; the export's first line only shows the drill.",
+ "area": "drawing",
+ "source": "live batch 454 (lead 12-07: drawings part 3)",
+ "start": "hole-types-plate-drawing",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole/thread callout"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "tap-tool"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Top",
+     "at": [
+      12.5,
+      10,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "tap-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Top",
+     "at": [
+      10,
+      -12,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "tap-placed"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ]
+}

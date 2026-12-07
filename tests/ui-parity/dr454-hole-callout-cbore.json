@@ -1,0 +1,96 @@
+{
+ "name": "dr454-hole-callout-cbore",
+ "about": "Hole callout on Hole 2 (counterbore 6.6, cbore 11 x 4, through) in the Top view: click the counterbore circle at (10,30), place above: the callout text, Escape. Live: Hole/thread callout on the counterbore hole (one hole): displayedValue \u00d8.260 (6.6 mm, no 1X for a single hole), cBoreDiameter 11 mm, cBoreDepth 4 mm in the callout data.",
+ "area": "drawing",
+ "source": "live batch 454 (lead 12-07: drawings part 3)",
+ "start": "hole-types-plate-drawing",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole/thread callout"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "cb-tool"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Top",
+     "at": [
+      15.5,
+      30,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "cb-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Top",
+     "at": [
+      10,
+      52,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "cb-placed"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ]
+}
