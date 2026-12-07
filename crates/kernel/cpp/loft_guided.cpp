@@ -1699,8 +1699,32 @@ std::unique_ptr<OcShape> loft_guided_open(const OcShapeList& profiles, const OcS
         ++k;
       return cum[k] + (cum[k + 1] - cum[k]) * (v - (*vs)[k]) / ((*vs)[k + 1] - (*vs)[k]);
     }
+    // Through more profiles, the guide's own parameter over v (live2 q-pipe-loft-1119, c2-surf-workshop-pipe's Loft, to
+    // 1e-5): a cubic Hermite through each profile's (v, t), sloped as the end spans at the ends and as the geometric mean
+    // of its two spans' slopes at a profile between.
+    double param_of(double v) const
+    {
+      const std::vector<double>& x = *vs;
+      size_t                     k = 0;
+      while (k + 2 < x.size() && v > x[k + 1])
+        ++k;
+      auto slope = [&](size_t i) { return (t[i + 1] - t[i]) / (x[i + 1] - x[i]); };
+      auto tangent = [&](size_t i) {
+        if (i == 0)
+          return slope(0);
+        if (i + 1 == x.size())
+          return slope(i - 1);
+        const double a = slope(i - 1), b = slope(i);
+        return (a < 0 ? -1.0 : 1.0) * std::sqrt(std::max(a * b, 0.0));
+      };
+      const double h = x[k + 1] - x[k], s = (v - x[k]) / h;
+      return (2 * s * s * s - 3 * s * s + 1) * t[k] + (s * s * s - 2 * s * s + s) * h * tangent(k) + (-2 * s * s * s + 3 * s * s) * t[k + 1] +
+             (s * s * s - s * s) * h * tangent(k + 1);
+    }
     gp_Pnt at(double v) const
     {
+      if (vs && vs->size() > 2 && t.size() == vs->size() && v > 0 && v < 1)
+        return c->Value(param_of(v));
       // Signed arc length from ta along increasing parameter.
       const double a     = (tb > ta ? 1.0 : -1.0) * arc_of(v);
       const double avail = a >= 0 ? up : down;

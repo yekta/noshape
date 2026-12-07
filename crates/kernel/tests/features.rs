@@ -349,8 +349,8 @@ fn a_surface_loft_through_three_profiles_along_guides_passes_each() {
 
 /// c2-surf-workshop-pipe's Loft (live2 q-pipe-loft-1119): a surface through three open profiles (a degree-8 spline and
 /// two half ellipses) along two guides in y = 0. Across the profiles live's face follows a natural cubic spline, each
-/// profile paired by its own parameter; it is exact on its four boundaries and within 0.1 mm of live's face inside
-/// (live skins ~13 sections of its own rule with C1 cubics: the rest, up to 0.093 mm in the long span, is that rule).
+/// profile paired by its own parameter and each guide by a Hermite in its own; it is exact on its four boundaries and
+/// within 0.02 mm of live's face inside (the rest is the middle profile's v: live 0.2365, ours the guides' mean share 0.2400).
 #[test]
 fn a_surface_loft_through_three_profiles_along_curved_guides_is_live_s_face() {
     let mm = |p: [f64; 3]| DVec3::from(p) * 1e-3;
@@ -379,7 +379,7 @@ fn a_surface_loft_through_three_profiles_along_curved_guides_is_live_s_face() {
     assert!(faces.len() == 1 && faces[0].is_valid());
     // (Live 596.6602 mm²; the tube's tight curvature turns hundredths of a millimetre into tenths of a percent.)
     let area = faces[0].area().unwrap() * 1e6;
-    assert!(close(area, 596.6602, 0.01), "area {area} mm², live 596.6602");
+    assert!(close(area, 596.6602, 0.002), "area {area} mm², live 596.6602");
     // Live's samples on the guides and the end profiles, and inside.
     let edge = [[-99.303687, 0.000000, 40.895774], [-43.451064, 0.000000, 19.413991], [-99.308479, -2.455337, 40.925265], [-43.944852, -2.965426, 18.661639], [-99.243254, -4.146792, 40.523869], [-45.237608, -4.798043, 16.691952], [-99.049215, -4.516168, 39.329749], [-46.835512, -4.798151, 14.257333], [-98.956635, -2.790301, 38.760013], [-48.128257, -2.965426, 12.287664], [-98.949077, 0.000000, 38.713504], [-48.622045, -0.000000, 11.535313], [-86.834830, 0.000000, 40.962655], [-87.166517, -0.000000, 38.728982], [-74.216638, 0.000000, 37.411537], [-75.920261, -0.000000, 34.101762], [-62.455009, 0.000000, 31.622312], [-65.974055, -0.000000, 27.270649], [-52.128885, 0.000000, 25.193335], [-57.102450, -0.000000, 19.493481]];
     for p in edge {
@@ -389,7 +389,7 @@ fn a_surface_loft_through_three_profiles_along_curved_guides_is_live_s_face() {
     let inner = [[-93.035665, -1.239095, 41.410411], [-80.497889, -0.992808, 39.493762], [-68.246646, -0.977959, 34.583264], [-57.200042, -1.139732, 28.261090], [-47.713913, -1.407479, 21.995116], [-93.115099, -3.060033, 41.275012], [-80.653331, -2.660999, 38.920697], [-68.695406, -2.718481, 33.709690], [-57.972079, -3.124356, 27.205711], [-48.669513, -3.739265, 20.725243], [-93.159310, -4.011423, 40.563397], [-80.928453, -3.212264, 38.159591], [-69.473690, -3.163366, 32.717517], [-59.256024, -3.687032, 25.865100], [-50.222406, -4.554235, 18.808800], [-93.194610, -3.326847, 39.796942], [-81.206569, -2.571384, 37.416903], [-70.259634, -2.489114, 31.772486], [-60.546774, -2.920593, 24.566369], [-51.777935, -3.660321, 16.908582], [-93.260124, -1.283805, 39.575879], [-81.366685, -0.977791, 36.872609], [-70.720360, -0.939524, 30.972552], [-61.329442, -1.105588, 23.576410], [-52.737654, -1.394250, 15.664056]];
     for p in inner {
         let d = faces[0].project_point(mm(p)).unwrap().distance;
-        assert!(d < 1e-4, "{p:?} {} mm off live's face", d * 1e3);
+        assert!(d < 2e-5, "{p:?} {} mm off live's face", d * 1e3);
     }
 }
 
