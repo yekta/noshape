@@ -19,20 +19,28 @@
    DIFFERENCE #29 "Fillet Stevenrohr zum Halter" (ours 45/123/79, live 39/107/69; 4959 ms profiled, live 54), so #29
    first. Findings 18:20 (dumps vibex8 ~/tmp/core/fild; fillet-1/-2 = #29: 4 edges 75 76 78 79, r 2 mm; probes
    core-scratch/fil/edges.cpp, fl.cpp, built in vibex8 ~/tmp/core with -Wl,--start-group of the static TK libs):
-   - OCCT's fillet CRASHED (SIGSEGV in ChFi3d_StripeEdgeInter from ChFi3d_Builder::Compute, via scaled_blend's
-     fillet_build -> build_fillet_bounded, unguarded) so op_fillet aborted before its later fallbacks. FIX (uncommitted,
-     core-pl features.cpp fillet_build `build`): run_guarded around build_fillet_bounded (exceptions were already a
-     failed build in checked_blend). Replay: no crash, "fillet failed" in 413 ms. Not yet landed: needs kernel tests.
-   - Even so OCCT can't do #29: the chain 76-75 | 79-78 (5.75 mm and 0.36 mm B-spline edges, dihedral 49 deg / 90 deg,
-     sharp corner at v55/v57, mirrored halves at y=0) is 4 contours; edge 75 alone = walking failure; 76 alone "done"
-     but invalid, +1090 mm3 (live +2.4 mm3). So the Rust blend path (blend_section.rs) makes #29: 15 Booleans, 4.6 s,
-     6 extra faces. Live's 4 new faces: 2 x 8.92 mm2 (long edges, x 0.70..7.0 mm), 2 x 2.71 mm2 (short ones,
-     x 5..7 mm: past the x=5 plane face), plane x=5 face shrinks 91.88 -> 88.26 mm2. Release parity run with the guard
-     (vibex8 ~/tmp/core/imp2.log, script core-scratch/fil/imp2.sh) 18:40: unchanged, #29 45/123/79, 3101 ms (live 54);
-     parity prints no volume for it. NEXT STEP: ours' #29 faces vs live's list above (NOSHAPE_PARITY_SAVE the doc,
-     roll back to #29, list faces/areas) to see which of the Rust path's 10 new faces live doesn't have, then fix
-     blend_section.rs so the chain gives live's 4 faces (speed follows: fewer Booleans).
-   - Then: impeller Fillet 3 1330/100 (blend_section.rs: min_distance x133 1.0 s, bounding_box x192), Chamfer
+   - OCCT crash guard (run_guarded around build_fillet_bounded) QUEUED 37d7699b with Enclose 1 (core-pl, kernel tests
+     680 green). OCCT can't do #29 anyway; the Rust ball path (blend_section.rs ball_tools, with_concave_balls) does.
+   - Chain 78-79-75-76, all CONCAVE, r 2. Edges 78/76 (5.74 mm) between JfC (Fillet 3's tube round, surface along x)
+     and JfO (chamfer spline); 79/75 (0.36 mm) between JfC and plane x=5 (JfW). V corners at (5, +-0.279, -44.12).
+   - Live (live/core/fillet29-1207/f29.json, f28.json, FS capture): 4 faces. A = round of 79 (JhG 2.708) runs on past
+     the corner along the plane, bounded by JfC contact up to P_C (7,0.634,-44.544) = the three-face ball's JfC contact
+     (ball centre (7,2.317,-43.463)), by JfO (Jhd) and by crease JhJ with B. B = round of 78 (JhC 8.919) runs to P_C;
+     crease JhJ (5.026,1.141,-42.655)->(5.752,0.519,-43.750)->(7,0.634,-44.544). B's free end on Jhm (JhR).
+   - Ours 45: per side A 2.313, B 8.576 + 2 planes 0.203/0.386 lying ON live's crease (= our cut planes: B "whole" to
+     centre-0.1r + V wedge; A cut by JfO's leaned tangent plane), + 2 Fillet 3 slivers 0.021 at the free ends
+     ("ball concave: free end ... kept behind face 23"; live trims Fillet 3's face at x 0.704 instead).
+   - Probe (uncommitted, core-pl): blend_section tests::ball_probe (NOSHAPE_BALL_PROBE=fild/fillet-1.brep, EDGES
+     75,76,78,79, R 0.002) + temp env switches in ball_tools' V-corner code (NOSHAPE_V_NOCUT/NOWEDGE/FACECUT/FRONT/
+     AEND=<x r>/BEND=<x r>); run core-scratch/fil/probev.sh via rb.sh vibex8. Reproduces ours (47 faces with slivers).
+     Tried: NOCUT -> A's run-on cap exposed (0.93 plane); JfO face cut: A never crosses JfO; AEND 0/+-0.1 with BEND
+     0.1/0/-0.05/-0.1: always a 0.2-0.9 plane left or slivers. Not yet found. NEXT: dump the tools (probe writes
+     fillet-1.brep.tool<i>.brep, made.brep) and look at which tool face each plane is; likely B must reach P_C exactly
+     AND A be cut by B's own blend surface (A minus outside-of-B past the crease), not by a plane. Remove the env
+     switches and the DIST trace in crates/kernel/src/props.rs (temp backtrace for Fillet 3's 133 min_distance calls)
+     before any commit.
+   - Then: impeller Fillet 3 1330/100 (min_distance x133 1.0 s, bounding_box x192, op_split x12 0.45 s; perf dwarf
+     failed, use NOSHAPE_DIST_TRACE run of core-scratch/fil/f3perf.sh-like rollback), Chamfer
      Stevenrohr Halterung 142/15, knifehandle Fillet 3 365/11.
  FILLET-DRAG-221 (qa TICKETS 4f42145c62, P2, queued after the fillet speed work): live behaviours "Depth batch 221":
    a drag from the edge point grabs the Fillet handle; Conic drives nonCircularRadius (5 mm -> 0.024 mm for 3 mm out).
