@@ -1234,10 +1234,12 @@ impl PartStudioView {
             ViewportEvent::ToolDown { position, .. } => {
                 let a0 = angle_at(self, *position, cx).map_or(h.angle, |raw| h.angle + (raw - h.angle + pi).rem_euclid(tau) - pi);
                 self.manip_drag = Some(ManipDrag { grab_offset: a0, which, delta: a0 - h.angle, typed: false });
+                self.ui.arrow_press = Some(*position);
                 true
             }
             ViewportEvent::ToolDrag { position, .. } => {
                 let Some(md) = self.manip_drag else { return false };
+                self.ui.arrow_press = None;
                 let Some(raw) = angle_at(self, *position, cx) else { return true };
                 let a = md.grab_offset + (raw - md.grab_offset + pi).rem_euclid(tau) - pi;
                 self.manip_drag = Some(ManipDrag { grab_offset: a, ..md });

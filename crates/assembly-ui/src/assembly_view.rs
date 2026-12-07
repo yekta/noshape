@@ -6388,6 +6388,7 @@ impl AssemblyView {
                     .child(
                         div()
                             .id("mate-hud-solve")
+                            .map(|d| crate::ui_script::mark(d, || "button:Solve full assembly".into()))
                             .h(px(28.))
                             .px(px(7.))
                             .flex()
@@ -6407,6 +6408,7 @@ impl AssemblyView {
                     .child(
                         div()
                             .id("mate-hud-ok")
+                            .map(|d| crate::ui_script::mark(d, || "button:Commit current mate and start a new mate".into()))
                             .size(px(28.))
                             .flex()
                             .items_center()

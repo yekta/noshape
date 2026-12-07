@@ -746,6 +746,36 @@ fn a_circle_pastes_into_another_sketch_under_the_pointer(cx: &mut TestAppContext
     assert_eq!(constraints, 0, "no constraint added");
 }
 
+/// Live sh419-edit-plane-top-face s11: in the sketch, its plane field clicked, then another plane picked: the field
+/// takes it and lets go (defocusFilledSketchPlaneQLV), after the sketch moves to the new plane too.
+#[gpui::test]
+fn a_plane_picked_into_the_shown_sketch_plane_field_lets_it_go(cx: &mut TestAppContext) {
+    let (window, view) = part_studio(cx, "sk-plane-repick-go");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![Reference::Plane(DatumPlane::Top)];
+            v.start_feature("sketch", w, cx);
+        });
+    })
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_some());
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Sketch dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, _| {
+        d.user_focus_query("sketchPlane");
+        d.plane_shows_focus = true;
+    }));
+    let field = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| {
+        let st = dialog.read(cx).ui_state(w, cx);
+        st["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Sketch plane").map(|f| (f["items"].clone(), f["active"].clone())).unwrap()
+    }).unwrap();
+    assert_eq!(field(cx), (serde_json::json!(["Top plane"]), serde_json::json!(true)));
+    cx.update(|cx| dialog.update(cx, |d, cx| d.add_pick(Reference::Plane(DatumPlane::Front), cx)));
+    assert_eq!(field(cx), (serde_json::json!(["Front plane"]), serde_json::json!(false)), "at the pick");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    assert_eq!(field(cx), (serde_json::json!(["Front plane"]), serde_json::json!(false)), "once the sketch is on Front");
+}
+
 /// Live 1853: a sketch started with no plane, Top then picked: picking the
 /// plane is an undo step (Undo on), and Undo past the line un-picks it (the
 /// plane field empty again, out of the sketch editor).

@@ -2542,10 +2542,14 @@ impl PartStudioView {
         // Onshape. An open feature dialog takes it (Enter, Esc, Tab stay its
         // own, as the assembly's mate dialog). Sketch mode does this itself
         // (pressed dimension labels keep their field).
-        // (Not a press on Transform's triad: the focus stays where it was, live's dropdown keeps its blue underline,
-        // manip-feel-1122 tr-release-focus; qa FEEL-TRIAD-RELEASE-FOCUS.)
+        // (Not a press on Transform's triad or another manipulator: the focus stays where it was, live's dropdown keeps
+        // its blue underline, manip-feel-1122 tr-release-focus; qa FEEL-TRIAD-RELEASE-FOCUS; a chamfer's or a mate
+        // connector's handle dragged and released, live ch224-angle-drag s21, mc232-drag-x s15.)
+        // A plain click on a handle (no drag) does take it, at the release (live walk6-4c fillet-arrow-click).
         let on_triad = matches!(ev, ViewportEvent::ToolDown { position, .. } if self.current_triad(cx).is_some_and(|t| self.triad_handle_at(&t, *position, cx).is_some()));
-        let press = !on_triad && matches!(ev, ViewportEvent::Click { .. } | ViewportEvent::ContextMenu { .. } | ViewportEvent::ToolDown { .. } | ViewportEvent::BoxSelect { .. });
+        let on_manip = matches!(ev, ViewportEvent::ToolDown { position, .. } if !on_triad && self.sketch.is_none() && self.edit.is_some() && self.viewport.read(cx).manipulator_index_at(*position).is_some());
+        let manip_click = matches!(ev, ViewportEvent::ToolUp { .. }) && self.sketch.is_none() && self.manip_drag.is_some() && self.ui.arrow_press.is_some() && self.current_triad(cx).is_none();
+        let press = (!on_triad && !on_manip && matches!(ev, ViewportEvent::Click { .. } | ViewportEvent::ContextMenu { .. } | ViewportEvent::ToolDown { .. } | ViewportEvent::BoxSelect { .. })) || manip_click;
         if matches!(ev, ViewportEvent::Click { .. }) {
             noshape_render::perf::arm_frame_milestone(noshape_render::perf::CLICK_DRAWN);
         }
@@ -8308,7 +8312,7 @@ pub fn kind_matches(kind: PickKind, r: &Reference, f: QueryFilter) -> bool {
     // A field of sketch points or mate connectors (Hole locations) takes
     // explicit mate connectors only: a face or a part vertex is neither
     // highlighted nor added (live "qa4 round 5 s1 follow-up 2" (1)).
-    let point_field = matches!(kind, PickKind::Face | PickKind::Vertex) && f.intersects(QueryFilter::SKETCH_POINT);
+    let point_field = matches!(kind, PickKind::Face | PickKind::Vertex | PickKind::Origin) && f.intersects(QueryFilter::SKETCH_POINT);
     let f = if point_field { QueryFilter(f.0 & !QueryFilter::MATE_CONNECTOR.0) } else { f };
     // An axis field (lines, cylinders, mate connectors: Revolve's axis) takes
     // no point as an implicit mate connector (REVOLVE-AXIS-VERTEX; revolve.fs).
@@ -8326,7 +8330,8 @@ pub fn kind_matches(kind: PickKind, r: &Reference, f: QueryFilter) -> bool {
         // A part vertex isn't a sketch point (Hole locations take neither it nor a face).
         PickKind::Vertex => want(QueryFilter(QueryFilter::POINT_LIKE.0 & !QueryFilter::SKETCH_POINT.0)),
         PickKind::Plane => want(QueryFilter::PLANE),
-        PickKind::Origin => want(QueryFilter::POINT_LIKE),
+        // Nor is the origin (live hole452-box-corner-vertex-ok s8: Hole locations take nothing from it).
+        PickKind::Origin => want(QueryFilter(QueryFilter::POINT_LIKE.0 & !QueryFilter::SKETCH_POINT.0)),
         PickKind::SketchCurve => want(QueryFilter::SKETCH_EDGE),
         PickKind::SketchPoint => want(QueryFilter::SKETCH_POINT) || want(QueryFilter::POINT_LIKE),
         PickKind::SketchRegion => want(QueryFilter::SKETCH_REGION),
@@ -9685,6 +9690,19 @@ mod default_row_tests {
         }
         assert!(kind_matches(PickKind::SketchCurve, &r, field("helix", "edge")));
         assert!(!kind_matches(PickKind::Edge, &r, QueryFilter::SKETCH_EDGE));
+    }
+
+    /// Live hole452-box-corner-vertex-ok s8: Hole's sketch points field takes nothing from the origin (nor a part
+    /// vertex); a field of vertices or mate connectors still does.
+    #[test]
+    fn the_origin_is_no_sketch_point() {
+        let field = |ty: &str, id: &str| match noshape_model::features::get(ty).and_then(|t| t.params.iter().find(|p| p.id == id)).map(|p| &p.kind) {
+            Some(noshape_model::params::ParamKind::Query { filter, .. }) => *filter,
+            _ => panic!("{ty}.{id} is not a query field"),
+        };
+        assert!(!kind_matches(PickKind::Origin, &Reference::Origin, field("hole", "locations")));
+        assert!(kind_matches(PickKind::Origin, &Reference::Origin, QueryFilter::VERTEX | QueryFilter::SKETCH_POINT));
+        assert!(kind_matches(PickKind::Origin, &Reference::Origin, QueryFilter::MATE_CONNECTOR));
     }
 }
 
