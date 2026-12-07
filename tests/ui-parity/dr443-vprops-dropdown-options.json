@@ -1,0 +1,72 @@
+{
+ "name": "dr443-vprops-dropdown-options",
+ "about": "block-drawing (40 x 30 x 10 block; Top, Front, Right, Isometric at 1:1, ANSI A inch sheet): Front's View properties\u2026: the option lists of every dropdown (Tangent edges 'Solid', View render mode 'Best performance', View simplification 'Auto', ...), read from the selects; then Cancel. Live: Front's View properties panel holds nine native selects, top to bottom. View orientation: Front, options Top, Left, Right, Front, Back, Bottom, Isometric. Two empty selects with no options follow (the Scale rows). Tangent edges: Solid, options Hidden, Solid, Phantom. View render mode: Best performance, options Best performance, Best quality. View simplification: Auto, options None, Absolute, Ratio to studio, Ratio to part, Auto. Then one more empty select, and two selects reading Unassigned whose only option is Unassigned. These are the same options vp136 recorded. Opening the selects leaves the panel open.",
+ "area": "drawing",
+ "source": "live: drawings part 2, batch 443, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "view": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "View properties..."
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "panel"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "cancelled"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
