@@ -2046,8 +2046,9 @@ impl SketchEditor {
             self.set_tool(Tool::Select);
             return true;
         }
-        // Live (ui-parity sketch-chamfer-tool): the corner a fillet / chamfer previews doesn't stay selected.
-        if matches!(self.tool, Tool::Fillet | Tool::Chamfer) && self.pending_corner.take().is_some() {
+        // Live (ui-parity sketch-chamfer-tool): the corner a fillet / chamfer previews doesn't stay selected, red or
+        // not (live fl458-arrow-drag-out s37).
+        if matches!(self.tool, Tool::Fillet | Tool::Chamfer) && (self.pending_corner.take().is_some() | self.invalid_corner.take().is_some()) {
             self.pending_corners.clear();
             self.selection.clear();
             self.set_tool(Tool::Select);
@@ -15359,7 +15360,7 @@ mod tests {
     }
 
     /// Live fl458-arrow-drag-out: the arrow pressed and dragged past the short side, then released, says nothing and
-    /// makes nothing.
+    /// makes nothing; Escape leaves nothing selected.
     #[test]
     fn the_fillet_arrow_dragged_past_the_side_and_released_says_nothing() {
         let (mut ed, mut d) = editor(Tool::Fillet);
@@ -15380,6 +15381,9 @@ mod tests {
         ed.tool_up(&mut d, to);
         assert_eq!(ed.toast, None);
         assert_eq!(count(&d, EntityKind::Arc), 0);
+        // Escape ends the tool and the red corner doesn't stay selected (s37).
+        assert!(ed.cancel());
+        assert!(ed.selection.is_empty(), "{:?}", ed.selection);
     }
 
     /// Live (c): a fillet using a whole leg types smaller; the leg grows back.
