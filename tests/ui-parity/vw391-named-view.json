@@ -1,6 +1,6 @@
 {
  "name": "vw391-named-view",
- "about": "block (40x30x10): Shift+V (Named views): the panel; type 'nv1' in New view name and Enter; right-drag rotate; pick nv1 in the 'Select a view' list: the camera returns?. Live: Shift+V opens Named views. Typing 'nv1' plus Enter adds it. After a right-drag rotate (150\u00d760 px, 90.15\u00b0), picking nv1 in the list puts the camera back exactly at (-0.433,0.75,-0.5).",
+ "about": "block (40x30x10): Shift+V (Named views): the panel; type 'nv1' in New view name and Enter; right-drag rotate; pick nv1 in the 'Select a view' list: the camera returns?. Live: Shift+V opens Named views. Typing 'nv1' plus Enter adds it. After a right-drag rotate (150\u00d760 px, 90.15\u00b0), picking nv1 in the list puts the camera back exactly at (-0.433,0.75,-0.5). | retake 12-07 (psui 05:22): the right drag held still 300 ms before release",
  "area": "view",
  "source": "live: view navigation, batch 391, 2026-12-06",
  "start": "block",
@@ -72,10 +72,13 @@
     "empty": true
    },
    "to": {
-    "rel_px": [
-     150,
-     60
-    ]
+    "path_px": [
+     [
+      150,
+      60
+     ]
+    ],
+    "pause_ms": 300
    },
    "button": "right"
   },
