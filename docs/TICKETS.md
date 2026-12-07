@@ -112,6 +112,7 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
   / empty, lf360-sketch-row s6 "Faces of Sketch 2"/"Face of Sketch 2"; mc232-preselect s3 focus "Origin entity"/"Select owner
   entity"; mc232-undo-in-dialog s9 undo true/false; rt402-target-100, -120 s19 "100.001 mm"/"100 mm", "120.003"/"120" (as
   routing-target-1206); es233-loft3-click-3 s43 the dialog).
+  qa 12-07 16:0x (green 5eb37e69, core 7a44fa15 + 4b8c8501, suites/uipv-fe223-1207, uipv-bo229s-1207): verified (match): mi228-vertex-plane, lf360-preselect, -sketch-row, mc232-preselect, -undo-in-dialog, lp226-flip, bo229-subtract-same. Unchanged: pl230-drag-from-face, -drag-through s15 title ok/error while the drag is held; sh225-drag-escape s11, -drag-thickness s12 Shell faces 1/2 while held. mc232-face-twice/-face-then-vertex, cp227/rv223-axis-twice wait for ddfaf8cb (qa-v-ax227).
 - [ ] P2 **SKETCH-399-415 (skasm)** (om400-circle-near-shots, -circle-on-line s29, om403-circle-drag-near s22, -circle-near-esc s31,
   -circle-near-x30 s29, om399-mirror-across2 s37: entity 0/1 live "line", ours "circle" (entity order or a missed line);
   om400-circle-noline s19 constraints 0/1; om403-circle-line-later s39 constraint 0 VERTICAL/COINCIDENT; cp415-line-to-sketch2 s30
