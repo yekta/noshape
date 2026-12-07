@@ -2924,6 +2924,29 @@ mod state_tests {
         let r = sk.solve();
         assert_eq!((r.state(line), r.state(end), r.state(guide)), (Some(ConstraintState::UnderConstrained), Some(ConstraintState::UnderConstrained), Some(ConstraintState::FullyConstrained)));
     }
+
+    /// User 12-07 (their agent, via MCP): a slot's Ø typed over its 20 left the sketch fully defined, the centerline's
+    /// length still free. The slot keeps the centerline's freedom whatever its width (live: Ø, 4 tangent, 3 offset).
+    #[test]
+    fn a_slots_new_width_keeps_its_centerlines_freedom() {
+        for fix in [false, true] {
+            let mut sk = Sketch::new();
+            let line = sk.add_line(DVec2::ZERO, DVec2::new(0.04, 0.0));
+            let (start, _) = sk.endpoints(line).unwrap();
+            if fix {
+                sk.add_constraint(ConstraintKind::Fix { entity: start }).unwrap();
+            }
+            sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+            let slot = sk.slot_around(line, 0.02).unwrap();
+            let dia = sk.add_constraint(ConstraintKind::Diameter { curve: slot.curves[1], value: 0.02 }).unwrap();
+            let want = Some(if fix { 1 } else { 3 });
+            assert_eq!(sk.solve().dof, want, "fix {fix}");
+            sk.set_dimension_value(dia, 0.01).unwrap();
+            let r = sk.solve_with(&sk.dimension_edit_options(dia));
+            assert!(r.is_solved(), "fix {fix}: {:?}", r.status);
+            assert_eq!(r.dof, want, "fix {fix}");
+        }
+    }
 }
 
 #[cfg(test)]

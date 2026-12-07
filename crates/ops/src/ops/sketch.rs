@@ -39,7 +39,7 @@ const DRAW_TOOLS: [(&str, Tool, &str); 19] = [
     ("spline", Tool::Spline, "Fit spline through the clicked points (2 or more)."),
     ("bezier", Tool::Bezier, "Bezier through control points."),
     ("conic", Tool::Conic, "[start, end, control]."),
-    ("slot", Tool::Slot, "Click on an existing line/arc (its centerline), then a point setting the width."),
+    ("slot", Tool::Slot, "[a point on an existing line/arc (its centerline)]: a slot around it, Ø20 mm wide (live: the pointer doesn't set the width; a further click only commits it); `width` sets its Ø dimension."),
     ("inscribed_polygon", Tool::Polygon, "[center, the middle of an edge] (the construction circle touches the edges); `sides` sets the number of sides (default 6)."),
     ("circumscribed_polygon", Tool::CircumPolygon, "[center, vertex] (the construction circle goes through the vertices); `sides` as above."),
     ("ellipse", Tool::Ellipse, "[center, major axis end, point setting the minor radius]."),
@@ -99,10 +99,11 @@ pub fn ops() -> Vec<Op> {
                 req("sketch", s(), "Sketch feature id or name."),
                 opt("tool", json!({ "type": "string", "enum": DRAW_TOOLS.iter().map(|t| t.0).collect::<Vec<_>>() }), "Drawing tool (required without `shapes`)."),
                 opt("points", json!({ "type": "array", "items": click_point.clone() }), "The clicks, in order: [[x, y], ...] in sketch coordinates, or [[x, y, z], ...] model positions (required without `shapes`)."),
-                opt("shapes", json!({ "type": "array", "items": { "type": "object", "properties": { "tool": { "type": "string", "enum": DRAW_TOOLS.iter().map(|t| t.0).collect::<Vec<_>>() }, "points": { "type": "array", "items": click_point.clone() }, "sides": { "type": "integer", "minimum": 3, "maximum": 1000 }, "rho": { "type": "number" }, "construction": { "type": "boolean" }, "tangent_arc_switch": { "type": "array", "items": { "type": "integer" } }, "apart": { "type": "array", "items": { "type": "integer" } }, "start_derivative": click_point.clone(), "end_derivative": click_point.clone(), "degree": { "type": "integer", "minimum": 1 }, "knots": { "type": "array", "items": { "type": "number" } }, "weights": { "type": "array", "items": { "type": "number" } }, "direction": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "clockwise": { "type": "boolean" } }, "required": ["tool", "points"] } }), "Many shapes in one edit, each drawn exactly as its own call would (instead of tool / points / sides / construction). Much faster for many shapes. A line's `direction` [x, y] with its two clicks at one point: a line a sketch fillet consumed, which keeps that direction. `clockwise`: its circles and arcs stored clockwise, as Onshape stores a mirror copy (their edges run clockwise; the geometry is the same)."),
+                opt("shapes", json!({ "type": "array", "items": { "type": "object", "properties": { "tool": { "type": "string", "enum": DRAW_TOOLS.iter().map(|t| t.0).collect::<Vec<_>>() }, "points": { "type": "array", "items": click_point.clone() }, "sides": { "type": "integer", "minimum": 3, "maximum": 1000 }, "rho": { "type": "number" }, "width": { "type": ["string", "number"] }, "construction": { "type": "boolean" }, "tangent_arc_switch": { "type": "array", "items": { "type": "integer" } }, "apart": { "type": "array", "items": { "type": "integer" } }, "start_derivative": click_point.clone(), "end_derivative": click_point.clone(), "degree": { "type": "integer", "minimum": 1 }, "knots": { "type": "array", "items": { "type": "number" } }, "weights": { "type": "array", "items": { "type": "number" } }, "direction": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "clockwise": { "type": "boolean" } }, "required": ["tool", "points"] } }), "Many shapes in one edit, each drawn exactly as its own call would (instead of tool / points / sides / construction). Much faster for many shapes. A line's `direction` [x, y] with its two clicks at one point: a line a sketch fillet consumed, which keeps that direction. `clockwise`: its circles and arcs stored clockwise, as Onshape stores a mirror copy (their edges run clockwise; the geometry is the same)."),
                 opt("construction", json!({ "type": "boolean" }), "Make the new geometry construction geometry."),
                 opt("sides", json!({ "type": "integer", "minimum": 3, "maximum": 1000 }), "Polygon sides."),
                 opt("rho", json!({ "type": "number" }), "A conic's ρ (0 < ρ < 1; default 0.5), as typed in its box while drawing: its Rho dimension."),
+                opt("width", json!({ "type": ["string", "number"] }), "A slot's width (e.g. \"10 mm\", an expression kept as typed): the value of its Ø dimension, as typed into it after drawing (default Ø20 mm)."),
                 opt("start_derivative", click_point.clone(), "spline: the open spline's derivative at its start, [x, y] (per unit of its 0–1 parameter, as Onshape stores `startDerivative`; its end handle placed for it). With `end_derivative`."),
                 opt("end_derivative", click_point.clone(), "spline: the derivative at its end (Onshape's `endDerivative`). With `start_derivative`."),
                 opt("degree", json!({ "type": "integer", "minimum": 1 }), "bezier: a B-spline of this degree on those control points (any number of them; Onshape's stored B-splines, a Use's or an offset's) instead of the tool's one span. With `knots`."),
@@ -731,6 +732,7 @@ pub(super) fn click(ed: &mut SketchEditor, data: &mut SketchData, p: DVec2) {
 fn draw(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
     let units = od.doc().settings.units;
+    let vars = variables_at(od, tab)?;
     let mut t = target(od, tab, a)?;
     let before: Vec<EntityId> = t.data.sketch.entities().map(|e| e.id).collect();
     match a.opt_array("shapes")? {
@@ -762,6 +764,9 @@ fn draw(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 let clockwise = obj.get("clockwise").map(|v| v.as_bool().ok_or_else(|| OpError::param(&format!("{p}clockwise"), "true or false"))).transpose()?.unwrap_or(false);
                 let last = t.data.sketch.entities().map(|e| e.id).max();
                 draw_shape(&mut t, &units, &p, tool, points, (sides, rho), construction, (&switches, &apart), ends, knots, direction)?;
+                if let Some(w) = obj.get("width").filter(|v| !v.is_null()) {
+                    slot_width(&mut t, &units, &vars, tool, w, &format!("{p}width"), last)?;
+                }
                 if clockwise {
                     let made: Vec<_> = t.data.sketch.entities().map(|e| e.id).filter(|id| Some(*id) > last).collect();
                     for id in made {
@@ -777,12 +782,33 @@ fn draw(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let knots = knot_args(a.get("degree"), a.get("knots"), a.get("weights"), "")?;
             let apart = switch_list(a.get("apart"), "apart")?;
             let rho = a.get("rho").filter(|v| !v.is_null()).map(|v| v.as_f64().ok_or_else(|| OpError::param("rho", "a number between 0 and 1"))).transpose()?;
+            let last = t.data.sketch.entities().map(|e| e.id).max();
             draw_shape(&mut t, &units, "", tool, points, (a.opt_u64("sides")?, rho), a.bool_or("construction", false)?, (&switches, &apart), ends, knots, None)?;
+            if let Some(w) = a.get("width").filter(|v| !v.is_null()) {
+                slot_width(&mut t, &units, &vars, tool, w, "width", last)?;
+            }
         }
     }
     let (id, tab) = (t.id, t.tab);
     commit(od, t)?;
     Ok(sketch_state(od, tab, id, Some(&before))?.into())
+}
+
+/// A drawn slot's width typed into its Ø dimension (live: the slot comes at the tool's Ø20; its value is edited after).
+fn slot_width(t: &mut SketchTarget, units: &UnitPrefs, vars: &std::collections::BTreeMap<String, noshape_units::Quantity>, tool: &str, v: &Value, param: &str, since: Option<EntityId>) -> Result<(), OpError> {
+    if tool != "slot" {
+        return Err(OpError::param(param, "the slot tool's"));
+    }
+    let text = value_text(v)?;
+    let cid = t
+        .data
+        .sketch
+        .constraints()
+        .find(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Diameter { curve, .. } if Some(curve) > since))
+        .map(|c| c.id)
+        .ok_or_else(|| OpError::param(param, "the slot has no width dimension"))?;
+    let mut ed = editor(t);
+    ed.apply_dimension(&mut t.data, cid, &text, units, vars).map_err(|m| OpError::param(param, &m))
 }
 
 /// A B-spline's `degree` and `knots` (both or neither) and its `weights`.
@@ -918,6 +944,9 @@ fn draw_shape(t: &mut SketchTarget, units: &UnitPrefs, p: &str, name: &str, poin
         click(&mut ed, &mut t.data, *c);
     }
     // Commit what the tool still holds (spline, slot, polygon), then leave it.
+    if ed.slot_pending() {
+        ed.commit_slot(&mut t.data);
+    }
     let _ = ed.escape_commit(&mut t.data);
     if ed.polygon_sides_pending() {
         ed.finish_polygon(&mut t.data);

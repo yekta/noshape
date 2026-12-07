@@ -1538,7 +1538,7 @@ Runs the sketch editor's drawing tool on the clicks you give, exactly as clickin
 - spline: Fit spline through the clicked points (2 or more).
 - bezier: Bezier through control points.
 - conic: [start, end, control].
-- slot: Click on an existing line/arc (its centerline), then a point setting the width.
+- slot: [a point on an existing line/arc (its centerline)]: a slot around it, Ø20 mm wide (live: the pointer doesn't set the width; a further click only commits it); `width` sets its Ø dimension.
 - inscribed_polygon: [center, the middle of an edge] (the construction circle touches the edges); `sides` sets the number of sides (default 6).
 - circumscribed_polygon: [center, vertex] (the construction circle goes through the vertices); `sides` as above.
 - ellipse: [center, major axis end, point setting the minor radius].
@@ -1564,6 +1564,7 @@ Examples:
 | `construction` | boolean |  | Make the new geometry construction geometry. |
 | `sides` | integer |  | Polygon sides. |
 | `rho` | number |  | A conic's ρ (0 < ρ < 1; default 0.5), as typed in its box while drawing: its Rho dimension. |
+| `width` | string or number |  | A slot's width (e.g. "10 mm", an expression kept as typed): the value of its Ø dimension, as typed into it after drawing (default Ø20 mm). |
 | `start_derivative` | array of number or string |  | spline: the open spline's derivative at its start, [x, y] (per unit of its 0–1 parameter, as Onshape stores `startDerivative`; its end handle placed for it). With `end_derivative`. |
 | `end_derivative` | array of number or string |  | spline: the derivative at its end (Onshape's `endDerivative`). With `start_derivative`. |
 | `degree` | integer |  | bezier: a B-spline of this degree on those control points (any number of them; Onshape's stored B-splines, a Use's or an offset's) instead of the tool's one span. With `knots`. |

@@ -1717,7 +1717,17 @@ impl<'a, L: Lookup> Builder<'a, L> {
         match (self.kind(curve)?, self.kind(master)?) {
             (EntityKind::Line, EntityKind::Line) => {
                 let (lc, lm) = (self.line(curve)?, self.line(master)?);
-                for p in [[lc[0], lc[1]], [lc[2], lc[3]]] {
+                // A slot side's end on the end cap, centred on the centerline's end: the cap's tangency holds it at
+                // the radius and its row is zero there; noise made it a constraint (a typed Ø left the slot defined).
+                let on_cap = |b: &Self, p: EntityId| {
+                    let (Some((s, e)), Some(c), Some((ms, me))) = (b.sk.endpoints(reference), b.sk.entity(reference).and_then(|r| r.center()), b.sk.endpoints(master)) else { return false };
+                    (b.lk.same(p, s) || b.lk.same(p, e)) && (b.lk.same(c, ms) || b.lk.same(c, me))
+                };
+                let ends = self.sk.endpoints(curve);
+                for (p, end) in [([lc[0], lc[1]], ends.map(|e| e.0)), ([lc[2], lc[3]], ends.map(|e| e.1))] {
+                    if end.is_some_and(|q| on_cap(self, q)) {
+                        continue;
+                    }
                     self.lin(Lin::new().pld(side, p, lm).rad(-1.0, &d));
                 }
                 Ok(())

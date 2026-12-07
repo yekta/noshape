@@ -13177,3 +13177,28 @@ fn sketch_offset_keeps_its_distance_expression() {
     // Live REST (psb 10-24): the copy's ends are free, so one line from the Origin and its copy have 3 degrees of freedom.
     assert_eq!((st["status"].clone(), st["dof"].clone()), (json!("under defined"), json!(3)), "{st}");
 }
+
+/// Live's slot comes Ø20 at the pick (the pointer doesn't set its width); `width` types into its Ø dimension, and the
+/// slot is never over defined (P0: an agent's second click didn't set the width, its own width dimension conflicted).
+#[test]
+fn sketch_slot_width_sets_its_diameter() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "slot_width.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[0, 0], [40, 0]] }));
+    let s = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "slot", "points": [[20, 0]], "width": "2 * 5 mm" }));
+    assert!(created(&s, "line").iter().any(|l| near(&l["start"], 0.0, 5.0) || near(&l["end"], 0.0, 5.0)), "a side 5 mm off the centreline: {s}");
+    let st = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+    let dia: Vec<&Value> = st["constraints"].as_array().unwrap().iter().filter(|c| c["type"] == "Diameter").collect();
+    assert_eq!(dia.len(), 1, "{st}");
+    assert_eq!((dia[0]["value"].clone(), dia[0]["expression"].clone()), (json!("Ø10"), json!("2 * 5 mm")), "{st}");
+    assert_eq!(st["status"], json!("under defined"), "{st}");
+    // Without `width`: Ø20, not over defined either.
+    let sk2 = call(&mut ctx, "sketch_create", json!({ "plane": "plane:front" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk2, "tool": "line", "points": [[0, 0], [40, 0]] }));
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk2, "tool": "slot", "points": [[20, 0], [20, 5]] }));
+    let st = call(&mut ctx, "sketch_get", json!({ "sketch": sk2 }));
+    let dia: Vec<&Value> = st["constraints"].as_array().unwrap().iter().filter(|c| c["type"] == "Diameter").collect();
+    assert_eq!((dia.len(), dia[0]["value"].clone(), st["status"].clone()), (1, json!("Ø20"), json!("under defined")), "{st}");
+    let e = try_call(&mut ctx, "sketch_draw", json!({ "sketch": sk2, "tool": "line", "points": [[0, 10], [40, 10]], "width": "3 mm" })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("width"), "{e:?}");
+}
