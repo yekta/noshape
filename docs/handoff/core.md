@@ -10,7 +10,12 @@
    display/render/export/appearance/query/drawing/context/analysis). e2e: short_entity_ids_round_trip,
    duplicate_feature_names_are_never_guessed, parts_by_name_wherever_a_part_is_taken. Full ops + clippy green.
    After it lands: rm vibex9 ~/agents/core-mcx and the worktree.
- NEXT: #29 Stevenrohr (below), Fillet 3, fillet speed list.
+ NEXT (lead 12-07 late, after compaction): 1) #29: bound each round's run-on by its THIRD face (half-space solid;
+   see the #29 notes below). 2) Check 37d7699b (fillet crash guard + Enclose 1, core-pl) landed or failed (git log
+   origin/main for its subjects; land.sh --status once, no polling); requeue from core-pl if needed, but core-pl also
+   holds the uncommitted #29 probe switches: commit/requeue ONLY the queued commits (stash the probe diff with a
+   tagged `git stash push -m core-pl-probe` or move it to a patch file first). 3) Impeller Fillet 3. Then the fillet
+   speed list. c8afd801 (user P0s) reported to the user by the lead.
 Queued earlier: 37d7699b (crash guard) carrying 12d887a4 (Enclose 1) and 68a9b7a6 (core-hx) were CHECKING 20:41.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0, 03acccf8, 95cd5180, 5d0457b4, c2c49f04, 4b8c8501a6, 7a44fa1555, 822da028, 2ee50fd54a,
