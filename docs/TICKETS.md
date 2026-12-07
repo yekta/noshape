@@ -19,6 +19,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-07 01:0x: compat 640b74e5 vs 0.4.87 (qa-scratch/compat/640b74e5.txt): user documents SAME, NETSTORE 7/7
+
+- [ ] P1 **SURFACE-PATTERN-TOPOLOGY-640B (bool)** (corpus cf-surface-pattern, last feature Surface Pattern 5): Part 1 faces / edges /
+  vertices: live 131 / 387 / 258 (108150.5 mm³); 0.4.87 and 34549565 129 / 386 / 259 (108172.1); 640b74e5 129 / 382 / 255 (108172.0):
+  4 edges and 4 vertices fewer, further from live. New between 34549565 and 640b74e5; the solid-modelling commits in that range are
+  bool's own sections (20f86bbdc5 extrusion x rational nurbs, e751572700 nurbs x sphere, 1edf4f2c16, 23fb55c3d2) and core's
+  surface work (43344444fb, e4d9f8263b, 4819617b0d, 033d856cb9). Regen 13.8 s (0.4.87) / 15.5 s, under the 2x rule.
+
 ## qa 12-06 21:2x: depth run-2027 (qa-depq, 4 takes on green 9446d6e7c: batches 395/397; suites/uipdepq-1204/run-2027): 1/4 scenarios, 114/157 states
 
 Take, first differing step, live / ours. vw395-unshaded passes.
