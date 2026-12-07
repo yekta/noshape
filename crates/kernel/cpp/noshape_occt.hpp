@@ -870,6 +870,7 @@ ProjPoint                face_project_point_near(const OcShape& face, P3 p, doub
 bool                     face_contains_point(const OcShape& face, P3 p, double tol);
 bool                     face_contains_uv(const OcShape& face, double u, double v, double tol);
 rust::Vec<double>        face_uv_bounds(const OcShape& face);
+std::unique_ptr<OcShape> face_iso_edge(const OcShape& face, bool along_u, double at, double a, double b);
 rust::Vec<double>        face_frames_at_uvs(const OcShape& face, rust::Slice<const double> uvs);
 rust::Vec<double>        face_d2_at_uvs(const OcShape& face, rust::Slice<const double> uvs);
 P3    edge_point_at(const OcShape& edge, double t);

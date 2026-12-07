@@ -1015,24 +1015,28 @@ fn isoparametric_curves_leave_out_closed_boundary_ones_as_live() {
             p.set("nCurves", expr(n));
         });
         let r = s.ok();
-        let mut wires: Vec<(f64, DVec3)> = r
+        let mut wires: Vec<(f64, DVec3, bool)> = r
             .context
             .bodies
             .iter()
             .filter(|b| b.kind == noshape_model::display::BodyKind::Wire)
-            .map(|b| (b.shape.edges().iter().map(|e| e.length().unwrap()).sum::<f64>() * 1e3, b.shape.bounding_box(false).unwrap().center() * 1e3))
+            .map(|b| {
+                let edges = b.shape.edges();
+                let circles = edges.iter().all(|e| matches!(e.edge_curve(), Ok(noshape_kernel::Curve::Circle { .. })));
+                (edges.iter().map(|e| e.length().unwrap()).sum::<f64>() * 1e3, b.shape.bounding_box(false).unwrap().center() * 1e3, circles)
+            })
             .collect();
         wires.sort_by(|a, b| a.0.total_cmp(&b.0));
         (wires, s.last_status().0)
     };
     let (cyl, status) = run(&|sk| sk.add_line(DVec2::new(mm(10.0), 0.0), DVec2::new(mm(10.0), mm(20.0))).0, "V_DIRECTION", "3");
-    assert!(cyl.len() == 1 && (cyl[0].0 - 62.8319).abs() < 1e-3 && (cyl[0].1.z - 10.0).abs() < 1e-6, "cylinder {cyl:?}, live one 62.8319 mm circle at z 10");
+    assert!(cyl.len() == 1 && (cyl[0].0 - 62.8319).abs() < 1e-3 && (cyl[0].1.z - 10.0).abs() < 1e-6 && cyl[0].2, "cylinder {cyl:?}, live one 62.8319 mm circle at z 10");
     assert_eq!(status, FeatureStatus::Info);
     let (cone, status) = run(&|sk| sk.add_line(DVec2::new(0.0, mm(20.0)), DVec2::new(mm(10.0), 0.0)).0, "V_DIRECTION", "4");
-    assert!(cone.len() == 2 && (cone[0].0 - 20.944).abs() < 1e-3 && (cone[1].0 - 41.8879).abs() < 1e-3, "cone {cone:?}, live 20.944 and 41.8879 mm");
+    assert!(cone.len() == 2 && (cone[0].0 - 20.944).abs() < 1e-3 && (cone[1].0 - 41.8879).abs() < 1e-3 && cone.iter().all(|w| w.2), "cone {cone:?}, live 20.944 and 41.8879 mm circles");
     assert_eq!(status, FeatureStatus::Info);
     let (torus, status) = run(&|sk| sk.add_circle(DVec2::new(mm(10.0), mm(10.0)), mm(4.0)).0, "U_DIRECTION", "3");
-    assert!(torus.len() == 3 && torus.iter().all(|w| (w.0 - 25.1327).abs() < 1e-3), "torus {torus:?}, live three 25.1327 mm tube circles");
+    assert!(torus.len() == 3 && torus.iter().all(|w| (w.0 - 25.1327).abs() < 1e-3 && w.2), "torus {torus:?}, live three 25.1327 mm tube circles");
     let c: Vec<DVec3> = torus.iter().map(|w| w.1).collect();
     assert!((0..3).all(|i| (c[i] - c[(i + 1) % 3]).length() > 10.0), "torus circles 120° apart: {c:?}");
     assert_eq!(status, FeatureStatus::Ok);

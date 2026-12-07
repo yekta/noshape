@@ -557,6 +557,7 @@ pub(crate) mod ffi {
         fn face_contains_point(face: &OcShape, p: P3, tol: f64) -> Result<bool>;
         fn face_contains_uv(face: &OcShape, u: f64, v: f64, tol: f64) -> Result<bool>;
         fn face_uv_bounds(face: &OcShape) -> Result<Vec<f64>>;
+        fn face_iso_edge(face: &OcShape, along_u: bool, at: f64, a: f64, b: f64) -> Result<UniquePtr<OcShape>>;
         fn face_frames_at_uvs(face: &OcShape, uvs: &[f64]) -> Result<Vec<f64>>;
         fn face_d2_at_uvs(face: &OcShape, uvs: &[f64]) -> Result<Vec<f64>>;
         fn edge_point_at(edge: &OcShape, t: f64) -> Result<P3>;

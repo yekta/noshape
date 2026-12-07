@@ -659,6 +659,43 @@ std::unique_ptr<OcShapeList> isocline_edges(const OcShape& face, P3 dir, double 
       clean.pop_back();
     if (clean.size() < 2)
       return;
+    // A run along one surface parameter (a cylinder's or cone's ruling, a sphere's parallel) is that iso curve, as
+    // live's lines and circles.
+    auto flat = [&](int k) {
+      double lo = clean[0].Coord(k), hi = lo;
+      for (const auto& p : clean)
+        lo = std::min(lo, p.Coord(k)), hi = std::max(hi, p.Coord(k));
+      return hi - lo <= ext * 1e-7;
+    };
+    if (flat(1) != flat(2))
+    {
+      try
+      {
+        const bool along_v = flat(1);
+        const int  k       = along_v ? 2 : 1;
+        double     at = 0;
+        for (const auto& p : clean)
+          at += p.Coord(along_v ? 1 : 2) / (double)clean.size();
+        occ::handle<Geom_Curve> c3 = along_v ? surf->UIso(at) : surf->VIso(at);
+        double a = clean.front().Coord(k), b = clean.back().Coord(k);
+        if (closed)
+          a = c3->FirstParameter(), b = c3->LastParameter();
+        occ::handle<Geom2d_Line> l2 = along_v ? new Geom2d_Line(gp_Pnt2d(at, 0), gp_Dir2d(0, 1))
+                                              : new Geom2d_Line(gp_Pnt2d(0, at), gp_Dir2d(1, 0));
+        const bool rev = a > b;
+        BRepBuilderAPI_MakeEdge me(l2, surf, std::min(a, b), std::max(a, b));
+        if (me.IsDone() && !(closed && !c3->IsClosed()))
+        {
+          TopoDS_Edge e = me.Edge();
+          BRep_Builder().UpdateEdge(e, c3, Precision::Confusion());
+          out->items.push_back(rev ? TopoDS::Edge(e.Reversed()) : e);
+          return;
+        }
+      }
+      catch (const Standard_Failure&)
+      {
+      }
+    }
     occ::handle<Geom2d_Curve> c2;
     try
     {

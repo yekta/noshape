@@ -29,6 +29,7 @@
 #include <BRepLProp_SLProps.hxx>
 #include <BRepLib_FindSurface.hxx>
 #include <BRepTools.hxx>
+#include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRep_Tool.hxx>
 #include <Bnd_Box.hxx>
 #include <GCPnts_AbscissaPoint.hxx>
@@ -1214,6 +1215,24 @@ rust::Vec<double> face_uv_bounds(const OcShape& fs)
   r.push_back(vmin);
   r.push_back(vmax);
   return r;
+}
+
+// An isoline of a face's surface from parameter a to b: constant u when along_u, else constant v; the surface's own
+// curve (a plane's or a cylinder's ruling a line, a cylinder's, cone's or torus's circle a circle).
+std::unique_ptr<OcShape> face_iso_edge(const OcShape& fs, bool along_u, double at, double a, double b)
+{
+  const TopoDS_Face&        f = as_face(fs.shape, "shape");
+  TopLoc_Location           loc;
+  occ::handle<Geom_Surface> s = BRep_Tool::Surface(f, loc);
+  if (s.IsNull())
+    fail_invalid("face has no surface");
+  occ::handle<Geom_Curve> c = along_u ? s->UIso(at) : s->VIso(at);
+  if (!loc.IsIdentity())
+    c = occ::down_cast<Geom_Curve>(c->Transformed(loc.Transformation()));
+  BRepBuilderAPI_MakeEdge me(c, a, b);
+  if (!me.IsDone())
+    fail_invalid("isoparametric curve failed");
+  return wrap(me.Edge());
 }
 
 P3 edge_point_at(const OcShape& es, double t)

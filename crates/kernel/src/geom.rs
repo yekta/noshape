@@ -353,6 +353,12 @@ impl Shape {
         Ok([v[0], v[1], v[2], v[3]])
     }
 
+    /// The face's surface's own isoline from parameter `a` to `b`: constant u `at` when `along_u`, else constant v
+    /// (a line or circle where the surface's is one).
+    pub fn iso_edge(&self, along_u: bool, at: f64, a: f64, b: f64) -> Result<Shape> {
+        Shape::from_res(ffi::face_iso_edge(self.raw(), along_u, at, a, b))
+    }
+
     /// Area of a face / total area of all faces.
     pub fn area(&self) -> Result<f64> {
         ck(ffi::area_fast(self.raw()))

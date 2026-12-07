@@ -1751,10 +1751,9 @@ pub fn isoparametric_curve(ev: &mut EvalCtx) -> FResult<()> {
             if closed && !periodic && (t < 1e-12 || t > 1.0 - 1e-12) {
                 continue;
             }
-            if closed {
-                pts.pop();
-            }
-            let e = k::make_interpolated_spline(&pts, &[], closed)?;
+            // The surface's own isoline (live ip117 / cv-isoparametric: a plane's or cylinder's lines, a cylinder's circles).
+            let (fixed, s0, s1) = if along_u { (u0 + (u1 - u0) * t, v0 + (v1 - v0) * a, v0 + (v1 - v0) * b) } else { (v0 + (v1 - v0) * t, u0 + (u1 - u0) * a, u0 + (u1 - u0) * b) };
+            let e = face.iso_edge(along_u, fixed, s0, s1)?;
             wires.push(k::make_wire(&[e])?);
             made = true;
         }

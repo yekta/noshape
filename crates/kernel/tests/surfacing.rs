@@ -108,6 +108,7 @@ fn isocline_on_sphere_and_split() {
     let expected = 2.0 * PI * 10.0 * 30f64.to_radians().cos();
     assert!((total - expected).abs() < 1e-3 * expected, "isocline length {total} vs {expected}");
     for e in &curves {
+        assert!(matches!(e.edge_curve(), Ok(Curve::Circle { .. })), "a parallel is a circle, as live");
         for t in [0.1, 0.5, 0.9] {
             let info = e.edge_info().unwrap();
             let p = e.point_at(info.first_param + (info.last_param - info.first_param) * t).unwrap();
@@ -134,6 +135,7 @@ fn isocline_on_drafted_box_side() {
     let c = isocline_curves(&side, DVec3::X, 30f64.to_radians(), false).unwrap();
     assert_eq!(c.len(), 2, "two vertical lines");
     for e in &c {
+        assert!(matches!(e.edge_curve(), Ok(Curve::Line { .. })), "a ruling is a line, as live");
         assert!((e.length().unwrap() - 10.0).abs() < 1e-5);
         let (a, _) = e.endpoints().unwrap();
         assert!((a.x - 2.5).abs() < 1e-5, "{a:?}");
