@@ -106,8 +106,10 @@ Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already 
   sketch regions to extrude"; hs437-multi-sel-fillet s3 selection 1/0.
 - [ ] P2 **VARIABLES-418 (psui)**: vs418-angle-in-length-field s22 "#ang 30 deg"/"#ang 30°"; -length-given-number s6 value "(#count * 10) mm"/
   "#count * 10"; -number-given-length s5 completion "mm"/"max("; -value-mixed-expression s6 "65.4 mm"/"2.575 in".
-- [ ] P2 **DEPTH-0750-SKETCH-DRAWING (skasm)**: cp415-two-lines-coincident s41 point x 27.58/35.10; drw431-dim-edge-frame s6 annotations 0/1,
-  -dim-frame-edge s6 selection 0/1, -dim-vertex-frame s3 selection 1/0.
+- [ ] P2 **DEPTH-0750-SKETCH-DRAWING (skasm)**: 12-07 21:29 rerun on green a94b2a83 (2725d2c27d, f562970d09): cp415-two-lines-coincident,
+  drw431-dim-edge-frame and -dim-vertex-frame VERIFIED. Left: drw431-dim-frame-edge s10 annotations live 0 / ours 1 (steps 8-9 skipped as
+  live's defect; at s10 live still lists none). Was: cp415 s41 point x 27.58/35.10; edge-frame s6 annotations 0/1, frame-edge s6 selection 0/1,
+  vertex-frame s3 selection 1/0.
 - [ ] P2 **HELIX-439 (core)**: rh439-helix-circle-edge s4 Helix on a circle edge: title ok/error.
 
 ## qa 12-07 07:3x: depth run-2148 (qa-depq, 323 takes on green 960416060: the 189 recovered recordings + batches 399-416; suites/uipdepq-1204/run-2148): 201/323 scenarios, 6401/7467 states
