@@ -7098,6 +7098,47 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
       }
     }
   }
+  // Both sides of a sheet whose faces meet at an angle (live sw405-thin-mid: a thin Sweep's 40 x 10 tube, Mid plane 5 mm,
+  // 15000 mm3): each side built joined and the two fused, where the simple offsets overlap face by face (9486).
+  if (std::abs(t1) > 1e-12 && std::abs(t2) > 1e-12 && has_sharp_inner_edge(base))
+  {
+    const OwnCopy  own(s);
+    const OcShape& c = own.shape();
+    TopoDS_Shape   out;
+    HHist          h;
+    auto           joined = [&]() {
+      TopoDS_Shape a, b, fused;
+      HHist        ha, hb, hf, hu;
+      if (!thicken_direct(c.shape, t1, a, ha) || !thicken_direct(c.shape, -t2, b, hb))
+        return false;
+      ShapeList la, lb;
+      la.Append(a);
+      lb.Append(b);
+      if (!quick_boolean(0, la, lb, false, fused, hf) || solid_count_of(fused) != 1)
+        return false;
+      h = new BRepTools_History;
+      ShapeIMap subs;
+      TopExp::MapShapes(c.shape, subs);
+      for (int i = 1; i <= subs.Extent(); ++i)
+        for (const HHist* side : {&ha, &hb})
+        {
+          if (side->IsNull())
+            continue;
+          for (const TopoDS_Shape& g : (*side)->Generated(subs(i)))
+            h->AddGenerated(subs(i), g);
+          for (const TopoDS_Shape& m : (*side)->Modified(subs(i)))
+            h->AddModified(subs(i), m);
+        }
+      merge_into(h, hf);
+      const TopoDS_Shape r = unify_shape(fused, hu);
+      merge_into(h, hu);
+      double volume = 0;
+      out           = orient_solids_outward(r, &volume);
+      return volume > 0 && BRepCheck_Analyzer(out).IsValid();
+    };
+    if (joined())
+      return make_result({c.shape}, out, h.get());
+  }
   if (std::abs(t2) > 1e-12)
   {
     BRepOffsetAPI_MakeOffsetShape off;

@@ -4761,6 +4761,31 @@ fn a_sweep_along_its_own_plane_stays_new() {
     assert!(changed.get("operationType").is_none_or(|v| *v == ParamValue::Enum("NEW".into())), "{changed:?}");
 }
 
+/// A thin Sweep of the front face along its right top edge: its inward 5 mm walls of the 10 mm face meet, std's heuristic
+/// can't build the tool and the operation stays New; with Mid plane the wall builds and it turns Add (live sw405-thin-tips,
+/// -mid).
+#[test]
+fn a_thin_sweep_whose_walls_meet_stays_new() {
+    for (mid, want) in [(false, "NEW"), (true, "ADD")] {
+        let mut t = T::new();
+        t.block(0.0, 0.0, 0.04, 0.03, "10 mm");
+        let res = t.ok();
+        let blk = res.context.bodies[0].clone();
+        let front = face_with_normal(&blk, DVec3::NEG_Y);
+        let path = edge_near(&blk, DVec3::new(0.04, 0.015, 0.01));
+        let sw = t.add("sweep", &[("bodyType", en("THIN")), ("wallShape", q(vec![front.clone()])), ("thickness1", e("5 mm")), ("thickness", e("5 mm")), ("midplane", b(mid))]);
+        let at = t.ps.features.iter().position(|f| f.id == sw).unwrap();
+        let ctx = t.reg.regenerate(&t.ps, &ConfigValues::default(), &t.units, &RegenOptions { upto: Some(at), ..Default::default() }).context;
+        let f = t.ps.features[at].clone();
+        let old = f.params.clone();
+        let mut new = old.clone();
+        new.set("path", q(vec![path]));
+        let changed = noshape_model::custom::std_feature::editing_logic_in((*ctx).clone(), "sweep", f.id, &f.name, &t.units, &old, &new, &["wallShape".to_string(), "path".to_string()], true).expect("std's editing logic ran");
+        let op = changed.get("operationType").cloned().unwrap_or(en("NEW"));
+        assert_eq!(op, en(want), "mid plane {mid}: {changed:?}");
+    }
+}
+
 /// A Part mirror of a centred block about Right picks Add, as live, with or without a boss off the plane (psui's
 /// mirror-part-entities-mate-connector step 11): the copy's block lies on the part's from the same side, an overlap.
 #[test]

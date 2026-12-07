@@ -893,6 +893,31 @@ fn a_sheets_faces_meeting_at_an_angle_thicken_to_where_their_offsets_cross() {
     assert!(close(v[0], 380.0, 1e-6) && close(v[1], 420.0, 1e-6), "{v:?}");
 }
 
+/// An open tube's walls thickened both ways (live sw405-thin-mid: a thin Sweep of a 40 x 10 face, Mid plane 5 mm,
+/// 15000 mm³): each side's offsets meet at the corners, as one side's do; face by face they overlapped (9486). 1 mm in
+/// and 3 mm out: 46 x 16 outside, 38 x 8 inside, 30 long.
+#[test]
+fn a_tube_sheet_thickened_both_ways_meets_at_its_corners() {
+    let faces = [
+        rect_face(&Plane::new(DVec3::new(20.0, 15.0, 0.0), DVec3::Z, DVec3::X), 40.0, 30.0),
+        rect_face(&Plane::new(DVec3::new(20.0, 15.0, 10.0), DVec3::Z, DVec3::X), 40.0, 30.0),
+        rect_face(&Plane::new(DVec3::new(0.0, 15.0, 5.0), DVec3::X, DVec3::Y), 30.0, 10.0),
+        rect_face(&Plane::new(DVec3::new(40.0, 15.0, 5.0), DVec3::X, DVec3::Y), 30.0, 10.0),
+    ];
+    let tube = sew(&faces, 1e-6, false).unwrap().shape;
+    let bottom = tube.faces().into_iter().find(|f| close(f.centroid().unwrap().z, 0.0, 1e-9)).unwrap();
+    let inward = bottom.normal_at_point(DVec3::new(20.0, 15.0, 0.0)).unwrap().z > 0.0;
+    let (in1, out3) = if inward { (1.0, 3.0) } else { (3.0, 1.0) };
+    for ((t1, t2), want) in [((2.5, 2.5), 15000.0), ((in1, out3), (46.0 * 16.0 - 38.0 * 8.0) * 30.0)] {
+        let r = thicken_plain(&tube, t1, t2).unwrap();
+        assert!(r.shape.is_valid() && !r.shape.self_intersects(), "{t1} {t2}");
+        let v = r.shape.volume().unwrap().abs();
+        assert!(close(v, want, 1e-9), "{t1} {t2}: {v} mm3 vs {want}");
+        // Four walls' two offsets and the two end rings.
+        assert_eq!(r.shape.faces().len(), 10, "{t1} {t2}");
+    }
+}
+
 #[test]
 fn delete_and_offset_faces() {
     let b = box10();

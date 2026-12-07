@@ -1576,6 +1576,10 @@ fn op_thicken(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         let mut tools = Vec::new();
         for s in shapes {
             let mut res = k::thicken_plain(&s, t1, t2)?;
+            // A many-face sheet's walls that meet or cross fail (live sw405-thin-tips: a 10 mm tube's walls 5 mm in).
+            if s.faces().len() > 1 && (!res.shape.is_valid() || res.shape.self_intersects()) {
+                return Err(fe("Failed to thicken"));
+            }
             // The sides along a many-face sheet's boundary: one face per plane (cf-belt's end rings, live 22 faces).
             let caps = if s.faces().len() > 1 {
                 res.shape = k::unify_same_domain(&res.shape)?.shape;
@@ -1765,7 +1769,11 @@ fn op_sweep(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             let names = sweep_names(ev, &p, &res, true, true);
             tools.push(NamedShape::new(res.shape.clone(), names));
         }
-        for e in edge_shapes(ev, &profiles)? {
+        // One sheet per connected chain of edges (live sw405-thin-tips: a face's four edges sweep into one tube, whose
+        // walls then thicken together).
+        let edges = edge_shapes(ev, &profiles)?;
+        let chains = if edges.is_empty() { Vec::new() } else { k::edges_to_wires(&Shape::compound(&edges), 1e-7)? };
+        for e in chains {
             let res = k::sweep(&e, &wire, &k::SweepOptions { solid: false, ..Default::default() })?;
             let names = fresh_names(ev, &res.shape);
             tools.push(NamedShape::new(res.shape, names));
