@@ -7,27 +7,35 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 14:00 RESUME HERE (newest; replaces the 11:35 block).
-  QUEUED B443 as 50a81d45 (skasm-b443): Edge to edge centerline drops an edge picked twice; a clicked centerline under
-  the pointer reads nothing; Delete keeps an automatic centermark selected; Centermark takes an Isometric ellipse; a
-  note's lines read joined by "\P"; ticking View label lists its Label row. Mac drawing-ui 206 ok; replay dr443 10/14
-  before the last 2 fixes; drw-centerline-*/centermark* 11/11 (no regression).
-  OPEN dr443 (not in 50a81d45): centermark-delete-undo s13 and ordinate-add-after-escape s19: live's pixel reader reads
-  EDGE after Escape (the auto centermark / placed ordinate under the resting pointer drawn hovered), ours []. Look at
-  drawing_ui_state.rs lit-pixel count (hover_text / esc_kept) for an Escape-kept hovered centermark / ordinate.
-  QUEUED B451 as ab5a2f97 (skasm-si): selection dragged along (no snap/Coincident), no snap hold, readout hidden in a
-  drag, replay `move` = hover; thin Sweep: a wall that can't be made, of a region (or closed loop of sketch curves,
-  "Edges of Sketch 1") the path misses, fails SWEEP_FAILED (solid_a.rs off_path; oracle_p1
-  a_thin_sweep_of_a_region_the_path_misses_fails_as_live); sh455-line live defect from s21 and sh455-origin-vertical
-  undo.redo s11-15 (the recorder's hold probes undid the line). Mac: scene 381+10, sketch 50+232, part-studio-ui 1019,
-  model thin 35 ok. Replays: si451 6/6, SKETCH-399-415 8/8, sh455 2/2, sw405-thin-top ok.
-  RUNNING: replay si6 (sw405-thin-region + -top, the curve-loop fix; log skasm-scratch/si6.log). If it still differs,
-  fix forward. When both lands are reported: tell qa (SKETCH-399-415 + THIN-SWEEP-405-TABS fixed; they rerun), then
-  remove worktrees skasm-si / skasm-b443 (+ skasm-b443-old branch) and their vibex8 ~/agents copies by exact name.
-  NEXT: B454 (lead 12-07): 7 dr454 takes (queued by live in fbf5556b): BOM table places with one sheet click; Callout
-  = Onshape's balloon (no Balloon tool), reads the BOM item or ---- without a BOM; Hole/thread callout has no dialog,
-  thread / counterbore / countersink sizes in the callout data. Hole table still pending in live.
-  THIN RECHECK: after bool's a01705a8 lands, replay sw405-thin-mid/-flip/-tips.
+- 12-07 16:25 RESUME HERE (newest; replaces the 14:00 block).
+  LANDED: B443 (a9ec6c692b). QUEUED: B451 stack as b977ea25 (skasm-si; ab5a2f97 had failed on a ui_script.rs conflict,
+  rebased): sketch selection drag, thin Sweep off-path SWEEP_FAILED on every branch (sw405-thin-region 52/52), paste
+  lands on the mean of the copied curves' centres (cp415 x 27.58). When b977ea25 lands: tell qa SKETCH-399-415 +
+  THIN-SWEEP-405-TABS fixed (they rerun); remove worktree skasm-si and its vibex8 ~/agents copy by exact name.
+  THIN RECHECK done: sw405-thin-mid/-flip/-tips match on main (reported to lead).
+  cp415 (qa DEPTH-0750-SKETCH-DRAWING) UNCOMMITTED in skasm-si: sketch_mode.rs selection_readout: pasted total Length only
+  for >2 entities (two pasted lines read "Perp lines angle", live s41) + check in the paste test. Mac run
+  /root/tmp/skasm/mac-si5.out (scene lib + clippy). If ok: commit, replay cp415-two-lines-coincident, land.
+  B454 UNCOMMITTED in skasm-b454 (main + cherry-picked live takes, now on main as 959828aa13: rebase drops it):
+  baseline 5/7 (bom-table-place, 4 hole callouts match). Fixes: Callout panel readout = text "Callout" + fields Border
+  shape/size, options marked (panel_text); callout {bom.item} only with a BOM table in the drawing (build.rs
+  callout_text; tests updated: callout_on_an_edge_shows_its_parts_bom_item, old_callout_on_an_edge_finds_its_part);
+  a just-placed table is let go by the next tool (set_tool; feel test a_just_placed_table_is_let_go_by_the_next_tool);
+  dr454-balloon-no-bom / -after-bom live_defects (tool ends during the recorder's long probes, s10 / s24). Mac run
+  /root/tmp/skasm/mac-b454b.out (drawing callout tests, ops drawing e2e, clippy). Then replay the 7 dr454 + drw-callout*
+  takes, land.
+  drw431 (qa DEPTH-0750) UNCOMMITTED in skasm-b443 (on main): Dimension tool: the border frame line is a first pick
+  (SHEET_VIEW line, its own length), a click on it with a pick made does nothing (frame_line_at); a smart-tool point pick
+  reads EDGE+ (drw431-dim-vertex-frame). Test the_dimension_tool_dimensions_the_frame_line_alone (fixed its counts to
+  ui annotations; rerun /root/tmp/skasm/mac-b443f.sh). Then replay drw431-dim-edge-frame/-frame-edge/-vertex-frame, land.
+  OPEN dr443 centermark-delete-undo s13, ordinate-add-after-escape s19: tried keeping a hovered edge / new ordinate lit
+  through Esc: no change in replay (our click selects the auto centermark; the ordinate's text is outside Top's box), so
+  reverted. Live keeps Top lit after Esc in both; cause unknown (likely the pixel reader).
+  NEXT after B454: B455 (live e1b33fad, 27 sketch-feel takes, behaviours "Sketch interaction feel"): replay all, rank by
+  how far off. Live: a dimension's line follows its dragged text; an arc/circle dimension measures to the clicked side
+  of the rim and a drag never switches it; a point-to-line dimension placed beyond the line gives none; drag-trim is one
+  undo per trimmed piece; Extend has no hover preview; sketch box select takes geometry only (no constraint icons or
+  dimensions).
   Parked: pg164, om204-mirror-across, conic/ellipse offsets, us201.
   Scripts /root/skasm-scratch/bin: uipr3.sh replay (run as rb.sh bash -c "$(cat uipr3.sh)" _ <out> tests/ui-parity <names>),
   mac scripts in /root/tmp/skasm/mac-*.sh (NOSHAPE_RB_HOST=ymini2 rb.sh bash -c "$(cat …)").
