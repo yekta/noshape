@@ -7,44 +7,34 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 08:33 RESUME HERE (newest; replaces the 08:13 block). Bbedward at 98% weekly until 12-08 07:00: the lead may
-  restart me elsewhere from this block.
-  QUEUED (lead reports; don't poll): 80ca7e57 from skasm-hx (Transform, 19/19). On land: rm skasm-hx worktree, vibex8
+- 12-07 09:05 RESUME HERE (newest; replaces the 08:33 block). Bbedward at 98% weekly until 12-08 07:00.
+  QUEUED (lead reports; don't poll): 80ca7e57 from skasm-hx (Transform). On land: rm skasm-hx worktree, vibex8
   ~/agents/skasm-hx and ~/tmp/skasm/tr.
-  IN FLIGHT, worktree skasm-drw (agent/skasm-drw, base a5ef75fbed): WIP commits 5770de7ff5..cc1215a87e (squash before land):
-  DRW441 (Mac-tested ok; dr3 replay: dim-two-views + view-delete-parent MATCH):
-  - Projected view chains (parent = view just placed; no diagonal / no way back / nothing from an isometric parent).
-  - Delete parent frees projected children (views.rs free_projected_children; delete_view; Delete key; ops
-    drawing_delete) + e2e and drawing-ui tests deleting_a_parent_view_frees_its_projected_views.
-  - Dimension tool: with one pick, another view's edge is ignored (scene smart.rs) + feel test.
-  - Tab menu Change to version… on a drawing with views (workspace.rs; live tm446) + run.py
-    old_drawing_menu_without_change_to_version for takes before 2026-11-28 (+ test_compare). run.py view_frame_late,
-    old_reader_insert_view.
-  - Scenarios: sw405-thin-mid/-region/-top "remembered" bodyType THIN; live_defects on om400-circle-near-shots/-on-line,
-    om403-circle-drag-near/-near-esc/-near-x30.
-  THIN-SWEEP (5cc9c2ced6..cc1215a87e, NOT yet green):
-  - Root cause thin-mid/-flip/-tips s17 (live New, ours Add): std sweep.fs booleanStepEditLogic runs in our FS host;
-    host opSweep swept a face's 4 edges into 4 one-face sheets, each thickened fine. Fixes: host op_sweep sweeps one
-    sheet per connected edge chain (k::edges_to_wires); op_thicken fails a many-face sheet whose result is invalid or
-    self-intersects. Model test features_a::a_thin_sweep_whose_walls_meet_stays_new STILL FAILS (mid false gets ADD):
-    trace queued (/root/skasm-scratch/bin/macthin3.sh, NOSHAPE_FS_TRACE=1, log macthin3.log) to see the tube/thicken.
-  - feature_dialog set_value: an Enum equal to the current value doesn't mark user_set (live: New re-clicked, Mid plane
-    later still turns Add) + test sketch_ui_tests a_click_on_the_selected_tab_leaves_it_to_the_heuristics.
-  - pick_feature_into_dialog: a sketch row in a field taking any EDGE + SKETCH_EDGE + SKETCH_REGION (no SKETCH_POINT) is
-    Reference::Sketch -> "Edges of Sketch 1" (live sw405-thin-region s29; Sweep/Loft thin only; extrude/revolve thin
-    unproven).
-  - Dialog title tooltip: only an Error says "did not regenerate properly"; a Warning's reads its name (live thin-top s26).
-  Mac (skasm-mac): features_c 163 ok, custom ok, part-studio-ui --lib run pending (macthin4.log).
-  Open sketch rows: om400-circle-noline s19 (ours centre snaps VERTICAL to the origin at 8.0 px: 0.275 mm/px, click
-  2.2 mm off; replay copies live's 3-move path; likely our HOLD_PX 9.5 keeping an alignment live drops) and
-  om403-circle-line-later s39 (7.2 vs 7.9 px under INFERENCE_PX 7.5): reach question for the lead, parked. cp415 x2,
-  om400-circle-near-shots, om399-mirror-across2 MATCH in dr3.
-  Next: fix thin test from the trace; Mac part-studio-ui + model; replay sw405 x5 + dr441-export-dxf on vibex8; squash
-  after clean rebase; land.sh from skasm-drw; report. Insert-* / export-empty-drawing wait on live B446 retakes.
-  QUEUE after: B443 drawings part 2 (live dae45a4d: 13 dr443 takes).
-  Parked (reasons sent to lead): pg164, om204-mirror-across, conic/ellipse offsets, us201.
-  Worktrees: skasm-hx (queued), skasm-drw (WIP), skasm-handoff, skasm-mac. dr3 outputs copied to /root/skasm-scratch/dr3
-  (vibex8 uip-dr3 removed).
+  READY TO LAND, worktree skasm-drw (agent/skasm-drw, base a5ef75fbed), WIP 5770de7ff5..808b7ea3f3: squash after a clean
+  rebase (check diff --stat: no crates/custom or crates/model changes left), land.sh from skasm-drw, report to lead.
+  Contents: DRW441 (projected chains; delete parent frees children + e2e/drawing-ui tests; Dimension tool ignores another
+  view's edge + feel test; Change to version… on drawings with views + run.py old-take allowance + test_compare; run.py
+  view_frame_late / old_reader_insert_view); sw405-thin-mid/-region/-top "remembered" THIN; live_defects on 5 om400/403
+  circle takes; feature_dialog set_value: an Enum equal to the current value isn't user_set (live thin-mid) + test
+  a_click_on_the_selected_tab_leaves_it_to_the_heuristics, list_feel matrix row inserts user_set itself; sketch row in a
+  thin Sweep/Loft wall field = "Edges of Sketch N" (part_studio/mod.rs pick_feature_into_dialog); dialog title tooltip
+  of a Warning = its name only (feature_dialog error_tip).
+  Mac at 808b7ea3f3: part-studio-ui lib all ok (matrix fixed), drawing/drawing-ui/scene/ops e2e drawing ok earlier,
+  clippy part-studio-ui + noshape (app) clean.
+  RUNNING: dr4 replay (bg; log /root/skasm-scratch/dr4.log; outputs vibex8 ~/tmp/skasm/uip-dr4, rm after):
+  dr441-export-dxf + sw405 x5. Expect thin-mid/-flip/-tips still s17 New/Add (below); thin-region s29 and thin-top s26
+  should now match.
+  REPORT to lead with the land: (1) thin-mid/-flip/-tips s17 needs kernel work: std sweep.fs's boolean heuristic runs
+  in our FS host; host opSweep swept a face's 4 edges as 4 sheets (fix: one sheet per chain, k::edges_to_wires) but
+  thicken_plain (MakeThickSolidBySimple) of a cornered tube is wrong either way (volumes 9333 / 9653 vs 12000 / 15000,
+  both self_intersects true), so a "fail if invalid" check sends Mid plane to New too. Needs a joined offset thicken
+  for shells (kernel C++). Patches kept: /root/skasm-scratch/thin-host.patch, thin-test.patch (model test
+  a_thin_sweep_whose_walls_meet_stays_new). (2) om400-circle-noline s19 / om403-circle-line-later s39: reach edge
+  (ours snaps VERTICAL to the origin at 8.0 px with HOLD_PX 9.5 after live's 3-move path; 7.2 vs 7.9 px): decision.
+  Then: B443 drawings part 2 (live dae45a4d: 13 dr443 takes). Insert-* / export-empty-drawing wait on live B446 retakes.
+  Parked: pg164, om204-mirror-across, conic/ellipse offsets, us201.
+  Worktrees: skasm-hx (queued), skasm-drw, skasm-handoff, skasm-mac (at 808b7ea3f3). Scripts in /root/skasm-scratch/bin
+  (macthin5 tests, macclip clippy, uipr3 replay).
   GOTCHA: never chain `cd <wt> && ...; git checkout --detach FETCH_HEAD` after a command that can fail.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
