@@ -288,7 +288,7 @@ fn a_surface_loft_to_a_point_between_guides_is_live_s_coons_face() {
     let apex = DVec3::new(42.236550155, 0.0, 0.0) * 1e-3;
     let guides = [along_z0, along_y0];
     for (normal, conditions, live, tol) in [(None, [false, false], 3413.191, 2e-5), (Some(DVec3::X), [false, false], 3532.206, 3e-4), (Some(DVec3::X), [true, true], 3425.038, 1e-4)] {
-        let r = loft_to_point(&profile, apex, &guides, normal, &conditions).unwrap();
+        let r = loft_to_point(&profile, apex, &guides, normal, &[], &conditions).unwrap();
         let faces = r.faces();
         assert!(faces.len() == 1 && faces[0].is_valid());
         let area = faces[0].area().unwrap() * 1e6;
@@ -297,11 +297,37 @@ fn a_surface_loft_to_a_point_between_guides_is_live_s_coons_face() {
     }
     // Thickened 5 mm, alone or joined with its mirror (the document's Thicken failure): it fails, as live's ("Failed to
     // thicken all selections."), pinched to the point with its curvature growing past any thickness toward it.
-    let r = loft_to_point(&profile, apex, &guides, Some(DVec3::X), &[true, true]).unwrap();
+    let r = loft_to_point(&profile, apex, &guides, Some(DVec3::X), &[], &[true, true]).unwrap();
     let m = transform(&r, &Transform::Mirror(Plane::new(DVec3::ZERO, DVec3::Y, DVec3::X)), true).unwrap().shape;
     let joined = sew(&[r.clone(), m], 1e-6, false).unwrap().shape;
     for s in [&r, &joined] {
         assert!(thicken(s, 0.005, 0.0).is_err());
+    }
+}
+
+/// c2-surf-workshop-singularities' Loft 3 (live core singularities-loft3-1129): from a spline in y = 0, where the Base
+/// part's face runs on along y, to (0, -56.63, 0) mm along two guides, Normal to guide on the one in x = 0. Default: live
+/// 3377.830 mm²; Match tangent to that face: live 3459.512 (ours 3455.35, its start derivative live's to 0.6%).
+#[test]
+fn a_surface_loft_to_a_point_matches_tangent_to_the_face_it_leaves() {
+    let bezier = |poles: &[[f64; 3]]| {
+        let poles: Vec<DVec3> = poles.iter().map(|&p| DVec3::from(p) * 1e-3).collect();
+        let n = poles.len() as u32;
+        make_bspline(&poles, None, &[0.0, 1.0], &[n, n], n - 1, false).unwrap()
+    };
+    let profile = bezier(&[[0.0, 0.0, 35.784604567], [12.009841229, 0.0, 35.784604567], [24.344743095, 0.0, 32.869925122], [34.996119152, 0.0, 26.902055174], [42.236550155, 0.0, 16.694135353], [42.236550155, 0.0, 0.0]]);
+    let in_x0 = bezier(&[[0.0, 0.0, 35.784604567], [0.0, -22.302460852, 35.784604567], [0.0, -34.258747972, 35.784604567], [0.0, -46.237605789, 29.165960082], [0.0, -56.626333874, 12.059001269], [0.0, -56.626333874, 0.0]]);
+    let in_z0 = bezier(&[[0.0, -56.626333874, 0.0], [42.236550155, -56.626333874, 0.0], [42.236550155, -30.348583069, 0.0], [42.236550155, 0.0, 0.0]]);
+    let apex = DVec3::new(0.0, -56.626333874, 0.0) * 1e-3;
+    let guides = [make_wire(&[in_x0]).unwrap(), make_wire(&[in_z0]).unwrap()];
+    let face = extrude(&profile, DVec3::new(0.0, 0.056, 0.0)).unwrap().shape;
+    let profile = make_wire(&[profile]).unwrap();
+    for (faces, live, tol) in [(vec![], 3377.830, 2e-5), (vec![face], 3459.512, 1.5e-3)] {
+        let r = loft_to_point(&profile, apex, &guides, None, &faces, &[true, false]).unwrap();
+        let f = r.faces();
+        assert!(f.len() == 1 && f[0].is_valid());
+        let area = f[0].area().unwrap() * 1e6;
+        assert!(close(area, live, tol), "{} adjacent faces: {area} mm², live {live}", faces.len());
     }
 }
 

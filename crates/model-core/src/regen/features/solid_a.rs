@@ -1446,8 +1446,14 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
         let vals = ev.params;
         let normal = |s: &Section| s.profile.as_ref().map(|p| p.frame.normal).or(s.point_normal);
         let (first, last) = (&sections[0], &sections[sections.len() - 1]);
-        let start = loft_end(ev, vals, ["startCondition", "startMagnitude", "startDirection"], None, &first.shape, normal(first), "start")?;
+        // (Match tangent / curvature only to a point, below; elsewhere it is left free with a warning.)
+        let to_point = !solid && sections.len() == 2 && sections[0].profile.is_some() && sections[1].profile.is_none();
+        let adjacent = to_point.then_some("adjacentFacesStart");
+        let mut start = loft_end(ev, vals, ["startCondition", "startMagnitude", "startDirection"], adjacent, &first.shape, normal(first), "start")?;
         let end = loft_end(ev, vals, ["endCondition", "endMagnitude", "endDirection"], None, &last.shape, normal(last), "end")?;
+        let profile_refs = ev.params.array("wireProfilesArray").first().map(|i| i.query("wireProfileEntities").to_vec()).unwrap_or_default();
+        let chosen = ev.query("adjacentFacesStart").to_vec();
+        let start_faces = match_faces(ev, &mut start, &chosen, &profile_refs)?;
         guides_leave_within(&first.shape, &guides, start)?;
         guides_leave_within(&last.shape, &guides, end)?;
         // From an open profile to a point between two guides from its ends (live core q-singularity-loft-1119,
@@ -1460,9 +1466,11 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
             && from.shape.is_closed().is_ok_and(|c| !c)
             && matches!(end, k::LoftEnd::Free)
         {
+            // Match tangent: live's face 0.12% off (c2-surf-workshop-singularities' Loft 3, core singularities-loft3-1129).
             let start_normal = match &start {
                 k::LoftEnd::Free => Some(None),
                 k::LoftEnd::AlongDirection(m, n) if ev.is("startCondition", "NORMAL_TO_PROFILE") && (m - 1.0).abs() < 1e-9 => Some(Some(n)),
+                k::LoftEnd::Match(m, _) if (m - 1.0).abs() < 1e-9 => Some(None),
                 _ => None,
             };
             let mut each = Vec::new();
@@ -1474,12 +1482,18 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
             if let Some(start_normal) = start_normal
                 && each.len() == 2
             {
+                if matches!(start, k::LoftEnd::Match(_, true)) {
+                    ev.warnings.push("Match curvature conditions to a point are applied as Match tangent".into());
+                }
                 let apex = to.shape.vertex_point()?;
                 let (wires, conditions): (Vec<Shape>, Vec<bool>) = each.into_iter().unzip();
-                let shape = k::loft_to_point(&from.shape, apex, &wires, start_normal.copied(), &conditions).map_err(guided_error)?;
+                let shape = k::loft_to_point(&from.shape, apex, &wires, start_normal.copied(), &start_faces, &conditions).map_err(guided_error)?;
                 let names = name_new(ev, &shape);
                 return super::bshared::surface_result(ev, NamedShape::new(shape, names));
             }
+        }
+        if matches!(start, k::LoftEnd::Match(..)) && !ev.warnings.iter().any(|w| w.starts_with("Match")) {
+            ev.warnings.push("Match tangent / Match curvature conditions are not supported yet and were ignored".into());
         }
         // Surface lofts of open profiles (live "psb (10-26 c)"): Trim guides
         // and Trim profiles. (A point profile otherwise fails as before: c2-surf-workshop-singularities' Problem loft

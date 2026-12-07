@@ -6783,7 +6783,7 @@ static bool pinched_free_form(const TopoDS_Face& f)
 
 // A sheet with an inner edge where its two faces meet at an angle, not smoothly.
 // Whether an inner edge of `sheet` is a crease fading out along it: sharp at some of its points, its faces tangent at
-// others (c2-surf-workshop-singularities' Thicken - Successful: 1.4-12 deg on one edge, 2-4 deg fading to 0 on another).
+// others (c2-surf-workshop-singularities' Thicken - Successful: creases of 1-8 deg fading to 0 at their ends).
 static bool has_fading_crease(const TopoDS_Shape& sheet)
 {
   ShapeAncMap ef;
@@ -6813,7 +6813,7 @@ static bool has_fading_crease(const TopoDS_Shape& sheet)
     bool sharp = false, tangent = false;
     for (int k = 0; k <= 8; ++k)
     {
-      const double q = 0.05 + 0.9 * k / 8;
+      const double q = k / 8.0;
       gp_Vec       nf, ng;
       if (!normal(sf, f, pf->Value(a + q * (b - a)), nf) || !normal(sg, g, pg->Value(c + q * (d - c)), ng))
         continue;

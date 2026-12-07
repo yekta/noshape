@@ -31,6 +31,7 @@
 #include <BRep_Builder.hxx>
 #include <BRepTools_ReShape.hxx>
 #include <GeomAPI_ProjectPointOnCurve.hxx>
+#include <GeomAPI_ProjectPointOnSurf.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepBuilderAPI_MakeWire.hxx>
 #include <BRepBuilderAPI_MakeSolid.hxx>
@@ -1941,7 +1942,7 @@ std::unique_ptr<OcShape> loft_guided_open(const OcShapeList& profiles, const OcS
 // v in [0, 1/32] and [7/8, 1]. (Live's three variants within 0.2 mm; live adds a small slope along the normal of a rule
 // not known.)
 std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const OcShapeList& guides, P3 start_normal,
-                                       rust::Slice<const bool> guide_conditions)
+                                       const OcShapeList& start_faces, rust::Slice<const bool> guide_conditions)
 {
   if (guides.items.size() != 2 || guide_conditions.size() != 2)
     fail_invalid("loft to a point: two guides");
@@ -1989,6 +1990,33 @@ std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const Oc
   const gp_Vec n = to_vec(start_normal);
   const bool   normal = n.Magnitude() > 1e-12;
   const gp_Dir nd = normal ? gp_Dir(n) : gp_Dir(0, 0, 1);
+  // Match tangent: the start derivative in the tangent plane of the adjacent face nearest the profile there.
+  std::vector<Handle(Geom_Surface)> faces;
+  for (const TopoDS_Shape& f : start_faces.items)
+    if (!f.IsNull() && f.ShapeType() == TopAbs_FACE)
+      faces.push_back(BRep_Tool::Surface(TopoDS::Face(f)));
+  const bool match = !normal && !faces.empty();
+  auto       face_normal = [&](const gp_Pnt& p) {
+    double best = 1e300;
+    gp_Vec nf(0, 0, 0);
+    for (const Handle(Geom_Surface)& f : faces)
+    {
+      GeomAPI_ProjectPointOnSurf pr(p, f);
+      if (!pr.IsDone() || pr.NbPoints() == 0 || pr.LowerDistance() >= best)
+        continue;
+      double u, v;
+      pr.LowerDistanceParameters(u, v);
+      gp_Pnt q;
+      gp_Vec du, dv;
+      f->D1(u, v, q, du, dv);
+      const gp_Vec c = du.Crossed(dv);
+      if (c.Magnitude() < 1e-12)
+        continue;
+      best = pr.LowerDistance();
+      nf   = c.Normalized();
+    }
+    return nf;
+  };
   const gp_Vec g0 = G[0].d1(0), g1 = G[1].d1(0), dp0 = P.d1(0), dp1 = P.d1(1);
   auto W   = [](double u) { return u * u * (3 - 2 * u); };
   auto phi = [](double v) { return v * (1 - v) * (1 - v / 2); };
@@ -2017,10 +2045,15 @@ std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const Oc
       const gp_Vec guides_d = g0 * (1 - w) + g1 * w;
       T = (gp_Vec(nd) * guides_d.Dot(gp_Vec(nd))).XYZ() - guides_d.XYZ() + d;
     }
+    else if (match)
+    {
+      const gp_Vec guides_d = g0 * (1 - w) + g1 * w, nf = face_normal(P.at(u));
+      T = d - (nf * guides_d.Dot(nf)).XYZ();
+    }
     gp_XYZ side(0, 0, 0);
-    if (normal && cond[0])
+    if ((normal || match) && cond[0])
       side += dp0.XYZ() * (u * (1 - u) * (1 - u));
-    if (normal && cond[1])
+    if ((normal || match) && cond[1])
       side += dp1.XYZ() * (u * u * (u - 1));
     for (int j = 0; j <= NV; ++j)
     {
