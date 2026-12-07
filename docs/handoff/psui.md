@@ -32,13 +32,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## P0 hidden missing selections: QUEUED 061caa1a (17:16)
-
-B438 counted missing selections in parameters the dialog hides (hat15 SSD pad feet: Blind with a stale
-endBoundEntityFace). Fix: drop_missing_regions / drop_filtered_picks skip parameters whose visibility rule hides them
-(always-hidden ones still count); test engine::a_stale_up_to_face_pick_under_blind_is_no_missing_selection. Worktree
-psui-p0 (remove once landed). Ticket-doc rows on a deleted feature's geometry are right (lead 17:20: accepted; qa
-checks the other 7 on the green).
+## P0 user MCP bugs (lead 20:5x, thread moved to Hello): worktree psui-mcp, branch psui-mcp
+1. MCP stale copy: Ctx::open/doc returned the open session without Session::sync_external (only the app polled it),
+   and Session::rebase let the stale writer win on non-tab blobs (settings/tab bar). Fix cef059b00b: registry::run
+   calls Ctx::sync_external before every op (all open docs; held commits and history views are left alone);
+   rebase merges document-level blobs field by field (merge_fields). Tests: e2e::an_open_document_picks_up_another_
+   processs_edits_and_never_writes_over_them, session::tests::a_stale_writer_keeps_the_other_writers_settings.
+2. render_image grey: the viewport's face_colors never reached render.rs. Fix 719cc26ce5: face_colors moved to ops,
+   render sets SceneOptions::vertex_colors. Then (uncommitted, same branch) assemblies drew no face appearances in
+   the app either: face_appearances_of/face_appearance_colors/vertex_colors_of/face_colors/lin_to_srgb moved to
+   model-core display.rs (ops re-exports); PartOccurrence.face_colors (per face, linear; none for external parts);
+   asm_scene uploads a coloured mesh per (mesh, colours hash), in occurrence_signature; assembly_open snapshot keeps
+   it. Test e2e::render_image_draws_face_and_feature_appearances (Part Studio + Assembly 1).
+   vibex9 target moved: ~/agents/psui/target -> ~/agents/psui-mcp/target (psui's next build is cold).
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
 
