@@ -300,7 +300,15 @@ pub fn touching(bodies: &[Arc<Body>], tools: &[Shape], exact: bool) -> Vec<usize
         .collect()
 }
 
-pub fn drop_missing_regions(params: &ParamValues, ctx: &Context, own: &dyn Fn(FeatureId) -> bool) -> (Option<ParamValues>, Vec<Reference>) {
+/// Whether the dialog shows `s` for these values (its visibility rule; an always-hidden parameter still counts).
+fn shown(s: &crate::params::ParamSpec, v: &ParamValues) -> bool {
+    s.visible.as_ref().is_none_or(|f| f(v))
+}
+
+/// Copy of `params` without the picks that don't resolve at this point of the list, and those picks. Only the
+/// parameters the dialog shows (`specs`' visibility): live evaluates the active parameters' queries only, so a stale
+/// Up to face pick under Blind is no missing selection (hat15 SSD pad 45° feet).
+pub fn drop_missing_regions(params: &ParamValues, specs: &[crate::params::ParamSpec], ctx: &Context, own: &dyn Fn(FeatureId) -> bool) -> (Option<ParamValues>, Vec<Reference>) {
     /// Whether every face `n` is named after comes from this studio's features
     /// (sketch and wire-body curves are left alone).
     fn own_topo(n: &TopoName, own: &dyn Fn(FeatureId) -> bool) -> bool {
@@ -348,16 +356,24 @@ pub fn drop_missing_regions(params: &ParamValues, ctx: &Context, own: &dyn Fn(Fe
             _ => true,
         }
     }
-    fn prune(v: &ParamValues, resolves: &dyn Fn(&Reference) -> bool, missing: &mut Vec<Reference>) -> Option<ParamValues> {
+    fn prune(v: &ParamValues, specs: &[crate::params::ParamSpec], resolves: &dyn Fn(&Reference) -> bool, missing: &mut Vec<Reference>) -> Option<ParamValues> {
         let mut out: Option<ParamValues> = None;
         for (k, p) in v.0.iter() {
+            let spec = specs.iter().find(|s| s.id == k.as_str());
+            if spec.is_some_and(|s| !shown(s, v)) {
+                continue;
+            }
             let new = match p {
                 ParamValue::Query(q) if q.iter().any(|r| !resolves(r)) => {
                     missing.extend(q.iter().filter(|r| !resolves(r)).cloned());
                     Some(ParamValue::Query(q.iter().filter(|r| resolves(r)).cloned().collect()))
                 }
                 ParamValue::Array(items) => {
-                    let pruned: Vec<Option<ParamValues>> = items.iter().map(|it| prune(it, resolves, missing)).collect();
+                    let item: &[crate::params::ParamSpec] = match spec.map(|s| &s.kind) {
+                        Some(crate::params::ParamKind::Array { item, .. }) => item,
+                        _ => &[],
+                    };
+                    let pruned: Vec<Option<ParamValues>> = items.iter().map(|it| prune(it, item, resolves, missing)).collect();
                     pruned.iter().any(|x| x.is_some()).then(|| ParamValue::Array(items.iter().zip(pruned).map(|(it, x)| x.unwrap_or_else(|| it.clone())).collect()))
                 }
                 _ => None,
@@ -369,7 +385,7 @@ pub fn drop_missing_regions(params: &ParamValues, ctx: &Context, own: &dyn Fn(Fe
         out
     }
     let mut missing = Vec::new();
-    let out = prune(params, &resolves, &mut missing);
+    let out = prune(params, specs, &resolves, &mut missing);
     (out, missing)
 }
 
@@ -401,7 +417,7 @@ pub fn drop_filtered_picks(params: &ParamValues, specs: &[crate::params::ParamSp
     };
     fn prune(v: &ParamValues, specs: &[crate::params::ParamSpec], refuses: &dyn Fn(&Reference, Q) -> bool, dropped: &mut Vec<Reference>) -> Option<ParamValues> {
         let mut out: Option<ParamValues> = None;
-        for s in specs {
+        for s in specs.iter().filter(|s| shown(s, v)) {
             let new = match (&s.kind, v.0.get(s.id)) {
                 (ParamKind::Query { filter, .. }, Some(ParamValue::Query(q))) if q.iter().any(|r| refuses(r, *filter)) => {
                     dropped.extend(q.iter().filter(|r| refuses(r, *filter)).cloned());

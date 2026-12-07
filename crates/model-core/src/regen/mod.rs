@@ -637,9 +637,9 @@ impl Regenerator {
                         // empty-input message ("Select face or sketch region to
                         // extrude.") with "1 missing selection".
                         let own = |id: FeatureId| studio.features.iter().any(|g| g.id == id);
-                        let (pruned, missing) = eval::drop_missing_regions(params, &base, &own);
-                        let params = pruned.as_ref().unwrap_or(params);
                         let specs = f.feature_type().filter(|_| !crate::custom::is_custom(&f.type_id)).map(|t| t.params.as_slice()).unwrap_or(&[]);
+                        let (pruned, missing) = eval::drop_missing_regions(params, specs, &base, &own);
+                        let params = pruned.as_ref().unwrap_or(params);
                         let (refused, dropped) = eval::drop_filtered_picks(params, specs, &base);
                         let params = refused.as_ref().unwrap_or(params);
                         state.missing = missing.len() + dropped.len();

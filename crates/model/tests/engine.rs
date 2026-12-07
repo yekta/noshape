@@ -2302,6 +2302,26 @@ fn a_feature_above_the_one_that_made_its_edge_misses_its_edge() {
 }
 
 
+/// Live evaluates only the parameters the dialog shows: an Extrude on Blind whose hidden Up to face still holds a
+/// deleted feature's face reads Ok, no missing selection (hat15 "SSD pad 45° feet", 0.4.89); on Up to face it is one.
+#[test]
+fn a_stale_up_to_face_pick_under_blind_is_no_missing_selection() {
+    let mut t = T::new();
+    let (sb, xb) = t.block(0.05, 0.0, 0.07, 0.02, "10 mm");
+    let (_, xc) = t.block(0.0, 0.0, 0.02, 0.02, "10 mm");
+    let r = t.ok();
+    let b = r.context.bodies.iter().find(|b| b.id.feature == xb).unwrap();
+    t.set(xc, "endBoundEntityFace", q(vec![Reference::Face((*b.faces[0]).clone())]));
+    t.ps.features.retain(|f| f.id != xb && f.id != sb);
+    let r = t.regen();
+    let st = r.display.features.iter().find(|st| st.id == xc).unwrap();
+    assert_eq!(st.status, FeatureStatus::Ok);
+    assert_eq!(st.missing, 0);
+    t.set(xc, "endBound", en("UP_TO_SURFACE"));
+    let r = t.regen();
+    assert_eq!(r.display.features.iter().find(|st| st.id == xc).unwrap().missing, 1);
+}
+
 /// Live ("psui (2026-10-28, P1) feature list: a sketch whose plane face is gone"): a sketch on the block's top face
 /// dragged above the Extrude that makes the face fails with "Select a sketch plane." and one missing selection.
 #[test]
