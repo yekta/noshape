@@ -2,22 +2,34 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 11:45 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 12:50 UTC.
 
-## RESUME HERE (12-07 11:45 UTC)
-- QUEUED 2d8dbda3 (bool-tan): curves leaving a vertex nearly tangent are ordered by where they reach a circle round it
-  (knifehandle Fillet 3's tangent-section cut is ours, Mac release 509 -> 438 ms). Gate rc 3 (knurls only).
-- QUEUED a01705a8 (bool-thk, THICKEN-CORNERED-SHEET-JOINED marked fixed, to verify): a sheet with sharp edges thickened
-  both ways builds each side joined and fuses them (sw405-thin-mid 15000 mm3 as live) + skasm's 2 patches. Gate rc 3
-  (knurls only; taken/differing/models/shells as main). The lead tells skasm (thin-mid/-flip/-tips).
-- NOW (lead 12-07 11:4x): speed check of the costliest declines, 1-day timebox. (1) genesis features 1+30 fuses (6.1 s
-  OCCT): live's time (capture or REQUESTS) vs ours on a release build; if >= 100 ms and >= 2x live, un-park and take
-  them with our own Boolean correctly, report at the end of the day whether it can land, else it stays parked.
-  (2) If genesis is under the bar, the same check for the Halter fillet decline (2.4 s).
-- Decline ranking (12-07, today's parity docs): vibex8 ~/tmp/bool/recdec/decl.txt (every decline's OCCT ms), docmap
-  map.txt (case -> doc).
-- Worktrees: bool-thk, bool-tan (remove when landed), bool-thk-gate (gate tree), bool-gate-base, bool-rec, bool-handoff.
-  Old trees removed 12-07; their commits and diffs as patches in /root/bool-scratch/wt-archive-1207/.
+## RESUME HERE (12-07 12:50 UTC)
+- QUEUED 2d8dbda3 (bool-tan, Fillet 3 tangent section) and a01705a8 (bool-thk, THICKEN-CORNERED-SHEET-JOINED). The lead
+  tells skasm (thin rows). Remove bool-tan / bool-thk / bool-thk-gate trees and vibex8 ~/agents/bool-thk* when landed.
+- NOW, lead 12-07 ~12:10, 1-day timebox (report at the end of 12-07 whether it can land, else it stays parked): HALTER.
+  impeller "Fillet Stevenrohr zum Halter" Mac release 3187 ms vs live 54. Worktree bool-gen (2 commits on main 5eb37e6949):
+  a4fef1680c = the parked ab68 commit (2b408189fa) + 6299d67e4d edge_in_face: an edge leaving a free-form face's surface
+  inside the face (nearest face-edge point > 10 gaps) ends at a new point; it had snapped to a vertex 0.37 mm off and grown
+  it to 0.55 mm (OCCT 44 um). Fuse 0386c2c0 taken: 55/142/90 valid, volume within 1e-6 of OCCT; T1
+  halter_round_edge_leaving_a_round_inside_its_face (+ data 0386c2c03206f4f4). bool_patterns 199 ok, brep 73 ok.
+  Mac release with it: Halter 3187 -> 1333 ms (rest is the fillet, core's), parity 29/48 as main. (Bohrungssitz 1267 ->
+  1796 in one unalternated run: recheck alternating if the gate's speed line says so.)
+  GATE RUNNING: unit bool-gate-gen (gate-gen.sh) -> /root/bool-scratch/gate-gen.out ("== GATE DONE rc N"; rc 3 = knurls
+  only = clean). On clean: land from bool-gen, report to the lead. OCCT makes the tolerant crossing vertex on -y only
+  (both 0386c2c0 and 551c06); ours is symmetric = OCCT's +y side (history-only differences land: DECISIONS 12-06).
+  Probe kit (never commit): /root/bool-scratch/halt-probe-replay.diff (probe_b26 + NOSHAPE_B26_VT), halt-debug.diff
+  (TMPDBG prints), vibex8 scripts agents/bool-keep/halt{1,3,4,5}.sh, case copy vibex8 ~/tmp/bool/halt/in.
+- NEXT, GENESIS (lead 12-07): c2-genesis-trunk-hanger fillet "3" (#67) 2045 ms on the Mac release (Fillet 1 503, 1.5 356,
+  3.7 279); live's per-feature times requested (live/REQUESTS.md "bool 12-07 11:5x"). If >= 100 ms and >= 2x live, 1-day
+  timebox: the 1+30 fuse (ef2c54da/ed44226a, recdec docmap) with our Boolean as OCCT's result INCLUDING its non-manifold
+  edge (rule 7de67304), checked against live's part counts; sloped_side from /root/bool-scratch/halter-probes.patch (no
+  longer applies; ~45 lines, rebase by hand). TICKETS BOOL-TRUNKHANGER-EDGE-TOUCH. Also genesis cut 1+16 (df91e5d9,
+  a41861d8): OCCT result invalid.
+- Decline ranking (12-07): vibex8 ~/tmp/bool/recdec/decl.txt, docmap/map.txt (case -> doc).
+- Worktrees: bool-gen (Halter), bool-mt (Mac runs, detached), bool-thk, bool-tan, bool-thk-gate, bool-gate-base, bool-rec,
+  bool-handoff. Old trees' patches: /root/bool-scratch/wt-archive-1207/. Mac release binary + per-feature outputs:
+  ymini2 ~/noshape-host/tmp/bool-perfeat (gen-mac.sh / genb-mac.sh in ~/noshape-host/bool-keep).
 
 ## Parked (lead)
 - Grazing sections (a section touching a face edge near-tangent): genesis 4fa221df (sliver pieces 0.5-1.4 um off the
