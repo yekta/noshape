@@ -1712,7 +1712,7 @@ and opt-mirror-pattern-ops rerun after a script error (results to follow).
   live 30042.99. A tighter MakePipeShell tolerance (size*1e-6 -> 1e-8) changes nothing (same 1.148 µm / 0.10526°, Sweep 2
   8223.07): the difference is the pipe shell's approximation itself, not its tolerance. Next idea: live's sweep surface
   degree/knots (ask live for Sweep 1's BSpline description).
-- [ ] not verified (qa 12-07: compat on d1f837d8 and 8a0068e1, which carry ee197bb4 as 033d856cb9, still Error; core 12-06: 19/19 in its parity run) P1 **MANUALBLEND-BOUNDARY1 (core, lead 11-21 05:1x)**: c2-surf-workshop-manualblend's Boundary surface 1 (feature 18)
+- [x] verified (qa 12-07 09:5x: the compat Error came from a stale 11-28 corpus copy, Sketch 6/7 saved without constraints (core); copy re-saved on green 4831942be (parity 19/19, matches to the end), v0.4.89 CLI: Boundary surface 1 Ok, no feature in error) P1 **MANUALBLEND-BOUNDARY1 (core, lead 11-21 05:1x)**: c2-surf-workshop-manualblend's Boundary surface 1 (feature 18)
   builds on live: status OK, Surface 3 a sheet of 1 face, 2 edges and 2 vertices, 1593.76 mm². In 0.4.63 ours gave a Warning
   ("Boundary conditions are not applied yet; profiles are matched by position") with Surface 3 at 2 faces / 2 edges / 1 vertex.
   Since green c44c0240 (compat 05:14) it fails: "Could not create boundary surface with given information. Check profile order,
