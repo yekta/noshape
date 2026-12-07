@@ -76,6 +76,10 @@ pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
                 // Live (qa5 boolean, Subtract with no Targets; errors-1123: the Targets box at fault).
                 return err_at(&["targets"], "Cannot resolve entities.");
             }
+            // Live boolean-same-1207: a tool among the targets fails the whole feature, no field marked.
+            if op == "SUBTRACTION" && targets.iter().any(|t| tools_idx.contains(t)) {
+                return err("Cannot subtract a part from itself.");
+            }
             let tool_ids: Vec<_> = tools_idx.iter().map(|&i| ev.ctx.bodies[i].id.clone()).collect();
             // Offset (boolean.fs): copies of the tools with their picked faces (every face, Offset all) offset by the
             // distance as Move face's Offset, subtracted in their place; the tools stay or go as without it. A zero

@@ -1050,7 +1050,7 @@ pub fn add_section_curves(sk: &mut noshape_sketch::Sketch, curves: &[SectionCurv
 /// matching each entity to the nearest compatible new curve. Returns the
 /// number of entities that found no match.
 pub fn update_intersection(sk: &mut noshape_sketch::Sketch, entities: &[u32], curves: &[SectionCurve]) -> usize {
-    use noshape_sketch::{Curve2, EntityId, EntityKind};
+    use noshape_sketch::{Curve2, EntityId, EntityKind, Geometry};
     let mut used = vec![false; curves.len()];
     let mut lost = 0;
     for &e in entities {
@@ -1077,6 +1077,19 @@ pub fn update_intersection(sk: &mut noshape_sketch::Sketch, entities: &[u32], cu
         };
         used[i] = true;
         match (kind, c) {
+            // A sketch saved while free-form sections were sampled takes the exact curve now, as a new one would.
+            (EntityKind::FitSpline, SectionCurve::Exact(n @ Curve2::Nurbs(nurbs))) if sk.entity(id).is_some_and(|en| en.external) => {
+                let Some(points) = sk.entity(id).and_then(|en| match &en.geometry {
+                    Geometry::FitSpline { points, handles: None } => Some(points.clone()),
+                    _ => None,
+                }) else {
+                    continue;
+                };
+                if let Some(en) = sk.entity_mut(id) {
+                    en.geometry = Geometry::BSpline { control: points, degree: nurbs.degree, knots: nurbs.knots.clone(), weights: nurbs.weights.clone() };
+                }
+                update_external(sk, id, n);
+            }
             (EntityKind::FitSpline, c) => {
                 let refs = sk.entity(id).map(|en| en.point_refs()).unwrap_or_default();
                 for (p, q) in refs.iter().zip(c.samples().unwrap_or_default()) {
@@ -1450,5 +1463,17 @@ mod text_expression_tests {
             let (a, b) = (sk.curve(id).unwrap(), Curve2::Nurbs(m));
             assert!(a.point(0.37).distance(b.point(0.37)) < 1e-12);
         }
+
+        // A sketch saved while free-form sections were sampled (qa's manualblend corpus copy) regenerates to the same
+        // exact curve, keeping its end points.
+        let mut old = noshape_sketch::Sketch::new();
+        let sampled = super::SectionCurve::Sampled(super::resample(&c.tessellate(1e-7), super::SECTION_SAMPLES).unwrap());
+        let id = super::add_section_curves(&mut old, std::slice::from_ref(&sampled))[0];
+        let refs = old.entity(id).unwrap().point_refs();
+        assert_eq!(super::update_intersection(&mut old, &[id.0], &curves), 0);
+        assert_eq!(old.kind(id), Some(noshape_sketch::EntityKind::BSpline));
+        let now = old.entity(id).unwrap().point_refs();
+        assert_eq!((now[0], now[now.len() - 1], now.len()), (refs[0], refs[refs.len() - 1], n.ctrl.len()));
+        assert!(old.curve(id).unwrap().point(0.37).distance(c.point(0.37)) < 1e-12);
     }
 }

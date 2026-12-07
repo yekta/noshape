@@ -2599,6 +2599,33 @@ fn a_subtract_leaves_no_crescent_between_holes_um_apart() {
     assert!((parts[0].1 - 1000.0).abs() < 1e-3 && parts[0].0 == 6, "{parts:?}");
 }
 
+/// Subtract with a tool also among the targets (live boolean-same-1207, qa bo229-subtract-same): the whole feature fails,
+/// no field marked, and nothing is subtracted, whether the tool is the only target or one of two.
+#[test]
+fn a_subtract_with_its_tool_among_the_targets_fails() {
+    let mut s = Studio::new();
+    for (lo, hi) in [(DVec3::ZERO, DVec3::new(0.04, 0.03, 0.01)), (DVec3::new(0.03, 0.01, 0.0), DVec3::new(0.05, 0.02, 0.015))] {
+        let brep = String::from_utf8(noshape_kernel::make_box_corners(lo, hi).unwrap().to_brep_bytes().unwrap()).unwrap();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    }
+    let r = s.ok();
+    let (a, b) = (r.context.bodies[0].id.clone(), r.context.bodies[1].id.clone());
+    for targets in [vec![b.clone()], vec![a.clone(), b.clone()]] {
+        let tool = b.clone();
+        s.add("booleanBodies", move |p| {
+            p.set("operationType", ParamValue::Enum("SUBTRACTION".into()));
+            p.set("targets", ParamValue::Query(targets.into_iter().map(Reference::Body).collect()));
+            p.set("tools", ParamValue::Query(vec![Reference::Body(tool)]));
+        });
+        let r = s.regen();
+        let st = r.display.features.last().unwrap();
+        assert_eq!((st.status, st.message.as_deref(), st.faulty.is_empty()), (FeatureStatus::Error, Some("Cannot subtract a part from itself."), true));
+        let volumes: Vec<f64> = r.context.bodies.iter().map(|b| b.shape.volume().unwrap() * 1e9).collect();
+        assert!(volumes.len() == 2 && (volumes[0] - 12000.0).abs() < 1e-3 && (volumes[1] - 3000.0).abs() < 1e-3, "{volumes:?}");
+        s.ps.features.pop();
+    }
+}
+
 /// Split part by a trimmed face that reaches only part way through the part (psui's ui-parity
 /// mistake-split-trim-to-face-partial): nothing splits, only a slit could be cut, so the feature fails as live's ("Tool
 /// entity cannot split the selected part/face."); a face that misses the part is live's info.
