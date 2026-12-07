@@ -1160,6 +1160,23 @@ struct Open
       }
     return abscissa_of(t);
   }
+  // A one-edge profile split into `spans` at equal parameter (live 12-02, c2-surf-workshop-loft: the splines of Sketch
+  // 2 and 3 at t 1/3 and 2/3 against a first profile of three lines).
+  std::vector<double> equal_splits(size_t spans) const
+  {
+    std::vector<TopoDS_Edge> edges;
+    for (BRepTools_WireExplorer x(wire); x.More(); x.Next())
+      edges.push_back(x.Current());
+    if (point || edges.size() != 1 || spans < 2)
+      return {};
+    BRepAdaptor_Curve   ca(edges[0]);
+    const double        f = ca.FirstParameter(), l = ca.LastParameter();
+    std::vector<double> out;
+    for (size_t i = 1; i < spans; ++i)
+      out.push_back(abscissa(ca.Value(f + (l - f) * double(i) / double(spans))));
+    std::sort(out.begin(), out.end());
+    return out;
+  }
   // Arc lengths of the interior corners (tangent breaks between edges).
   std::vector<double> corners() const
   {
@@ -1832,6 +1849,8 @@ std::unique_ptr<OcShape> loft_guided_open(const OcShapeList& profiles, const OcS
         lo = gs.front().s[0], hi = gs.back().s[0];
     }
     std::vector<double> c = P[k].corners();
+    if (k > 0 && c.empty())
+      c = P[k].equal_splits(seams[0].size() - 1);
     if (flip[k])
     {
       for (double& x : c)
@@ -1849,6 +1868,28 @@ std::unique_ptr<OcShape> loft_guided_open(const OcShapeList& profiles, const OcS
   for (size_t k = 1; k < n; ++k)
     if (P[k].point)
       seams[k].assign(spans + 1, 0.0);
+  // With seams off the guides, each profile's v is instead their mean chord share (c2-surf-workshop-loft's "Loft - With
+  // guide": live's seam lengths within 0.03 mm; the guide's share, 0.234 and 0.462, puts them 0.4 to 0.8 mm long).
+  if (n > 2)
+  {
+    std::vector<double> sum(n, 0.0);
+    int                 count = 0;
+    for (size_t m = 0; m <= spans; ++m)
+    {
+      if (std::any_of(gs.begin(), gs.end(), [&](const G& g) { return std::abs(g.s[0] - seams[0][m]) < tol; }))
+        continue;
+      std::vector<double> c(n, 0.0);
+      for (size_t k = 1; k < n; ++k)
+        c[k] = c[k - 1] + p_at(k, seams[k][m]).Distance(p_at(k - 1, seams[k - 1][m]));
+      if (c[n - 1] < tol)
+        continue;
+      for (size_t k = 0; k < n; ++k)
+        sum[k] += c[k] / c[n - 1];
+      ++count;
+    }
+    for (size_t k = 1; count > 0 && k + 1 < n; ++k)
+      vs[k] = sum[k] / count;
+  }
   BRepBuilderAPI_Sewing sew(1e-6 * (1 + size));
   const int             NU = 48, NV = 24;
   std::vector<double>   grid_v(NV + 1);

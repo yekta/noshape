@@ -393,6 +393,32 @@ fn a_surface_loft_through_three_profiles_along_curved_guides_is_live_s_face() {
     }
 }
 
+/// c2-surf-workshop-loft's "Loft - With guide" (live core surf-workshop-loft-seams-1202): a three-line profile, two
+/// one-curve profiles and a point along one guide. Live splits each one-curve profile at equal parameter (1/3 and 2/3)
+/// for the first's corners, one face per span, all of them meeting at the point.
+#[test]
+fn a_surface_loft_to_a_point_splits_one_curve_profiles_at_equal_parameter() {
+    let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
+    let cubic = |p: [DVec3; 4]| make_wire(&[make_bspline(&p, None, &[0.0, 1.0], &[4, 4], 3, false).unwrap()]).unwrap();
+    let at = |p: [DVec3; 4], t: f64| p[0] * (1.0 - t).powi(3) + p[1] * 3.0 * (1.0 - t).powi(2) * t + p[2] * 3.0 * (1.0 - t) * t * t + p[3] * t.powi(3);
+    let first = [mm(0.0, 0.0, 60.0), mm(0.0, -30.0, 60.0), mm(0.0, -60.0, 30.0), mm(0.0, -70.0, 0.0)];
+    let second = [mm(25.0, 0.0, 50.0), mm(25.0, -40.0, 50.0), mm(25.0, -60.0, 20.0), mm(25.0, -60.0, 0.0)];
+    let third = [mm(50.0, 0.0, 40.0), mm(50.0, -30.0, 40.0), mm(50.0, -50.0, 15.0), mm(50.0, -50.0, 0.0)];
+    let profiles = [make_polyline(&first, false).unwrap(), cubic(second), cubic(third), make_vertex(mm(75.0, 0.0, 0.0)).unwrap()];
+    let guide = make_polyline(&[first[3], second[3], third[3], mm(75.0, 0.0, 0.0)], false).unwrap();
+    let r = loft_guided_open(&profiles, &[guide], true, false).unwrap();
+    let faces = r.faces();
+    assert!(faces.len() == 3 && faces.iter().all(|f| f.is_valid()), "{} faces", faces.len());
+    // (The faces are fitted: their seams within 2.5 µm of the profiles' points.)
+    let on = |p: DVec3| faces.iter().filter(|f| f.project_point(p).unwrap().distance < 5e-6).count();
+    for p in [second, third] {
+        for t in [1.0 / 3.0, 2.0 / 3.0] {
+            assert_eq!(on(at(p, t)), 2, "the seam at t {t} of the profile at x {} mm", p[0].x * 1e3);
+        }
+    }
+    assert_eq!(on(mm(75.0, 0.0, 0.0)), 3, "the point");
+}
+
 /// Live 2291 (c2-hunting-knife's Loft 3, its face to 0.01 µm): between two profiles and two guides along its sides
 /// the face blends the profiles linearly and fades each guide's difference from that across by the cubic Hermite
 /// 1 - 3u² + 2u³; a guide of several curves pairs by each piece's share of its length, a spline in its own parameter.

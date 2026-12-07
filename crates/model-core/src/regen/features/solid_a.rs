@@ -1496,9 +1496,11 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
             ev.warnings.push("Match tangent / Match curvature conditions are not supported yet and were ignored".into());
         }
         // Surface lofts of open profiles (live "psb (10-26 c)"): Trim guides
-        // and Trim profiles. (A point profile otherwise fails as before: c2-surf-workshop-singularities' Problem loft
-        // came out 2678.7 mm² there, live 3425.0.)
-        let open = !solid && shapes.iter().all(|s| s.shape_type() != ShapeType::Face && s.is_closed().is_ok_and(|c| !c));
+        // and Trim profiles. A point ends them only after more than one open profile (c2-surf-workshop-loft's "Loft -
+        // With guide"; after one, c2-surf-workshop-singularities' Problem loft came out 2678.7 mm² there, live 3425.0).
+        let last_point = |i: usize, s: &Shape| shapes.len() > 2 && i + 1 == shapes.len() && s.shape_type() == ShapeType::Vertex;
+        let open = !solid
+            && shapes.iter().enumerate().all(|(i, s)| last_point(i, s) || (s.shape_type() != ShapeType::Face && s.is_closed().is_ok_and(|c| !c)));
         // (Through more than two profiles only without end conditions: they aren't applied there yet. A guide's
         // derivative doesn't shape live's face there: c2-surf-workshop-pipe's Loft, the same poles with None or Normal
         // to guide at any magnitude, live2 q-pipe-loft-1119.)
