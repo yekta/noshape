@@ -1,45 +1,47 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-06 22:56 UTC. Read docs/DECISIONS.md
+Updated 2026-12-07 07:23 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 RESUME HERE (newest; replaces the 03:57 block).
-  QUEUED, not landed (lead reports; don't poll): skasm-off fd39aabc (spline offset; Mac all green after rebase; on land
-  tick om204-slot-spline), skasm-hx 45de25f8 (Helix face field takes a circular edge's cylinder face; Mac psui 1007 ok).
-  If either fails: fix forward from its own worktree.
-  IN FLIGHT, worktree skasm-hx: 2 WIP commits on top of 45de25f8 ("skasm: wip transform rows", "... 2"): squash into one
-  "skasm: Transform as live's B440 re-takes (...)" commit before land.sh (squash only after a clean rebase).
-  Running at compaction: Mac scene sketch_mode + psui `transform` tests (task log /root/skasm-scratch/macqa33.log,
-  script bin/macqa33.sh, from skasm-mac at the WIP HEAD) and replay tr2 of the 19 Transform rows on vibex8 (log
-  /root/skasm-scratch/tr2.log; scenarios vibex8 ~/tmp/skasm/tr, names skasm-scratch/tr-names.txt; out uip-tr2).
-  Replay tr1 (before the fixes): 6/19 match (tf203-box-all, tr165-circle-square, -ellipse, -point, -triad-map,
-  -two-circles). The WIP fixes, one per live gap:
-  - empty canvas click keeps the Transform value box open + focused (sketch.rs ToolDown records xf_box_at_press when no
-    handle is under the press; ToolUp re-shows it): tr165 x5, tr171-ring-x/-empty.
-  - scale box focused while held (xf_arrow_dragged covers Scale), stays after Enter, text trims zeros ("2"); scale grows
-    from the press (xf_scale_grab: s0 * d / d0; was a fixed 99.85 px base): tf203-scale-circle/-half, tr170 x2.
-  - X arrow unrounded (live 9.957/9.913/10.169), Y arrow + square in drag steps (10.2/16.8 x10): tr165-circle-x.
-  - triad anchor: an arc's centre isn't a key point (transform_anchor): tr165-arc; scene test
-    transform_triad_sits_and_moves_as_live updated (arc 20..160 deg sits on its left end).
-  - Transform handles win over a constraint tile under the press (tool_down xf_handle): tf203-rect-move (a guess:
-    Show constraints on; check tr2).
-  - OPEN: tr165-connected-line: live drops the corner COINCIDENT (the vertical stays); ours keeps it and drags the
-    vertical's start. Scene test a_transformed_line_comes_apart_from_an_unselected_one PASSES, so the app path differs
-    (✓ applies via part_studio/mod.rs ~3760 with_sketch -> apply_pattern -> drop_ties_to_unmoved): probe the app.
-  New tests: scene a_transformed_line_comes_apart..., a_transform_handle_over_a_constraint_tile_drags,
-  transform_scale_from_the_press_and_an_unrounded_x_arrow; psui transform_boxes_keep_the_focus_through_an_empty_click_and_enter.
-  Lead's list (live 8220703f re-takes, 4/4 identical, real gaps): tr165 x11, tr170 x2, tr171-ring-x/-empty, tf203-box-all/
-  -rect-move/-scale-circle/-scale-half (19 files; lead counted 21). Leave out (random): sk28-transform-dimensioned,
-  sk28-transform-shaft-drag-1205, tr171-default-jsdrag-empty. On land: note the rows in TICKETS (l126/l215 "not filed").
-  B439: Projected curve 4/4 match; FIELD-ESCAPE-REVERTS-INVALID filed for psui.
-  Parked: om204-mirror-across (needs a hand check), conic/ellipse offsets (live's knots unsolved), us201-tangent-circle/
-  -copy-paste/-extend-to-used (live request used-1206 unanswered), pg164 polygon rows.
-  Worktrees: skasm-off, skasm-hx, skasm-handoff, skasm-mac (at the WIP HEAD). Mac scripts macqa25 (sketch all + scene),
-  macqa24 (psui part_studio), macqa30 (onshape_ux + psui part_studio), macqa31 (psui dialogs + part_studio), macqa33.
+- 12-07 07:23 RESUME HERE (newest; replaces the earlier 12-07 block).
+  LANDED: 45de25f8 (Helix face field), skasm-off as d1f837d857 (worktree removed), TICKETS a5ef75fbed.
+  QUEUED (lead reports; don't poll): 80ca7e57 from skasm-hx: Transform matches live on all 19 confirmed rows (replay
+  19/19 on vibex8; Mac scene sketch_mode 346 ok, psui part_studio 1008 ok). Includes split_from_unmoved (our Line tool
+  shares one point between a line and one drawn from its end; live a COINCIDENT: Transform now gives the unselected
+  curve its own copy: tr165-connected-line). On land: rm skasm-hx worktree, vibex8 ~/agents/skasm-hx and ~/tmp/skasm/tr.
+  IN FLIGHT, worktree skasm-drw (agent/skasm-drw, from main): WIP commit 5770de7ff5 "skasm: wip drw441", NOT YET BUILT:
+  - Projected view chains (live behaviours 14843 "the parent becomes the view just placed"): after a placement the tool's
+    parent = the placed view (drawing_tools.rs Projected click); pending_view refuses, from a projected parent, a
+    diagonal, a direction back toward its own parent, or any from an isometric parent; the old qa session-1118 rule
+    (continuation: no diagonal) is gone with field insert_continuation (live dr441-insert-diagonal places an Isometric).
+    feel.rs test renamed insert_views_continuation_chains_from_the_view_placed (rewritten to live).
+  - Delete parent frees projected children: drawing views.rs free_projected_children (child -> Base, own standard
+    orientation or Isometric, custom_frame only if not standard, scale/rotation kept); DrawingEditor::delete_view
+    (drawing_view.rs) used by context menu/props/extra; Delete key: scene commit.rs deleted_views + free before
+    delete_selection. TODO: same in ops (crates/ops/src/ops/drawing_tools.rs:3401 dt::delete_selection) + an e2e test,
+    a drawing-ui test (Front deleted: Top/Right base, Isometric isometric, Ctrl+Z restores).
+  - tools/ui-parity/run.py old_reader_insert_view: drops Insert view's select options (and our `options` indices) where
+    live's recorder (from 11-27) doesn't list them.
+  Next: build + Mac drawing/drawing-ui/scene tests (baseline at main a5ef75fbed: drawing 270 ok, drawing-ui 224 ok),
+  replay dr441 (names skasm-scratch/dr-names.txt; scenarios = repo tests/ui-parity; uipr3.sh _ drN tests/ui-parity ...).
+  dr441 replay dr1 (main): 6/13 match. Remaining: dim-two-views s6 annotations live 0 / ours 1; export-dxf s1 tab menu
+  row 6 "Change to version…" / ours "Select as document thumbnail"; view-delete-parent s0 right-click on a view selects
+  an EDGE in live (ours VIEW) + the delete cascade (fixed in WIP); insert-above-below/-diagonal (chain, WIP).
+  LIVE TAKE FLAW (tell live): dr441-export-empty-drawing, -insert-above-below, -insert-diagonal, -insert-esc-before-place
+  were recorded in the wrong start doc ("audit 1943 parts" chooser, tab "Part 1 Drawing 2"): re-record needed; with the
+  tab renamed export-empty-drawing matches (local compare dir /root/skasm-scratch/dr, ours/ = uip-dr1 copies).
+  QUEUE after DRW441 (lead 12-07): qa depth run-2148 sections in TICKETS (3dc6170cc7): SKETCH-399-415 first (user focus),
+  then THIN-SWEEP-405-TABS; then B443 (drawings part 2) when live records it.
+  Parked (reasons sent to lead): pg164 polygon drags (live's solver shrinks the hexagon, no fixed point), om204-mirror-
+  across (hand check), conic/ellipse offsets, us201 (used-1206 unanswered).
+  Worktrees: skasm-hx (queued), skasm-drw (WIP), skasm-handoff, skasm-mac (at main a5ef75fbed). Mac scripts: macqa35
+  (scene sketch_mode + psui part_studio; set +e so both run), macdrw1 (drawing + drawing-ui), macqa33/34.
+  GOTCHA: never chain `cd <wt> && ...; git checkout --detach FETCH_HEAD` after a command that can fail (it detached
+  skasm-hx once): `cd <wt> || exit 1` first.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
