@@ -308,6 +308,10 @@ impl DrawingEditor {
                     // A note open in its editor isn't drawn; live reads its saved text until the edit ends (live2
                     // drw-note-edit).
                     AnnotationKind::Note { text: saved, .. } if text(a.id).is_empty() => saved.split_whitespace().collect::<Vec<_>>().join(" "),
+                    // Its paragraphs split by \P (live dr443-note-enter-two-lines: "ONE\PTWO"), where it's drawn word for word.
+                    AnnotationKind::Note { text: saved, .. } if saved.contains('\n') && saved.split_whitespace().collect::<Vec<_>>().join(" ") == text(a.id) => {
+                        saved.lines().map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\\P")
+                    }
                     _ => text(a.id),
                 };
                 // An ordinate group being added to: its values as they were (live2 drw-ordinate-add-to-group).
