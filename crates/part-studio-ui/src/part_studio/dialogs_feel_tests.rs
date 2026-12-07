@@ -3665,3 +3665,26 @@ fn tab_after_retyping_a_value_is_an_undo_step(cx: &mut TestAppContext) {
     draw(cx, window);
     assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (true, false), "after Tab");
 }
+
+/// Live rh439-helix-circle-edge s4: with Helix's "Conical or cylindrical face" active, a click on the pin's top circle
+/// fills the field with the pin's side face ("Face of Extrude 1"); a planar face isn't taken.
+#[gpui::test]
+fn helix_takes_a_circular_edges_cylinder_face(cx: &mut TestAppContext) {
+    use noshape_model::params::QueryFilter;
+    use noshape_scene::builder::{PickKind, PickTarget};
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "dlg-helix-circle-edge", Some(starts["pin"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("helix", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Helix dialog").dialog.clone());
+    let (edges, faces) = cx.update(|cx| {
+        let b = view.read(cx).display.bodies.first().cloned().expect("the pin");
+        (b.edge_refs, b.face_refs)
+    });
+    let circle = edges.iter().find(|e| cx.update(|cx| view.read(cx).face_for_edge(e, QueryFilter::CYLINDRICAL_FACE).is_some())).expect("a circular edge").clone();
+    cx.update(|cx| view.update(cx, |v, cx| v.pick(PickTarget { reference: circle, kind: PickKind::Edge, anchor: None }, cx)));
+    let got = cx.update(|cx| dialog.read(cx).feature.params.query("entities").to_vec());
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(cx.update(|cx| view.read(cx).face_fits(&got[0], QueryFilter::CYLINDRICAL_FACE)), "the side face: {got:?}");
+    assert!(faces.iter().filter(|f| !cx.update(|cx| view.read(cx).face_fits(f, QueryFilter::CYLINDRICAL_FACE))).count() == 2, "the pin's two flat ends");
+}

@@ -1389,7 +1389,7 @@ impl PartStudioView {
         if self.edit.as_ref().is_some_and(|e| made_by(&t.reference, e.dialog.read(cx).feature.id)) {
             return Some(false);
         }
-        Some((kind_matches(t.kind, &t.reference, filter) && self.face_fits(&t.reference, filter)) || self.curve_region(&t.reference, filter).is_some() || self.part_for_field(&t.reference, filter).is_some() || sketch_for_field(&t.reference, filter).is_some())
+        Some((kind_matches(t.kind, &t.reference, filter) && self.face_fits(&t.reference, filter)) || self.curve_region(&t.reference, filter).is_some() || self.part_for_field(&t.reference, filter).is_some() || self.face_for_edge(&t.reference, filter).is_some() || sketch_for_field(&t.reference, filter).is_some())
     }
 
     /// Whether a face's surface passes a field's filter: a field of planar faces only (Extrude's "Faces and sketch
@@ -1751,7 +1751,7 @@ impl PartStudioView {
                 // Clicking a sketch curve while a region field is active
                 // takes the region it bounds; a face, edge or vertex in a
                 // parts field takes its part (Onshape).
-                if let Some(region) = self.curve_region(&target.reference, filter).or_else(|| self.part_for_field(&target.reference, filter)).or_else(|| sketch_for_field(&target.reference, filter)) {
+                if let Some(region) = self.curve_region(&target.reference, filter).or_else(|| self.part_for_field(&target.reference, filter)).or_else(|| self.face_for_edge(&target.reference, filter)).or_else(|| sketch_for_field(&target.reference, filter)) {
                     dialog.update(cx, |d, cx| {
                         d.add_pick(region, cx);
                     });
@@ -2023,6 +2023,26 @@ impl PartStudioView {
             _ => true,
         };
         (takes && self.mesh_fits(r, filter)).then_some(Reference::Body(b))
+    }
+
+    /// A circular edge in a field of cylinders and cones takes its curved face (live rh439-helix-circle-edge: the
+    /// pin's top circle fills Helix's face field with "Face of Extrude 1").
+    pub(super) fn face_for_edge(&self, r: &Reference, filter: QueryFilter) -> Option<Reference> {
+        let Reference::Edge(n) = r else { return None };
+        if !filter.intersects(QueryFilter::CYLINDRICAL_FACE) {
+            return None;
+        }
+        self.context.as_ref()?.bodies.iter().find_map(|b| {
+            let ei = *b.find_edges(n).first()?;
+            let edge = b.shape.sub_shape(noshape_kernel::ShapeType::Edge, ei).ok()?;
+            if !matches!(edge.edge_curve().ok()?, noshape_kernel::Curve::Circle { .. }) {
+                return None;
+            }
+            b.shape.edge_faces().ok()?.get(ei)?.iter().find_map(|&fi| {
+                let s = b.shape.sub_shape(noshape_kernel::ShapeType::Face, fi as usize).ok()?.face_surface().ok()?;
+                surface_fits(&s, filter).then(|| Reference::Face((*b.faces[fi as usize]).clone()))
+            })
+        })
     }
 
     /// Pick target for a reference shown in a list (default geometry, parts).
