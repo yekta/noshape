@@ -32,34 +32,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-83 (12-06 22:11)
-FIRST: lead 22:1x: the whole stack (46ff524a, 3aeed632, 37743234, 5d0cd0c6, 190a7ad5, 30d0321a, 7581edc3) FAILED 21:38
-on a rebase conflict with skasm-qa 75b5f7d5 (queued earlier, crates/part-studio-ui). Rebase psui onto skasm-qa's branch
-(or main once 75b5f7d5 lands: `git log origin/main | grep 75b5f7d5`), resolve, rerun part-studio-ui tests, requeue
-(touch -c + land.sh). Commit the uncommitted work below first ("psui: …"), then rebase the whole stack.
-UNCOMMITTED in worktree psui (all untested unless said):
-- qa TICKETS 640b74e534 (run-2027): TRANSLUCENT-PICK-EDGE-395 = render Instance::pick_over + line_pick_over pipeline
-  (depth always) + builder Translucent edges .pick_over(); GPU test translucent_picks_an_edge_behind_a_face PICKS the
-  edge (t100) but hovered the midpoint at 0.4 along: moved to 0.25, rerun. TOAST-CLOSED-BY-CAMERA-MENU-395: not the
-  click (test passed); the Restore toast timed out at 5 s, live keeps it ~30 s (shown 85 s, gone 113-117 s):
-  mod.rs message timer `restore` -> 30 s; test a_canceled_new_sketch_says_so_and_restore_reopens_it advances 8 s.
-  After landing, mark both TICKETS rows (docs/TICKETS.md lines ~29-32) fixed from psui-handoff.
-- r99 (64dd775c67 build): q6a 24/24, q6b 21/23 (cf137-switch-dialog-open, fa143-r-neg timing), b407f 14/36 (12 = un414
-  recorder gap). Fixes for the rest: Mass panel checkboxes marked (analysis_tools marked_check_as; runner
-  crates/app/src/ui_script.rs `checkbox`+`index` -> "checkbox:X#i"), Override tick opens the mass box focused
-  (mass_override_ticked reads as checkbox "Mass"), panel_check_focus also with show_mass; Face tab keeps the
-  readout (menus.rs render_evaluation_tools), SketchRegion counts as a face, face moments in the normal's default frame
-  (default_x = gp_Ax2 rule: front face Lxx 53333), non-coplanar titleState error; model-core measure.rs
-  mass_properties leaves parts without density out of mass/COM/inertia when another has one (test
-  mass_leaves_out_a_part_without_a_material); ms416 hidden sketch Ctrl+clicked -> "Show all sketches" (list_feel row +
-  interaction-feel.md row); config picked with a dialog open refreshes configured params (config_panel.rs
-  show_configured_in_dialog; test a_configuration_picked_with_a_dialog_open_shows_its_value); Escape keeps the
-  Configurations list's keyboard; viewport click_at never overtakes a pending click pick (dc411-face-click-dbl).
-RUNNING t101 on vibex8 (log /root/psui-scratch/resp/t101.log): model-core measure, app-core lib, psui mass_/list
-matrix/config/dblclick tests, cargo check -p noshape. Then rerun the two qa tests + failures, then replay
-(r65 10 b407f + cf137 list) on vibex8, rm debug targets after (< 20 GB).
+## RESUME HERE: NOW-84 (12-07 00:07)
+QUEUED d250d0eb (11 commits, folds 45dc2d35): the whole stack rebased past skasm-qa 75b5f7d5 (sketch_ui_tests.rs: both
+sides' tests kept) + qa run-2027 fixes + B407 leftovers + Mass fixes. Full scene + part-studio-ui --lib green (t102,
+then t104/t105 for the later fixes): feedback row "a failed preview" now expects the field marked (live
+er391-fail-in-dialog s11, er391-fail-edit-fix; interaction-feel.md line updated); clicks_in_3d test steps its clock 1 s
+per press (two quick Shift+clicks were a double-click since dc411's rule).
+AFTER IT LANDS: mark TICKETS rows TOAST-CLOSED-BY-CAMERA-MENU-395 + TRANSLUCENT-PICK-EDGE-395 (docs/TICKETS.md ~29-32)
+fixed, from psui-handoff.
+r100 replay (vibex8, b407g = b407f minus un414 + cf137; results /root/psui-scratch/b407r3): 18/25 before the Mass
+fixes (mp412-two-faces-* / mp410-face-tab field error, mp413-override-com/-mass ✓ + focus text now fixed, untested
+by replay). Still open:
+- dc411-face-click-dbl s11: live 0 selected after a dblclick on the selected face, ours 1. The unit test
+  a_face_double_clicked_shows_its_features_sketch passes (it calls on_viewport_event directly). The runner sends both
+  clicks in one update (crates/app/src/ui_script.rs `mouse`, click_count 1 then 2); the viewport click_at change
+  (pending Click picks never overtaken) didn't fix it. Next: a GPUI test with real MouseDown/Up events (feel_tests
+  pointer helpers) on a selected face.
+- mp410-variance s20: '± 1.156e-9 lb' live vs ours '± 3.625e-10 lb' (variance bound estimate), low.
+- un414 (12 takes) = live's recorder gap (REQUESTS 19:34).
+- fa143-r-neg s5: timing, low.
+The paste fix and the dialog field tooltip (tt409/411-dialog-field) are in 46ff524a and match live (r99).
 Diff helpers: /root/psui-scratch/bin/alldiffs-h.py <ours dir> <names> (live takes from psui-handoff),
-bin/lsteps.py <name> [from] [to] [ours dir]; r99 results copied to /root/psui-scratch/b407r2, q6br.
+bin/lsteps.py <name> [from] [to] [ours dir]. Replays: rb.sh bash -c "$(cat /root/psui-scratch/resp/r65.sh)" r65 10 <list>
+(list ~/tmp/psui/list-<list>.txt on the host; ~/tmp/psui/affected.txt must exist).
+Hosts: vibex8 target debug removed 23:0x (release 9.6 GB + test debug since): keep < 20 GB.
 msr391-loft-noguides parked on LOFT-ANALYTIC-COAXIAL (core 065d51c9): UNPARK once it lands (TICKETS row + replay).
 live's right-drag retakes (98459286c9, 8a60821334: 0.558 deg/px; vw388/vw391 150x60 px = 90.15 deg) queued: once on
 main, replay vw388-previous-view, vw391-named-view, view-right-drag-* (ours: 3 turns per canvas diagonal,
@@ -68,7 +64,7 @@ un414 (11 takes) = recorder gap (menu/panel not recorded), filed in live/REQUEST
 Open, no rule from live: ud365 s30 (one take: undo emptying the Sketch plane focuses it), msr391-loft-noguides (Section
 view on a loft of circles, not on a chamfer cone; planarity is not the rule), msp372 Max-dist ties, tg219-switch-purpose.
 REQUESTS MSP372-CHIP-X-STEPS (15:04) for msp372 chip-x / close-x / order-swap / unit-swap.
-Hosts: vibex8 target 9.6 GB 20:19, vibex9 7.6 GB (release only: keep it < 20 GB, rm release/incremental after replays);
+Hosts: vibex9 7.6 GB (release only: keep it < 20 GB, rm release/incremental after replays);
 replay scripts r65/r66 trap EXIT/TERM/HUP/INT (DECISIONS bb26bfe85b: stop what you start).
 Older open: cl218-suppress-frame, vw391-named-view (REQUESTS 14:52), cell217-height s13, tg219-reedit-sketch-off s21,
 ex220-arrow-nudge, wr212-presel s3, sv382-ctrl-toggle s15, text23-hover-select s33, text23-off-face,
