@@ -340,8 +340,8 @@ struct GFace {
     patches: std::sync::OnceLock<std::sync::Arc<free::Patches>>,
     /// A Bézier face's surface in pieces, each its control points (holding it).
     hulls: std::sync::OnceLock<Option<Vec<free::Hull>>>,
-    /// Its NURBS surface's Bézier patches, one per span each way (free::apart), made once.
-    bez: std::sync::OnceLock<Option<Vec<free::Bez>>>,
+    /// Its NURBS surface's Bézier patches, one per span each way, with their hulls (free::apart), made once.
+    bez: std::sync::OnceLock<Option<Vec<(free::Bez, free::Hull)>>>,
     /// Edges inside it (an input's INTERNAL edges): kept inside the piece they lie in, splitting nothing.
     inner: Vec<usize>,
 }

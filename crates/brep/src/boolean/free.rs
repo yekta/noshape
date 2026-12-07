@@ -1235,25 +1235,30 @@ fn bezier_patches(ns: &FreeSurface, uv: [f64; 4]) -> Option<Vec<Bez>> {
     Some(out)
 }
 
-/// Whether two Bézier patches are farther apart than `gap` by their control points' hulls, the larger one halved
-/// where they aren't, while `budget` (hull pairs) lasts and 64 halvings deep (a patch closing on itself, its ends'
-/// chord zero, can be halved the way that never shrinks it: CRASH-6297's stack overflow).
+/// [`bez_hulls_apart`] of two patches, their hulls made here.
+#[cfg(test)]
 fn bez_apart(a: &Bez, b: &Bez, gap: f64, budget: &mut usize, depth: u32) -> bool {
+    bez_hulls_apart((a, &a.hull()), (b, &b.hull()), gap, budget, depth)
+}
+
+/// Whether two Bézier patches (each with its hull) are farther apart than `gap` by their control points' hulls, the
+/// larger one halved where they aren't, while `budget` (hull pairs) lasts and 64 halvings deep (a patch closing on
+/// itself, its ends' chord zero, can be halved the way that never shrinks it: CRASH-6297's stack overflow).
+fn bez_hulls_apart((a, ha): (&Bez, &Hull), (b, hb): (&Bez, &Hull), gap: f64, budget: &mut usize, depth: u32) -> bool {
     if *budget == 0 || depth >= 64 {
         return false;
     }
     *budget -= 1;
-    let (ha, hb) = (a.hull(), b.hull());
-    if hulls_apart(&ha, &hb, gap) {
+    if hulls_apart(ha, hb, gap) {
         return true;
     }
     let size = |h: &Hull| (h.hi - h.lo).length();
-    let (big, hbig, small) = if size(&ha) >= size(&hb) { (a, &ha, b) } else { (b, &hb, a) };
+    let (big, hbig, small) = if size(ha) >= size(hb) { (a, ha, (b, hb)) } else { (b, hb, (a, ha)) };
     if size(hbig) <= gap {
         return false;
     }
     let (l, r) = big.halves(hbig.du.length() >= hbig.dv.length());
-    bez_apart(&l, small, gap, budget, depth + 1) && bez_apart(&r, small, gap, budget, depth + 1)
+    bez_hulls_apart((&l, &l.hull()), small, gap, budget, depth + 1) && bez_hulls_apart((&r, &r.hull()), small, gap, budget, depth + 1)
 }
 
 /// Whether two faces, one or both free-form, are farther apart than `gap`, as their surfaces' control points tell
@@ -1264,8 +1269,8 @@ pub(super) fn apart(f: &GFace, g: &GFace, gap: f64, flat: [Option<(DVec2, DVec2)
     fn pieces(x: &GFace) -> Option<&[Hull]> {
         x.hulls.get_or_init(|| x.ns.as_deref().and_then(hulls)).as_deref()
     }
-    fn patches(x: &GFace) -> Option<&[Bez]> {
-        x.bez.get_or_init(|| bezier_patches(x.ns.as_deref()?, pole_box(x)?)).as_deref()
+    fn patches(x: &GFace) -> Option<&[(Bez, Hull)]> {
+        x.bez.get_or_init(|| Some(bezier_patches(x.ns.as_deref()?, pole_box(x)?)?.into_iter().map(|b| { let h = b.hull(); (b, h) }).collect())).as_deref()
     }
     // (A torus face and a plane: the torus's distances to the plane, c ± (R h + r) (h its axis's sine to the plane's
     // normal), all on one side past the gap (c2-rings-loft's ring fuse: 233 empty sections of OCCT's, 1.2 s).)
@@ -1303,7 +1308,7 @@ pub(super) fn apart(f: &GFace, g: &GFace, gap: f64, flat: [Option<(DVec2, DVec2)
         && let (Some(a), Some(b)) = (patches(f), patches(g))
     {
         let mut budget = 20_000;
-        return a.iter().all(|x| b.iter().all(|y| bez_apart(x, y, gap, &mut budget, 0)));
+        return a.iter().all(|(x, hx)| b.iter().all(|(y, hy)| bez_hulls_apart((x, hx), (y, hy), gap, &mut budget, 0)));
     }
     match (pieces(f), pieces(g)) {
         (Some(a), Some(b)) => a.iter().all(|x| b.iter().all(|y| hulls_apart(x, y, gap))),
@@ -1340,23 +1345,35 @@ fn pole_box(f: &GFace) -> Option<[f64; 4]> {
 /// Whether free-form face `f` (its Bézier patches `a`) is farther than `gap` from plane or cylinder face `g`: each
 /// patch within `f`'s curves' box on it outside `g`'s box grown by `gap` or clear of its surface ([`off_surface`]),
 /// halved while neither (64 halvings in all).
-fn off_face(a: &[Bez], f: &GFace, g: &GFace, flat: Option<(DVec2, DVec2)>, gap: f64) -> bool {
+fn off_face(a: &[(Bez, Hull)], f: &GFace, g: &GFace, flat: Option<(DVec2, DVec2)>, gap: f64) -> bool {
     let Some(uv) = pole_box(f) else { return false };
     let reaches = |b: &Bez| b.uv[1] >= uv[0] && b.uv[0] <= uv[1] && b.uv[3] >= uv[2] && b.uv[2] <= uv[3];
     let (glo, ghi) = (g.lo - DVec3::splat(gap), g.hi + DVec3::splat(gap));
-    let mut todo: Vec<Bez> = a.iter().filter(|b| reaches(b)).map(|b| Bez { h: b.h.clone(), ..*b }).collect();
+    let off = |b: &Bez, h: &Hull| !reaches(b) || (h.lo - ghi).max_element() > 0.0 || (glo - h.hi).max_element() > 0.0 || off_surface(&h.pts, g, flat, gap);
+    // (Each patch, the last first, then its halves while neither is off, depth first.)
     let mut budget = 64usize;
-    while let Some(b) = todo.pop() {
-        let h = b.hull();
-        if !reaches(&b) || (h.lo - ghi).max_element() > 0.0 || (glo - h.hi).max_element() > 0.0 || off_surface(&h.pts, g, flat, gap) {
-            continue;
-        }
+    let mut halve = |b: &Bez, todo: &mut Vec<Bez>| {
         if budget == 0 {
             return false;
         }
         budget -= 1;
         let (l, r) = b.halves(b.longer_along_u());
         todo.extend([l, r]);
+        true
+    };
+    for (b, h) in a.iter().rev().filter(|(b, _)| reaches(b)) {
+        if off(b, h) {
+            continue;
+        }
+        let mut todo = Vec::new();
+        if !halve(b, &mut todo) {
+            return false;
+        }
+        while let Some(b) = todo.pop() {
+            if !off(&b, &b.hull()) && !halve(&b, &mut todo) {
+                return false;
+            }
+        }
     }
     true
 }
