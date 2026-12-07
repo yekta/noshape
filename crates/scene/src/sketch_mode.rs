@@ -333,6 +333,9 @@ enum DragState {
     ChamferDistance,
     /// Trim tool drag: every curve the path crosses is trimmed.
     TrimPath { points: Vec<DVec2> },
+    /// Extend: pressed on the curve to extend; dragged past the drag start, the pick is dropped (live
+    /// te455-extend-drag: a drag picks nothing).
+    ExtendPick { start: DVec2 },
 }
 
 /// On-canvas manipulators of the pattern and transform tools.
@@ -3263,6 +3266,7 @@ impl SketchEditor {
                             // A line: its nearer end is picked and follows the pointer (live 11-18 sketch-tools).
                             self.extend_end = nearer_line_end(&data.sketch, id, p);
                             self.extend_crossed = false;
+                            self.drag = Some(DragState::ExtendPick { start: p });
                             return EditOutcome::redraw();
                         }
                         Some(curve) => {
@@ -5744,6 +5748,15 @@ impl SketchEditor {
                 }
                 EditOutcome::redraw()
             }
+            Some(DragState::ExtendPick { start }) => {
+                if self.below_drag_start(p - start) {
+                    return EditOutcome::none();
+                }
+                self.extend_from = None;
+                self.extend_end = None;
+                self.selection.clear();
+                EditOutcome::redraw()
+            }
             Some(DragState::TrimPath { mut points }) => {
                 let last = points.last().copied().unwrap_or(p);
                 let mut out = EditOutcome::redraw();
@@ -6208,7 +6221,7 @@ impl SketchEditor {
                 }
                 EditOutcome::redraw()
             }
-            Some(DragState::Handle(_)) | Some(DragState::TrimPath { .. }) => EditOutcome::redraw(),
+            Some(DragState::Handle(_)) | Some(DragState::TrimPath { .. }) | Some(DragState::ExtendPick { .. }) => EditOutcome::redraw(),
             Some(DragState::FilletRadius { arc }) => {
                 if self.pending_corner.is_some() {
                     EditOutcome::redraw()
@@ -7118,6 +7131,10 @@ impl SketchEditor {
         }
         // Live (behaviours "qa (2026-10-28) sketch.md 7.22", SKETCH-DIM-CURVE-PAIR):
         // the yellow warning bubble; the picks clear, the tool stays on.
+        // Live dm455-pt-line-below: a point-to-line dimension placed across the line from the point gives none.
+        if placed_across_the_line(&data.sketch, &ids, p) {
+            return EditOutcome::redraw();
+        }
         let Some(kind) = smart_dimension(&data.sketch, &ids, p).map(|k| circle_mode(&data.sketch, k, &picks, self.world_per_px)) else {
             self.toast = Some(DIMENSION_FAILED.into());
             return EditOutcome::redraw();
@@ -10558,6 +10575,20 @@ pub fn smart_dimension(sk: &Sketch, ids: &[EntityId], cursor: DVec2) -> Option<C
     }
 }
 
+/// A point and a line picked, the placement on the other side of the line from the point.
+fn placed_across_the_line(sk: &Sketch, ids: &[EntityId], p: DVec2) -> bool {
+    let (pt, line) = match ids {
+        [a, b] if sk.kind(*a) == Some(EntityKind::Point) && sk.kind(*b) == Some(EntityKind::Line) => (*a, *b),
+        [a, b] if sk.kind(*b) == Some(EntityKind::Point) && sk.kind(*a) == Some(EntityKind::Line) => (*b, *a),
+        _ => return false,
+    };
+    let (Some(q), Some((l0, l1))) = (sk.point(pt), line_of(sk, line)) else {
+        return false;
+    };
+    let side = |x: DVec2| (l1 - l0).perp_dot(x - l0);
+    side(q) * side(p) < 0.0
+}
+
 /// Two conics, Beziers or splines that don't share an end point: Onshape
 /// makes no dimension between them.
 fn unmeasurable_curve_pair(sk: &Sketch, a: EntityId, b: EntityId) -> bool {
@@ -13751,6 +13782,19 @@ mod tests {
             click(&mut ed, &mut d, p);
         }
         assert_eq!((ed.enter_target(), ed.clicks.len(), ed.tool), (EnterTarget::Nothing, 3, Tool::Spline));
+    }
+
+    /// Live te455-extend-drag: a press on a line dragged along it picks nothing and extends nothing; a click still picks.
+    #[test]
+    fn an_extend_drag_picks_nothing() {
+        let (mut ed, mut data) = editor(Tool::Extend);
+        let l = data.sketch.add_line(v(0.0, 0.0), v(0.01, 0.0));
+        data.sketch.add_line(v(0.02, -0.01), v(0.02, 0.01));
+        drag(&mut ed, &mut data, v(0.008, 0.0), v(0.018, 0.0));
+        assert_eq!((ed.extend_from, ed.extend_end, ed.selection.clone(), ed.tool), (None, None, vec![], Tool::Extend));
+        assert_eq!(data.sketch.curve(l).unwrap().end_point(), v(0.01, 0.0), "not extended");
+        click(&mut ed, &mut data, v(0.008, 0.0));
+        assert_eq!((ed.extend_from, ed.selection.clone()), (Some(l), vec![l]));
     }
 
     #[test]
@@ -17826,6 +17870,25 @@ mod tests {
         // Live sketch-dim-typed-negative: the dimension keeps "-10 mm", the solver the flipped line's length.
         assert_eq!(d.dimension_exprs.get(&cid.0).map(|e| e.text.as_str()), Some("-30 mm"));
         assert_eq!(d.sketch.constraint(cid).and_then(|c| c.kind.value()), Some(0.03));
+    }
+
+    /// Live dm455-pt-line-*: a point-to-line dimension placed on the point's side of the line (above it, between, past
+    /// its end) is made; placed across the line from the point, none is, the picks clear and the tool stays.
+    #[test]
+    fn a_point_to_line_dimension_placed_across_the_line_gives_none() {
+        for (at, made) in [(v(0.018, 0.018), true), (v(0.018, 0.005), true), (v(0.042, 0.005), true), (v(0.018, -0.008), false)] {
+            let (mut ed, mut d) = editor(Tool::Dimension);
+            d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
+            d.sketch.add_point(v(0.015, 0.01));
+            click(&mut ed, &mut d, v(0.015, 0.01));
+            click(&mut ed, &mut d, v(0.012, 0.0));
+            assert_eq!(ed.picks.len(), 2, "point and line picked");
+            click(&mut ed, &mut d, at);
+            assert_eq!(d.sketch.constraints().any(|c| c.kind.value().is_some()), made, "placed at {at:?}");
+            assert_eq!(ed.dim_edit.is_some(), made);
+            assert!(ed.picks.is_empty());
+            assert_eq!(ed.tool, Tool::Dimension);
+        }
     }
 
     /// Live2 sk-feel2-1118: a new dimension's label has no inference to another dimension's text or line: swept 1 px at
