@@ -8630,38 +8630,35 @@ impl SketchEditor {
                 points.points.push(PointSprite { position: w(q), color: if active == Some(h) { guide_color } else { handle_color }, pick_id: 0, size, style: on_top, _pad: 0 });
             }
         }
-        // Related entities (constraint/dimension tool picks, mirror axis, entities
-        // of the selected/hovered constraint): Onshape's yellow highlight.
-        // (The Dimension tool's picks show selected instead, live sketch/12.)
-        let mut related = self.picked(Some(data));
+        // Related entities (constraint/dimension tool picks, mirror axis, a dimension whose box is open): Onshape's
+        // yellow highlight. (The Dimension tool's picks show selected instead, live sketch/12.)
+        let mut related = self.lit_picks(Some(data));
         if self.tool == Tool::Dimension {
             let picks = self.tool_picks();
             related.retain(|e| !picks.contains(e));
         }
-        // A hovered glyph (live sketch/27, 1956, 2203–2217): its constrained
-        // entities turn pre-highlight orange; `constraint_masters` secondary yellow.
-        // A selected dimension with the pointer on it too (live workflow 32 step 42, qa
-        // FEEL-DIM-SELECTED-REF-LINE-YELLOW: its line (255,198,133), not the selection's yellow).
-        let hover_roles: Vec<(EntityId, bool)> = self
-            .hover_constraint
-            .filter(|c| (!self.selected_constraints.contains(c) || data.sketch.constraint(*c).is_some_and(|k| k.kind.is_dimension())) && use_glyph_entity(*c).is_none())
-            .and_then(|c| data.sketch.constraint(c))
-            .map(|c| {
+        // The glyph under the pointer, selected or not, and every selected dimension (live sketch/27, 1956, 2203–2217;
+        // hs442-sel-glyph-hover, hs442-sel-dim-hover): their entities turn pre-highlight orange, over a selection too
+        // (hs442-multi-sel-hover glyph); `constraint_masters` secondary yellow. A selected glyph off the pointer lights
+        // nothing.
+        let lit: Vec<ConstraintId> = self.hover_constraint.iter().copied()
+            .chain(self.selected_constraints.iter().copied().filter(|c| Some(*c) != self.hover_constraint && data.sketch.constraint(*c).is_some_and(|k| k.kind.is_dimension())))
+            .filter(|c| use_glyph_entity(*c).is_none())
+            .collect();
+        let mut hover_roles: Vec<(EntityId, bool)> = Vec::new();
+        for c in lit {
+            if let Some(c) = data.sketch.constraint(c) {
                 let masters = constraint_masters(&c.kind, &data.sketch);
-                let mut roles: Vec<(EntityId, bool)> = c.kind.entities().into_iter().filter(|e| !masters.contains(e)).map(|e| (e, false)).collect();
-                roles.extend(masters.into_iter().map(|e| (e, true)));
-                roles
-            })
-            .or_else(|| {
+                hover_roles.extend(c.kind.entities().into_iter().filter(|e| !masters.contains(e)).map(|e| (e, false)));
+                hover_roles.extend(masters.into_iter().map(|e| (e, true)));
+            } else if let Some(p) = shared_glyph_point(c) {
                 // A shared point's glyph: the curves meeting there.
-                let p = self.hover_constraint.filter(|c| !self.selected_constraints.contains(c)).and_then(shared_glyph_point)?;
-                Some(shared_ends(&data.sketch).into_iter().filter(|(q, _)| *q == p).flat_map(|(_, c)| c).map(|e| (e, false)).collect())
-            })
-            .unwrap_or_default();
+                hover_roles.extend(shared_ends(&data.sketch).into_iter().filter(|(q, _)| *q == p).flat_map(|(_, c)| c).map(|e| (e, false)));
+            }
+        }
         if !hover_roles.is_empty() {
-            let selected_entities: Vec<EntityId> = self.selected_constraints.iter().filter(|c| Some(**c) != self.hover_constraint).filter_map(|c| data.sketch.constraint(*c)).flat_map(|c| c.kind.entities()).collect();
             let picks = self.tool_picks();
-            related.retain(|e| !hover_roles.iter().any(|(h, _)| h == e) || picks.contains(e) || selected_entities.contains(e) || self.mirror_axis == Some(*e));
+            related.retain(|e| !hover_roles.iter().any(|(h, _)| h == e) || picks.contains(e) || self.mirror_axis == Some(*e));
             for (e, master) in &hover_roles {
                 let color = if *master { [0xf2, 0xff, 0x80, 255] } else { crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT) };
                 if is_point(&data.sketch, *e) {
@@ -16021,7 +16018,8 @@ mod tests {
     }
 
     /// Live workflow 32 step 42 (qa FEEL-DIM-SELECTED-REF-LINE-YELLOW): a selected dimension with the pointer still on
-    /// it lights its line pre-highlight orange, not the selection's translucent yellow; the pointer off, yellow.
+    /// it lights its line pre-highlight orange, not the selection's translucent yellow; the pointer off, orange still
+    /// (live hs442-sel-dim-hover base / off: #FFC685).
     #[test]
     fn a_selected_dimension_hovered_lights_its_line_orange() {
         let (mut ed, mut d) = editor(Tool::Select);
@@ -16036,7 +16034,7 @@ mod tests {
         };
         let off = looks(&ed);
         ed.hover_constraint = Some(cid);
-        assert_eq!((off, looks(&ed)), ((false, true), (true, false)), "(orange, yellow) selected, then hovered too");
+        assert_eq!((off, looks(&ed)), ((true, false), (true, false)), "(orange, yellow) selected, then hovered too");
     }
 
     #[test]
@@ -18074,6 +18072,29 @@ mod tests {
         let over_empty = ed.selection.len();
         ed.pointer_move(&mut d, v(0.03, -0.06), false, false);
         assert_eq!((over_empty, ed.selection.len()), (1, 0), "(selected over empty space, over the line)");
+    }
+
+    /// Live hs442-sel-glyph-hover / hs442-sel-dim-hover: a selected glyph leaves its line unlit until the pointer is on
+    /// it, then lights it pre-highlight orange; a selected dimension's line is orange all along.
+    #[test]
+    fn a_selected_glyph_lights_its_line_only_under_the_pointer() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let units = noshape_units::UnitPrefs::default();
+        let line = d.sketch.add_line(v(0.0, 0.0), v(0.02, 0.0));
+        let h = d.sketch.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+        let len = d.sketch.add_constraint(ConstraintKind::Length { curve: line, value: 0.02 }).unwrap();
+        let lit = |ed: &SketchEditor, d: &SketchData| {
+            let segs = ed.overlay(d, &units).0.segments;
+            let n = |c: [u8; 4]| segs.iter().filter(|s| s.color == c).count() > 0;
+            (n(crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT)), n([0xf2, 0xff, 0x80, 150]))
+        };
+        ed.selected_constraints = vec![h];
+        let base = lit(&ed, &d);
+        ed.hover_constraint = Some(h);
+        let hovered = lit(&ed, &d);
+        ed.hover_constraint = None;
+        ed.selected_constraints = vec![len];
+        assert_eq!((base, hovered, lit(&ed, &d)), ((false, false), (true, false), (true, false)), "(orange, yellow): selected glyph, hovered, selected dimension");
     }
 
     #[test]
