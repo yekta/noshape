@@ -1,5 +1,7 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 18:42 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 18:58 UTC). LEAD 18:57: fillet SPEED list first (Flansch 1407/65, Fillet 3
+   1330/100, Stevenrohr zum Halter 1259/54); #29's face comparison only if #29 is a wrong result in a user's model (told
+   the lead it is: 45 vs 39 faces, and Flansch's input differs until #29 matches; await ruling). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0, 03acccf8, 95cd5180, 5d0457b4, c2c49f04, 4b8c8501a6, 7a44fa1555, 822da028, 2ee50fd54a,
    8cba081cca, 9a553ee295 (Mac redo test: Ctrl+Y), 5952b6eeda, 0d105fc9cf (pipe Loft), 5750f0a4d2 (workshop-loft).
@@ -7,14 +9,9 @@
    4419 -> 1111 ms, workshop-loft 18/18, kernel loft tests 56 ok. Lead ruled (b): stop Enclose here. After it lands:
    remove core-pl + vibex9/vibex8 ~/agents/core-pl (vibex8: release target) -- but core-pl now also holds the
    uncommitted FILLET GUARD below: commit it first (or move it).
- QUEUED f4c30c25 (core-hx): HELIX-439 (pick_kinds Edge under a cylinder-only field; GPU test passes on Mac).
- IN FLIGHT core-hx (on top of f4c30c25), committed, NOT yet landed:
-   - c3b8b7db90 box_select.rs: a box with no width or height takes nothing (pl230/sh225). Mac-verified.
-   - 61cd5be75f ax227 cp227/rv223: before_edge_under takes the nearest SHOWN edge (a hidden bottom edge 1e-5 px from
-     the axis edge won, then was dropped as hidden). GPU test an_axis_edge_clicked_again_on_screen_leaves_its_field +
-     box row pass on the Mac (18:35). Whole part-studio-ui lib on the Mac running 18:40 (core-mac, out
-     core-scratch/fil/mac4.out). If green: tools/tiers/land.sh from core-hx. (held_face_under filter dropped: wrong
-     diagnosis.)
+ QUEUED 68a9b7a6 (core-hx, 18:55; whole part-studio-ui lib green on the Mac, 1028 ok): f4c30c25 HELIX-439 +
+   c3b8b7db90 zero-size box takes nothing (pl230/sh225) + 61cd5be75f ax227 cp227/rv223 (before_edge_under: nearest
+   SHOWN edge). After it lands: remove core-hx's host copies.
    - mc232-face-twice/-face-then-vertex (ax227 rest): ours infers an empty Select owner entity (refgeom.rs ~380);
      std V285+ verifyNonemptyQuery errors. Risk for saved docs: run mate-connector tests + asm parity docs first.
  NEXT: FILLET SPEED list (item S below), biggest comparable gap first (lead 12-07: Flansch first, bool stays in
