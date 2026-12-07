@@ -13,6 +13,7 @@ use gpui_kit::*;
 use noshape_model::BodyId;
 use noshape_model::partstudio::{Appearance, AppearanceTarget, FaceAppearance, TessQuality};
 use noshape_model::reference::{FeatureId, Reference};
+pub use noshape_ops::appearance::face_colors;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -159,36 +160,6 @@ pub fn parse_hex(text: &str) -> Option<[u8; 3]> {
 /// The editor's # field (live "3B61B4": upper case, the # is its label).
 fn hex_field(rgb: [u8; 3]) -> String {
     format!("{:02X}{:02X}{:02X}", rgb[0], rgb[1], rgb[2])
-}
-
-/// Per-vertex sRGB colors of a body mesh: faces with a custom appearance
-/// get its color, others alpha 0 (the part color). `own` lists the studio's
-/// features: a feature's appearance also covers the faces of the bodies it
-/// made that came from elsewhere (a Derived's, named after their source).
-pub fn face_colors(body: &noshape_model::display::BodyDisplay, appearances: &[FaceAppearance], own: &std::collections::HashSet<FeatureId>) -> Option<Vec<[u8; 4]>> {
-    let mut colors: Option<Vec<[u8; 4]>> = None;
-    // Colours the features gave faces (an import's) first.
-    for (fi, c) in body.face_colors.iter().enumerate() {
-        let (Some(c), Some(&(first, count))) = (c, body.mesh.face_ranges.get(fi)) else { continue };
-        let c = [lin_to_srgb(c[0]), lin_to_srgb(c[1]), lin_to_srgb(c[2]), 255];
-        let v = colors.get_or_insert_with(|| vec![[0; 4]; body.mesh.positions.len()]);
-        for &i in &body.mesh.indices[first as usize..(first + count) as usize] {
-            if let Some(slot) = v.get_mut(i as usize) {
-                *slot = c;
-            }
-        }
-    }
-    for (fi, k) in noshape_ops::appearance::face_appearances_of(body, appearances, own).into_iter().enumerate() {
-        let (Some(a), Some(&(first, count))) = (k.and_then(|k| appearances.get(k)), body.mesh.face_ranges.get(fi)) else { continue };
-        let c = [lin_to_srgb(a.color[0]), lin_to_srgb(a.color[1]), lin_to_srgb(a.color[2]), 255];
-        let v = colors.get_or_insert_with(|| vec![[0; 4]; body.mesh.positions.len()]);
-        for &i in &body.mesh.indices[first as usize..(first + count) as usize] {
-            if let Some(slot) = v.get_mut(i as usize) {
-                *slot = c;
-            }
-        }
-    }
-    colors
 }
 
 impl PartStudioView {

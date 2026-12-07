@@ -226,6 +226,11 @@ fn image_with(ctx: &mut Ctx, a: &Args, render: RenderFn) -> Result<OpOutput, OpE
     } else if let Some(v) = &named {
         opts.section = v.section.iter().map(|p| (glam::DVec3::new(p[0], p[1], p[2]), p[3])).collect();
     }
+    // Face and feature appearances (and imported faces' colours), as the app's viewport draws them.
+    let studio = crate::doc::studio(od.doc(), tab)?;
+    let own: std::collections::HashSet<_> = studio.features.iter().map(|f| f.id).collect();
+    let colors: std::collections::HashMap<_, _> = r.display.bodies.iter().filter(|b| !b.hidden).filter_map(|b| Some((b.id.clone(), std::sync::Arc::new(crate::appearance::face_colors(b, &studio.appearances, &own)?)))).collect();
+    opts.vertex_colors = (!colors.is_empty()).then(|| std::sync::Arc::new(colors));
     let _gpu = crate::doc::gpu_lock();
     let off = ctx.offscreen()?;
     let up = off.renderer.uploader();
