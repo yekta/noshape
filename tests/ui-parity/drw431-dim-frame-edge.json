@@ -4,6 +4,7 @@
  "area": "drawing",
  "source": "live: studios 11-23 FEEL-DRW-DIM-FRAME-LINE (batch 431)",
  "start": "block-drawing",
+ "live_defects": [{"steps": [[8, 9]], "keys": ["drawing.annotations"], "why": "Live lists the frame line's dimension (7.740 at the clicked spot) in its export only once Escape ends the tool; ours lists it at the placing click. The dimension, its value and position match from step 10"}],
  "steps": [
   {
    "do": "click",
