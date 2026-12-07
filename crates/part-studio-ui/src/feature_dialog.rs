@@ -2223,6 +2223,9 @@ impl FeatureDialog {
             }
             // An entity whose creating feature is gone reads by its kind (live 1993 (c): "Missing Edge").
             let missing = match r {
+                // In a field that takes planes too, an Entity (live ce438-sketch-plane-repick: Sketch plane on a deleted
+                // Extrude's face).
+                Reference::Face(_) if self.ref_missing(r) && matches!(&s.kind, ParamKind::Query { filter, .. } if filter.intersects(QueryFilter::PLANE)) => Some("Missing Entity"),
                 // (A region of a deleted sketch too: live feel/feedback.json "inDialog", Sketch 1 deleted under Extrude 1.)
                 Reference::Face(_) | Reference::SketchRegion { .. } if self.ref_missing(r) => Some("Missing Face"),
                 Reference::Edge(_) if self.ref_missing(r) => Some("Missing Edge"),
@@ -2232,8 +2235,8 @@ impl FeatureDialog {
             // Any pick the last regeneration couldn't resolve, a point on an edge too (live tr96-line s15: "Missing Edge
             // point").
             let label = match missing {
-                _ if self.unresolved.contains(r) => format!("Missing {}", (self.labeler)(r)),
                 Some(m) => m.to_string(),
+                None if self.unresolved.contains(r) => format!("Missing {}", (self.labeler)(r)),
                 None => self.chip_name(r),
             };
             rows.push((label, vec![k], r.clone()));

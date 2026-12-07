@@ -10423,6 +10423,30 @@ fn a_fillet_moved_above_its_extrude_reports_its_missing_selection() {
     assert_eq!(list["failed"][0]["missing_selections"], 1, "{list}");
 }
 
+/// Live ce438-delete-extrude-key (4 takes): Extrude 1 deleted under the Fillet on its edge and a sketch on its top face;
+/// both fail with their own message and "1 missing selection".
+#[test]
+fn deleting_the_extrude_under_a_fillet_and_a_sketch_counts_their_missing_selections() {
+    let mut ctx = Ctx::new();
+    let path = scratch("missing-after-delete.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sketch = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "corner_rectangle", "points": [[0, 0], [40, 30]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sketch }))["regions"][0]["id"].clone();
+    let ext = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }))["feature"].clone();
+    let edge = call(&mut ctx, "query_entities", json!({ "kind": "edges", "at": [[20, 0, 10]] }))["edges"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "fillet", "params": { "entities": [edge], "radius": "2 mm" } }));
+    let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "at": [[20, 25, 10]] }))["faces"][0]["id"].clone();
+    let s2 = call(&mut ctx, "sketch_create", json!({ "plane": top }))["sketch"].clone();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "circle", "points": [[20, 15], [25, 15]] }));
+    call(&mut ctx, "feature_delete", json!({ "features": [ext] }));
+    let list = call(&mut ctx, "feature_list", json!({}));
+    let row = |name: &str| list["features"].as_array().unwrap().iter().find(|f| f["name"] == name).unwrap().clone();
+    let (fillet, sk2) = (row("Fillet 1"), row("Sketch 2"));
+    assert_eq!((fillet["status"].as_str(), fillet["message"].as_str(), fillet["missing_selections"].as_u64()), (Some("Error"), Some("Select edges or faces to fillet."), Some(1)), "{list}");
+    assert_eq!((sk2["status"].as_str(), sk2["missing_selections"].as_u64()), (Some("Error"), Some(1)), "{list}");
+}
+
 /// A hole table's SIZE is the Hole feature's callout, written once for a
 /// size with its QTY (live behaviours 1983: "Ø.250 ↧.472", QTY 3, merged).
 #[test]

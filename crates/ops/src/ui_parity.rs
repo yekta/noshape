@@ -88,6 +88,9 @@ fn resolve(ctx: &mut Ctx, v: &Value) -> Result<Value, String> {
             }
             Ok(Value::Array(out))
         }
+        // An array parameter's items (a Loft's "sheetProfilesArray": [{ "sheetProfileEntities": ["Sketch 1 region 0"] }]).
+        Value::Array(items) if !items.is_empty() && items.iter().all(Value::is_object) => items.iter().map(|x| resolve(ctx, x)).collect::<Result<_, _>>().map(Value::Array),
+        Value::Object(m) => m.iter().map(|(k, x)| Ok((k.clone(), resolve(ctx, x)?))).collect::<Result<_, String>>().map(Value::Object),
         _ => Ok(v.clone()),
     }
 }

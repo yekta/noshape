@@ -4170,14 +4170,28 @@ impl PartStudioView {
         }
     }
 
+    /// A face reference's surface.
+    fn face_surface(&self, r: &Reference) -> Option<noshape_kernel::Surface> {
+        let Reference::Face(n) = r else { return None };
+        self.context.as_ref()?.bodies.iter().find_map(|b| b.find_faces(n).first().and_then(|fi| b.shape.sub_shape(noshape_kernel::ShapeType::Face, *fi).ok()).and_then(|f| f.face_surface().ok()))
+    }
+
     /// Whether a face reference lies on a cylinder (live's face menu offers View normal to and Section view… there).
     pub(super) fn cylinder_face(&self, r: &Reference) -> bool {
-        let Reference::Face(n) = r else { return false };
-        self.context.as_ref().is_some_and(|c| {
-            c.bodies.iter().any(|b| {
-                b.find_faces(n).first().and_then(|fi| b.shape.sub_shape(noshape_kernel::ShapeType::Face, *fi).ok()).and_then(|f| f.face_surface().ok()).is_some_and(|s| matches!(s, noshape_kernel::Surface::Cylinder { .. }))
-            })
-        })
+        matches!(self.face_surface(r), Some(noshape_kernel::Surface::Cylinder { .. }))
+    }
+
+    /// Whether a face's menu offers Section view… through its axis: a cylinder, or a cone not a Chamfer's (live
+    /// msr391-loft-noguides: a Loft's cone has it, without View normal to; msr391-cone: a Chamfer's has neither).
+    pub(super) fn axial_section_face(&self, r: &Reference, cx: &App) -> bool {
+        match self.face_surface(r) {
+            Some(noshape_kernel::Surface::Cylinder { .. }) => true,
+            Some(noshape_kernel::Surface::Cone { .. }) => {
+                let Reference::Face(n) = r else { return false };
+                !n.creator().and_then(|id| self.studio(cx)?.feature(id)).is_some_and(|f| f.type_id == "chamfer")
+            }
+            _ => false,
+        }
     }
 
     /// "View normal to section plane" (live ui-com/03: the face menu while
@@ -7052,6 +7066,9 @@ impl PartStudioView {
         let has_appearance = rc.appearances.contains(&id);
         let is_sketch = rc.sketches.contains(&id);
         let sketch_feature = f.type_id == "sketch";
+        // A sketch that failed, drawn nowhere (live ce438-sketch-plane-menu: its plane's Extrude deleted): Show
+        // dimensions, Section view… and its appearance as a sketch's, but no Hide.
+        let failed_sketch = sketch_feature && !is_sketch && errored;
         let is_tag = f.type_id == "tag";
         let swatch = self.sketch_swatch(id, cx);
         let has_plane = is_sketch || rc.planes.contains(&id);
@@ -7216,7 +7233,7 @@ impl PartStudioView {
                         })),
                 )
             })
-            .when(hideable, |d| {
+            .when(hideable && !failed_sketch, |d| {
                 d.child(
                     div()
                         .id(SharedString::from(format!("feat-eye-{}", f.id)))
@@ -7563,7 +7580,7 @@ impl PartStudioView {
             // row, "Add appearance to 2 selections…").
             let faces_selected = view.read(cx).selection.iter().filter(|r| matches!(r, Reference::Face(_))).count();
             let appearance = |m: crate::os_menu::OsMenu| {
-                if is_sketch {
+                if is_sketch || failed_sketch {
                     m.item(item("Edit sketch appearance…", Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Feature(id, None), w, cx))).swatch(swatch))
                 } else if makes_faces && faces_selected > 0 {
                     m.item(item(&format!("Add appearance to {} selections…", faces_selected + 1), Box::new(move |this, w, cx| this.edit_appearance(appearance::EditTarget::Feature(id, None), w, cx))).icon_name("add-appearance"))
@@ -7773,7 +7790,7 @@ impl PartStudioView {
                     m = m.item(item("Paste into sketch", Box::new(move |this, _, cx| this.paste_into_sketch(id, cx))));
                 }
             }
-            if is_sketch || source_sketch.is_some() {
+            if is_sketch || failed_sketch || source_sketch.is_some() {
                 m = m.item(item("Show dimensions", Box::new(move |this, w, cx| {
                     if let Some(sk) = this.dimensions_sketch(id, cx) {
                         this.show_dimensions(sk, (sk != id).then_some(id), w, cx);
@@ -7782,10 +7799,13 @@ impl PartStudioView {
             }
             m = section(m.separator().item(folder));
             if hideable {
-                m = m.separator().item(item(if hidden { "Show" } else { "Hide" }, Box::new(move |this, _, cx| {
-                    let t: Vec<Reference> = targets(this).into_iter().map(Reference::Feature).collect();
-                    this.set_visibility(&t, !hidden, cx);
-                })).icon_name(if hidden { "eye" } else { "eye-off" }));
+                m = m.separator();
+                if !failed_sketch {
+                    m = m.item(item(if hidden { "Show" } else { "Hide" }, Box::new(move |this, _, cx| {
+                        let t: Vec<Reference> = targets(this).into_iter().map(Reference::Feature).collect();
+                        this.set_visibility(&t, !hidden, cx);
+                    })).icon_name(if hidden { "eye" } else { "eye-off" }));
+                }
                 if !hidden && other_sketches {
                     m = hide_sketches(m);
                 }
@@ -7806,7 +7826,7 @@ impl PartStudioView {
             // Live 1714 (secmenu-rerecord-1121: on a plain right-click too): Section view… through the sketch, before Suppress;
             // none on the sketch right above a rolled-back bar (live rollback-menus 11-21).
             let at_bar = view.read(cx).studio(cx).and_then(|s| s.rolled_to_sketch()) == Some(id);
-            if is_sketch && !at_bar {
+            if (is_sketch || failed_sketch) && !at_bar {
                 m = m.item(item("Section view…", Box::new(move |this, w, cx| this.section_through_all(&[Reference::Sketch(id)], w, cx))).icon_name("menu-section-view"));
             }
             m = dynamic(m.item(suppress), window, cx);
@@ -7870,7 +7890,7 @@ impl PartStudioView {
                     sm.item(crate::os_menu::OsMenuItem::new("Collapse all").on_click(move |_, _, cx| v.update(cx, |this, cx| this.set_all_folders_collapsed(true, cx))))
                 });
             }
-            if is_sketch || (makes_faces && !cut_list) {
+            if is_sketch || failed_sketch || (makes_faces && !cut_list) {
                 m = appearance(m.separator());
             }
             m.separator().item(delete)

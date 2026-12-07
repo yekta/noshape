@@ -699,3 +699,23 @@ fn an_over_defined_sketchs_row_and_dialog_as_live(cx: &mut TestAppContext) {
         assert_eq!((d["titleState"].as_str(), d["ok"].as_str()), (Some("error"), Some("enabled")), "{name}: the sketch's title red, ✓ enabled: {d}");
     }
 }
+
+/// Section view… through a cone's axis (live msr391-loft-noguides s17, msr391-cone s16, 4 of 4 takes): a Loft's cone face
+/// offers it, a Chamfer's cone face not.
+#[gpui::test]
+fn a_lofts_cone_offers_section_view_and_a_chamfers_does_not(cx: &mut TestAppContext) {
+    let mut loft = starts()["loft-guides"].clone();
+    loft["features"].as_array_mut().unwrap().push(serde_json::json!({ "type": "loft", "name": "Loft 1", "params": { "sheetProfilesArray": [
+        { "sheetProfileEntities": ["Sketch 1 region 0"] }, { "sheetProfileEntities": ["Sketch 2 region 0"] }] } }));
+    let mut pin = starts()["pin"].clone();
+    pin["features"].as_array_mut().unwrap().push(serde_json::json!({ "type": "chamfer", "name": "Chamfer 1", "params": { "entities": ["edge through [5, 0, 30]"], "width": "2 mm" } }));
+    for (name, json, offered) in [("axial-loft", loft, true), ("axial-chamfer", pin, false)] {
+        let (_, view) = start(cx, name, json);
+        let cones = cx.update(|cx| {
+            let v = view.read(cx);
+            let faces = v.context.as_ref().map(|c| c.bodies.iter().flat_map(|b| b.faces.iter().map(|n| Reference::Face((**n).clone()))).collect::<Vec<_>>()).unwrap_or_default();
+            faces.iter().filter(|r| matches!(v.face_surface(r), Some(noshape_kernel::Surface::Cone { .. }))).map(|r| v.axial_section_face(r, cx)).collect::<Vec<_>>()
+        });
+        assert_eq!(cones, [offered], "{name}: its one cone face offers Section view…");
+    }
+}

@@ -136,6 +136,7 @@ impl PartStudioView {
         let kind = if mixed && matches!(kind, Some(PickKind::Edge | PickKind::Vertex)) { Some(PickKind::Face) } else { kind };
         let planar_target = planar;
         let cylinder = !mixed && target_ref.as_ref().is_some_and(|r| self.cylinder_face(r));
+        let axial = !mixed && target_ref.as_ref().is_some_and(|r| self.axial_section_face(r, cx));
         let (planar, linear_edge) = (planar && !mixed, linear_edge && !mixed);
         // A face's own rows (New sketch… … Revolve…, Export as DXF/DWG…) only while nothing else is selected (live
         // ctx-menus-1117 part-selected-graphics: Part 1's row selected, its face right-clicked, has neither).
@@ -694,9 +695,10 @@ impl PartStudioView {
                         // A curved face too; a planar one has Section view… instead (live appearance-spline-face, its
                         // spline face: Curve/surface analysis… after Hide all parts, no Section view…), as has a
                         // selection of faces and edges (live ctx-menus-1117 face-and-edge).
-                        // A cylinder's face has both (live appearance-maker-plate-r8-face, a fillet's face).
-                        let sectioned = k == PickKind::Face && (planar_target || mixed || cylinder);
-                        if k == PickKind::Edge || (k == PickKind::Face && (!sectioned || cylinder)) {
+                        // A cylinder's face has both (live appearance-maker-plate-r8-face, a fillet's face), as has a
+                        // Loft's cone (msr391-loft-noguides).
+                        let sectioned = k == PickKind::Face && (planar_target || mixed || axial);
+                        if k == PickKind::Edge || (k == PickKind::Face && (!sectioned || axial)) {
                             let re = r.clone();
                             m = m.item(item("Curve/surface analysis…", Box::new(move |this, w, cx| {
                                 this.selection = vec![re.clone()];
@@ -727,7 +729,7 @@ impl PartStudioView {
                         } else if sectioned {
                             let rs = r.clone();
                             m = m.item(icon_item("Section view…", "menu-section-view", Box::new(move |this, w, cx| {
-                                if this.frame_of_ref(&rs).is_some() || this.cylinder_face(&rs) {
+                                if this.frame_of_ref(&rs).is_some() || this.axial_section_face(&rs, cx) {
                                     this.section_through(rs.clone(), w, cx);
                                 } else {
                                     this.section_part(&b4, w, cx);

@@ -305,7 +305,9 @@ pub fn drop_missing_regions(params: &ParamValues, ctx: &Context, own: &dyn Fn(Fe
     /// (sketch and wire-body curves are left alone).
     fn own_topo(n: &TopoName, own: &dyn Fn(FeatureId) -> bool) -> bool {
         match n {
-            TopoName::Face { feature, .. } => own(*feature),
+            // A deleted feature's too (live ce438-delete-extrude-key: Fillet 1 on a deleted Extrude's edge, "1 missing
+            // selection"); not an Assembly context's, which joins the context later.
+            TopoName::Face { feature, .. } => own(*feature) || !crate::in_context::is_context_feature(*feature),
             TopoName::Split { parent, .. } => own_topo(parent, own),
             TopoName::Edge { faces, .. } => faces.iter().all(|f| own_topo(f, own)),
             TopoName::Vertex { faces, .. } => !faces.is_empty() && faces.iter().all(|f| own_topo(f, own)),

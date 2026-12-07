@@ -2318,3 +2318,71 @@ fn a_library_frames_row_menu_has_its_linked_document_rows_off(cx: &mut TestAppCo
     assert_eq!(enabled("Open linked document"), Some(false));
     assert_eq!(enabled("Suppress"), Some(true));
 }
+
+/// Opened on `doc`, every body built.
+fn cascade_studio(cx: &mut TestAppContext, name: &str, doc: serde_json::Value, bodies: usize) -> List {
+    let (window, view) = part_studio_from(cx, name, Some(doc));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == bodies);
+    draw(cx, window);
+    List { window, view }
+}
+
+impl List {
+    fn feature(&self, cx: &mut TestAppContext, name: &str) -> noshape_model::FeatureId {
+        cx.update(|cx| self.view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == name).unwrap().id)
+    }
+
+    /// `name` deleted, the rest regenerated.
+    fn delete(&self, cx: &mut TestAppContext, name: &str) {
+        let id = self.feature(cx, name);
+        self.view.update(cx, |v, cx| v.delete_features(vec![id], cx));
+        wait_until(cx, self.window, |cx| !self.view.read(cx).ui_busy());
+        draw(cx, self.window);
+    }
+
+    /// `name`'s dialog opened, its first field's state.
+    fn first_field(&self, cx: &mut TestAppContext, name: &str) -> serde_json::Value {
+        let id = self.feature(cx, name);
+        cx.update_window(self.window, |_, w, cx| self.view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+        wait_until(cx, self.window, |cx| !self.view.read(cx).ui_busy());
+        draw(cx, self.window);
+        let state = cx.update_window(self.window, |_, w, cx| self.view.read(cx).ui_state(w, cx)).unwrap();
+        state["dialog"]["fields"][0].clone()
+    }
+}
+
+/// Live ce438-sketch-plane-menu, -repick (12-07): Extrude 1 deleted under Sketch 2 on its top face. The red Sketch 2's
+/// menu has Show dimensions, Section view… and its appearance but no Hide (Add comment left out); its row is not hidden;
+/// its Sketch plane holds a red "Missing Entity".
+#[gpui::test]
+fn a_sketch_that_lost_its_plane_has_lives_menu_and_a_missing_entity(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "face through [20, 15, 10]", "shapes": [{ "circle": [[20, 15], [25, 15]] }] }] });
+    let l = cascade_studio(cx, "ce438-lost-plane", doc, 1);
+    l.delete(cx, "Extrude 1");
+    l.right_click(cx, "feature:Sketch 2");
+    assert_eq!(l.menu(cx), names(&["Rename", "Edit…", "Edit healthy moment of Sketch 2…", "Show dimensions", "Add selection to folder…", "Hide other sketches", "Hide all sketches", "Section view…", "Suppress", "Dynamic suppression", "Show dependencies…", "Edit sketch appearance…", "Delete"]));
+    l.keys(cx, "escape");
+    let state = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)).unwrap();
+    let row = state["features"]["rows"].as_array().unwrap().iter().find(|r| r["name"] == "Sketch 2").unwrap().clone();
+    assert_eq!((row["state"].as_str(), row["hidden"].as_bool()), (Some("error"), Some(false)), "{row}");
+    let field = l.first_field(cx, "Sketch 2");
+    assert_eq!(field["items"], serde_json::json!(["Missing Entity"]), "{field}");
+}
+
+/// Live ce438-fillet-edge-repick s26: a Fillet with one missing edge and one that resolves has its field ok (the missing
+/// chip still red), the title ok.
+#[gpui::test]
+fn a_fillet_with_a_missing_edge_beside_a_good_one_has_its_field_ok(cx: &mut TestAppContext) {
+    let rect = |n: u32, x: f64| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[x, 0.0], [x + 20.0, 20.0]] }] });
+    let extrude = |n: u32| serde_json::json!({ "type": "extrude", "name": format!("Extrude {n}"), "params": { "entities": [format!("Sketch {n} region 0")], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } });
+    let fillet = serde_json::json!({ "type": "fillet", "name": "Fillet 1", "params": { "entities": ["edge through [10, 0, 10]", "edge through [50, 0, 10]"], "radius": "2 mm" } });
+    let doc = serde_json::json!({ "units": "mm", "features": [rect(1, 0.0), extrude(1), rect(2, 40.0), extrude(2), fillet] });
+    let l = cascade_studio(cx, "ce438-fillet-half-missing", doc, 2);
+    l.delete(cx, "Extrude 2");
+    let field = l.first_field(cx, "Fillet 1");
+    assert_eq!((&field["items"], &field["redItems"], field["state"].as_str()), (&serde_json::json!(["Edge of Extrude 1", "Missing Edge"]), &serde_json::json!(["Missing Edge"]), Some("ok")), "{field}");
+}
