@@ -50,6 +50,13 @@
    "name": "open"
   },
   {
+   "do": "click",
+   "on": {
+    "dropdown": "Show all",
+    "pick": "Min distance"
+   }
+  },
+  {
    "do": "wait",
    "until": "ms",
    "ms": 500
@@ -59,6 +66,13 @@
    "name": "min"
   },
   {
+   "do": "click",
+   "on": {
+    "dropdown": "Min distance",
+    "pick": "Surface area"
+   }
+  },
+  {
    "do": "wait",
    "until": "ms",
    "ms": 500
@@ -66,6 +80,13 @@
   {
    "do": "shot",
    "name": "area"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Surface area",
+    "pick": "Show all"
+   }
   },
   {
    "do": "wait",

@@ -50,6 +50,13 @@
    "name": "open"
   },
   {
+   "do": "click",
+   "on": {
+    "dropdown": "Millimeter",
+    "pick": "Inch"
+   }
+  },
+  {
    "do": "wait",
    "until": "ms",
    "ms": 500
@@ -57,6 +64,13 @@
   {
    "do": "shot",
    "name": "inch"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Inch",
+    "pick": "Millimeter"
+   }
   },
   {
    "do": "wait",
@@ -68,6 +82,13 @@
    "name": "mm"
   },
   {
+   "do": "click",
+   "on": {
+    "dropdown": "Millimeter",
+    "pick": "Inch"
+   }
+  },
+  {
    "do": "wait",
    "until": "ms",
    "ms": 500
@@ -75,6 +96,13 @@
   {
    "do": "shot",
    "name": "inch-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "close",
+    "panel": "measure"
+   }
   },
   {
    "do": "wait",
@@ -97,6 +125,13 @@
   {
    "do": "shot",
    "name": "reopen"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Inch",
+    "pick": "Millimeter"
+   }
   },
   {
    "do": "wait",

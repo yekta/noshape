@@ -50,6 +50,14 @@
    "name": "open"
   },
   {
+   "do": "click",
+   "on": {
+    "button": "x",
+    "panel": "measure",
+    "chip": 0
+   }
+  },
+  {
    "do": "wait",
    "until": "ms",
    "ms": 500
@@ -57,6 +65,14 @@
   {
    "do": "shot",
    "name": "x-1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "x",
+    "panel": "measure",
+    "chip": 0
+   }
   },
   {
    "do": "wait",

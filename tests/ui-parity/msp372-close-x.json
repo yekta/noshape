@@ -50,6 +50,13 @@
    "name": "open"
   },
   {
+   "do": "click",
+   "on": {
+    "button": "close",
+    "panel": "measure"
+   }
+  },
+  {
    "do": "wait",
    "until": "ms",
    "ms": 500

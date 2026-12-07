@@ -290,6 +290,10 @@ pixel); `view-wheel-*` use the `wheel` step.
   in context).
 - `{"chip": n, "field": "<label>"}`: the n-th pick (from 0) in a selection field, as a target of its own (a right-click
   on it: Clear all · Clear missing references · Edit healthy moment).
+- The Measure panel (`[`): `{"button": "x", "panel": "measure", "chip": n}` is the × of its n-th pick (from 0),
+  `{"button": "close", "panel": "measure"}` its close ×; its Length unit and measure type selects are dropdowns by
+  their shown value, `{"dropdown": "Millimeter", "pick": "Inch"}`, `{"dropdown": "Show all", "pick": "Min distance"}`
+  (live 12-07, msp372).
 - `{"panel_row": "<text>"}` in a Part Studio: a row of the open right panel by its text: the Appearance panel's
   (`"Part 1"`, `"1 face"`) and the Variable table's (by the variable's name, `"wall_thickness"`);
   `{"panel_more": "Variable table"}` the Variable table's ⋯.
