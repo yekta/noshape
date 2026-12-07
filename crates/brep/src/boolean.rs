@@ -1106,6 +1106,10 @@ impl Sym {
     }
 }
 
+/// A NURBS section's crossings with a face's boundary: the face, the curve and its range, then each crossing's boundary
+/// curve and parameters on the section and on it.
+type CrossingsMemo = (usize, u32, f64, f64, Vec<(usize, f64, f64)>);
+
 struct Ctx<'a> {
     tol: f64,
     /// Each argument's half of a band: its entities' greatest tolerance (at least OCCT's 1e-7) plus the fuzzy value,
@@ -1167,6 +1171,12 @@ struct Ctx<'a> {
     /// Sections hooking out over a face's boundary into their end (`intervals_on`'s grazes): the curve, the face,
     /// where it crosses back and its end.
     hooks: std::sync::Mutex<Vec<(u32, usize, f64, f64)>>,
+    /// Sections' parts along a face's boundary within their tolerance (`intervals_on`'s `along`): the curve, the
+    /// face and the part's range.
+    alongs: std::sync::Mutex<Vec<(u32, usize, f64, f64)>>,
+    /// The crossings of a NURBS section's curve with a face's boundary ([`Ctx::intervals_on`]): the face, the curve,
+    /// its range, and each crossing's boundary curve, parameter on the section and on that curve.
+    crossings_memo: std::sync::Mutex<Vec<CrossingsMemo>>,
     /// Whether a pool vertex lies on an edge of a face ([`Ctx::on_an_edge`]), by face, vertex, the vertex's tolerance
     /// and the face's edge count: a section's ends ask again of the same vertices near them.
     on_edge_memo: std::sync::Mutex<HashMap<(usize, u32, u64, usize), bool>>,
@@ -1936,9 +1946,25 @@ impl Ctx<'_> {
         // OCCT puts no vertex there, the edge only touching the other face, at the corner.)
         let mut grazes: Vec<(f64, f64)> = Vec::new();
         let mut crossings: Vec<f64> = Vec::new();
-        for (b, theirs) in bound.iter().zip(pts) {
-            for (u, ub) in c2.intersections_with(b, tol, &samples, theirs) {
-                let t = t0 + (t1 - t0) * u;
+        // (A NURBS curve's crossings found once: a touch splits it and each part looks again, the same crossings.)
+        let memo = match path {
+            Path::Nurbs { id, .. } => self.crossings_memo.lock().unwrap_or_else(|p| p.into_inner()).iter().find(|m| m.0 == f && m.1 == *id && m.2 <= t0 && t1 <= m.3).map(|m| m.4.clone()),
+            _ => None,
+        };
+        let hits: Vec<(usize, f64, f64)> = match memo {
+            Some(all) => all.into_iter().filter(|x| x.1 >= t0 && x.1 <= t1).collect(),
+            None => {
+                let hits: Vec<(usize, f64, f64)> = bound.iter().zip(pts).enumerate().flat_map(|(i, (b, theirs))| c2.intersections_with(b, tol, &samples, theirs).into_iter().map(move |(u, ub)| (i, t0 + (t1 - t0) * u, ub))).collect();
+                if let Path::Nurbs { id, .. } = path {
+                    self.crossings_memo.lock().unwrap_or_else(|p| p.into_inner()).push((f, *id, t0, t1, hits.clone()));
+                }
+                hits
+            }
+        };
+        for (i, t, ub) in hits {
+            let b = &bound[i];
+            let u = (t - t0) / (t1 - t0);
+            {
                 // (The boundary's edge only touching the other face there, along it: OCCT's edge / face pave is where it
                 // touches, the section's end.)
                 let touching = || {
@@ -2087,6 +2113,19 @@ impl Ctx<'_> {
                 c2.at(((a.0 + b.0) * 0.5 - t0) / (t1 - t0))
             };
             let dist = distance_with(mid, &bound, spans);
+            // (Its middle touching the boundary, elsewhere off it past the section's tolerance: judged from where it
+            // is farthest, the touch found from there (a sheet's section with an offset wall touching the wall's edge
+            // 27 nm off at its middle, 80 um off at its end: OCCT's sliver up to the touch, c2-parting-line-draft's
+            // Split).)
+            let (mid, dist) = match path {
+                Path::Nurbs { .. } if dist <= GREY * tol => (1..8)
+                    .map(|k| c2.at((a.0 + (b.0 - a.0) * k as f64 / 8.0 - t0) / (t1 - t0)))
+                    .map(|q| (q, distance_with(q, &bound, spans)))
+                    .filter(|x| x.1 > vtol)
+                    .max_by(|x, y| x.1.total_cmp(&y.1))
+                    .unwrap_or((mid, dist)),
+                _ => (mid, dist),
+            };
             // (A section within its own tolerance of the boundary all along, past the band of its accuracy: on the
             // boundary, as OCCT's common block of the two (two mirrored lofts' section along their shared end circle,
             // 0.2-2.3 um off it, its tolerance 5.1 um).)
@@ -2170,6 +2209,9 @@ impl Ctx<'_> {
                 }
             }
             let away = dist > GREY * tol && !along;
+            if let (Path::Nurbs { id, .. }, true) = (path, along) {
+                self.alongs.lock().unwrap_or_else(|p| p.into_inner()).push((*id, f, a.0, b.0));
+            }
             let inside = if dist <= tol || along {
                 closed
             } else if dist <= GREY * tol {
@@ -2926,6 +2968,64 @@ impl Ctx<'_> {
             (0.0..=1.0).contains(&u) && d <= t
         };
         self.faces[f].edges.iter().map(|&(e, _)| (e, self.edges[e].t)).filter(|&(e, t)| t > band && t <= 5e-4 && on(e, t)).fold(0.0, |m: f64, x| m.max(x.1))
+    }
+
+    /// Where a section's part inside one face of its two runs on along that face's boundary within its tolerance,
+    /// inside the other face (OCCT's common block of the section and that edge): the boundary's edge, the other face,
+    /// that point and one along the boundary from it.
+    fn along_starts(&self, id: u32, c: &NurbsCurve, faces: [(usize, &Vec<Ival>); 2]) -> Vec<(usize, usize, DVec3, DVec3)> {
+        let alongs = self.alongs.lock().unwrap_or_else(|p| p.into_inner()).clone();
+        let mut out = Vec::new();
+        for (i, &(f, ivs)) in faces.iter().enumerate() {
+            let (g, other) = faces[1 - i];
+            for &(_, _, a, b) in alongs.iter().filter(|x| x.0 == id && x.1 == f) {
+                let m = 0.5 * (a + b);
+                if !other.iter().any(|iv| iv[0].0 <= m && m <= iv[1].0) {
+                    continue;
+                }
+                for iv in ivs.iter() {
+                    let at = if iv[1].0 == a { a } else if iv[0].0 == b { b } else { continue };
+                    let q = c.at(m);
+                    let near = self.faces[f].edges.iter().map(|&(e, _)| (e, self.seg_param(&self.edge_seg(e), q).1)).min_by(|x, y| x.1.total_cmp(&y.1));
+                    if let Some((e, _)) = near {
+                        out.push((e, g, c.at(at), q));
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// The pieces of edges between two of [`Ctx::along_starts`]' points, facing each other along it, in the other face.
+    fn edges_along_sections(&mut self, mut starts: Vec<(usize, usize, DVec3, DVec3)>) -> R<()> {
+        starts.sort_by_key(|x| (x.0, x.1));
+        for run in starts.chunk_by(|x, y| (x.0, x.1) == (y.0, y.1)) {
+            let (e, g) = (run[0].0, run[0].1);
+            let s = self.edge_seg(e);
+            let (path, at): (Path, Box<dyn Fn(DVec3) -> f64>) = match s.g {
+                Geo::Line => {
+                    let (a, b) = (self.p(s.v[0]), self.p(s.v[1]));
+                    let d = (b - a).normalize();
+                    (Path::Line { p: a, d }, Box::new(move |q: DVec3| (q - a).dot(d)))
+                }
+                Geo::Nurbs { id, .. } => {
+                    let c = self.ncurves[id as usize].c.clone();
+                    let c2 = c.clone();
+                    (Path::Nurbs { id, c }, Box::new(move |q: DVec3| c2.param_of(q).0))
+                }
+                _ => continue,
+            };
+            let mut ends: Vec<(f64, bool, DVec3)> = run.iter().map(|&(_, _, p, q)| (at(p), at(q) > at(p), p)).collect();
+            ends.sort_by(|x, y| x.0.total_cmp(&y.0));
+            ends.dedup_by(|x, y| x.2 == y.2);
+            if !ends.len().is_multiple_of(2) || ends.chunks(2).any(|w| !w[0].1 || w[1].1) {
+                continue;
+            }
+            let ivs: Vec<Ival> = ends.chunks(2).map(|w| [(w[0].0, End::Point(w[0].2)), (w[1].0, End::Point(w[1].2))]).collect();
+            let (te, arg) = (self.edges[e].t, self.edges[e].arg);
+            self.in_face_from(g, &path, ivs, te, arg)?;
+        }
+        Ok(())
     }
 
     /// An edge's pieces in face `f` (where `path` lies inside it; the edge's tolerance `te`): its edges there.
@@ -5334,6 +5434,8 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         on_surface: HashMap::default(),
         ncurves: Vec::new(),
         hooks: Default::default(),
+        alongs: Default::default(),
+        crossings_memo: Default::default(),
         on_edge_memo: Default::default(),
         src,
     };
@@ -6200,8 +6302,12 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     };
     let rest = par_map_each(pending.len(), &|k| first[k].is_none().then(|| turned(k).map_or_else(|| place(k), Ok)))?;
     let places: Vec<R<(Vec<Ival>, Vec<Ival>)>> = first.into_iter().zip(rest).map(|(a, b)| a.or(b).expect("a part's places")).collect();
+    let mut starts: Vec<(usize, usize, DVec3, DVec3)> = Vec::new();
     for (p, x) in pending.into_iter().zip(places) {
         let (ia, ib) = x?;
+        if let Pending::Section(fs, ft, Path::Nurbs { id, ref c }, ..) = p {
+            starts.extend(cx.along_starts(id, c, [(fs, &ia), (ft, &ib)]));
+        }
         match p {
             Pending::Section(fs, ft, path, ..) if !ia.is_empty() => cx.section_from(fs, ft, path, ia, ib)?,
             Pending::Section(..) => {}
@@ -6211,6 +6317,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             }
         }
     }
+    cx.edges_along_sections(starts)?;
     // Coplanar faces where a sheet is one of them: taken where they only meet at each other's vertices (side by
     // side, sharing corners); a vertex of one inside the other or on its edge between its vertices declines (OCCT
     // left two strips overlapping by 5 µm, one's corner on the other's edge, as they were: 0c538d2c).
