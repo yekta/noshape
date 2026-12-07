@@ -318,7 +318,7 @@ impl DrawingEditor {
                 m
             }).map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")))
         };
-        let borders: Vec<StyleChoice> = CalloutBorder::ALL.iter().map(|&b| (b.name().to_string(), style.border == b, std::rc::Rc::new(move |s: &mut CalloutStyle| s.border = b) as std::rc::Rc<dyn Fn(&mut CalloutStyle)>)).collect();
+        let borders: Vec<StyleChoice> = CalloutBorder::ALL.iter().map(|&b| (b.name().to_string(), style.border == b, std::rc::Rc::new(move |s: &mut CalloutStyle| { s.border = b; if b == CalloutBorder::Underline { s.chars = 0; } }) as std::rc::Rc<dyn Fn(&mut CalloutStyle)>)).collect();
         let sizes: Vec<StyleChoice> = SIZES.iter().map(|&(n, l)| (l.to_string(), style.chars == n, std::rc::Rc::new(move |s: &mut CalloutStyle| s.chars = n) as std::rc::Rc<dyn Fn(&mut CalloutStyle)>)).collect();
         let size_label = SIZES.iter().find(|s| s.0 == style.chars).map(|s| s.1).unwrap_or("2 Characters");
         let symbols = {
