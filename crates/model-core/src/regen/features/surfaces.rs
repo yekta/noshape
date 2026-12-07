@@ -506,11 +506,21 @@ pub fn extend_surface(ev: &mut EvalCtx) -> FResult<()> {
     let target: Option<UpTo> = if ev.is("endCondition", "UP_TO_VERTEX") {
         let r = ev.query("targetVertex")[0].clone();
         let p = ev.resolve_vertex_point(&r).ok_or_else(|| FeatureError::at(&["targetVertex"], crate::regen::custom_features::error_text("EXTEND_TO_VERTEX_FAILED")))?;
-        Some(UpTo { point: p, normal: None, offset, body: None, failed: "EXTEND_TO_VERTEX_FAILED" })
+        Some(UpTo { point: p, normal: None, offset, body: None, face: None, failed: "EXTEND_TO_VERTEX_FAILED" })
     } else if ev.is("endCondition", "UP_TO_FACE") {
         let r = ev.query("targetFace")[0].clone();
-        let pl = ev.resolve_plane(&r).ok_or_else(|| FeatureError::new("Move boundary currently supports planar target faces only"))?;
-        Some(UpTo { point: pl.origin, normal: Some(pl.normal.normalize()), offset, body: None, failed: "EXTEND_TO_FACE_FAILED" })
+        match ev.resolve_plane(&r) {
+            Some(pl) => Some(UpTo { point: pl.origin, normal: Some(pl.normal.normalize()), offset, body: None, face: None, failed: "EXTEND_TO_FACE_FAILED" }),
+            // A curved face: curved surfaces only, no offset (c2-surf-intro-moveboundary's Move boundary 1).
+            None => {
+                let (fb, fi) = ev.resolve_faces(std::slice::from_ref(&r)).first().copied().ok_or_else(|| FeatureError::at(&["targetFace"], crate::regen::custom_features::error_text("EXTEND_SHEET_BODY_NO_TARGET")))?;
+                if offset != 0.0 {
+                    return err("Move boundary currently supports an offset from planar target faces only");
+                }
+                let face = ev.ctx.bodies[fb].shape.sub_shape(ShapeType::Face, fi)?;
+                Some(UpTo { point: DVec3::ZERO, normal: None, offset, body: None, face: Some(face), failed: "EXTEND_TO_FACE_FAILED" })
+            }
+        }
     } else if ev.is("endCondition", "UP_TO_BODY") {
         // std's extend.fs: the part, its faces offset by the offset (getOffsetBody); the edges move until they reach it.
         let no_target = || FeatureError::new(crate::regen::custom_features::error_text("EXTEND_SHEET_BODY_NO_TARGET"));
@@ -525,7 +535,7 @@ pub fn extend_surface(ev: &mut EvalCtx) -> FResult<()> {
             let faces = part.faces();
             k::offset_faces(&part, &faces, offset).map_err(|_| FeatureError::at(&["targetPart"], crate::regen::custom_features::error_text("EXTEND_OFFSET_FAILED")))?.shape
         };
-        Some(UpTo { point: DVec3::ZERO, normal: None, offset: 0.0, body: Some(body), failed: "EXTEND_FAILED" })
+        Some(UpTo { point: DVec3::ZERO, normal: None, offset: 0.0, body: Some(body), face: None, failed: "EXTEND_FAILED" })
     } else if !ev.is("endCondition", "BLIND") {
         return err("Move boundary currently supports Blind, Up to face and Up to vertex only");
     } else {
@@ -548,10 +558,15 @@ pub fn extend_surface(ev: &mut EvalCtx) -> FResult<()> {
         // A curved surface: carried on along itself past the picked edges' sides (c2-surf-workshop-manualblend's Move
         // boundary 1 and 2: a swept tube 25 mm longer at each end, +879.5 mm² as live).
         if face.face_plane()?.is_none() {
+            let chosen: Vec<Shape> = if whole.contains(&bi) { Vec::new() } else { picked[&bi].iter().filter_map(|&ei| b.shape.sub_shape(ShapeType::Edge, ei).ok()).collect() };
+            if let Some(t) = target.as_ref().filter(|t| t.body.is_none()) {
+                let new_face = curved_up_to(face, &chosen, t)?.ok_or_else(|| FeatureError::new(crate::regen::custom_features::error_text(t.failed)))?;
+                ev.ctx.bodies[bi] = Arc::new(Body::new(b.id.clone(), b.name.clone(), b.kind, new_face, vec![b.faces[0].clone()], b.color, ev.feature));
+                continue;
+            }
             if target.is_some() || d == 0.0 {
                 return err("Move boundary currently supports Blind moves of curved surfaces only");
             }
-            let chosen: Vec<Shape> = if whole.contains(&bi) { Vec::new() } else { picked[&bi].iter().filter_map(|&ei| b.shape.sub_shape(ShapeType::Edge, ei).ok()).collect() };
             let new_face = if d < 0.0 {
                 trim_curved(face, &chosen, -d)?.ok_or_else(|| FeatureError::new("Move boundary currently supports inward moves of straight edges of curved surfaces only"))?
             } else {
@@ -598,6 +613,8 @@ struct UpTo {
     normal: Option<DVec3>,
     offset: f64,
     body: Option<Shape>,
+    /// A curved target face (curved surfaces only).
+    face: Option<Shape>,
     failed: &'static str,
 }
 
@@ -607,6 +624,9 @@ impl UpTo {
     /// or the edges would move by different distances.
     fn distance(&self, face: &Shape, outer: &Shape, chosen: &[Shape]) -> FResult<Option<f64>> {
         let Some(pl) = face.face_plane()? else { return Ok(None) };
+        if self.face.is_some() {
+            return Ok(None);
+        }
         let n = pl.normal.normalize();
         let ends: Vec<(DVec3, DVec3)> = outer.edges().iter().map(|e| e.endpoints()).collect::<Result<_, _>>()?;
         if ends.is_empty() {
@@ -679,6 +699,59 @@ fn trim_curved(face: &Shape, chosen: &[Shape], d: f64) -> FResult<Option<Shape>>
         out = f;
     }
     Ok(Some(out))
+}
+
+/// A curved face's `chosen` edges moved along it up to the target plane (live c2-surf-intro-moveboundary's Move boundary
+/// 1: a tube's end circle up to a face across it, the tube cut back there): carried on past them, then cut by the plane,
+/// what lies beyond it in their move direction dropped. None where the cut leaves other than one face.
+fn curved_up_to(face: &Shape, chosen: &[Shape], t: &UpTo) -> FResult<Option<Shape>> {
+    let Some(first) = chosen.first() else { return Ok(None) };
+    let i = first.edge_info()?;
+    let mid_t = i.first_param + 0.37 * (i.last_param - i.first_param);
+    let mid = first.point_at(mid_t)?;
+    let [u0, u1, v0, v1] = face.uv_bounds()?;
+    let inner = face.point_at_uv(0.5 * (u0 + u1), 0.5 * (v0 + v1))?;
+    let mut m = first.tangent_at(mid_t)?.cross(face.normal_at_point(mid)?).normalize();
+    if (inner - mid).dot(m) > 0.0 {
+        m = -m;
+    }
+    let failed = |_| FeatureError::new(crate::regen::custom_features::error_text(t.failed));
+    let bb = face.bounding_box(false)?;
+    if let Some(target) = &t.face {
+        // The piece the face's other edges lie on (a seam the cut crosses on none), of the face carried on past the picked
+        // edges and cut by the target.
+        let others: Vec<Vec<DVec3>> = face
+            .edges()
+            .iter()
+            .filter(|e| !chosen.iter().any(|c| c.is_same(e)))
+            .filter_map(|e| e.edge_info().ok().and_then(|i| (1..6).map(|j| e.point_at(i.first_param + j as f64 / 6.0 * (i.last_param - i.first_param)).ok()).collect()))
+            .collect();
+        let reach = k::distance(face, target)?.distance;
+        let grown = k::extend_face_at(face, chosen, 2.0 * reach + bb.diagonal()).map_err(failed)?;
+        let pieces = k::split(std::slice::from_ref(&grown), std::slice::from_ref(target), &k::BooleanOptions::default())?.shape.faces();
+        if pieces.len() < 2 {
+            return Ok(None);
+        }
+        let tol = 1e-7 * bb.diagonal().max(1e-3);
+        let whole = |f: &Shape| others.iter().filter(|ps| ps.iter().all(|&p| k::make_vertex(p).and_then(|v| k::distance(&v, f)).is_ok_and(|d| d.distance < tol))).count();
+        let counts: Vec<usize> = pieces.iter().map(whole).collect();
+        let most = counts.iter().copied().max().unwrap_or(0);
+        if most == 0 || counts.iter().filter(|&&c| c == most).count() != 1 {
+            return Ok(None);
+        }
+        return Ok(pieces.into_iter().zip(counts).find(|(_, c)| *c == most).map(|(f, _)| f));
+    }
+    let mut n = t.normal.unwrap_or(m);
+    if n.dot(m) < 0.0 {
+        n = -n;
+    }
+    let at = t.point + n * t.offset;
+    let past = (at - mid).dot(n);
+    let grown = if past > 0.0 { k::extend_face_at(face, chosen, 2.0 * past + bb.diagonal()).map_err(failed)? } else { face.clone() };
+    let pieces = k::split_by_plane(&grown, &k::Plane::from_normal(at, n))?.shape.faces();
+    let mut kept = pieces.into_iter().filter(|f| f.centroid().is_ok_and(|c| (c - at).dot(n) < 0.0));
+    let (Some(f), None) = (kept.next(), kept.next()) else { return Ok(None) };
+    Ok(Some(f))
 }
 
 /// How far the straight edge `a`–`b` moves along `m` (in its face's plane) to first touch `body`: the nearest point along

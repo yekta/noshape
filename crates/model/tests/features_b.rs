@@ -3394,6 +3394,49 @@ fn move_boundary_of_a_cylinder_sheet_lengthens_it() {
     }
 }
 
+/// Move boundary of a cylinder sheet's end circle up to a plane across it (c2-surf-intro-moveboundary's Move boundary 1,
+/// a tube cut back at a face): the R20 x 40 mm tube ends on the plane, cut back to 30 mm or grown to 50 mm.
+#[test]
+fn move_boundary_of_a_cylinder_sheet_up_to_a_plane() {
+    for (z, h) in [("30 mm", 0.03), ("50 mm", 0.05)] {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(DVec2::ZERO, 0.02);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        s.extrude_largest(sid, "40 mm");
+        let r = s.ok();
+        let side = r.context.bodies[0].faces.iter().find(|n| matches!(&***n, TopoName::Face { role: Role::Side(_), .. })).unwrap();
+        let side = Reference::Face((**side).clone());
+        let off = s.add("offsetSurface", move |p| {
+            p.set("surfacesAndFaces", ParamValue::Query(vec![side]));
+            p.set("offset", expr("0 mm"));
+        });
+        let r = s.ok();
+        let b = r.context.bodies.iter().find(|b| b.id.feature == off).unwrap();
+        let top = b.shape.edges().iter().position(|e| e.endpoints().is_ok_and(|(a, c)| near(a.z, 0.04, 1e-9) && near(c.z, 0.04, 1e-9)));
+        let top = Reference::Edge((*b.edges[top.unwrap()]).clone());
+        s.add("cPlane", move |p| {
+            p.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+            p.set("offset", expr(z));
+        });
+        let plane = s.ps.features.last().unwrap().id;
+        s.add("extendSurface", move |p| {
+            p.set("entities", ParamValue::Query(vec![top]));
+            p.set("endCondition", ParamValue::Enum("UP_TO_FACE".into()));
+            p.set("targetFace", ParamValue::Query(vec![Reference::FeaturePlane(plane)]));
+        });
+        let r = s.ok();
+        let sf = r.context.bodies.iter().position(|b| b.id.feature == off).unwrap();
+        let shape = &r.context.bodies[sf].shape;
+        assert!(shape.is_valid());
+        assert_eq!(shape.faces().len(), 1);
+        let a = surface_area(&r, sf);
+        assert!(near(a, 2.0 * PI * 0.02 * h, 1e-8), "{z}: area {a}");
+        let bb = shape.bounding_box(true).unwrap();
+        assert!(near(bb.min.z, 0.0, 1e-7) && near(bb.max.z, h, 1e-7), "{z}: {bb:?}");
+    }
+}
+
 /// Move boundary of a curved surface 10 mm in (c2-cov2-surface-extend-ruled-enclose-thicken's Extend blind curvature
 /// opposite): a quarter cylinder sheet (R20, 20 mm) cut 10 mm in from its end line, normal to its move direction: 60° of
 /// it left, 418.879 mm² and its end at x 30 mm as live.
