@@ -25,6 +25,9 @@ thread_local! {
     static MARCHED: Cell<usize> = const { Cell::new(0) };
     /// The pairs of faces this thread's last Boolean asked the sections of ahead ([`last_ahead`]).
     static AHEAD: Cell<usize> = const { Cell::new(0) };
+    /// The pairs this thread's last Boolean marched (or found it couldn't), kept for the next of the same arguments
+    /// (a split's common and cut).
+    static KEPT_MARCHED: RefCell<HashMap<FacePair, Option<Vec<march::Section>>>> = RefCell::new(HashMap::new());
 }
 
 /// How many pairs of faces this thread's last Boolean of noshape's asked the sections of ahead.
@@ -385,6 +388,8 @@ struct Occt<'a> {
     /// The pairs whose sections are noshape's own, by pair (the earlier argument's face first; its curves on the
     /// faces in that order).
     own: Mutex<HashMap<FacePair, Vec<SectionCurve>>>,
+    /// `march::own`'s answers by pair, this Boolean's and those kept from the last of the same arguments.
+    marched: Mutex<HashMap<FacePair, Option<Vec<march::Section>>>>,
 }
 
 fn marching() -> bool {
@@ -448,8 +453,13 @@ impl SectionSource for Occt<'_> {
         if self.march {
             let mut own = self.own.lock().expect("own sections");
             let new: Vec<FacePair> = pairs.iter().map(|&(a, b)| ordered(a, b).0).filter(|p| !own.contains_key(p)).collect();
-            for (&pair, secs) in new.iter().zip(march::own(self.args, &new)) {
-                if let Some(secs) = secs.and_then(|s| own_sections(pair, s)) {
+            let mut marched = self.marched.lock().expect("marched sections");
+            let unmarched: Vec<FacePair> = new.iter().copied().filter(|p| !marched.contains_key(p)).collect();
+            for (pair, secs) in unmarched.iter().zip(march::own(self.args, &unmarched)) {
+                marched.insert(*pair, secs);
+            }
+            for &pair in &new {
+                if let Some(secs) = marched.get(&pair).cloned().flatten().and_then(|s| own_sections(pair, s)) {
                     own.insert(pair, secs);
                 }
             }
@@ -514,6 +524,8 @@ fn kernel_should_break() -> bool {
 
 pub(crate) fn brep_boolean(op: u8, args: &[BrepBody], shared: &[u32], tol: f64, fuzzy: f64, flags: u8, out: &mut BrepResult) -> bool {
     let (touching_only, scaled_inputs, one_band, or_plain) = (flags & 1 != 0, flags & 2 != 0, flags & 4 != 0, flags & 8 != 0);
+    let (keep_marched, same_args) = (flags & 16 != 0, flags & 32 != 0);
+    let marched = if same_args { KEPT_MARCHED.take() } else { KEPT_MARCHED.with(|k| k.borrow_mut().clear()); HashMap::new() };
     noshape_brep::set_stop_hook(kernel_should_break);
     noshape_brep::set_thread_hooks(noshape_brep::ThreadHooks { capture: pool_capture, enter: pool_enter, leave: pool_leave });
     AHEAD.with(|a| a.set(0));
@@ -524,11 +536,14 @@ pub(crate) fn brep_boolean(op: u8, args: &[BrepBody], shared: &[u32], tol: f64, 
     };
     let bodies: Vec<Body> = args.iter().map(body_of).collect();
     let refs: Vec<&Body> = bodies.iter().collect();
-    let source = Occt { args: &refs, march: marching(), own: Mutex::default() };
+    let source = Occt { args: &refs, march: marching(), own: Mutex::default(), marched: Mutex::new(marched) };
     // (A panic here crossed into the C++ call and aborted the process, qa RUST-BOOL-CLAMP-ABORT / CRASH-1036: a
     // decline instead, so OCCT's Boolean builds it.)
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| noshape_brep::with_shared(shared_of(shared), || noshape_brep::with_fuzzy(fuzzy, || noshape_brep::with_scaled_inputs(scaled_inputs, || noshape_brep::with_one_band(one_band, || noshape_brep::with_plain_if_overlapping(or_plain, || noshape_brep::boolean_with(op, &refs, tol, touching_only, Some(&source))))))))).unwrap_or(Err(Decline("noshape's Boolean panicked")));
     MARCHED.with(|m| m.set(source.own.lock().map_or(0, |o| o.len())));
+    if keep_marched {
+        KEPT_MARCHED.set(source.marched.into_inner().unwrap_or_default());
+    }
     let r = match r {
         Ok(r) => r,
         Err(d) => {
