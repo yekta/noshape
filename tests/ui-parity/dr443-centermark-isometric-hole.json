@@ -1,0 +1,68 @@
+{
+ "name": "dr443-centermark-isometric-hole",
+ "about": "hole-plate-drawing (40 x 40 x 20 plate centred on the origin, \u00d810 hole, suggested views, automatic centermark in Top): Centermark tool on the hole's top edge in the Isometric view (an ellipse there): placed, refused, or a projected centermark? Escape. Live: The Centermark tool opens its panel (Single / Circular / Linear, Entities to include). The Isometric's hole, an ellipse on the sheet, is accepted: a 'Circle/ellipse/arc 1' chip appears and a preview is drawn (about 1050 px). Two Escapes close the tool and leave one centermark on the sheet.",
+ "area": "drawing",
+ "source": "live: drawings part 2, batch 443, 2026-12-07",
+ "start": "hole-plate-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Centermark"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "tool"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Isometric",
+     "at": [
+      3.5355,
+      -3.5355,
+      20
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "click"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

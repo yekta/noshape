@@ -1,0 +1,127 @@
+{
+ "name": "dr443-note-drag-undo",
+ "about": "block-drawing (40 x 30 x 10 block; Top, Front, Right, Isometric at 1:1, ANSI A inch sheet): a note TEMP placed at (60, 40); Escape; dragged to (150, 60); Ctrl+Z (back to (60, 40)?). Live: A note TEMP placed with a click at (60, 40) sits at (65.3, 38.6). Dragging it by (90, 20) moves it to (155.6, 58.7), following the pointer. Ctrl+Z puts it back exactly at (65.3, 38.6).",
+ "area": "drawing",
+ "source": "live: drawings part 2, batch 443, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Note"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     60,
+     40
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "type",
+   "text": "TEMP"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     240,
+     190
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "annotation": "TEMP"
+   },
+   "to": {
+    "sheet_point": [
+     150,
+     60
+    ]
+   },
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

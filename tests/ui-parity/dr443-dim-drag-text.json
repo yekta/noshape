@@ -1,0 +1,156 @@
+{
+ "name": "dr443-dim-drag-text",
+ "about": "block-drawing (40 x 30 x 10 block; Top, Front, Right, Isometric at 1:1, ANSI A inch sheet): a linear dimension on Front's top edge placed above it; Escape; its text dragged further up (20, 0, 30), then dragged below the edge (20, 0, -12): does it follow, flip to the other side, keep its value? Ctrl+Z. Live: A linear dimension of Front's top edge reads 1.575 (in) and is placed above the view at sheet y 94.2 mm (part z 18). Dragging its text up to part z 30 moves it to y 106.3, following the pointer exactly. Dragging it below the edge to part z -12 moves it to y 64.1, below the whole view, with the value still 1.575. Ctrl+Z undoes only the last drag (back to 106.3).",
+ "area": "drawing",
+ "source": "live: drawings part 2, batch 443, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      18
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "annotation": "1.575"
+   },
+   "to": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      30
+     ]
+    }
+   },
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "up"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "annotation": "1.575"
+   },
+   "to": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      -12
+     ]
+    }
+   },
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "below"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

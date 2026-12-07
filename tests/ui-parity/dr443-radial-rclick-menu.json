@@ -1,0 +1,114 @@
+{
+ "name": "dr443-radial-rclick-menu",
+ "about": "hole-plate-drawing (40 x 40 x 20 plate centred on the origin, \u00d810 hole, suggested views, automatic centermark in Top): a radial dimension of the hole in Top placed up-left; Escape; the dimension right-clicked at its placement (-12, 14, 20): the menu (a convert to diameter row?); Escape. Live: Radial dimension (shift+r) of Top's hole reads 0.197 (in). Escape after placing leaves the hole edge selected. Right-click on the placed dimension: Edit..., Paste as table, Unbreak dimension, separator, Add comment, separator, Clear selection, Zoom to fit, Delete. There is no row to convert to a diameter.",
+ "area": "drawing",
+ "source": "live: drawings part 2, batch 443, 2026-12-07",
+ "start": "hole-plate-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension",
+    "menu": "Radial dimension (shift+r)"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Top",
+     "at": [
+      -3.5355,
+      3.5355,
+      20
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Top",
+     "at": [
+      -12,
+      14,
+      20
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "view_point": {
+     "view": "Top",
+     "at": [
+      -12,
+      14,
+      20
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
