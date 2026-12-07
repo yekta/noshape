@@ -108,6 +108,37 @@ fn undo_in_a_new_feature_dialog_takes_the_last_pick_back(cx: &mut TestAppContext
     assert_eq!((picks(cx), cx.update(|cx| view.read(cx).undo_redo_state(cx))), (0, (false, true)), "(picks, undo/redo) undone");
 }
 
+/// Live mc-undo2-1207 (qa mc232-undo-in-dialog s9): a Mate connector's face pick, Owner entity and Attachment filled by
+/// its editing logic, is two undo steps: the first takes it all back with Undo still on, the second changes nothing and
+/// turns Undo off; redo once changes nothing, twice restores the pick.
+#[gpui::test]
+fn a_mate_connector_pick_is_two_undo_steps(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-mc-undo2");
+    let face = cx.update(|cx| view.read(cx).display.bodies[0].face_refs[0].clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("mateConnector", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| d.update(cx, |d, cx| { d.add_pick(face.clone(), cx); }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let state = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let f = &d.read(cx).feature;
+            let n = |p: &str| match f.params.get(p) { Some(noshape_model::ParamValue::Query(q)) => q.len(), _ => 0 };
+            (n("originQuery"), n("ownerPart"), view.read(cx).undo_redo_state(cx))
+        })
+    };
+    assert_eq!(state(cx), (1, 1, (true, false)), "(origin, owner, undo/redo) picked");
+    let press = |cx: &mut TestAppContext, key: &str| {
+        keys(cx, window, &[key]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        state(cx)
+    };
+    assert_eq!(press(cx, "secondary-z"), (0, 0, (true, true)), "first undo");
+    assert_eq!(press(cx, "secondary-z"), (0, 0, (false, true)), "second undo");
+    assert_eq!(press(cx, "secondary-y"), (0, 0, (true, true)), "first redo");
+    assert_eq!(press(cx, "secondary-y"), (1, 1, (true, false)), "second redo");
+}
+
 /// Live hist25-branch-undo-per-workspace: Extrude 2 (New, a pin standing in the box) edited to Depth 5, wholly inside
 /// the box, stays New: std's New → Add is a new feature's only.
 #[gpui::test]

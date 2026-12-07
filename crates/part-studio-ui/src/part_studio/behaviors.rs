@@ -5828,6 +5828,10 @@ mod field_point_tests {
         let revolve_axis = QueryFilter(QueryFilter::AXIS.0 | QueryFilter::CIRCULAR_EDGE.0);
         assert!(!km(PickKind::Vertex, &r, revolve_axis) && !km(PickKind::SketchPoint, &r, revolve_axis) && !km(PickKind::Origin, &r, revolve_axis));
         assert!(km(PickKind::Connector, &r, revolve_axis));
+        // Nor a plane (live mi228-vertex-plane s10: Mirror plane takes the face under a clicked vertex).
+        assert!(!km(PickKind::Vertex, &r, QueryFilter::PLANE_LIKE) && !km(PickKind::Origin, &r, QueryFilter::PLANE_LIKE));
+        assert!(km(PickKind::Connector, &r, QueryFilter::PLANE_LIKE) && km(PickKind::Face, &r, QueryFilter::PLANE_LIKE));
+        assert!(km(PickKind::Vertex, &r, QueryFilter::PLANE_LIKE | QueryFilter::POINT_LIKE), "Plane's entities take points");
         assert!(km(PickKind::SketchCurve, &r, QueryFilter::ANY_EDGE));
         // Fillet / Chamfer take part edges only (a sketch line lying on a
         // part's edge isn't picked); sketch-only fields take no part edges.

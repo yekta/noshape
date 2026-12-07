@@ -1111,8 +1111,11 @@ impl FeatureDialog {
         {
             let mut added = false;
             let mut removed = false;
-            for r in refs {
-                match self.toggle_driven_item(spec.id, item_slice(item), spec.max_picks, r) {
+            // A sketch's row is one profile of all its regions (live lf360-sketch-row s6: Loft's "Faces of Sketch 2").
+            let row = matches!(refs.first(), Some(Reference::SketchRegion { sketch, .. }) if self.whole_sketches.contains(sketch) && (self.sketch_row_regions)(*sketch) == refs);
+            let groups: Vec<Vec<Reference>> = if row { vec![refs] } else { refs.into_iter().map(|r| vec![r]).collect() };
+            for g in groups {
+                match self.toggle_driven_item(spec.id, item_slice(item), spec.max_picks, g) {
                     true => added = true,
                     false => removed = true,
                 }
@@ -1230,13 +1233,13 @@ impl FeatureDialog {
     /// copied from the previous item (Onshape).
     /// A pick into a driven array: the entry holding it removed (false), else a new entry (true); a full array loses
     /// its first entry for it (live ahc68-bnd-below: the open second profile then shows first).
-    fn toggle_driven_item(&mut self, arr: &'static str, item_specs: &'static [ParamSpec], max: Option<usize>, r: Reference) -> bool {
+    fn toggle_driven_item(&mut self, arr: &'static str, item_specs: &'static [ParamSpec], max: Option<usize>, rs: Vec<Reference>) -> bool {
         let Some(q) = item_specs.iter().find(|p| matches!(p.kind, ParamKind::Query { .. })) else { return false };
         let mut v = ParamValues::default();
         fill_defaults(item_specs, &mut v, &self.units);
         let entry = self.feature.params.0.entry(arr.to_string()).or_insert_with(|| ParamValue::Array(vec![]));
         let ParamValue::Array(items) = entry else { return false };
-        let held = items.iter().position(|it| it.query(q.id).contains(&r));
+        let held = items.iter().position(|it| rs.first().is_some_and(|r| it.query(q.id).contains(r)));
         let gone = held.or_else(|| max.filter(|n| *n > 0 && items.len() >= *n).map(|_| 0));
         if let Some(k) = gone {
             items.remove(k);
@@ -1254,7 +1257,7 @@ impl FeatureDialog {
                 }
             }
         }
-        v.set(q.id, ParamValue::Query(vec![r]));
+        v.set(q.id, ParamValue::Query(rs));
         items.push(v);
         true
     }
@@ -1652,6 +1655,10 @@ impl FeatureDialog {
             [] => String::new(),
             // A whole sketch in a curve field, as its chip (live bs101-sketches s7: "[None] Edges of Sketch 2").
             [r @ Reference::Sketch(_)] if filter.intersects(QueryFilter::SKETCH_EDGE) && !filter.intersects(QueryFilter::SKETCH) => format!("Edges of {}", (self.labeler)(r)),
+            // A sketch's row (live lf360-sketch-row s6: Loft's profile "Faces of Sketch 2", one region or more).
+            picks @ [Reference::SketchRegion { sketch, .. }, ..] if self.whole_sketches.contains(sketch) && (self.sketch_row_regions)(*sketch) == picks => {
+                format!("Faces of {}", (self.labeler)(&Reference::Sketch(*sketch)))
+            }
             [r] => self.chip_name(r),
             picks => format!("{} selections", picks.len()),
         }

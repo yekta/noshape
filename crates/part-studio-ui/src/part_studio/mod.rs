@@ -320,6 +320,14 @@ impl DraftHistory {
         self.redo.clear();
     }
 
+    /// The last step becomes two: the first undo takes it back and Undo stays on, the second changes nothing (live
+    /// mc-undo2-1207: a Mate connector pick its editing logic completes).
+    pub fn double_last_step(&mut self) {
+        if let Some(prev) = self.undo.last().cloned() {
+            self.undo.push(prev);
+        }
+    }
+
     /// Record `current` if it differs from the last checkpoint.
     pub fn checkpoint(&mut self, current: &Feature) -> bool {
         if *current == self.last {
@@ -3319,7 +3327,8 @@ impl PartStudioView {
             // A sketch selected in the list isn't a new sketch's plane (live tx199-bold-stored s38: Sketch plane empty).
             sel.extend(self.feature_preselection(&filters).into_iter().filter(|r| type_id != "sketch" || !matches!(r, Reference::SketchRegion { .. })));
             // A Tag opening on Form takes none of it, the selection cleared (live tg219-presel-part: Part to add empty).
-            if type_id == "tag" && feature.params.is("tagPurpose", "FORM") {
+            // So does a Mate connector (live mc232-preselect s3: Origin entity empty and red, nothing selected).
+            if type_id == "mateConnector" || (type_id == "tag" && feature.params.is("tagPurpose", "FORM")) {
                 sel.clear();
                 self.selection.clear();
             }
@@ -3527,10 +3536,19 @@ impl PartStudioView {
                     e.history.absorb = true;
                 }
                 // What the editing logic changes at once belongs to the same step.
+                let connector_before = this.edit.as_ref().map(|e| e.dialog.read(cx).feature.clone()).filter(|f| f.type_id == "mateConnector");
                 this.auto_operation(window, cx);
                 let retyped = this.edit.as_ref().is_some_and(|e| e.dialog.update(cx, |d, _| std::mem::take(&mut d.applied_typed)));
                 let stepped = this.edit.as_ref().map(|e| e.history.undo.len());
                 this.draft_checkpoint(cx);
+                // Live mc-undo2-1207: a Mate connector pick its editing logic completes is two undo steps.
+                if let Some(before) = connector_before
+                    && let Some(e) = &mut this.edit
+                    && e.history.undo.len() > stepped.unwrap_or(usize::MAX)
+                    && e.dialog.read(cx).feature.params != before.params
+                {
+                    e.history.double_last_step();
+                }
                 if retyped
                     && let Some(e) = &mut this.edit
                     && stepped == Some(e.history.undo.len())
@@ -8259,7 +8277,10 @@ pub fn kind_matches(kind: PickKind, r: &Reference, f: QueryFilter) -> bool {
     // An axis field (lines, cylinders, mate connectors: Revolve's axis) takes
     // no point as an implicit mate connector (REVOLVE-AXIS-VERTEX; revolve.fs).
     let axis_field = f.intersects(QueryFilter(QueryFilter::LINEAR_EDGE.0 | QueryFilter::CYLINDRICAL_FACE.0));
-    let f = if axis_field && matches!(kind, PickKind::Vertex | PickKind::SketchPoint | PickKind::Origin) { QueryFilter(f.0 & !QueryFilter::MATE_CONNECTOR.0) } else { f };
+    // Nor a plane field (planes, planar faces, mate connectors: Mirror plane): a vertex click takes the face under it
+    // (live mi228-vertex-plane s10).
+    let plane_field = f.intersects(QueryFilter(QueryFilter::PLANAR_FACE.0 | QueryFilter::PLANE.0));
+    let f = if (axis_field || plane_field) && matches!(kind, PickKind::Vertex | PickKind::SketchPoint | PickKind::Origin) { QueryFilter(f.0 & !QueryFilter::MATE_CONNECTOR.0) } else { f };
     let want = |q: QueryFilter| f.intersects(q);
     match kind {
         PickKind::Face => want(QueryFilter::ANY_FACE) || want(QueryFilter::CURVED_FACE) || want(QueryFilter::PLANE_LIKE),
@@ -8346,12 +8367,15 @@ fn preselect(ty: &FeatureType, feature: &mut Feature, selection: &[Reference], p
             continue;
         }
         // A driven array of one entity each (Constrained surface's Vertices) takes an entry per entity (live
-        // cs62-preselect); the dialog fills the entries' other values. One of groups (Frame trim's Frame groups) takes
-        // none (live ft63-preselect).
+        // cs62-preselect); the dialog fills the entries' other values. So does the array of profiles a dialog opens on,
+        // a chip each (live lf360-preselect s5: Loft's Profiles "Face of Sketch 1"). One of groups (Frame trim's Frame
+        // groups) takes none (live ft63-preselect).
+        let one_each = s.hints.has(Hints::COLLAPSE_ARRAY_ITEMS) && s.hints.has(Hints::INITIAL_FOCUS);
         if let ParamKind::Array { item, .. } = &s.kind
             && s.hints.has(Hints::DRIVEN_QUERY)
             && let Some((q, filter)) = item.iter().find_map(|p| match p.kind {
                 ParamKind::Query { filter, max_picks: Some(1) } => Some((p.id, filter)),
+                ParamKind::Query { filter, max_picks: None } if one_each => Some((p.id, filter)),
                 _ => None,
             })
         {

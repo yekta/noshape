@@ -3620,8 +3620,10 @@ pub fn box_overlay(a: DVec2, b: DVec2, style: BoxStyle) -> Div {
 /// everything visible inside the box, window selection only what is visible
 /// inside and nowhere outside it.
 fn box_ids(buf: &PickBuffer, a: DVec2, b: DVec2, s: f64, crossing: bool) -> Vec<u32> {
-    let (x0, x1) = ((a.x.min(b.x) * s) as i64, (a.x.max(b.x) * s) as i64);
-    let (y0, y1) = ((a.y.min(b.y) * s) as i64, (a.y.max(b.y) * s) as i64);
+    // Rounded, as a browser's whole pixels: a straight up-and-down drag is no box, not a column one pixel wide where the
+    // two ends' x differ by rounding noise (live pl230-drag-from-face s15: nothing picked).
+    let (x0, x1) = ((a.x.min(b.x) * s).round() as i64, (a.x.max(b.x) * s).round() as i64);
+    let (y0, y1) = ((a.y.min(b.y) * s).round() as i64, (a.y.max(b.y) * s).round() as i64);
     if crossing {
         return buf.ids_in(x0, y0, x1, y1);
     }
@@ -3957,7 +3959,18 @@ mod prehighlight_tests {
 
 #[cfg(test)]
 mod press_tests {
-    use super::{Duration, MouseButton, press_becomes_drag, right_release_opens_menu};
+    use super::{DVec2, Duration, MouseButton, PickBuffer, box_ids, press_becomes_drag, right_release_opens_menu};
+
+    /// Live pl230-drag-from-face s15: a straight up-and-down drag over an edge picks nothing, though its two ends' x
+    /// differ by rounding noise; a box a pixel wide still picks.
+    #[::core::prelude::v1::test]
+    fn an_up_and_down_drag_boxes_nothing() {
+        let (w, h) = (8u32, 8u32);
+        let buf = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids: vec![7; (w * h) as usize], samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
+        let (a, b) = (DVec2::new(4.0, 1.0), DVec2::new(4.0 - 1e-9, 6.0));
+        assert_eq!(box_ids(&buf, a, b, 1.0, true), Vec::<u32>::new());
+        assert_eq!(box_ids(&buf, a, DVec2::new(3.0, 6.0), 1.0, true), vec![7]);
+    }
 
     /// Live/feel/3d.json "drag_thresholds", each measured press.
     #[::core::prelude::v1::test]

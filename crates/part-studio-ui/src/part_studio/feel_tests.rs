@@ -946,11 +946,12 @@ fn a_mate_connector_wins_over_its_face_across_its_disc(cx: &mut TestAppContext) 
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view, top, _) = block_part(cx, "connector-reach");
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
-        v.selection = vec![top.clone()];
-        v.start_feature("mateConnector", w, cx);
-    }))
-    .unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("mateConnector", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| {
+        let dialog = view.read(cx).edit.as_ref().map(|e| e.dialog.clone()).expect("the dialog");
+        dialog.update(cx, |d, cx| d.add_pick(top.clone(), cx));
+    });
     draw(cx, window);
     wait_until(cx, window, |cx| view.read(cx).edit.as_ref().is_some_and(|e| e.dialog.read(cx).can_submit()));
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
