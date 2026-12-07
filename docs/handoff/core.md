@@ -1,17 +1,20 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 09:3x UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 12:4x UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
- LANDED 12-07: e3cc30d0 (07:29), 03acccf8, 95cd5180, 5d0457b4, 1112ad85. dafb21be (core-lf3, Loft 3 Match tangent) in land RETEST 08:30.
- QUEUED ba57c2ec (core-mb): bo229 Subtract with a tool among targets -> "Cannot subtract a part from itself." (no field;
-   live boolean-same-1207) + saved FitSpline intersections regenerate as the exact BSpline (update_intersection).
- TO LAND core-fe (uncommitted, FEATURE-ERRORS-223-232): mi228, pl230 x2, sh225 x2, lf360 x2, mc232-preselect, mc232-undo
-   (DraftHistory::double_last_step on Mate connector editing logic; live mc-undo2-1207), feel test a_mate_connector_wins..
-   now picks in the dialog. Tests run60 (core-scratch/sw/fe3.sh, vibex8, ~/tmp/core/fe3*.log): green -> commit, land.sh, tell qa.
- MANUALBLEND-BOUNDARY1: qa's 11-28 corpus copy has Sketch 6/7 with NO constraints (live 13/16) = stale import; qa told to re-import.
- KNIFEHANDLE-FILLET1-ERROR: CLOSED as duplicate of the parked trimmed round (lead, DECISIONS cdbe49cf21).
- Open FEATURE-ERRORS: cp227/rv223/mc232-face-twice, es233-loft3-click-3, lp226-flip need an app replay (one build for all);
-   rt402 = routing target (parked). live answered fill5-info-1207 (INFO = BOOLEAN_UNION_NO_OP, UI shows nothing) and
-   bsurf-mag-1207 (bridging research, parked).
+ LANDED 12-07: e3cc30d0 (as 1a4285e7; qa verified bs208-reedit-swap + ex220-two-faces), 03acccf8, 95cd5180, 5d0457b4.
+   dafb21be (core-lf3, Loft 3 Match tangent) was in land RETEST 08:30: check --status once.
+ QUEUED 78293bb5 (core-mb, folds ba57c2ec): bo229 Subtract with a tool among targets -> "Cannot subtract a part from itself."
+   + saved FitSpline intersections regenerate exact + test features_a::hole_over_a_gap_reaches_as_live (live B452
+   hole-gap-plates: ours already matched). qa-v-bo229s waits its green.
+ QUEUED 304a3943 (core-fe, folds dad85c1f): FEATURE-ERRORS-223-232 (mi228, pl230, sh225, lf360, mc232-preselect, mc232-undo =
+   two undo steps, recorded in the dialog Changed handler) + mc232-face-twice (made_by covers the own MateConnector glyph;
+   before_face_under keeps held faces for fields that don't take faces; owner emptied -> Attachment NONE). qa told.
+ IN core-fe, uncommitted, full psui run75 (vibex8, core-scratch/sw/fe10.sh, run75.log): cp227/rv223 axis-twice:
+   before_edge_under now runs for axis fields (LINEAR/CIRCULAR_EDGE) and lets a held edge out there; feel test
+   an_axis_edge_clicked_again_under_the_preview_leaves_its_field. Green -> commit, land.sh, tell qa.
+ Open FEATURE-ERRORS: es233-loft3-click-3 (our submenu's "Edit Sketch 1…" click opens nothing); lp226-flip MATCHES on green.
+   Replay: core-scratch/uip/run2.sh /root/green/noshape <names> then run.py --compare-only --out core-scratch/uip/out.
+ MANUALBLEND-BOUNDARY1 VERIFIED (qa re-saved corpus). KNIFEHANDLE-FILLET1-ERROR CLOSED (dup of parked trimmed round).
  FILL 5 PARKED (lofts-projected F35; STATE 06:15): our G0 fill is fair_g1_fill (features.cpp ~15468), not OCCT's plate.
    Grid refinement converges Fill 5 to 1526.254 (would pass) but moves ws/ie/bdn away from live; live's fill functional
    (plane choice, energy domain) is unknown: ours is 1-5% off on ws/ie. Asked live fill5-info-1207 (the INFO text).
