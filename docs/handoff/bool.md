@@ -16,8 +16,8 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 20:58 UT
   the 6 faces, small circle at the face centroid (sketch frame from sketch_get "frame"): ADD and REMOVE all Ok, both
   Booleans. Whole-outline rectangle on the top face: ADD +16000 / REMOVE -16000 Ok. A profile straddling the face edge
   is split by the face's edges into regions (regions[0] was the outside part: correct "No merge scope" / "do not
-  intersect", NOT the bug). RUNNING at handoff: the whole-outline rectangle on every face/plane/offset (task output
-  lost at compaction: rerun repro.sh). Next if still no repro: other end types (Up to next/face, Through all), a
+  intersect", NOT the bug). Whole-outline rectangle (corners from the face's vertices) on every face/plane/offset:
+  all 72 Ok, both Booleans. Next if still no repro: other end types (Up to next/face, Through all), a
   face of a part made by a Boolean (ours), face picked as the extrude entity, sketch via the app path; the errors are
   raised in model-core regen/eval.rs:1296 (all_as_before after boolean_into_with) and features/basic.rs:210.
   Ask the lead for the user's document if the matrix stays clean. Remove tmp_repro_on_face from bool-gns after.
