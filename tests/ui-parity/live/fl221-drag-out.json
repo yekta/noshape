@@ -1,23 +1,23 @@
 {
  "scenario": "fl221-drag-out",
- "recorded": "2026-12-05T18:33:40.513Z",
+ "recorded": "2026-12-07T07:40:42.104Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   992
+   1079
   ],
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "74aa3fb96b4b4aa398352f75",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "149887ff6be9dbaaf1505909",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -87,9 +87,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 460.686,
+   "width_mm": 419.494,
    "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "mmPerPixel": 0.250744,
    "orthographic": true
   },
   "measure": null
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 25408,
-   "tmove": 25457,
+   "ti": 24613,
+   "tmove": 24667,
    "moves": 1,
-   "tdown": 25762,
+   "tdown": 24996,
    "at": [
     411,
     58
@@ -154,7 +154,7 @@
       {
        "label": "Measurement",
        "kind": "enum",
-       "text": "Width",
+       "text": "Radius",
        "state": "ok"
       },
       {
@@ -164,10 +164,40 @@
        "state": "ok"
       },
       {
-       "label": "Width",
+       "label": "Radius",
        "kind": "number",
-       "text": "0.034 mm",
+       "text": "5 mm",
        "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -206,7 +236,7 @@
        {
         "label": "Measurement",
         "kind": "enum",
-        "text": "Width",
+        "text": "Radius",
         "state": "ok"
        },
        {
@@ -216,10 +246,40 @@
         "state": "ok"
        },
        {
-        "label": "Width",
+        "label": "Radius",
         "kind": "number",
-        "text": "0.034 mm",
+        "text": "5 mm",
         "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -298,15 +358,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 28500,
-   "te": 28501
+   "t": 27842,
+   "te": 27842
   },
   {
    "step": 2,
@@ -315,7 +375,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 28501,
+   "ti": 27842,
    "state": {
     "focus": {
      "kind": "field",
@@ -354,7 +414,7 @@
       {
        "label": "Measurement",
        "kind": "enum",
-       "text": "Width",
+       "text": "Radius",
        "state": "ok"
       },
       {
@@ -364,10 +424,40 @@
        "state": "ok"
       },
       {
-       "label": "Width",
+       "label": "Radius",
        "kind": "number",
-       "text": "0.034 mm",
+       "text": "5 mm",
        "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -406,7 +496,7 @@
        {
         "label": "Measurement",
         "kind": "enum",
-        "text": "Width",
+        "text": "Radius",
         "state": "ok"
        },
        {
@@ -416,10 +506,40 @@
         "state": "ok"
        },
        {
-        "label": "Width",
+        "label": "Radius",
         "kind": "number",
-        "text": "0.034 mm",
+        "text": "5 mm",
         "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -498,15 +618,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 32824,
-   "te": 32824
+   "t": 32264,
+   "te": 32264
   },
   {
    "step": 3,
@@ -516,7 +636,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 32824,
+   "ti": 32264,
    "state": {
     "focus": {
      "kind": "field",
@@ -555,7 +675,7 @@
       {
        "label": "Measurement",
        "kind": "enum",
-       "text": "Width",
+       "text": "Radius",
        "state": "ok"
       },
       {
@@ -565,10 +685,40 @@
        "state": "ok"
       },
       {
-       "label": "Width",
+       "label": "Radius",
        "kind": "number",
-       "text": "0.034 mm",
+       "text": "5 mm",
        "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -607,7 +757,7 @@
        {
         "label": "Measurement",
         "kind": "enum",
-        "text": "Width",
+        "text": "Radius",
         "state": "ok"
        },
        {
@@ -617,10 +767,40 @@
         "state": "ok"
        },
        {
-        "label": "Width",
+        "label": "Radius",
         "kind": "number",
-        "text": "0.034 mm",
+        "text": "5 mm",
         "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -699,15 +879,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 35564,
-   "te": 35564
+   "t": 35045,
+   "te": 35045
   },
   {
    "step": 4,
@@ -722,20 +902,20 @@
     }
    },
    "ok": true,
-   "ti": 35564,
-   "tmove": 35614,
+   "ti": 35045,
+   "tmove": 35091,
    "moves": 1,
    "hover": [
     "JHV"
    ],
-   "tdown": 37026,
+   "tdown": 36501,
    "at": [
-    1145,
-    506
+    1152,
+    548
    ],
    "atExact": [
-    1145.4001500855486,
-    505.70763489509716
+    1151.5765756582832,
+    547.902402655626
    ],
    "state": {
     "focus": {
@@ -774,7 +954,7 @@
       {
        "label": "Measurement",
        "kind": "enum",
-       "text": "Width",
+       "text": "Radius",
        "state": "ok"
       },
       {
@@ -784,10 +964,40 @@
        "state": "ok"
       },
       {
-       "label": "Width",
+       "label": "Radius",
        "kind": "number",
-       "text": "0.034 mm",
+       "text": "5 mm",
        "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -828,7 +1038,7 @@
        {
         "label": "Measurement",
         "kind": "enum",
-        "text": "Width",
+        "text": "Radius",
         "state": "ok"
        },
        {
@@ -838,10 +1048,40 @@
         "state": "ok"
        },
        {
-        "label": "Width",
+        "label": "Radius",
         "kind": "number",
-        "text": "0.034 mm",
+        "text": "5 mm",
         "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -926,15 +1166,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 39033,
-   "te": 39033
+   "t": 38478,
+   "te": 38478
   },
   {
    "step": 5,
@@ -944,7 +1184,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 39033,
+   "ti": 38478,
    "state": {
     "focus": {
      "kind": "none"
@@ -982,7 +1222,7 @@
       {
        "label": "Measurement",
        "kind": "enum",
-       "text": "Width",
+       "text": "Radius",
        "state": "ok"
       },
       {
@@ -992,10 +1232,40 @@
        "state": "ok"
       },
       {
-       "label": "Width",
+       "label": "Radius",
        "kind": "number",
-       "text": "0.034 mm",
+       "text": "5 mm",
        "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -1036,7 +1306,7 @@
        {
         "label": "Measurement",
         "kind": "enum",
-        "text": "Width",
+        "text": "Radius",
         "state": "ok"
        },
        {
@@ -1046,10 +1316,40 @@
         "state": "ok"
        },
        {
-        "label": "Width",
+        "label": "Radius",
         "kind": "number",
-        "text": "0.034 mm",
+        "text": "5 mm",
         "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -1134,15 +1434,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 41784,
-   "te": 41784
+   "t": 41200,
+   "te": 41200
   },
   {
    "step": 6,
@@ -1154,10 +1454,10 @@
     }
    },
    "ok": true,
-   "ti": 41784,
-   "tmove": 41840,
+   "ti": 41200,
+   "tmove": 41256,
    "moves": 2,
-   "tdown": 42178,
+   "tdown": 41597,
    "at": [
     385,
     229
@@ -1200,7 +1500,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -1224,7 +1524,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1284,7 +1584,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -1308,7 +1608,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1350,8 +1650,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1369,9 +1675,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -1418,15 +1724,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 45638,
-   "te": 45638
+   "t": 45049,
+   "te": 45049
   },
   {
    "step": 7,
@@ -1436,7 +1742,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 45638,
+   "ti": 45049,
    "state": {
     "focus": {
      "kind": "field",
@@ -1471,7 +1777,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -1495,7 +1801,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1555,7 +1861,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -1579,7 +1885,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1621,8 +1927,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1640,9 +1952,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -1689,15 +2001,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 48365,
-   "te": 48365
+   "t": 47784,
+   "te": 47784
   },
   {
    "step": 8,
@@ -1708,10 +2020,10 @@
     }
    },
    "ok": true,
-   "ti": 48365,
-   "tmove": 48402,
+   "ti": 47784,
+   "tmove": 47816,
    "moves": 1,
-   "tdown": 48747,
+   "tdown": 48152,
    "at": [
     361,
     285
@@ -1725,7 +2037,7 @@
      "kind": "field",
      "tag": "input",
      "label": "Radius",
-     "text": "3 mm",
+     "text": "5 mm",
      "selection": [
       0,
       4
@@ -1754,7 +2066,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -1778,7 +2090,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": true,
        "state": "ok"
       },
@@ -1838,7 +2150,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -1862,7 +2174,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": true,
         "state": "ok"
        },
@@ -1904,8 +2216,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1923,9 +2241,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -1972,15 +2290,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 50656,
-   "te": 50656
+   "t": 50047,
+   "te": 50047
   },
   {
    "step": 9,
@@ -1989,7 +2307,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 50656,
+   "ti": 50047,
    "pointer": {
     "at": [
      360,
@@ -2003,7 +2321,7 @@
      "kind": "field",
      "tag": "input",
      "label": "Radius",
-     "text": "3 mm",
+     "text": "5 mm",
      "selection": [
       0,
       4
@@ -2032,7 +2350,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -2056,7 +2374,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "3 mm",
+       "text": "5 mm",
        "focused": true,
        "state": "ok"
       },
@@ -2116,7 +2434,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -2140,7 +2458,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "3 mm",
+        "text": "5 mm",
         "focused": true,
         "state": "ok"
        },
@@ -2182,8 +2500,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -2201,9 +2525,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -2250,15 +2574,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 52560,
-   "te": 52560
+   "t": 51891,
+   "te": 51891
   },
   {
    "step": 10,
@@ -2267,8 +2591,8 @@
     "text": "2"
    },
    "ok": true,
-   "ti": 52560,
-   "tdown": 52560,
+   "ti": 51891,
+   "tdown": 51891,
    "state": {
     "focus": {
      "kind": "field",
@@ -2303,7 +2627,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -2387,7 +2711,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -2453,8 +2777,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -2472,9 +2802,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -2521,15 +2851,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 54477,
-   "te": 54477
+   "t": 53847,
+   "te": 53847
   },
   {
    "step": 11,
@@ -2538,7 +2868,7 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 54477,
+   "ti": 53847,
    "pointer": {
     "at": [
      360,
@@ -2547,7 +2877,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 54483,
+   "tdown": 53853,
    "state": {
     "focus": {
      "kind": "field",
@@ -2576,7 +2906,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -2660,7 +2990,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -2726,8 +3056,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -2745,9 +3081,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -2794,15 +3130,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 56401,
-   "te": 56401
+   "t": 55789,
+   "te": 55789
   },
   {
    "step": 12,
@@ -2812,7 +3148,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 56401,
+   "ti": 55789,
    "state": {
     "focus": {
      "kind": "field",
@@ -2841,7 +3177,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -2925,7 +3261,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -2991,8 +3327,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3010,9 +3352,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -3059,15 +3401,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 60024,
-   "te": 60024
+   "t": 59423,
+   "te": 59423
   },
   {
    "step": 13,
@@ -3076,7 +3418,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 60024,
+   "ti": 59423,
    "state": {
     "focus": {
      "kind": "field",
@@ -3105,7 +3447,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -3189,7 +3531,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -3255,8 +3597,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3274,9 +3622,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -3323,15 +3671,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 64351,
-   "te": 64351
+   "t": 63784,
+   "te": 63784
   },
   {
    "step": 14,
@@ -3341,7 +3689,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 64351,
+   "ti": 63784,
    "state": {
     "focus": {
      "kind": "field",
@@ -3370,7 +3718,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -3454,7 +3802,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -3520,8 +3868,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3539,9 +3893,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -3588,15 +3942,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 67354,
-   "te": 67354
+   "t": 66885,
+   "te": 66885
   },
   {
    "step": 15,
@@ -3619,23 +3973,43 @@
     "hold": true
    },
    "ok": true,
-   "ti": 67355,
+   "ti": 66886,
    "dragPx": [
     [
-     1145.4001500855486,
-     505.70763489509716,
+     1151.5765756582832,
+     547.902402655626,
      "canvas"
     ],
     [
-     1141.5507158169708,
-     502.373927020831,
+     1147.3491495371472,
+     544.2413442338867,
      "canvas"
     ]
    ],
-   "tmove": 67415,
+   "tmove": 66998,
    "moves": 16,
-   "tdown": 67758,
+   "tdown": 67353,
    "hold": true,
+   "at": [
+    [
+     1152,
+     548
+    ],
+    [
+     1147,
+     544
+    ]
+   ],
+   "atExact": [
+    [
+     1151.5765756582832,
+     547.902402655626
+    ],
+    [
+     1147.3491495371472,
+     544.2413442338867
+    ]
+   ],
    "state": {
     "focus": {
      "kind": "field",
@@ -3670,7 +4044,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -3754,7 +4128,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -3820,8 +4194,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3839,9 +4219,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -3888,15 +4268,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 72892,
-   "te": 72892
+   "t": 73519,
+   "te": 73519
   },
   {
    "step": 16,
@@ -3906,7 +4286,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 72892,
+   "ti": 73520,
    "state": {
     "focus": {
      "kind": "field",
@@ -3941,7 +4321,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -4025,7 +4405,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -4091,8 +4471,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -4110,9 +4496,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -4159,15 +4545,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 75388,
-   "te": 75388,
+   "t": 76042,
+   "te": 76042,
    "liveRead": [
     {
      "read": "dlgdom",
@@ -4252,7 +4638,7 @@
        ],
        [
         "div",
-        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
         "Entities to fillet Edge of Extrude 1 \u00d7"
        ],
        [
@@ -4500,7 +4886,7 @@
     "name": "out-held"
    },
    "ok": true,
-   "ti": 79076,
+   "ti": 79684,
    "shot": "/root/live-scratch/uipshots/fl221-drag-out-out-held.png",
    "state": {
     "focus": {
@@ -4536,7 +4922,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -4620,7 +5006,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -4686,8 +5072,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -4705,9 +5097,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -4754,15 +5146,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 81096,
-   "te": 81096
+   "t": 81772,
+   "te": 81772
   },
   {
    "step": 18,
@@ -4770,8 +5162,8 @@
     "do": "release"
    },
    "ok": true,
-   "ti": 81096,
-   "tup": 81096,
+   "ti": 81772,
+   "tup": 81772,
    "state": {
     "focus": {
      "kind": "field",
@@ -4806,7 +5198,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -4890,7 +5282,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -4956,8 +5348,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -4975,9 +5373,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -5024,15 +5422,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 83336,
-   "te": 83336
+   "t": 84022,
+   "te": 84022
   },
   {
    "step": 19,
@@ -5041,7 +5439,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 83336,
+   "ti": 84022,
    "state": {
     "focus": {
      "kind": "field",
@@ -5076,7 +5474,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -5160,7 +5558,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -5226,8 +5624,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -5245,9 +5649,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -5294,15 +5698,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 87638,
-   "te": 87638
+   "t": 88325,
+   "te": 88325
   },
   {
    "step": 20,
@@ -5312,7 +5716,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 87638,
+   "ti": 88325,
    "state": {
     "focus": {
      "kind": "field",
@@ -5347,7 +5751,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -5431,7 +5835,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -5497,8 +5901,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -5516,9 +5926,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -5565,15 +5975,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 90687,
-   "te": 90687,
+   "t": 91347,
+   "te": 91347,
    "liveRead": [
     {
      "read": "dlgdom",
@@ -5658,7 +6068,7 @@
        ],
        [
         "div",
-        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
         "Entities to fillet Edge of Extrude 1 \u00d7"
        ],
        [
@@ -5906,7 +6316,7 @@
     "name": "out"
    },
    "ok": true,
-   "ti": 94322,
+   "ti": 95026,
    "shot": "/root/live-scratch/uipshots/fl221-drag-out-out.png",
    "state": {
     "focus": {
@@ -5942,7 +6352,7 @@
        "items": [
         "Edge of Extrude 1"
        ],
-       "active": false,
+       "active": true,
        "state": "ok"
       },
       {
@@ -6026,7 +6436,7 @@
         "items": [
          "Edge of Extrude 1"
         ],
-        "active": false,
+        "active": true,
         "state": "ok"
        },
        {
@@ -6092,8 +6502,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -6111,9 +6527,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Fillet 1",
@@ -6160,15 +6576,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 96324,
-   "te": 96324
+   "t": 97052,
+   "te": 97052
   },
   {
    "step": 22,
@@ -6179,10 +6595,10 @@
     }
    },
    "ok": true,
-   "ti": 96324,
-   "tmove": 96364,
+   "ti": 97052,
+   "tmove": 97094,
    "moves": 1,
-   "tdown": 96665,
+   "tdown": 97398,
    "at": [
     424,
     93
@@ -6268,15 +6684,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 98603,
-   "te": 98603
+   "t": 99381,
+   "te": 99381
   },
   {
    "step": 23,
@@ -6285,7 +6701,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 98604,
+   "ti": 99381,
    "state": {
     "focus": {
      "kind": "none"
@@ -6363,15 +6779,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 102909,
-   "te": 102909
+   "t": 103741,
+   "te": 103741
   },
   {
    "step": 24,
@@ -6381,7 +6797,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 102909,
+   "ti": 103741,
    "state": {
     "focus": {
      "kind": "none"
@@ -6459,15 +6875,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 106748,
-   "te": 106748,
+   "t": 107625,
+   "te": 107625,
    "liveRead": [
     {
      "read": "topo",
@@ -6588,7 +7004,7 @@
          "crossSection": "CIRCULAR",
          "radius": "0.024142135623730958*mm",
          "nonCircularRadius": "0.005*m",
-         "width": "0.03414 mm",
+         "width": "0.005*m",
          "rho": "0.5",
          "magnitude": "0.5",
          "defaultsChanged": false,
@@ -6649,7 +7065,7 @@
     "name": "ok"
    },
    "ok": true,
-   "ti": 115308,
+   "ti": 115806,
    "shot": "/root/live-scratch/uipshots/fl221-drag-out-ok.png",
    "state": {
     "focus": {
@@ -6728,16 +7144,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 117301,
-   "te": 117301
+   "t": 117850,
+   "te": 117850
   }
  ],
- "t0_epoch_ms": 1796495595193
+ "t0_epoch_ms": 1796629217601
 }

@@ -1,6 +1,6 @@
 {
  "name": "fl221-preselect-two",
- "about": "block (40 x 30 x 10, Part 1): front top and back top edges clicked first, then Fillet (the field holds both?), Radius 2, ✓. Live: Two edges clicked before Fillet are dropped. The dialog opens with Entities to fillet empty (red) and Measurement Width, Width 0.034 mm (remembered from an earlier take). On ✓ Fillet 1 has status ERROR, FILLET_SELECT_EDGES, and Part 1 stays 12000 mm³.",
+ "about": "block (40 x 30 x 10, Part 1): front top and back top edges clicked first, then Fillet (the field holds both?), Radius 2, \u2713. Live: Two edges clicked before Fillet are dropped. The dialog opens with Entities to fillet empty (red) and Measurement Radius, Radius 5 mm (the value the restore take before it left). On \u2713 Fillet 1 has status ERROR, FILLET_SELECT_EDGES, and Part 1 stays 12000 mm\u00b3.",
  "area": "part-studio",
  "source": "live: depth batch 221 (Fillet interaction), 2026-12-05",
  "start": "block",
@@ -127,15 +127,5 @@
    "do": "shot",
    "name": "ok"
   }
- ],
- "remembered": {
-  "fillet": {
-   "": {
-    "blendControlType": "WIDTH"
-   },
-   "length:Millimeter": {
-    "width": "0.03414 mm"
-   }
-  }
- }
+ ]
 }

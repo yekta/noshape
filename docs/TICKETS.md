@@ -45,10 +45,10 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
 
 Take, first differing step, live / ours. Full list: run-2148/fails.txt.
 
-- [ ] P2 **TAKES-221-229-LEFTOVER-VALUES (live)** (s1 values left by earlier takes): fl221-conic-drag, -corner-three, -drag-then-type,
+- [x] P2 **TAKES-221-229-LEFTOVER-VALUES (live)** (s1 values left by earlier takes): fl221-conic-drag, -corner-three, -drag-then-type,
   -drag-too-far Fillet field 4 "0.024 mm"/"5 mm"; fl221-drag-escape, -two-edges-drag "1.5 mm"; fl221-drag-undo, -reedit-drag "2 mm";
   fl221-preselect-two s11 "3 mm"; fl221-drag-out s1 field 2 "Width"/"Radius"; bo229-escape-preview, -subtract s1 field 1 checked
-  true/false. Retake after a restore take, as TAKES-391-LEFTOVER-VALUES.
+  true/false. Retake after a restore take, as TAKES-391-LEFTOVER-VALUES. Done 12-07 (batch 445): all 12 retaken after a restore (Radius 5 mm, Measurement Radius, Keep tools off); outcomes unchanged.
 - [ ] P1 **DRAG-FOCUS-224-232 (psui)** (after a manipulator drag live focuses the dragged field, ours none): ch224-angle-drag s21,
   -reedit-drag s26, -two-distances-drag s21; cp227-count-then-drag s39, -drag-back s31, -drag-escape s31, -drag-on s32,
   -drag-past-zero s31, -reedit-drag s41, -unequal-drag s43; lp226-reedit-drag s27, -type-then-drag s32; mc232-drag-origin s12,
