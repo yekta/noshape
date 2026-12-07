@@ -1,11 +1,11 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 06:15 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 07:43 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (03:1x top: Bohrungssitz gate, Halter crease, knifehandle fold): archive/core.md.
  Scratch state: core-scratch/ha/STATE.md (latest "RESUME HERE" section wins).
  LANDED 12-07 00:48: d9fd38af bs208, 690abefc core-rl. LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38), 19:42 ruled x2, Mutual trim extendToCompletion,
    core-spf; earlier f3cf20fb11, 122f94efe4, rv131...
  LANDED 12-07 ~04:50: 95cd5180 (trim-curve, cov-point, moveboundary, external-thread).
- QUEUED e3cc30d0 (core-iso, 3 commits): 03acccf8 Offset curve walks a straight edge round the part (curves.rs
+ QUEUED e3cc30d0 (core-iso, 3 commits; core-iso has no other changes now): 03acccf8 Offset curve walks a straight edge round the part (curves.rs
    walked_offset; lofts-projected 29 -> 35/45); d028280c bs208-reedit-swap s23 (feature_dialog add_picks: a graphics
    removal doesn't disarm the refill's advance); eafbd3ce ex220-two-faces s8 (extrude error_refs only when the error
    names no field). T1s green (61 dialog tests, features_a, clippy). qa told.
@@ -19,11 +19,26 @@
    after the first; that knot DOES carry a 3rd-derivative jump: dof = points + one derivative per point). Its rule is
    still unknown: constrained minima (bending, jerk, speed, pole distance, elastica), Gauss-Newton min-norm paths and
    tension families all miss by 4-20 mm (core-scratch/sw/rt4-rt8.py). FIT_SPLINE_LENGTH_NO_LINE / _NO_DOF not done.
- LOFT 3 (singularities) IN FLIGHT in core-iso, uncommitted (STATE "before compaction 10"): Match tangent to a point
-   (kernel loft_to_point start_faces) gives 3455.36 vs live 3459.51/3480.95, but Thicken - Successful went 410 ms -> 32 s
-   (OCCT intersection join fails after 31 s; has_fading_crease no longer fires). Needs a narrower join guard first;
-   TMPDBG probes in features.cpp to remove. workshop-loft F13: 4 open profiles to a point, one chained guide; needs
-   corner matching in loft_guided_open (first profile 3 edges, others 1).
+ QUEUED dafb21be (core-lf3, off main, alone): singularities Loft 3 Match tangent holds the face it leaves
+   (kernel loft_to_point start_faces; 3377.83 -> 3455.36, live 3459.51; Match curvature applied as Match tangent with a
+   warning); has_fading_crease samples the edge ends (Thicken - Successful 32 s -> 328 ms; split still matches). Kernel
+   674 / model-core 154 / model 780 green. workshop-loft F13: needs corner matching in loft_guided_open (first profile 3
+   edges, others 1) + point profiles with >2 profiles.
+ FEATURE-ERRORS-223-232 (qa TICKETS 3dc6170cc7, P2) IN FLIGHT in core-fe (branch core-fe-1207, uncommitted; tests
+   core-scratch/sw/fe1.sh -> run57 were building on vibex9 with an older sync: RERUN after touching the files):
+   - mi228-vertex-plane: kind_matches: a plane field (PLANAR_FACE|PLANE) takes no point as an implicit mate connector
+     (as axis fields); test in behaviors.rs face_fields_take_no_edges.
+   - pl230-drag-from-face/-through, sh225-drag-escape/-thickness: viewport box_ids rounds the corners (a vertical drag's
+     ends differ by float noise -> a 1 px crossing column picked edges/faces); test an_up_and_down_drag_boxes_nothing.
+   - lf360-preselect: preselect() fills Loft's solid Profiles (DRIVEN_QUERY + COLLAPSE_ARRAY_ITEMS + INITIAL_FOCUS) an
+     item per entity. lf360-sketch-row: a sketch row clicked into a driven array is ONE item (toggle_driven_item takes a
+     Vec) and picks_label reads "Faces of Sketch N".
+   - mc232-preselect: Mate connector takes no preselection and clears the selection (as Tag Form).
+   Open: bo229-subtract-same (Onshape refuses a Subtract whose targets hold a tool, BOOLEAN_INVALID; text asked live
+   REQUESTS boolean-same-1207); cp227/rv223-axis-twice, mc232-face-twice/-then-vertex (second click probably hits the
+   preview's coincident edge, ignored by made_by in pick(); needs an app replay); mc232-undo-in-dialog (live keeps
+   undo=true after Ctrl+Z in the dialog); es233-loft3-click-3 (our submenu's "Edit Sketch 1…" click opens nothing);
+   lp226-flip ours OK one step late (timing); rt402 = routing target (parked).
  NEXT: the Loft group (workshop-singularities, workshop-pipe Loft 600.16 vs 596.66, opt-loft-continuity, workshop-loft
    "Loft guides with more than two profiles", transform-loft). Fillet 1 release timing (ticket only if >=100 ms and
    >=2x live 4.9 s) at the next release build.
