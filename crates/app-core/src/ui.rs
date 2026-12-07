@@ -461,15 +461,15 @@ pub fn tool_description(text: &str) -> Div {
     }))
 }
 
-/// When each toolbar tooltip (by title) first showed: its expansion counts from then, the pointer gone or not. Once
-/// expanded, the next show starts again.
+/// When each toolbar tooltip (by title) first showed: its expansion counts from then. Its tool's caret starts it too;
+/// leaving the tool (the tooltip hides) or expanding starts it again.
 #[derive(Default)]
 struct TipFirstShown(std::collections::HashMap<SharedString, std::time::Instant>);
 
 impl Global for TipFirstShown {}
 
-/// How long until a toolbar tooltip expands: [`TOOLTIP_EXPAND_DELAY`] from its first show, which leaving doesn't reset (live
-/// tt409-short-hover: 300 ms, 1 s away, then 800 ms back: expanded).
+/// How long until a toolbar tooltip expands: [`TOOLTIP_EXPAND_DELAY`] from its first show; back on the tool after leaving
+/// it counts from the return (live tt409-short-hover, tt444-short-hover-away3s/6s: expanded 2.1-2.2 s after each return).
 fn expand_left(title: &SharedString, cx: &mut App) -> std::time::Duration {
     let now = cx.background_executor().now();
     let first = *cx.default_global::<TipFirstShown>().0.entry(title.clone()).or_insert(now);
@@ -498,6 +498,7 @@ pub fn rich_tooltip(title: impl Into<SharedString>, description: impl Into<Share
             reset_tip_clock(&title, cx);
         }
         let view = cx.new(|cx| {
+            cx.on_release(|t: &mut RichTooltip, cx: &mut App| reset_tip_clock(&t.title, cx)).detach();
             if !description.is_empty() && !left.is_zero() {
                 cx.spawn(async move |this: WeakEntity<RichTooltip>, cx| {
                     cx.background_executor().timer(left).await;

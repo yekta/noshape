@@ -248,7 +248,7 @@ fn rows() -> Vec<Row> {
             cx.update_window(window, |_, w, _| w.remove_window()).unwrap();
             if off.is_empty() { Ok(()) } else { Err(off.join("; ")) }
         } },
-        Row { id: "tooltip / expansion counts from the first show", live: "Extrude 300 ms: the title alone; 1 s away, then 800 ms back: expanded (live tt409-short-hover)", gap: false, check: |c, cx| {
+        Row { id: "tooltip / expansion counts from each arrival", live: "Extrude 300 ms: the title alone; away, then back: the title alone 800 ms on, expanded 2.2 s after the return (live tt409-short-hover, tt444-short-hover-away3s/6s)", gap: false, check: |c, cx| {
             let (window, _view) = part_studio_from(cx, "chrome-tool-tip-return", None);
             let scale = cx.update_window(c.tips, |_, w, _| w.scale_factor()).unwrap();
             cx.update_window(window, |_, w, _| w.set_scale_factor(scale)).unwrap();
@@ -272,9 +272,11 @@ fn rows() -> Vec<Row> {
             gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(tool.center(), None, NONE);
             step(cx, 800);
             let back = at(cx, "rich-tooltip").map(|b| f32::from(b.size.width));
+            step(cx, 1400);
+            let later = at(cx, "rich-tooltip").map(|b| f32::from(b.size.width));
             cx.update_window(window, |_, w, _| w.remove_window()).unwrap();
-            let row = (short.is_some_and(|w| w < 399.), back.is_some_and(|w| (w - 400.).abs() < 1.));
-            if row == (true, true) { Ok(()) } else { Err(format!("(short at 300 ms, 400 px back at 800 ms) {row:?}: {short:?}, {back:?}")) }
+            let row = (short.is_some_and(|w| w < 399.), back.is_some_and(|w| w < 399.), later.is_some_and(|w| (w - 400.).abs() < 1.));
+            if row == (true, true, true) { Ok(()) } else { Err(format!("(short at 300 ms, short back at 800 ms, 400 px at 2.2 s) {row:?}: {short:?}, {back:?}, {later:?}")) }
         } },
         Row { id: "tooltip / kept while pressed, gone at the release", live: "Linear pattern's tooltip stays through an 80 or 600 ms press and is gone the first frame after the release, no fade, the pointer still on the tool (live dialog-tip-1119 B)", gap: false, check: |c, cx| {
             let (window, _view) = part_studio_from(cx, "chrome-tool-tip-click", None);
