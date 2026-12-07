@@ -32,41 +32,40 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-90 (12-07 11:32)
+## RESUME HERE: NOW-91 (12-07 13:28)
 
-QUEUED b5a4b66d (9 commits, see NOW-89 in git log of this file). UNCOMMITTED in worktree psui (test t131 on the Mac,
-log /root/psui-scratch/resp/t131.log, sketch_ui_tests::): focus_emptied_plane no longer needs the plane query active,
-it makes it active (user_focus_query): r108 pf showed ud365 s30 live active+focused, ours inactive (a click's pick leaves
-no field active); test sets active_query None before the undos. If t131 green: commit "psui: Undo that empties a
-sketch's plane makes its field active again (live ud365 s30)", land.sh (stacks on b5a4b66d).
-r108 pf (vibex9, results copied to /root/psui-scratch/r108): sh419-edit-plane-front MATCHES. Open: (a) sh419-edit-plane-
-top-face s11: in sketch mode with the plane field shown active a viewport click must pick a plane/planar face into the
-field (live: Front plane via ray; ours sends the click to the sketch: selects the 40 mm line). Needs routing in
-mod.rs ~3065 (before sketch_viewport_event) + ray test of visible datum planes/faces (section_field_pick style).
-(b) ce438-sketch-plane-repick s26: live enters sketch mode on a sketch whose plane is gone (row error, circle shown);
-ours refuses ("Select a sketch plane"): needs the sketch's last plane kept (model side?): ask core if model.
-r108 still running: hs (B442), ms, df parts -> ~/tmp/psui/r63-<list>/ on vibex9, log resp/r108.log.
-r109 (resp/r109.log, script resp/r67s.sh): B442 hs takes one at a time WITH shots: ~/tmp/psui/r67-hs/shots/<name>/<step>.png.
-Count colours with live2's method: /root/live2-scratch/l24/b442/hb.py (box 1000,300-1400,640; hov r>=c0 g>=a0 b>=50,
-sel r>=c0 80<=g<c0 b<40) vs live numbers in /root/live2-scratch/l24/b442/findings.txt. Code: scene sketch_mode.rs
-~8630: `related = self.picked()` lights selected constraints' entities yellow at base (live: a selected glyph's line
-unlit at base, hover orange only while the selected glyph is hovered); hover_roles filter skips selected non-dimension
-glyphs (live: hovering a selected glyph lights its line hover orange; glyph stays amber); live: a selected dimension's
-line hover orange in EVERY shot; a glyph hovered turns a selected line from amber to hover orange. Verify with shots
-before changing. Also state rules: l / toolbar Dimension drop the selection, Trim keeps it until the first hover.
-
-NEXT (lead order): 1) r103 rerun once b5a4b66d lands (r65 10 v438). 2) B442 P0 (above). 3) B452 Hole dialog side (live
-7522be89, not on main at 11:32; list ~/tmp/psui/list-hole.txt on vibex9, 13 takes incl. sh455-*): size chains come from
-std holetables.gen.fs (counts likely right); corner vertices not picked (only sketch points), Enter in a depth field
-commits only (2nd Enter = OK; Hole and Extrude), Tab order (Sketch points, Merge scope, 5 dropdowns, Thread class, number
-fields) vs Extrude's; modelling rows (Up to next / Merge scope on gapped plates) -> core. 4) B453 asm mate creation feel
-(lead 12-07; live b5ae6151, 8 asm453 takes): pick reach vertex 0-6 px, edge to 9 px, then face; connector to the picked
-entity's nearest inference point at any distance (POINT/MID_POINT/CENTER, face CENTROID); after OK a drag turns a
-Revolute about its axis only (150 px = 63.3 deg), slides a Slider along it only (120 px = 9.65 mm), nothing for Fastened;
-with the heads-up next mate open a drag neither moves nor picks. Mate-solver rows -> core in TICKETS. 5) qa run-2148
-DRAG-FOCUS-224-232 P1 from r108 df. Then ARROW-DRAG-401-404, MENUS-399-416, UNITS-414-DOC-MENU, RUNNER-TARGETS-356-413.
-6) msr391 from r108 ms (lm444: Section view... on cone side AND planar cap). 7) vw388/vw391 replay once ee950446 +
-b5a4b66d land (runner path_px in b5a4b66d).
+LANDED b5a4b66d. QUEUED cc7ba7be (4): Trim keeps its starting selection until the pointer first comes over a curve
+(hs442-presel-trim s38, scene test); runner plays live's timed `move` step as a hover (6 hs442 takes stopped on it);
+Undo emptying a sketch's plane makes its field active (ud365 s30); plane-field click routing (first version).
+UNCOMMITTED in worktree psui (r114 on vibex8 tests them, log resp/r114.log, list h452 = hole452-* + sh419-edit-plane-
+top-face/-front + ud365-dialog-undo-redo-pick):
+- mod.rs: with plane_field_shown (sketch.rs) the viewport's Click/ToolUp picks (pick buffer Plane|Face, else
+  plane_on_ray = nearest shown plane square, factored out of before_plane_under) and ToolDown/ToolDrag/PointerMove are
+  swallowed; Hover lights that target. r113 showed the Click-only version did nothing (sketch mode sends ToolDown/Up).
+  Commit as "psui: ... (live sh419-edit-plane-top-face s11)" when sh419-top-face reads Front plane.
+- hole452-* seeds: "remembered" hole METRIC/SIMPLE/iso Tapped,Straight tap,M5,0.80 mm (Coarse),Normal (+endStyleV2
+  THROUGH for gap-blind-25 / gap-up-to-next) in 8 takes (NOT enter-depth: live's retake carries its own). Live's account
+  was left on Tapped M5 (all older live Hole takes open at Ø 6.35). r113 with Fit None: titles matched, fit differed.
+  Commit "psui: hole452 takes seeded with live's remembered Hole settings" after r114.
+B452: live retakes fbf5556b/c9f923f4 (enter-depth: click depth {field:'',index:2}, mod+a, 7, Enter commits with dialog
+open, 2nd Enter = OK, Hole and Extrude; tt444 hovers "tip_now": read at the real dwell). Rebase once they land and replay
+h452. Hole preview: live ~1.4 s after the point click (dialog fills ~0.6 s): ours only no slower.
+B442: r109 (resp/r109.log) 7/18: 6 hs442 takes stopped on `move` (fixed), presel-trim fixed; tt444 diffs were live's
+timing (retaken), un414 = UNITS-414-DOC-MENU. r108 died at the background limit (nothing ran); r111 (vibex9, resp/
+r111.log) replays hs + ms with the new binary, then r112 (r103 rerun, list v438 incl. vw388/vw391) starts by itself.
+Colour rules still to verify with shots (r67s.sh, hb.py, findings.txt in live2-scratch/l24/b442): scene sketch_mode.rs
+~8630 related = picked() lights a selected glyph's entities yellow at base (live: likely unlit; hover orange while the
+selected glyph is hovered; a selected dimension's line hover orange always).
+B453 (asm453 takes landed on main 12-07 ~12:30, 8 takes, start pin-block-apart): not replayed yet. Rules: pick reach
+vertex 0-6 px, edge to 9 px, then face; connector = picked entity's nearest inference point at any distance (corner
+POINT, edge MID_POINT, hole edge CENTER, face CENTROID); after OK a drag turns a Revolute about its axis only (150 px =
+63.3 deg), slides a Slider only (120 px = 9.65 mm), moves nothing for Fastened; with the heads-up next mate open a drag
+neither moves nor picks. Mate-solver rows -> core in TICKETS. Make list-asm on vibex9 and replay.
+Open: ce438-sketch-plane-repick s26 (live enters sketch mode on a plane-less sketch; maybe core).
+NEXT: commit+land after r114; r111 results (B442 fixes, msr391); B452 replay after retakes land; B453 replay; df part
+(DRAG-FOCUS-224-232) as its own run; then ARROW-DRAG-401-404, MENUS-399-416, UNITS-414-DOC-MENU, RUNNER-TARGETS-356-413.
+Gotchas: sketch UI tests' filter is part_studio::sketch::ui_tests:: (t131/t134 ran 0 tests); after a rebase touch -c the
+files main changed (Mac compiled stale drawing views.rs, t134).
 Mac rb.sh runs can wait >30 min for a slot behind skasm: always run_in_background with timeout 7200000.
 Test filter gotcha: vendor/gpui-pre-macos deprecation warnings flood a "^warning|-->" grep on the Mac: use t115.sh's f().
 Diff helpers: /root/psui-scratch/bin/alldiffs-h.py <ours dir> <names> (live takes from psui-handoff),
