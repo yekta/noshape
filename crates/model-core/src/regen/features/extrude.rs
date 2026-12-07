@@ -30,8 +30,9 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
             e
         }
     });
-    // Live errors-1123 depth0: its region drawn red.
-    if res.as_ref().is_err_and(|e| e.message == "Failed to extrude selections, check input.") {
+    // Live errors-1123 depth0: its region drawn red; not when the error names its field (ex220-two-faces s8: Merge
+    // scope red, the faces' field not).
+    if res.as_ref().is_err_and(|e| e.message == "Failed to extrude selections, check input." && e.faulty.is_empty()) {
         ev.error_refs = ev.query("entities").to_vec();
     }
     res
