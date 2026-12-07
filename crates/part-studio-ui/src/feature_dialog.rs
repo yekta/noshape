@@ -1851,7 +1851,14 @@ impl FeatureDialog {
         let error = matches!(self.status, Some((FeatureStatus::Error, _))) && !self.invalid_input && self.feature.type_id != "sketch";
         let blamed = self.blamed.contains(r) && !matches!(r, Reference::SketchRegion { .. });
         let failing = error && (blamed || self.faulty.iter().any(|f| f == path));
-        failing || self.ref_missing(r)
+        failing || (self.ref_missing(r) && !self.missing_entity(path, r))
+    }
+
+    /// A face whose creator is gone in a field that takes planes: it reads "Missing Entity", drawn plain, its field ok
+    /// (live ce438-sketch-plane-repick s26: Sketch plane on a deleted Extrude's face).
+    pub(crate) fn missing_entity(&self, path: &str, r: &Reference) -> bool {
+        let planes = self.spec_for_path(path).is_some_and(|s| matches!(&s.kind, ParamKind::Query { filter, .. } if filter.intersects(QueryFilter::PLANE)));
+        planes && matches!(r, Reference::Face(_)) && self.ref_missing(r) && !self.unresolved.contains(r)
     }
 
     /// A query field at fault: named by the error, or holding an entry the failure blames (live msr391-torus s3,
@@ -2236,7 +2243,7 @@ impl FeatureDialog {
             let missing = match r {
                 // In a field that takes planes too, an Entity (live ce438-sketch-plane-repick: Sketch plane on a deleted
                 // Extrude's face).
-                Reference::Face(_) if self.ref_missing(r) && !self.unresolved.contains(r) && matches!(&s.kind, ParamKind::Query { filter, .. } if filter.intersects(QueryFilter::PLANE)) => Some("Missing Entity"),
+                _ if self.missing_entity(s.id, r) => Some("Missing Entity"),
                 // (A region of a deleted sketch too: live feel/feedback.json "inDialog", Sketch 1 deleted under Extrude 1.)
                 Reference::Face(_) | Reference::SketchRegion { .. } if self.ref_missing(r) => Some("Missing Face"),
                 Reference::Edge(_) if self.ref_missing(r) => Some("Missing Edge"),

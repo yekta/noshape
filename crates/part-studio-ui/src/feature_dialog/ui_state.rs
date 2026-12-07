@@ -329,7 +329,7 @@ impl FeatureDialog {
                     // Live (behaviours "psui (2144)"): a field the feature's error blames is invalid, empty or not (drawn
                     // red only while another field is active), and so is one whose picks are all missing (with one that
                     // resolves beside it, ok: live ce438-fillet-edge-repick s26); `redItems` are the entries drawn red.
-                    let missing = (!refs.is_empty() && refs.iter().all(|r| self.ref_missing(r))) || self.query_field_error(s.id, &refs).is_some();
+                    let missing = (!refs.is_empty() && refs.iter().all(|r| self.ref_missing(r) && !self.missing_entity(s.id, r))) || self.query_field_error(s.id, &refs).is_some();
                     fields.push(json!({ "label": label, "kind": "query", "items": items, "redItems": red_items, "active": active, "state": if missing { "error" } else { "ok" } }));
                 }
                 // A table (the Hole's type and size): one select per level, each with its own label (live's recorder

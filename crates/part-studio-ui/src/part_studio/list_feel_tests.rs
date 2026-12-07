@@ -2354,7 +2354,7 @@ impl List {
 
 /// Live ce438-sketch-plane-menu, -repick (12-07): Extrude 1 deleted under Sketch 2 on its top face. The red Sketch 2's
 /// menu has Show dimensions, Section view… and its appearance but no Hide (Add comment left out); its row is not hidden;
-/// its Sketch plane holds a red "Missing Entity".
+/// its Sketch plane holds a plain "Missing Entity", the field ok (s26).
 #[gpui::test]
 fn a_sketch_that_lost_its_plane_has_lives_menu_and_a_missing_entity(cx: &mut TestAppContext) {
     let doc = serde_json::json!({ "units": "mm", "features": [
@@ -2370,7 +2370,13 @@ fn a_sketch_that_lost_its_plane_has_lives_menu_and_a_missing_entity(cx: &mut Tes
     let row = state["features"]["rows"].as_array().unwrap().iter().find(|r| r["name"] == "Sketch 2").unwrap().clone();
     assert_eq!((row["state"].as_str(), row["hidden"].as_bool()), (Some("error"), Some(false)), "{row}");
     let field = l.first_field(cx, "Sketch 2");
-    assert_eq!(field["items"], serde_json::json!(["Missing Entity"]), "{field}");
+    assert_eq!((&field["items"], &field["redItems"], field["state"].as_str()), (&serde_json::json!(["Missing Entity"]), &serde_json::json!([]), Some("ok")), "{field}");
+    // Hidden, its tooltip has no "(Hidden)" (live ce438-two-level-cascade s35).
+    l.keys(cx, "escape");
+    let sketch = Reference::Sketch(l.feature(cx, "Sketch 2"));
+    l.view.update(cx, |v, cx| v.set_visibility(std::slice::from_ref(&sketch), true, cx));
+    l.hover(cx, "feature:Sketch 2", 1500);
+    assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Sketch 2 did not regenerate properly: Select a sketch plane.\n1 missing selection"));
 }
 
 /// Live ce438-fillet-edge-repick s26: a Fillet with one missing edge and one that resolves has its field ok (the missing

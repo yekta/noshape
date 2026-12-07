@@ -6979,7 +6979,9 @@ impl PartStudioView {
             }
             // A hidden feature's error reads "<name> did not regenerate properly: <msg> (Hidden)" (live
             // overdefined-downstream-1125), its name alone "<name> (Hidden)".
-            let hidden = if f.hidden { " (Hidden)" } else { "" };
+            // A sketch that lost its plane isn't (live ce438-two-level-cascade s35).
+            let lost_plane = f.type_id == "sketch" && state.is_some_and(|s| s.status == FeatureStatus::Error && s.missing > 0);
+            let hidden = if f.hidden && !lost_plane { " (Hidden)" } else { "" };
             let named = typed(&name, f.feature_type().map(|t| t.name).unwrap_or(""));
             let head = format!("{named}{hidden}");
             // While its dialog is open, the dialog's error (live errors-1123 count 0: the message, not the bare name, one
