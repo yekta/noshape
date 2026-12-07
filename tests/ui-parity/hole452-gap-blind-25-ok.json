@@ -1,0 +1,69 @@
+{
+ "name": "hole452-gap-blind-25-ok",
+ "about": "Two plates with a 10 mm gap; Hole at (20,-15): Blind, depth 25 mm (past the gap into the lower plate), OK. Live: Blind, depth field (unlabelled, after Termination) set to 25 and Enter: the field reads 25 mm and the dialog stays open (the first Enter only commits the field, as in Extrude); title \u21a7 25 mm; Merge scope becomes Part 1, Part 2 as the depth crosses the gap.",
+ "area": "psui",
+ "source": "live batch 452 (lead 12-07: the Hole feature for a typical user)",
+ "start": "hole-gap-plates",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     20,
+     -15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after-enter"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  }
+ ]
+}

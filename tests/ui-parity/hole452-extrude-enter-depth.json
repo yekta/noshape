@@ -1,0 +1,69 @@
+{
+ "name": "hole452-extrude-enter-depth",
+ "about": "Extrude on the block's top face: the Depth field focused, 7 typed, Enter, then Enter again. Live: Extrude Depth 7 + Enter: the field reads 7 mm and the dialog stays open; a second Enter closes it as OK (Extrude 2 created).",
+ "area": "psui",
+ "source": "live batch 452 (lead 12-07: the Hole feature for a typical user)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  }
+ ]
+}

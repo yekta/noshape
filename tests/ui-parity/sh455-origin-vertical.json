@@ -1,0 +1,84 @@
+{
+ "name": "sh455-origin-vertical",
+ "about": "Top sketch, n, Show constraints on, Circle tool, no geometry: the origin's vertical 85 px below the origin (x 0, y about -23.4 mm). (1) one jump from 40 px to 6/7/8/9 px off: lit or not; (2) rest ON it 700 ms, then 1 px steps 30 ms apart straight out: where it lets go (3 runs); (3) the recorder's 3-step move from resting on it to 7/8/9 px, 700 ms rest, then a circle there: the centre's constraint (skasm 12-07 09:27). Live: No hysteresis: one jump lights VERTICAL at 3, 4, 5 px and never at 6-9; resting on it then 1 px steps out lets go at 6 px (3 of 3). The recorder's steps:3 move to 7/8/9 px is lit at the first step and unlit on arrival; the centre click lands free (x 2.006 / 2.257 / 2.507 mm), no constraint added.",
+ "area": "sketch",
+ "source": "live: skasm 12-07 09:27 (snap-hold-1207)",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ]
+}

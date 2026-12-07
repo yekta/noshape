@@ -1,0 +1,69 @@
+{
+ "name": "hole452-enter-depth",
+ "about": "Hole at (20,15): the depth field focused, 7 typed, Enter (does the dialog close?), then Enter again. Live: The depth field did not take focus here (focus stayed on the page body), so 7 went nowhere; Enter with nothing focused closed the dialog as OK and committed the hole (\u21a7 10 mm).",
+ "area": "psui",
+ "source": "live batch 452 (lead 12-07: the Hole feature for a typical user)",
+ "start": "hole-sketch",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     20,
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  }
+ ]
+}

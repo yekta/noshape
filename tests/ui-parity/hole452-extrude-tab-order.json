@@ -1,0 +1,65 @@
+{
+ "name": "hole452-extrude-tab-order",
+ "about": "Extrude on the block's top face (20,15,10), then Tab 16 times: the focused control after each, for comparison with the Hole dialog, Escape. Live: Extrude: after the same page stops, Faces and sketch regions, its select box, the end-type icon, Depth (25 mm), the Depth state toggle, then the checkboxes Direction, Starting offset, Symmetric, Draft, Second end position.",
+ "area": "psui",
+ "source": "live batch 452 (lead 12-07: the Hole feature for a typical user)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  }
+ ]
+}

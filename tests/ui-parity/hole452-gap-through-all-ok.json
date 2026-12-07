@@ -1,0 +1,66 @@
+{
+ "name": "hole452-gap-through-all-ok",
+ "about": "Two plates with a 10 mm gap; Hole at (20,-15) on the upper plate's top: Termination Through all, OK. Live: Through all: title M5x0.80 THRU; Merge scope fills itself with both plates (Part 1, Part 2). OK commits.",
+ "area": "psui",
+ "source": "live batch 452 (lead 12-07: the Hole feature for a typical user)",
+ "start": "hole-gap-plates",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     20,
+     -15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "through"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}
