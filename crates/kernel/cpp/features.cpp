@@ -2645,7 +2645,8 @@ OpOut op_pipe_shell(const OcShapeList& profiles, const OcShape& spine, const Swe
     Bnd_Box sb;
     BRepBndLib::Add(sw, sb);
     const double size = sb.IsVoid() ? 1.0 : std::sqrt(sb.SquareExtent());
-    tol0 = std::min(1e-4, std::max(1e-9, size * 1e-6));
+    // (A twist: ten times tighter; c2-opt-sweep-twist-scale's 90° twist of a 10 x 6 mm box along 60 mm was 0.0014 mm³ over.)
+    tol0 = std::min(1e-4, std::max(1e-9, size * (twisted ? 1e-7 : 1e-6)));
   }
   std::unique_ptr<BRepOffsetAPI_MakePipeShell> pipe;
   for (const double tol : {tol0, 1e-7, 1e-6, 1e-5})
