@@ -689,6 +689,28 @@ fn a_dialogs_active_box_filters_what_lights(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live rh439-helix-circle-edge s4: under Helix's "Conical or cylindrical face" a click on the pin's top circle takes the
+/// pin's side face (the pick held faces only there, so the click met the top face, which the field doesn't take).
+#[gpui::test]
+fn helix_takes_the_cylinder_of_a_clicked_circle(cx: &mut TestAppContext) {
+    use noshape_model::params::QueryFilter;
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "helix-circle-click", Some(starts["pin"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("helix", w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Helix dialog").dialog.clone());
+    let at = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(0.005, 0.0, 0.03))).expect("the top circle on screen");
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, at);
+    pointer.click(cx, &view, at);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let got = cx.update(|cx| dialog.read(cx).feature.params.query("entities").to_vec());
+    assert!(got.len() == 1 && cx.update(|cx| view.read(cx).face_fits(&got[0], QueryFilter::CYLINDRICAL_FACE)), "took {got:?}, want the pin's side face");
+}
+
 /// Live2 sel-feel (11-17 22:12): while a box is dragged across a part nothing lights under the pointer, its faces and
 /// edges included; on release what the box takes is selected at once (live's window box round a block: 18).
 #[gpui::test]

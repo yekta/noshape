@@ -1523,8 +1523,9 @@ impl PartStudioView {
                     _ => PickKind::Vertex,
                 };
                 let wants_kind = filter.is_some_and(|f| kind_matches(kind, r, f));
-                match filter.filter(|_| !wants_kind).and_then(|f| self.part_for_field(r, f)) {
-                    Some(b @ Reference::Body(_)) => vec![b],
+                // (A circular edge under a cylinder field its cylinder, which the click takes.)
+                match filter.filter(|_| !wants_kind).and_then(|f| self.part_for_field(r, f).or_else(|| self.face_for_edge(r, f))) {
+                    Some(m @ (Reference::Body(_) | Reference::Face(_))) => vec![m],
                     _ => vec![r.clone()],
                 }
             }
@@ -1887,6 +1888,8 @@ impl PartStudioView {
                             || (*k == PickKind::Face && whole_sketch_field(f) && f.intersects(QueryFilter::FEATURE))
                             || (*k == PickKind::Face && f.intersects(QueryFilter::BODY))
                             || (matches!(k, PickKind::Edge | PickKind::Vertex) && f.intersects(QueryFilter::SOLID_BODY | QueryFilter::WIRE_BODY))
+                            // A circular edge picks its cylinder (face_for_edge).
+                            || (*k == PickKind::Edge && cylinder_field(f))
                     })
                     .collect(),
             );
@@ -5586,6 +5589,12 @@ pub(super) fn made_by(r: &Reference, f: FeatureId) -> bool {
         Reference::MateConnector { feature, .. } => *feature == f,
         _ => false,
     }
+}
+
+/// A field of cylinders and cones only (Helix's face), which takes no edge itself.
+fn cylinder_field(f: QueryFilter) -> bool {
+    let other = QueryFilter::FACE | QueryFilter::PLANAR_FACE | QueryFilter::CURVED_FACE | QueryFilter::ANY_EDGE | QueryFilter::LINEAR_EDGE | QueryFilter::CIRCULAR_EDGE | QueryFilter::SOLID_EDGE | QueryFilter::BODY;
+    f.intersects(QueryFilter::CYLINDRICAL_FACE) && !f.intersects(other)
 }
 
 /// Whether a face of this surface passes a field filter that takes no face of any kind ([`PartStudioView::face_fits`]).
