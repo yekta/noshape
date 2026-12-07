@@ -15,7 +15,9 @@
  BRIDGING PARKED: variant S probe: h00/h11 match; magnitude has no effect in ours (h12 = h11, live +29 mm²); curvature
    held as tangent (h22/h21/h0c 9 mm² short). Live h12 moves only the interior u-rows by (2/3)·L·v²(v−1); the fade in u
    is open -> asked live bsurf-mag-1207. Scripts core-scratch/bsg2/h12b.py.
- NEXT: routing-target2 (answered: target length adds a knot 1/3 into each span after the first; iterative to 8e-5;
+ ROUTING (in progress, STATE 06:40): live's target fit is a C2 cubic on the base knot t1 only (the 1/3 knot carries no
+   jump); ours is C1 piecewise Bézier. Objective still unknown (bending/jerk/pole-distance/speed minima off 3-15 mm).
+ NEXT: routing-target2 cont. (answered: target length adds a knot 1/3 into each span after the first; iterative to 8e-5;
    FIT_SPLINE_LENGTH_NO_LINE / _NO_DOF), then the Loft group (workshop-singularities, workshop-pipe Loft 600.16 vs
    596.66, opt-loft-continuity, workshop-loft "Loft guides with more than two profiles", transform-loft). Fillet 1
    release timing (ticket only if >=100 ms and >=2x live 4.9 s) at the next release build.
