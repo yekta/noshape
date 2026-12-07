@@ -1,7 +1,7 @@
 # Core modelling (agent "core"): current state
  RESUME HERE (12-07 18:58 UTC). LEAD 18:57: fillet SPEED list first (Flansch 1407/65, Fillet 3
-   1330/100, Stevenrohr zum Halter 1259/54); #29's face comparison only if #29 is a wrong result in a user's model (told
-   the lead it is: 45 vs 39 faces, and Flansch's input differs until #29 matches; await ruling). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+   1330/100, Stevenrohr zum Halter 1259/54); #29's face comparison only if #29 is a wrong result in a user's model (lead
+   RULED 19:00: fix #29's wrong result first (45 vs 39 faces; unblocks Flansch), then Fillet 3). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0, 03acccf8, 95cd5180, 5d0457b4, c2c49f04, 4b8c8501a6, 7a44fa1555, 822da028, 2ee50fd54a,
    8cba081cca, 9a553ee295 (Mac redo test: Ctrl+Y), 5952b6eeda, 0d105fc9cf (pipe Loft), 5750f0a4d2 (workshop-loft).
