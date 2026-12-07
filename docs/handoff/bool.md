@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 22:30 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 21:50 UTC.
 
-## RESUME HERE (12-07 22:30 UTC)
+## RESUME HERE (12-07 21:50 UTC)
 - P0 extrude-on-face (lead 12-07): FIXED, QUEUED 0a9a73d0 (worktree bool-p0add), reported to the lead 21:28. Cause:
   ops feature_add given operationType REMOVE + booleanScope ran std's editing logic with the scope "specified", so
   canSetBooleanFlip skipped the flip (Remove pointed away: "Selected tools and targets do not intersect.", both
@@ -12,7 +12,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 22:30 UT
   (the dialog picks the operation first). e2e feature_add_on_a_face_with_its_merge_scope; ops suite 540 ok (Mac).
   Scratch matrix (offset planes by arithmetic, Boolean/pattern/mirror/Move parts, Blind/Through all/Up to next) clean
   after the fix; the scratch tests were removed from bool-gns. If 0a9a73d0 fails: fix forward in bool-p0add.
-- IN FLIGHT (12-07 22:2x): C++ check change f3af9f1bb3 (worktree bool-gns, branch bool-chk at origin/main 77b6e00b95):
+- IN FLIGHT (12-07 21:50): C++ check change f3af9f1bb3 (worktree bool-gns, branch bool-chk at origin/main 77b6e00b95):
   the result check skips the inputs' faces kept as they were (kind 0 Same = the input's own TopoDS_Face): made_valid
   (any=true) checks only made faces (cheaply_valid, else BRepCheck) + shells_valid(out). Lead ruling 911878e603: OK,
   land on a gate with 0 differences; report the survey total before/after + any feature moved under 2x live.
