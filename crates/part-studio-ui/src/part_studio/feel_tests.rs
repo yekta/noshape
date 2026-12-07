@@ -383,6 +383,8 @@ fn box_select_takes_what_live_takes(cx: &mut TestAppContext) {
             ("window round the block", (a - m, b + m), false, 18),
             ("window round its right half", (DVec2::new(mid_x + 20.0, a.y - 15.0), b + m), false, 5),
             ("crossing over its right half", (DVec2::new(mid_x + 20.0, a.y - 15.0), b + m), true, 13),
+            // (Live pl230-drag-from-face, sh225-drag-escape: a straight up-and-down drag takes nothing.)
+            ("crossing straight down across it", (DVec2::new(mid_x, a.y - 15.0), DVec2::new(mid_x + 1e-7, b.y + 15.0)), true, 0),
         ];
         for (name, corners, crossing, live) in rows {
             let n = cx.update(|cx| view.read(cx).box_ids(corners, crossing, cx).len());
@@ -709,6 +711,37 @@ fn helix_takes_the_cylinder_of_a_clicked_circle(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let got = cx.update(|cx| dialog.read(cx).feature.params.query("entities").to_vec());
     assert!(got.len() == 1 && cx.update(|cx| view.read(cx).face_fits(&got[0], QueryFilter::CYLINDRICAL_FACE)), "took {got:?}, want the pin's side face");
+}
+
+/// Live cp227-axis-twice, clicked through the GPU pick: the axis edge clicked again under the pattern's preview leaves
+/// Axis of pattern.
+#[gpui::test]
+fn an_axis_edge_clicked_again_on_screen_leaves_its_field(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "axis-twice-gpu", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("circularPattern", w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let at = |cx: &mut TestAppContext, p: [f64; 3]| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from(p) * 1e-3)).expect("on screen");
+    let pointer = Pointer::new(cx, window, &view);
+    let face = at(cx, [20., 15., 10.]);
+    pointer.move_to(cx, &view, face);
+    pointer.click(cx, &view, face);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| dialog.update(cx, |d, _| d.user_focus_query("axis")));
+    let edge = at(cx, [40., 15., 10.]);
+    let mut axis = Vec::new();
+    for _ in 0..2 {
+        pointer.move_to(cx, &view, edge);
+        pointer.click(cx, &view, edge);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        axis.push(cx.update(|cx| dialog.read(cx).feature.params.query("axis").len()));
+    }
+    assert_eq!(axis, vec![1, 0], "Axis of pattern after the first and second click");
 }
 
 /// Live2 sel-feel (11-17 22:12): while a box is dragged across a part nothing lights under the pointer, its faces and

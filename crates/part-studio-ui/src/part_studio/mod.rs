@@ -2341,6 +2341,14 @@ impl PartStudioView {
         let held_out = filter.intersects(Q::EDGE);
         let before = self.ui.preview_before.as_ref()?;
         let vp = self.viewport.read(cx);
+        // (Not one a face of that model hides: the nearest shown one, a hidden edge drawn on the same pixels passed over.)
+        let shown = |p: glam::DVec3| {
+            let Some((o, d)) = vp.project(p).map(|at| vp.ray(at)) else { return false };
+            let t = (p - o).dot(d) / d.length_squared();
+            // (Absolute: an orthographic ray starts a thousand view distances back, live fl91-face-click s6: the block's
+            // hidden bottom edge under its top face's centre.)
+            !face_depths(before, None, o, d).iter().any(|f| *f < t - 1e-5)
+        };
         let mut nearest: Option<(f64, &Reference, glam::DVec3)> = None;
         for b in before.bodies.iter().filter(|b| !b.hidden) {
             for (r, pl) in b.edge_refs.iter().zip(&b.mesh.edges) {
@@ -2353,21 +2361,14 @@ impl PartStudioView {
                     let s = c - a;
                     let u = ((position - a).dot(s) / s.length_squared().max(1e-12)).clamp(0.0, 1.0);
                     let dist = (a + s * u).distance(position);
-                    if dist <= 5.0 && nearest.is_none_or(|(n, _, _)| dist < n) {
-                        nearest = Some((dist, r, w[0].lerp(w[1], u)));
+                    let p = w[0].lerp(w[1], u);
+                    if dist <= 5.0 && nearest.is_none_or(|(n, _, _)| dist < n) && shown(p) {
+                        nearest = Some((dist, r, p));
                     }
                 }
             }
         }
         let (_, r, p) = nearest?;
-        // (Not one a face of that model hides.)
-        let (o, d) = vp.ray(vp.project(p)?);
-        let t = (p - o).dot(d) / d.length_squared();
-        // (Absolute: an orthographic ray starts a thousand view distances back, live fl91-face-click s6: the block's
-        // hidden bottom edge under its top face's centre.)
-        if face_depths(before, None, o, d).iter().any(|f| *f < t - 1e-5) {
-            return None;
-        }
         Some(scene_builder::PickTarget { reference: r.clone(), kind: PickKind::Edge, anchor: Some(p) })
     }
 
