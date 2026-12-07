@@ -22,9 +22,15 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   offset_pairs/spline_offset/place_spline_offsets pair by parameter when by_param (refit = interpolate at the copy's
   own knots); offset_num_grad: exact sparse gradient in a polynomial copy's poles (numeric only in r + master);
   dof.rs SPARSE_RESIDUAL_TOL 1e-6: the sparse rank pass (>150 unknowns, no column pivoting) left ~1e-7 of dependent
-  rows as fake pivots (two 43-pole sides: DOF 4 vs dense 6, Diameter conflicting). Mac: sketch all ok (231 + 50),
-  scene 342 ok. RUNNING: Mac onshape_ux + psui part_studio (/root/skasm-scratch/macqa30.log), xf2 replay on vibex8
-  (/root/skasm-scratch/xf2.log; offset/slot/conic set). Both green -> land.sh from skasm-off after skasm-xf.
+  rows as fake pivots (two 43-pole sides: DOF 4 vs dense 6, Diameter conflicting). Mac (ymini2): sketch all ok
+  (231 + 50, onshape_ux 61 with the new serde test), scene 342, psui part_studio 991: ALL GREEN.
+  xf2 replay (12-07 01:26): 15/20, om204-slot-spline + every slot row match. Differ: maker-spline-face-use-offset s30 entities
+  4/0, om190-offset-delete-copy s38 selection, om190-offset-ellipse s32 / om190-offset-spline s31 / om204-offset-conic
+  s35 focus.kind other/none. Baseline of those 5 on skasm-xf RUNNING (vibex8, /root/skasm-scratch/xb2.log, uip-xb2).
+  Same on baseline -> land.sh from skasm-off (after skasm-xf; rebase/squash care), tick om204-slot-spline and
+  om190-offset-spline poles; clear vibex8 uip-xf2 + uip-xb2. Differs -> fix (maker-spline-face-use-offset first).
+  NEXT (lead 12-07): live's B439 sketch rows if mine (Projected curve's "First sketch" doesn't advance: two sketches
+  in one field fail with the different-sketches error).
   Parked: om204-mirror-across (needs a hand check), conic/ellipse offsets (live's knots unsolved), us201-tangent-circle/
   -copy-paste/-extend-to-used (live request used-1206 unanswered), pg164 polygon rows.
   Worktrees: skasm-thin, skasm-xf, skasm-off, skasm-handoff, skasm-mac. Mac scripts macqa25 (sketch all + scene),
