@@ -2511,6 +2511,10 @@ impl PartStudioView {
     }
 
     fn on_viewport_event(&mut self, vp: &Entity<Viewport>, ev: &ViewportEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if let ViewportEvent::ClickCount(n) = ev {
+            self.ui.click_count = *n;
+            return;
+        }
         // Clicking the graphics area takes the keyboard focus from any text
         // field (a panel cell, which then commits, the feature-list filter, a
         // dialog value), so shortcuts like F or Shift+E don't type into it and
@@ -3132,7 +3136,7 @@ impl PartStudioView {
                     Some(t) if !own.is_some_and(|f| behaviors::made_by(&t.reference, f)) && !hidden => Some(t),
                     t => hidden.then(|| self.before_held_face_under(*position, cx)).flatten().or_else(|| self.held_face_under(*position, cx)).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_sketch_curve_under(*position, cx)).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
                 };
-                let (now, os_double) = self.viewport.update(cx, |vp, _| (vp.now(), vp.take_click_count() >= 2));
+                let (now, os_double) = (self.viewport.read(cx).now(), std::mem::take(&mut self.ui.click_count) >= 2);
                 let dbl = target.as_ref().is_some_and(|t| self.edit.is_none() && self.is_double_click(&t.reference, now, os_double));
                 // A face double-clicked keeps its feature and sketch lit until the next click (live2 11-17 sel-feel 2:
                 // an empty click clears both sides).

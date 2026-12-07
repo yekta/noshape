@@ -1917,3 +1917,42 @@ fn a_click_whose_pick_fails_is_picked_again(cx: &mut TestAppContext) {
     let selection = cx.update(|cx| view.read(cx).selection.clone());
     assert!(matches!(selection.as_slice(), [Reference::Face(_)]), "the top face selected, got {selection:?}");
 }
+
+/// Live dc411-face-click-dbl s11: a selected face double-clicked (both clicks sent at once, as the OS does) ends with
+/// nothing selected: the first click takes it out, the second never brings it back.
+#[gpui::test]
+fn a_selected_face_double_clicked_ends_deselected(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, top, _) = block_part(cx, "dbl-selected-face");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let on_top = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let (_, &(first, count)) = b.face_refs.iter().zip(&b.mesh.face_ranges).find(|(r, _)| **r == top).unwrap();
+        let idx = &b.mesh.indices[first as usize..(first + count) as usize];
+        let c = idx.iter().map(|&k| { let q = b.mesh.positions[k as usize]; glam::DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64) }).sum::<glam::DVec3>() / idx.len() as f64;
+        v.viewport.read(cx).project(c).unwrap()
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now())));
+    let c = clock.clone();
+    cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
+    pointer.move_to(cx, &view, on_top);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(pointer.window_point(cx, on_top), Modifiers::default());
+    pointer.settle(cx, &view);
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![top.clone()], "the top face clicked");
+    clock.set(clock.get() + std::time::Duration::from_secs(30));
+    pointer.move_to(cx, &view, on_top);
+    let at = pointer.window_point(cx, on_top);
+    let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+    cx.update_window(window, |_, w, cx| {
+        for n in 1..=2 {
+            w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position: at, modifiers, click_count: n, first_mouse: false }), cx);
+            w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position: at, modifiers, click_count: n }), cx);
+        }
+    })
+    .unwrap();
+    pointer.settle(cx, &view);
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), Vec::<Reference>::new(), "double-clicked: nothing selected");
+}

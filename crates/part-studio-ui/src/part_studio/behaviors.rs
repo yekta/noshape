@@ -582,6 +582,8 @@ pub struct UiState {
     /// The Mass box opened by ticking Override, nothing typed yet: the keyboard reads as the checkbox's (live
     /// mp413-override-mass s20), typing replaces the mass (s23).
     pub mass_override_ticked: bool,
+    /// The OS's click count of the next viewport Click (`ViewportEvent::ClickCount`, sent just before it).
+    pub click_count: usize,
     /// Center of mass / inertia Override changed in the open dialog (live2 mass-override-1119): the part and the
     /// override (m in the Part Studio; kg·m² about the centre, column by column; None = unticked).
     pub com_override_edit: Option<(BodyId, Option<[f64; 3]>)>,
@@ -1113,6 +1115,7 @@ impl UiState {
             mass_override_edit: None,
             mass_override_input: None,
             mass_override_ticked: false,
+            click_count: 0,
             com_override_edit: None,
             inertia_override_edit: None,
             mass_cell_input: None,

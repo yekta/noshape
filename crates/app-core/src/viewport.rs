@@ -126,6 +126,9 @@ pub fn angular_snap_deg(deg: f64, radius_px: f64, shift: bool) -> f64 {
 #[derive(Clone, Debug)]
 pub enum ViewportEvent {
     Hover(Option<u32>),
+    /// The OS's click count (2 for a double-click's second) of the Click that follows: sent with it, as a count
+    /// read later would be a newer click's when two are answered at once.
+    ClickCount(usize),
     /// Left click (no drag). `pick` is the id under the cursor.
     Click { pick: Option<u32>, position: DVec2, modifiers: Modifiers },
     /// Right click without drag.
@@ -177,7 +180,8 @@ enum TouchDrag {
 #[derive(Clone, Debug)]
 enum PickPurpose {
     Hover,
-    Click { position: DVec2, modifiers: Modifiers, click_count: usize },
+    /// `order`: the click's place among clicks, answered in it.
+    Click { position: DVec2, modifiers: Modifiers, click_count: usize, order: u64 },
     ContextMenu { position: DVec2, window_position: Point<Pixels> },
     Box { a: DVec2, b: DVec2, crossing: bool, modifiers: Modifiers },
     BoxPreview { a: DVec2, b: DVec2 },
@@ -389,6 +393,9 @@ pub struct Viewport {
     /// picks in that frame's view, so they are asked once the next one is sent (Windows CI 12-05: a click after a camera
     /// move took the plane the old view showed there).
     picks_after_frame: Vec<(DVec2, PickPurpose)>,
+    /// Clicks made and clicks answered (their `order`s), and answers back before an older click's: emitted in order.
+    click_orders: (u64, u64),
+    held_clicks: Vec<(u64, Option<u32>, DVec2, Modifiers, usize)>,
     /// Click picks failed in a row (each asked again after the next frame, up to [`CLICK_PICK_RETRIES`]).
     click_pick_failures: u32,
     /// A hover query is outstanding / another one is wanted when it returns.
@@ -472,9 +479,6 @@ pub struct Viewport {
     exec: BackgroundExecutor,
     /// The last middle release that wasn't the second of a double click.
     middle_released: Option<Instant>,
-    /// The OS's click count of the click whose event is being emitted (2 for a double-click): a slow frame between
-    /// two clicks can't undo it as it does a timer read when the click is handled (Windows CI's software GPU).
-    left_click_count: usize,
     press_travel: f64,
     /// A left press on empty space whose drag-starting move ended over geometry: where (the box waits for a move past
     /// the drag threshold from there).
@@ -828,6 +832,8 @@ impl Viewport {
             next_pick_token: 1,
             pick_requests: HashMap::new(),
             picks_after_frame: Vec::new(),
+            click_orders: (0, 0),
+            held_clicks: Vec::new(),
             click_pick_failures: 0,
             hover_query: false,
             hover_query_again: false,
@@ -868,7 +874,6 @@ impl Viewport {
             clock: Rc::new(Instant::now),
             exec: cx.background_executor().clone(),
             middle_released: None,
-            left_click_count: 0,
             press_travel: 0.0,
             box_waits_from: None,
             box_pick_pending: false,
@@ -1059,10 +1064,6 @@ impl Viewport {
         (self.clock)()
     }
 
-    /// The OS's click count of the click being handled (taken once; 0 for a click not from the mouse).
-    pub fn take_click_count(&mut self) -> usize {
-        std::mem::take(&mut self.left_click_count)
-    }
 
     pub fn set_clock(&mut self, clock: impl Fn() -> Instant + 'static) {
         self.clock = Rc::new(clock);
@@ -1789,10 +1790,9 @@ impl Viewport {
                     self.request_hover();
                 }
             }
-            PickPurpose::Click { position, modifiers, click_count } => {
+            PickPurpose::Click { position, modifiers, click_count, order } => {
                 let pick = pick_in(&buf, position);
-                self.left_click_count = click_count;
-                cx.emit(ViewportEvent::Click { pick, position, modifiers });
+                self.answer_click(order, pick, position, modifiers, click_count, cx);
             }
             PickPurpose::ContextMenu { position, window_position } => {
                 let pick = pick_in(&buf, position);
@@ -3142,25 +3142,30 @@ impl Viewport {
     /// A click (left button, or a one-finger tap) at a viewport point.
     /// `click_count`: the OS's (2 for a double-click), handed with the click's event however late its pick comes back.
     fn click_at(&mut self, p: DVec2, modifiers: Modifiers, click_count: usize, cx: &mut Context<Self>) {
-        // A click never overtakes one whose pick is still on its way (a double-click's second click answered from the
-        // cache before its first: the face selected again, live dc411-face-click-dbl).
-        let click = |purpose: &PickPurpose| matches!(purpose, PickPurpose::Click { .. });
-        if self.frame_behind() || self.picks_after_frame.iter().any(|(_, purpose)| click(purpose)) {
-            return self.pick_after_frame(p, PickPurpose::Click { position: p, modifiers, click_count }, cx);
-        }
-        if self.pick_requests.values().any(|r| click(&r.2)) {
-            let (x, y) = self.device_px(p);
-            return self.request_pick(PickRect::around(x, y, PICK_HALF), PickPurpose::Click { position: p, modifiers, click_count });
+        let order = self.click_orders.0;
+        self.click_orders.0 += 1;
+        if self.frame_behind() {
+            return self.pick_after_frame(p, PickPurpose::Click { position: p, modifiers, click_count, order }, cx);
         }
         match self.pick_at(p) {
-            Some(pick) => {
-                self.left_click_count = click_count;
-                cx.emit(ViewportEvent::Click { pick, position: p, modifiers })
-            }
+            Some(pick) => self.answer_click(order, pick, p, modifiers, click_count, cx),
             None => {
                 let (x, y) = self.device_px(p);
-                self.request_pick(PickRect::around(x, y, PICK_HALF), PickPurpose::Click { position: p, modifiers, click_count });
+                self.request_pick(PickRect::around(x, y, PICK_HALF), PickPurpose::Click { position: p, modifiers, click_count, order });
             }
+        }
+    }
+
+    /// A click's pick, emitted once every older click's is (a double-click's second click, answered before its first
+    /// was asked again after a frame, selected the face again: live dc411-face-click-dbl).
+    fn answer_click(&mut self, order: u64, pick: Option<u32>, position: DVec2, modifiers: Modifiers, click_count: usize, cx: &mut Context<Self>) {
+        let at = self.held_clicks.partition_point(|c| c.0 < order);
+        self.held_clicks.insert(at, (order, pick, position, modifiers, click_count));
+        while self.held_clicks.first().is_some_and(|c| c.0 == self.click_orders.1) {
+            let (_, pick, position, modifiers, click_count) = self.held_clicks.remove(0);
+            self.click_orders.1 += 1;
+            cx.emit(ViewportEvent::ClickCount(click_count));
+            cx.emit(ViewportEvent::Click { pick, position, modifiers });
         }
     }
 
