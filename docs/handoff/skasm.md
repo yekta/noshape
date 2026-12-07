@@ -28,7 +28,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   circle falls back to the whole disc (find_region_in Jaccard, sketch regions.rs 1286). OPEN: after the hole's Ø or
   position changed in Sketch 1, Sketch 2's regions were unchanged: check (run bm9lwl71p prints part 1's volume and both
   sketches' circles: /root/tmp/skasm/mac-use3.out) whether the used circle failed to follow (= likely the user's bug:
-  stale projected edges -> wrong regions) or the probe's dimension calls didn't take. Then fix with an e2e test (keep
+  stale projected edges -> wrong regions) or the probe's dimension calls didn't take. RESULT (21:46): part 1 DID
+  change (Ø14: vol 6460.6; moved to x 26: vol 7214.6) but Sketch 2's regions kept the old r 5 at x 20: the used hole's
+  edges (arcs in Sketch 2, not a circle entity) did NOT follow = the bug to fix (regen features/sketch.rs ~47-200
+  external update of used circular edges; check how the hole edge's reference resolves after the change). Then fix with an e2e test (keep
   the 4-case test as a guard, drop probe_use_regions_more), land from skasm-si, report the sha.
   NEXT: B465 paste (live a67ada31): Ctrl+V pastes at once about centred on the pointer, nothing follows the pointer
   after; the copy keeps its own constraints and dimensions but drops its coincident to the Origin; same into another
