@@ -891,7 +891,8 @@ impl C2 {
                     if !tried.insert([ca.x as i64, ca.y as i64, cb.x as i64, cb.y as i64]) {
                         continue;
                     }
-                    let (mut s, mut t) = ((i as f64 + 0.5) / na as f64, (j as f64 + 0.5) / nb as f64);
+                    let (s0, t0) = ((i as f64 + 0.5) / na as f64, (j as f64 + 0.5) / nb as f64);
+                    let (mut s, mut t) = (s0, t0);
                     let mut ok = false;
                     for _ in 0..40 {
                         let f = self.at(s) - o.at(t);
@@ -904,7 +905,10 @@ impl C2 {
                         let dt = -da.perp_dot(f) / det;
                         s += ds;
                         t += dt;
-                        if !(-0.5..=1.5).contains(&s) || !(-0.5..=1.5).contains(&t) {
+                        // (A crossing is found from the chords it is on, a step or so away: a run wandering farther
+                        // off finds none another seed doesn't (a section along an edge closer than the chords'
+                        // bulge: 2000 seeds of 40 steps for one crossing).)
+                        if !(-0.5..=1.5).contains(&s) || !(-0.5..=1.5).contains(&t) || (s - s0).abs() * na as f64 > 8.0 || (t - t0).abs() * nb as f64 > 8.0 {
                             break;
                         }
                         if ds.abs() < 1e-15 && dt.abs() < 1e-15 {
