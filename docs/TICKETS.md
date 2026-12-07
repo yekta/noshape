@@ -59,6 +59,9 @@ Take, first differing step, live / ours.
 
 - [ ] P2 **TAKES-457-FILLET-REMEMBERED (live)**: gd457-fillet-drag s2: live's Fillet opens at Radius "2 mm" (a leftover from live's session; the take
   has no "remembered" seed), ours at 5 mm. Retake after a Fillet restore.
+- [x] P2 **TAKES-457-FILLET-REMEMBERED (live)**: gd457-fillet-drag s2: live's Fillet opens at Radius "2 mm" (a leftover from live's session; the take
+  has no "remembered" seed), ours at 5 mm. Retake after a Fillet restore. Done 12-07 22:24 (live): retaken after a Fillet restore (5 mm
+  committed, reopened at 5 mm); live now opens at Radius 5 mm, the rest unchanged (box while held, nothing added).
 - [ ] P2 **DEPTH-2021-PSUI (psui)**: sec456-arrow-head-then-base s13 plane live "Section plane 1 (Bottom)" / ours "(Top)", sec456-arrow-base-click s9
   live "(Top)" / ours "(Bottom)" (the base click flips ours); gd457-extrude-drag s11 focus live "field" / ours "none" after the drag.
 - [ ] P2 **DEPTH-2021-SKETCH-DRAWING (skasm)**: te455-extend-drag s30 selection live 0 / ours 1; dm455-pt-line-below s38 focus live "none" / ours
