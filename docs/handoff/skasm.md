@@ -7,36 +7,29 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 21:43 RESUME HERE (newest; replaces the 21:05 block).
-  DONE, QUEUED 870866b7 from skasm-si (branch agent/skasm-p0): 4b112c7386 sketch_offset keeps its typed expression;
-  870866b7f6 slot: the side's Offset row at the end cap (zero at the solution) is skipped in sketch equations.rs (a
-  typed Ø had made the sketch fully defined), `width` option, description fixed; tests e2e sketch_slot_width_sets_its_
-  diameter, sketch solver a_slots_new_width_keeps_its_centerlines_freedom. Reported to the lead.
-  QUEUED 94bcc4ad from skasm-b454 (14 commits: the old c53a37b1 stack + 91624990c5 + ef90e670f4 + 5b732b35e7 +
-  45db2f35b7 + bd2ae40c0b, the latter = Origin level partner only when the POINTER is level too: fixed my regression
-  sk28-split-point-drag / sk36-split-rect-bottom-then-drag extra HORIZONTAL). drop1 24/25 (sk31-busy-drag-free-rect
-  s76 redo, not checked vs main), drop2 19/24 (pg164 parked; sketch-spline-handle-tip-drag s10 measure readout not
-  checked vs main). Tick DRW454-BALLOON (a47862b195) when 94bcc4ad lands.
-  FILLET P0: not reproduced, 34 runs reported to the lead (one call == one corner per call, all arcs inside): 16
-  shapes x points/pairs + a # of crossing lines in both pair orders. Nothing more unless the lead sends the user's sketch.
-  NOW: USE-EDGES REGION P0 (lead 21:2x; user: an extrude's picked regions bounded by Use/Convert lines came out wrong
-  after an upstream size change; live: region identity follows its bounding edges). Worktree skasm-si (on top of the
-  queued 870866b7), UNCOMMITTED probes at the end of crates/ops/tests/e2e.rs: an_extruded_region_of_used_edges_
-  follows_them_when_the_part_grows (rect 40x20 Use'd on its top face, divider at x 10/30, extrude left/right, width
-  40 -> 60: CORRECT in all 4) and probe_use_regions_more (hole/disc/edges/depth variants). Found so far: a divider drawn
-  from the bottom edge's middle snaps MIDPOINT (moves with the edge: fine); a half-disc region whose divider leaves the
-  circle falls back to the whole disc (find_region_in Jaccard, sketch regions.rs 1286). OPEN: after the hole's Ø or
-  position changed in Sketch 1, Sketch 2's regions were unchanged: check (run bm9lwl71p prints part 1's volume and both
-  sketches' circles: /root/tmp/skasm/mac-use3.out) whether the used circle failed to follow (= likely the user's bug:
-  stale projected edges -> wrong regions) or the probe's dimension calls didn't take. RESULT (21:46): part 1 DID
-  change (Ø14: vol 6460.6; moved to x 26: vol 7214.6) but Sketch 2's regions kept the old r 5 at x 20: the used hole's
-  edges (arcs in Sketch 2, not a circle entity) did NOT follow = the bug to fix (regen features/sketch.rs ~47-200
-  external update of used circular edges; check how the hole edge's reference resolves after the change). Then fix with an e2e test (keep
-  the 4-case test as a guard, drop probe_use_regions_more), land from skasm-si, report the sha.
-  NEXT: B465 paste (live a67ada31): Ctrl+V pastes at once about centred on the pointer, nothing follows the pointer
-  after; the copy keeps its own constraints and dimensions but drops its coincident to the Origin; same into another
-  sketch; pointer over the feature list -> the paste lands far left. Then qa DEPTH-0750 left: drw431-dim-frame-edge
-  s10 annotations live 0 / ours 1 (steps 8-9 skipped as live defect; 052c39c2ad).
+- 12-07 22:28 RESUME HERE (newest; replaces the 21:43 block).
+  QUEUED (not landed at 22:28): 870866b7 (offset expression + slot over-define P0s, from skasm-si) and 94bcc4ad
+  (skasm-b454 stack, 14 commits; tick DRW454-BALLOON a47862b195 when it lands; sk31-busy-drag-free-rect s76 and
+  sketch-spline-handle-tip-drag s10 not checked vs main). FILLET P0: not reproduced (34 runs, reported).
+  NOW: USE-EDGES REGION P0, ROOT CAUSE FOUND AND FIXED (uncommitted in skasm-si, on top of 870866b7):
+  the arcs were not Use'd entities but the sketch plane's face edges IMPRINTED (ids 1<<30+i). The regen evaluated
+  Sketch 2 with the new hole, then crates/model-core/src/regen/mod.rs ~760 swapped in the OLD SketchResult because
+  same_sketch() (mod.rs 283) compared only the solved sketch, not regions -> Extrude 2 and sketch_get kept the old
+  regions. Fix: same_sketch also compares regions, imprinted, split. Tests in crates/ops/tests/e2e.rs:
+  a_region_of_a_sketch_on_a_face_follows_the_faces_hole_changed_upstream (Ø10 -> 14 and x 20 -> 26; right piece
+  area and Extrude 2 volume/5 = 400-24.5π / 400-25π) + an_extruded_region_of_used_edges_follows_them_when_the_part_grows
+  now asserts (right pick reaches x 60, left stops before it); probe_use_regions_more DROPPED.
+  ALSO uncommitted there: B465 paste over the feature list (part-studio-ui sketch.rs paste_sketch_entities: pointer
+  outside the viewport -> its window position rayed onto the plane as ed.cursor) + sketch_ui_tests
+  a_paste_with_the_pointer_over_the_feature_list_lands_left_of_the_graphics. Rest of B465 already matches (paste at
+  once centred on the pointer; extract drops the Origin coincident; other-sketch paste test exists).
+  RUNNING at compaction: Mac task bh0eav346 -> /root/tmp/skasm/mac-use-t.out (ops e2e region/sketch filters,
+  psui paste tests, model-core --lib regen::). If green: commit as TWO commits (Use-edges P0: model-core + e2e;
+  B465: part-studio-ui), land.sh from skasm-si, report the P0 sha to the lead. If the paste UI test fails, land the
+  P0 alone first.
+  NEXT: qa DEPTH-2021-SKETCH-DRAWING (TICKETS 3394eade71): te455-extend-drag s30 selection 0/1; dm455-pt-line-below
+  s38 focus none/other; dr454-hole-table s6 live no panel / ours Hole table panel; dr454-hole-table-types s6 drawing
+  selection 1/0. Then DEPTH-0750 drw431-dim-frame-edge s10 annotations 0/1 (052c39c2ad). Then B455/B458, ASM-453.
   Mac scripts: /root/tmp/skasm/mac-fo.sh (one test filter, --nocapture, PROBE lines); run with
   NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat script)" after touch -c of the diff files.
   PARKED: fl458-arrow-drag-in/-mid (live s = ours + 0.345 mm along the bisector); cd458-fillet-arc-end-drag (R label
