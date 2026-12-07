@@ -88,8 +88,14 @@ impl PartStudioView {
     /// Pick ids of what a box from `a` to `b` (viewport-local pixels) takes.
     pub(super) fn box_ids(&self, (a, b): (DVec2, DVec2), crossing: bool, cx: &App) -> Vec<u32> {
         let Some(built) = &self.built else { return Vec::new() };
+        // In a browser's whole pixels a straight up-and-down (or sideways) drag is no box: it takes nothing (live
+        // pl230-drag-from-face s15, sh225-drag-escape s11).
+        let (lo, hi) = (a.min(b), a.max(b));
+        if lo.x.round() == hi.x.round() || lo.y.round() == hi.y.round() {
+            return Vec::new();
+        }
         let vp = self.viewport.read(cx);
-        let rect = Rect { lo: a.min(b), hi: a.max(b) };
+        let rect = Rect { lo, hi };
         let s = |p: DVec3| vp.project(p);
         let p3 = |a: &[f32; 3]| DVec3::new(a[0] as f64, a[1] as f64, a[2] as f64);
         // A polyline and a triangle list in world space.
