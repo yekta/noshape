@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 21:29 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 22:30 UTC.
 
-## RESUME HERE (12-07 21:29 UTC)
+## RESUME HERE (12-07 22:30 UTC)
 - P0 extrude-on-face (lead 12-07): FIXED, QUEUED 0a9a73d0 (worktree bool-p0add), reported to the lead 21:28. Cause:
   ops feature_add given operationType REMOVE + booleanScope ran std's editing logic with the scope "specified", so
   canSetBooleanFlip skipped the flip (Remove pointed away: "Selected tools and targets do not intersect.", both
@@ -12,7 +12,20 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 21:29 UT
   (the dialog picks the operation first). e2e feature_add_on_a_face_with_its_merge_scope; ops suite 540 ok (Mac).
   Scratch matrix (offset planes by arithmetic, Boolean/pattern/mirror/Move parts, Blind/Through all/Up to next) clean
   after the fix; the scratch tests were removed from bool-gns. If 0a9a73d0 fails: fix forward in bool-p0add.
-- NOW (lead 12-07 20:0x): speed of the C++ build + check in rust_boolean.cpp and of the OCCT sections ahead, in
+- IN FLIGHT (12-07 22:2x): C++ check change f3af9f1bb3 (worktree bool-gns, branch bool-chk at origin/main 77b6e00b95):
+  the result check skips the inputs' faces kept as they were (kind 0 Same = the input's own TopoDS_Face): made_valid
+  (any=true) checks only made faces (cheaply_valid, else BRepCheck) + shells_valid(out). Lead ruling 911878e603: OK,
+  land on a gate with 0 differences; report the survey total before/after + any feature moved under 2x live.
+  Gate: systemd unit bool-gate-chk -> /root/bool-scratch/gate-chk.out ("GATE DONE rc N"; rc 3 accepted).
+  Mac A/B: /root/bool-scratch/svp-ab.sh 77b6e00b95 f3af9f1bb3 (bin-ops-a2 / bin-ops-b, interleaved per model by
+  ymini2 ~/noshape-host/bool-keep/svp-ab-mac.sh) -> ~/noshape-host/tmp/bool-perfeat/sv-a2/, sv-b/; local log
+  /root/bool-scratch/svp-ab.out ("SVPAB-DONE"). Compare boolean.rust totals per model (awk over the .out kernel
+  profiles) and gaps with survey-gaps.py; then land.sh from bool-gns; delete Mac bin-ops-a, a2, b after.
+  Survey baseline (sv-a, c6fd18e667): own Boolean 27.1 s; sections_ahead 5.0 s, build 4.1 s incl. check 2.9 s.
+  Next after: sections ahead (impeller 1.0 s, parting-line 0.8 s, genesis 0.5 s, britatap/knifehandle 0.37 s):
+  pairs reach OCCT after free::apart (free.rs:1263; bez_apart budget 20k); empty pairs are 15-44 % of ahead time.
+  perf on vibex8 works for self time only (dwarf call graphs don't unwind); perfchk.sh in bool-keep.
+- (lead 12-07 20:0x): speed of the C++ build + check in rust_boolean.cpp and of the OCCT sections ahead, in
   every own-Boolean call; measure across the 140-model survey (total + features moved under 2x live); clean gate;
   not op_fillet. Mac baseline DONE: bin-ops-a = c6fd18e667 (bool-gns HEAD), profiled survey (NOSHAPE_KERNEL_PROFILE)
   in ymini2 ~/noshape-host/tmp/bool-perfeat/sv-a/<model>.out (svp-mac.sh <tag>; local driver svp-a.sh). Findings:
