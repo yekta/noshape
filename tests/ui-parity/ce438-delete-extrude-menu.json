@@ -1,0 +1,90 @@
+{
+ "name": "ce438-delete-extrude-menu",
+ "about": "block-fillet (Sketch 1, Extrude 1, Fillet 1 r 2 on the top front edge): Extrude 1 \u203a Delete (right-click menu): a confirm dialog?, the rows (Fillet 1 red?), the message; hover Fillet 1 (tooltip) and Sketch 1; Ctrl+Z. Live: Right-click Extrude 1 gives Rename, Edit\u2026, Edit Sketch 1\u2026, Show dimensions, Add selection to folder\u2026, Suppress, Dynamic suppression, Add comment, Zoom to selection, Show dependencies\u2026, Roll to here, Add appearance to feature\u2026, Delete. Delete acts at once: no confirmation dialog, no message bubble. The list reads Sketch 1, Fillet 1 (red, ns-list-item-error), Parts (0). Sketch 1, no longer consumed, shows again (its eye is open). Hovering Fillet 1 shows the tooltip \"Fillet 1 did not regenerate properly: Select edges or faces to fillet. 1 missing selection\". Hovering Sketch 1 shows no error tooltip. Ctrl+Z brings back Extrude 1 and Part 1: Sketch 1 hidden again, Fillet 1 healthy, Parts (1).",
+ "area": "part-studio",
+ "source": "live: cascading errors, batch 438, 2026-12-06",
+ "start": "block-fillet",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "deleted-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "hover-fillet"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "hover-sketch"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}

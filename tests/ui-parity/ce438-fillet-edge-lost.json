@@ -1,0 +1,173 @@
+{
+ "name": "ce438-fillet-edge-lost",
+ "about": "block-fillet (Sketch 1, Extrude 1, Fillet 1 r 2 on the top front edge): edit Sketch 1: delete its bottom line (y 0) and draw it again (0,0)-(40,0), \u2713: Fillet 1's row, tooltip (missing edge?), its menu. Live: Sketch 1 edited: its bottom line (y 0) deleted and drawn again from (0,0) to (40,0), then \u2713. Extrude 1 rebuilds (Part 1 is still there, Parts (1)), but Fillet 1 has lost its edge and turns red. Tooltip: \"Fillet 1 did not regenerate properly: Select edges or faces to fillet. 1 missing selection\". The red row's right-click menu: Rename, Edit\u2026, Edit healthy moment of Fillet 1\u2026, Add selection to folder\u2026, Suppress, Dynamic suppression, Add comment, Show dependencies\u2026, Delete. Escape closes it.",
+ "area": "part-studio",
+ "source": "live: cascading errors, batch 438, 2026-12-06",
+ "start": "block-fillet",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     0
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Delete"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "broken"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "hover-fillet"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Fillet 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fillet-menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ]
+}

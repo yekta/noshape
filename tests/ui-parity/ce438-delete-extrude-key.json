@@ -1,0 +1,55 @@
+{
+ "name": "ce438-delete-extrude-key",
+ "about": "block-fillet (Sketch 1, Extrude 1, Fillet 1 r 2 on the top front edge): Extrude 1 row clicked, Delete key: dialog?, rows, message; hover Fillet 1. Live: Extrude 1 clicked in the list, then the Delete key: deleted at once, no dialog. The list reads Sketch 1, Fillet 1 (red), Parts (0). The Fillet 1 tooltip is the same as with the menu: \"Fillet 1 did not regenerate properly: Select edges or faces to fillet. 1 missing selection\".",
+ "area": "part-studio",
+ "source": "live: cascading errors, batch 438, 2026-12-06",
+ "start": "block-fillet",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Delete"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "hover-fillet"
+  }
+ ]
+}

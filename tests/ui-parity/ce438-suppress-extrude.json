@@ -1,0 +1,91 @@
+{
+ "name": "ce438-suppress-extrude",
+ "about": "block-fillet (Sketch 1, Extrude 1, Fillet 1 r 2 on the top front edge): Extrude 1 \u203a Suppress (instead of Delete): Fillet 1's row and tooltip; then Unsuppress. Live: Extrude 1 \u203a Suppress (instead of Delete): the row stays in the list, greyed (suppressed, not computed). Fillet 1 turns red with the same tooltip as after a delete (\"Select edges or faces to fillet. 1 missing selection\"), Parts (0). The suppressed row's menu is short: Rename, Add selection to folder\u2026, Unsuppress, Dynamic suppression, Add comment, Roll to here, Delete. Unsuppress restores everything: Sketch 1 hidden, Extrude 1, Fillet 1 healthy, Part 1.",
+ "area": "part-studio",
+ "source": "live: cascading errors, batch 438, 2026-12-06",
+ "start": "block-fillet",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Suppress"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "suppressed"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "hover-fillet"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Unsuppress"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "unsuppressed"
+  }
+ ]
+}
