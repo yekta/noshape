@@ -232,6 +232,7 @@ Drawings and Variable Studio go to psui while studios is parked.
   at s24: after the click on Extrude 1's edge (20, 0, 10) live clears the selection and moves focus to V profiles; ours keeps both
   picks selected (Sketch 3's curve, Part 1's edge), focus none (U profiles' text = live). ex220-two-faces s8: Merge scope's error
   = live now; ours also marks "Faces and sketch regions to extrude" error, live ok.
+  qa 12-07 11:2x (green a971234e, core e3cc30d0 in as 1a4285e7, suites/uipv-bs208d-1207): bs208-reedit-swap (33 states) and ex220-two-faces (17) verified (match). Only sp209-split-twice is left; it is re-scored once psui's runner owner-skip lands.
 - [x] VERIFIED (qa 12-06 21:5x, green 96041606, suites/uipv-wr212b-1206: wr212-ushift-5, -vshift-5 match, with wr212-target-top all 3)
   P2 **WRAP-212 (core)** (wr212-target-top s16 field[1] items 0/1; wr212-ushift-5, -vshift-5 s19 dialog fields 11/5).
   core 12-06: wr212-target-top fixed in 07fd7061 (queued; Wrap's Target takes a cylinder or cone only), to verify once it lands;
