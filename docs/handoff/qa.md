@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-03 11:4x)
+# QA handoff (agent qa; current state only, updated 2026-12-07 07:4x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,74 +7,35 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-03 13:0x)
-**STATE 12-06 19:4x** (pinned account; scratch log /root/qa-scratch/state.md). Waiter: `bash /root/qa-scratch/bin/wait4.sh`
+## RESUME HERE (12-07 07:4x)
+**STATE 12-07 07:4x** (pinned account; scratch log /root/qa-scratch/state.md). Waiter: `bash /root/qa-scratch/bin/wait4.sh`
 (run_in_background, timeout 7200000; re-arm after EVERY fire or session restart). It prints a diff of: 2 cut-auto "compat", 3 "qa cut"
-in qa-alerts, 4-8 units qa-depq/qa-v-wr212b/qa-redo-417/qa-redo-422/qa-v-5b24, 9 suites/loop.log lines, 10 UIPDEPQ-RUN count (score
-the run), 11 NETSTORE lines in compat/*.txt (a compat check ended: read compat/<sha>.txt).
-- 17:00 cut: GO on beb9d452 vs 0.4.87 (16:27 + 16:50 lines). Compat 2a47f907 (18:31 ALERT) is only corpus manualblend Boundary
-  surface 1's message (fails both; core ee197bb4 queued builds it): lead told. Next cut timers 03:45 check / 04:50 verdict.
-- Depth loop qa-depq (bin/uipdepq.sh): batches 137-499 (widened 19:4x; qa-depq-restart restarts it after run-1910 logs) with a live
-  recording, not in suites/uipdepq-1204/done.txt. Filed today: run-2326, run-1108, run-1449 (ad1c627a7f), run-1614 (87fed2ca97: live
-  TAKES-391-LEFTOVER-VALUES, psui SKETCH-LINE-MENU-391). run-1910 (7 takes, green 01dc942a7) running. The 189 takes' recordings
-  (live 5df67c8437) are NOT on main yet: they replay by themselves once they are (takes() needs the recording).
-- Re-records back into the depth queue by bin/redo.sh <tag> <trigger take> <since> <takes>: qa-redo-417 (18 takes, live e9971f4a),
-  qa-redo-422 (9 TAKES-391 + dg390-other-tool-while-open, live 9e211e264a).
-- Verify units on vibex8 (bin/uip-verify-d.sh, now trapped): qa-v-wr212b (once qa 46ca3d32, wr212 shift click at step 19, is in a
-  green: wr212-ushift/vshift-5 + core's bs208/ex220/rc215 -> suites/uipv-wr212b-1206.out; FEATURES-208-215, WRAP-212); qa-v-5b24 (live
-  5b24dffa: ver381 x4, vw388/vw391 at 90.15 deg, view-right-drag-100 -> suites/uipv-5b24-1206.out; TABS-VERSIONS-378-381,
-  VIEWS-AND-MENUS-382-388; correct psui if ours now matches the 90 deg drag). Verified 15:57: sp209 face x2, wr212-target-top (075f94fe0f).
-- sp209-split-twice s29 is the recorder's stale owner label (core split-names-1206): psui to skip .selection owner after a Split in
-  run.py (TICKETS 39578dcc95); re-score after.
-- Verify backlog: WRAP-POSITION-FIELDS (wr83), SKETCH-TEXT-STYLE-MEMORY (tx186/187), then the ~280 "to verify" rows. Nightly qa-nightly
-  on vibex8 02:00 (suites/window-0200-1207.log).
+in qa-alerts, 4-6 units qa-depq / qa-v-bs208d / qa-cut-8a00, 7 suites/loop.log lines, 8 UIPDEPQ-RUN count (score the run), 9 NETSTORE
+lines in compat/*.txt (a compat check ended: read compat/<sha>.txt, grep ": DIFF").
 
-Re-arm the waiter first: `bash /root/qa-scratch/bin/wait4.sh` with run_in_background, timeout 7200000. It exits on a change in
-SPD30REL-DONE, ' compat ' lines in the loop log, 'qa cut' lines in /tmp/lead/qa-alerts, the state of units qa-cutfix / qa-mmcheck2, or suites/loop.log's line count;
-re-arm after every fire (stop it first, then re-arm, before changing its unit list).
+Cut: 05:00 cut held by the lead for bool's 2e79ffd1fa (nurbs x sphere sections off). qa-cut-8a00 checked green 8a0068e1: compat GO
+(user docs SAME, SPEED OK, NETSTORE 7/7, cf-surface-pattern SAME, c2-surf-intro-simple Surface 5 = live 4/12/8). Its CI is run
+47758463211 on branch last-green (cut-verdict's own-run lookup is no longer main-only). The lead tags v0.4.89 once that run is green.
+cut-must.txt carries 2e79ffd1fa. Next timers 15:45 check, 16:50 verdict. qa-compat-loop was stopped 05:4x so the cut check ran
+alone; qa-loop-after-8a00 restarts it (compat-loop3.sh 0.4.87) when qa-cut-8a00 ends: check it is active.
 
-0. **Measure check**: rerun 2 (21:17, green 68d2e78bc) 19/20 (mm/cmp.txt; run 1 mm/cmp-1449.txt 17/20). Only mmq-07 is left: the
-   runner (Parts list row "Part 1" not wheeled in; psui RUNNER-ROW-SCROLL-SHELL, c2f2cf6fdb). Once psui names the fix: rerun
-   bin/mmrun2.sh as a unit (change has() to its subject) for 20/20.
-1. **Depth 123-124 DONE** 18:2x: ec123 0/11 (all on FRAME-PROFILE-NAME s3, raised P1), sh124 9/13; TICKETS 1e88dad9bc, lead told
-   (psui told 19:5x). **Depth 125-126 DONE** 19:5x: oc125 5/13, gu126 13/15; TICKETS edb6384c0b (core 4, psui runner row), told.
-   127-132 not on main at 19:5x: once green has them, `systemd-run --unit=qa-dep125b -E HOME=/root -E PATH=$PATH bash
-   bin/uipdep125.sh` after changing S= to suites/uipdep127-<date> (the takes regex covers 125-132; drop 125/126 from it).
-   Cut: bool's fix 9bed2cb07a is queued. Unit qa-cutfix (bin/cutfix.sh) waits for the compat loop's first checked green that has
-   it, re-runs featroll and ab-feat against 0.4.83, and ends with CUTFIX-DONE in compat/cutfix.txt. Then send the lead the v0.4.84 GO/NO-GO.
-2. **Sketch pick matrix DONE 13:56** (30/30 vs live; bin/pmhit.py infers live's per-click hits, its empty click doesn't clear): TICKETS
-   2fd80bb58d + a6368a1279, section "qa 12-03 12:5x: sketch pick matrix" (psui: PS midpoint reach, PS arc 7 px, face over hidden
-   edge; skasm took CIRCLE-REACH-7PX, widened to ellipse + line, and OPEN-PART-POINT-PICK). Lead + skasm told. When an owner names
-   a fix: rerun qa-pm (bin/pmrun.sh) and compare pm/sum.txt with pmhit.py.
-2b. **Core fixes rerun DONE** 18:1x: 38/48, 21 up, 11 rows [x], 5 new (4 psui Tag, 1 core); TICKETS b8a9b54980, core + lead told.
-3. **Compat loop** (qa-compat-loop = bin/compat-loop3.sh 0.4.83 since 11:15, out compat/loop3-0483.out; v0.4.83 published 10:23): every 5 min it picks the newest
-   main commit whose ci.yml run is T1-green on all 3 OSes, builds its release CLI on vibex8 (bin/compat-check.sh, qa-bisect
-   worktree, ~/qa-speed/bin/noshape-compat-cli, under qa-scratch/qa-compat.lock) and checks user docs, hat15, ticket docs,
-   authored docs and the corpus against vibex8 ~/qa-rel/0.4.83/noshape-cli. Output compat/<sha8>.txt (COMPAT-DONE), last
-   compat/last-checked = e46739b2. CI 72fc9ceff (03:33) FAILED, so nothing newer is checked yet. Feature changes alert to
-   /tmp/lead/qa-alerts unless listed in compat/accepted.txt. Its timing is ADVISORY: no speed alert without a qatime A/B.
-   New release: bin/rel-baseline.sh <v> (downloads the CLI, SHA256, restarts the loop on it); confirm the release on the
-   ticket docs the lead names.
-4. **Cut timers** qa-cut-1545 (check) / qa-cut-1650 (verdict) today, qa-cut-0345 / -0450 tomorrow: bin/cut-auto.sh picks the
-   newest 3-platform green (compat/cut-pick), runs its compat check, then cut-verdict.sh writes one "HH:MM qa cut verdict:
-   GO/NO-GO ..." line to /tmp/lead/qa-alerts (log compat/cut-auto.log, table compat/cut-<date>-<hhmm>.txt). The waiter fires
-   on it: read compat/<sha>.txt, then send the lead one line (GO/NO-GO, commit vs release, speed, anything non-blocking).
-   Corpus differences don't block; check them against core/bool commits since the release (git log -- crates/brep crates/kernel
-   crates/model-core/src/regen patches). Last: v0.4.84 GO on 6e52fe552d (12-04 15:4x, compat/6e52fe55.txt + sweepfix.txt).
-   Both blockers bisect to bool's 0d546991f3 (bool fixing forward, told 17:1x): bop-pairs-cli-segv-152 Shell 3 6.8 -> 30.2 s
-   (P0 speed; vibex8 ~/tmp/qa/ab-bop.jsonl) and cli-suppress-segv Draft 10 Part 1 71803.6 -> 70955.9 mm3 (bin/bisect-draft.sh,
-   bin/featroll.py). cli-shell-gpf 112 -> 91 faces is intended (992bd44165). NEXT: GO/NO-GO on the first 3-platform green
-   with bool's fix (re-run featroll + ab-feat.py on both docs).
-5. **qa-tabwatch** (bin/tabwatch.sh, guard for the fixed P0 DOCK-TAB-SWITCH-TRAILING-FRAMES): lead 12-03 07:2x: triggers only on
-   psui commits on main since 07:27 touching crates/app/src/tab_thumbs.rs, crates/app/src/workspace.rs, crates/app-core/src/
-   {tab_thumbnail,start_thumbnail,ui}.rs, once green holds them -> bin/tabrel.sh <green> (release build, A/B vs v0.4.53 on
-   vibex7 display :672, private dock copy). Alert line "qa dock tab return ..." per run. Last: 601dbed6 89-92.5 ms median vs
-   v0.4.53 93-93.5 ms; live's tab switch 2.3-2.7 s. Report only a regression (>= 20 % and >= 100 ms over v0.4.53).
-6. Other units left running (not mine to touch without a reason): qa-suites (bin/qa-suites-loop2.sh: full suites every 4 h,
-   yields to active depth reruns; stop with touch suites/stop; next 13:29 (QA_FIRST). 11:3x: it had not run since 12-02 15:12
-   (an interrupted checkout in qa-suite; fixed with checkout -f); a run that does not finish now writes "ABORTED <why>" to
-   loop.log and qa-alerts), qa-w7-nightly, qa-index-daily, qa-xvfb110 (12-06 16:4x: the two 11-20 waiters stopped; uipparts.sh and
-   uip-verify-d.sh stop their Xvfb displays and shards by trap on exit, DECISIONS bb26bfe85b).
+Depth loop qa-depq (uipdepq.sh, batches 137-499, every 30 min on a new green, parts on vibex9 :577x). Last runs: run-2027 1/4
+(TICKETS 640b74e534), run-2148 201/323 (3dc6170cc7: the 189 recovered + B399-416). Queued for the next pass: batch 393 (7), 417 (19),
+422 (10) retakes, requeued 01:07. Not yet told: skasm (over 200k at 07:3x) of SKETCH-399-415 and THIN-SWEEP-405-TABS (3dc6170cc7):
+tell it once it compacts. live asked for TAKES-221-229-LEFTOVER-VALUES retakes: when they land, a redo.sh unit
+(`redo.sh <tag> <a take> "<since>" <takes...>`) puts them back in the queue.
+
+Verifies (uip-verify-d.sh, vibex8 :478, one at a time by flock; app now ~/agents/qa-keep/noshape-uipv; out/ copied back):
+qa-v-bs208d waits for core e3cc30d0 (ex220 faces field, bs208 s24 refill advance) -> suites/uipv-bs208d-1207.out; then update
+FEATURES-208-215. Done today: WRAP-212 verified; rc215 x2 verified; batch 381 re-records 3/7 (7d78e56b6d: diagonal right-drag
+100.5° vs 90.2°, "Insert"/"Add feature", psui).
+
+Open with owners: SURFACE-PATTERN-TOPOLOGY-640B (bool; switched off in 2e79ffd1fa, verified SAME on 8a0068e1: mark verified, the
+proper fix later); SKETCH-POLYLINE-CORNER-HORIZONTAL-397 (skasm); TOAST/TRANSLUCENT-395 (psui); sp209-split-twice (psui runner
+owner-skip); manualblend Boundary surface 1 (core ee197bb4: check it in a compat once landed).
+
+Backlog: WRAP-POSITION-FIELDS (wr83), SKETCH-TEXT-STYLE-MEMORY (tx186/187), then the ~280 "to verify" rows.
+Mac alias is ymini2 (qa scripts switched 12-07 00:2x).
 
 ## Done 12-03 (reported)
 - 11:3x UI-DUMP-SKETCH-MEASURE-PANEL to psui (3dabb3f07b); full suites dead since 12-02 15:12 found and fixed (lead told).
