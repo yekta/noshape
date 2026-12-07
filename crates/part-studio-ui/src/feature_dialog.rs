@@ -1832,9 +1832,10 @@ impl FeatureDialog {
     /// s30: focused, and two Escapes keep it).
     pub fn focus_emptied_plane(&mut self, was_empty: bool, window: &mut Window, cx: &mut Context<Self>) {
         let path = "sketchPlane";
-        if self.feature.type_id != "sketch" || was_empty || !self.selection_empty(path) || self.active_query.as_deref() != Some(path) {
+        if self.feature.type_id != "sketch" || was_empty || !self.selection_empty(path) {
             return;
         }
+        self.user_focus_query(path);
         self.keyboard_left = false;
         self.plane_shows_focus = true;
         window.focus(&self.tab_stop(&format!("q:{path}"), cx), cx);

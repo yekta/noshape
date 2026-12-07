@@ -797,6 +797,8 @@ fn picking_the_sketch_plane_is_an_undo_step(cx: &mut TestAppContext) {
     assert_eq!((s["count"].clone(), s["items"][0]["kind"].clone()), (serde_json::json!(1), serde_json::json!("PLANE")), "{s}");
     set_shown(cx, false);
     assert_eq!(selection(cx)["count"], 0, "the sketch's own selection otherwise");
+    // (A click's pick may leave no field active: the undo below makes the emptied one active again.)
+    cx.update_window(window, |_, _, cx| view.read(cx).edit.as_ref().unwrap().dialog.clone().update(cx, |d, _| d.active_query = None)).unwrap();
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
     draw(cx, window);
     click(cx, window, &view, (500., 400.));
