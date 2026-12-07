@@ -234,6 +234,12 @@ impl DrawingEditor {
         let Some(sheet) = self.drawing.sheets.get(self.sheet) else { return Vec::new() };
         let text = |id: u64| -> String {
             let Some(b) = &self.built else { return String::new() };
+            // A note's lines read joined by "\P", its stored paragraph break (live dr443-note-enter-two-lines: "ONE\PTWO").
+            if let Some(AnnotationKind::Note { text, .. }) = sheet.annotations.iter().find(|a| a.id == id).map(|a| &a.kind)
+                && text.contains('\n')
+            {
+                return text.lines().map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\\P");
+            }
             // (A dimension's dual value, "[40.00]", isn't in live's reading: live2 drw-dprops-dual.)
             let dim = sheet.annotations.iter().any(|a| a.id == id && a.kind.is_dimension());
             let dual = |t: &str| dim && t.starts_with('[') && t.ends_with(']');
@@ -608,8 +614,9 @@ impl DrawingEditor {
             // A selected hole callout is orange only behind its text (live q-escsel: its leader stays black).
             let callout_lines = self.hole_callout_selection_picks();
             // A hovered note is drawn tan over its orange (live2 drw-leader-add-node s8: the pointer still on the leader
-            // just added, nothing read); a hovered dimension keeps its orange (drw-dimension-angular s5).
-            let tan = self.hover.and_then(|h| self.sel_of_pick(h)).filter(|s| matches!(s, Sel::Annotation(a) if sheet.annotations.iter().any(|x| x.id == *a && matches!(x.kind, AnnotationKind::Note { .. }))));
+            // just added, nothing read), so is a centerline (dr443-centerline-delete-undo s10); a hovered dimension keeps
+            // its orange (drw-dimension-angular s5).
+            let tan = self.hover.and_then(|h| self.sel_of_pick(h)).filter(|s| matches!(s, Sel::Annotation(a) if sheet.annotations.iter().any(|x| x.id == *a && matches!(x.kind, AnnotationKind::Note { .. } | AnnotationKind::Centerline { .. } | AnnotationKind::CircleCenterline { .. }))));
             // With Styles open, a selected dimension the pointer isn't on reads nothing, though drawn selected (live
             // drw-styles-radial s12-s13, recorder 11-18.1: R.197 clicked, then Styles; drw-dim-styles-open2 shows it).
             let styles = self.right_panel == Some(crate::drawing_panels::RightPanel::Styles);
@@ -623,7 +630,7 @@ impl DrawingEditor {
             });
             let lit_as = |pick: u32, thin_ones: bool| {
                 let Some(p) = b.picks.get(pick as usize) else { return false };
-                if let (Some(a), PickTarget::Annotation(t)) = (hovered_ann, p) && a == *t && thin(a) == thin_ones {
+                if let (Some(a), PickTarget::Annotation(t)) = (hovered_ann, p) && a == *t && thin(a) == thin_ones && tan != Some(Sel::Annotation(a)) {
                     return true;
                 }
                 self.selection.iter().any(|s| match (s, p) {

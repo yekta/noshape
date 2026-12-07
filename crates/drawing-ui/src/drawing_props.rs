@@ -1258,6 +1258,7 @@ impl DrawingEditor {
             rows.push(row("Name", field(&props.name)));
         }
         let (vl, sl) = (props.view_label, props.scale_label);
+        let label_row = vl && multi.is_none() && props.affixes.is_none();
         rows.push(check("vp-view-label", "View label", vl, |p, on| p.view_label = on, cx));
         if vl && multi.is_none() {
             // Section / detail views: Prefix, Letter, Suffix (live asbv-97).
@@ -1330,7 +1331,12 @@ impl DrawingEditor {
                 if several_sheets { t.options(sheets) } else { t.texts(sheets) };
                 t.text("Name");
                 // Past the old recorders' 30 lines (live drw-view-properties, recorder .5).
-                t.texts(["View label", "Scale label", "Show sketch appearances"]);
+                t.text("View label");
+                // Ticked, its Label field (live dr443-vprops-cancel s5).
+                if label_row {
+                    t.text("Label");
+                }
+                t.texts(["Scale label", "Show sketch appearances"]);
                 // (No Show annotations from model on an assembly's view: live2 drw-view-properties-simplification-absolute.)
                 if !is_asm {
                     t.text("Show annotations from model");

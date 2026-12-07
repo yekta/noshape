@@ -5067,4 +5067,82 @@ fn a_circle_centerline_click_takes_the_circles_top_quadrant(cx: &mut TestAppCont
     assert_eq!(count(cx), before + 1, "a circle through the three quadrants");
 }
 
+/// Live dr443-centerline-same-edge-twice: Edge to edge centerline's second pick on the first edge drops it, nothing made.
+#[gpui::test]
+fn edge_to_edge_centerline_drops_a_first_edge_picked_again(cx: &mut TestAppContext) {
+    use noshape_model::drawing::build::PickTarget;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-centerline-same-edge");
+    real_sheet(cx, window, &editor);
+    let mid = cx.update(|cx| {
+        let b = editor.read(cx).built.clone().expect("built");
+        let l = b.geometry.lines.iter().find(|l| matches!(b.picks.get(l.pick as usize), Some(PickTarget::Edge { .. })) && l.points.len() == 2 && (l.points[0][0] - l.points[1][0]).hypot(l.points[0][1] - l.points[1][1]) > 10.0).expect("a view's straight edge");
+        [(l.points[0][0] + l.points[1][0]) / 2.0, (l.points[0][1] + l.points[1][1]) / 2.0]
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::EdgeCenterline { first: None }, cx)));
+    let count = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().annotations.len());
+    let before = count(cx);
+    click_at(cx, window, &editor, mid, Modifiers::default());
+    assert!(cx.update(|cx| matches!(editor.read(cx).tool, Tool::EdgeCenterline { first: Some(_) })), "the first edge picked");
+    click_at(cx, window, &editor, mid, Modifiers::default());
+    assert_eq!(count(cx), before, "no centerline");
+    assert!(cx.update(|cx| matches!(editor.read(cx).tool, Tool::EdgeCenterline { first: None })), "the first edge dropped");
+}
+
+/// Live dr443-centerline-delete-undo s10: a centerline clicked, the pointer still on it, is drawn hover-tan: live's reader
+/// reads nothing.
+#[gpui::test]
+fn a_clicked_centerline_under_the_pointer_reads_nothing(cx: &mut TestAppContext) {
+    use noshape_model::drawing::build::PickTarget;
+    use noshape_model::drawing::{Annotation, AnnotationKind};
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-centerline-hovered");
+    real_sheet(cx, window, &editor);
+    let id = cx.update(|cx| editor.update(cx, |e, cx| {
+        let view = e.built.as_ref().and_then(|b| b.placements.first().copied()).expect("a view").id;
+        let g = e.geoms.get(&view).expect("its geometry");
+        let lo = g.edges.iter().flat_map(|x| x.points.iter()).fold([f64::MAX; 2], |m, p| [m[0].min(p[0]), m[1].min(p[1])]);
+        let hi = g.edges.iter().flat_map(|x| x.points.iter()).fold([f64::MIN; 2], |m, p| [m[0].max(p[0]), m[1].max(p[1])]);
+        let (y, w) = ((lo[1] + hi[1]) / 2.0, hi[0] - lo[0]);
+        let id = e.current_sheet().next_annotation_id();
+        e.edit_sheet("Centerline", cx, |s| s.annotations.push(Annotation { id, kind: AnnotationKind::Centerline { view, a: [lo[0] + w * 0.2, y], b: [lo[0] + w * 0.8, y] }, ..Default::default() }));
+        id
+    }));
+    real_sheet(cx, window, &editor);
+    let on = cx.update(|cx| {
+        let b = editor.read(cx).built.clone().expect("built");
+        let l = b.geometry.lines.iter().find(|l| b.picks.get(l.pick as usize) == Some(&PickTarget::Annotation(id))).expect("the centerline");
+        let (a, z) = (l.points[0], l.points[l.points.len() - 1]);
+        [(a[0] + z[0]) / 2.0, (a[1] + z[1]) / 2.0]
+    });
+    assert_eq!(click_at(cx, window, &editor, on, Modifiers::default()), vec![Sel::Annotation(id)]);
+    draw(cx, window);
+    let read = cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["selection"].clone());
+    assert_eq!(read, json!([]), "hovered: nothing read");
+}
+
+/// Live dr443-centermark-delete-undo: Delete on a clicked automatic centre mark changes nothing; it stays selected.
+#[gpui::test]
+fn delete_keeps_an_automatic_centre_mark(cx: &mut TestAppContext) {
+    use noshape_model::drawing::build::PickTarget;
+    SUGGESTED.set(true);
+    HOLED.set(true);
+    let (window, editor) = drawing(cx, "feel-centermark-delete");
+    HOLED.set(false);
+    real_sheet(cx, window, &editor);
+    let marks = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).built.as_ref().map_or(0, |b| b.picks.iter().filter(|t| matches!(t, PickTarget::AutoCentermark { .. })).count()));
+    let (mark, c) = cx.update(|cx| {
+        let b = editor.read(cx).built.clone().expect("built");
+        let (view, key) = b.picks.iter().find_map(|t| if let PickTarget::AutoCentermark { view, center } = t { Some((*view, *center)) } else { None }).expect("the hole's automatic centre mark");
+        let pl = b.placement(view).copied().expect("its view");
+        (Sel::AutoCentermark(view, key), pl.to_sheet([key[0] as f64 / 1e9, key[1] as f64 / 1e9]))
+    });
+    let before = marks(cx);
+    assert_eq!(click_at(cx, window, &editor, c, Modifiers::default()), vec![mark]);
+    cx.update(|cx| editor.update(cx, |e, cx| e.delete_selection(cx)));
+    real_sheet(cx, window, &editor);
+    assert_eq!(marks(cx), before, "the centre mark stays");
+    assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), vec![mark], "still selected");
+}
+
 mod states;

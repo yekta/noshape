@@ -50,7 +50,13 @@ impl DrawingEditor {
         if self.centermark_dlg.is_none() {
             return false;
         }
-        let Some(Pick::Circle { view, center, radius, r }) = self.circle_pick(self.cursor) else { return true };
+        // (A hole seen at an angle, an ellipse, is taken too: live dr443-centermark-isometric-hole.)
+        let ellipse = || {
+            let (view, me) = self.hovered_edge()?;
+            let noshape_model::drawing::views::EdgeGeom::Circle { center, radius, face_on: false, .. } = me.geom else { return None };
+            Some(Pick::Circle { view, center, radius, r: me.center_ref() })
+        };
+        let Some(Pick::Circle { view, center, radius, r }) = self.circle_pick(self.cursor).or_else(ellipse) else { return true };
         // A circle with a centermark from before: nothing more, no undo step (live2 tables_live2_1013).
         if self.pk().has_centermark(view, center) && self.centermark_dlg.as_ref().is_none_or(|d| !d.picks.iter().any(|p| p.view == view && p.center == center)) {
             return true;

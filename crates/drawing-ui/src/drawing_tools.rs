@@ -455,7 +455,12 @@ impl DrawingEditor {
         if self.selection.is_empty() || self.cell_sel.is_some() {
             return;
         }
-        let sel = std::mem::take(&mut self.selection);
+        // An automatic centermark isn't deleted and stays selected (live dr443-centermark-delete-undo).
+        let (kept, sel): (Vec<Sel>, Vec<Sel>) = std::mem::take(&mut self.selection).into_iter().partition(|s| matches!(s, Sel::AutoCentermark(..)));
+        self.selection = kept;
+        if sel.is_empty() {
+            return;
+        }
         let si = self.sheet;
         self.edit("Delete", cx, |d| {
             for v in dt::deleted_views(&sel) {
@@ -1352,6 +1357,12 @@ impl DrawingEditor {
                     None => self.tool = Tool::EdgeCenterline { first: Some((a, b)) },
                     Some((a1, b1)) => {
                         if a.view != a1.view {
+                            return;
+                        }
+                        // The first edge picked again drops it: nothing is made (live dr443-centerline-same-edge-twice).
+                        let near = |u: [f64; 2], v: [f64; 2]| (u[0] - v[0]).hypot(u[1] - v[1]) < 1e-6;
+                        if (near(a.p, a1.p) && near(b.p, b1.p)) || (near(a.p, b1.p) && near(b.p, a1.p)) {
+                            self.tool = Tool::EdgeCenterline { first: None };
                             return;
                         }
                         // The middle line of the two edges (ends paired along the first edge).

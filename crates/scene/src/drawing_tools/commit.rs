@@ -1335,12 +1335,8 @@ pub fn delete_selection(s: &mut Sheet, sel: &[super::Sel]) {
             }
             Sel::Hatch(h) => s.sketch.hatches.retain(|x| x.id != *h),
             Sel::Image(i) => s.images.retain(|x| x.id != *i),
-            // Automatic centermarks are deleted one at a time (help H:creating_a_drawing).
-            Sel::AutoCentermark(v, c) => {
-                if let Some(v) = s.view_mut(*v) {
-                    v.deleted_centermarks.push(*c);
-                }
-            }
+            // Nor an automatic centermark (live dr443-centermark-delete-undo: Delete changes nothing; its menu has none).
+            Sel::AutoCentermark(..) => {}
             Sel::Break(..) => {}
             // A format line: left out while the template draws it.
             Sel::FormatLine(k) => s.edit_format_line(*k, |e| e.deleted = true),
