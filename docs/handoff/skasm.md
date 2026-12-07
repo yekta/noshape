@@ -1,13 +1,13 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-07 11:27 UTC. Read docs/DECISIONS.md
+Updated 2026-12-07 11:35 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 11:27 RESUME HERE (newest; replaces the 10:15 block). Thread moved off Bbedward (weekly limit to 12-08 07:00).
+- 12-07 11:35 RESUME HERE (newest; replaces the 10:15 block). Thread moved off Bbedward (weekly limit to 12-08 07:00).
   LANDED 4f42a367 (DRW441 + sw405 dialog) as 56e3e6c7b7; skasm-drw worktree + vibex8 copy removed. live's si451, sh455
   and dr443 takes are on main now (no WIP takes commits any more).
   B451 (P0) in skasm-si, branch agent/skasm-si = origin/main + 098c4e4fed (no snap hold) + b18aa4a728: a drag pressed
@@ -26,7 +26,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   Isometric hole's ellipse. 3 feel tests in drawing-ui feel.rs. RUNNING Mac drawing-ui + scene drawing_tools
   (skasm-scratch/macb443.log). Then replay the 4 + the other 6 dr443 (note-enter-two-lines, note-escape-while-typing,
   ordinate-add-after-escape, ordinate-delete-origin, radial-rclick-menu, vprops-cancel), fix, land.
-  Parked: sw405-thin-mid/-flip/-tips (bool's joined thicken, bool-thk 38b46b9a65), sw405-thin-region s44
+  THIN RECHECK: bool queued a01705a8 (joined two-sided thicken + my 2 thin patches; thin-mid 15000 mm3 as live). Once
+  it lands (lead reports): replay sw405-thin-mid/-flip/-tips (+ -thin-top/-thin-region tabs, THIN-SWEEP-405-TABS).
+  At 11:35 si2 was waiting for the vibex8 slot (behind bool-thk gate), Mac b443 run not finished yet: read both logs
+  first (background tasks died with the old context; re-run if a log has no "score"/"DONE").
+  Parked: sw405-thin-region s44
   (THIN_TRIM_FAILED vs live SWEEP_FAILED), pg164, om204-mirror-across, conic/ellipse offsets, us201.
   Scripts /root/skasm-scratch/bin: uipr3.sh replay (run as rb.sh bash -c "$(cat uipr3.sh)" _ <out> tests/ui-parity <names>),
   mac scripts in /root/tmp/skasm/mac-*.sh (NOSHAPE_RB_HOST=ymini2 rb.sh bash -c "$(cat …)").
