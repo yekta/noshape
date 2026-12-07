@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 13:07 UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 13:5x UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0 (as 1a4285e7; qa verified bs208-reedit-swap + ex220-two-faces), 03acccf8, 95cd5180, 5d0457b4.
    dafb21be LANDED as c2c49f04 (core-lf3 removed).
@@ -8,6 +8,12 @@
  QUEUED ddfaf8cb (core-fe, 2 commits): mc232-face-twice (own MateConnector glyph is made_by; before_face_under keeps held
    faces for fields that don't take faces; owner emptied -> Attachment NONE) + cp227/rv223 axis-twice (before_edge_under
    runs for axis fields and lets a held edge out there). Full psui green (run75). qa told.
+ WORKSHOP-PIPE LOFT (core-pl, commit 9492b187 NOT queued): live = Hermite guide blend + natural-cubic profile weights in v;
+   each guide's own parameter over v is a cubic Hermite through the profiles (end slopes = end spans', inner = geometric
+   mean). Pipe 9 -> 11/33 (Loft 597.43 vs 596.66; next diff F11 Bridging curve - Top). Open: live's middle-profile v
+   0.236518 vs ours 0.2400 (rule not found). Before land.sh: read core-scratch/pipe/lg2.log (kernel loft tests + 10
+   loft docs, run via slot on vibex9) for regressions vs core-scratch/p49/list.txt. STATE.md "PIPE LOFT" has the rest.
+ QUEUED ddfaf8cb (core-fe; 304a3943 landed as 822da028).
  QUEUED afe5d33d (core-es, run.py only): es233-loft3-click-3 was the replay, not the app: a live `subclick` read makes the
    next menu click jump (the diagonal path crossed Show dimensions, which closes the submenu in live too). es233 3/3 match.
    lp226-flip MATCHES on green. Lead told.
