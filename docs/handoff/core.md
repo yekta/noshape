@@ -1,14 +1,17 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 07:43 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
- Never end the turn on a build. Older state (03:1x top: Bohrungssitz gate, Halter crease, knifehandle fold): archive/core.md.
- Scratch state: core-scratch/ha/STATE.md (latest "RESUME HERE" section wins).
- LANDED 12-07 00:48: d9fd38af bs208, 690abefc core-rl. LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38), 19:42 ruled x2, Mutual trim extendToCompletion,
-   core-spf; earlier f3cf20fb11, 122f94efe4, rv131...
- LANDED 12-07 ~04:50: 95cd5180 (trim-curve, cov-point, moveboundary, external-thread).
- QUEUED e3cc30d0 (core-iso, 3 commits; core-iso has no other changes now): 03acccf8 Offset curve walks a straight edge round the part (curves.rs
-   walked_offset; lofts-projected 29 -> 35/45); d028280c bs208-reedit-swap s23 (feature_dialog add_picks: a graphics
-   removal doesn't disarm the refill's advance); eafbd3ce ex220-two-faces s8 (extrude error_refs only when the error
-   names no field). T1s green (61 dialog tests, features_a, clippy). qa told.
+ RESUME HERE (12-07 09:3x UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ Never end the turn on a build. Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
+ LANDED 12-07: e3cc30d0 (07:29), 03acccf8, 95cd5180, 5d0457b4, 1112ad85. dafb21be (core-lf3, Loft 3 Match tangent) in land RETEST 08:30.
+ QUEUED ba57c2ec (core-mb): bo229 Subtract with a tool among targets -> "Cannot subtract a part from itself." (no field;
+   live boolean-same-1207) + saved FitSpline intersections regenerate as the exact BSpline (update_intersection).
+ TO LAND core-fe (uncommitted, FEATURE-ERRORS-223-232): mi228, pl230 x2, sh225 x2, lf360 x2, mc232-preselect, mc232-undo
+   (DraftHistory::double_last_step on Mate connector editing logic; live mc-undo2-1207), feel test a_mate_connector_wins..
+   now picks in the dialog. Tests run60 (core-scratch/sw/fe3.sh, vibex8, ~/tmp/core/fe3*.log): green -> commit, land.sh, tell qa.
+ MANUALBLEND-BOUNDARY1: qa's 11-28 corpus copy has Sketch 6/7 with NO constraints (live 13/16) = stale import; qa told to re-import.
+ KNIFEHANDLE-FILLET1-ERROR: CLOSED as duplicate of the parked trimmed round (lead, DECISIONS cdbe49cf21).
+ Open FEATURE-ERRORS: cp227/rv223/mc232-face-twice, es233-loft3-click-3, lp226-flip need an app replay (one build for all);
+   rt402 = routing target (parked). live answered fill5-info-1207 (INFO = BOOLEAN_UNION_NO_OP, UI shows nothing) and
+   bsurf-mag-1207 (bridging research, parked).
  FILL 5 PARKED (lofts-projected F35; STATE 06:15): our G0 fill is fair_g1_fill (features.cpp ~15468), not OCCT's plate.
    Grid refinement converges Fill 5 to 1526.254 (would pass) but moves ws/ie/bdn away from live; live's fill functional
    (plane choice, energy domain) is unknown: ours is 1-5% off on ws/ie. Asked live fill5-info-1207 (the INFO text).
