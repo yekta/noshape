@@ -41,6 +41,14 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-07 19:5x: depth run-1832 (qa-depq, 27 takes on green e38ced1ad: requeued fixes + dr454; suites/uipdepq-1204/run-1832): 25/27 scenarios, 814/842 states
+
+The 7 move-step takes, hole452-extrude-enter-depth, tt444-short-hover-away3s/-6s (live's a482c87606 retake) and the 10 rem391 takes (er387/er391/msr391,
+TAKES-391-STALE-REMEMBERED) all match.
+
+- [ ] P2 **DRW454-BALLOON (skasm)**: dr454-balloon-after-bom s11 and dr454-balloon-no-bom s2: dialog text length live 1 / ours 19 (ours shows a
+  full dialog where live's balloon tool shows one line). The 4 dr454 hole callouts and dr454-bom-table-place match.
+
 ## qa 12-07 17:59: depth run-1429 (qa-depq, 75 takes on green 5eb37e694 + 3 on ae1fe88b7: batches 442-455; suites/uipdepq-1204/run-1429): 43/78 scenarios, 1906/2159 states
 
 Take, first differing step, live / ours.
@@ -53,7 +61,7 @@ Take, first differing step, live / ours.
   -gap-through-all-ok, -box-corner-vertex-ok, -enter-depth, -shift-tab-order, -tab-order) s1: live's Hole opens at "M5x0.80 ↧ 12 mm" (a tapped
   M5 left from an earlier Hole in live's session), ours at "Ø 6.35 mm ↧ 12 mm"; the takes carry no "remembered" seed. Retake after a restore take
   (as TAKES-221-229-LEFTOVER-VALUES) or record the seed.
-- [ ] P2 **RUNNER-MOVE-STEP-442 (psui)**: (fixed in 0ee6fb0370, after 5eb37e69; the 7 takes requeued) the runner had no `move` step ({"do": "move", "on": {"sketch_point": [x, y]}}): hs442-line-tool-hover s46,
+- [x] P2 **RUNNER-MOVE-STEP-442 (psui)**: VERIFIED run-1832 (green e38ced1a): all 7 match. (fixed in 0ee6fb0370) the runner had no `move` step ({"do": "move", "on": {"sketch_point": [x, y]}}): hs442-line-tool-hover s46,
   -sel-glyph-hover s38, -dim-tool-glyph s51, -trim-hover s54, -line-rubber-snap s53, -sel-dim-hover s53, si451-time s29 fail "unknown step move".
 - [ ] P2 **DEPTH-1429-SKETCH-DRAWING (skasm)**: sh455-origin-vertical s11, sh455-line s21 .undo.redo live true / ours false; hs442-presel-trim s38
   selection 0/1; si451-drag-onto-selected s40 measure live null / ours a Point readout. Drawings: dr443-centerline-same-edge-twice s5 annotations
@@ -62,7 +70,7 @@ Take, first differing step, live / ours.
   text "ONE\\PTWO" / "ONE TWO".
 - [ ] P2 **FILLET-DRAG-221 (core)**: fl221-conic-drag s20 (radius arrow dragged with Control Conic) Radius live "0.024 mm" / ours "5 mm";
   fl221-two-edges-drag s20 entities live 2 / ours 3.
-- [ ] P2 **DEPTH-1429-PSUI (psui)**: hole452-extrude-enter-depth s7 live's Extrude closes on Enter in the depth field, ours stays open:
+- [x] P2 **DEPTH-1429-PSUI (psui)**: VERIFIED run-1832: hole452-extrude-enter-depth matches (21 states). Was: s7 live's Extrude closes on Enter in the depth field, ours stays open:
   fixed after 5eb37e69 per psui (requeued, checks on a newer green).
 - [ ] P2 **TAKES-446-DRAWING-START (live)**: tm446-tab-menu-empty-then-view s1 drawing tab live "Part 1 Drawing 2" / ours "Part 1 Drawing 1" (0/25):
   the scenario right-clicks "Part 1 Drawing 1" but live's scratch document had already used Drawing 1 (psui); rerecord from a fresh start.
