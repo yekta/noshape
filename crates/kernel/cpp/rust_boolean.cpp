@@ -7688,19 +7688,26 @@ static void flagged_faces(const BRepCheck_Analyzer& an, const TopoDS_Shape& s, S
   }
 }
 
-static bool made_valid(const TopoDS_Shape& out, const BrepResult& r, const std::vector<TopoDS_Shape>& fs, bool parallel, ShapeIMap& flagged)
+// `any`: every argument's faces left as they were, not only the target's (an input's own face is checked as it was
+// made: c2-impeller-loft's 92 checks are 1836 of their 2888 faces).
+static bool made_valid(const TopoDS_Shape& out, const BrepResult& r, const std::vector<TopoDS_Shape>& fs, bool parallel, ShapeIMap& flagged, bool any)
 {
   TopoDS_Compound made;
   BRep_Builder    bb;
   bb.MakeCompound(made);
   for (size_t i = 0; i < fs.size(); ++i)
-    if (r.face_origin[3 * i] != 0 || r.face_origin[3 * i + 1] != 0)
+    if (r.face_origin[3 * i] != 0 || (!any && r.face_origin[3 * i + 1] != 0))
       bb.Add(made, fs[i]);
-  const BRepCheck_Analyzer an(made, true, parallel);
-  if (!an.IsValid())
+  if (!cheaply_valid(made, parallel, flagged))
   {
-    flagged_faces(an, made, flagged);
-    return false;
+    if (!flagged.IsEmpty())
+      return false;
+    const BRepCheck_Analyzer an(made, true, parallel);
+    if (!an.IsValid())
+    {
+      flagged_faces(an, made, flagged);
+      return false;
+    }
   }
   return shells_valid(out);
 }
@@ -8601,7 +8608,11 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
   // (The target checked as the step before's result (a cut one tool at a time): its faces left as they were aren't
   // checked again; the made ones and the tool's are, then the shells.)
   ShapeIMap  flagged;
-  const bool valid = !full_check || (t_target_checked ? made_valid(out, r, t_built.f, t_built.f.size() > 32, flagged) : result_valid(out, t_built.f.size() > 32, flagged));
+  bool same = false;
+  for (size_t i = 0; i < t_built.f.size() && !same; ++i)
+    same = r.face_origin[3 * i] == 0;
+  const bool parallel = t_built.f.size() > 32;
+  const bool valid    = !full_check || (t_target_checked || same ? made_valid(out, r, t_built.f, parallel, flagged, !t_target_checked) : result_valid(out, parallel, flagged));
   check_timer.reset();
   if (!valid)
   {
