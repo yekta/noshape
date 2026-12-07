@@ -10,7 +10,7 @@ use crate::ui::{TipExt as _, TipSide};
 use glam::DVec3;
 use gpui_kit::component::Sizable as _;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
+use gpui_kit::component::menu::DropdownMenu as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
 use gpui_kit::prelude::FluentBuilder as _;
@@ -2049,7 +2049,7 @@ impl PartStudioView {
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
                 .cursor(gpui_kit::CursorStyle::Arrow)
-                .when(panel, |d| d.child(crate::ui::glyph("panel-close", 20., gpui_kit::rgb(0x999999))))
+                .when(panel, |d| crate::ui_script::mark(d, || "button:close:measure".into()).child(crate::ui::glyph("panel-close", 20., gpui_kit::rgb(0x999999))))
                 .when(!panel, |d| d.child(crate::assets::icon("dialog-cancel", 24., cx)))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.set_show_mass(false, cx);
@@ -2091,7 +2091,7 @@ impl PartStudioView {
                         .text_color(if invalid { pal.text_invalid } else { gpui_kit::rgb(0x555555) })
                         .when(i % 2 == 1, |d| d.bg(hsla(0., 0., 1., 0.35)))
                         .child(div().flex_1().truncate().child(t))
-                        .child(div().id("x").group("measure-x").w(px(20.)).h(px(24.)).pl(px(5.)).flex().items_center().child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).when(removable, |g| g.group_hover("measure-x", |s| s.text_color(pal.error)))).when(removable, |d| {
+                        .child(div().id("x").group("measure-x").w(px(20.)).h(px(24.)).pl(px(5.)).flex().items_center().child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).when(removable, |g| g.group_hover("measure-x", |s| s.text_color(pal.error)))).when(removable && label == "Select entities to measure", |d| crate::ui_script::mark(d, || format!("button:x:measure:{i}"))).when(removable, |d| {
                             let view = field_view.clone();
                             let reference = label == "Mate connector for reference frame";
                             d.cursor_pointer().on_click(move |_, _, cx| {
@@ -2417,10 +2417,11 @@ impl PartStudioView {
             .rounded(px(0.))
             .border_b_1()
             .border_color(pal.border)
+            .map(|d| crate::ui_script::mark(d, || format!("dropdown:{current_type}")))
             .dropdown_menu(move |mut m, _, _| {
                 for t in MEASURE_TYPES {
                     let v = view.clone();
-                    m = m.item(PopupMenuItem::new(t).checked(t == current_type).on_click(move |_, _, cx| {
+                    m = m.item(crate::ui::menu_text_item(t).checked(t == current_type).on_click(move |_, _, cx| {
                         v.update(cx, |this, cx| {
                             this.ui.measure_type = (t != "Show all").then_some(t);
                             cx.notify();
@@ -2446,10 +2447,11 @@ impl PartStudioView {
                 .rounded(px(0.))
                 .border_b_1()
                 .border_color(pal.border)
+                .map(|d| crate::ui_script::mark(d, || format!("dropdown:{value}")))
                 .dropdown_menu(move |mut m, _, _| {
                     for (i, (name, _)) in items.iter().enumerate() {
                         let (v, items) = (view.clone(), items.clone());
-                        m = m.item(PopupMenuItem::new(name.clone()).checked(*name == value).on_click(move |_, _, cx| {
+                        m = m.item(crate::ui::menu_text_item(name.clone()).checked(*name == value).on_click(move |_, _, cx| {
                             v.update(cx, |this, cx| {
                                 (items[i].1)(this);
                                 cx.notify();

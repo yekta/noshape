@@ -989,6 +989,16 @@ pub fn menu_tool_item(name: &'static str, icon: &str, shortcut: Option<&'static 
     })
 }
 
+/// A select's text row, marked for the ui-parity runner as `menu:<name>` (live msp372-unit-swap: `{"dropdown":
+/// "Millimeter", "pick": "Inch"}`). Add `.checked` and `.on_click` to the result.
+pub fn menu_text_item(name: impl Into<SharedString>) -> gpui_kit::component::menu::PopupMenuItem {
+    let name: SharedString = name.into();
+    gpui_kit::component::menu::PopupMenuItem::element(move |_, _| {
+        let n = name.clone();
+        crate::ui_script::mark(div().child(name.clone()), move || format!("menu:{n}"))
+    })
+}
+
 /// Wrap a toolbar element so it shows an Onshape tooltip.
 pub fn with_tooltip(id: impl Into<ElementId>, text: impl Into<SharedString>, el: impl IntoElement) -> AnyElement {
     div().id(id).flex_none().tooltip(tooltip(text)).child(el).into_any_element()

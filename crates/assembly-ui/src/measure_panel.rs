@@ -8,7 +8,7 @@
 
 use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
-use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
+use gpui_kit::component::menu::DropdownMenu as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -189,10 +189,11 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
             .rounded(px(0.))
             .border_b_1()
             .border_color(pal.border)
+            .map(|d| crate::ui_script::mark(d, || format!("dropdown:{value}")))
             .dropdown_menu(move |mut m, _, _| {
                 for (name, next) in items.iter().cloned() {
                     let set = set.clone();
-                    m = m.item(PopupMenuItem::new(name.clone()).checked(name == value).on_click(move |_, _, cx| set(next, cx)));
+                    m = m.item(crate::ui::menu_text_item(name.clone()).checked(name == value).on_click(move |_, _, cx| set(next, cx)));
                 }
                 m
             })
@@ -239,6 +240,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                         .flex()
                         .items_center()
                         .cursor_pointer()
+                        .map(|d| crate::ui_script::mark(d, move || format!("button:x:measure:{i}")))
                         .child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).group_hover("measure-x", |s| s.text_color(pal.error)))
                         .on_click(move |_, _, cx| {
                             cx.stop_propagation();
@@ -293,6 +295,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                 // Live (part-studio/82): a thin `#999` ×, not the dialogs' red ✕.
                 div()
                     .id("measure-close")
+                    .map(|d| crate::ui_script::mark(d, || "button:close:measure".into()))
                     .size(px(28.))
                     .flex()
                     .items_center()

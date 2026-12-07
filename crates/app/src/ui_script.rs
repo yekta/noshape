@@ -312,13 +312,17 @@ fn checkbox_checked(state: &Value, label: &str) -> Option<bool> {
 
 /// The name a control target is recorded under (`ui_script::mark`), if it is one.
 fn control_name(t: &Value) -> Option<String> {
-    // A chip's × (`"index"`: which chip, the first by default), a row's eye; other buttons go by their tooltip.
+    // A chip's × (`"index"`: which chip, the first by default; a panel's `"chip"`), a row's eye; a panel's button
+    // (`"panel"`: `{"button": "close", "panel": "measure"}`); other buttons go by their tooltip.
     match t.get("button").and_then(Value::as_str) {
-        Some("x") => return t.get("field").and_then(Value::as_str).map(|f| format!("button:x:{f}:{}", t.get("index").and_then(Value::as_u64).unwrap_or(0))),
+        Some("x") => {
+            let k = t.get("index").or_else(|| t.get("chip")).and_then(Value::as_u64).unwrap_or(0);
+            return t.get("field").or_else(|| t.get("panel")).and_then(Value::as_str).map(|f| format!("button:x:{f}:{k}"));
+        }
         Some("eye") => {
             return t.get("feature").and_then(Value::as_str).map(|f| format!("button:eye:{f}")).or_else(|| t.get("part").and_then(Value::as_str).map(|p| format!("button:eye-part:{p}")));
         }
-        Some(b) => return Some(format!("button:{b}")),
+        Some(b) => return Some(t.get("panel").and_then(Value::as_str).map_or_else(|| format!("button:{b}"), |p| format!("button:{b}:{p}"))),
         None => {}
     }
     // A configuration table's cell "<row>:<column>", in the table of `input` if given (README config_cell).
