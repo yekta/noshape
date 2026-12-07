@@ -57,8 +57,20 @@ B460 (live fb982582, 18 takes; lead: rank with B459 by how far ours is off, chec
 10. Up to face/part/vertex: hover lights the candidate (whole part for Up to part, vertices only for Up to vertex);
     the preview is unchanged until the click; after the pick the focus jumps to Merge scope.
 
-Replay r118 (list v459 on vibex9: sh419/pl230/msp372/asm453-hud/hole452-box-corner, with the queued stack) ->
-resp/r118.log. asm453-revolute-drag s13 (0.4399 vs 0.4486) parked, low value.
+B459/B460 not on main at 19:50: their takes copied to ~/tmp/psui/uip459 on vibex9 (list b459); replay r119 =
+resp/r66.sh (r65 + --scenarios uip459) -> resp/r119.log. Rank items 1-10 from it.
+
+r118 (v459 with the queued stack, 19:42): 14/22; sh419 x2, pl230 drag-up/escape/then-type/undo, hole452 match. Open:
+- msp372 x4 Max dist tie sign (40,-30,-10 vs live 40,30,-10): two faces take the greatest (dz,dy,dx) (measure.rs
+  max_row `faces`); msp372 close-x/unit-swap: Measure's × keeps the selection (menus.rs close, panel only);
+  pl230-drag-from-face: a straight-up drag is a window box (viewport.rs `p.x < press.x`, was <=). Uncommitted in
+  psui with tests measures_close_keeps_the_selection, a_straight_up_drag_takes_nothing; run resp/meas-test.log.
+- pl230-drag-through s12: live's drag from the arrow's base (same px as drag-up) DOWN doesn't engage at all (focus
+  none, 25 mm); ours drags to 15.1. Guess: live hit-tests where the drag starts moving, not at the press. Unproven.
+- asm453-hud-commit-then-drag s13: with the HUD-opened empty Revolute 2, live's 150 px drag turns the pin 63.3°
+  about Revolute 1 (as with no dialog), Escape puts it back; behaviours.md's note says the opposite, the data wins.
+  Ours: no drag with a mate dialog (update_capture `free` needs mate none). A ToolUp without a drag must stay the
+  mate click; the drag is undone on the dialog's cancel.
 
 QUEUED 49a6960a (18:2x): manipulator focus + Origin rule + HUD marks (ac6b9f98dd), sh419 s11 plane_let_go + pl230
 cPlane arrow at the face's uv middle (9a065304e4). Mac lib runs green (part-studio-ui 1028, assembly-ui 279).
