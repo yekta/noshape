@@ -1470,17 +1470,21 @@ TopoDS_Face simplest_face(const std::vector<std::vector<gp_Pnt>>& g, double tol)
   return as_analytic(grid_face(g), tol);
 }
 
-// As simplest_face, with few poles (few_pole_surface, else fewer_rows_surface).
+// As simplest_face, with few poles (few_pole_surface, else fewer_rows_surface). An analytic face is found from the grid
+// itself (from a fit, LG1's cylinder came out 4e-4 mm² off live).
 TopoDS_Face simplest_face(const std::vector<std::vector<gp_Pnt>>& g, const std::vector<double>& tu, const std::vector<double>& tv, const std::vector<double>& v_nodes, double tol)
 {
+  const TopoDS_Face exact = simplest_face(g, tol);
+  if (BRep_Tool::Surface(exact)->DynamicType() != STANDARD_TYPE(Geom_BSplineSurface))
+    return exact;
   // (Within a tenth of `tol` at the grid: between its rows, where the profiles are, it stays within `tol`.)
   occ::handle<Geom_BSplineSurface> s = few_pole_surface(g, tu, tv, v_nodes, 0.1 * tol);
   if (s.IsNull())
     s = fewer_rows_surface(g, tol);
   BRepBuilderAPI_MakeFace mf(s, 1e-7);
   if (!mf.IsDone())
-    return simplest_face(g, tol);
-  return as_analytic(mf.Face(), tol);
+    return exact;
+  return mf.Face();
 }
 
 // `c` on [0, len] run through at speed `a` times its own at its start, `b` at its end, eased between by a cubic map of
