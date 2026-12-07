@@ -1,25 +1,17 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 22:3x UTC, thread on Hello). USER P0s first (lead 12-07):
- - #1 mate connector on a sketch point = world axes: PARITY (live REST probe core-scratch/mc/probe.mjs, own tab in the
-   :107 Chrome, signs in from env; doc deleted after: x (1,0,0) z (0,0,1)). Reported to lead; nothing to land.
- - #2 extrude secondDirectionOppositeDirection: PARITY (live REST probe2.mjs: opp/sec F/T -4..10, F/F 4..10,
-   T/T -10..-4, T/F -10..4; ours the same). Lead: land the schema note + e2e. In worktree core-mcx (uncommitted):
-   crates/ops/src/ops/feature.rs PARAM_NOTES (ops-side; NOT ParamSpec.describe, which shows as a dialog tooltip) +
-   e2e::extrude_second_direction_flips_from_the_normal.
- - #3 query_entities id refused by chamfer: not reproduced (block, fillet, rollback, configs, CLI processes all OK;
-   scripts core-scratch/mc/t4-t9.py, driver mcp.py). Ids were 160-440 chars (deflated base64) = mis-copy risk. Lead
-   ruled SHORT IDS, same worktree core-mcx (uncommitted, NOT yet compiled): refs.rs topo_id = FNV-1a of name JSON,
-   `kind:` + 12 hex, process registry SHORT_IDS (None = ambiguous); long ids still parse (refs::long_id);
-   parse() errors "no edge has the id … (did you mean …)" / "names two …"; registry.rs learn_ids (before op.run):
-   unknown short ids -> learn from doc JSON ({"Edge": name} objects), Part Studio regens (args tab first), then
-   assembly_entities of every "instance" in args; refs::forget_short_ids for tests; unit test in refs.rs tests;
-   e2e::short_entity_ids_round_trip (chamfer/fillet/extrude, fresh Ctx after forget, unrelated edit, typo hint, long id).
-   NEXT: build (rb.sh, vibex9; a cold build of an older sync was running, log core-scratch/mc/b1.log), fix compile,
-   run `cargo test -p noshape-ops --test all e2e::` + `--lib refs::` + coverage, then
-   `UPDATE_DOCS=1 cargo test -p noshape-ops --test all coverage::` (AGENT_API.md via generator only), full ops tests
-   (show_code/parity tests may compare id strings), clippy, commit (two commits: schema note; short ids), land.sh,
-   report shas to lead. Then #29 Stevenrohr (below), Fillet 3, fillet speed list.
- Queued earlier: 37d7699b (crash guard) carrying 12d887a4 (Enclose 1) and 68a9b7a6 (core-hx) were CHECKING 20:41.
+ RESUME HERE (12-07 23:0x UTC, thread on Hello). USER P0s (lead 12-07), all done:
+ - #1 mate connector on sketch point = world axes, #2 extrude second direction: PARITY with live (REST probes
+   core-scratch/mc/probe*.mjs). QUEUED c8afd801 (core-mcx, 2 commits): a7f6f6fd feature_schema note (ops-side
+   PARAM_NOTES in feature.rs, not ParamSpec.describe = dialog tooltip) + e2e::extrude_second_direction_flips_from_the_normal;
+   c8afd801 short ids (refs.rs topo_id FNV `kind:`+12 hex, registry learn_ids; long ids still parse) + duplicate
+   feature names refused (doc.rs find_feature_of: lists id+type, `type:name` picks, `sketch` params look at sketches)
+   + part names wherever a part is taken (refs PART_NAMES scope set in registry::run part_names for groups
+   feature/part/query/analysis/sheetmetal/material, incl. parts before an edited feature; refs::pick_part used by
+   display/render/export/appearance/query/drawing/context/analysis). e2e: short_entity_ids_round_trip,
+   duplicate_feature_names_are_never_guessed, parts_by_name_wherever_a_part_is_taken. Full ops + clippy green.
+   After it lands: rm vibex9 ~/agents/core-mcx and the worktree.
+ NEXT: #29 Stevenrohr (below), Fillet 3, fillet speed list.
+Queued earlier: 37d7699b (crash guard) carrying 12d887a4 (Enclose 1) and 68a9b7a6 (core-hx) were CHECKING 20:41.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0, 03acccf8, 95cd5180, 5d0457b4, c2c49f04, 4b8c8501a6, 7a44fa1555, 822da028, 2ee50fd54a,
    8cba081cca, 9a553ee295 (Mac redo test: Ctrl+Y), 5952b6eeda, 0d105fc9cf (pipe Loft), 5750f0a4d2 (workshop-loft).
