@@ -1,0 +1,104 @@
+{
+ "name": "dr441-dim-two-views",
+ "about": "block-drawing (Top, Front, Right, Isometric at 1:1): Dimension tool, Front's top edge (20, 0, 10) picked, then an edge of the Right view (40, 15, 10): a dimension across two views, a new first pick, or refused? Then a click at (150, 120) and Escape. Live: Dimension tool on the four-view drawing: Front's top edge (20, 0, 10) picked (selection EDGE of Front). A click on an edge of the Right view (40, 15, 10) next is not taken: the selection stays the Front edge alone, no dimension across two views and no new first pick (only a thin strip at the bottom of the sheet repaints). The click at sheet (150, 120) then places a linear dimension \"1.575\" (the Front edge's length, in) at (149.8, 120.2). The tool stays on after placing; the first Escape ends it, the dimension kept.",
+ "area": "drawing",
+ "source": "live: drawings basics, batch 441, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "first"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Right",
+     "at": [
+      40,
+      15,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "second"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     150,
+     120
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "place"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

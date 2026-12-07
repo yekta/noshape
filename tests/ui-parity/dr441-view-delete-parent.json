@@ -1,0 +1,52 @@
+{
+ "name": "dr441-view-delete-parent",
+ "about": "block-drawing (Top, Front, Right, Isometric at 1:1): the Front view (parent of Top, Right and Isometric) right-clicked (the menu), Delete: what happens to its children (dialog?); then Ctrl+Z. Live: Four-view drawing (Front base; Top, Right projected and Isometric, all with parent Front). A right-click on the Front view (it lands on one of Front's edges, selection EDGE of Front) opens the menu; Delete removes the Front view at once with no dialog or message. Its children stay where they were and lose their parent: Top and Right become base views (parent none), Isometric stays isometric with parent none. Ctrl+Z brings Front back and the three views are its children again (Top/Right projected, parent Front).",
+ "area": "drawing",
+ "source": "live: drawings basics, batch 441, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "view": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "undo"
+  }
+ ]
+}

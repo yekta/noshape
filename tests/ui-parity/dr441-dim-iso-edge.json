@@ -1,0 +1,86 @@
+{
+ "name": "dr441-dim-iso-edge",
+ "about": "block-drawing (Top, Front, Right, Isometric at 1:1): Dimension tool on the Isometric view: its front bottom edge (20, 0, 0) picked and the dimension placed just off it: true length (1.575 in) or projected length?. Live: Dimension tool on the Isometric view: its front bottom edge (20, 0, 0) picked (selection EDGE of Isometric), then a click just off it places a linear dimension reading \"1.286\" at (180.6, 146.8): the edge's projected length in the isometric view (1.575 in x sqrt(2/3) = 1.286), not its true length 1.575. No message. The tool stays on; the first Escape ends it with the dimension kept.",
+ "area": "drawing",
+ "source": "live: drawings basics, batch 441, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Isometric",
+     "at": [
+      20,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "first"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Isometric",
+     "at": [
+      20,
+      -10,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

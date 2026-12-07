@@ -1,0 +1,143 @@
+{
+ "name": "dr441-section-two-labels",
+ "about": "block-drawing (Top, Front, Right, Isometric at 1:1): two section views of Top: a Horizontal one through the left edge (0, 15, 10) placed between Top and Front at (81, 125), then a Vertical one through the front edge (20, 0, 10) placed right of Top at (140, 160.8): the view names and cut-line labels (A-A, then B-B?). Live: Two section views of Top on the four-view drawing. Section view tool, Horizontal, one click on Top's left edge (0, 15, 10) sets the cut line through it (selection EDGE of Top); the next click at (81, 125) places the view at once: a view named \"Section\", kind section, parent Top, at (81, 125.1) (snapped in line with Top), with the note \"SECTION A - A\"; the tool ends by itself after placing (the panel closes). The tool again, Vertical, a click on Top's front edge (20, 0, 10), then a click at (140, 160.8): a second view also named \"Section\" (section, parent Top) at (139.8, 160.8) with the note \"SECTION B - B\": ids go A, then B. Escape after each changes nothing.",
+ "area": "drawing",
+ "source": "live: drawings basics, batch 441, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Section view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Horizontal"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Top",
+     "at": [
+      0,
+      15,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     81,
+     125
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "first"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Section view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Vertical"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Top",
+     "at": [
+      20,
+      0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     140,
+     160.8
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "second"
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "name": "dr441-projected-from-top",
+ "about": "block-drawing (Top, Front, Right, Isometric at 1:1): Projected view tool, the Top view clicked as the parent, placed to its left at (20, 160.8); Escape: the new view's name, kind and parent. Live: Projected view tool on the four-view drawing (Front, Top, Right, Isometric): a click on the Top view selects it as the parent (selection VIEW Top); a click to its left at (20, 160.8) places a new view named \"Left\", kind projected, parent Top, at (19.7, 160.8) (snapped in line with Top). The tool stays on for another projection; Escape ends it, all five views kept.",
+ "area": "drawing",
+ "source": "live: drawings basics, batch 441, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Projected view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "view": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "parent"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     20,
+     160.8
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

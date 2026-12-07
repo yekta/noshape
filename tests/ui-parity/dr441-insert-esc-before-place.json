@@ -1,0 +1,83 @@
+{
+ "name": "dr441-insert-esc-before-place",
+ "about": "block-drawing-empty (40 x 30 x 10 block, ANSI A inch sheet, no views): Insert view, Part Studio 1 \u203a Part 1 picked, the preview on the pointer; Escape before any click on the sheet: is a view placed, is the tool still on?. Live: Insert view on the empty drawing (ANSI A): the Insert dialog opens on Current document \u203a Part Studios and lists every Part Studio tab of the document; the start's Part Studio row expands to its parts and Part 1 is clicked. The Insert view panel opens (Use existing, View orientation Front, Explode/Position, Display state, View simplification Auto, Show sketch appearances, Show annotations from model) with the view following the pointer, nothing placed yet. One Escape before placing ends Insert view: the panel closes, no view is on the sheet and the tool is off; a second Escape changes nothing.",
+ "area": "drawing",
+ "source": "live: drawings basics, batch 441, 2026-12-07",
+ "start": "block-drawing-empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Insert view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "preview"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc2"
+  }
+ ]
+}

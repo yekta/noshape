@@ -1,0 +1,70 @@
+{
+ "name": "dr441-export-dxf",
+ "about": "block-drawing (Top, Front, Right, Isometric at 1:1): the drawing tab's menu \u203a Export\u2026, the Format dropdown switched from PDF to DXF: which options replace PDF's (version, units, scale?), then Export: the bubble / result. Live: Four-view drawing: its tab menu \u203a Export\u2026 opens \"Export Drawing\" on PDF. Switching Format to DXF swaps the options: a line \"In the exported file, dimensions added to a view with a scale different from the active sheet may be out of scale.\", Version Release 14 (Release 11-12, 13, 14, 2000, 2004, 2007, 2010, 2013, 2018), Model space only, Sheets All sheets / Current sheet, Overridden dimensions Show underlines, Text Explode all into polylines (Export as text, Explode into polylines (notes)), Units Use drawing units, Options Download, Export splines as polylines off, Set z-height to zero and normals to positive on, Hide inspection items off, Exclude off-sheet content off. Export closes the modal with no message. The format choice is remembered for the next Export\u2026 (restored to PDF after the take).",
+ "area": "drawing",
+ "source": "live: drawings basics, batch 441, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part 1 Drawing 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "tabmenu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Export\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "PDF",
+    "pick": "DXF"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dxf"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Export"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "shot",
+   "name": "exported"
+  }
+ ]
+}

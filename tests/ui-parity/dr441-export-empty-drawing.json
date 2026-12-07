@@ -1,0 +1,54 @@
+{
+ "name": "dr441-export-empty-drawing",
+ "about": "block-drawing-empty (40 x 30 x 10 block, ANSI A inch sheet, no views): the drawing tab's menu \u203a Export\u2026 on a drawing with no views: the dialog (PDF), Export: the bubble / result for an empty sheet. Live: Empty drawing (no views): a right-click on its own tab opens the tab menu (Delete, Open in new browser tab, Rename, Properties\u2026, Duplicate, Copy to clipboard, Select as document thumbnail, Move to document\u2026, Export\u2026, Create task\u2026). Export\u2026 opens the \"Export Drawing\" modal: File name = the drawing's name, Format PDF, Version 1.5, Overridden dimensions Show underlines, Text Normal, Color Color, Options Download, Hide inspection items off; buttons Export and Cancel. Export on the empty sheet closes the modal with no message and no error. The modal remembers the last format used (after a DXF export the next Export\u2026 opens on DXF, also for another drawing).",
+ "area": "drawing",
+ "source": "live: drawings basics, batch 441, 2026-12-07",
+ "start": "block-drawing-empty",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "doc_tab": "Part 1 Drawing 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "tabmenu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Export\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Export"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "shot",
+   "name": "exported"
+  }
+ ]
+}

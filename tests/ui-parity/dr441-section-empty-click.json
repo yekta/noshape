@@ -1,0 +1,93 @@
+{
+ "name": "dr441-section-empty-click",
+ "about": "block-drawing (Top, Front, Right, Isometric at 1:1): Section view tool, Horizontal tab, then a click on empty sheet left of the Top view (40, 160.8) and another at (130, 160.8): does a cut line start off the views? Escape twice. Live: Section view tool on the four-view drawing: a drawing panel \"Section view\" opens with the type buttons Vertical, Horizontal, Angular, a Section id text field filled with \"A\", and the Show cut geometry only and Section depth checkboxes (both off). Horizontal clicked, then a click on empty sheet left of the Top view (40, 160.8): taken as the cut line's start even off the views, no message; a small box repaints near the top left of the sheet. A second empty click at (130, 160.8) draws the horizontal cut line between the two click points (a 2 px strip from the first point to the second) and still creates no view (the view is placed by a later click). Escape closes the panel and removes the line, nothing added; a second Escape changes nothing.",
+ "area": "drawing",
+ "source": "live: drawings basics, batch 441, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Section view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Horizontal"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "tool"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     40,
+     160.8
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "click1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     130,
+     160.8
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "click2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

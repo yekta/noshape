@@ -1,0 +1,79 @@
+{
+ "name": "dr441-section-esc-before-place",
+ "about": "block-drawing (Top, Front, Right, Isometric at 1:1): Section view tool, Horizontal tab, the snap point on Top's left edge (0, 15, 10), then Escape before placing the section: is anything left (cut line, view)?. Live: Section view tool, Horizontal, then a click on the Top view's left edge (0, 15, 10): the edge is selected (EDGE of Top) as the cut line's point, the panel stays open, no view yet. One Escape before placing closes the panel and ends the tool: no cut line, no section view, the selection cleared (a large repaint over Top, Front and the panel area). A second Escape changes nothing on screen.",
+ "area": "drawing",
+ "source": "live: drawings basics, batch 441, 2026-12-07",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Section view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Horizontal"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Top",
+     "at": [
+      0,
+      15,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "esc1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "esc2"
+  }
+ ]
+}
