@@ -1,23 +1,35 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 13:28 UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 15:18 UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
- LANDED 12-07: e3cc30d0 (as 1a4285e7; qa verified bs208-reedit-swap + ex220-two-faces), 03acccf8, 95cd5180, 5d0457b4.
-   dafb21be LANDED as c2c49f04 (core-lf3 removed).
- LANDED 12-07 ~12:50: 4b8c8501a6 (core-mb: bo229 Subtract self-target error, exact FitSpline intersections, B452 hole-gap test)
-   and 7a44fa1555 (FEATURE-ERRORS-223-232). core-mb worktree + vibex8 copy removed. qa told.
- QUEUED ddfaf8cb (core-fe, 2 commits): mc232-face-twice (own MateConnector glyph is made_by; before_face_under keeps held
-   faces for fields that don't take faces; owner emptied -> Attachment NONE) + cp227/rv223 axis-twice (before_edge_under
-   runs for axis fields and lets a held edge out there). Full psui green (run75). qa told.
- WORKSHOP-PIPE LOFT (core-pl, commit 9492b187 NOT queued): live = Hermite guide blend + natural-cubic profile weights in v;
-   each guide's own parameter over v is a cubic Hermite through the profiles (end slopes = end spans', inner = geometric
-   mean). Pipe 9 -> 11/33 (Loft 597.43 vs 596.66; next diff F11 Bridging curve - Top). Open: live's middle-profile v
-   0.236518 vs ours 0.2400 (rule not found). Before land.sh: read core-scratch/pipe/lg2.log (kernel loft tests + 10
-   loft docs, run via slot on vibex9) for regressions vs core-scratch/p49/list.txt. STATE.md "PIPE LOFT" has the rest.
- QUEUED ddfaf8cb (core-fe; 304a3943 landed as 822da028).
- QUEUED afe5d33d (core-es, run.py only): es233-loft3-click-3 was the replay, not the app: a live `subclick` read makes the
-   next menu click jump (the diagonal path crossed Show dimensions, which closes the submenu in live too). es233 3/3 match.
-   lp226-flip MATCHES on green. Lead told.
+ LANDED 12-07: e3cc30d0, 03acccf8, 95cd5180, 5d0457b4, c2c49f04 (dafb21be), 4b8c8501a6, 7a44fa1555, 822da028,
+   2ee50fd54a (ddfaf8cb axis-twice). core-fe REMOVED (worktree, branch, vibex8 copy).
+ QUEUED 8cba081c (core-mac, P0, lead cleared it): a_mate_connector_pick_is_two_undo_steps redoes with ctrl-y (macOS Part
+   Studio Redo is Ctrl+Y / Shift+Cmd+Z, never Cmd+Y). Passes on the Mac (ymini2: 28 undo tests ok). After it lands: remove
+   core-mac (worktree + branch core-mac-1207; Mac copy ~/noshape-host/agents/core-mac).
+ QUEUED bdbbb2b4 (core-pl, 2 commits; folds 92b01d6e):
+   1. pipe Loft: each guide by its own parameter (Hermite through the profiles' (v, t)); pipe 9 -> 11/33 (next F11
+      Bridging curve - Top). Open: live's middle-profile v 0.236518 vs ours 0.2400 (tried: guide arc, profile chord means,
+      OCCT pooled pole chord 0.2401: none).
+   2. workshop-loft "Loft - With guide": one-curve profiles split at equal parameter (live seams-1202), a last point profile
+      allowed in loft_guided_open (n > 2), v nodes = mean chord share of seams off the guides. 18/18 TO THE END. pipe and
+      singularities unchanged; kernel loft tests 56/56 (new: a_surface_loft_to_a_point_splits_one_curve_profiles_at_equal_parameter).
+   Loft group run (lg2.log): no regressions; knifehandle F31 Fillet 1 ERROR is on main too (KNIFEHANDLE-FILLET1-ERROR, P1, bool).
+   After land: remove core-pl + vibex9 ~/agents/core-pl; core-iso is clean at main (warm scratch tree).
+ QUEUED afe5d33d (core-es, run.py only): es233-loft3-click-3 was the replay (a live `subclick` read makes the next menu click
+   jump). es233 3/3 match. After land: remove core-es + its host copy.
    Replay: core-scratch/uip/run2.sh /root/green/noshape <names> then run.py --compare-only --out core-scratch/uip/out.
+ NEXT 1: ENCLOSE 1 SPEED (lead 15:1x), c2-surf-workshop-loft: dev 5.3-11 s on a loaded vibex9; live 249 ms for the whole doc.
+   Time it in a RELEASE build (Mac release slot, or vibex8 when free). If >= 100 ms and >= 2x live, profile it and fix it.
+   Live's per-feature times: file a live REQUESTS entry if needed.
+ NEXT 2: qa run-0750 items (TICKETS 66d5153338; suites/uipdepq-1204/run-0750/fails.txt):
+   HELIX-439 rh439-helix-circle-edge s4: titleState error, face field empty after the edge click. skasm's face_for_edge
+     (4831942be, behaviors.rs ~2030) IS in that green, so the click likely never reaches it (the pick lands on another
+     target). Replay the take to see what the click picks.
+   CASCADE-438 core part: psui landed B438 fixes after that green (f31d743f, 211aaab7, 1467bd5f, a0590959). Asked qa
+     to recheck on a newer green first.
+   ASM-MATE-DRAG-433: the lead may route it elsewhere.
+ NEXT 3: the rest of the Loft group: opt-loft-continuity F11 Loft 2 (TICKET LOFT-DIRECTION-MIDSIDE: live's magnitudes
+   between the corners are non-local; no pointwise rule fits, core-scratch/ld/*.py), transform F104 Loft thin midplane.
  MANUALBLEND-BOUNDARY1 VERIFIED (qa re-saved corpus). KNIFEHANDLE-FILLET1-ERROR CLOSED (dup of parked trimmed round).
  FILL 5 PARKED (lofts-projected F35; STATE 06:15): our G0 fill is fair_g1_fill (features.cpp ~15468), not OCCT's plate.
    Grid refinement converges Fill 5 to 1526.254 (would pass) but moves ws/ie/bdn away from live; live's fill functional
