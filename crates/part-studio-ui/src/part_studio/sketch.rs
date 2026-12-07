@@ -5431,7 +5431,8 @@ impl PartStudioView {
     /// The selection's one-line readout; none while a pattern's count or spacing box is open (live
     /// sk38-*-count-typed s29: no measure until Enter).
     pub(super) fn sketch_readout(&self, ed: &SketchEditor, data: &SketchData, units: &noshape_units::UnitPrefs, cx: &App) -> Vec<(String, String)> {
-        if self.pattern_box_open() {
+        // (Hidden while geometry is dragged: live si451-drag-onto-selected s40.)
+        if self.pattern_box_open() || ed.geometry_dragging() {
             return Vec::new();
         }
         self.sketch_mixed_readout(cx).or_else(|| self.sketch_text_readout(cx)).unwrap_or_else(|| ed.selection_readout(data, units))

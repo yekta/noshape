@@ -282,6 +282,8 @@ pub struct DragStep {
     to: DVec2,
     /// The sketch as the drag found it: each step solves from it (a big component: from the last step).
     origin: Option<Arc<Sketch>>,
+    /// The selection's points, moved along by the handle's displacement.
+    with: Vec<(DragHandle, DVec2)>,
     /// The drag's first step: it takes the DOF analysis once (dragging keeps it current, so every step's
     /// regeneration reuses it instead of redoing it: qa SKETCH-DRAG-BIG, 30–50 ms per step on 1000 entities).
     begins: bool,
@@ -292,7 +294,7 @@ impl DragStep {
     /// points), so each step solves from the drag's start (a jump too far for one solve goes there in steps,
     /// `Sketch::drag`); in a big component from the last step (`Sketch::begin_drag`). Returns the drag's origin.
     pub fn solve(&self, sk: &mut Sketch) -> Option<Arc<Sketch>> {
-        let handles = [(self.handle, self.to)];
+        let handles: Vec<(DragHandle, DVec2)> = std::iter::once((self.handle, self.to)).chain(self.with.iter().copied()).collect();
         let origin = if self.begins { sk.begin_drag(&handles).then(|| Arc::new(sk.clone())) } else { self.origin.clone() };
         if let Some(o) = &origin {
             sk.restore_geometry(o);
@@ -445,13 +447,6 @@ pub struct GlyphInfo {
 /// vertical. Live draws its inferences 15 px wide (woolsthorpe INFERENCE_POINT_SIZE_PX / INFERENCE_LINE_WIDTH_PX) and
 /// picks the pointer's pixel (INFERENCE_PICK_RADIUS_PX 0).
 const INFERENCE_PX: f64 = 7.5;
-/// A snap that has lit holds until the pointer is this far from it on screen (live 11-17 sketch-snap-1117: points let
-/// go at 9–10 px straight out and 11–12 diagonally, curves, edges and the horizontal / vertical bands at 8–10).
-const HOLD_PX: f64 = 9.5;
-const HOLD_DIAGONAL_PX: f64 = 11.5;
-/// A line's own horizontal / vertical from its start lets go at the low end of that (ui-parity sketch-vertical-key:
-/// (0, 0) to (3, 30) on Top, coming in 8 moves through the band, ends 9 px off plumb and isn't vertical).
-const BAND_HOLD_PX: f64 = 8.0;
 /// How long the pointer rests on a model edge before it wakes (live sketch-gaps 1c: 60 ms did, 30 didn't).
 const EDGE_WAKE_REST: std::time::Duration = std::time::Duration::from_millis(60);
 /// Stands for the woken model edge in an inference's constraints until the click uses the edge
@@ -743,6 +738,9 @@ pub struct SketchEditor {
     pub solve_on_drop: bool,
     /// Curves a dragged point lay on when its drag began: its drop takes nothing on them.
     drag_held: Vec<EntityId>,
+    /// A drag pressed outside the selection moves the selection along (live si451-drag-onto-selected): where the
+    /// dragged handle and each selected point were when it began.
+    drag_with: Option<(DVec2, Vec<(EntityId, DVec2)>)>,
     box_end: Option<DVec2>,
     /// Ctrl held during the box selection: it removes from the selection.
     pub box_remove: bool,
@@ -1711,6 +1709,7 @@ impl SketchEditor {
             drag_origin: None,
             solve_on_drop: true,
             drag_held: Vec::new(),
+            drag_with: None,
             box_end: None,
             box_remove: false,
             drag_snap: None,
@@ -2286,14 +2285,6 @@ impl SketchEditor {
         {
             best = Some(Inference { kind: InferenceKind::Tangent, position: q, entity: Some(line), reference: None, constraints: vec![AutoConstraint::TangentTo(line)], distance: (q - p).length(), priority: 1 });
         }
-        // The snap lit last holds out to its let-go reach unless a stronger one lights.
-        if !self.exact_inference
-            && let Some(prev) = &self.inference
-            && best.as_ref().is_none_or(|b| b.priority > prev.priority)
-            && let Some(kept) = self.held_snap(sk, p, &ctx, prev)
-        {
-            best = Some(kept);
-        }
         if let Some(b) = &best
             && held_target.is_none_or(|t| !b.targets().any(|x| x == t))
             && let Some(t) = b.targets().next()
@@ -2301,30 +2292,6 @@ impl SketchEditor {
             self.snap_target.set(Some(t));
         }
         best
-    }
-
-    /// `prev` again at `p` if the pointer is still within its let-go reach ([`HOLD_PX`]): the same target, kind and
-    /// constraints, found with the wider reach.
-    fn held_snap(&self, sk: &Sketch, p: DVec2, ctx: &InferenceContext, prev: &Inference) -> Option<Inference> {
-        // (A point's horizontal / vertical too: live sketch-rclick-line-circle-menu, the origin's 9.4 px off, let go.)
-        let own_band = is_alignment(prev) || matches!(prev.constraints.as_slice(), [AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine]);
-        let hold = if own_band { BAND_HOLD_PX } else { HOLD_PX };
-        // A slanted direction's reach grows with the radius squared: held as much wider as a point, not that squared
-        // (live sn187-arc-end: a line from an arc's end 6.8° off its radius at 65 px isn't radial).
-        let slanted = prev.reference.is_some_and(|a| (prev.position - a).abs().min_element() > 1e-12);
-        let turning = matches!(prev.kind, InferenceKind::Perpendicular | InferenceKind::Parallel | InferenceKind::Tangent);
-        let angular = slanted && turning && is_direction_line(prev);
-        let hold = if angular { (hold * INFERENCE_PX).sqrt() } else { hold };
-        let wide = InferenceContext { snap_radius: self.world_per_px * hold, ..ctx.clone() };
-        let metric = self.screen_metric();
-        let seen = |v: DVec2| metric.as_ref().map_or(v.length(), |m| m.len(v));
-        // (A point's square: its larger screen coordinate.)
-        let square = |v: DVec2| metric.as_ref().map_or(v.x.abs().max(v.y.abs()), |m| m.box_len(v));
-        let reach = |v: DVec2| square(v) <= self.world_per_px * HOLD_PX && seen(v) <= self.world_per_px * HOLD_DIAGONAL_PX;
-        noshape_sketch::infer(sk, p, &wide).into_iter().find(|i| {
-            let point = matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant);
-            i.kind == prev.kind && i.entity == prev.entity && i.constraints == prev.constraints && (!point || reach(i.position - p))
-        })
     }
 
     /// A circle's radius point tangent to a sketch line (its infinite line) or a circle or arc: the radius it would
@@ -2522,7 +2489,7 @@ impl SketchEditor {
         let reach = |q: DVec2| self.cursor.is_some_and(|c| self.screen_metric().map_or((q - c).length(), |m| m.len(q - c)) <= self.world_per_px * INFERENCE_PX);
         // (A curve beats an alignment: the edge wins over a level / plumb snap.)
         let aligned = |snap: &Option<(EntityId, DVec2, Drop)>| snap.is_none_or(|(_, _, d)| matches!(d, Drop::Level(_)));
-        self.drag_external = snap.filter(|s| aligned(&self.drag_snap) && !self.shift_held && matches!(s, ExternalSnap::Edge { position, .. } if reach(*position)));
+        self.drag_external = snap.filter(|s| aligned(&self.drag_snap) && !self.shift_held && self.drag_with.is_none() && matches!(s, ExternalSnap::Edge { position, .. } if reach(*position)));
         if self.drag_external.is_some() {
             self.drag_snap = None;
         }
@@ -2662,7 +2629,9 @@ impl SketchEditor {
         if shift {
             self.external_snap = None;
             self.drag_snap = None;
-        } else if let Some(DragState::Geometry { handle: DragHandle::Point(id), .. }) = self.drag {
+        } else if let Some(DragState::Geometry { handle: DragHandle::Point(id), .. }) = self.drag
+            && self.drag_with.is_none()
+        {
             self.drag_snap = self.point_drop_target(&data.sketch, id);
         }
         if let Some(p) = self.cursor && self.tool.draws() {
@@ -5574,15 +5543,16 @@ impl SketchEditor {
                     DragHandle::Point(id) => sk.point(id).map_or(Vec::new(), |q| sk.entities().filter(|e| e.id != id && sk.curve(e.id).is_some_and(|c| c.distance(q) < 1e-9)).map(|e| e.id).collect()),
                     DragHandle::Entity { .. } => Vec::new(),
                 };
+                self.drag_with = self.selection_dragged_along(sk, entity, handle, start);
                 // A drag aligns only with points it snaps onto itself.
                 self.woken.clear();
                 self.woken_mids.clear();
                 // A pressed point goes onto the pointer (live drag16-sk-line-length-end: pressed 1.8 mm off its end, the
                 // end is dropped at the pointer).
                 self.drag = Some(DragState::Geometry { handle, at: None });
-                Some(DragStep { handle, to: p, origin: None, begins: true })
+                Some(DragStep { handle, to: p, origin: None, with: self.dragged_along(p), begins: true })
             }
-            DragState::Geometry { handle, at } if at != Some(p) => Some(DragStep { handle, to: p, origin: self.drag_origin.clone(), begins: false }),
+            DragState::Geometry { handle, at } if at != Some(p) => Some(DragStep { handle, to: p, origin: self.drag_origin.clone(), with: self.dragged_along(p), begins: false }),
             _ => None,
         }
     }
@@ -5599,8 +5569,8 @@ impl SketchEditor {
             handle @ DragHandle::Entity { .. } => self.drag = Some(DragState::Geometry { handle, at: Some(p) }),
             handle @ DragHandle::Point(id) => {
                 self.drag = Some(DragState::Geometry { handle, at: Some(p) });
-                // Shift suppresses snapping onto other geometry.
-                self.drag_snap = if self.shift_held { None } else { self.point_drop_target(&data.sketch, id) };
+                // Shift suppresses snapping onto other geometry, and a selection moved along snaps nothing.
+                self.drag_snap = if self.shift_held || self.drag_with.is_some() { None } else { self.point_drop_target(&data.sketch, id) };
                 // A point the drag snaps onto wakes: the drag then aligns with it (live feel retaken 11-18).
                 if let Some((t, _, Drop::Merge)) = self.drag_snap
                     && is_point(&data.sketch, t)
@@ -5847,6 +5817,39 @@ impl SketchEditor {
         }
     }
 
+    /// The selection's points a drag pressed on `entity` moves along (none when the press is the whole selection):
+    /// the handle's start and each point's.
+    fn selection_dragged_along(&self, sk: &Sketch, entity: EntityId, handle: DragHandle, press: DVec2) -> Option<(DVec2, Vec<(EntityId, DVec2)>)> {
+        let own: Vec<EntityId> = match handle {
+            DragHandle::Point(id) => vec![id],
+            DragHandle::Entity { id, .. } => std::iter::once(id).chain(sk.entity(id).map(|e| e.point_refs()).unwrap_or_default()).collect(),
+        };
+        let mut points: Vec<(EntityId, DVec2)> = Vec::new();
+        for e in self.selection.iter().filter(|e| **e != entity) {
+            let refs: Vec<EntityId> = if is_point(sk, *e) { vec![*e] } else { sk.entity(*e).map(|x| x.point_refs().to_vec()).unwrap_or_default() };
+            for q in refs {
+                if !own.contains(&q) && !points.iter().any(|(r, _)| *r == q)
+                    && let Some(at) = sk.point(q)
+                {
+                    points.push((q, at));
+                }
+            }
+        }
+        if points.is_empty() {
+            return None;
+        }
+        let start = match handle {
+            DragHandle::Point(id) => sk.point(id).unwrap_or(press),
+            DragHandle::Entity { .. } => press,
+        };
+        Some((start, points))
+    }
+
+    /// The selection's points moved along with a drag's handle at `p`.
+    fn dragged_along(&self, p: DVec2) -> Vec<(DragHandle, DVec2)> {
+        self.drag_with.as_ref().map_or(Vec::new(), |(start, points)| points.iter().map(|(q, at)| (DragHandle::Point(*q), *at + (p - *start))).collect())
+    }
+
     /// Point or curve under a dragged point (coincident on release).
     fn point_drop_target(&self, sk: &Sketch, id: EntityId) -> Option<(EntityId, DVec2, Drop)> {
         let pos = sk.point(id)?;
@@ -6042,6 +6045,7 @@ impl SketchEditor {
         self.press = None;
         let drag_origin = self.drag_origin.take();
         self.drag_held.clear();
+        self.drag_with = None;
         // An arrow clicked, not dragged, opens no box (live sketch-entity-copy-paste: the click after a paste on its
         // triad leaves the focus on the canvas).
         let unmoved = |h: &PatternHandle| matches!(h, PatternHandle::MoveX | PatternHandle::MoveY) && self.xf_grab.is_some_and(|(_, at)| at == self.xf_offset);
@@ -14127,6 +14131,30 @@ mod tests {
     }
 
     #[test]
+    fn a_drag_moves_the_selection_along_without_snapping_onto_it() {
+        // Live si451-drag-onto-selected: L1's end selected, L2's start dragged 0.4 mm from it moves L1's end by as much;
+        // no Coincident.
+        let (mut ed, mut data) = editor(Tool::Select);
+        let l1 = data.sketch.add_line(v(0.010, 0.010), v(0.040, 0.010));
+        let l2 = data.sketch.add_line(v(0.030, 0.045), v(0.055, 0.045));
+        let (end1, start2) = (data.sketch.entity(l1).unwrap().point_refs()[1], data.sketch.entity(l2).unwrap().point_refs()[0]);
+        ed.selection = vec![end1];
+        drag(&mut ed, &mut data, v(0.030, 0.045), v(0.0404, 0.0104));
+        assert!(!data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { .. })));
+        assert!(data.sketch.point(start2).unwrap().distance(v(0.0404, 0.0104)) < 1e-9);
+        assert!(data.sketch.point(end1).unwrap().distance(v(0.0504, -0.0246)) < 1e-9);
+        assert_eq!(ed.selection, vec![end1]);
+        // Nothing selected: the same drag snaps onto L1's end.
+        let (mut ed, mut data) = editor(Tool::Select);
+        let l1 = data.sketch.add_line(v(0.010, 0.010), v(0.040, 0.010));
+        let l2 = data.sketch.add_line(v(0.030, 0.045), v(0.055, 0.045));
+        drag(&mut ed, &mut data, v(0.030, 0.045), v(0.0404, 0.0104));
+        let end1 = data.sketch.point(data.sketch.entity(l1).unwrap().point_refs()[1]).unwrap();
+        let start2 = data.sketch.point(data.sketch.entity(l2).unwrap().point_refs()[0]).unwrap();
+        assert!(end1.distance(v(0.040, 0.010)) < 1e-9 && start2.distance(end1) < 1e-9, "snapped: {start2:?} onto {end1:?}");
+    }
+
+    #[test]
     fn shift_suppresses_inference_and_drop_snap_without_pointer_movement() {
         let (mut ed, mut data) = editor(Tool::Line);
         ed.pointer_move(&mut data, v(PX, PX), false, false);
@@ -17134,39 +17162,40 @@ mod tests {
         assert_eq!(lit(&mut ed, &mut d, v(0.012, 5.0 * PX)), Some((InferenceKind::Endpoint, Some(point))), "a point in reach takes over");
     }
 
-    /// Live (11-17 sketch-snap-1117): a snap lights at 7 px and holds until the pointer is 9–10 px out (a point; a
-    /// curve or a horizontal band 8–10); coming in from far, 9 px doesn't light.
+    /// Live has no hysteresis (si451-reach-point, snap-hold-1207): a point lights within its 15 px square and lets go
+    /// where it lit, coming in or moving out: 6 px straight out lit, 8 not; 8 px diagonally lit.
     #[test]
-    fn a_lit_snap_holds_to_its_let_go_reach() {
+    fn a_lit_snap_lets_go_where_it_lit() {
         let (mut ed, mut d) = editor(Tool::Line);
+        ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
         let p = v(0.01, 0.01);
         d.sketch.add_point(p);
         click(&mut ed, &mut d, v(-0.01, -0.02));
-        let snapped = |ed: &SketchEditor| ed.inference.as_ref().is_some_and(|i| i.kind == InferenceKind::Endpoint && (i.position - p).length() < 1e-12);
-        let at = |ed: &mut SketchEditor, d: &mut SketchData, px: f64| {
-            ed.pointer_move(d, p + v(px * PX, 0.0), false, false);
-            snapped(ed)
+        let at = |ed: &mut SketchEditor, d: &mut SketchData, off: DVec2| {
+            ed.pointer_move(d, p + off * PX, false, false);
+            ed.inference.as_ref().is_some_and(|i| i.kind == InferenceKind::Endpoint && (i.position - p).length() < 1e-12)
         };
-        assert!(!at(&mut ed, &mut d, 9.0), "9 px from far: not lit");
-        assert!(at(&mut ed, &mut d, 6.0), "6 px: lit");
-        assert!(at(&mut ed, &mut d, 9.0), "9 px out: held");
-        assert!(!at(&mut ed, &mut d, 10.5), "10.5 px: let go");
-        assert!(!at(&mut ed, &mut d, 9.0), "back to 9 px: not lit again");
+        let diagonal = |px: f64| v(px, px) / 2f64.sqrt();
+        assert!(!at(&mut ed, &mut d, v(9.0, 0.0)), "9 px from far: not lit");
+        assert!(at(&mut ed, &mut d, v(6.0, 0.0)), "6 px: lit");
+        assert!(!at(&mut ed, &mut d, v(8.0, 0.0)), "8 px out: let go");
+        assert!(at(&mut ed, &mut d, diagonal(8.0)), "8 px diagonally: lit");
+        assert!(!at(&mut ed, &mut d, diagonal(11.0)), "11 px diagonally: let go");
     }
 
-    /// A line's own vertical holds to 8 px off plumb, not a point's 9.5 (live sketch-snap-1117 "lets go at 8–10";
-    /// ui-parity sketch-vertical-key: 9 px off after coming through the band isn't vertical).
+    /// A line's own vertical lets go where it lit, 8 px off plumb (live si451-reach-hv: 0-6 px, gone at 8; ui-parity
+    /// sketch-vertical-key: 9 px off after coming through the band isn't vertical).
     #[test]
-    fn a_lines_own_vertical_lets_go_at_8_px() {
+    fn a_lines_own_vertical_lets_go_where_it_lit() {
         let (mut ed, mut d) = editor(Tool::Line);
         click(&mut ed, &mut d, v(0.0, 0.0));
         let at = |ed: &mut SketchEditor, d: &mut SketchData, px: f64| {
             ed.pointer_move(d, v(px * PX, 80.0 * PX), false, false);
             ed.inference.as_ref().is_some_and(|i| i.constraints == [AutoConstraint::VerticalLine])
         };
-        assert!(at(&mut ed, &mut d, 6.0), "6 px: lit");
-        assert!(at(&mut ed, &mut d, 7.8), "7.8 px: held");
-        assert!(!at(&mut ed, &mut d, 9.0), "9 px: let go");
+        assert!(at(&mut ed, &mut d, 5.0), "5 px: lit");
+        assert!(!at(&mut ed, &mut d, 7.8), "7.8 px: let go");
+        assert!(at(&mut ed, &mut d, 5.0), "back to 5 px: lit again");
     }
 
     /// qa FEEL-LINE-SNAP-MODEL-LOOK (live qa walk 1 w4-vertex, w4-mid): the Line tool before its first click on a model

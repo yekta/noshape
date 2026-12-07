@@ -766,7 +766,18 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
     // A wall's sweep direction (live q-thin-wall-side-1119): from a free end of the path, into it; lying on the path
     // (cpcurves' Main pipe at its chain's inner junction), against the path's own direction there.
     let along_wall = |f: &crate::display::PlaneFrame, m: DVec3| wall_sweep_direction(&path, m).unwrap_or(f.normal);
-    let profiles = if thin { super::thin::thin_profiles_sided(ev, refs, super::thin::WallSide::AlongClosedToo(&along_wall), false).map_err(|_| fe(thin_fail))? } else { ev.profiles(refs)? };
+    // A wall that can't be made, of a region or face the path misses, fails as the sweep (live sw405-thin-region; on it, sw405-thin-tips).
+    let off_path = || {
+        let misses = |s: &Shape| k::distance(&path, s).is_ok_and(|d| d.distance > 1e-7);
+        let (faces, curves): (Vec<Reference>, Vec<Reference>) = refs.iter().cloned().partition(|r| matches!(r, Reference::SketchRegion { .. } | Reference::Face(_)));
+        let regions = ev.profiles(&faces).is_ok_and(|ps| ps.iter().any(|p| misses(&p.shape)));
+        // A closed loop of curves bounds its region (sw405-thin-region: "Edges of Sketch 1").
+        let loops = super::helpers_a::resolve_curves(ev, &curves).and_then(|e| super::helpers_a::wires_from(&e)).is_ok_and(|ws| {
+            ws.iter().any(|w| w.is_closed().unwrap_or(false) && k::make_face_from_wire(w, true).is_ok_and(|f| misses(&f)))
+        });
+        regions || loops
+    };
+    let profiles = if thin { super::thin::thin_profiles_sided(ev, refs, super::thin::WallSide::AlongClosedToo(&along_wall), false).map_err(|_| fe(if off_path() { SWEEP_FAILED } else { thin_fail }))? } else { ev.profiles(refs)? };
     if profiles.is_empty() {
         return crate::regen::eval::err_at(&[if thin { "wallShape" } else { "profiles" }], "Select faces or sketch regions to sweep.");
     }

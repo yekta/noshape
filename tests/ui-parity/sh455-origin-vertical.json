@@ -5,6 +5,7 @@
  "source": "live: skasm 12-07 09:27 (snap-hold-1207)",
  "start": "empty",
  "studioOnly": true,
+ "live_defects": [{"steps": [[11, 15]], "keys": ["undo.redo"], "why": "Redo turns on at the end shot with no undo before it: the recorder's 71 s of hold probes there (snap-hold-1207) left a redo; no other live take does this"}],
  "steps": [
   {
    "do": "click",

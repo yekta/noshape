@@ -2016,3 +2016,34 @@ fn thin_sweep_of_a_face_walls_in_as_live() {
     vols.sort();
     assert_eq!((status, vols), (FeatureStatus::Warning, vec![6000, 12000]));
 }
+
+/// Live sw405-thin-region: a Front sketch region (10, 2)-(30, 8) the top right edge doesn't touch: SWEEP_FAILED.
+#[test]
+fn a_thin_sweep_of_a_region_the_path_misses_fails_as_live() {
+    // The region, or the whole sketch's edges as the feature list's Sketch 1 row picks them ("Edges of Sketch 1").
+    for whole in [false, true] {
+        let mut s = Studio::new();
+        let reg = s.sketch(top(), |sk| rect(sk, (0.0, 0.0), (40.0, 30.0)));
+        s.add("extrude", |p| {
+            p.set("entities", ParamValue::Query(vec![reg[0].clone()]));
+            p.set("depth", mm(10.0));
+        });
+        let wall = s.sketch(Reference::Plane(DatumPlane::Front), |sk| rect(sk, (10.0, 2.0), (30.0, 8.0)));
+        let profile = match &wall[0] {
+            Reference::SketchRegion { sketch, .. } if whole => Reference::Sketch(*sketch),
+            r => r.clone(),
+        };
+        let r = s.regen();
+        let edge = edge_at(&r, DVec3::new(40.0, 15.0, 10.0));
+        s.add("sweep", |p| {
+            p.set("bodyType", en("THIN"));
+            p.set("wallShape", ParamValue::Query(vec![profile.clone()]));
+            p.set("path", q(edge));
+            p.set("operationType", en("NEW"));
+            p.set("thickness1", mm(5.0));
+        });
+        let r = s.regen();
+        let st = r.display.features.last().unwrap();
+        assert_eq!((st.status, st.message.as_deref(), r.context.bodies.len()), (FeatureStatus::Error, Some("Could not create valid swept body, check input."), 1), "{profile:?}");
+    }
+}
