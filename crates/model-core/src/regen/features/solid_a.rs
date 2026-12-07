@@ -796,7 +796,7 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
                 o.mode = k::SweepMode::Binormal(d);
             }
             let eff = if extend { path.clone() } else { half_path(&path, frame.origin, frame.normal, path_opposite, w.bounding_box(false).map_or(frame.origin, |b| b.center())) };
-            let shape = thin_sheet_sweep(&w, &frame, &eff, &o, t1, t2, trim, thin_fail)?;
+            let shape = thin_sheet_sweep(&w, &frame, &eff, &o, t1, t2, trim, thin_fail).map_err(|e| if off_path() { fe(SWEEP_FAILED) } else { e })?;
             let names = name_new(ev, &shape);
             tools.push(NamedShape::new(shape, names));
         }

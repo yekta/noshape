@@ -7478,18 +7478,20 @@ impl SketchEditor {
         let Some(clip) = v.get("noshape_sketch_entities").and_then(|c| serde_json::from_value::<Sketch>(c.clone()).ok()) else { return false };
         let exprs: std::collections::BTreeMap<u32, ExprValue> = v.get("dimension_exprs").and_then(|e| serde_json::from_value(e.clone()).ok()).unwrap_or_default();
         // Live (behaviours "qa (2026-10-26, P2 sketch) Copy/paste inside a
-        // sketch"): the copy lands centred on the pointer, selected, with
-        // the Transform tool on it, and nothing is said.
+        // sketch"): the copy lands on the pointer, selected, with the Transform tool on it, and nothing is said. The
+        // pointer is at the mean of the copied curves' centres (live cp415-two-lines-coincident: (0,0)-(30,0) and
+        // (30,0)-(30,20) pasted at (50,10) start at (27.5, 5)).
         let xy = |t: &serde_json::Value, k: &str| t.get(k).and_then(|p| Some(DVec2::new(p.get(0)?.as_f64()?, p.get(1)?.as_f64()?)));
         let texts: Vec<serde_json::Value> = v.get("texts").and_then(|t| t.as_array().cloned()).unwrap_or_default();
-        let mut b = if clip.entities().next().is_some() { clip.bbox() } else { noshape_sketch::BBox::EMPTY };
+        let has_curves = clip.entities().any(|e| clip.curve(e.id).is_some());
+        let mut centres: Vec<DVec2> = clip.entities().filter(|e| !has_curves || clip.curve(e.id).is_some()).filter_map(|e| clip.entity_bbox(e.id)).map(|b| b.center()).collect();
         for t in &texts {
             let (Some(lo), Some(right)) = (xy(t, "origin"), xy(t, "right")) else { continue };
             let up = (right - lo).perp().normalize_or_zero() * t.get("height").and_then(|h| h.as_f64()).unwrap_or(0.0);
-            b = b.union(&noshape_sketch::BBox::from_points([lo, right, lo + up]));
+            centres.push(noshape_sketch::BBox::from_points([lo, right, lo + up]).center());
         }
         let offset = match self.cursor {
-            Some(c) if !b.is_empty() => c - b.center(),
+            Some(c) if !centres.is_empty() => c - centres.iter().sum::<DVec2>() / centres.len() as f64,
             _ => DVec2::ZERO,
         };
         self.selection.clear();
@@ -19331,6 +19333,21 @@ mod tests {
         assert!(ed.cancel());
         assert!(ed.selection.is_empty());
         assert_eq!(ed.tool, Tool::Select);
+    }
+
+    #[test]
+    fn a_pasted_corner_lands_with_its_curves_mean_centre_on_the_pointer() {
+        // Live cp415-two-lines-coincident: (0,0)-(30,0) and (30,0)-(30,20) pasted at (50,10) run from (27.5, 5): the
+        // pointer on the mean of the lines' midpoints, not their bounding box's centre.
+        let (mut ed, mut d) = editor(Tool::Select);
+        let a = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
+        let b = d.sketch.add_line(v(0.03, 0.0), v(0.03, 0.02));
+        ed.selection = vec![a, b];
+        let clip = ed.copy_selection(&d).unwrap();
+        ed.pointer_move(&mut d, v(0.05, 0.01), false, false);
+        assert!(ed.paste_clipboard(&mut d, &clip));
+        let starts: Vec<DVec2> = ed.selection.iter().filter_map(|e| d.sketch.curve(*e)).map(|c| c.start_point()).collect();
+        assert!(starts.iter().any(|p| (*p - v(0.0275, 0.005)).length() < 1e-9), "{starts:?}");
     }
 
     #[test]
