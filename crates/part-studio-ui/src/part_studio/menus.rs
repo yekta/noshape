@@ -2055,10 +2055,14 @@ impl PartStudioView {
                 .cursor(gpui_kit::CursorStyle::Arrow)
                 .when(panel, |d| crate::ui_script::mark(d, || "button:close:measure".into()).child(crate::ui::glyph("panel-close", 20., gpui_kit::rgb(0x999999))))
                 .when(!panel, |d| d.child(crate::assets::icon("dialog-cancel", 24., cx)))
-                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                .debug_selector(move || id.to_string())
+                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.set_show_mass(false, cx);
                     this.ui.measure_pinned = false;
-                    this.selection.clear();
+                    // Measure's × keeps the selection (live msp372-close-x).
+                    if !panel {
+                        this.selection.clear();
+                    }
                     this.refresh_scene(false, cx);
                     cx.notify();
                 }))

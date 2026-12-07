@@ -455,6 +455,42 @@ fn esc_while_a_box_is_held_cancels_it(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).selection.len()), 0, "the release selects nothing");
 }
 
+/// Live pl230-drag-from-face: a drag straight up from the top face's middle takes nothing on release (a box with no
+/// leftward run is a window box, and one with no width holds nothing; it was a crossing box taking the far edges).
+#[gpui::test]
+fn a_straight_up_drag_takes_nothing(cx: &mut TestAppContext) {
+    let (window, view, _top, _) = block_part(cx, "box-straight-up");
+    cx.update_window(window, |_, w, cx| {
+        let focus = view.read(cx).focus.clone();
+        w.focus(&focus, cx);
+    })
+    .unwrap();
+    let a = cx.update(|cx| {
+        let v = view.read(cx);
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let top = body.mesh.positions.iter().fold(f32::MIN, |m, q| m.max(q[2]));
+        let ps: Vec<&[f32; 3]> = body.mesh.positions.iter().filter(|q| (q[2] - top).abs() < 1e-6).collect();
+        let (lo, hi) = ps.iter().fold(([f32::MAX; 2], [f32::MIN; 2]), |(lo, hi), q| ([lo[0].min(q[0]), lo[1].min(q[1])], [hi[0].max(q[0]), hi[1].max(q[1])]));
+        v.viewport.read(cx).project(glam::DVec3::new(0.5 * (lo[0] + hi[0]) as f64, 0.5 * (lo[1] + hi[1]) as f64, top as f64)).unwrap()
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+    let position = pointer.window_point(cx, a);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 1, first_mouse: false });
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    let b = a - DVec2::new(0.0, 120.0);
+    for i in 1..=4 {
+        let win = pointer.window_point(cx, a + (b - a) * (i as f64 / 4.0));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, Some(button), modifiers);
+        draw(cx, window);
+    }
+    let position = pointer.window_point(cx, b);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 1 });
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), Vec::<Reference>::new(), "the release selects nothing");
+}
+
 /// User P0 11-17, out of sketch mode: a part in the default iso view with the default planes behind and through it.
 /// Under the real pointer every face's middle lights the part (never a plane behind it), a top corner 5 px
 /// out to the side lights its vertex (live/feel/3d.json: a vertex lights at 7 px level), and beside the part a plane

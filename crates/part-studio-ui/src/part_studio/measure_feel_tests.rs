@@ -997,3 +997,21 @@ fn mass_leaves_out_a_part_without_a_material(cx: &mut TestAppContext) {
     let (both, two) = read(cx, &["Part 1", "Part 2"]);
     assert!(!alone.is_empty() && both == alone && two != one, "Part 2: {alone} / {one}; with Part 1 (no material): {both} / {two}");
 }
+
+/// Live msp372-close-x: the Measure panel's × hides it and keeps the selection ([ reopens it with the same chips).
+#[gpui::test]
+fn measures_close_keeps_the_selection(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "measure-close", 1.0);
+    let edge = b.reference(cx, E::At("edges", [20., 30., 0.])).unwrap();
+    cx.update(|cx| b.view.update(cx, |v, _| v.selection = vec![edge.clone()]));
+    let focus = cx.update(|cx| b.view.read(cx).focus.clone());
+    cx.update_window(b.window, |_, w, cx| w.focus(&focus, cx)).unwrap();
+    gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_keystrokes("[");
+    draw(cx, b.window);
+    assert!(cx.update(|cx| b.view.read(cx).ui.measure_pinned), "[ opens Measure");
+    let at = gpui_kit::VisualTestContext::from_window(b.window, cx).debug_bounds("measure-close").expect("Measure's ×").center();
+    gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, b.window);
+    let state = cx.update(|cx| (b.view.read(cx).ui.measure_pinned, b.view.read(cx).selection.clone()));
+    assert_eq!(state, (false, vec![edge]), "(Measure open, selected) after its ×");
+}

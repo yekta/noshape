@@ -1045,7 +1045,7 @@ impl Viewport {
     pub fn tool_drag_to_box(&mut self, p: DVec2, cx: &mut Context<Self>) {
         if self.drag == Drag::Tool {
             self.drag = Drag::Box;
-            self.box_rect = Some((self.press_pos, p, p.x <= self.press_pos.x));
+            self.box_rect = Some((self.press_pos, p, p.x < self.press_pos.x));
             cx.notify();
         }
     }
@@ -1764,7 +1764,7 @@ impl Viewport {
                             None => {
                                 self.drag = Drag::Box;
                                 self.box_waits_from = None;
-                                self.box_rect = Some((self.press_pos, self.last_pos, self.last_pos.x <= self.press_pos.x));
+                                self.box_rect = Some((self.press_pos, self.last_pos, self.last_pos.x < self.press_pos.x));
                                 cx.notify();
                             }
                         }
@@ -3014,7 +3014,7 @@ impl Viewport {
             Drag::Box => {
                 // BoxSelector.performContainmentSelection: a window box
                 // only while the pointer is right of the press.
-                self.box_rect = Some((self.press_pos, p, p.x <= self.press_pos.x));
+                self.box_rect = Some((self.press_pos, p, p.x < self.press_pos.x));
                 self.ctrl_in_box = e.modifiers.control;
                 self.request_box_preview(cx);
                 // A hover picked as the box started (a pick in flight) goes; a plane hovered at the press stays.

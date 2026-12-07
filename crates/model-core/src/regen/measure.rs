@@ -363,8 +363,10 @@ fn lies_in(edge: &Shape, face: &Shape) -> bool {
 /// The maximum distance between two shapes (over points sampled on both),
 /// as a row.
 fn max_row(a: &Shape, b: &Shape) -> Option<(String, Measurement)> {
-    // Of equal pairs, the one whose (dz, dy, dx) is least (live measure-matrix s-line#1, cylinder#17).
-    let lower = |u: DVec3, v: DVec3| [(u.z, v.z), (u.y, v.y), (u.x, v.x)].into_iter().find(|(s, t)| (s - t).abs() > 1e-9).is_some_and(|(s, t)| s < t);
+    // Of equal pairs, the one whose (dz, dy, dx) is least (live measure-matrix s-line#1, cylinder#17); between two
+    // faces the greatest (live msp372-type-swap, msp372-reclick-drop: a block's top and side faces).
+    let faces = a.shape_type() == ShapeType::Face && b.shape_type() == ShapeType::Face;
+    let lower = |u: DVec3, v: DVec3| [(u.z, v.z), (u.y, v.y), (u.x, v.x)].into_iter().find(|(s, t)| (s - t).abs() > 1e-9).is_some_and(|(s, t)| (s < t) != faces);
     let better = |d: f64, p: DVec3, q: DVec3, b: &(f64, DVec3, DVec3)| d > b.0 + 1e-9 || (d > b.0 - 1e-9 && lower(q - p, b.2 - b.1));
     let (pa, pb) = (sample_points(std::slice::from_ref(a)), sample_points(std::slice::from_ref(b)));
     // The farthest pair of each sampled point of `b`; the best few far apart within 1 % are refined, as the best
