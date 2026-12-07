@@ -1,14 +1,16 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 12:17 UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 13:07 UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0 (as 1a4285e7; qa verified bs208-reedit-swap + ex220-two-faces), 03acccf8, 95cd5180, 5d0457b4.
-   dafb21be (core-lf3, Loft 3 Match tangent) was in land RETEST 08:30: check --status once.
+   dafb21be LANDED as c2c49f04 (core-lf3 removed).
  LANDED 12-07 ~12:50: 4b8c8501a6 (core-mb: bo229 Subtract self-target error, exact FitSpline intersections, B452 hole-gap test)
    and 7a44fa1555 (FEATURE-ERRORS-223-232). core-mb worktree + vibex8 copy removed. qa told.
  QUEUED ddfaf8cb (core-fe, 2 commits): mc232-face-twice (own MateConnector glyph is made_by; before_face_under keeps held
    faces for fields that don't take faces; owner emptied -> Attachment NONE) + cp227/rv223 axis-twice (before_edge_under
    runs for axis fields and lets a held edge out there). Full psui green (run75). qa told.
- Open FEATURE-ERRORS: es233-loft3-click-3 (our submenu's "Edit Sketch 1…" click opens nothing); lp226-flip MATCHES on green.
+ QUEUED afe5d33d (core-es, run.py only): es233-loft3-click-3 was the replay, not the app: a live `subclick` read makes the
+   next menu click jump (the diagonal path crossed Show dimensions, which closes the submenu in live too). es233 3/3 match.
+   lp226-flip MATCHES on green. Lead told.
    Replay: core-scratch/uip/run2.sh /root/green/noshape <names> then run.py --compare-only --out core-scratch/uip/out.
  MANUALBLEND-BOUNDARY1 VERIFIED (qa re-saved corpus). KNIFEHANDLE-FILLET1-ERROR CLOSED (dup of parked trimmed round).
  FILL 5 PARKED (lofts-projected F35; STATE 06:15): our G0 fill is fair_g1_fill (features.cpp ~15468), not OCCT's plate.
@@ -39,7 +41,7 @@
    Open: bo229-subtract-same (Onshape refuses a Subtract whose targets hold a tool, BOOLEAN_INVALID; text asked live
    REQUESTS boolean-same-1207); cp227/rv223-axis-twice, mc232-face-twice/-then-vertex (second click probably hits the
    preview's coincident edge, ignored by made_by in pick(); needs an app replay); mc232-undo-in-dialog (live keeps
-   undo=true after Ctrl+Z in the dialog); es233-loft3-click-3 (our submenu's "Edit Sketch 1…" click opens nothing);
+   undo=true after Ctrl+Z in the dialog); es233-loft3-click-3 (replay path; afe5d33d);
    lp226-flip ours OK one step late (timing); rt402 = routing target (parked).
  NEXT: the Loft group (workshop-singularities, workshop-pipe Loft 600.16 vs 596.66, opt-loft-continuity, workshop-loft
    "Loft guides with more than two profiles", transform-loft). Fillet 1 release timing (ticket only if >=100 ms and
