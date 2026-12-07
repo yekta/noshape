@@ -1,37 +1,28 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-07 21:43 UTC. Read docs/DECISIONS.md
+Updated 2026-12-07 23:30 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 22:28 RESUME HERE (newest; replaces the 21:43 block).
-  QUEUED (not landed at 22:28): 870866b7 (offset expression + slot over-define P0s, from skasm-si) and 94bcc4ad
-  (skasm-b454 stack, 14 commits; tick DRW454-BALLOON a47862b195 when it lands; sk31-busy-drag-free-rect s76 and
-  sketch-spline-handle-tip-drag s10 not checked vs main). FILLET P0: not reproduced (34 runs, reported).
-  NOW: USE-EDGES REGION P0, ROOT CAUSE FOUND AND FIXED (uncommitted in skasm-si, on top of 870866b7):
-  the arcs were not Use'd entities but the sketch plane's face edges IMPRINTED (ids 1<<30+i). The regen evaluated
-  Sketch 2 with the new hole, then crates/model-core/src/regen/mod.rs ~760 swapped in the OLD SketchResult because
-  same_sketch() (mod.rs 283) compared only the solved sketch, not regions -> Extrude 2 and sketch_get kept the old
-  regions. Fix: same_sketch also compares regions, imprinted, split. Tests in crates/ops/tests/e2e.rs:
-  a_region_of_a_sketch_on_a_face_follows_the_faces_hole_changed_upstream (Ø10 -> 14 and x 20 -> 26; right piece
-  area and Extrude 2 volume/5 = 400-24.5π / 400-25π) + an_extruded_region_of_used_edges_follows_them_when_the_part_grows
-  now asserts (right pick reaches x 60, left stops before it); probe_use_regions_more DROPPED.
-  ALSO uncommitted there: B465 paste over the feature list (part-studio-ui sketch.rs paste_sketch_entities: pointer
-  outside the viewport -> its window position rayed onto the plane as ed.cursor) + sketch_ui_tests
-  a_paste_with_the_pointer_over_the_feature_list_lands_left_of_the_graphics. Rest of B465 already matches (paste at
-  once centred on the pointer; extract drops the Origin coincident; other-sketch paste test exists).
-  RUNNING at compaction: Mac task bh0eav346 -> /root/tmp/skasm/mac-use-t.out (ops e2e region/sketch filters,
-  psui paste tests, model-core --lib regen::). If green: commit as TWO commits (Use-edges P0: model-core + e2e;
-  B465: part-studio-ui), land.sh from skasm-si, report the P0 sha to the lead. If the paste UI test fails, land the
-  P0 alone first.
-  NEXT: qa DEPTH-2021-SKETCH-DRAWING (TICKETS 3394eade71): te455-extend-drag s30 selection 0/1; dm455-pt-line-below
-  s38 focus none/other; dr454-hole-table s6 live no panel / ours Hole table panel; dr454-hole-table-types s6 drawing
-  selection 1/0. Then DEPTH-0750 drw431-dim-frame-edge s10 annotations 0/1 (052c39c2ad). Then B455/B458, ASM-453.
-  Mac scripts: /root/tmp/skasm/mac-fo.sh (one test filter, --nocapture, PROBE lines); run with
-  NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat script)" after touch -c of the diff files.
+- 12-07 23:30 RESUME HERE (newest; replaces the 22:28 block).
+  QUEUED 358fe984 from skasm-si (branch agent/skasm-p0), 3 commits: USE-EDGES REGION P0 (58d62ea099: same_sketch in
+  regen/mod.rs also compares regions/imprinted/split; e2e a_region_of_a_sketch_on_a_face_follows_the_faces_hole_changed_upstream
+  + the widened-part test asserting), B465 feature-list paste (+ UI test), dr454-hole-table-types origin edge reads
+  selected (drawing_ui_state.rs). Reported to the lead 23:28. 870866b7 landed. 94bcc4ad: tick DRW454-BALLOON
+  a47862b195 when it lands. On a failed land: fix forward from skasm-si.
+  DEPTH-2021 done: te455-extend-drag + dm455-pt-line-below were already on main (b90cb7b5); dr454-hole-table s6 is a
+  live capture error (page.evaluate failed). DEPTH-0750 drw431-dim-frame-edge s10: live commit latency (annotation
+  only at the Escape step), no change.
+  NEXT (lead 23:2x ranking): B466 sketch tools in depth (bb51e13a, 32 takes; start once it is on main): spline tip
+  handles = end + derivative/6 (drag sets direction+length, level drop adds HORIZONTAL); Delete on a through point
+  keeps the spline; ellipse drags scale uniformly; conic done on the apex click (rho 0.5); Line never makes a tangent
+  arc; 3pt arc third point snaps to nothing; typed digits = polygon sides; q per tool for current + next entities;
+  Text: no live preview, Edit text on right-click. Then B455/B458 leftovers, ASM-453.
+  Hosts: Mac (ymini2) unreachable since ~22:25: crate tests on vibex8 (NOSHAPE_RB_HOST=vibex8 rb.sh), replays via slot.
+  Scripts: /root/tmp/skasm/x8-*.sh (filter with grep -av noshape-kernel, else kernel warnings fill head).
   PARKED: fl458-arrow-drag-in/-mid (live s = ours + 0.345 mm along the bisector); cd458-fillet-arc-end-drag (R label
   position unknown); ASM-453 revolute row (63.34 vs 63.9 deg) and hud-commit-then-drag s13 (drag rotation 0.449 vs 1.0).
   Parked older: pg164, om204-mirror-across, conic/ellipse offsets, us201.
