@@ -1,41 +1,42 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-07 19:05 UTC. Read docs/DECISIONS.md
+Updated 2026-12-07 19:58 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 19:05 RESUME HERE (newest; replaces the 18:25 block).
-  QUEUED: cp415 readout fe86c431, drw431 56b25230, B454 f5f3f659. After they land: remove worktrees skasm-si (vibex8
-  copy already removed), skasm-b443 and its vibex8 ~/agents copy, by exact name.
-  STACK in skasm-b454 on top of B454 (committed, not landed; land from skasm-b454 once the checks below pass):
-  6e53a9c79c B455 (dimension placed across the line from its point gives none; Extend press-drag picks nothing via
-  DragState::ExtendPick): uip-b455e 8/8 incl. both fixed takes. d023db7be4 note paragraphs "\P" (harmless: note takes
-  match; dr443-note-enter-two-lines already matched on main). e2a5e5dc88 B458: no 2nd Length dimension on a line, fillet
-  arrow over-drag release says nothing (Mac scene 353 ok).
-  UNCOMMITTED in skasm-b454: DEPTH-1429 si451-drag-onto-selected: sketch Measure readout hidden while geometry is dragged
-  (menus.rs selection_readout + ui_script.rs ui_sketch_measure, ed.geometry_dragging()). Mac run
-  /root/tmp/skasm/mac-psm.out (part-studio-ui measure tests + clippy): if ok commit.
-  PENDING replays (results in /root/tmp/skasm/uip-*.out): b458c (sc455: dd458-redundant-dup, fl458 out/out-enter/
-  too-big/hover, dd458 dblclick takes), b458d (si451 + 7 sketch-dim takes), te150base (te150-ext-twice,
-  te150b-ext-twice on main: they show 3 lines vs live 2 in uip-b455f at a Line-tool step; expected to fail on main too,
-  i.e. not ours; if they pass on main, the stack broke them).
-  B455 (live e1b33fad, in the land queue) and B458 (live 099e6db0) takes staged with the runner's files in vibex8
-  ~/tmp/skasm/sc455 (local copy /root/tmp/skasm/sc455): uipr3 _ <out> /home/ngyekta/tmp/skasm/sc455 <names>.
-  B458 OPEN: fl458-arrow-drag-in/-mid radius live = ours + 0.834 mm (~1 px per axis at 0.2507 mm/px; unresolved);
-  fl458 out/too-big: live's preview grows without red past the short side, Enter commits nothing (check b458c for what
-  else differs); cd458-line-end-onto-end and dd458-driven-to-driving s41: live adds a release inference (COINCIDENT on
-  the vertical line's extension / a 2nd HORIZONTAL); cd458-rect-corner-origin: a drag from the origin corner selects 1
-  line in live, 2 in ours; cd458-fillet-arc-end-drag s37 not looked at (behaviours: unresolved in live too).
-  DEPTH-1429-SKETCH-DRAWING (TICKETS 4f42145c62): 6/11 match on main; sh455 redo rows already live_defects on main;
-  si451 fix above; dr443 centermark-delete-undo s13 / ordinate-add-after-escape s19 still OPEN (cause unknown).
-  NEXT: ASM-453 (lead): asm453-revolute-drag-after-ok s13 transform 0.4486 vs live 0.4399; asm453-hud-commit-then-drag
-  s10 the HUD's "Commit current mate and start a new mate" button missing.
+- 12-07 19:58 RESUME HERE (newest; replaces the 19:05 block).
+  LANDED: cp415 (2725d2c27d), drw431 (d389ce42d6). Worktree skasm-b443 + its vibex8 copy removed.
+  QUEUED 6762810f from skasm-b454 (6 commits, folds f5f3f659): B454 callout + Underline, B455 6e53a9c79c, note "\P",
+  B458 e2a5 (no 2nd Length dim; fillet arrow release no toast), si451 Measure readout hidden while dragging.
+  STACKED in skasm-b454 after it (committed, NOT landed; re-run land.sh from skasm-b454 to fold 6762810f):
+  b00c6ffd44 fillet arrow press clears corner_pressed (fl458-arrow-drag-out: its release took the corner-press path and
+  toasted "...invalid geometry"; test the_fillet_arrow_dragged_past_the_side_and_released_says_nothing; Mac scene 354 ok).
+  0e4ece36fa drawing Delete keeps a Sel::Edge selected, no undo step (dr443-centermark-delete-undo; Mac drawing-ui ok) +
+  live_defects drawing.selection on dr443-ordinate-add-after-escape steps 19-23 and centermark steps 13-17 (live keeps
+  an edge through Escape there but clears it at step 9 of the ordinate take).
+  PENDING replays (vibex8 slot, results /root/tmp/skasm/uip-*.out): b458e (dd458-redundant-dup, fl458 out/out-enter/
+  too-big/in/mid; files touched first: the earlier b458c run was likely a STALE build since rb.sh keeps mtimes. Always
+  `git diff --name-only origin/main...HEAD | xargs touch -c` before a replay after commits), b458f (cd458-rect-corner-
+  origin, cd458-line-end-onto-end, cd458-fillet-arc-end-drag), dr443h (4 dr443 delete/escape takes + dp142-delete-key).
+  If b458e still shows dd458-redundant-dup making a 2nd LINEAR, the guard at sketch_mode.rs dimension_click (Length on
+  the same curve) doesn't see the app's first dimension: investigate. When green-ish: land.sh from skasm-b454.
+  DONE: uip-b458d si451 match + 6 dim takes match (pi193 tooltip "Front" unrelated). te150base: te150-ext-twice /
+  te150b-ext-twice fail on main too (3 vs 2 entities) = pre-existing, not the stack.
+  B458 OPEN: fl458-arrow-drag-in/-mid radius live = ours + 0.834 mm; cd458-line-end-onto-end / dd458-driven-to-driving
+  s41 release inference; cd458-rect-corner-origin (live: drag from the origin corner moves nothing, 1 entity selected
+  after release; ours 2); cd458-fillet-arc-end-drag s37.
+  ASM-453 (worktree skasm-si, branch agent/skasm-asm453): d282cf7a04 the mate HUD's ✓ and Solve marked for ui-script
+  ("button:Commit current mate and start a new mate": qa's replay said "not shown"); not yet replayed (vibex8 copy of
+  skasm-si was removed: a replay there builds cold; or cherry-pick it onto skasm-b454). Row 1 revolute drag PARKED:
+  live 63.34 deg, ours 63.9, screen-closest point 66.4; live stops short of the pointer in behaviours d1 too (32.32 of
+  33.69). The raw solver::solve probe gave 25 deg (not the app's eval solve_drag path): needs the app path to model.
+  Mac dirs: skasm-b454 (23G), skasm-si (21G), skasm-mac; noshape-host was 115G of 120 cap.
   Parked: pg164, om204-mirror-across, conic/ellipse offsets, us201.
-  Scripts /root/skasm-scratch/bin: uipr3.sh replay (run as rb.sh bash -c "$(cat uipr3.sh)" _ <out> tests/ui-parity <names>),
-  mac scripts in /root/tmp/skasm/mac-*.sh (NOSHAPE_RB_HOST=ymini2 rb.sh bash -c "$(cat …)").
+  Scripts /root/skasm-scratch/bin: uipr3.sh replay (rb.sh bash -c "$(cat uipr3.sh)" _ <out> <scenarios dir> <names>),
+  sc455 dir for B455/B458 takes: /home/ngyekta/tmp/skasm/sc455; mac scripts /root/tmp/skasm/mac-*.sh.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
