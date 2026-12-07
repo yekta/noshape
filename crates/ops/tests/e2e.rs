@@ -13358,3 +13358,35 @@ fn sketch_slot_width_sets_its_diameter() {
     let e = try_call(&mut ctx, "sketch_draw", json!({ "sketch": sk2, "tool": "line", "points": [[0, 10], [40, 10]], "width": "3 mm" })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("width"), "{e:?}");
 }
+
+/// An MCP server keeps its documents open between calls; a CLI call (another process) edits the file meanwhile. The
+/// server's next call sees the CLI's edit (document_open reloads it), and its next save keeps it instead of writing
+/// its stale copy back over it (user's agent 12-07: a CLI edit undone by the MCP session's next save).
+#[test]
+fn an_open_document_picks_up_another_processs_edits_and_never_writes_over_them() {
+    let path = scratch("mcp-cli-same-file.noshape");
+    let p = path.to_str().unwrap();
+    let mut mcp = Ctx::new();
+    call(&mut mcp, "document_create", json!({ "path": p }));
+    let tabs = |v: &Value| v["tabs"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let mut cli = Ctx::new();
+    call(&mut cli, "document_open", json!({ "path": p }));
+    call(&mut cli, "tab_create", json!({ "kind": "partstudio", "name": "Housing" }));
+    drop(cli);
+    let reopened = call(&mut mcp, "document_open", json!({ "path": p }));
+    assert!(tabs(&reopened).contains(&"Housing".to_string()), "document_open shows the CLI's tab: {:?}", tabs(&reopened));
+    let mut cli = Ctx::new();
+    call(&mut cli, "document_open", json!({ "path": p }));
+    call(&mut cli, "tab_create", json!({ "kind": "partstudio", "name": "Lid" }));
+    call(&mut cli, "document_set_units", json!({ "length_unit": "in" }));
+    drop(cli);
+    // No document_open in between: the MCP session's next edit still keeps the CLI's.
+    call(&mut mcp, "tab_create", json!({ "kind": "partstudio", "name": "Bracket" }));
+    let mut fresh = Ctx::new();
+    let d = call(&mut fresh, "document_open", json!({ "path": p }));
+    let names = tabs(&d);
+    for t in ["Housing", "Lid", "Bracket"] {
+        assert!(names.contains(&t.to_string()), "{t} kept: {names:?}");
+    }
+    assert_eq!(d["units"]["length"], "in", "the CLI's units kept: {}", d["units"]);
+}

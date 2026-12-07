@@ -293,6 +293,7 @@ pub fn run(ctx: &mut Ctx, op: &'static Op, args: &Value) -> Result<OpOutput, OpE
     if let Some(r) = crate::live::forward(ctx, op, args) {
         return r;
     }
+    ctx.sync_external()?;
     learn_ids(ctx, args);
     let parts = part_names(ctx, op, args).unwrap_or_default();
     // Window actions are the last call's (the app takes them after it).

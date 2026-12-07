@@ -38,6 +38,27 @@ fn without_fields(blob: &[u8], fields: &[&str]) -> Option<serde_json::Value> {
     Some(v)
 }
 
+/// A document-level blob (settings, tab bar) both writers changed: each top-level field ours left alone takes
+/// theirs, so neither loses the other's edit; on a clash ours wins.
+fn merge_fields(base: Option<&[u8]>, ours: Option<Vec<u8>>, theirs: Option<&[u8]>) -> Option<Vec<u8>> {
+    let parse = |b: Option<&[u8]>| b.and_then(|b| serde_json::from_slice::<serde_json::Value>(b).ok()).and_then(|v| match v {
+        serde_json::Value::Object(m) => Some(m),
+        _ => None,
+    });
+    let (Some(base), Some(mut merged), Some(theirs)) = (parse(base), parse(ours.as_deref()), parse(theirs)) else { return ours };
+    for (k, t) in &theirs {
+        if merged.get(k) == base.get(k) {
+            merged.insert(k.clone(), t.clone());
+        }
+    }
+    for k in base.keys() {
+        if !theirs.contains_key(k) && merged.get(k) == base.get(k) {
+            merged.remove(k);
+        }
+    }
+    serde_json::to_vec(&merged).ok().or(ours)
+}
+
 /// What undo/redo writes back for blob `name` (`restored`), given the
 /// current document: tab operations can't be undone, so tabs keep their
 /// current names, deleted tabs stay deleted and the tab bar keeps its
@@ -539,7 +560,13 @@ impl Session {
                 continue;
             }
             let theirs = self.store.read(head, &name)?;
-            let merged = if theirs == base || !name.starts_with("tab/") { ours } else { noshape_model::merge::merge_tab_blobs(base.as_deref(), ours.as_deref(), theirs.as_deref()) };
+            let merged = if theirs == base {
+                ours
+            } else if name.starts_with("tab/") {
+                noshape_model::merge::merge_tab_blobs(base.as_deref(), ours.as_deref(), theirs.as_deref())
+            } else {
+                merge_fields(base.as_deref(), ours, theirs.as_deref())
+            };
             out.push((name, merged));
         }
         Ok((out, true))
@@ -608,7 +635,7 @@ impl Session {
     /// writer's edit in an open tab within seconds. True when `doc` changed.
     /// Nothing while viewing history. Cheap (one query): the app polls it.
     pub fn sync_external(&mut self) -> Result<bool> {
-        if self.viewing.is_some() {
+        if self.viewing.is_some() || self.held.is_some() {
             return Ok(false);
         }
         let head = self.head()?;
@@ -1277,6 +1304,31 @@ mod tests {
         b.commit(&[], true, "Edit description").unwrap();
         assert!(c.sync_external().unwrap() && c.doc.settings.description == "Again");
         assert!(!c.sync_external().unwrap(), "once");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Two writers both changing document-level data without seeing each other's edit (the race left between a
+    /// call's sync and its write): each keeps the fields the other didn't touch; held commits are not reloaded away.
+    #[test]
+    fn a_stale_writer_keeps_the_other_writers_settings() {
+        let dir = std::env::temp_dir().join(format!("noshape-session-stale-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("s.noshape");
+        let _ = std::fs::remove_file(&path);
+        drop(Session::create(&path, Document::new()).unwrap());
+        let mut a = Session::open(&path).unwrap();
+        let mut b = Session::open(&path).unwrap();
+        b.doc.settings.description = "Written by B".into();
+        b.commit(&[], true, "Edit description").unwrap();
+        a.edit_document("Insert tab", |d| d.add_tab("Part Studio 2", TabContent::PartStudio(Default::default()))).unwrap();
+        assert_eq!(a.doc.settings.description, "Written by B", "B's description kept by A's write");
+        assert!(a.doc.tabs.iter().any(|t| t.name == "Part Studio 2"));
+        a.hold_commits();
+        a.doc.settings.description = "Held in A".into();
+        b.doc.settings.description = "B again".into();
+        b.commit(&[], true, "Edit description").unwrap();
+        assert!(!a.sync_external().unwrap(), "a held edit is not reloaded away");
+        assert_eq!(a.doc.settings.description, "Held in A");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

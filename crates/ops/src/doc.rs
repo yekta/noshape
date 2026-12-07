@@ -333,6 +333,15 @@ impl Ctx {
         Ok(self.docs.iter_mut().find(|(p, _)| *p == key).map(|(_, d)| d).expect("opened"))
     }
 
+    /// Another process's commits to the open documents (the app, a CLI call, a second server): loaded before every
+    /// call, so a call never shows or writes back a stale copy.
+    pub fn sync_external(&mut self) -> Result<(), OpError> {
+        for (_, od) in &mut self.docs {
+            od.session.sync_external()?;
+        }
+        Ok(())
+    }
+
     /// The document a call names (`doc` path), else the current one.
     pub fn doc(&mut self, path: Option<&str>) -> Result<&mut OpenDoc, OpError> {
         match path {
