@@ -1,0 +1,121 @@
+{
+ "name": "ma459-extrude-over-face",
+ "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): Extrude, Part 1's top face (10,15,10) picked; drag the depth arrow so the pointer passes over and rests on Part 2's top face (40,15,15), held 1 s, released: does Depth snap to 5 (the face) or follow the pointer?. Live: Extrude on Part 1's top face, the depth arrow dragged so the pointer rests on Part 2's top face (5 mm above): Depth reads 2.8 mm held and released: the pointer's projection on the arrow axis, no snap to the face.",
+ "area": "part-studio",
+ "source": "live: Part Studio feel in 3D, batch 459, 2026-12-07",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     15,
+     37
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "f-at"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     37
+    ]
+   },
+   "to": {
+    "world": [
+     40,
+     15,
+     15
+    ]
+   },
+   "hold": true,
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "f-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "f-released"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

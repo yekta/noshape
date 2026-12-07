@@ -1,0 +1,133 @@
+{
+ "name": "bo459-partlist-hover",
+ "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): Boolean Union open (Tools active): hover the Parts list row Part 1 (graphics?), then click the row: into Tools?. Live: Boolean Union open: a click on the Parts list row Part 1 puts Part 1 in Tools (focus stays on Tools); hovering the row Part 2 then lights Part 2 orange in the graphics (699 px, as a graphics hover).",
+ "area": "part-studio",
+ "source": "live: Part Studio feel in 3D, batch 459, 2026-12-07",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Union"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "row-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "row-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 2"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "row2-hover"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

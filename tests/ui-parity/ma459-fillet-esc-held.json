@@ -1,0 +1,134 @@
+{
+ "name": "ma459-fillet-esc-held",
+ "about": "block (40 x 30 x 10): Fillet, edge (20,0,10) picked; grab the radius handle on the edge (20,0,10), drag into the block to (20,6,4) held, Escape while held, release: radius, dialog?. Live: Fillet on edge (20,0,10), the radius handle dragged into the block (Radius 2 \u2192 23.17645 mm, focused while held); Escape with the button down cancels the dialog (no Fillet 2); the release does nothing.",
+ "area": "part-studio",
+ "source": "live: Part Studio feel in 3D, batch 459, 2026-12-07",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     0,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "r-at"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     0,
+     10
+    ]
+   },
+   "to": {
+    "world": [
+     20,
+     6,
+     4
+    ]
+   },
+   "hold": true,
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "r-held"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "r-esc-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "r-released"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

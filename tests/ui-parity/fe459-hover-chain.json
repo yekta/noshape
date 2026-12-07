@@ -1,0 +1,147 @@
+{
+ "name": "fe459-hover-chain",
+ "about": "block-fillet (40 x 30 x 10, R2 on the front top edge): Fillet open; rest on the top-left edge (0,15,10), the arc (0,0.59,9.41), the front-left edge (0,0,4), 1.2 s each, no clicks: does the whole tangent chain light, or only the edge?. Live: Fillet open, block with R2 on the front top edge: resting on the top-left edge, the R2 end arc, or the front-left edge lights only that edge (321 / 51 / 117 px orange, separate boxes); the tangent chain never lights as a whole on hover.",
+ "area": "part-studio",
+ "source": "live: Part Studio feel in 3D, batch 459, 2026-12-07",
+ "start": "block-fillet",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     0,
+     15,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "top-left"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     0,
+     0.586,
+     9.414
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "arc"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     0,
+     0,
+     4
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "front-left"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

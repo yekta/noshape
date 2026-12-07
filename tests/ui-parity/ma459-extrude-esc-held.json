@@ -1,0 +1,134 @@
+{
+ "name": "ma459-extrude-esc-held",
+ "about": "block (40 x 30 x 10): Extrude, top face (20,15,10) picked; grab the depth arrow above the preview's top (20,15,37), drag up to (20,15,50) held, press Escape while the button is still down, then release: Depth, preview, dialog?. Live: Extrude on the block's top face, depth arrow dragged 25 \u2192 38 mm (Depth focused, text selected while held); Escape with the button still down cancels the whole dialog at once (Extrude 2 gone, preview gone); the release afterwards does nothing.",
+ "area": "part-studio",
+ "source": "live: Part Studio feel in 3D, batch 459, 2026-12-07",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     15,
+     37
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "d-at"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     37
+    ]
+   },
+   "to": {
+    "world": [
+     20,
+     15,
+     50
+    ]
+   },
+   "hold": true,
+   "moves": 15
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "d-held"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "d-esc-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "d-released"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
