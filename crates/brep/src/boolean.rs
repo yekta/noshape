@@ -2895,7 +2895,10 @@ impl Ctx<'_> {
             let reach = if x == usize::MAX { 0.0 } else { self.pool.pair(self.edges[e].t, self.edges[x].t) };
             let (b, at) = match (x != usize::MAX && near.0 > reach && !self.one_curve(e, x, reach)).then(|| self.nearest_to_edge(x, &point, from.min(2.0 * b - from), from.max(2.0 * b - from))) {
                 Some((tb, d, q)) if d <= reach => (tb, End::Vertex(self.pool.add_tol((point(tb) + q) * 0.5, (0.5 * d).max(band))?)),
-                _ if near.0 <= 1e3 * gap => (b, End::Vertex(self.pool.add_tol(near.1, (1.5 * near.0).max(band))?)),
+                // (Not when that edge's point is farther than a few gaps: the edge then leaves the surface inside the
+                // face, a new point there (impeller Halter's round edge lifting off the next round 0.37 mm from its
+                // edges: a vertex there grew to 0.55 mm, OCCT's 44 um).)
+                _ if near.0 <= 10.0 * gap => (b, End::Vertex(self.pool.add_tol(near.1, (1.5 * near.0).max(band))?)),
                 _ => (b, End::Point(p)),
             };
             if end == 0 {

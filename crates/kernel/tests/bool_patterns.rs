@@ -1262,7 +1262,7 @@ fn halves_of_a_closed_edge_on_a_torus() {
 
 /// noshape's Boolean alone on a recorded case, its result valid and against OCCT's on the same inputs now: the same
 /// counts, its volume within `rel`.
-fn valid_as_occt(name: &str, rel: f64) {
+fn valid_as_occt(name: &str, rel: f64) -> k::Shape {
     let _ = k::set_working_scale(1000.0);
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
     let c = k::bool_corpus::load(&dir, name).expect("the recorded case");
@@ -1283,6 +1283,7 @@ fn valid_as_occt(name: &str, rel: f64) {
     let (v, w) = (r.shape.volume().unwrap(), o.shape.volume().unwrap());
     // (A fuzz part's volume can be negative: a solid turned inside out, both alike.)
     assert!((v - w).abs() <= rel * w.abs(), "volume {v} against OCCT's {w}");
+    r.shape
 }
 
 /// A valve body's conical seat cut in two by a tool (c2-valve-config, recorded): merging faces after ours leaves the
@@ -3876,6 +3877,15 @@ fn an_edge_on_a_free_form_surface_beyond_its_face_is_not_in_the_face() {
 #[test]
 fn halter_rounds_fused_onto_the_body() {
     valid_as_occt("ab68e0bb9994b1e9", 2e-6);
+}
+
+/// Another recording of that fuse: a round's edge lifts off the next round inside its face, 0.37 mm from the face's
+/// edges; its end there is a new vertex, not one of those edges' grown to cover the gap (0.55 mm; OCCT's at most 44 um).
+#[test]
+fn halter_round_edge_leaving_a_round_inside_its_face() {
+    let r = valid_as_occt("0386c2c03206f4f4", 2e-6);
+    let worst = r.vertices().iter().map(|v| v.bounding_box(false).map_or(0.0, |b| (b.max - b.min).max_element() * 0.5)).fold(0.0, f64::max);
+    assert!(worst < 1e-4, "a vertex's tolerance {worst}");
 }
 
 /// c2-impeller-loft's Fillet 3 fuse (recorded): a fillet tool's sections kiss the body's free-form bottom face's
