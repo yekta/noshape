@@ -1,27 +1,24 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 05:20 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 06:15 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (03:1x top: Bohrungssitz gate, Halter crease, knifehandle fold): archive/core.md.
  Scratch state: core-scratch/ha/STATE.md (latest "RESUME HERE" section wins).
  LANDED 12-07 00:48: d9fd38af bs208, 690abefc core-rl. LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38), 19:42 ruled x2, Mutual trim extendToCompletion,
    core-spf; earlier f3cf20fb11, 122f94efe4, rv131...
  LANDED 12-07 ~04:50: 95cd5180 (trim-curve, cov-point, moveboundary, external-thread).
- QUEUED 03acccf8 (core-iso): Offset curve walks a straight edge round the part (curves.rs walked_offset: section
-   walks per run, runs split where the end face changes, snapped to the body vertex, 0.7 um short); lofts-projected
-   29 -> 35/45. Test features_c::offset_curve_walks_round_a_tab_onto_its_far_side_and_the_plate.
- IN FLIGHT (core-iso, UNCOMMITTED, T1s running as run39 = core-scratch/sw/run39.log; t1d.sh): qa TICKETS 3cd131349b:
-   (1) bs208-reedit-swap s23: feature_dialog add_picks array path: a removal with keyboard_left (graphics) no longer
-   disarms the advance (refill -> V profiles, selection cleared); test dialogs_feel_tests::a_held_sketch_line_under_
-   the_preview_is_clicked_off extended. (2) ex220-two-faces s8: extrude.rs error_refs only when the error names no
-   field (faces field not red); features_a::extrude_of_faces_... checks error_refs 0. If green: commit as 2 commits,
-   land.sh from core-iso (stacks on 03acccf8), tell qa.
- NEXT: lofts-projected F35 Fill 5 (6 G0 edges incl. our offset/bridging curves): live INFO status, 6 'other' edges
-   (ours 5 lines + 1), area 1525.6995 vs live 1525.8563 (1.03e-4 low). live fill-g0-1207 answered: spline fills =
-   cubic plate-like fit on a larger metre-knotted domain, trimmed; their edges are OTHER even for line boundaries
-   (quad); analytic results keep lines/circles (arcs2 cylinder). OCCT MakeFilling params at features.cpp:16038.
-   Then bridging (live bsurf-held2-1207 answered: V0t/V1t cases all BSURF_INCONSISTENT; variant S level ends: h11 =
-   h00 2781.8828, h12 2810.8021, h22 WARNING 2790.6890 5x5, h21 2791.0151, h0c INFO 2791.0150) and routing-target2
-   (answered: target length adds a knot 1/3 into each span after the first; iterative to 8e-5). Fillet 1 release
-   timing (lead: ticket only if >=100 ms and >=2x live 4.9 s) at the next release build.
+ QUEUED e3cc30d0 (core-iso, 3 commits): 03acccf8 Offset curve walks a straight edge round the part (curves.rs
+   walked_offset; lofts-projected 29 -> 35/45); d028280c bs208-reedit-swap s23 (feature_dialog add_picks: a graphics
+   removal doesn't disarm the refill's advance); eafbd3ce ex220-two-faces s8 (extrude error_refs only when the error
+   names no field). T1s green (61 dialog tests, features_a, clippy). qa told.
+ FILL 5 PARKED (lofts-projected F35; STATE 06:15): our G0 fill is fair_g1_fill (features.cpp ~15468), not OCCT's plate.
+   Grid refinement converges Fill 5 to 1526.254 (would pass) but moves ws/ie/bdn away from live; live's fill functional
+   (plane choice, energy domain) is unknown: ours is 1-5% off on ws/ie. Asked live fill5-info-1207 (the INFO text).
+ BRIDGING PARKED: variant S probe: h00/h11 match; magnitude has no effect in ours (h12 = h11, live +29 mm²); curvature
+   held as tangent (h22/h21/h0c 9 mm² short). Live h12 moves only the interior u-rows by (2/3)·L·v²(v−1); the fade in u
+   is open -> asked live bsurf-mag-1207. Scripts core-scratch/bsg2/h12b.py.
+ NEXT: routing-target2 (answered: target length adds a knot 1/3 into each span after the first; iterative to 8e-5;
+   FIT_SPLINE_LENGTH_NO_LINE / _NO_DOF), then the Loft group (workshop-singularities, workshop-pipe Loft 600.16 vs
+   596.66, opt-loft-continuity, workshop-loft "Loft guides with more than two profiles", transform-loft). Fillet 1
+   release timing (ticket only if >=100 ms and >=2x live 4.9 s) at the next release build.
  PARITY-49 singles 12-07 03:xx: britatap and valve-config now match to the end. WRAP PARKED (Wrap 1's 6 extra planes are
    OCCT thicken walls along italic strokes, flat within 0.2 um; radial edges lines vs live B-splines). BRIDGING PARKED:
    live's held-boundary rule decoded for one side (STATE "after compaction 7"); two held sides asked (REQUESTS
