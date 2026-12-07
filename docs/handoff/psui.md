@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-06 22:11 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-07 06:15 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,31 +32,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-86 (12-07 03:58)
-LANDED: 88fa18d6 (Mass B407 + dc411 double-click: viewport ClickCount event before each Click, clicks answered in order).
-QUEUED 58e2bf68 (3 commits, lead told 03:50; fix forward if it fails):
-- right-drag: navigation.rs drag_rotate = ONE turn about -(up·dx + right·dy) by |delta|·rate (live vw388: 150×60 px =
-  90.15°; was yaw+pitch 100.5°). Residual ~1.5° (mostly roll) vs live remains, unexplained (not rounding of moves);
-  vw388/vw391 may still differ at 3 decimals. The 6 straight right-drag takes match (rate verified, r101).
-- ui_script.rs: a script's history_row "… :: Add feature : X" is looked up as our "Insert feature" (run.py already
-  compares them equal; live REST-built starts say Add). ver381-entry-menu/-open.
-- B438 cascading errors: model-core eval.rs own_topo counts a deleted feature's face/edge/vertex as missing (Assembly
-  context ids exempt) -> "1 missing selection"; feature_dialog: a missing face in a field taking planes reads "Missing
-  Entity", gone-creator labels before `unresolved`; ui_state: field error only when ALL picks missing (or blamed);
-  mod.rs failed_sketch (sketch, not drawn, errored): Show dimensions, Section view…, Edit sketch appearance…, no Hide,
-  no eye; ui_script row hidden false for an errored sketch. Tests: e2e deleting_the_extrude_under_a_fillet_and_a_sketch_…,
-  list_feel_tests a_sketch_that_lost_its_plane_…, a_fillet_with_a_missing_edge_beside_a_good_one_….
-- msr391-loft-noguides (live 4/4 stable): axial_section_face = cylinder, or cone not a Chamfer's -> Section view… (no
-  View normal to). Rule inferred (chamfer cone/torus/sphere/spline: none); REQUESTS "psui 12-07 02:40" asks live for
-  the surface type. ops ui_parity resolve() now recurses into array params (Loft sheetProfilesArray in starts).
-B437 hover part 3: all 13 takes match (r102), nothing to do.
-RUNNING r103 on vibex9 (log /root/psui-scratch/resp/r103.log, out ~/tmp/psui/r63-v438, list v438): the 8 ce438 takes,
-msr391-loft-noguides, vw388, vw391, ver381-entry-menu/-open with the 58e2bf68 stack. Read, fix forward what differs
-(two-level-cascade: Extrude 2 tooltip "2 missing selections" in live, unchecked).
-NEXT: TICKETS FIELD-ESCAPE-REVERTS-INVALID (P2, skasm from B439, rh439-helix-pitch-zero s16, rh439-rib-thickness-zero
-s16): Escape in a number box holding an invalid 0 puts back the last good value. Then ud365 s30 when live's clean
-retake lands (stable 4/4: undo emptying Sketch plane focuses it), cl218-override-p2 (stable 4/4: a real gap).
-Then trim vibex9 target (release/incremental) < 20 GB.
+## RESUME HERE: NOW-87 (12-07 06:15)
+LANDED (by 06:10): right-drag one-turn (navigation.rs drag_rotate) and the Add/Insert feature runner fix.
+QUEUED cdee02c8 (4 commits, lead told 06:12; folds 58e2bf68 and ee6d1c5c; fix forward if it fails):
+- B438 cascading errors (model-core eval.rs own_topo: a deleted feature's face counts missing, but only a PLAIN id
+  (feature.0 != 0 && >>48 == 0); context ids (bit 62) and sheet metal flat ids (bit 60) resolve outside the studio's
+  bodies: counting them broke the flat-view sketch tests). Loft cone Section view… (rule inferred, REQUESTS 02:40).
+- feature_dialog labels: `unresolved` (creator stands) first -> "Missing Face of Open U"; `missing_entity(path, r)`
+  (face, creator gone, field takes planes) -> plain "Missing Entity", not red, field ok (ce438-sketch-plane-repick s26).
+- mod.rs row tooltip: a sketch with an error and missing>0 (lost its plane) has no "(Hidden)" (two-level-cascade s35).
+- B439 FIELD-ESCAPE-REVERTS-INVALID: feature_dialog `good_texts` (valid text a regen didn't blame; seeded at
+  ensure_input unless already blamed; updated in set_faulty); Cancel on a number box whose applied value is blamed
+  (Error status), out of range or not evaluating -> set_escape_text(good) + revert_escape: value back, box blurred,
+  dialog open. Test fields_feel escape_in_a_failing_box_puts_its_good_value_back (Shell thickness 0). Gap: our
+  Extrude fails Depth 0 without blaming depth (Escape there still closes); live unchecked.
+Mac tests: list/feedback/fields/flat 40/40, model-core lib 154, ops missing e2e 6. Full part-studio-ui lib last run
+(t119) showed only the 4 failures fixed since.
+r103 (before the fix-forward): 8/13 match. Fixed since: fillet-edge-repick, sketch-plane-repick, two-level-cascade.
+vw388 s3 / vw391 s14: ours 95.6°/101° vs live 90.15°. Same canvas (1673x973). The runner drags 15 straight steps; the
+extra is our post-release inertia (end_nav: no inertia below 20 fps, Onshape performStopRotationAnimation); live's
+software-GL Chrome is likely < 20 fps so it never spins. WAITS on live's retake (REQUESTS "psui 12-07 05:22": hold
+still before release; live/psui/rdrag-1207/). No code change meanwhile.
+NEXT: after cdee02c8 lands, rebase the worktree and re-run r103 (rb.sh vibex9, r65 10 v438, log resp/r10x.log;
+timeout 7200000), fix forward. Then ud365 s30 (live's clean retake b65ffd1a77 landed: undo emptying Sketch plane
+focuses it), cl218-override-p2 (stable 4/4, a real gap). Trim vibex9 target (release/incremental) < 20 GB.
+Mac rb.sh runs can wait >30 min for a slot behind skasm: always run_in_background with timeout 7200000.
 Test filter gotcha: vendor/gpui-pre-macos deprecation warnings flood a "^warning|-->" grep on the Mac: use t115.sh's f().
 Diff helpers: /root/psui-scratch/bin/alldiffs-h.py <ours dir> <names> (live takes from psui-handoff),
 bin/lsteps.py <name> [from] [to] [ours dir]. Replays: rb.sh bash -c "$(cat /root/psui-scratch/resp/r65.sh)" r65 10 <list>
