@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-07 06:15 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-07 10:49 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,27 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-88 (12-07 07:58)
+## RESUME HERE: NOW-89 (12-07 10:49)
 
-QUEUED 0d5dd41b (5 commits; folds cdee02c8): B438 + fix-forward, B439 Escape good value, Missing Entity plain + no
-(Hidden), tt444 toolbar tip expand timer restarts on each return (on_release reset; chrome matrix row updated).
-UNPUSHED in worktree psui: 3303f6f7fe ud365/ce438 s30: Undo emptying a sketch's plane focuses the Sketch plane field;
-its q: tab stop reads focused only while active (ui_state.rs); ud365 scenario seeds remembered fillet radius 2 mm.
-Mac tests 27/27 ok (t127). Replay r106 (vibex9, list pf: ud365, ce438-sketch-plane-repick, sh419-edit-plane-front,
--top-face; log resp/r106.log, results ~/tmp/psui/r63-pf) was building at 07:27: if clean, land.sh (after its BUILT).
-r104/r105: cl218-override-p2 now MATCHES; ud365 only s3-7 radius (seeded now) + s30-36 focus (3303f6f7fe).
+QUEUED b5a4b66d (9 commits; folds 0d5dd41b, failed 09:19 on ops saved_references: the fixture's Fillets 1/4 name a deleted
+feature's edge -> "1 missing selection" as live ce438, expectation updated): B438 + fix-forwards, B439 Esc good value,
+Missing Entity plain, tt444, ud365 (Undo emptying the plane focuses the field), plane_shows_focus (a new Sketch's plane
+field shows no focus; clicked or undo-emptied it reads focused and, in sketch mode, its plane is the selection until a
+pick: ce438 s1, ud365 s11, sh419-edit-plane s4), ui-parity runner `to.path_px` + `pause_ms` drag (live's run.mjs: 10 px
+moves 60 ms apart, pause at each waypoint) for live's vw388/vw391 retakes (ee950446, held still 300 ms, 90.15°, no spin).
+Mac: part-studio-ui lib 1022/1022, saved_references ok (t130).
+r108 (vibex9, log /root/psui-scratch/resp/r108.log; lists pf hs ms df in ~/tmp/psui/list-*.txt, results
+~/tmp/psui/r63-<list>/): pf = ud365/ce438/sh419 x2 check; hs = B442 (14 hs442 + tt444 x2 + un414 x2, on main
+e0888f7a14); ms = msr391-* + lm444-loft-noguides-faces; df = 37 DRAG-FOCUS/ARROW-DRAG takes.
 
-NEXT (lead order): 1) r103 rerun once 0d5dd41b lands (rb.sh vibex9, r65 10 v438). 2) B442 P0 (live e812f58b: 14
-hs442-* sketch hover x state takes + un414 re-takes): replay when e812f58b lands; scene/sketch-mode visual fixes are
-mine, solver side -> skasm. 3) qa run-2148 (TICKETS 3dc6170cc7, out /root/qa-scratch/suites/uipdepq-1204/run-2148/out):
-DRAG-FOCUS-224-232 P1 (~25 takes): (a) focused field before a manipulator drag kept during hold in both, ours drops it
-at release (ch224, cp227, lp226, mc232): press code mod.rs ~2527 sets keyboard_left on ToolDown yet hold still shows
-focus: unexplained, write a gpui test (feel_tests.rs:271 drives ToolDown/ToolUp); (b) Plane offset / Extrude depth
-arrow drag focuses its value box, all selected, from the drag start (pl230-*, ad401, pl230-reedit from Entities);
-manipulators.rs 909/953 already do it for Fillet. Then ARROW-DRAG-401-404, MENUS-399-416, UNITS-414-DOC-MENU,
-RUNNER-TARGETS-356-413. 4) msr391: fold lm444 (dae45a4d; live/psui/loft-menu-1207): Section view... on cone side AND
-planar cap, not surface-type based; ours matches that; msr391-cone / -spline-face drop it for another reason (open).
-vw388/391 wait on live's retake (live/psui/rdrag-1207). Trim vibex9 target (release/incremental) < 20 GB.
+NEXT (lead order): 1) r103 rerun once b5a4b66d lands (r65 10 v438). 2) B442 P0 from r108 hs: scene/sketch-mode visual
+fixes mine, solver side -> skasm. 3) B452 Hole dialog side (lead 12-07; live 7522be89, list ~/tmp/psui/list-hole.txt, 13
+takes incl. sh455-*): Inch/Metric standard->type->size->pitch/fit chains (Drilled 171/158, Clearance/Tapped 68/43), part
+corner vertices not picked, Enter in a depth field commits only (2nd Enter = OK; Hole and Extrude), Tab order vs Extrude;
+modelling rows (Up to next / Merge scope on gapped plates) -> core. Replay once 7522be89 lands. 4) qa run-2148
+DRAG-FOCUS-224-232 P1 from r108 df (manipulators.rs ~900 already focuses+selects the field on every linear drag move).
+Then ARROW-DRAG-401-404, MENUS-399-416, UNITS-414-DOC-MENU, RUNNER-TARGETS-356-413. 5) msr391: lm444 says Section view...
+on cone side AND planar cap; msr391-cone/-spline-face from r108 ms. 6) vw388/vw391 replay once ee950446 + b5a4b66d land.
 Mac rb.sh runs can wait >30 min for a slot behind skasm: always run_in_background with timeout 7200000.
 Test filter gotcha: vendor/gpui-pre-macos deprecation warnings flood a "^warning|-->" grep on the Mac: use t115.sh's f().
 Diff helpers: /root/psui-scratch/bin/alldiffs-h.py <ours dir> <names> (live takes from psui-handoff),
