@@ -393,3 +393,28 @@ fn escape_unfocused_closes_only_the_create_variable_popup(cx: &mut TestAppContex
     let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_eq!((state["focus"]["label"].as_str(), state["focus"]["all"].as_bool()), (Some("Depth"), Some(true)), "{}", state["focus"]);
 }
+
+/// Live rh439-rib-thickness-zero, -helix-pitch-zero s16: Esc in a box whose applied value fails the feature (Shell's
+/// Thickness 0, the box and title red, the box still focused) puts its last good value back and blurs it; the dialog
+/// stays, its title as before (a Shell without faces fails anyway).
+#[gpui::test]
+fn escape_in_a_failing_box_puts_its_good_value_back(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fl-esc-failing", Some(starts["block"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("shell", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Shell dialog").dialog.clone());
+    let before = field(cx, window, &view, "Shell thickness").map(|f| f.0);
+    let title = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["dialog"]["titleState"].clone();
+    type_in(cx, window, &dialog, "thickness", "0", &["enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!((state["focus"]["label"].as_str(), state["dialog"]["titleState"].as_str(), field(cx, window, &view, "Shell thickness").map(|f| f.1)), (Some("Shell thickness"), Some("error"), Some("error".to_string())), "Thickness 0 fails, its box focused and red");
+    keys(cx, window, &["escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the Shell dialog stays");
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!((field(cx, window, &view, "Shell thickness"), state["focus"]["kind"].as_str(), state["dialog"]["titleState"].clone()), (before.map(|t| (t, "ok".to_string())), Some("none"), title), "(Thickness, focus, title as before)");
+}

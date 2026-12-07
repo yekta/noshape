@@ -323,6 +323,9 @@ pub struct FeatureDialog {
     /// shows it while the field holds a value of the wrong type, and a
     /// second Enter puts it back (live ui-var/03, 09). An array entry's by its path.
     valid_texts: HashMap<String, String>,
+    /// Each number field's last valid text a regeneration didn't blame: Esc in the field while its applied value is in
+    /// error puts it back and keeps the dialog open (live rh439-rib-thickness-zero, -helix-pitch-zero: "2.5 mm").
+    good_texts: HashMap<String, String>,
     /// Width after the user dragged the right edge (Onshape dialogs resize).
     pub width: Option<Pixels>,
     /// Selection lists in reorder mode (their "DONE" showing), by path.
@@ -488,6 +491,7 @@ impl FeatureDialog {
             baselines: HashMap::new(),
             dirty: false,
             valid_texts: HashMap::new(),
+            good_texts: HashMap::new(),
             width: None,
             reordering: std::collections::HashSet::new(),
             open_items: std::collections::HashSet::new(),
@@ -1906,6 +1910,9 @@ impl FeatureDialog {
     }
 
     pub fn set_faulty(&mut self, faulty: Vec<String>, invalid_input: bool, blamed: Vec<Reference>, cx: &mut Context<Self>) {
+        for (path, text) in self.valid_texts.iter().filter(|(p, _)| !faulty.contains(p)) {
+            self.good_texts.insert(path.clone(), text.clone());
+        }
         if self.faulty != faulty || self.invalid_input != invalid_input || self.blamed != blamed {
             (self.faulty, self.invalid_input, self.blamed) = (faulty, invalid_input, blamed);
             cx.notify();
@@ -1950,6 +1957,10 @@ impl FeatureDialog {
         }
         // The text before any typing (a field focused on opening is never drawn unfocused to record it).
         self.baselines.entry(path.to_string()).or_insert_with(|| initial.to_string());
+        // The opening value is the first good one, unless the feature already fails on it.
+        if self.field_error(path).is_none() {
+            self.good_texts.entry(path.to_string()).or_insert_with(|| initial.to_string());
+        }
         // A text field marked for initial focus (Variable's Name) takes the
         // keyboard when the dialog opens (live).
         if !self.initial_focus_done && self.spec_for_path(path).is_some_and(|s| matches!(s.kind, ParamKind::Text { .. }) && s.hints.has(Hints::INITIAL_FOCUS)) {
@@ -2864,6 +2875,16 @@ impl FeatureDialog {
     /// The feature as the list shows its row while the dialog is open.
     pub fn row_feature(&self) -> Feature {
         self.shown_feature()
+    }
+
+    /// The text Esc puts back in a number field whose applied value is in error (blamed by the regeneration, out of
+    /// range or not evaluating): its last good one. None when the field is fine or has none.
+    fn good_text_for_escape(&self, path: &str, state: &Entity<InputState>, cx: &App) -> Option<String> {
+        let text = state.read(cx).value().to_string();
+        let applied = self.baselines.get(path).is_none_or(|b| *b == text);
+        let blamed = self.field_error(path).is_some() && matches!(self.status, Some((FeatureStatus::Error, _)));
+        let invalid = blamed || self.out_of_range(path, &text) || self.value_errors().any(|(id, _)| id == path);
+        self.good_texts.get(path).filter(|g| applied && invalid && **g != text).cloned()
     }
 
     /// A second Enter on a value of the wrong type keeps the dialog open
@@ -4888,6 +4909,9 @@ impl FeatureDialog {
         let (p_esc, st_esc) = (path.to_string(), state.clone());
         // (The kit's revert: the focus leaves the field too.)
         let field = field.capture_action(cx.listener(move |this, _: &crate::actions::Cancel, window, cx| {
+            if let Some(good) = this.good_text_for_escape(&p_esc, &st_esc, cx) {
+                st_esc.update(cx, |s, _| s.set_escape_text(good.into(), window));
+            }
             if !st_esc.update(cx, |s, cx| s.revert_escape(window, cx)) {
                 return;
             }
