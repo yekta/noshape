@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-92 (12-07 15:3x)
+## RESUME HERE: NOW-92 (12-07 15:13)
 
 QUEUED be208d7c (3): f36fd4a5b2 B442 colours (scene sketch_mode.rs overlay ~8630: related = lit_picks; the glyph under
 the pointer, selected or not, and every selected dimension light their entities PREHIGHLIGHT #FFC685, over a selection
