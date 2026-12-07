@@ -1,39 +1,35 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-07 08:13 UTC. Read docs/DECISIONS.md
+Updated 2026-12-07 11:27 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 10:15 RESUME HERE (newest; replaces the 09:36 block). Bbedward at 98% weekly until 12-08 07:00.
-  QUEUED 4f42a367 from skasm-drw (DRW441 drawings + sw405 Sweep dialog; lead reports, don't poll). On land: remove
-  skasm-drw worktree + vibex8 ~/agents/skasm-drw. Not in it: sw405-thin-region s44 (live SWEEP_FAILED "Could not create
-  valid swept body" for a thin wall the path doesn't touch; ours builds the wall and fails the trim, THIN_TRIM_FAILED,
-  solid_a.rs ~765 / thin.rs thin_profiles_sided) = my THIN-SWEEP follow-up. thin-mid/-flip/-tips s17 PARKED for bool
-  (joined shell thicken; lead passed /root/skasm-scratch/thin-*.patch).
-  B451 NOW (P0, lead: before B443), worktree skasm-si (origin/main + WIP 96ff9db109 = live's 20 si451 files from
-  73a5da40, drop before land; WIP 814b8d591b): removed the snap hold (held_snap, HOLD_PX 9.5, HOLD_DIAGONAL_PX,
-  BAND_HOLD_PX in scene sketch_mode.rs; live has none: live/skasm/snap-hold-1207/index.md, behaviours.md "batch 451"
-  ~54490). Tests rewritten: a_lit_snap_lets_go_where_it_lit (screen_map normal view: 6 px lit, 8 out let go, 8 diag lit,
-  11 diag not), a_lines_own_vertical_lets_go_where_it_lit. Mac: scene sketch_mode 346 + sketch crate ok. Reach kept:
-  point 15 px square (fits si451), curve/H-V 7.5 (si451 6 yes/8 no fits; snap-hold says 5 lit/6 unlit at 3.9 px/mm:
-  only narrow if a take needs it). Shift already suppresses. RUNNING: replay si1 (10 si451 + om400-circle-noline +
-  om403-circle-line-later; log skasm-scratch/si1.log, vibex8 ~/tmp/skasm/uip-si1, rm after). The si451 scenarios only
-  replay the setup (reach probes are in behaviours): turn drag-onto-selected (selected point dragged: no snap, no
-  Coincident), glyph-line (a Line click on a constraint glyph starts nothing), reach rows into feel tests. Then
-  clippy scene + noshape, land (drop the WIP takes commit), report lead.
-  B443 next: worktree skasm-b443 (= old skasm-drw + WIP 31d27ae489 with the 26 dr443 files from fb94bcd478; drop before
-  land; rebase on main after 4f42a367 lands). b1 (first 7): angular-inside-outside, dim-drag-text, note-drag-undo match.
-  To fix (outputs in /root/skasm-scratch/b1/): centerline-delete-undo s10 (ours keeps 1 selected after Delete+undo? live
-  0), centerline-same-edge-twice s5 (ours makes a centerline; live: a second pick of the same edge drops it, none made),
-  centermark-delete-undo s4 (live: click at Top's hole centre selects the hole EDGE, ours nothing), centermark-isometric
-  -hole s4 (panel text 5 lines vs live 7). Then replay the other 6: note-enter-two-lines, note-escape-while-typing,
-  ordinate-add-after-escape, ordinate-delete-origin, radial-rclick-menu, vprops-cancel.
-  Then SKETCH-399-415, THIN-SWEEP-405-TABS rest. Parked: pg164, om204-mirror-across, conic/ellipse offsets, us201.
-  Worktrees: skasm-drw (queued), skasm-si, skasm-b443, skasm-handoff, skasm-mac (at skasm-si 814b8d591b). Scripts
-  /root/skasm-scratch/bin: uipr3 replay, macsi1 (scene+sketch tests), macthin6 (part-studio-ui + clippy).
+- 12-07 11:27 RESUME HERE (newest; replaces the 10:15 block). Thread moved off Bbedward (weekly limit to 12-08 07:00).
+  LANDED 4f42a367 (DRW441 + sw405 dialog) as 56e3e6c7b7; skasm-drw worktree + vibex8 copy removed. live's si451, sh455
+  and dr443 takes are on main now (no WIP takes commits any more).
+  B451 (P0) in skasm-si, branch agent/skasm-si = origin/main + 098c4e4fed (no snap hold) + b18aa4a728: a drag pressed
+  outside the selection moves the selected points along by the handle's displacement, no snap / Coincident
+  (sketch_mode.rs selection_dragged_along / dragged_along / drag_with; behaviours "batch 451" Drags); the measure readout
+  hidden during a geometry drag (part-studio-ui sketch.rs sketch_readout; Transform handle drags keep it, tf203/tr165);
+  ui_script.rs: live's timing runner's `move` step = hover (si451-time). Mac: scene sketch_mode 347 ok, ps-ui + app check.
+  RUNNING: replay si2 on vibex8 (drag-onto-selected, time, drag-onto-point, shift, glyph-line, om403-circle-line-later;
+  log skasm-scratch/si2.log). Then replay si3: sh455-line, sh455-origin-vertical + the SKETCH-399-415 scenarios
+  (om400-circle-near-shots, -circle-on-line, om403-circle-drag-near, -circle-near-esc, -circle-near-x30,
+  om399-mirror-across2, cp415-line-to-sketch2, cp415-paste-twice) + sw405-thin-top/-thin-region (THIN-SWEEP-405-TABS).
+  Then clippy scene/part-studio-ui/noshape, squash, land.sh, report lead + tell qa (they rerun the takes).
+  B443 in skasm-b443, branch skasm-b443 = origin/main + f5c8f2ddd0 (old stack kept as skasm-b443-old): Edge to edge
+  centerline drops a first edge picked again; a selected centerline under the pointer reads nothing (hover-tan, as a
+  note); Delete keeps an automatic centermark selected and deletes nothing (commit.rs no-op); Centermark takes an
+  Isometric hole's ellipse. 3 feel tests in drawing-ui feel.rs. RUNNING Mac drawing-ui + scene drawing_tools
+  (skasm-scratch/macb443.log). Then replay the 4 + the other 6 dr443 (note-enter-two-lines, note-escape-while-typing,
+  ordinate-add-after-escape, ordinate-delete-origin, radial-rclick-menu, vprops-cancel), fix, land.
+  Parked: sw405-thin-mid/-flip/-tips (bool's joined thicken, bool-thk 38b46b9a65), sw405-thin-region s44
+  (THIN_TRIM_FAILED vs live SWEEP_FAILED), pg164, om204-mirror-across, conic/ellipse offsets, us201.
+  Scripts /root/skasm-scratch/bin: uipr3.sh replay (run as rb.sh bash -c "$(cat uipr3.sh)" _ <out> tests/ui-parity <names>),
+  mac scripts in /root/tmp/skasm/mac-*.sh (NOSHAPE_RB_HOST=ymini2 rb.sh bash -c "$(cat …)").
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
