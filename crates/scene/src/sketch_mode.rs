@@ -5034,10 +5034,11 @@ impl SketchEditor {
         let len = |v: f64| format!("{} {}", noshape_units::to_fixed(v / units.si_factor(Dim::LENGTH), units.length_precision), units.length.symbol());
         let one = |label: &str, text: String| vec![(label.to_string(), text)];
         let sel: Vec<EntityId> = self.readout_entities().into_iter().filter(|e| sk.entity(*e).is_some()).collect();
-        // Live sk39-paste-free-rect s34: a pasted rectangle reads "Length 100.233", its four sides' total.
+        // Live sk39-paste-free-rect s34: a pasted rectangle reads "Length 100.233", its four sides' total; two pasted lines
+        // read as any two (cp415-two-lines-coincident s41: "Perp lines angle").
         // So do more than two construction curves (live cq159-box-rect-q s27: a rectangle made construction with q).
         let construction = sel.len() > 2 && sel.iter().all(|e| sk.curve(*e).is_some() && sk.entity(*e).is_some_and(|x| x.construction));
-        if sel.len() > 1 && sel == self.pasted || construction {
+        if sel.len() > 2 && (sel == self.pasted || construction) {
             return one("Length", len(sel.iter().filter_map(|e| sk.curve(*e)).map(|c| c.length()).sum()));
         }
         match sel.as_slice() {
@@ -19348,6 +19349,8 @@ mod tests {
         assert!(ed.paste_clipboard(&mut d, &clip));
         let starts: Vec<DVec2> = ed.selection.iter().filter_map(|e| d.sketch.curve(*e)).map(|c| c.start_point()).collect();
         assert!(starts.iter().any(|p| (*p - v(0.0275, 0.005)).length() < 1e-9), "{starts:?}");
+        let readout = ed.selection_readout(&d, &UnitPrefs::default());
+        assert_eq!(readout.first().map(|r| r.0.as_str()), Some("Perp lines angle"), "{readout:?}");
     }
 
     #[test]
