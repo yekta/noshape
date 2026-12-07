@@ -535,7 +535,7 @@ impl DrawingEditor {
                         }),
                         MenuEntry::item("Delete", move |t, _, cx| {
                             t.selection.clear();
-                            t.edit_sheet("Delete view", cx, |s| s.remove_view(id));
+                            t.delete_view(id, cx);
                         }),
                     ];
                     let ed = cx.entity();

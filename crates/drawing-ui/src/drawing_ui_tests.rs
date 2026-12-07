@@ -2980,6 +2980,42 @@ fn leaving_the_tab_drops_what_esc_left_lit_but_not_a_clicked_selection(cx: &mut 
     assert_eq!(left(cx, false), 1, "a clicked one stays");
 }
 
+/// Live dr441-view-delete-parent: deleting Front (Delete key or its menu's Delete) asks nothing and keeps Top, Right and
+/// the Isometric as base views where they were; one undo gives the projected views back.
+#[gpui::test]
+fn deleting_a_parent_view_frees_its_projected_views(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{ViewKind, ViewOrientation};
+    use noshape_scene::drawing_tools::Sel;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "delete-parent");
+    real_sheet(cx, window, &editor);
+    let views = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().views.clone());
+    let before = views(cx);
+    let front = before[0].id;
+    let children: Vec<_> = before.iter().filter(|v| matches!(v.kind, ViewKind::Projected { parent, .. } if parent == front)).map(|v| v.id).collect();
+    assert_eq!(children.len(), 3, "Top, Right and the Isometric hang off Front");
+    let check = |cx: &mut TestAppContext| {
+        let after = views(cx);
+        assert_eq!(after.len(), before.len() - 1, "only Front goes");
+        for id in &children {
+            let (v, old) = (after.iter().find(|v| v.id == *id).expect("the child stays"), before.iter().find(|v| v.id == *id).unwrap());
+            assert!(matches!(v.kind, ViewKind::Base { .. }), "{id:?} is a base view now: {:?}", v.kind);
+            assert_eq!(v.position, old.position, "{id:?} stays where it was");
+        }
+        assert!(after.iter().any(|v| matches!(v.kind, ViewKind::Base { orientation: ViewOrientation::Isometric, .. })), "the isometric one is an Isometric base");
+    };
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.selection = vec![Sel::View(front)];
+        e.delete_selection(cx);
+    }));
+    check(cx);
+    let undo = |cx: &mut TestAppContext| cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    undo(cx);
+    assert_eq!(views(cx).iter().map(|v| &v.kind).collect::<Vec<_>>(), before.iter().map(|v| &v.kind).collect::<Vec<_>>(), "one undo");
+    cx.update(|cx| editor.update(cx, |e, cx| e.delete_view(front, cx)));
+    check(cx);
+}
+
 /// Live drw-datum-empty-field s7-8: Backspace on the Datum tab's Label leaves the field without a tooltip and puts
 /// "This field cannot be empty" on the header; s22-23: an emptied Instance count is one instance, no error anywhere.
 #[gpui::test]

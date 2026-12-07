@@ -419,8 +419,6 @@ pub struct DrawingEditor {
     /// The Projected view tool's parent is drawn picked: the view Insert view just placed (live 2068), until the tool
     /// places a view or ends.
     pub projection_parent_lit: bool,
-    /// Projected view as Insert view's continuation (not started with P or the toolbar): along the parent's axes only.
-    pub insert_continuation: bool,
     pub hover_snap: Option<[f64; 2]>,
     pub selection: Vec<Sel>,
     /// The annotations a tool made, left by Esc: live keeps their grips drawn once the pointer moves off, until
@@ -829,7 +827,6 @@ impl DrawingEditor {
             view_drag_cancelled: false,
             drag_grab: None,
             projection_parent_lit: false,
-            insert_continuation: false,
             hover_snap: None,
             selection: Vec::new(),
             esc_kept: Vec::new(),
@@ -1111,6 +1108,17 @@ impl DrawingEditor {
         self.edit(description, cx, |d| {
             if let Some(s) = d.sheets.get_mut(si) {
                 f(s);
+            }
+        });
+    }
+
+    /// Deletes a view and what hangs on it; its projected children stay, as base views (live dr441-view-delete-parent).
+    pub fn delete_view(&mut self, id: ViewId, cx: &mut Context<Self>) {
+        let si = self.sheet;
+        self.edit("Delete view", cx, |d| {
+            views::free_projected_children(d, si, id);
+            if let Some(s) = d.sheets.get_mut(si) {
+                s.remove_view(id);
             }
         });
     }

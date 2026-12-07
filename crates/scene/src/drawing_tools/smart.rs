@@ -121,10 +121,10 @@ impl SheetPick<'_> {
         }
     }
 
-    /// With one pick: does a click at `c` add (or deselect) a pick rather
-    /// than place the dimension?
-    pub fn smart_takes(&self, c: [f64; 2], first: &Pick) -> bool {
-        self.smart_pick(c).is_some_and(|p| same(&p, first) || view_of(&p) == view_of(first))
+    /// With one pick: is a click at `c` on an entity (adding or deselecting a pick, or one in another view, which is
+    /// ignored: live dr441-dim-two-views) rather than a placement of the dimension?
+    pub fn smart_takes(&self, c: [f64; 2]) -> bool {
+        self.smart_pick(c).is_some()
     }
 
     pub fn smart_click(&self, c: [f64; 2], picks: &mut Vec<Pick>) {
@@ -133,7 +133,10 @@ impl SheetPick<'_> {
             picks.remove(i);
             return;
         }
-        if picks.len() >= 2 || picks.first().is_some_and(|f| view_of(f) != view_of(&p)) {
+        if picks.first().is_some_and(|f| view_of(f) != view_of(&p)) {
+            return;
+        }
+        if picks.len() >= 2 {
             picks.clear();
         }
         picks.push(p);
@@ -311,7 +314,7 @@ impl SheetPick<'_> {
     /// the dimension?
     pub fn dimension_takes_more(&self, kind: DimTool, c: [f64; 2], picks: &[Pick]) -> bool {
         match kind {
-            DimTool::Linear => picks.len() == 1 && self.smart_takes(c, &picks[0]),
+            DimTool::Linear => picks.len() == 1 && self.smart_takes(c),
             k if k.linear() => picks.len() < 2,
             _ => false,
         }

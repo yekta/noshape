@@ -4866,6 +4866,19 @@ fn picks(cx: &mut TestAppContext, d: &Entity<crate::feature_dialog::FeatureDialo
 
 const P: [Reference; 3] = [Reference::Plane(DatumPlane::Top), Reference::Plane(DatumPlane::Front), Reference::Plane(DatumPlane::Right)];
 
+/// Live sw405-thin-mid: New clicked while New is selected sets nothing, so Mid plane later still turns the Sweep Add;
+/// Add clicked is the user's.
+#[gpui::test]
+fn a_click_on_the_selected_tab_leaves_it_to_the_heuristics(cx: &mut TestAppContext) {
+    let (_, view) = part_studio(cx, "tab-reclick");
+    let d = dialog_of(cx, &view, "sweep", |_| {});
+    let set = |cx: &mut TestAppContext, op: &str| {
+        cx.update(|cx| d.update(cx, |d, cx| d.set_value("operationType", noshape_model::params::ParamValue::Enum(op.into()), cx)));
+        cx.update(|cx| d.read(cx).user_set.contains("operationType"))
+    };
+    assert_eq!((set(cx, "NEW"), set(cx, "ADD")), (false, true));
+}
+
 /// Auto-advance (user 10-31; live behaviours "psui (2026-10-31, PRIORITY) selection-field auto-advance", request
 /// 1650): Mate connector's Origin entity (≤1) passes the focus over Realign, Move and Owner entity to Select owner
 /// entity, filled already (rule 3); that one, full, replaces and moves on to Attach to; the last field keeps the

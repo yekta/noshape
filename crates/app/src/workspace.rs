@@ -2026,12 +2026,14 @@ impl Workspace {
                         };
                         // The active Drawing: Change to version… (live tab menu, after
                         // Copy to clipboard; not on an inactive Drawing tab): point
-                        // every view at a version of the document. Not while it has
-                        // only its Start and no link to another document's version (live REQUESTS studios 17:02 (e),
-                        // drw-export-formats; workflow 40 step 59 on doc-linked: no version of its own, an instance of
-                        // another document's V1).
+                        // every view at a version of the document. Shown once the drawing references a studio (a
+                        // view), with only the document's Start too (live tm446-tab-menu-empty-then-view, 12-07: none
+                        // on an empty drawing, there after its first view), or with a version / a link to another
+                        // document's version.
                         let session = &view.read(cx).doc.read(cx).session;
-                        let versioned = session.store.list_versions().is_ok_and(|v| !v.is_empty())
+                        let referenced = matches!(session.doc.tab(id).map(|t| &t.content), Some(TabContent::Drawing(dr)) if dr.sheets.iter().any(|s| !s.views.is_empty()));
+                        let versioned = referenced
+                            || session.store.list_versions().is_ok_and(|v| !v.is_empty())
                             || !noshape_ops::workspace_update::version_refs(&session.doc).is_empty();
                         let menu = if kind == "drawing" && active && versioned {
                             let v12 = view.clone();

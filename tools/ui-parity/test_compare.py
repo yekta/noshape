@@ -208,3 +208,15 @@ assert run.steps_after_split({"start": {}}, split_steps) == {"step 2", "step 3"}
 sa, sb = {"selection": {"count": 1, "items": [{"kind": "BODY", "owner": "Part 2"}]}}, {"selection": {"count": 1, "items": [{"kind": "BODY", "owner": "Part 1"}]}}
 run.unowned_selection(sa, sb)
 assert sa == sb and sa["selection"]["items"][0] == {"kind": "BODY", "owner": None}
+
+# A drawing tab's Change to version… on a drawing with views: dropped from ours only in takes before live showed it there.
+_a = {"list": {"rows": ["Copy to clipboard", "Select as document thumbnail"], "highlighted": None}}
+_b = {"list": {"rows": ["Copy to clipboard", "Change to version…", "Select as document thumbnail"], "highlighted": 2}}
+assert run.old_drawing_menu_without_change_to_version(_a, _b, "2026-11-27T10:18")["list"] == {"rows": _a["list"]["rows"], "highlighted": 1}
+assert run.old_drawing_menu_without_change_to_version(_a, _b, "2026-12-07T04:35") is _b
+
+# A tab live's lane document already had gets " (2)", and so does Export…'s file name taken from it (dr441-export-dxf).
+_st = lambda tab: {"drawing": {"tab": tab}, "dialog": {"fields": [{"label": "File name", "kind": "input", "value": tab}]}}
+_l = {"steps": [{"step": 1, "do": {"do": "wait"}, "state": _st("Part 1 Drawing 1 (2)")}]}
+assert run.compare(_l, {"steps": [{"step": 1, "state": _st("Part 1 Drawing 1")}]})[2] is None
+assert run.compare(_l, {"steps": [{"step": 1, "state": _st("Part 1 Drawing 2")}]})[2] is not None

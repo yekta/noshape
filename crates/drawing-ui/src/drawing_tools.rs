@@ -60,7 +60,6 @@ impl DrawingEditor {
         self.datum_on = None;
         self.datum_at = None;
         self.datum_edge = None;
-        self.insert_continuation = false;
         self.sketch_dim_pick = None;
         // Choosing a tool keeps the palette's changes (like a click away).
         if self.palette.is_some() {
@@ -457,7 +456,15 @@ impl DrawingEditor {
             return;
         }
         let sel = std::mem::take(&mut self.selection);
-        self.edit_sheet("Delete", cx, |s| dt::delete_selection(s, &sel));
+        let si = self.sheet;
+        self.edit("Delete", cx, |d| {
+            for v in dt::deleted_views(&sel) {
+                views::free_projected_children(d, si, v);
+            }
+            if let Some(s) = d.sheets.get_mut(si) {
+                dt::delete_selection(s, &sel);
+            }
+        });
     }
 
     /// Prompt shown in the status bar for the active tool.
@@ -716,10 +723,16 @@ impl DrawingEditor {
             pk.cursor = at;
         }
         let mut v = pk.pending_view(&self.view_options())?;
-        // Insert view's continuation places along the parent's axes only: a diagonal click places nothing (qa
-        // session-1118; a P-started projected view does go isometric, live2 place-1118).
-        if self.insert_continuation && matches!(v.kind, ViewKind::Projected { direction: Some(d), .. } if d[0] != 0.0 && d[1] != 0.0) {
-            return None;
+        // Projections chain from the view just placed (live behaviours "the parent becomes the view just placed"); from a
+        // projected parent nothing goes diagonal or back toward its own parent, and nothing from an isometric (live
+        // dr441-insert-above-below, -diagonal, drw-insert-view-projected-two).
+        if let ViewKind::Projected { parent, direction: Some(d) } = &v.kind
+            && let Some(ViewKind::Projected { direction: Some(pd), .. }) = self.current_sheet().view(*parent).map(|x| &x.kind)
+        {
+            let diagonal = |d: &[f64; 2]| d[0] != 0.0 && d[1] != 0.0;
+            if diagonal(pd) || diagonal(d) || d[0] * pd[0] + d[1] * pd[1] < 0.0 {
+                return None;
+            }
         }
         // An assembly's view: no automatic centermarks / centerlines (live: they're the parts' defaults).
         if let ViewKind::Base { source, .. } = &v.kind
@@ -1126,7 +1139,6 @@ impl DrawingEditor {
                     self.tool = Tool::Projected { parent: Some(id) };
                     self.selection.clear();
                     self.projection_parent_lit = true;
-                    self.insert_continuation = true;
                 }
             }
             Tool::Projected { parent: None } => {
@@ -1149,7 +1161,11 @@ impl DrawingEditor {
                         v.cut_from_section = true;
                     }
                     let name = if matches!(self.tool, Tool::Auxiliary { .. }) { "Auxiliary view" } else { "Projected view" };
+                    let placed = v.id;
                     self.edit_sheet(name, cx, |s| s.views.push(v));
+                    if matches!(self.tool, Tool::Projected { .. }) {
+                        self.tool = Tool::Projected { parent: Some(placed) };
+                    }
                     // A newly placed view is not selected, and the parent no longer lit (live 2068).
                     self.selection.clear();
                     self.projection_parent_lit = false;
@@ -2851,7 +2867,7 @@ impl DrawingEditor {
             MenuEntry::item("Zoom to fit", |t, _, cx| t.zoom_to_fit(cx)),
             MenuEntry::item("Delete", move |t, _, cx| {
                 t.selection.clear();
-                t.edit_sheet("Delete view", cx, |s| s.remove_view(id));
+                t.delete_view(id, cx);
             }),
         ]);
         out

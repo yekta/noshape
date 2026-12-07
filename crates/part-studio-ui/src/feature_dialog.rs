@@ -721,7 +721,10 @@ impl FeatureDialog {
     }
 
     pub fn set_value(&mut self, path: &str, v: ParamValue, cx: &mut Context<Self>) {
-        self.user_set.insert(path.to_string());
+        // A click on the tab already selected sets nothing: the heuristics may still change it (live sw405-thin-mid).
+        if !(matches!(v, ParamValue::Enum(_)) && self.get_value(path) == Some(&v)) {
+            self.user_set.insert(path.to_string());
+        }
         // Live (behaviours "psui (2026-10-27, P1) DIALOG-OK-STATE" rule 2): any edit makes the dialog dirty, a tab
         // click or a ticked box too (LOFT-PROFILES-PINK: ✓ stayed pale).
         self.dirty = true;
@@ -5173,7 +5176,11 @@ impl Render for FeatureDialog {
         // by the feature type in brackets.
         let tip_name = if name == self.feature.name { crate::part_studio::typed_name(&self.feature) } else { format!("{name} [{}]", self.ty.name) };
         // The sketch's red title has no tooltip: the bubble asks for a plane.
-        let error_tip: Option<String> = status.as_ref().filter(|_| invalid && !sketch).map(|s| format!("{tip_name} did not regenerate properly: {}", s.1));
+        // A warning's title tip is just its name; the row carries the message (live sw405-thin-top).
+        let title_tip: Option<String> = status.as_ref().filter(|_| invalid && !sketch).map(|s| match s.0 {
+            FeatureStatus::Error => format!("{tip_name} did not regenerate properly: {}", s.1),
+            _ => tip_name.clone(),
+        });
         let ref_panel = self.render_reference_panel(window, cx);
         v_flex()
             .id("feature-dialog")
@@ -5278,7 +5285,7 @@ impl Render for FeatureDialog {
                                 Some((st, _)) => d.child(div().debug_selector(|| "dialog-title-edit".into()).child(Input::new(st).small())),
                                 None => d.child(crate::ui::user_text(name)),
                             })
-                            .when_some(error_tip, crate::ui::with_dialog_title_tooltip)
+                            .when_some(title_tip, crate::ui::with_dialog_title_tooltip)
                             // Live (behaviours 2388): the title isn't editable; features are renamed in the list.
                     )
                     // Live (psb 10-21 g): a dialog in configure mode has only ✕.

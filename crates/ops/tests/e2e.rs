@@ -2405,6 +2405,28 @@ fn new_drawing_goes_out_of_date() {
     assert_eq!(e.message, "no view 99 on Sheet1; its views: 1, 2, 3, 4", "{}", e.to_json());
 }
 
+/// Deleting a parent view keeps its projected views as base views of their own
+/// orientation, where they were and as they looked (live dr441-view-delete-parent: no dialog).
+#[test]
+fn deleting_a_parent_view_frees_its_projected_views() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing-free-children.noshape");
+    let d = call(&mut ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3", "suggested_views": true }));
+    let tab = d["drawing"].as_str().unwrap().to_string();
+    let before = call(&mut ctx, "drawing_get", json!({ "drawing": tab }))["views"].as_array().cloned().unwrap();
+    assert!(before.iter().any(|v| v["kind"] == "projected" && v["parent"] == 1), "{before:?}");
+    call(&mut ctx, "drawing_delete", json!({ "drawing": tab, "views": [1] }));
+    let after = call(&mut ctx, "drawing_get", json!({ "drawing": tab }))["views"].as_array().cloned().unwrap();
+    assert_eq!(after.len(), before.len() - 1, "only the parent goes");
+    for v in &after {
+        let old = before.iter().find(|o| o["id"] == v["id"]).unwrap();
+        assert_eq!((v["kind"].as_str(), v.get("parent")), (Some("base"), None), "{v}");
+        assert_eq!((&v["position"], &v["scale"]), (&old["position"], &old["scale"]), "view {} stays", v["id"]);
+        let b = |x: &Value| ["min", "max"].map(|k| [num(&x["bounds"][k][0]), num(&x["bounds"][k][1])]).concat();
+        assert!(b(v).iter().zip(b(old)).all(|(a, o)| (a - o).abs() < 1e-6), "view {} looks the same: {v}", v["id"]);
+    }
+}
+
 /// The Feature Studio's ⋯ Format Studio, its Import panel and Monitor ▾ ›
 /// Profile (featurestudio_format / _import / _profile).
 #[test]

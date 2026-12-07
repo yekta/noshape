@@ -3398,6 +3398,9 @@ fn delete(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if sel.is_empty() {
         return Err(OpError::invalid("nothing to delete: give views, annotations, tables, images, hatches, sketch_entities or breaks"));
     }
+    for v in dt::deleted_views(&sel) {
+        noshape_model::drawing::views::free_projected_children(&mut t.d, t.sheet, v);
+    }
     dt::delete_selection(&mut t.d.sheets[t.sheet], &sel);
     let n = sel.len() as u64;
     done(od, t, "Delete", "deleted", n)

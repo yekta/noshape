@@ -2702,6 +2702,10 @@ impl PartStudioView {
         let sketch = self.display.sketches.iter().find(|s| s.feature == id);
         let refs: Vec<Reference> = if filter.intersects(QueryFilter::FEATURE) {
             vec![Reference::Feature(id)]
+        } else if sketch.is_some() && filter.intersects(QueryFilter::SKETCH_REGION) && filter.intersects(QueryFilter::EDGE) && filter.intersects(QueryFilter::SKETCH_EDGE) && !filter.intersects(QueryFilter::SKETCH_POINT) {
+            // A field of any edges takes a sketch row as its curves, regions or not (live sw405-thin-region: Sweep's
+            // thin wall reads "Edges of Sketch 1").
+            vec![Reference::Sketch(id)]
         } else if let Some(sk) = sketch.filter(|_| filter.intersects(QueryFilter::SKETCH_REGION)) {
             dialog.update(cx, |d, _| {
                 d.whole_sketches.insert(id);

@@ -46,7 +46,7 @@ impl DrawingEditor {
         out.push(MenuEntry::item("Zoom to fit", |t, _, cx| t.zoom_to_fit(cx)));
         out.push(MenuEntry::item("Delete", move |t, _, cx| {
             t.selection.clear();
-            t.edit_sheet("Delete view", cx, |s| s.remove_view(id));
+            t.delete_view(id, cx);
         }));
         out
     }
@@ -428,7 +428,7 @@ impl DrawingEditor {
         out.push(MenuEntry::item("Zoom to fit", |t, _, cx| t.zoom_to_fit(cx)));
         out.push(MenuEntry::item("Delete", move |t, _, cx| {
             t.selection.clear();
-            t.edit_sheet("Delete view", cx, |s| s.remove_view(id));
+            t.delete_view(id, cx);
         }));
         out
     }

@@ -1035,7 +1035,9 @@ fn rows() -> Vec<Row> {
                 let d = v.edit.as_ref().expect("the Extrude dialog").dialog.clone();
                 d.update(cx, |d, cx| {
                     d.set_value("entities", noshape_model::ParamValue::Query(vec![region]), cx);
+                    // Picked as the user's (the default New clicked again sets nothing).
                     d.set_value("operationType", noshape_model::ParamValue::Enum("NEW".into()), cx);
+                    d.user_set.insert("operationType".into());
                 });
             }))
             .unwrap();

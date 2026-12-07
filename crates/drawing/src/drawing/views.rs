@@ -1004,6 +1004,36 @@ pub fn standard_orientation(drawing: &Drawing, sheet: &Sheet, id: ViewId) -> Opt
         .find(|o| orientation_frame(*o).dir.normalize().dot(dir) > 1.0 - 1e-9)
 }
 
+/// Deleting `id` keeps its projected children: each becomes a base view showing what it showed, named by its own
+/// orientation (live dr441-view-delete-parent: Top and Right turn base, the Isometric isometric, no dialog).
+pub fn free_projected_children(drawing: &mut Drawing, si: usize, id: ViewId) {
+    let Some(sheet) = drawing.sheets.get(si) else { return };
+    let freed: Vec<_> = sheet
+        .views
+        .iter()
+        .filter(|v| matches!(v.kind, ViewKind::Projected { parent, .. } if parent == id))
+        .filter_map(|v| {
+            let frame = view_frame(drawing, sheet, v.id)?;
+            let (key, part) = view_source(sheet, v.id)?;
+            let orientation = standard_orientation(drawing, sheet, v.id).unwrap_or(ViewOrientation::Isometric);
+            let own = orientation_frame(orientation);
+            let custom = (own.dir.distance(frame.dir) > 1e-9 || own.up.distance(frame.up) > 1e-9).then(|| [frame.dir.to_array(), frame.up.to_array()]);
+            let kind = ViewKind::Base { source: key.tab, config: key.config, orientation, part };
+            Some((v.id, kind, key.explode, custom, view_scale(sheet, v.id), view_rotation(sheet, v.id)))
+        })
+        .collect();
+    let sheet = &mut drawing.sheets[si];
+    for (vid, kind, explode, custom, scale, rotation) in freed {
+        if let Some(v) = sheet.view_mut(vid) {
+            v.kind = kind;
+            v.explode = explode;
+            v.custom_frame = custom;
+            v.scale = Some(scale);
+            v.rotation = rotation;
+        }
+    }
+}
+
 /// [`reoriented_base`]'s answer: the base view, the orientation naming it and its frame (viewing direction, up), None
 /// when it is that orientation's own.
 pub struct Reoriented {

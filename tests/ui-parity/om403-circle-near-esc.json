@@ -272,5 +272,11 @@
    "do": "shot",
    "name": "after"
   }
+ ],
+ "live_defects": [
+  {
+   "from_step": 31,
+   "why": "Live creates no circle when its centre is on or within snap reach of a line's midpoint (no preview, no message; live batch 399-404, 12-06; om403-circle-line-later: 15 mm from the midpoint it is created). A failure we can do the work for, not copied (AGENTS.md parity rule, DECISIONS 11-07): ours creates the circle."
+  }
  ]
 }

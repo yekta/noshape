@@ -1286,6 +1286,15 @@ impl SheetPick<'_> {
     }
 }
 
+/// The views a Delete of `sel` removes (a label's, an indicator's or a cutting line's is its view's: live u-944).
+pub fn deleted_views(sel: &[super::Sel]) -> Vec<ViewId> {
+    use super::Sel;
+    sel.iter().filter_map(|x| match x {
+        Sel::View(v) | Sel::ViewLabel(v) | Sel::AuxIndicator(v) | Sel::CutLine(v) => Some(*v),
+        _ => None,
+    }).collect()
+}
+
 /// Delete: the selected views (with their labels and indicators),
 /// annotations (callouts grouped with them; a datum from the model is only
 /// hidden), tables, sketch entities, hatches, images, view breaks and

@@ -341,6 +341,44 @@ fn placing_a_dimension_shows_the_alignment_line_without_snapping(cx: &mut TestAp
     }
 }
 
+/// Live dr441-dim-two-views: with an edge of one view picked, a click on an edge of another view is not taken (the pick
+/// stays alone, nothing placed); the next click on the sheet places the first edge's length.
+#[gpui::test]
+fn the_dimension_tool_ignores_a_second_pick_in_another_view(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::{DimTool, Pick, Tool};
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-dim-two-views");
+    real_sheet(cx, window, &editor);
+    let (mids, empty) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let pls = e.built.as_ref().expect("built").placements.clone();
+        let len = |p: &[[f64; 2]]| (p[1][0] - p[0][0]).hypot(p[1][1] - p[0][1]);
+        let mids: Vec<[f64; 2]> = pls.iter().take(2).map(|pl| {
+            let g = e.geoms.get(&pl.id).cloned().expect("geometry");
+            let edge = g.edges.iter().filter(|x| x.visible && x.points.len() == 2).max_by(|a, b| len(&a.points).total_cmp(&len(&b.points))).expect("a straight edge");
+            let (p, q) = (pl.to_sheet(edge.points[0]), pl.to_sheet(edge.points[1]));
+            [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0]
+        }).collect();
+        let free = |c: [f64; 2]| pls.iter().all(|pl| c[0] < pl.min[0] - 10.0 || c[0] > pl.max[0] + 10.0 || c[1] < pl.min[1] - 10.0 || c[1] > pl.max[1] + 10.0);
+        let empty = (1..20).flat_map(|i| (1..14).map(move |j| [i as f64 * 20.0, j as f64 * 20.0])).find(|c| free(*c)).expect("an empty spot");
+        (mids, empty)
+    });
+    let state = |cx: &mut TestAppContext| cx.update(|cx| {
+        let e = editor.read(cx);
+        let picks = match &e.tool { Tool::Dimension { picks, .. } => picks.iter().map(|p| matches!(p, Pick::Line { .. })).collect::<Vec<_>>(), _ => vec![] };
+        (picks, e.drawing_sheet().annotations.iter().filter(|a| a.kind.is_dimension()).count())
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Dimension { kind: DimTool::Linear, picks: vec![] }, cx)));
+    draw(cx, window);
+    let (_, n) = state(cx);
+    click_at(cx, window, &editor, mids[0], Modifiers::default());
+    assert_eq!(state(cx), (vec![true], n), "the first view's edge picked");
+    click_at(cx, window, &editor, mids[1], Modifiers::default());
+    assert_eq!(state(cx), (vec![true], n), "the other view's edge is not taken");
+    click_at(cx, window, &editor, empty, Modifiers::default());
+    assert_eq!(state(cx).1, n + 1, "the sheet click places the dimension");
+}
+
 /// Live fc-1121 (3): a double-click on a note opens its editor with the caret at the click, the nearest character
 /// boundary ("N|OTE A" for a click in the O), not at the end.
 #[gpui::test]
@@ -2537,10 +2575,11 @@ fn a_lost_diameters_dot_sits_at_the_circles_centre(cx: &mut TestAppContext) {
     });
 }
 
-/// qa session-1118: Insert view's continuation (Projected view with the new view its parent) places along the parent's
-/// axes only: a diagonal click places nothing, where a P-started projected view goes isometric (live2 place-1118).
+/// Live dr441-insert-diagonal, -insert-above-below, drw-insert-view-projected-two: Insert view's continuation goes
+/// isometric on a diagonal as P does; the view placed becomes the parent, and from it a click back past its own parent
+/// or diagonal places nothing.
 #[gpui::test]
-fn insert_views_continuation_places_no_diagonal_view(cx: &mut TestAppContext) {
+fn insert_views_continuation_chains_from_the_view_placed(cx: &mut TestAppContext) {
     SUGGESTED.set(false);
     let (window, editor) = drawing(cx, "feel-insert-continuation");
     let studio = cx.update(|cx| editor.read(cx).doc.read(cx).session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::PartStudio(_))).map(|t| t.id).expect("the Part Studio"));
@@ -2566,8 +2605,14 @@ fn insert_views_continuation_places_no_diagonal_view(cx: &mut TestAppContext) {
         cx.update(|cx| editor.read(cx).pending_view().is_some())
     };
     assert!(cx.update(|cx| matches!(editor.read(cx).tool, Tool::Projected { parent: Some(_) })), "the continuation");
+    assert!(pending(cx, [base[0] + 150.0, base[1] - 95.0]), "a diagonal: the isometric view");
     assert!(pending(cx, [base[0], base[1] - 90.0]), "below: a projected view");
-    assert!(!pending(cx, [base[0] + 150.0, base[1] - 95.0]), "a diagonal: nothing");
+    click_sheet(cx, window, &editor, [base[0], base[1] - 90.0]);
+    let placed = cx.update(|cx| editor.read(cx).drawing_sheet().views.last().map(|v| v.id));
+    assert_eq!(cx.update(|cx| editor.read(cx).drawing_sheet().views.len()), 2, "the projected view placed");
+    assert!(cx.update(|cx| matches!(editor.read(cx).tool, Tool::Projected { parent } if parent == placed)), "it is the parent now");
+    assert!(!pending(cx, [base[0], base[1] + 90.0]), "back past the base: nothing");
+    assert!(!pending(cx, [base[0] + 120.0, base[1] - 170.0]), "a diagonal from it: nothing");
     // The same with P: isometric past 22.5°.
     real_sheet(cx, window, &editor);
     cx.update(|cx| editor.update(cx, |e, cx| {

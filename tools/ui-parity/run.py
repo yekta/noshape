@@ -55,6 +55,7 @@ def remembered_settings(seed):
 
 
 # ops/src/export.rs's lists, by index (OPTIONS, UNITS, RESOLUTIONS, STEP_PREPROCESSING and the formats' versions).
+INSERT_VIEW_OPTIONS = {"Top", "Left", "Right", "Front", "Back", "Bottom", "Isometric", "None", "Absolute", "Ratio to studio", "Ratio to part", "Auto"}
 EXPORT_OPTIONS = ["Download", "Download and store file in a new tab", "Store file in a new tab"]
 EXPORT_UNITS = ["Centimeter", "Foot", "Inch", "Meter", "Millimeter", "Yard"]
 EXPORT_RESOLUTIONS = ["Coarse", "Medium", "Fine", "Custom"]
@@ -749,6 +750,31 @@ def without_free_plan_rows(state):
             kept = [i for i, r in enumerate(rows) if r not in FREE_PLAN_ROWS]
             lst["disabled"] = [kept.index(i) for i in lst["disabled"] if i in kept]
     return state
+
+# A drawing tab's Change to version… needed a version (or another document's) until live's November release; since
+# (by 12-07, tm446-tab-menu-empty-then-view) it shows once the drawing references a studio, with only Start. Older
+# takes on a drawing with views that lack it don't hold our row against us.
+CHANGE_TO_VERSION_ON_VIEWS_SINCE = "2026-11-28T00:00"
+
+
+def old_drawing_menu_without_change_to_version(a, b, recorded):
+    """Ours without Change to version… where live's take predates its showing on any drawing with views and lacks it."""
+    la, lb = (a or {}).get("list"), (b or {}).get("list")
+    if str(recorded or "9") >= CHANGE_TO_VERSION_ON_VIEWS_SINCE or not isinstance(la, dict) or not isinstance(lb, dict):
+        return b
+    row = "Change to version\u2026"
+    rows = lb.get("rows")
+    if not isinstance(rows, list) or row not in rows or row in (la.get("rows") or []):
+        return b
+    kept = [r for r in rows if r != row]
+    hl = lb.get("highlighted")
+    hl_row = rows[hl] if isinstance(hl, int) and 0 <= hl < len(rows) else None
+    nl = dict(lb, rows=kept, highlighted=kept_index(rows, hl, {row}, kept, hl_row) if hl is not None else None)
+    if isinstance(lb.get("disabled"), list):
+        idx = [i for i, r in enumerate(rows) if r != row]
+        nl["disabled"] = [idx.index(i) for i in lb["disabled"] if i in idx]
+    return dict(b, list=nl)
+
 
 LIVE_TRANSIENT_ROWS = {"Create table"}
 # Rows of live's Professional plan (the research account since 2026-11-14): ours always has them (offline, no plan);
@@ -1973,6 +1999,20 @@ def old_reader_measure_panel(a, b):
     return b
 
 
+def old_reader_insert_view(live, ours):
+    """Insert view's orientation and simplification options: live's recorder listed them until 11-15 and reads the
+    selects as fields since (live dr441-insert-diagonal, drw-insert-view-back): ours drops them (and the source, its
+    `options` too) where live's doesn't list them."""
+    ld, od = (live or {}).get("dialog"), (ours or {}).get("dialog")
+    if not (isinstance(ld, dict) and isinstance(od, dict) and ld.get("title") == od.get("title") == "Insert view"):
+        return ours
+    if any(t in INSERT_VIEW_OPTIONS for t in ld.get("text") or []):
+        return ours
+    marked = set(od.pop("options", None) or [])
+    od["text"] = [t for i, t in enumerate(od.get("text") or []) if i not in marked and t not in INSERT_VIEW_OPTIONS]
+    return ours
+
+
 def insert_panel(state):
     d = (state or {}).get("dialog")
     if isinstance(d, dict) and d.get("kind") == "panel" and d.get("title") == "Insert parts and assemblies":
@@ -2220,7 +2260,7 @@ def compare(live, ours, whole_document=True):
         on = do.get("on") if isinstance(do.get("on"), dict) else {}
         if do.get("do") in ("click", "rclick"):
             clicked = on.get("view") if isinstance(on.get("view"), str) else None
-        elif do.get("do") not in ("wait", "key", "type"):
+        elif do.get("do") not in ("wait", "key", "type", "shot"):
             clicked = None
         if clicked:
             frame_late[f"step {s.get('step')}"] = clicked
@@ -2274,6 +2314,8 @@ def compare(live, ours, whole_document=True):
         b = old_reader_variables(a, b)
         b = assembly_read_as_part_studio(a, b)
         b = old_reader_measure_panel(a, b)
+        b = old_reader_insert_view(a, b)
+        b = old_drawing_menu_without_change_to_version(a, b, live.get("recorded"))
         b = clicked_caret(a, b, step)
         a = unknown_picks(a, b)
         a, b = camera_compared(a), camera_compared(b)
@@ -2516,6 +2558,11 @@ def compare(live, ours, whole_document=True):
                     for x in dr["annotations"]:
                         if isinstance(x, dict) and isinstance(x.get("text"), str):
                             x["text"] = re.sub(re.escape(dr["tab"]), lambda t: t.group(0)[:len(m.group(1))], x["text"], flags=re.IGNORECASE)
+                # So does a dialog's file name taken from it (Export…'s "Part 1 Drawing 1 (2)", live dr441-export-dxf).
+                dlg = side.get("dialog")
+                for fld in (dlg.get("fields") or []) if m and isinstance(dlg, dict) else []:
+                    if isinstance(fld, dict) and fld.get("value") == dr["tab"]:
+                        fld["value"] = m.group(1)
                 dr["tab"] = re.sub(r" \(\d+\)$", "", dr["tab"])
         # A view's menu names its source as the dialogs do ("Insert custom table of start block Copy 1 ...", "Switch to
         # start block Copy 1": live2 drw-view-align-horizontally).
