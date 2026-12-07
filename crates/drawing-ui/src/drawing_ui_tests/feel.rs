@@ -3718,6 +3718,27 @@ fn a_max_min_pick_on_an_arc_lights_only_the_arc(cx: &mut TestAppContext) {
     assert_eq!(s, json!([{ "kind": "EDGE", "owner": "Front" }]), "the arc and the side's 6 mm edge");
 }
 
+/// Live dr454-balloon-after-bom s7-s11: a table just placed stays selected through Esc, and the next tool lets it go.
+#[gpui::test]
+fn a_just_placed_table_is_let_go_by_the_next_tool(cx: &mut TestAppContext) {
+    START.set(Some("block-drawing-table"));
+    SETUP.set(Some(|ctx, d| {
+        call(ctx, "drawing_custom_table", json!({ "drawing": d, "table": "Part faces", "position": [150, 150] }));
+    }));
+    let (window, editor) = drawing(cx, "feel-placed-table-tool");
+    real_sheet(cx, window, &editor);
+    let id = cx.update(|cx| editor.read(cx).current_sheet().tables.first().map(|t| t.id)).expect("the table");
+    let got = cx.update(|cx| editor.update(cx, |e, cx| {
+        e.selection = vec![Sel::Table(id)];
+        e.placed_table = Some(id);
+        e.cancel(cx);
+        let kept = e.selection.clone();
+        e.set_tool(Tool::Balloon { anchor: None }, cx);
+        (kept, e.selection.clone(), e.placed_table)
+    }));
+    assert_eq!(got, (vec![Sel::Table(id)], vec![], None), "(after Esc, after Callout, placed)");
+}
+
 /// Live drw-custom-table-properties s8-s13: the Part faces table placed at (150, 150) over Top's right edge reads EDGE
 /// Top while selected: just placed, after a right-click, while its Custom table properties dialog is open, after Esc.
 #[gpui::test]

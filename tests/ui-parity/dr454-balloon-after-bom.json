@@ -4,6 +4,7 @@
  "area": "drawing",
  "source": "live batch 454 (lead 12-07: drawings part 3)",
  "start": "pin-block-asm-drawing",
+ "live_defects": [{"steps": [[24, 24]], "keys": ["dialog", "dialogs", "drawing.tool"], "why": "Live's Callout tool ends during the recorder's 98 s of probes after the last shot (the take's own note: the tool stays until a check mark; after the first shot of dr454-balloon-after-bom, 29 s, it stayed); Escape ends it on both sides at the next step"}],
  "steps": [
   {
    "do": "wait",

@@ -1777,12 +1777,13 @@ impl Env<'_> {
     /// callout_balloon, drawing.md A24), with the properties of its part
     /// `body` (`{part.*}`), its BOM row (`{bom.*}`) and cut list row
     /// (`{cut.*}`) filled in; "----" when there is none. Item numbers come
-    /// from a BOM only: without a BOM row the item reads "----" and the
-    /// callout is drawn red, a cut list or not (live request 1647).
+    /// from a BOM table only: without one in the drawing, or without a BOM row, the item reads "----" and the
+    /// callout is drawn red, a cut list or not (live request 1647; live dr454-balloon-no-bom).
     fn callout_text(&self, a: &Annotation, body: Option<&crate::reference::BodyId>, text: &str) -> String {
         let src = a.kind.view().and_then(|v| views::view_source(self.sheet, v)).and_then(|(key, _)| self.sources.get(&key));
         let part = src.zip(body).and_then(|(s, b)| s.part(Some(b)));
-        let row = src.zip(body).and_then(|(s, b)| s.bom.iter().find(|r| r.bodies.contains(b)));
+        let bom_table = self.drawing.sheets.iter().flat_map(|s| &s.tables).any(|t| matches!(t.kind, TableKind::Bom { .. }));
+        let row = src.zip(body).filter(|_| bom_table).and_then(|(s, b)| s.bom.iter().find(|r| r.bodies.contains(b)));
         let cut = if text.contains("{cut.") { src.zip(body).and_then(|(s, b)| crate::regen::features::frames::cut_list(&s.context, None).into_iter().find(|r| r.bodies.contains(b))) } else { None };
         let t = text.trim();
         let text = if t.is_empty() || t == "#" { "{bom.item}" } else { text };

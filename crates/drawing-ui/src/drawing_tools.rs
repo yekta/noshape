@@ -55,6 +55,13 @@ impl DrawingEditor {
         if !matches!(tool, Tool::Select) {
             self.drop_view_props(cx);
         }
+        // A table just placed, kept selected through Esc, is let go by the next tool (live dr454-balloon-after-bom s11:
+        // the BOM table, then Callout, nothing read lit).
+        if !matches!(tool, Tool::Select)
+            && let Some(id) = self.placed_table.take()
+        {
+            self.selection.retain(|s| *s != Sel::Table(id));
+        }
         self.woken_points.clear();
         self.woken_plus.clear();
         self.datum_on = None;

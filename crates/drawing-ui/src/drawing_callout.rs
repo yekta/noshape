@@ -234,7 +234,14 @@ impl DrawingEditor {
         self.refresh_callout_values(cx);
         let d = self.callout_dlg.as_ref()?;
         // (The panel's texts in reading order for the ui-parity runner, as live's recorder reads them: live 2146.)
-        crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "drawing-panel", "title": "Callout", "text": ["Callout", "None", "Circle", "Diamond", "Double Circle", "Flag", "Hexagon", "Octagon", "Rectangle", "Split Circle", "Square Circle", "Triangle", "Underline", "Tight Fit", "1 Character", "2 Characters", "3 Characters", "4 Characters", "5 Characters"] }));
+        // (Its selects' options: read as fields by live's recorder since 11-17.3, live dr454-balloon-no-bom.)
+        crate::ui_script::note_dialog(|| {
+            let options = CalloutBorder::ALL.iter().map(|b| b.name()).chain(SIZES.iter().map(|s| s.1));
+            let lines = std::iter::once(("Callout".to_string(), false)).chain(options.map(|o| (o.to_string(), true))).collect();
+            let size = SIZES.iter().find(|s| s.0 == d.style.chars).map_or("2 Characters", |s| s.1);
+            let fields = serde_json::json!([{ "label": "Border shape", "kind": "select", "value": d.style.border.name() }, { "label": "Border size", "kind": "select", "value": size }]);
+            crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Callout", "fields": fields }), lines)
+        });
         let pal = p();
         let ink = gpui_kit::rgb(0x333333);
         let inputs = d.inputs.clone();

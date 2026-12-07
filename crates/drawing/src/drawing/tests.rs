@@ -3987,10 +3987,17 @@ fn callout_on_an_edge_shows_its_parts_bom_item() {
         callout.part = Some(row.bodies[0].clone());
     }
     drawing.sheets[0].annotations.push(Annotation { id: 1, kind, position: [200.0, 220.0], ..Default::default() });
-    let built = render_sheet(&drawing, 0, &sources, &ViewCache::new(), false).unwrap();
-    let pick = built.picks.iter().position(|p| *p == PickTarget::Annotation(1)).unwrap() as u32;
-    let t: Vec<&str> = built.geometry.texts.iter().filter(|t| t.pick == pick).map(|t| t.text.as_str()).collect();
-    assert_eq!(t, vec![row.item.to_string().as_str()]);
+    // The item comes from a BOM table: with none in the drawing it reads ---- (live dr454-balloon-no-bom).
+    let item = row.item.to_string();
+    for (table, want) in [(false, "----"), (true, item.as_str())] {
+        if table {
+            drawing.sheets[0].tables.push(Table::new(1, TableKind::Bom { view: ViewId(1), structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None }, [410.0, 287.0]));
+        }
+        let built = render_sheet(&drawing, 0, &sources, &ViewCache::new(), false).unwrap();
+        let pick = built.picks.iter().position(|p| *p == PickTarget::Annotation(1)).unwrap() as u32;
+        let t: Vec<&str> = built.geometry.texts.iter().filter(|t| t.pick == pick).map(|t| t.text.as_str()).collect();
+        assert_eq!(t, vec![want], "BOM table {table}");
+    }
 }
 
 /// A callout's Instance property (A23): the Reference designator of the
@@ -4187,11 +4194,12 @@ fn sheet_scale_stays_after_its_views_are_gone() {
 #[test]
 fn old_callout_on_an_edge_finds_its_part() {
     // qa5 D8 (pass 3): callouts made before the part was stored, on an edge
-    // with no reference, still show their part's BOM item.
+    // with no reference, still show their part's BOM item (the drawing's BOM table's).
     let (doc, _) = demo();
     let asm = assembly_tab(&doc);
     let mut drawing = Drawing::default();
     drawing.sheets[0].views.push(base_view(1, asm, ViewOrientation::Front, [120.0, 150.0]));
+    drawing.sheets[0].tables.push(Table::new(1, TableKind::Bom { view: ViewId(1), structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None }, [410.0, 287.0]));
     let sources = regenerate_sources(&doc, &drawing);
     let cache = ViewCache::new();
     let g = compute_view(&drawing, &drawing.sheets[0], ViewId(1), &sources, &cache, false);
