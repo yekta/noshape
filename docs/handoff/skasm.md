@@ -7,21 +7,25 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 20:42 RESUME HERE (newest; replaces the 19:58 block).
-  P0 FIRST (lead, user's agent via MCP; worktree skasm-si reset to branch agent/skasm-p0 on main; Mac warm dir):
-  probe test `probe_p0` at the END of crates/ops/tests/e2e.rs (TEMPORARY: remove before landing), run with
-  /root/tmp/skasm/mac-p0a.sh (outputs mac-p0a/b/c.out). Findings:
-  (1) sketch_fillet several corners in one call: NOT reproduced on a 40x30 corner_rectangle (all 4 arcs inside).
-      mac-p0c adds a triangle, an L (6 corners) and curve pairs (FILLETV0-2, FILLETPAIRS lines). If still not
-      reproduced: tell the lead exactly what ran.
-  (2) sketch_offset: REPRODUCED expression lost (Distance "6", expression null for "2 * 3 mm"). FIX in
-      ops/sketch_edit.rs offset(): the typed text goes into the open distance box (ed.dim_edit) via apply_dimension
-      (uncommitted). DOF: a single line offset reports 3 = right (live REST psb 10-24: copy ends free); dimensioning
-      both lengths gives 2 then 1, no over-define. mac-p0c probes rectangle / open chain / closed loop offsets (OFFV*).
-  (3) slot: live's slot is Ø20 at the pick, the pointer never sets the width (behaviours 7835); our op's description
-      said "then a point setting the width" (wrong). FIX in ops/sketch.rs: `width` option (top level and per shape)
-      typed into the slot's Ø dimension (slot_width()), description corrected (uncommitted).
-  Then: e2e tests that fail before / pass after (offset expression, slot width), land each from skasm-si, report shas.
+- 12-07 21:05 RESUME HERE (newest; replaces the 20:42 block).
+  P0 FIRST (lead, user's agent via MCP). Worktree skasm-si, branch agent/skasm-p0 (on main), UNCOMMITTED:
+  ops/sketch_edit.rs offset(): typed distance text goes into the open distance box (apply_dimension) = expression
+  kept (VERIFIED: e2e sketch_offset_keeps_its_distance_expression passes, "2 * 3 mm").
+  ops/sketch.rs: slot `width` option (top level + per shape; slot_width() types into the Ø dim), a pending slot is
+  committed after the clicks (one click works), description corrected (live: pointer never sets the width,
+  behaviours 7835). docs/AGENT_API.md regenerated (copied back from the Mac run, 3-line diff). The probe test is
+  REMOVED; new e2e tests at the end of crates/ops/tests/e2e.rs.
+  OPEN: e2e sketch_slot_width_sets_its_diameter FAILS: with width "2 * 5 mm" typed the sketch reports "fully
+  defined" (expected under defined: the centreline's length is free) and the line end moved to 40.00084. With the
+  default Ø20 (two clicks) probe b said under defined dof 1. So the slot's DOF / solve after the Ø edit is wrong:
+  likely the user's "over-defines when dimensioned". Investigate the slot's Offset{reference,curve,master_ref,..}
+  equations (sketch equations.rs ~325, offset_pairs) and the DOF analysis after apply_dimension. Then fix, rerun
+  /root/tmp/skasm/mac-p0d.sh (fix its first cargo line: one test name filter only), clippy, land from skasm-si.
+  Fillet (1): NOT reproduced (rectangle, triangle, L 6 corners, line loop, curve pairs: all arcs inside). Offset DOF:
+  true in every case (rect 2 then 1 then 0; open chain 4 = live's free ends); over-defines only on a redundant 2nd
+  parallel side dimension. Tell the lead exactly this with the probe inputs (mac-p0c.out).
+  ASM-453: asm453a replay: hud-commit-then-drag now passes the button, differs at s13 (drag rotation 0.449 vs 1.0,
+  the parked drag-solve family); fastened/slider-drag-after-ok match.
   QUEUED c53a37b1 from skasm-b454 (9 commits, folded 6762810f): B454/B455/B458 fixes, si451, fillet arrow
   (b00c6ffd44), drawing Delete (0e4ece36fa), Escape out of a red fillet clears the corner (345a84f91a). b458e and
   dr443h (5/5) replays confirm. DRW454-BALLOON (qa TICKETS) is fixed by a47862b195 in it: tick when it lands.
