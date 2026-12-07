@@ -2583,7 +2583,7 @@ fn a_click_through_the_preview_takes_the_plane_behind_unless_the_model_is_in_fro
 }
 
 /// Live bs208-reedit-swap s19: a reopened Boundary surface's U profile clicked again where its preview's edge lies
-/// over it unpicks it (U profiles Sketch 3's line alone).
+/// over it unpicks it (U profiles Sketch 3's line alone); s23: another edge refills it and V profiles takes over.
 #[gpui::test]
 fn a_held_sketch_line_under_the_preview_is_clicked_off(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -2618,6 +2618,11 @@ fn a_held_sketch_line_under_the_preview_is_clicked_off(cx: &mut TestAppContext) 
     draw(cx, window);
     click(cx, out);
     assert_eq!(profiles(cx), both[1..].to_vec());
+    // (s23: Extrude 1's edge picked into U profiles fills it again: V profiles active, the selection cleared.)
+    click(cx, glam::DVec3::new(0.02, 0.0, 0.01));
+    let n = profiles(cx).len();
+    let (active, selected) = cx.update(|cx| (view.read(cx).edit.as_ref().expect("the dialog").dialog.read(cx).active_query.clone(), view.read(cx).selection.len()));
+    assert_eq!((n, active.as_deref(), selected), (2, Some("vProfilesArray"), 0));
 }
 
 #[gpui::test]

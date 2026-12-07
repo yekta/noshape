@@ -1107,8 +1107,10 @@ impl FeatureDialog {
             }
             // Filled to its "MaxNumberOfPicks" (bsurf.fs: 2), the next field takes the selection (live2 11-15:
             // Boundary surface's second U pick makes V profiles active).
+            // A removal made in the graphics doesn't hold the refill back (live bs208-reedit-swap s23: a reopened
+            // Boundary surface's U profile clicked off, then another clicked on: V profiles active).
             let now = self.feature.params.array(spec.id).len();
-            if removed {
+            if removed && !self.keyboard_left {
                 self.advance_disarmed = Some(path.clone());
             }
             if added && spec.max_picks.is_some_and(|n| now >= n) && self.advance_disarmed.as_deref() != Some(path.as_str()) {
