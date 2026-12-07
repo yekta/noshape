@@ -13482,3 +13482,84 @@ fn render_image_draws_face_and_feature_appearances() {
     let dark = pixel(&mut ctx, "Assembly 1");
     assert!(dark.iter().all(|&c| c < 70), "the assembly draws the part's face appearance: {dark:?}");
 }
+
+/// User 12-07 (their agent, via MCP): an extrude of a region bounded by used (projected) edges kept the wrong region
+/// once the part they came from changed size. Live: a region is known by its bounding edges, whatever their length.
+#[test]
+fn an_extruded_region_of_used_edges_follows_them_when_the_part_grows() {
+    for (side, divider) in [("right", 10.0), ("left", 10.0), ("right", 30.0), ("left", 30.0)] {
+        let mut ctx = Ctx::new();
+        let sk = new_sketch(&mut ctx, &format!("use_regions_{side}_{divider}.noshape"), "plane:top");
+        let s = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+        let line = |v: f64, x: bool| created(&s, "line").into_iter().find(|l| (0..2).all(|i| (num(&l[["start", "end"][i]][usize::from(x)]) - v).abs() < 1e-9)).unwrap()["id"].clone();
+        let (bottom, left) = (line(0.0, true), line(0.0, false));
+        call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [left], "value": "20 mm" }));
+        let dim = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [bottom], "value": "40 mm" }))["dimension"].clone();
+        let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }));
+        let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].as_str().unwrap().to_string();
+        let s2 = call(&mut ctx, "sketch_create", json!({ "plane": top.clone() }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_use", json!({ "sketch": s2, "references": [top] }));
+        call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "line", "points": [[divider, 0], [divider, 20]] }));
+        let got = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }));
+        let regions = got["regions"].as_array().unwrap();
+        assert_eq!(regions.len(), 2, "{got}");
+        let pick = regions.iter().find(|r| (num(&r["center"][0]) < divider) == (side == "left")).unwrap()["id"].clone();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [pick], "depth": "5 mm", "operationType": "NEW" } }));
+        let ok = call(&mut ctx, "sketch_set_dimension", json!({ "sketch": sk, "dimension": dim, "value": "60 mm" }));
+        assert_eq!(ok["failed"], json!([]), "{ok}");
+        // The picked side stays the picked side: the right one reaches the grown edge, the left one stops at the line.
+        let parts = call(&mut ctx, "query_parts", json!({}));
+        let b = &parts["parts"][1]["bounding_box"];
+        let (lo, hi) = (num(&b["min"][0]), num(&b["max"][0]));
+        if side == "right" {
+            assert!((hi - 60.0).abs() < 1e-6 && lo > 1.0, "{side} at {divider}: {b}");
+        } else {
+            assert!(lo.abs() < 1e-6 && hi < 59.0, "{side} at {divider}: {b}");
+        }
+    }
+}
+
+/// A sketch on a face takes the face's edges (imprinting): a hole in it made bigger or moved upstream gives the
+/// sketch's regions and the extrude of one of them the new hole (they kept the old one: the sketch, solved the same,
+/// kept its last result).
+#[test]
+fn a_region_of_a_sketch_on_a_face_follows_the_faces_hole_changed_upstream() {
+    for change in ["diameter", "move"] {
+        let mut ctx = Ctx::new();
+        let sk = new_sketch(&mut ctx, &format!("imprint_hole_{change}.noshape"), "plane:top");
+        let s = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+        let line = |v: f64, x: bool| created(&s, "line").into_iter().find(|l| (0..2).all(|i| (num(&l[["start", "end"][i]][usize::from(x)]) - v).abs() < 1e-9)).unwrap()["id"].clone();
+        let (bottom, left) = (line(0.0, true), line(0.0, false));
+        call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [left], "value": "20 mm" }));
+        call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [bottom], "value": "40 mm" }));
+        let c = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[20, 10], [25, 10]] }));
+        let circle = created(&c, "circle")[0].clone();
+        let diameter = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "diameter", "entities": [circle["id"]], "label": [30, 15], "value": "10 mm" }))["dimension"].clone();
+        let x = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "horizontal_distance", "entities": [left, circle["center_point"]], "value": "20 mm" }))["dimension"].clone();
+        let plate = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().iter().max_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap()["id"].clone();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [plate], "depth": "10 mm" } }));
+        let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].as_str().unwrap().to_string();
+        let s2 = call(&mut ctx, "sketch_create", json!({ "plane": top.clone() }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_use", json!({ "sketch": s2, "references": [top] }));
+        call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "line", "points": [[20, 0], [20, 20]] }));
+        // The plate's piece right of the line, around half the hole.
+        let regions = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }))["regions"].as_array().unwrap().clone();
+        let right = regions.iter().filter(|r| num(&r["center"][0]) > 20.0).max_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap().clone();
+        assert!((num(&right["area"]) - (400.0 - 12.5 * std::f64::consts::PI)).abs() < 1e-3, "{right}");
+        let e2 = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [right["id"]], "depth": "5 mm", "operationType": "NEW" } }))["feature"].as_str().unwrap().to_string();
+        let ok = match change {
+            "diameter" => call(&mut ctx, "sketch_set_dimension", json!({ "sketch": sk, "dimension": diameter, "value": "14 mm" })),
+            _ => call(&mut ctx, "sketch_set_dimension", json!({ "sketch": sk, "dimension": x, "value": "26 mm" })),
+        };
+        assert_eq!(ok["failed"], json!([]), "{ok}");
+        // Ø 14: half of it cut from the piece; moved to x 26 (r 5, right of the line): all of it.
+        let want = if change == "diameter" { 400.0 - 24.5 * std::f64::consts::PI } else { 400.0 - 25.0 * std::f64::consts::PI };
+        let regions = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }))["regions"].as_array().unwrap().clone();
+        let right = regions.iter().filter(|r| num(&r["center"][0]) > 20.0).max_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap().clone();
+        assert!((num(&right["area"]) - want).abs() < 1e-3, "{change}: {right}");
+        let parts = call(&mut ctx, "query_parts", json!({}));
+        let part = parts["parts"].as_array().unwrap().iter().find(|p| p["id"].as_str().is_some_and(|i| i.contains(&e2))).unwrap_or_else(|| panic!("{parts}")).clone();
+        assert!((num(&part["volume"]) / 5.0 - want).abs() < 1e-3, "{change}: {part}");
+    }
+}

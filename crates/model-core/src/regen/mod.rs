@@ -280,8 +280,12 @@ fn reused(e: &CacheEntry, input: &Context) -> Result<Context, String> {
 
 /// Two solved sketches the same: their definition, plane, solve report, labels and images (what the rest of their
 /// result is computed from).
+/// (Its regions too: a sketch on a face imprints the face's edges, which move with the features before it.)
 fn same_sketch(a: &context::SketchResult, b: &context::SketchResult) -> bool {
     a.feature == b.feature
+        && a.regions == b.regions
+        && a.imprinted == b.imprinted
+        && a.split == b.split
         && a.name == b.name
         && a.frame == b.frame
         && a.report == b.report
