@@ -64,6 +64,7 @@ Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already 
 - [ ] P2 **CASCADE-438 (core + psui)**: core: ce438-fillet-edge-repick s26 field state ok/error; -sketch-plane-repick s26 "Missing Entity"/
   "Missing Face"; -two-level-cascade s31 row 1 hidden false/true. psui: ce438-delete-extrude-key/-menu s8, -delete-two-rows s10,
   -delete-undo-redo s18 tooltip lacks live's ". 1 missing selection"; -sketch-plane-menu s26 menu row "Show dimensions"/"Add selection to folder…".
+  qa 12-07 16:3x (green ae1fe88b, psui f31d743f..a0590959 in, suites/uipv-ce438-1207): verified (match): ce438-delete-extrude-key, -menu, -two-rows, -undo-redo, -sketch-plane-menu, sh419-edit-plane-front. Left: core: ce438-two-level-cascade s37 (was s31) Extrude 2's tooltip "2 missing selections"/"1 missing selection"; ce438-sketch-plane-repick s26 (now past Missing Entity) reopening Sketch 2 after its plane's feature is deleted: live shows its circle, ours no sketch entities. psui: ce438-fillet-edge-repick s26 Fillet 1's row related true/false after picking a new edge; sh419-edit-plane-top-face s11 (was s6) plane "Front plane"/"Top plane".
 - [ ] P2 **FOCUS-393-419 (psui)**: dg393-collapse, -drag-header, -preview-slider s7 focus none/field (after the retake, live leaves no focus);
   sh419-edit-plane-front s4, -edit-plane-top-face s6 focus field/none; sh419-construction-region s27 "Sketch curves to extrude"/"Faces and
   sketch regions to extrude"; hs437-multi-sel-fillet s3 selection 1/0.
