@@ -59,7 +59,7 @@ Take, first differing step, live / ours.
 - msr391-loft-noguides s17 the part face menu has no "Section view…" (live row 8): parked, waiting on LOFT-ANALYTIC-COAXIAL
   (core). vw391-named-view s14 a right-drag
   of (150, 60) px from the isometric view: live direction (0.295, 0.753, -0.589), ours (0.948, 0.179, -0.262), ours turns about twice
-  as far, as vw388-previous-view: VIEWS-AND-MENUS-382-388.
+  as far, as vw388-previous-view: VIEWS-AND-MENUS-382-388. (qa 12-07: after live's retake, ours 100.5° / live 90.2°, see there.)
 
 ## qa 12-06 15:5x: depth run-1449 (qa-depq, 116 takes on green a5de884d1: live's batches 376-392 with recordings; suites/uipdepq-1204/run-1449): 82/116 scenarios, 1957/2199 states
 
@@ -73,10 +73,17 @@ Take, first differing step, live / ours.
   "Part Studio 1"/"Feature Studio 1"; tab378-move-into-folder-undo s11 "Part Studio 3"/"Part Studio 2"; tab378-rename-escape s21 focus
   other/none; ver381-entry-menu, -entry-open s3, -show-changes s5 history row 1 "Part Studio 1 :: Insert feature : Extrude 2"/"V1";
   ver381-delete-branch s9 history row 0 "B1"/"Main"; ver381-version-props s9 ours "button:modal-cancel is not shown").
+  qa 12-07 02:2x (green with live's ac02c8527c re-records, suites/uipv-5b24-1206): ver381-show-changes, -version-props verified
+  (match). ver381-entry-menu s7, -entry-open s5: the change rows read "Part Studio 1 :: Add feature : Extrude 2" / ": Sketch 2" in
+  live's re-record, ours "Insert feature" (the old take had "Insert feature"; Onshape may say Add when the feature ends the list).
 - [ ] P2 **VIEWS-AND-MENUS-382-388 (psui)** (vw388-previous-view s3 camera x 0.295/0.969; vw388-zoom-window s7 live "Drag to create
   zoom bounding box.", ours none; sv382-ctrl-toggle s15 live no menu, ours the parts context menu; pl383-material-search s6 dialog
   "material"/"sketch"; pl383-rename-dblclick s7 live's shortcut toolbar, ours none; er387-sketch-ref-gone s26 tooltip: live adds
   "1 missing selection").
+  qa 12-07 02:2x (suites/uipv-5b24-1206): view-right-drag-100 verified (55.8°). vw388-previous-view s3, vw391-named-view s14: a
+  right-drag of (150, 60) px turns live 90.2° (0.558°/px along the drag's length, 161.6 px), ours 100.5°: direction live (0.896,
+  0.291, -0.335) up (-0.054, 0.821, 0.569), ours (0.959, 0.149, -0.242) up (0.010, 0.834, 0.551). A diagonal drag looks composed
+  as separate yaw and pitch in ours, one turn about the axis across the drag in live.
 - [ ] P2 **IMPORT-EXPORT-377 (psui)** (exp377-format-rows s3 Export field 0 "Angular deviation (deg)"/"Export models oriented Y axis
   up"; imp377-parasolid s8 the imported tab "uip-block"/"Assembly 1"; exp377-sketch-dxf s3 live "uip-hole-block.step has been
   imported. Open document", ours none: the take's export recorded an import message, live to check).
