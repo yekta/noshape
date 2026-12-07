@@ -5917,15 +5917,21 @@ impl SketchEditor {
         if let Some((e, q, _)) = mid {
             return Some((e, q, Drop::Midpoint));
         }
+        // A point held off the pointer (a horizontal line's end) takes a curve by the pointer too, landing on its
+        // extension (live cd458-line-end-onto-end).
+        let pointer = self.cursor.filter(|c| seen(*c - pos) > r);
         curves()
             .filter_map(|e| {
                 let c = sk.curve(e.id)?;
-                let q = match (&c, &metric) {
-                    (Curve2::Line { a, b }, Some(m)) => m.closest_on_segment(*a, *b, pos),
-                    _ => c.closest(pos).1,
+                let near = |at: DVec2| {
+                    let q = match (&c, &metric) {
+                        (Curve2::Line { a, b }, Some(m)) => m.closest_on_segment(*a, *b, at),
+                        _ => c.closest(at).1,
+                    };
+                    let d = seen(q - at);
+                    (d <= r).then_some((e.id, q, d))
                 };
-                let d = seen(q - pos);
-                (d <= r).then_some((e.id, q, d))
+                near(pos).or_else(|| near(pointer?))
             })
             .min_by(|a, b| a.2.total_cmp(&b.2))
             .map(|(e, q, _)| (e, q, Drop::OnCurve))
@@ -5944,7 +5950,10 @@ impl SketchEditor {
                 let woken = self.woken.iter().copied().filter(|w| *w != id && !siblings.contains(w)).filter_map(|w| Some((w, sk.point(w)?)));
                 // The sketch origin always, as when drawing (live spline-image-1125: a Bezier control point dragged
                 // level with it takes HORIZONTAL, a spline's handle swung plumb above it VERTICAL).
-                let origin = (!sk.entity(id).is_some_and(|e| e.external) && !sibling_at_origin).then_some((noshape_sketch::ORIGIN, DVec2::ZERO));
+                // (Not for a point dropped on the Origin where its sibling sits; a line's end level with its start
+                // there takes a second HORIZONTAL: live dd458-driven-to-driving s41.)
+                let on_sibling = sibling_at_origin && in_point(pos, r_point).is_some();
+                let origin = (!sk.entity(id).is_some_and(|e| e.external) && !on_sibling).then_some((noshape_sketch::ORIGIN, DVec2::ZERO));
                 arc_end
                     .and_then(|o| Some((o, sk.point(o)?)))
                     .into_iter()
@@ -15213,6 +15222,45 @@ mod tests {
         let mut picked = ed.selection.clone();
         picked.sort();
         assert_eq!(picked, at_origin, "the box selects the two lines at the corner");
+    }
+
+    /// Live cd458-line-end-onto-end: a horizontal line's end dragged near another line's end lands Coincident on that
+    /// line's extension, still level.
+    #[test]
+    fn a_held_end_dropped_by_a_line_lands_on_its_extension() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 0.000250744;
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(0.02, 0.0));
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        click(&mut ed, &mut d, v(0.03, 0.01));
+        click(&mut ed, &mut d, v(0.03, 0.03));
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        ed.selection.clear();
+        let before = d.sketch.constraints().count();
+        drag(&mut ed, &mut d, v(0.02, 0.0), v(0.0308, 0.0104));
+        let end = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point).filter_map(|e| d.sketch.point(e.id)).find(|q| q.y.abs() < 1e-9 && q.x > 0.01);
+        let end = end.expect("the end stays level");
+        assert!((end.x - 0.03).abs() < 1e-7, "on the upright's extension: {end:?}");
+        assert_eq!(d.sketch.constraints().count(), before + 1, "a COINCIDENT");
+    }
+
+    /// Live dd458-driven-to-driving s41: a horizontal line's free end, its start on the Origin, dragged along level
+    /// takes a second HORIZONTAL (level with the Origin).
+    #[test]
+    fn a_line_end_dragged_level_with_its_start_on_the_origin_takes_a_horizontal() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(0.03, 0.0));
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        ed.selection.clear();
+        let level = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Horizontal { .. })).count();
+        assert_eq!(level(&d), 1);
+        drag(&mut ed, &mut d, v(0.03, 0.0), v(0.04, 0.0));
+        assert_eq!(level(&d), 2);
     }
 
     #[test]
