@@ -1,0 +1,54 @@
+{
+ "name": "tm460-sketch-edit",
+ "about": "block (40 x 30 x 10): timing: double-click the Sketch 1 row (edit, rollback); n; \u2713 (regenerate back). Live: Double-click on the Sketch 1 row: the row reacts at 110 ms, the rollback (part gone) shows at 1.9 s, settled 3.1 s; no view turn (Orient normal to sketch on edit off). n: turn settles at 0.8 s. \u2713: first change 493 ms, settled 1.8 s.",
+ "area": "part-studio",
+ "source": "live: batch 460 (lead 12-07), 2026-12-07",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "editing"
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}
