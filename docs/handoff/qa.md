@@ -7,35 +7,40 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-07 07:4x)
-**STATE 12-07 07:4x** (pinned account; scratch log /root/qa-scratch/state.md). Waiter: `bash /root/qa-scratch/bin/wait4.sh`
-(run_in_background, timeout 7200000; re-arm after EVERY fire or session restart). It prints a diff of: 2 cut-auto "compat", 3 "qa cut"
-in qa-alerts, 4-6 units qa-depq / qa-v-bs208d / qa-cut-8a00, 7 suites/loop.log lines, 8 UIPDEPQ-RUN count (score the run), 9 NETSTORE
-lines in compat/*.txt (a compat check ended: read compat/<sha>.txt, grep ": DIFF").
+## RESUME HERE (12-07 16:4x)
+**STATE 12-07 16:4x** (pinned account; scratch log /root/qa-scratch/state.md). Waiter: `bash /root/qa-scratch/bin/wait4.sh`
+(run_in_background, timeout 7200000; re-arm after EVERY fire or session restart). Diff lines: 1 SPD30REL, 2 cut-auto "compat", 3 "qa cut"
+in qa-alerts, 4-7 units qa-depq / qa-v-ax227 / qa-cut-p0 / qa-v-ce438 (ce438 done), 8 suites/loop.log, 9 UIPDEPQ-RUN count (score the
+run), 10 NETSTORE lines (a compat check ended: compat/<sha>.txt, grep ": DIFF"). Swap finished units out of wait4.sh (.new + mv).
 
-Cut: 05:00 cut held by the lead for bool's 2e79ffd1fa (nurbs x sphere sections off). qa-cut-8a00 checked green 8a0068e1: compat GO
-(user docs SAME, SPEED OK, NETSTORE 7/7, cf-surface-pattern SAME, c2-surf-intro-simple Surface 5 = live 4/12/8). Its CI is run
-47758463211 on branch last-green (cut-verdict's own-run lookup is no longer main-only). The lead tags v0.4.89 once that run is green.
-cut-must.txt carries 2e79ffd1fa. Next timers 15:45 check, 16:50 verdict. qa-compat-loop was stopped 05:4x so the cut check ran
-alone; qa-loop-after-8a00 restarts it (compat-loop3.sh 0.4.87) when qa-cut-8a00 ends: check it is active.
+CUT (top priority): the lead ruled NO-GO on 5eb37e69 (16:4x): compat vs 0.4.89 turned user docs hat15/hat15b "SSD pad 45° feet (±X)"
+Ok -> Warning '1 missing selection' (+8 ticket docs); cause psui's B438 work evaluating a hidden param (endBoundEntityFace with
+endBound BLIND). psui has it as a P0. Unit qa-cut-p0 (bin/cut-p0.sh) waits for the first green with a psui commit since 16:40 whose
+subject has "hidden"/"endBound", then compat-check 0.4.89 with corpus (pauses qa-compat-loop if it holds the host, restarts it after)
+and cut-verdict -> GO/HOLD in qa-alerts; send the lead that verdict. Not green by 20:00: it posts "no cut today" (next 05:00 timers).
+If psui's subject has neither word, re-point it to the sha the lead names.
 
-Depth loop qa-depq (uipdepq.sh, batches 137-499, every 30 min on a new green, parts on vibex9 :577x). Last runs: run-2027 1/4
-(TICKETS 640b74e534), run-2148 201/323 (3dc6170cc7: the 189 recovered + B399-416). Queued for the next pass: batch 393 (7), 417 (19),
-422 (10) retakes, requeued 01:07. Not yet told: skasm (over 200k at 07:3x) of SKETCH-399-415 and THIN-SWEEP-405-TABS (3dc6170cc7):
-tell it once it compacts. live asked for TAKES-221-229-LEFTOVER-VALUES retakes: when they land, a redo.sh unit
-(`redo.sh <tag> <a take> "<since>" <takes...>`) puts them back in the queue.
+Compat: baseline v0.4.89 since 09:40 (rel-baseline.sh; qa-compat-loop = compat-loop3.sh 0.4.89, log compat/loop3-0489.out).
+159057f3: only improvements; 5eb37e69: the NO-GO above. manualblend corpus copy re-saved 09:50 (old in ~/qa/corpus-old-1207):
+MANUALBLEND-BOUNDARY1 verified (a971234e52). core's core-mb fit-spline change will move free-form intersections ~0.05 mm: small
+compat diffs expected. core 92b01d6e (guided Loft) queued: expect c2-surf-workshop-pipe DIFF (core says 11/33 match).
 
-Verifies (uip-verify-d.sh, vibex8 :478, one at a time by flock; app now ~/agents/qa-keep/noshape-uipv; out/ copied back):
-qa-v-bs208d waits for core e3cc30d0 (ex220 faces field, bs208 s24 refill advance) -> suites/uipv-bs208d-1207.out; then update
-FEATURES-208-215. Done today: WRAP-212 verified; rc215 x2 verified; batch 381 re-records 3/7 (7d78e56b6d: diagonal right-drag
-100.5° vs 90.2°, "Insert"/"Add feature", psui).
+Depth loop qa-depq: run-0750 89/165 filed 66d5153338 (psui/core/skasm/lead told; ASM-MATE-DRAG-433 put on core, lead may reroute).
+Queued for the next pass: batch 445 fl221/bo229 retakes (12, requeued 12:40). qa-redo-rem391 (bin/redo-take.sh) requeues
+er387/er391/msr391 (10) once qa's take-data commit dropping their stale "remembered" seeds is in a green (queued 14:2x).
 
-Open with owners: SURFACE-PATTERN-TOPOLOGY-640B (bool; switched off in 2e79ffd1fa, verified SAME on 8a0068e1: mark verified, the
-proper fix later); SKETCH-POLYLINE-CORNER-HORIZONTAL-397 (skasm); TOAST/TRANSLUCENT-395 (psui); sp209-split-twice (psui runner
-owner-skip); manualblend Boundary surface 1 (core ee197bb4: check it in a compat once landed).
+Verifies (uip-verify-d.sh, vibex8 :478, flock): qa-v-ax227 waits for core ddfaf8cb ("an axis edge clicked again...": mc232-face-twice,
+-face-then-vertex, cp227/rv223-axis-twice) -> update FEATURE-ERRORS-223-232. Done today: bs208/ex220 verified (9bf4934b04);
+FEATURE-ERRORS 7 verified, pl230 x2 + sh225 x2 unchanged (767cabd4f0); CASCADE-438 6 verified, 2 core + 2 psui left (aedef0d801).
+es233-loft3-click-3 still open (core). HELIX-439: core replays after its Loft item.
 
+Not yet told (over 200k at 16:4x): psui of run-0750 sections was told at 14:2x; psui's CASCADE-438 leftovers and the NO-GO are only
+in TICKETS / via the lead. core was at 225k when told CASCADE-438 (check status first next time).
+
+Open with owners: SKETCH-399-415 + THIN-SWEEP-405-TABS (skasm, told 11:2x); SKETCH-POLYLINE-CORNER-HORIZONTAL-397 (skasm);
+TOAST/TRANSLUCENT-395 (psui); sp209-split-twice (psui runner owner-skip); SURFACE-PATTERN-TOPOLOGY-640B (bool; switch-off verified).
 Backlog: WRAP-POSITION-FIELDS (wr83), SKETCH-TEXT-STYLE-MEMORY (tx186/187), then the ~280 "to verify" rows.
-Mac alias is ymini2 (qa scripts switched 12-07 00:2x).
+Mac alias is ymini2. Agent ids changed 12-07 (Motile/Bbedward limits): always roster.md.
 
 ## Done 12-03 (reported)
 - 11:3x UI-DUMP-SKETCH-MEASURE-PANEL to psui (3dabb3f07b); full suites dead since 12-02 15:12 found and fixed (lead told).
