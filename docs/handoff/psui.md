@@ -49,6 +49,17 @@ checks the other 7 on the green).
 5. Boolean: hover lights alike in Tools and Targets; a part already in the active field doesn't light; a Parts-list
    row click adds the part to Tools; a row hover lights the part in 3D.
 
+B460 (live fb982582, 18 takes; lead: rank with B459 by how far ours is off, check each first):
+6. Fillet re-pick: a 2nd click on a picked edge removes it, a 3rd adds it back.
+7. Timing: a face click starting a sketch doesn't turn the view; n turns it ~0.45 s eased; ✓ doesn't turn back.
+8. Regeneration spinner at the bottom centre only after ~1 s, no text.
+9. A list-row click lights the part in 3D in the same frame.
+10. Up to face/part/vertex: hover lights the candidate (whole part for Up to part, vertices only for Up to vertex);
+    the preview is unchanged until the click; after the pick the focus jumps to Merge scope.
+
+Replay r118 (list v459 on vibex9: sh419/pl230/msp372/asm453-hud/hole452-box-corner, with the queued stack) ->
+resp/r118.log. asm453-revolute-drag s13 (0.4399 vs 0.4486) parked, low value.
+
 QUEUED 49a6960a (18:2x): manipulator focus + Origin rule + HUD marks (ac6b9f98dd), sh419 s11 plane_let_go + pl230
 cPlane arrow at the face's uv middle (9a065304e4). Mac lib runs green (part-studio-ui 1028, assembly-ui 279).
 qa tickets answered: RUNNER-MOVE-STEP-442 (on main, 0ee6fb0370), DEPTH-1429 enter-depth (fixed after their green),
