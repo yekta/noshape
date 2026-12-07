@@ -57,6 +57,13 @@ B460 (live fb982582, 18 takes; lead: rank with B459 by how far ours is off, chec
 10. Up to face/part/vertex: hover lights the candidate (whole part for Up to part, vertices only for Up to vertex);
     the preview is unchanged until the click; after the pick the focus jumps to Merge scope.
 
+B463 (live 3d29a1d0, 22 takes, lead 20:0x; rank with B459/B460): 11. Boolean: picked parts outlined orange; Subtract
+ghosts the consumed tool, Intersect both, Keep tools none; Union + Keep tools = Parts (3); no overlap: Subtract/Union
+blue INFO bubbles, Intersect deletes both silently, nothing red. 12. Merge scope: Extrude from a part's face opens
+with that part as scope; clicks toggle; scope parts yellow-green while active; empty scope = dark red tool preview;
+a missing scope part = red chip "Part of Extrude 1" (BOOLEAN_NEED_ONE_SOLID). 13. Split turns Keep tools on; Trim
+to face boundaries fails SPLIT_FAILED. Takes in ~/tmp/psui/uip459 too (list b463).
+
 B459/B460 not on main at 19:50: their takes copied to ~/tmp/psui/uip459 on vibex9 (list b459); replay r119 =
 resp/r66.sh (r65 + --scenarios uip459) -> resp/r119.log. Rank items 1-10 from it.
 
