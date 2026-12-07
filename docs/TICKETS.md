@@ -41,6 +41,17 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-07 22:04: depth run-2021 (qa-depq, 41 takes on green a94b2a838: batches 454-457 + live's retakes; suites/uipdepq-1204/run-2021): 33/41 scenarios, 1550/1617 states
+
+Take, first differing step, live / ours.
+
+- [ ] P2 **TAKES-457-FILLET-REMEMBERED (live)**: gd457-fillet-drag s2: live's Fillet opens at Radius "2 mm" (a leftover from live's session; the take
+  has no "remembered" seed), ours at 5 mm. Retake after a Fillet restore.
+- [ ] P2 **DEPTH-2021-PSUI (psui)**: sec456-arrow-head-then-base s13 plane live "Section plane 1 (Bottom)" / ours "(Top)", sec456-arrow-base-click s9
+  live "(Top)" / ours "(Bottom)" (the base click flips ours); gd457-extrude-drag s11 focus live "field" / ours "none" after the drag.
+- [ ] P2 **DEPTH-2021-SKETCH-DRAWING (skasm)**: te455-extend-drag s30 selection live 0 / ours 1; dm455-pt-line-below s38 focus live "none" / ours
+  "other"; dr454-hole-table s6 live has no panel open, ours the Hole table panel; dr454-hole-table-types s6 drawing selection 1/0.
+
 ## qa 12-07 19:5x: depth run-1832 (qa-depq, 27 takes on green e38ced1ad: requeued fixes + dr454; suites/uipdepq-1204/run-1832): 25/27 scenarios, 814/842 states
 
 The 7 move-step takes, hole452-extrude-enter-depth, tt444-short-hover-away3s/-6s (live's a482c87606 retake) and the 10 rem391 takes (er387/er391/msr391,
