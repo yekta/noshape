@@ -41,6 +41,38 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-07 14:2x: depth run-0750 (qa-depq, 165 takes on green 4831942be: batches 387-441 not yet run + the batch 393/417/422 retakes; suites/uipdepq-1204/run-0750): 89/165 scenarios, 3220/3896 states
+
+Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already filed elsewhere: dr441-* (DRW441-*, skasm), rh439-helix-pitch-zero and
+-rib-thickness-zero (FIELD-ESCAPE-REVERTS-INVALID, psui).
+
+- [x] P2 **TAKES-391-STALE-REMEMBERED (qa)**: er387-rollback-above, er391-* (7) and msr391-cone/-torus s1 opened Fillet at 2/3/100/8 mm and Chamfer
+  at "Distance and angle" because their take files still seeded the old leftovers ("remembered"), while live's c53349e296 retakes start at 5 mm /
+  Equal distance. qa dropped the seeds (queued 12-07 14:2x); the 10 takes go back in the depth queue once that is in a green.
+- [ ] P2 **ASM-INSERT-AND-ROWS-418 (psui)**: asm418-hide-two-then-show-all s7, -two-rows-menu s9 tooltip "Part 2 <1>"/none; -group-row-menu s14
+  ours "instance:Group 1 is not shown"; -insert-part1-twice s14 selection 0/1; -insert-cancel-x s6, -insert-two-parts s6 the inserted instance's
+  x 47.07/60.0 and -2.93/10.0 (placement at the click).
+- [ ] P1 **ASM-MEASURE-436 (psui)**: msa436-cyl-cyl, -edge-edge-parallel, -face-face-facing s7 "Max dist:"/"Min dist:"; -circle-edges s7 "Edge of
+  Part 1 <1>"/"Face of Part 1 <1>"; -after-revolute s19 "40.000"/"-40.000"; -mate-connector-face, -mate-connector-vertex s10 selection 1/0;
+  -vertex-vertex s3 selection 2/0; -instance-row s4 selection INSTANCE/FACE; -two-instance-rows s3 context menu first row "Hide"/"Properties…".
+- [ ] P2 **ASM-MATE-DRAG-433 (core; lead to route if assembly is elsewhere)**: asm433-cyl-drag-spin s12, -cyl-limits-axial-down s28,
+  -cyl-limits-axial-drag s28, -rev-drag-spin s12, -rev-drag-undo s12, -rev-two-drags-undo s12 the dragged instance's transform (rev 0.670/0.668,
+  cyl 0.516/0.963); -rev-animate-play s13 undo false/true (animation adds an undo step in ours); -rev-limits-drag-undo s37 "Mate features (0)"/
+  "(1)"; -slider-animate-limits s30 menu row "Apply limit position"/"Reset".
+- [ ] P2 **VIEW-PREFS-434 (psui)**: pref434-constrained-default s8, -onshape-constrained-alt s8, -orient-normal-reload s16, -perspective-reload
+  s10, -preset-acad s20, -preset-creo/-nx/-sw s8: camera direction x after the preference's drag or reload (e.g. creo 0.26/-0.577).
+- [ ] P2 **CASCADE-438 (core + psui)**: core: ce438-fillet-edge-repick s26 field state ok/error; -sketch-plane-repick s26 "Missing Entity"/
+  "Missing Face"; -two-level-cascade s31 row 1 hidden false/true. psui: ce438-delete-extrude-key/-menu s8, -delete-two-rows s10,
+  -delete-undo-redo s18 tooltip lacks live's ". 1 missing selection"; -sketch-plane-menu s26 menu row "Show dimensions"/"Add selection to folder…".
+- [ ] P2 **FOCUS-393-419 (psui)**: dg393-collapse, -drag-header, -preview-slider s7 focus none/field (after the retake, live leaves no focus);
+  sh419-edit-plane-front s4, -edit-plane-top-face s6 focus field/none; sh419-construction-region s27 "Sketch curves to extrude"/"Faces and
+  sketch regions to extrude"; hs437-multi-sel-fillet s3 selection 1/0.
+- [ ] P2 **VARIABLES-418 (psui)**: vs418-angle-in-length-field s22 "#ang 30 deg"/"#ang 30°"; -length-given-number s6 value "(#count * 10) mm"/
+  "#count * 10"; -number-given-length s5 completion "mm"/"max("; -value-mixed-expression s6 "65.4 mm"/"2.575 in".
+- [ ] P2 **DEPTH-0750-SKETCH-DRAWING (skasm)**: cp415-two-lines-coincident s41 point x 27.58/35.10; drw431-dim-edge-frame s6 annotations 0/1,
+  -dim-frame-edge s6 selection 0/1, -dim-vertex-frame s3 selection 1/0.
+- [ ] P2 **HELIX-439 (core)**: rh439-helix-circle-edge s4 Helix on a circle edge: title ok/error.
+
 ## qa 12-07 07:3x: depth run-2148 (qa-depq, 323 takes on green 960416060: the 189 recovered recordings + batches 399-416; suites/uipdepq-1204/run-2148): 201/323 scenarios, 6401/7467 states
 
 Take, first differing step, live / ours. Full list: run-2148/fails.txt.
