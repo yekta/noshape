@@ -32,24 +32,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## P0 user MCP bugs (lead 20:5x): worktree psui-mcp, branch psui-mcp (2 commits + uncommitted), NOT YET QUEUED
-1. MCP stale copy, commit cef059b00b: registry::run calls Ctx::sync_external before every op (Session::sync_external
-   on all open docs; skips held commits/history views); Session::rebase merges document-level blobs field by field
-   (merge_fields) instead of the stale writer winning. Tests: e2e::an_open_document_picks_up_another_processs_edits_
-   and_never_writes_over_them (FAILED before, ok after) + session::tests::a_stale_writer_keeps_the_other_writers_
-   settings (FAILED before, all 12 session tests ok after).
-2. render_image appearances, commit 719cc26ce5 (Part Studio: face_colors -> ops, render sets vertex_colors) + UNCOMMITTED
-   assembly part (the app's assembly view drew no face appearances either): face_appearances_of/face_appearance_colors/
-   vertex_colors_of/face_colors/lin_to_srgb now in model-core display.rs (ops re-exports); PartOccurrence.face_colors
-   (per face, linear; none for external parts; cached per mesh ptr in eval); asm_scene coloured upload per (mesh,
-   face_colors_hash), hash in occurrence_signature; assembly_open snapshot field. Test e2e::render_image_draws_face_
-   and_feature_appearances (failed before). Its first check was wrong (Part 1 is light blue, not grey): fixed to
-   blue[2] > blue[0]+30, NOT yet rerun. Last run: logs /root/psui-scratch/logs/mcp-after.log (asm_scene lib tests
-   were running).
-   NEXT: rerun `cargo test -p noshape-ops --test all e2e::render_image_draws` + `-p noshape-scene --lib asm_scene::`
-   + `-p noshape-assembly-ui --lib assembly_open`; commit the assembly part (amend into 719cc26ce5 or own commit);
-   land.sh from psui-mcp; report shas to the lead. Then run part-studio-ui appearance tests (re-export only).
-   vibex9: ~/agents/psui/target moved to ~/agents/psui-mcp/target (psui's next build is cold).
+## P0 user MCP bugs: QUEUED 2ef63d51 (21:5x, 3 commits, worktree psui-mcp), reported to the lead
+- ada1ed5df0 MCP stale copy: registry::run calls Ctx::sync_external before every op (skips held commits/history views);
+  Session::rebase merges document-level blobs field by field (merge_fields). Tests e2e::an_open_document_picks_up_
+  another_processs_edits_and_never_writes_over_them + session::tests::a_stale_writer_keeps_the_other_writers_settings.
+- cecd3d53a7 render_image appearances (Part Studio) + 2ef63d5137 assemblies (app + render_image): colouring in
+  model-core display.rs (ops re-exports); PartOccurrence.face_colors (FaceColors alias, per mesh ptr); asm_scene
+  coloured upload per (mesh, hash). Test e2e::render_image_draws_face_and_feature_appearances (failed before).
+- On a land failure: fix forward in psui-mcp. Once landed: rm vibex9 ~/agents/psui-mcp/target (13 GB) + the worktree.
+- rb.sh drops env prefixes: every rb.sh command exports CARGO_PROFILE_DEV_DEBUG=line-tables-only itself (lead 21:5x).
 
 ## Queue after the P0s (rank by how far ours is off, check each first): B459, B460, B463, B464, B465
 B465 (live a67ada31, everyday editing): editing a feature rolls later ones back, the part a grey preview, no ghost of
@@ -81,8 +72,8 @@ with that part as scope; clicks toggle; scope parts yellow-green while active; e
 a missing scope part = red chip "Part of Extrude 1" (BOOLEAN_NEED_ONE_SOLID). 13. Split turns Keep tools on; Trim
 to face boundaries fails SPLIT_FAILED. Takes in ~/tmp/psui/uip459 too (list b463).
 
-B459/B460 not on main at 19:50: their takes copied to ~/tmp/psui/uip459 on vibex9 (list b459); replay r119 =
-resp/r66.sh (r65 + --scenarios uip459) -> resp/r119.log. Rank items 1-10 from it.
+B459/B460/B463 takes in ~/tmp/psui/uip459 on vibex9 (lists b459, b463); B464+B465 on main (list b465). Ranking replay r120
+(resp/r120.sh, cold release build in psui, 21:5x) -> resp/r120.log. Rank items from it.
 
 r118 (v459 with the queued stack, 19:42): 14/22; sh419 x2, pl230 drag-up/escape/then-type/undo, hole452 match. Open:
 - msp372 x4 Max dist tie sign (40,-30,-10 vs live 40,30,-10): two faces take the greatest (dz,dy,dx) (measure.rs
