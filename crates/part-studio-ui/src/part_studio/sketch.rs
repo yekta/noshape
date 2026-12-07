@@ -169,6 +169,8 @@ pub(super) struct SketchUi {
     dim_line_hover: Option<noshape_sketch::ConstraintId>,
     /// Pattern instance-count label being typed into (`3x`).
     count_edit: Option<(crate::sketch_mode::PatternHandle, Entity<InputState>, Subscription)>,
+    /// The Transform value box open when the canvas was pressed: an empty click gives it the focus back.
+    xf_box_at_press: Option<crate::sketch_mode::PatternHandle>,
     /// The pattern label a click selected (orange, as a dimension's; live: a double-click opens it).
     pattern_label_picked: Option<crate::sketch_mode::PatternHandle>,
     /// The finished pattern whose label `count_edit` types into (no pattern tool on).
@@ -371,11 +373,12 @@ enum TextStyle {
 
 /// Unit of an on-canvas pattern / transform value (`None`: an instance count).
 /// A Transform value box's text (live editing-gaps4): the rotation in degrees ("20 deg"), the scale factor to 8
-/// decimals ("1.28916351").
+/// decimals ("1.28916351"; a typed 2 reads "2", live tr170-scale-type).
 fn transform_value_text(h: crate::sketch_mode::PatternHandle, v: f64, units: &noshape_units::UnitPrefs) -> String {
     use crate::sketch_mode::PatternHandle as H;
     if h == H::Scale {
-        return format!("{v:.8}");
+        let t = format!("{v:.8}");
+        return t.trim_end_matches('0').trim_end_matches('.').to_string();
     }
     if matches!(h, H::MoveX | H::MoveY) {
         return noshape_units::format_quantity(Quantity::new(v, Dim::LENGTH), units);
@@ -1857,6 +1860,15 @@ impl PartStudioView {
             }
             ViewportEvent::ToolDown { position, modifiers, click_count } => {
                 self.close_dim_menu(cx);
+                let transform = self.sketch.as_ref().is_some_and(|ed| ed.tool == crate::sketch_mode::Tool::Transform && !ed.selection.is_empty());
+                let on_handle = || {
+                    let (Some(ed), Some(d), Some(q)) = (self.sketch.as_ref(), self.sketch_data(cx), to_plane(self, *position, cx)) else { return false };
+                    ed.handle_at(&d.sketch, q).is_some()
+                };
+                let open_box = self.ui_ref().and_then(|u| u.count_edit.as_ref().map(|e| e.0).or(u.xf_box_at_press)).filter(|_| transform && !on_handle());
+                if let Some(ui) = self.ui_mut() {
+                    ui.xf_box_at_press = open_box;
+                }
                 // The letter region pressed in, also once the hover has settled on its strokes (live
                 // text23-hover-select s24: still the O's counter).
                 let region = match &self.hover {
@@ -2210,6 +2222,12 @@ impl PartStudioView {
                 // A rotate / scale / arrow drag's value box is left open for typing, its text selected (live
                 // editing-gaps4, sk2-1121 transform).
                 if let Some(h) = self.sketch.as_mut().and_then(|ed| ed.xf_released.take()) {
+                    self.show_xf_value(h, window, cx);
+                } else if let Some(h) = self.ui_mut().and_then(|u| u.xf_box_at_press.take())
+                    && self.sketch.as_ref().is_some_and(|ed| ed.tool == crate::sketch_mode::Tool::Transform && !ed.selection.is_empty())
+                {
+                    // An empty click leaves the pending Transform's box open and typed into, its text selected (live
+                    // tr165-circle-x s36, tr171-ring-x s50: the focus stays on "9.957 mm" / "45 deg").
                     self.show_xf_value(h, window, cx);
                 }
                 true
@@ -3527,10 +3545,10 @@ impl PartStudioView {
                     {
                         ed.set_pattern_count(h, n);
                     }
-                    // A Transform arrow's or ring's box stays open, its value retyped and selected (live
-                    // sk28-transform-dimensioned s30; tf203-ring-type: "90 deg").
+                    // A Transform arrow's, ring's or scale box stays open, its value retyped and selected (live
+                    // sk28-transform-dimensioned s30; tf203-ring-type: "90 deg"; tr170-scale-type: "2").
                     if matches!(h, crate::sketch_mode::PatternHandle::MoveX | crate::sketch_mode::PatternHandle::MoveY)
-                        || (h == crate::sketch_mode::PatternHandle::Rotate && this.sketch.as_ref().is_some_and(|ed| ed.tool == crate::sketch_mode::Tool::Transform))
+                        || (matches!(h, crate::sketch_mode::PatternHandle::Rotate | crate::sketch_mode::PatternHandle::Scale) && this.sketch.as_ref().is_some_and(|ed| ed.tool == crate::sketch_mode::Tool::Transform))
                     {
                         this.refresh_scene(false, cx);
                         this.show_xf_value(h, window, cx);
@@ -3545,7 +3563,8 @@ impl PartStudioView {
                 }
                 InputEvent::Blur => {
                     if let Some(ui) = this.ui_mut() {
-                        ui.count_edit = None;
+                        // The canvas's press blurs the box first: an empty click still gives it the focus back.
+                        ui.xf_box_at_press = ui.count_edit.take().map(|e| e.0);
                         ui.finished_edit = None;
                         ui.count_completion = None;
                     }

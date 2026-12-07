@@ -2364,6 +2364,73 @@ fn a_transform_arrows_box_opens_while_held_and_stays_after_enter(cx: &mut TestAp
     assert_eq!(after, held, "Enter: the value kept and focused");
 }
 
+/// Live tr165-circle-x s36: an empty canvas click after a Transform arrow's drag leaves its box open, focused and
+/// selected; live tf203-scale-circle s31, tr170-scale-type s37: the scale box opens focused while held, and a typed 2
+/// entered stays in it as "2".
+#[gpui::test]
+fn transform_boxes_keep_the_focus_through_an_empty_click_and_enter(cx: &mut TestAppContext) {
+    use crate::sketch_mode::PatternHandle as H;
+    let (window, view) = sketch_with(cx, "sketch-xf-box-focus", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| on_screen(cx, &view, DVec2::new(x, y));
+    let (a, b) = (at(cx, 0.005, 0.005), at(cx, 0.035, 0.005));
+    click(cx, window, &view, (a.x, a.y));
+    click(cx, window, &view, (b.x, b.y));
+    keys(cx, window, &["escape", "escape"]);
+    let line = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).unwrap());
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![line]));
+    sketch_in_tool(cx, window, view.clone(), Tool::Transform);
+    draw(cx, window);
+    let handle = |cx: &mut TestAppContext, h: H| {
+        let q = cx.update(|cx| {
+            let v = view.read(cx);
+            let d = v.sketch_data(cx).unwrap();
+            v.sketch.as_ref().unwrap().pattern_handles(&d.sketch).into_iter().find(|x| x.0 == h).map(|x| x.1).expect("the handle")
+        });
+        on_screen(cx, &view, q)
+    };
+    let send = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
+        draw(cx, window);
+    };
+    let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| {
+        let v = view.read(cx);
+        v.ui_ref().and_then(|u| u.count_edit.as_ref()).map(|e| (e.0, e.1.read(cx).focus_handle(cx).is_focused(w), e.1.read(cx).value().to_string()))
+    }).unwrap();
+    let m = Modifiers::default();
+    let drag = |cx: &mut TestAppContext, from: DVec2, to: DVec2| {
+        send(cx, ViewportEvent::PointerMove { position: from, modifiers: m });
+        send(cx, ViewportEvent::ToolDown { position: from, modifiers: m, click_count: 1 });
+        for k in 1..=4 {
+            send(cx, ViewportEvent::ToolDrag { position: from + (to - from) * (k as f64 / 4.0) });
+        }
+    };
+    let from = handle(cx, H::MoveY);
+    drag(cx, from, from - DVec2::new(0., 50.));
+    send(cx, ViewportEvent::ToolUp { position: from - DVec2::new(0., 50.), modifiers: m });
+    let held = focus(cx);
+    assert!(held.as_ref().is_some_and(|f| f.0 == H::MoveY && f.1), "released: the arrow's box focused: {held:?}");
+    // The canvas takes the focus on the press, as the viewport's own mouse-down does.
+    let empty = at(cx, -0.04, -0.03);
+    cx.update_window(window, |_, w, cx| { let f = view.read(cx).focus.clone(); w.focus(&f, cx); }).unwrap();
+    draw(cx, window);
+    send(cx, ViewportEvent::PointerMove { position: empty, modifiers: m });
+    send(cx, ViewportEvent::ToolDown { position: empty, modifiers: m, click_count: 1 });
+    send(cx, ViewportEvent::ToolUp { position: empty, modifiers: m });
+    assert_eq!(focus(cx), held, "the empty click: the same box, focused, its value kept");
+    keys(cx, window, &["escape"]);
+    let from = handle(cx, H::Scale);
+    drag(cx, from, from + DVec2::new(8., -8.));
+    let scaling = focus(cx);
+    assert!(scaling.as_ref().is_some_and(|f| f.0 == H::Scale && f.1 && f.2.starts_with("1.")), "held: the scale box focused: {scaling:?}");
+    send(cx, ViewportEvent::ToolUp { position: from + DVec2::new(8., -8.), modifiers: m });
+    keys(cx, window, &["secondary-a"]);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("2");
+    keys(cx, window, &["enter"]);
+    draw(cx, window);
+    let typed = focus(cx);
+    assert_eq!(typed.map(|f| (f.0, f.1, f.2)), Some((H::Scale, true, "2".to_string())), "Enter: the scale box keeps the typed 2, focused");
+}
+
 /// Live sketch-hover-used-states s34: in a sketch, a part's face picked (there by the Dimension tool) marks the row of
 /// the feature that made it related, as outside a sketch; the Origin picked alone reads "Point" (sketch-key-l-twice
 /// s12) through the same model picks.

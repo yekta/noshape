@@ -853,6 +853,9 @@ pub struct SketchEditor {
     /// The ring's press: the pointer's angle then less the turn (the drag turns by the pointer's sweep since: live
     /// tf203-rect-rotate, a press just below the ring's handle dragged 5 degrees reads "5 deg").
     xf_turn_grab: Option<f64>,
+    /// A scale handle's press: its distance from the centre and the scale then (live tr170-scale-type: the factor
+    /// grows from where the handle was pressed, 1.053 for (28, 28) to (29, 29) about (10.2, 10.1)).
+    xf_scale_grab: Option<(f64, f64)>,
     /// A rotate / scale / arrow drag just ended: the view opens its value box for typing (live: its text selected).
     pub xf_released: Option<PatternHandle>,
     /// First fillet arc of the current fillet session (later fillets are equal to it).
@@ -1772,6 +1775,7 @@ impl SketchEditor {
             xf_move_box: None,
             xf_grab: None,
             xf_turn_grab: None,
+            xf_scale_grab: None,
             xf_released: None,
             fillet_session: None,
             pending_corner: None,
@@ -3109,7 +3113,13 @@ impl SketchEditor {
             self.drag = Some(DragState::Label { constraint: cid, start: p, moved: !select, dragging: false });
             return EditOutcome::none();
         }
-        if let Some((cid, entity, additive)) = self.pressed_glyph.take() {
+        // Transform's handles win over a constraint tile under them (live tf203-rect-move: the square at (19, 19) over the
+        // rectangle's top tiles drags the rectangle).
+        let xf_handle = self.tool == Tool::Transform && !self.selection.is_empty() && self.handle_at(&data.sketch, p).is_some();
+        if xf_handle {
+            self.pressed_glyph_at = None;
+        }
+        if let Some((cid, entity, additive)) = self.pressed_glyph.take().filter(|_| !xf_handle) {
             // Transform on with a selection holds the tiles still: the press changes nothing (live
             // transform-glyph-press-1201 b2; with nothing selected the tile moves as with no tool, tg72-b).
             if self.tool == Tool::Transform && !self.selection.is_empty() {
@@ -3142,6 +3152,7 @@ impl SketchEditor {
             self.xf_grab = matches!(h, PatternHandle::Move | PatternHandle::MoveX | PatternHandle::MoveY).then_some((p, self.xf_offset));
             let m = self.pattern_center + self.xf_offset;
             self.xf_turn_grab = (h == PatternHandle::Rotate && (p - m).length() > self.world_per_px * 3.0).then(|| (p - m).to_angle() - self.xf_angle);
+            self.xf_scale_grab = (h == PatternHandle::Scale && (p - m).length() > self.world_per_px * 3.0).then(|| ((p - m).length(), self.xf_scale));
             self.drag = Some(DragState::Handle(h));
             return EditOutcome::redraw();
         }
@@ -5952,13 +5963,15 @@ impl SketchEditor {
     }
 
     /// Where the 2D manipulator sits on the selection (live editing-gaps3, paste and Transform alike): its lowest key
-    /// point (curve ends, centres, points), the leftmost of equals; the bounding box's centre if it has none.
+    /// point (curve ends, a circle's or ellipse's centre, points), the leftmost of equals; the bounding box's centre if
+    /// it has none. An arc's centre isn't one (live tr165-arc: the triad on the arc's left end, not its lower centre).
     pub fn transform_anchor(&self, sk: &Sketch) -> Option<DVec2> {
         let mut keys = Vec::new();
         for e in self.selection.iter().filter_map(|e| sk.entity(*e)) {
             match (e.endpoints(), e.center()) {
+                (Some((a, b)), _) => keys.extend([a, b]),
+                (None, Some(c)) => keys.push(c),
                 (None, None) => keys.push(e.id),
-                (ends, centre) => keys.extend(ends.into_iter().flat_map(|(a, b)| [a, b]).chain(centre)),
             }
         }
         let tol = 1e-9;
@@ -6375,6 +6388,7 @@ impl SketchEditor {
         let r = match self.tool {
             Tool::Transform => {
                 let c = self.pattern_center;
+                split_from_unmoved(sk, &ids);
                 let mut r = Ok(Default::default());
                 if self.xf_angle.abs() > 1e-12 {
                     r = sk.transform(&ids, Transform::Rotate { center: c, angle: self.xf_angle });
@@ -6795,6 +6809,8 @@ impl SketchEditor {
             Some(DragState::Handle(h @ (PatternHandle::MoveX | PatternHandle::MoveY))) if self.xf_grab.is_some_and(|(_, at)| at != self.xf_offset) => Some(h),
             // The ring's angle box is focused while it is held (live tr171-ring-x s40: "45 deg", selected).
             Some(DragState::Handle(PatternHandle::Rotate)) if self.tool == Tool::Transform && self.xf_angle.abs() > 1e-12 => Some(PatternHandle::Rotate),
+            // So is the scale box (live tf203-scale-circle s31: "1.06153866", selected).
+            Some(DragState::Handle(PatternHandle::Scale)) if self.tool == Tool::Transform && (self.xf_scale - 1.0).abs() > 1e-12 => Some(PatternHandle::Scale),
             _ => None,
         }
     }
@@ -6854,7 +6870,7 @@ impl SketchEditor {
         (if full { self.circular_angle / n as f64 } else { self.circular_angle / (n - 1) as f64 }, full)
     }
 
-    fn handle_at(&self, sk: &Sketch, p: DVec2) -> Option<PatternHandle> {
+    pub fn handle_at(&self, sk: &Sketch, p: DVec2) -> Option<PatternHandle> {
         // The 2D manipulator's handles are bigger than the pattern handles' 9 px.
         let reach = |h: PatternHandle| match h {
             PatternHandle::MoveX | PatternHandle::MoveY | PatternHandle::Scale => 15.0,
@@ -6966,7 +6982,10 @@ impl SketchEditor {
                     Some((at, from)) => (from + (p - at)).dot(a),
                     None => (p - a * px * (XF_ARROW_BASE_PX + XF_ARROW_HEAD_PX * 0.5) - self.pattern_center).dot(a),
                 };
-                self.xf_offset += a * (in_drag_steps(along, px) - self.xf_offset.dot(a));
+                // The X arrow moves by the pointer, unrounded (live tr165-circle-x 9.957 mm, tr171-arrow-click 9.913,
+                // tr185-spline-body-x 10.169); the Y arrow, like the square, in drag steps (10.2 and 16.8 mm in 10 takes).
+                let along = if h == PatternHandle::MoveX { along } else { in_drag_steps(along, px) };
+                self.xf_offset += a * (along - self.xf_offset.dot(a));
             }
             PatternHandle::Rotate => {
                 let d = p - (self.pattern_center + self.xf_offset);
@@ -6979,7 +6998,11 @@ impl SketchEditor {
             }
             PatternHandle::Scale => {
                 let d = (p - (self.pattern_center + self.xf_offset)).length();
-                self.xf_scale = (d / (px * (XF_SCALE_BASE_PX + XF_SCALE_HEAD_PX * 0.5))).clamp(1e-5, 1000.0);
+                let s = match self.xf_scale_grab {
+                    Some((d0, s0)) => s0 * d / d0,
+                    None => d / (px * (XF_SCALE_BASE_PX + XF_SCALE_HEAD_PX * 0.5)),
+                };
+                self.xf_scale = s.clamp(1e-5, 1000.0);
             }
         }
     }
@@ -10928,6 +10951,22 @@ fn in_drag_steps(v: f64, world_per_px: f64) -> f64 {
 
 /// A transform deletes the constraints and dimensions tying what it moved to what it didn't (live tf203-dim-origin,
 /// -origin-coincident: a line's dimension to the Origin and its start's COINCIDENT with it).
+/// A point the selection shares with a curve left out gets a copy for that curve, so the Transform takes it along alone
+/// (live tr165-connected-line: our Line tool joins a line drawn from another's end by one point, live by a COINCIDENT
+/// that the Transform drops).
+fn split_from_unmoved(sk: &mut Sketch, ids: &[EntityId]) {
+    let all: &Sketch = sk;
+    let shared: Vec<(EntityId, EntityId)> = ids
+        .iter()
+        .filter_map(|e| all.entity(*e))
+        .flat_map(|e| e.point_refs())
+        .flat_map(|p| all.entities().filter(move |x| !ids.contains(&x.id) && x.point_refs().contains(&p)).map(move |x| (p, x.id)))
+        .collect();
+    for (p, curve) in shared {
+        let _ = sk.split_point(p, curve);
+    }
+}
+
 fn drop_ties_to_unmoved(sk: &mut Sketch, ids: &[EntityId]) {
     let moved: Vec<EntityId> = ids.iter().flat_map(|e| sk.entity(*e).map(|x| x.point_refs().into_iter().chain([*e]).collect::<Vec<_>>()).unwrap_or_default()).filter(|e| sk.entity(*e).is_some_and(|x| !x.external)).collect();
     let ties: Vec<ConstraintId> = sk
@@ -12657,6 +12696,113 @@ mod tests {
         }
     }
 
+    /// Live tr165-connected-line: of an L only the horizontal moved up 10 mm with Transform, the corner's COINCIDENT
+    /// goes and the vertical stays where it was (HORIZONTAL and VERTICAL stay).
+    #[test]
+    fn a_transformed_line_comes_apart_from_an_unselected_one() {
+        let (mut ed, mut d) = editor(Tool::Transform);
+        let h = d.sketch.add_line(v(0.01, 0.01), v(0.04, 0.01));
+        let vl = d.sketch.add_line(v(0.04, 0.01), v(0.04, 0.03));
+        let (_, he) = d.sketch.endpoints(h).unwrap();
+        let (vs, _) = d.sketch.endpoints(vl).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Coincident { a: he, b: vs }).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: h, b: None }).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Vertical { a: vl, b: None }).unwrap();
+        ed.selection.push(h);
+        ed.xf_offset = v(0.0, 0.01);
+        assert!(ed.apply_pattern(&mut d).changed);
+        let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
+        assert!(!kinds.contains(&"Coincident"), "{kinds:?}");
+        assert!((d.sketch.point(vs).unwrap() - v(0.04, 0.01)).length() < 1e-9, "the vertical's start stays: {}", d.sketch.point(vs).unwrap());
+        assert!((d.sketch.point(he).unwrap() - v(0.04, 0.02)).length() < 1e-9, "the horizontal's end moved: {}", d.sketch.point(he).unwrap());
+    }
+
+    /// Live tr165-connected-line: a line drawn from another's end and the first moved by Transform: the second stays
+    /// where it was, the corner no longer joined.
+    #[test]
+    fn a_line_drawn_from_anothers_end_stays_when_that_one_is_transformed() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        for (a, b) in [(mm(10.0, 10.0), mm(40.0, 10.0)), (mm(40.0, 10.0), mm(40.0, 30.0))] {
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, a);
+            click(&mut ed, &mut d, b);
+            ed.cancel();
+            ed.cancel();
+        }
+        let lines: Vec<EntityId> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).collect();
+        assert_eq!(lines.len(), 2);
+        ed.set_tool(Tool::Transform);
+        ed.selection.push(lines[0]);
+        ed.xf_offset = mm(0.0, 10.0);
+        assert!(ed.apply_pattern(&mut d).changed);
+        let ends = |l: EntityId| d.sketch.endpoints(l).map(|(a, b)| (d.sketch.point(a).unwrap() / 1e-3, d.sketch.point(b).unwrap() / 1e-3)).unwrap();
+        let near = |a: DVec2, b: DVec2| (a - b).length() < 1e-6;
+        let (s0, e0) = ends(lines[0]);
+        let (s1, e1) = ends(lines[1]);
+        assert!(near(s0, v(10.0, 20.0)) && near(e0, v(40.0, 20.0)), "the moved line: {s0} {e0}");
+        assert!(near(s1, v(40.0, 10.0)) && near(e1, v(40.0, 30.0)), "the other stays: {s1} {e1}");
+        let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
+        assert_eq!(kinds, ["Horizontal", "Vertical"]);
+    }
+
+    /// Live tf203-rect-move: Transform's square over a constraint tile (Show constraints on) still drags the selection.
+    #[test]
+    fn a_transform_handle_over_a_constraint_tile_drags() {
+        let (mut ed, mut d) = editor(Tool::Transform);
+        let h = d.sketch.add_line(v(0.01, 0.01), v(0.03, 0.01));
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: h, b: None }).unwrap();
+        ed.selection.push(h);
+        ed.apply_preselection(&mut d);
+        let at = ed.pattern_handles(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::Move).expect("the square").1;
+        ed.pointer_move(&mut d, at, false, false);
+        ed.hover = None;
+        ed.pressed_glyph = Some((d.sketch.constraints().next().unwrap().id, h, false));
+        ed.tool_down(&mut d, at, None, false, false);
+        let to = at + v(0.01, 0.005);
+        for k in 1..=4 {
+            ed.tool_drag(&mut d, at.lerp(to, k as f64 / 4.0));
+        }
+        ed.tool_up(&mut d, to);
+        assert!(ed.xf_offset.length() > 0.009, "the square dragged: {}", ed.xf_offset);
+    }
+
+    /// Live tr170-scale-type / tf203-scale-circle: the scale grows from where its handle was pressed; live
+    /// tr165-circle-x: the X arrow moves by the pointer, unrounded, the Y arrow in drag steps.
+    #[test]
+    fn transform_scale_from_the_press_and_an_unrounded_x_arrow() {
+        let setup = || {
+            let (mut ed, mut d) = editor(Tool::Transform);
+            let l = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
+            ed.selection.push(l);
+            ed.apply_preselection(&mut d);
+            (ed, d)
+        };
+        let handle = |ed: &SketchEditor, d: &SketchData, h: PatternHandle| ed.pattern_handles(&d.sketch).into_iter().find(|x| x.0 == h).unwrap().1;
+        let press_drag = |ed: &mut SketchEditor, d: &mut SketchData, a: DVec2, b: DVec2| {
+            ed.pointer_move(d, a, false, false);
+            ed.hover = None;
+            ed.tool_down(d, a, None, false, false);
+            for k in 1..=4 {
+                ed.tool_drag(d, a.lerp(b, k as f64 / 4.0));
+            }
+        };
+        let (mut ed, mut d) = setup();
+        let c = ed.pattern_center;
+        let a = handle(&ed, &d, PatternHandle::Scale) + v(-2.0, -2.0) * PX;
+        let b = c + (a - c) * 1.05;
+        press_drag(&mut ed, &mut d, a, b);
+        assert!((ed.xf_scale - 1.05).abs() < 1e-9, "scale {}", ed.xf_scale);
+        for (h, dir) in [(PatternHandle::MoveX, v(1.0, 0.0)), (PatternHandle::MoveY, v(0.0, 1.0))] {
+            let (mut ed, mut d) = setup();
+            let a = handle(&ed, &d, h);
+            press_drag(&mut ed, &mut d, a, a + dir * 0.009957);
+            let got = ed.xf_offset.dot(dir);
+            let want = if h == PatternHandle::MoveX { 0.009957 } else { in_drag_steps(0.009957, PX) };
+            assert!((got - want).abs() < 1e-12, "{h:?}: {got}");
+        }
+    }
+
     /// Live sc181-fillet-preselect / -chamfer-preselect: a selected corner point is dropped as Fillet or Chamfer opens.
     #[test]
     fn fillet_and_chamfer_open_with_nothing_selected() {
@@ -12876,9 +13022,11 @@ mod tests {
         });
         assert!(near(tri, v(60., 10.)), "a triangle picked T2, T0, T1: {tri}");
         assert!(near(anchor(&|d| vec![d.sketch.add_circle(mm(-30., 40.), 5e-3)]), v(-30., 40.)), "a circle: its centre");
-        // An arc 0..120° about (-30, 0) r 6: its start (-24, 0) ties the centre's Y; the centre is further left.
-        let arc = anchor(&|d| vec![d.sketch.add_arc_angles(mm(-30., 0.), 6e-3, 0.0, TAU / 3.0)]);
-        assert!(near(arc, v(-30., 0.)), "an arc: its centre: {arc}");
+        // An arc's centre isn't a key point (live tr165-arc, 4 of 4 takes: the square at (19, 19) drags the arc (10, 10)-(30, 10)
+        // through (20, 15), centre (20.1, 2.6), by (+9.9, +5.0)): an arc 20..160° about (-30, 0) r 6, its centre the lowest, sits on its left end.
+        let arc = anchor(&|d| vec![d.sketch.add_arc_angles(mm(-30., 0.), 6e-3, 20f64.to_radians(), 160f64.to_radians())]);
+        let left = v(-30. + 6. * 160f64.to_radians().cos(), 6. * 160f64.to_radians().sin());
+        assert!(near(arc, left), "an arc: its left end, not its centre: {arc}");
 
         let (mut ed, mut d) = editor(Tool::Select);
         let l = d.sketch.add_line(mm(0., 0.), mm(10., 0.));
