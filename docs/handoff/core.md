@@ -1,39 +1,48 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 17:35 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 18:42 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0, 03acccf8, 95cd5180, 5d0457b4, c2c49f04, 4b8c8501a6, 7a44fa1555, 822da028, 2ee50fd54a,
-   8cba081cca, 9a553ee295 (Mac redo test: Ctrl+Y), 5952b6eeda, 0d105fc9cf (pipe Loft), c771076fcb (handoff).
- LANDING (17:33, land.sh running in core-pl, no --status polling): bdbbb2b427 (workshop-loft one-curve profiles) +
-   d73bd3258f ENCLOSE 1 few-pole loft faces (loft_guided.cpp fit_cubic/few_pole_surface at 0.1*tol, else
-   fewer_rows_surface). Release vibex8: Enclose 1 4419 -> 941 ms (tol) / 1111 ms (0.1*tol, the committed one),
-   workshop-loft 18/18; kernel loft tests 56 ok; 9 loft docs unchanged. Lead ruled (b): stop Enclose here. If it fails:
-   fix forward in core-pl. After it lands: remove core-pl + vibex9/vibex8 ~/agents/core-pl (vibex8: release target).
+   8cba081cca, 9a553ee295 (Mac redo test: Ctrl+Y), 5952b6eeda, 0d105fc9cf (pipe Loft), 5750f0a4d2 (workshop-loft).
+ QUEUED 12d887a4 (core-pl): d73bd3258f ENCLOSE 1 few-pole loft faces (loft_guided.cpp fit at 0.1*tol): release
+   4419 -> 1111 ms, workshop-loft 18/18, kernel loft tests 56 ok. Lead ruled (b): stop Enclose here. After it lands:
+   remove core-pl + vibex9/vibex8 ~/agents/core-pl (vibex8: release target) -- but core-pl now also holds the
+   uncommitted FILLET GUARD below: commit it first (or move it).
  QUEUED f4c30c25 (core-hx): HELIX-439 (pick_kinds Edge under a cylinder-only field; GPU test passes on Mac).
- IN FLIGHT core-hx (on top of f4c30c25; all Mac-verified except the last):
-   - c3b8b7db90 box_select.rs: a box with no width or height takes nothing (pl230-drag-*/sh225-drag-*: live's drags are
-     straight up/down, dx ~1e-7 px; Onshape's rule window iff x1 > x0 is ours; a zero-width crossing box in
-     box_select.rs (Part Studio's path) took faces/edges). Row in box_select_takes_what_live_takes: passes on Mac.
-   - "WIP tests": GPU test an_axis_edge_clicked_again_on_screen_leaves_its_field (ax227 cp227/rv223): failed [1,1]
-     before the fix. Cause: the 2nd click's GPU pick is a pattern instance's edge (own feature), the fallback chain's
-     held_face_under returned the Entities field's held top face (any field), which the axis field rejects.
-   - "WIP held face fits": held_face_under keeps only held faces the active field's filter takes (face_fits; all when
-     no field is active). Mac run (task bwldfqdle) was running at 17:33: rerun `NOSHAPE_RB_HOST=ymini2 rb.sh cargo test
-     -p noshape-part-studio-ui --lib -- an_axis_edge_clicked_again box_select_takes_what_live_takes` from core-mac
-     (detach it on core-hx HEAD). Then squash the WIPs into one ax227 commit, land core-hx.
-   - mc232-face-twice/-face-then-vertex (ax227 rest): ours already empties Select owner entity; live then shows the
-     field + title in error. Ours infers an empty owner (refgeom.rs ~380, `inferred`); std V285+ verifyNonemptyQuery
-     errors. Changing it risks saved docs with no owner (legacyNoOwner covers some): run model/ops mate-connector
-     tests + asm parity docs before landing.
- NEXT: FILLET SPEED list (item S below). Findings 17:30 (vibex8 release + NOSHAPE_DUMP_OPS, dumps vibex8
-   ~/tmp/core/fild/fillet-0..5 (6..11 = 2nd run); replay: core-scratch/fil/rp.sh <n> via rb.sh):
-   - Flansch zum Stroemungskanal = dump fillet-5 (23 edges, r 3 mm?): replay FAILS ("fillet failed", 2.0 s of
-     fallbacks: checked.retry 716, overflows 593, scaled 509, split_closed 465, by_groups 240). In the doc its entities
-     don't all translate (KsZB / BLEND_EDGE untranslated): it's after the first difference (#29 Stevenrohr zum Halter),
-     so Flansch, Ansaugflansch, Fillet 4, Delete face 2 aren't comparable until #29 matches. fillet-1 replay: SIGSEGV.
-   - Real gaps (before #29, matching): impeller Fillet 3 1330/100 = model-core blend_section.rs Rust path (op_split x12,
-     op_boolean x3 (bool owns boolean.rust: sections_ahead), min_distance x133 1.0 s, bounding_box x192, 4080
-     face_project_point_near); Chamfer Stevenrohr Halterung 142/15; knifehandle Fillet 3 365/11. Start: Fillet 3's
-     min_distance / bounding_box callers in blend_section.rs (bool touches only crates/brep/src/boolean.rs).
+ IN FLIGHT core-hx (on top of f4c30c25), committed, NOT yet landed:
+   - c3b8b7db90 box_select.rs: a box with no width or height takes nothing (pl230/sh225). Mac-verified.
+   - 61cd5be75f ax227 cp227/rv223: before_edge_under takes the nearest SHOWN edge (a hidden bottom edge 1e-5 px from
+     the axis edge won, then was dropped as hidden). GPU test an_axis_edge_clicked_again_on_screen_leaves_its_field +
+     box row pass on the Mac (18:35). Whole part-studio-ui lib on the Mac running 18:40 (core-mac, out
+     core-scratch/fil/mac4.out). If green: tools/tiers/land.sh from core-hx. (held_face_under filter dropped: wrong
+     diagnosis.)
+   - mc232-face-twice/-face-then-vertex (ax227 rest): ours infers an empty Select owner entity (refgeom.rs ~380);
+     std V285+ verifyNonemptyQuery errors. Risk for saved docs: run mate-connector tests + asm parity docs first.
+ NEXT: FILLET SPEED list (item S below), biggest comparable gap first (lead 12-07: Flansch first, bool stays in
+   crates/brep/src/boolean.rs). Flansch, Ansaugflansch, Fillet 4, Delete face 2 come after the impeller's FIRST
+   DIFFERENCE #29 "Fillet Stevenrohr zum Halter" (ours 45/123/79, live 39/107/69; 4959 ms profiled, live 54), so #29
+   first. Findings 18:20 (dumps vibex8 ~/tmp/core/fild; fillet-1/-2 = #29: 4 edges 75 76 78 79, r 2 mm; probes
+   core-scratch/fil/edges.cpp, fl.cpp, built in vibex8 ~/tmp/core with -Wl,--start-group of the static TK libs):
+   - OCCT's fillet CRASHED (SIGSEGV in ChFi3d_StripeEdgeInter from ChFi3d_Builder::Compute, via scaled_blend's
+     fillet_build -> build_fillet_bounded, unguarded) so op_fillet aborted before its later fallbacks. FIX (uncommitted,
+     core-pl features.cpp fillet_build `build`): run_guarded around build_fillet_bounded (exceptions were already a
+     failed build in checked_blend). Replay: no crash, "fillet failed" in 413 ms. Not yet landed: needs kernel tests.
+   - Even so OCCT can't do #29: the chain 76-75 | 79-78 (5.75 mm and 0.36 mm B-spline edges, dihedral 49 deg / 90 deg,
+     sharp corner at v55/v57, mirrored halves at y=0) is 4 contours; edge 75 alone = walking failure; 76 alone "done"
+     but invalid, +1090 mm3 (live +2.4 mm3). So the Rust blend path (blend_section.rs) makes #29: 15 Booleans, 4.6 s,
+     6 extra faces. Live's 4 new faces: 2 x 8.92 mm2 (long edges, x 0.70..7.0 mm), 2 x 2.71 mm2 (short ones,
+     x 5..7 mm: past the x=5 plane face), plane x=5 face shrinks 91.88 -> 88.26 mm2. Release parity run with the guard
+     (vibex8 ~/tmp/core/imp2.log, script core-scratch/fil/imp2.sh) 18:40: unchanged, #29 45/123/79, 3101 ms (live 54);
+     parity prints no volume for it. NEXT STEP: ours' #29 faces vs live's list above (NOSHAPE_PARITY_SAVE the doc,
+     roll back to #29, list faces/areas) to see which of the Rust path's 10 new faces live doesn't have, then fix
+     blend_section.rs so the chain gives live's 4 faces (speed follows: fewer Booleans).
+   - Then: impeller Fillet 3 1330/100 (blend_section.rs: min_distance x133 1.0 s, bounding_box x192), Chamfer
+     Stevenrohr Halterung 142/15, knifehandle Fillet 3 365/11.
+ FILLET-DRAG-221 (qa TICKETS 4f42145c62, P2, queued after the fillet speed work): live behaviours "Depth batch 221":
+   a drag from the edge point grabs the Fillet handle; Conic drives nonCircularRadius (5 mm -> 0.024 mm for 3 mm out).
+   Ours (manipulators.rs ~650 "fillet" arrow, grab at the tip base+dir*len): Conic's tip sits 5*ratio mm out, so the
+   drag from the edge misses it (fl221-conic-drag s20 Radius stays 5 mm). fl221-two-edges-drag: the handle is on the
+   LAST edge (std), a drag from the first edge's midpoint must do nothing; ours adds "Face of Extrude 1" on release
+   (a box select in the dialog taking a face? live's L->R box in Fillet adds nothing; check the drag direction).
  LATER (lead 12-07, ruled (b)): ENCLOSE sewn-sheets path: sew the sheets (BRepBuilderAPI_Sewing) into ONE MakerVolume
    argument, other args (the plane) separate: 26 ms vs 1.9 s, same volume (probe core-scratch/enc/ph.cpp SEW=1e-5
    ONE=1). Only sound when sheets meet only on sewn edges: check per sheet pair that tight boxes are separated by an
