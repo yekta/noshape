@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 01:45 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 02:00 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state (03:1x top: Bohrungssitz gate, Halter crease, knifehandle fold): archive/core.md.
  Scratch state: core-scratch/ha/STATE.md (latest "RESUME HERE" section wins).
  LANDED 12-07 00:48: d9fd38af bs208, 690abefc core-rl. LANDED 12-06: 47098975 glTF seams / face_project_point_near (21:38), 19:42 ruled x2, Mutual trim extendToCompletion,
@@ -26,8 +26,11 @@
      cpcurves Sweep 5 (THIN ADD to Main pipe) PARKED: live splits the inner r16 circle at the pipe/sweep junction into
      44.3 + 56.2 mm arcs (vertices at 0 and -158.7 deg about +y in x=-18.72); ours one ring. Likely Parasolid's B-spline
      thicken offset crossing the pipe's exact circle. Probe core-scratch/sw/cpc.py.
-   NOW: Fillet group (hunting-knife F51, body-draft-naming F8, genesis-trunk-hanger F62, impeller-loft F29); run
-     core-scratch/sw/f4.sh -> sw/f4.log.
+   FILLET group (core-scratch/ha/STATE.md "pre-compaction 6" has the numbers): hunting-knife Fillet 8 PARKED (live one
+     ring face, loft-side rail in 6 edges at the profile's joints; ours two half faces). body-draft-naming Fillet 2 = the
+     corner patch only (fill_pinched_corner's Fill, 121.214 vs 121.947) -> Fill algorithm, added to REQUESTS fill-g0-1207.
+     genesis-trunk-hanger 3.7 (CONIC): 14 extra small planar faces from 3.7 at the 3-round corners (debug sw/gd.sh); next.
+     impeller-loft F29 not looked at.
  INTRO-SIMPLE: the 0.2% left is LOFT-FIT's k (live 0.66624 vs chord 0.655), parked below.
  ROUTING-TARGET-LENGTH: live's 6-pole rule not found (core-scratch/rt/c1-c8.py); landed version is exact on length but
    7/20/35 mm off live's shape at 100/120/150 mm. Waiting on REQUESTS routing-target2-1206.
