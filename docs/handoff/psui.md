@@ -49,9 +49,10 @@ checks the other 7 on the green).
 5. Boolean: hover lights alike in Tools and Targets; a part already in the active field doesn't light; a Parts-list
    row click adds the part to Tools; a row hover lights the part in 3D.
 
-In flight (uncommitted in psui, on top of 3b7bfe7095): sh419 s11 fix (dialog takes the keyboard back from
-q:sketchPlane after the pick: plane_let_go) and pl230 (cPlane arrow base = face uv middle, as ev_plane). Mac lib run
-b657jc1we -> resp/set-test.log; then land the stack.
+QUEUED 49a6960a (18:2x): manipulator focus + Origin rule + HUD marks (ac6b9f98dd), sh419 s11 plane_let_go + pl230
+cPlane arrow at the face's uv middle (9a065304e4). Mac lib runs green (part-studio-ui 1028, assembly-ui 279).
+qa tickets answered: RUNNER-MOVE-STEP-442 (on main, 0ee6fb0370), DEPTH-1429 enter-depth (fixed after their green),
+tm446 (live start artefact, sent to live), TOOLTIP-444-HOVER-BACK (stale: live retook tt444 in a482c87606, short tip).
 
 ## RESUME HERE: NOW-93 (12-07 16:27)
 
