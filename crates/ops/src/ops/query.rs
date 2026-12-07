@@ -120,14 +120,10 @@ fn dir(d: DVec3) -> Value {
 /// A part by id or by the name the parts list shows (a renamed part's
 /// name included).
 pub(crate) fn find_part<'a>(r: &'a noshape_model::regen::RegenResult, key: &str) -> Result<&'a Body, OpError> {
-    let id = refs::parse_str(key);
     let shown = |b: &Body| r.display.bodies.iter().find(|d| d.id == b.id).map(|d| d.name.clone()).unwrap_or_else(|| b.name.clone());
-    let bodies = &r.context.bodies;
-    bodies
-        .iter()
-        .find(|b| matches!(&id, Some(Reference::Body(i)) if *i == b.id) || shown(b) == key || shown(b).eq_ignore_ascii_case(key))
-        .map(|b| &**b)
-        .ok_or_else(|| OpError::not_found(format!("no part `{key}`; parts: {}", bodies.iter().map(|b| format!("{} ({})", shown(b), refs::body_id(&b.id))).collect::<Vec<_>>().join(", "))).with_param("part"))
+    let named: Vec<_> = r.context.bodies.iter().map(|b| (shown(b), b.id.clone())).collect();
+    let id = refs::pick_part(&named, key).map_err(|e| e.with_param("part"))?;
+    Ok(r.context.bodies.iter().find(|b| b.id == id).expect("listed"))
 }
 
 fn parts(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {

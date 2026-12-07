@@ -777,6 +777,137 @@ fn extrude_second_direction_flips_from_the_normal() {
     assert!(note.contains("Counts from the profile's normal"), "{note}");
 }
 
+/// Face, edge and vertex ids are short (12 hex digits of the name's hash): agents copying 200-400 character ids
+/// mis-copied them (user 12-07: a chamfer refused an id query_entities had just given). They work in chamfer, fillet
+/// and extrude, are the same in a fresh process (which learns them from the document), survive an unrelated edit, and
+/// an unknown one names the parameter with the near id.
+#[test]
+fn short_entity_ids_round_trip() {
+    let mut ctx = Ctx::new();
+    let s = new_sketch(&mut ctx, "short-ids.noshape", "plane:top");
+    let rect = call(&mut ctx, "sketch_draw", json!({ "sketch": s, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    let region = rect["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }));
+    let path = call(&mut ctx, "document_info", json!({}))["path"].as_str().unwrap().to_string();
+    let ids = |ctx: &mut Ctx, args: Value| -> Vec<String> {
+        let kind = args["kind"].as_str().unwrap().to_string();
+        call(ctx, "query_entities", args)[&kind].as_array().unwrap().iter().map(|e| e["id"].as_str().unwrap().to_string()).collect()
+    };
+    let ok = |r: &Value| r["feature_status"]["status"] == "Ok";
+    let top_edges = ids(&mut ctx, json!({ "kind": "edges", "at": [[20, 0, 10], [20, 20, 10]] }));
+    assert!(top_edges.iter().all(|id| id.len() == "edge:".len() + 12), "{top_edges:?}");
+    let r = call(&mut ctx, "feature_add", json!({ "type": "chamfer", "params": { "entities": top_edges, "width": "1 mm" } }));
+    assert!(ok(&r), "{r}");
+    let verticals = ids(&mut ctx, json!({ "kind": "edges", "direction": [0, 0, 1] }));
+    assert_eq!(verticals.len(), 4);
+    let r = call(&mut ctx, "feature_add", json!({ "type": "fillet", "params": { "entities": verticals, "radius": "2 mm" } }));
+    assert!(ok(&r), "{r}");
+    let bottom = ids(&mut ctx, json!({ "kind": "faces", "normal": [0, 0, -1] }));
+    let r = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [bottom[0]], "depth": "5 mm", "operationType": "ADD" } }));
+    assert!(ok(&r), "{r}");
+    let all = ids(&mut ctx, json!({ "kind": "edges", "limit": 1000 }));
+
+    // A fresh process: the same ids, learned from the document when an op is given one.
+    let forget = |ids: &[String]| noshape_ops::refs::forget_short_ids(&ids.iter().map(String::as_str).collect::<Vec<_>>());
+    forget(&all);
+    let mut fresh = Ctx::new();
+    call(&mut fresh, "document_open", json!({ "path": path }));
+    let m = call(&mut fresh, "query_measure", json!({ "entities": [all[0]] }));
+    assert!(m.get("error").is_none(), "{m}");
+    forget(&all);
+    // An unrelated edit (a new part beside it) keeps them.
+    let s2 = call(&mut fresh, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    let c = call(&mut fresh, "sketch_draw", json!({ "sketch": s2, "tool": "circle", "points": [[100, 100], [105, 100]] }));
+    call(&mut fresh, "feature_add", json!({ "type": "extrude", "params": { "entities": [c["regions"][0]["id"]], "depth": "3 mm" } }));
+    let corner = ids(&mut fresh, json!({ "kind": "edges", "at": [[20, 0, -5]] }));
+    forget(&all);
+    assert!(all.contains(&corner[0]), "{corner:?}");
+    let r = call(&mut fresh, "feature_add", json!({ "type": "chamfer", "params": { "entities": [corner[0]], "width": "0.5 mm" } }));
+    assert!(ok(&r), "{r}");
+    let mut after = ids(&mut fresh, json!({ "kind": "edges", "limit": 1000, "part": "Part 1" }));
+    after.retain(|id| all.contains(id));
+    assert!(after.len() > all.len() / 2, "most ids unchanged: {} of {}", after.len(), all.len());
+
+    // An unknown id names the parameter; one digit off, the near id.
+    let id = &all[1];
+    let typo = format!("{}{}", &id[..id.len() - 1], if id.ends_with('0') { '1' } else { '0' });
+    let e = try_call(&mut fresh, "feature_add", json!({ "type": "fillet", "params": { "entities": [typo], "radius": "1 mm" } })).expect_err("unknown id");
+    assert_eq!(e.param.as_deref(), Some("params.entities[0]"), "{}", e.to_json());
+    assert!(e.message.contains("no edge has the id") && e.message.contains(&format!("did you mean `{id}`")), "{}", e.message);
+    // The long form still works.
+    let long = noshape_ops::refs::long_id(&noshape_ops::refs::parse_str(&all[2]).unwrap()).unwrap();
+    let m = call(&mut fresh, "query_measure", json!({ "entities": [long] }));
+    assert!(m.get("error").is_none(), "{m}");
+}
+
+/// Live lets features share a name (a sketch and its extrude both "Pad"): the name alone is refused, listing them, and
+/// `type:name` or the id picks one; a `sketch` parameter looks among sketches only.
+#[test]
+fn duplicate_feature_names_are_never_guessed() {
+    let mut ctx = Ctx::new();
+    let s = new_sketch(&mut ctx, "dup-names.noshape", "plane:top");
+    let rect = call(&mut ctx, "sketch_draw", json!({ "sketch": s, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    let ext = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [rect["regions"][0]["id"]], "depth": "10 mm" } }))["feature"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_rename", json!({ "feature": s, "name": "Pad 45° (-X)" }));
+    call(&mut ctx, "feature_rename", json!({ "feature": ext, "name": "Pad 45° (-X)" }));
+    let e = try_call(&mut ctx, "feature_edit", json!({ "feature": "Pad 45° (-X)", "params": { "depth": "20 mm" } })).expect_err("two features have the name");
+    assert_eq!(e.param.as_deref(), Some("feature"), "{}", e.to_json());
+    assert!(e.message.contains(&format!("{s} (sketch)")) && e.message.contains(&format!("{ext} (extrude)")) && e.message.contains("`extrude:Pad 45° (-X)`"), "{}", e.message);
+    let e = try_call(&mut ctx, "feature_delete", json!({ "features": ["pad 45° (-x)"] })).expect_err("two features have the name");
+    assert_eq!(e.param.as_deref(), Some("features[0]"), "{}", e.to_json());
+
+    call(&mut ctx, "feature_edit", json!({ "feature": "extrude:Pad 45° (-X)", "params": { "depth": "20 mm" } }));
+    let b = &call(&mut ctx, "query_parts", json!({}))["parts"][0]["bounding_box"];
+    assert!((b["max"][2].as_f64().unwrap() - 20.0).abs() < 1e-6, "{b}");
+    assert_eq!(call(&mut ctx, "feature_get", json!({ "feature": "Sketch:Pad 45° (-X)" }))["type"], "sketch");
+    assert_eq!(call(&mut ctx, "feature_get", json!({ "feature": ext }))["type"], "extrude");
+    // Where only a sketch fits, the name is enough.
+    let g = call(&mut ctx, "sketch_get", json!({ "sketch": "Pad 45° (-X)" }));
+    assert!(g.get("error").is_none(), "{g}");
+}
+
+/// A part's name goes wherever a part is taken (a Boolean's tools, a merge scope), as its `body:` id does; a name two
+/// parts share is refused, listing their ids. Editing a Boolean, its tools' names are those before it.
+#[test]
+fn parts_by_name_wherever_a_part_is_taken() {
+    let mut ctx = Ctx::new();
+    let block = |ctx: &mut Ctx, x0: f64, x1: f64, more: Value| {
+        let s = call(ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+        let r = call(ctx, "sketch_draw", json!({ "sketch": s, "tool": "corner_rectangle", "points": [[x0, 0], [x1, 20]] }));
+        let mut params = json!({ "entities": [r["regions"][0]["id"]], "depth": "10 mm" });
+        params.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        call(ctx, "feature_add", json!({ "type": "extrude", "params": params }))
+    };
+    let s = new_sketch(&mut ctx, "parts-by-name.noshape", "plane:top");
+    call(&mut ctx, "feature_delete", json!({ "features": [s] }));
+    block(&mut ctx, 0.0, 40.0, json!({}));
+    block(&mut ctx, 30.0, 60.0, json!({ "operationType": "NEW" }));
+    let parts = |ctx: &mut Ctx| call(ctx, "query_parts", json!({}))["parts"].as_array().unwrap().clone();
+    assert_eq!(parts(&mut ctx).len(), 2);
+    let r = block(&mut ctx, 50.0, 70.0, json!({ "operationType": "ADD", "defaultScope": false, "booleanScope": ["Part 2"] }));
+    assert_eq!(r["feature_status"]["status"], "Ok", "{r}");
+    let p = parts(&mut ctx);
+    assert_eq!(p.len(), 2);
+    let id_at = |p: &[Value], x: f64| p.iter().find(|q| (q["bounding_box"]["min"][0].as_f64().unwrap() - x).abs() < 1e-6).unwrap()["id"].as_str().unwrap().to_string();
+    let (first, second) = (id_at(&p, 0.0), id_at(&p, 30.0));
+    assert!(p.iter().any(|q| q["bounding_box"]["max"][0].as_f64().is_some_and(|x| (x - 70.0).abs() < 1e-6)), "Part 2 grew to x 70: {p:?}");
+
+    call(&mut ctx, "part_rename", json!({ "part": first, "name": "Base" }));
+    call(&mut ctx, "part_rename", json!({ "part": second, "name": "Base" }));
+    let e = try_call(&mut ctx, "feature_add", json!({ "type": "booleanBodies", "params": { "operationType": "UNION", "tools": ["Base"] } })).expect_err("two parts have the name");
+    assert_eq!(e.param.as_deref(), Some("params.tools[0]"), "{}", e.to_json());
+    assert!(e.message.contains("2 parts are named `Base`") && e.message.contains(&first) && e.message.contains(&second), "{}", e.message);
+
+    call(&mut ctx, "part_rename", json!({ "part": second, "name": "Arm" }));
+    let r = call(&mut ctx, "feature_add", json!({ "type": "booleanBodies", "params": { "operationType": "UNION", "tools": ["Base", "arm"] } }));
+    assert_eq!(r["feature_status"]["status"], "Ok", "{r}");
+    assert_eq!(parts(&mut ctx).len(), 1);
+    let f = r["feature"].as_str().unwrap().to_string();
+    let r = call(&mut ctx, "feature_edit", json!({ "feature": f, "params": { "tools": ["Arm", "Base"] } }));
+    assert_eq!(r["feature_status"]["status"], "Ok", "{r}");
+    assert_eq!(call(&mut ctx, "feature_get", json!({ "feature": f }))["params"]["tools"].as_array().map(Vec::len), Some(2));
+}
+
 #[test]
 fn sketch_trim_extend_split() {
     let mut ctx = Ctx::new();

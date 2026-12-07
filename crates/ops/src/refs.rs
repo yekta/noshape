@@ -4,10 +4,13 @@
 //! `entity:F1a2b:7`, `region:F1a2b:0,15`, `body:F1a2b.0`, `feature:F1a2b`,
 //! `mc:F1a2b.0`, `fplane:F1a2b`, `qvar:name`). Faces, edges and vertices are
 //! named by their persistent topological name (see `noshape_model::reference`),
-//! which is a tree; their ids are `face:`, `edge:` or `vertex:` followed by the
-//! name's JSON, deflated and base64url-encoded. Ids are self-contained: they
-//! stay valid across processes and regenerations exactly as long as the UI's
-//! own selections do. A reference may also be given as its JSON form.
+//! which is a tree; their ids are `face:`, `edge:` or `vertex:` followed by 12
+//! hex digits of a stable hash of the name, which the ops resolve against the
+//! names they have handed out or, in a fresh process, the document's Part
+//! Studios (`learn_ids`). They stay valid across processes and regenerations
+//! exactly as long as the UI's own selections do. The long form (the name's
+//! JSON, deflated and base64url-encoded) is still accepted, and a reference may
+//! also be given as its JSON form.
 
 use crate::error::OpError;
 use noshape_model::reference::{BodyId, DatumPlane, FeatureId, Inference, Reference, TopoName};
@@ -41,14 +44,121 @@ fn b64_decode(s: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// The short ids handed out in this process, by id: the name, or None when two names share the id.
+static SHORT_IDS: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<String, Option<TopoName>>>> = std::sync::LazyLock::new(Default::default);
+
 fn topo_id(prefix: &str, n: &TopoName) -> String {
     let json = serde_json::to_vec(n).expect("serialize name");
-    format!("{prefix}:{}", b64_encode(&miniz_oxide::deflate::compress_to_vec(&json, 9)))
+    // FNV-1a: the same in every process and build.
+    let hash = json.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3));
+    let id = format!("{prefix}:{:012x}", hash >> 16);
+    let mut ids = SHORT_IDS.lock().unwrap_or_else(|e| e.into_inner());
+    match ids.get_mut(&id) {
+        None => {
+            ids.insert(id.clone(), Some(n.clone()));
+        }
+        Some(known) => {
+            if known.as_ref().is_some_and(|k| k != n) {
+                *known = None;
+            }
+        }
+    }
+    id
 }
 
-fn topo_parse(s: &str) -> Option<TopoName> {
+/// Drops `ids` from this process's short ids, as a fresh process would start (tests).
+pub fn forget_short_ids(ids: &[&str]) {
+    let mut known = SHORT_IDS.lock().unwrap_or_else(|e| e.into_inner());
+    for id in ids {
+        known.remove(*id);
+    }
+}
+
+/// The long form of a face, edge or vertex id: self-contained, never shortened.
+pub fn long_id(r: &Reference) -> Option<String> {
+    let (prefix, n) = match r {
+        Reference::Face(n) => ("face", n),
+        Reference::Edge(n) => ("edge", n),
+        Reference::Vertex(n) => ("vertex", n),
+        _ => return None,
+    };
+    let json = serde_json::to_vec(n).expect("serialize name");
+    Some(format!("{prefix}:{}", b64_encode(&miniz_oxide::deflate::compress_to_vec(&json, 9))))
+}
+
+fn is_short(rest: &str) -> bool {
+    rest.len() == 12 && rest.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn topo_parse(kind: &str, s: &str) -> Option<TopoName> {
+    if is_short(s) {
+        return SHORT_IDS.lock().unwrap_or_else(|e| e.into_inner()).get(&format!("{kind}:{}", s.to_ascii_lowercase())).cloned().flatten();
+    }
     let raw = miniz_oxide::inflate::decompress_to_vec(&b64_decode(s)?).ok()?;
     serde_json::from_slice(&raw).ok()
+}
+
+/// The short face, edge and vertex ids in `v` (nested anywhere) this process doesn't know yet.
+pub fn unknown_short_ids(v: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut walk = vec![v];
+    while let Some(v) = walk.pop() {
+        match v {
+            Value::String(s) => {
+                // `implicit:vertex:edge:…` holds one too.
+                let tail = s.trim().rsplit(':').next().unwrap_or("");
+                let Some(kind) = s.trim().strip_suffix(tail).and_then(|h| h.strip_suffix(':')).and_then(|h| h.rsplit(':').next()) else { continue };
+                if matches!(kind, "face" | "edge" | "vertex") && is_short(tail) && !SHORT_IDS.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&format!("{kind}:{}", tail.to_ascii_lowercase())) {
+                    out.push(format!("{kind}:{tail}"));
+                }
+            }
+            Value::Array(a) => walk.extend(a),
+            Value::Object(o) => walk.extend(o.values()),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Learns the ids of every face, edge and vertex name in `v` (a serialized Part Studio or feature: its references are
+/// `{"Face": name}` objects).
+pub fn learn_names_in(v: &Value) {
+    let mut walk = vec![v];
+    while let Some(v) = walk.pop() {
+        match v {
+            Value::Object(o) => {
+                if o.len() == 1
+                    && o.keys().all(|k| matches!(k.as_str(), "Face" | "Edge" | "Vertex"))
+                    && let Ok(r) = serde_json::from_value::<Reference>(v.clone())
+                {
+                    to_id(&r);
+                    continue;
+                }
+                walk.extend(o.values());
+            }
+            Value::Array(a) => walk.extend(a),
+            _ => {}
+        }
+    }
+}
+
+/// Why a short id doesn't resolve: unknown (with the near ids of its kind) or shared by two names.
+fn short_id_problem(s: &str) -> Option<String> {
+    let (head, tail) = s.trim().rsplit_once(':')?;
+    let kind = head.rsplit(':').next()?;
+    if !matches!(kind, "face" | "edge" | "vertex") || !is_short(tail) {
+        return None;
+    }
+    let id = format!("{kind}:{}", tail.to_ascii_lowercase());
+    let kinds = if kind == "vertex" { "vertices".to_string() } else { format!("{kind}s") };
+    let ids = SHORT_IDS.lock().unwrap_or_else(|e| e.into_inner());
+    if ids.get(&id).is_some_and(Option::is_none) {
+        return Some(format!("`{id}` names two {kinds}; select it by a point on it instead: {{\"query\": {{\"kind\": \"{kinds}\", \"at\": [[x, y, z]]}}}}"));
+    }
+    let hint = crate::error::did_you_mean(&id, ids.keys().filter(|k| k.strip_prefix(kind).is_some_and(|r| r.starts_with(':'))).map(String::as_str));
+    Some(format!(
+        "no {kind} has the id `{id}` in this document now{hint} (ids come from query_entities; or select by a point on it: {{\"query\": {{\"kind\": \"{kinds}\", \"at\": [[x, y, z]]}}}})"
+    ))
 }
 
 pub fn feature_id(f: FeatureId) -> String {
@@ -121,10 +231,53 @@ pub fn to_id(r: &Reference) -> String {
     }
 }
 
+thread_local! {
+    /// The parts of the Part Studio the running op works in, by name (`registry::run` sets them).
+    static PART_NAMES: std::cell::RefCell<Vec<(String, BodyId)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Runs `f` with `parts` as the names [`parse`] takes for a part's `body:` id.
+pub fn with_part_names<R>(parts: Vec<(String, BodyId)>, f: impl FnOnce() -> R) -> R {
+    let outer = PART_NAMES.with(|p| p.replace(parts));
+    let r = f();
+    PART_NAMES.with(|p| *p.borrow_mut() = outer);
+    r
+}
+
+/// A part by its name, when one part has it (exactly, else ignoring case); two with it are refused, listing their ids.
+fn by_part_name(s: &str) -> Option<Result<Reference, OpError>> {
+    PART_NAMES.with(|p| part_named(&p.borrow(), s)).map(|r| r.map(Reference::Body))
+}
+
+fn part_named(parts: &[(String, BodyId)], key: &str) -> Option<Result<BodyId, OpError>> {
+    let key = key.trim();
+    let mut found: Vec<&BodyId> = parts.iter().filter(|(n, _)| n == key).map(|(_, b)| b).collect();
+    if found.is_empty() {
+        found = parts.iter().filter(|(n, _)| n.eq_ignore_ascii_case(key)).map(|(_, b)| b).collect();
+    }
+    match found[..] {
+        [] => None,
+        [b] => Some(Ok(b.clone())),
+        _ => Some(Err(OpError::invalid(format!("{} parts are named `{key}`: {}; give its id", found.len(), found.iter().map(|b| body_id(b)).collect::<Vec<_>>().join(", "))))),
+    }
+}
+
+/// A part among `parts` (name, id) by its `body:` id or its name, as [`parse`] takes one.
+pub fn pick_part(parts: &[(String, BodyId)], key: &str) -> Result<BodyId, OpError> {
+    if let Some(Reference::Body(id)) = parse_str(key)
+        && parts.iter().any(|(_, b)| *b == id)
+    {
+        return Ok(id);
+    }
+    part_named(parts, key).unwrap_or_else(|| Err(OpError::not_found(format!("no part `{key}`; parts: {}", parts.iter().map(|(n, b)| format!("{n} ({})", body_id(b))).collect::<Vec<_>>().join(", ")))))
+}
+
 /// Parse a reference id (or its JSON form).
 pub fn parse(v: &Value) -> Result<Reference, OpError> {
     match v {
-        Value::String(s) => parse_str(s).or_else(|| serde_json::from_value(v.clone()).ok()).ok_or_else(|| OpError::invalid(format!("not a valid reference id: `{s}` (ids come from the query tools, e.g. `plane:top`, `face:…`, `region:…`)"))),
+        Value::String(s) if parse_str(s).is_none() && let Some(problem) = short_id_problem(s) => Err(OpError::invalid(problem)),
+        Value::String(s) if parse_str(s).is_none() && let Some(part) = by_part_name(s) => part,
+        Value::String(s) => parse_str(s).or_else(|| serde_json::from_value(v.clone()).ok()).ok_or_else(|| OpError::invalid(format!("not a valid reference id: `{s}` (ids come from the query tools, e.g. `plane:top`, `face:…`, `region:…`; a part also by its name)"))),
         Value::Object(_) => serde_json::from_value(v.clone()).map_err(|e| OpError::invalid(format!("not a valid reference object: {e}"))),
         _ => Err(OpError::invalid("a reference is an id string")),
     }
@@ -141,9 +294,9 @@ pub fn parse_str(s: &str) -> Option<Reference> {
             "right" => DatumPlane::Right,
             _ => return None,
         }),
-        "face" => Reference::Face(topo_parse(rest)?),
-        "edge" => Reference::Edge(topo_parse(rest)?),
-        "vertex" => Reference::Vertex(topo_parse(rest)?),
+        "face" => Reference::Face(topo_parse(kind, rest)?),
+        "edge" => Reference::Edge(topo_parse(kind, rest)?),
+        "vertex" => Reference::Vertex(topo_parse(kind, rest)?),
         "body" => {
             let (feature, index) = parse_dotted(rest)?;
             Reference::Body(BodyId { feature, index })
@@ -209,6 +362,7 @@ pub fn parse_str(s: &str) -> Option<Reference> {
 mod tests {
     use super::*;
     use noshape_model::reference::{Role, Source};
+    use serde_json::json;
     use std::sync::Arc;
 
     #[test]
@@ -239,6 +393,13 @@ mod tests {
             assert_eq!(parse(&serde_json::to_value(&r).unwrap()).unwrap(), r);
         }
         assert_eq!(to_id(&Reference::Sketch(f)), "sketch:F1a2b");
+        // Faces, edges and vertices: 12 hex digits; the long, self-contained form still parses.
+        let edge = Reference::Edge(TopoName::edge(Arc::new(TopoName::face(f, Role::CapStart(None))), Arc::new(TopoName::face(f, Role::CapEnd(None))), 0));
+        let id = to_id(&edge);
+        assert!(id.len() == "edge:".len() + 12 && is_short(&id[5..]), "{id}");
+        assert_eq!(parse_str(&long_id(&edge).unwrap()), Some(edge));
+        assert!(parse_str("edge:0123456789ab").is_none());
+        assert!(parse(&json!("edge:0123456789ab")).unwrap_err().message.contains("no edge has the id `edge:0123456789ab`"));
         assert!(parse_str("face:!!").is_none());
     }
 }

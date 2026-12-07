@@ -6,7 +6,7 @@ use crate::error::OpError;
 use crate::session::Session;
 use noshape_model::configuration::ConfigValues;
 use noshape_model::document::{Document, TabContent, TabId};
-use noshape_model::partstudio::PartStudio;
+use noshape_model::partstudio::{Feature, PartStudio};
 use noshape_model::reference::FeatureId;
 use noshape_model::regen::{RegenOptions, RegenResult, Regenerator};
 use std::collections::HashMap;
@@ -471,16 +471,44 @@ pub fn studio(doc: &Document, tab: TabId) -> Result<&PartStudio, OpError> {
     }
 }
 
-/// A feature by id (`F1a2b`) or name ("Extrude 1").
+/// A feature by id (`F1a2b`) or name ("Extrude 1"). Live lets two features share a name: then the name alone is
+/// refused, listing them; `type:name` ("extrude:Extrude 1") picks among them by feature type.
 pub fn find_feature(ps: &PartStudio, key: &str) -> Result<FeatureId, OpError> {
+    find_feature_of(ps, key, None)
+}
+
+/// [`find_feature`] among the features of type `ty` only (a `sketch` parameter's sketches).
+pub fn find_feature_of(ps: &PartStudio, key: &str, ty: Option<&str>) -> Result<FeatureId, OpError> {
     let k = key.trim();
     if let Some(id) = crate::refs::parse_feature_id(k)
         && ps.feature(id).is_some()
     {
         return Ok(id);
     }
-    if let Some(f) = ps.features.iter().find(|f| f.name == k).or_else(|| ps.features.iter().find(|f| f.name.eq_ignore_ascii_case(k))) {
-        return Ok(f.id);
+    let of_type = |f: &&Feature, t: Option<&str>| t.is_none_or(|t| f.type_id.eq_ignore_ascii_case(t));
+    let named = |name: &str, t: Option<&str>| -> Vec<&Feature> {
+        let exact: Vec<&Feature> = ps.features.iter().filter(|f| f.name == name && of_type(f, t)).collect();
+        if !exact.is_empty() {
+            return exact;
+        }
+        ps.features.iter().filter(|f| f.name.eq_ignore_ascii_case(name) && of_type(f, t)).collect()
+    };
+    let mut found = named(k, ty);
+    if found.is_empty()
+        && let Some((t, name)) = k.split_once(':')
+        && ty.is_none_or(|ty| ty.eq_ignore_ascii_case(t.trim()))
+    {
+        found = named(name.trim(), Some(t.trim()));
     }
-    Err(OpError::not_found(format!("no feature `{key}`; features: {}", ps.features.iter().map(|f| format!("{} ({})", f.name, f.id)).collect::<Vec<_>>().join(", "))).with_param("feature"))
+    match found[..] {
+        [f] => Ok(f.id),
+        [] => Err(OpError::not_found(format!("no {} `{key}`; {}features: {}", ty.unwrap_or("feature"), ty.map(|t| format!("{t} ")).unwrap_or_default(), ps.features.iter().filter(|f| of_type(f, ty)).map(|f| format!("{} ({})", f.name, f.id)).collect::<Vec<_>>().join(", "))).with_param("feature")),
+        _ => {
+            let list = found.iter().map(|f| format!("{} ({})", f.id, f.type_id)).collect::<Vec<_>>().join(", ");
+            let types: Vec<&str> = found.iter().map(|f| f.type_id.as_str()).collect();
+            let by_type = types.iter().enumerate().all(|(i, t)| !types[..i].contains(t));
+            let how = if by_type { format!("its id, or its type before the name (`{}:{}`)", found[found.len() - 1].type_id, found[0].name) } else { "its id".to_string() };
+            Err(OpError::invalid(format!("{} features are named `{}`: {list}; give {how}", found.len(), found[0].name)).with_param("feature"))
+        }
+    }
 }

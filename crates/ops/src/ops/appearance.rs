@@ -138,20 +138,12 @@ fn parts_arg(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, a: &A
         (None, Some(p)) => vec![json!(p)],
         (None, None) => return Err(OpError::param(name, "the parts (ids or names), or one `part`")),
     };
+    let named = r.display.bodies.iter().map(|b| (b.name.clone(), b.id.clone())).collect::<Vec<_>>();
     list.iter()
         .enumerate()
         .map(|(i, v)| {
             let key = v.as_str().ok_or_else(|| OpError::param(&format!("{name}[{i}]"), "a part id or name"))?;
-            let id = match refs::parse_str(key) {
-                Some(Reference::Body(b)) => Some(b),
-                _ => None,
-            };
-            r.display
-                .bodies
-                .iter()
-                .find(|b| id.as_ref() == Some(&b.id) || b.name == key || b.name.eq_ignore_ascii_case(key))
-                .map(|b| b.id.clone())
-                .ok_or_else(|| OpError::param(&format!("{name}[{i}]"), &format!("no part `{key}`; parts: {}", r.display.bodies.iter().map(|b| b.name.clone()).collect::<Vec<_>>().join(", "))))
+            refs::pick_part(&named, key).map_err(|e| e.with_param(format!("{name}[{i}]")))
         })
         .collect()
 }

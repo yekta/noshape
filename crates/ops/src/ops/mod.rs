@@ -310,7 +310,7 @@ pub(crate) fn source_config_arg(od: &OpenDoc, src: TabId, a: &Args) -> Result<no
 }
 
 pub(crate) fn feature_arg(ps: &PartStudio, a: &Args, name: &str) -> Result<noshape_model::reference::FeatureId, OpError> {
-    doc::find_feature(ps, a.str(name)?).map_err(|e| e.with_param(name))
+    doc::find_feature_of(ps, a.str(name)?, (name == "sketch").then_some("sketch")).map_err(|e| e.with_param(name))
 }
 
 /// Several features (ids or names).

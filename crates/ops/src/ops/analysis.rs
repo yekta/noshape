@@ -321,14 +321,16 @@ fn thickness(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 fn shown_parts<'a>(display: &'a noshape_model::display::StudioDisplay, a: &Args) -> Result<Vec<&'a noshape_model::display::BodyDisplay>, OpError> {
     let shown: Vec<&noshape_model::display::BodyDisplay> = display.bodies.iter().filter(|b| !b.hidden && b.kind == noshape_model::display::BodyKind::Solid).collect();
     match a.opt_array("parts")? {
-        Some(list) => list
-            .iter()
-            .enumerate()
-            .map(|(i, v)| {
-                let key = v.as_str().unwrap_or_default();
-                shown.iter().copied().find(|b| refs::body_id(&b.id) == key || b.name == key).ok_or_else(|| OpError::param(&format!("parts[{i}]"), "a shown solid part (id or name)"))
-            })
-            .collect(),
+        Some(list) => {
+            let named: Vec<_> = shown.iter().map(|b| (b.name.clone(), b.id.clone())).collect();
+            list.iter()
+                .enumerate()
+                .map(|(i, v)| {
+                    let id = refs::pick_part(&named, v.as_str().unwrap_or_default()).map_err(|e| OpError::param(&format!("parts[{i}]"), &format!("a shown solid part (id or name): {}", e.message)))?;
+                    Ok(shown.iter().copied().find(|b| b.id == id).expect("listed"))
+                })
+                .collect()
+        }
         None => Ok(shown),
     }
 }

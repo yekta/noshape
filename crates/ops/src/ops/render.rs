@@ -196,12 +196,10 @@ fn image_with(ctx: &mut Ctx, a: &Args, render: RenderFn) -> Result<OpOutput, OpE
     // Make isolate / Make transparent: the others / these parts as ghosts.
     let pick = |k: &str| -> Result<Option<Vec<noshape_model::BodyId>>, OpError> {
         let Some(list) = a.opt_array(k)? else { return Ok(None) };
+        let named = r.display.bodies.iter().map(|b| (b.name.clone(), b.id.clone())).collect::<Vec<_>>();
         list.iter()
             .enumerate()
-            .map(|(i, v)| {
-                let key = v.as_str().unwrap_or_default();
-                r.display.bodies.iter().find(|b| crate::refs::body_id(&b.id) == key || b.name == key).map(|b| b.id.clone()).ok_or_else(|| OpError::param(&format!("{k}[{i}]"), "a part (id or name)"))
-            })
+            .map(|(i, v)| crate::refs::pick_part(&named, v.as_str().unwrap_or_default()).map_err(|e| e.with_param(format!("{k}[{i}]"))))
             .collect::<Result<Vec<_>, _>>()
             .map(Some)
     };

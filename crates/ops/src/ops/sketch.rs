@@ -1371,7 +1371,8 @@ fn paste(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     };
     let mut copied = Vec::new();
     for (field, key) in &keys {
-        let f = doc::find_feature(ps, key).ok().and_then(|id| ps.feature(id)).ok_or_else(|| OpError::param(field, &format!("no feature `{key}`")))?;
+        let id = doc::find_feature_of(ps, key, Some("sketch")).map_err(|e| e.with_param(field.as_str()))?;
+        let f = ps.feature(id).ok_or_else(|| OpError::param(field, &format!("no feature `{key}`")))?;
         if f.type_id != "sketch" {
             return Err(OpError::param(field, &format!("`{}` is a {}, not a sketch", f.name, f.type_id)));
         }

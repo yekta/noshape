@@ -5,6 +5,7 @@
 use crate::Ctx;
 use crate::error::OpError;
 use serde_json::{Value, json};
+use noshape_model::reference::{BodyId, Reference};
 
 /// One input field of an operation.
 #[derive(Clone, Debug)]
@@ -292,14 +293,115 @@ pub fn run(ctx: &mut Ctx, op: &'static Op, args: &Value) -> Result<OpOutput, OpE
     if let Some(r) = crate::live::forward(ctx, op, args) {
         return r;
     }
+    learn_ids(ctx, args);
+    let parts = part_names(ctx, op, args).unwrap_or_default();
     // Window actions are the last call's (the app takes them after it).
     ctx.ui_requests.clear();
-    (op.run)(ctx, &Args { op, value: args })
+    crate::refs::with_part_names(parts, || (op.run)(ctx, &Args { op, value: args }))
         .map(|mut out| {
             tidy_numbers(&mut out.value);
             out
         })
         .map_err(|e| off_list().unwrap_or(e))
+}
+
+/// The groups whose ops take a Part Studio's parts.
+const PART_GROUPS: &[&str] = &["feature", "part", "query", "analysis", "sheetmetal", "material"];
+
+/// The parts of the Part Studio `args` work in, by name, when a string in them could be one (it is no reference id):
+/// those of the result and, editing a feature, those before it (a Boolean's tools are gone after it).
+fn part_names(ctx: &mut Ctx, op: &Op, args: &Value) -> Option<Vec<(String, BodyId)>> {
+    const NOT_PARTS: &[&str] = &["doc", "tab", "feature", "features", "sketch", "sketches", "after", "name", "type", "folder", "description"];
+    fn candidate(v: &Value) -> bool {
+        match v {
+            Value::String(s) => !s.trim().is_empty() && crate::refs::parse_str(s).is_none(),
+            Value::Array(a) => a.iter().any(candidate),
+            Value::Object(o) => o.iter().any(|(k, v)| !NOT_PARTS.contains(&k.as_str()) && !PATH_ARGS.contains(&k.as_str()) && candidate(v)),
+            _ => false,
+        }
+    }
+    if !PART_GROUPS.contains(&op.group) || !candidate(args) {
+        return None;
+    }
+    let od = ctx.doc(args.get("doc").and_then(Value::as_str)).ok()?;
+    let tab = od.tab_of_kind(args.get("tab").and_then(Value::as_str), "Part Studio", crate::doc::is_part_studio).ok()?;
+    let mut parts: Vec<(String, BodyId)> = od.regenerate(tab, None).ok()?.display.bodies.iter().map(|b| (b.name.clone(), b.id.clone())).collect();
+    let ps = crate::doc::studio(od.doc(), tab).ok()?;
+    let before = args.get("feature").and_then(Value::as_str).and_then(|f| crate::doc::find_feature(ps, f).ok()).and_then(|id| ps.features.iter().position(|f| f.id == id));
+    if let Some(i) = before
+        && let Ok(r) = od.regenerate_with(tab, None, |o| o.upto = Some(i))
+    {
+        for b in &r.display.bodies {
+            if !parts.iter().any(|(_, id)| *id == b.id) {
+                parts.push((b.name.clone(), b.id.clone()));
+            }
+        }
+    }
+    Some(parts)
+}
+
+/// Short face, edge and vertex ids another process handed out: learned from the document's stored references, its
+/// Part Studios (the given tab first) and the instances named in `args`, until all are known. Ids still unknown fail
+/// where they are parsed, naming the parameter.
+fn learn_ids(ctx: &mut Ctx, args: &Value) {
+    if crate::refs::unknown_short_ids(args).is_empty() {
+        return;
+    }
+    let doc = args.get("doc").and_then(Value::as_str);
+    let Ok(od) = ctx.doc(doc) else { return };
+    if let Ok(v) = serde_json::to_value(od.doc()) {
+        crate::refs::learn_names_in(&v);
+    }
+    let first = args.get("tab").and_then(Value::as_str).and_then(|t| od.tab_of_kind(Some(t), "Part Studio", crate::doc::is_part_studio).ok());
+    let studios: Vec<_> = first.into_iter().chain(od.doc().tabs.iter().filter(|t| crate::doc::is_part_studio(&t.content)).map(|t| t.id).filter(|t| Some(*t) != first)).collect();
+    for tab in studios {
+        if crate::refs::unknown_short_ids(args).is_empty() {
+            return;
+        }
+        let Ok(r) = od.regenerate(tab, None) else { continue };
+        for b in &r.context.bodies {
+            for n in &b.faces {
+                crate::refs::to_id(&Reference::Face((**n).clone()));
+            }
+            for n in &b.edges {
+                crate::refs::to_id(&Reference::Edge((**n).clone()));
+            }
+            for n in &b.vertices {
+                crate::refs::to_id(&Reference::Vertex((**n).clone()));
+            }
+        }
+    }
+    // An assembly's instances (their own configurations): through assembly_entities.
+    let mut instances = Vec::new();
+    let mut walk = vec![args];
+    while let Some(v) = walk.pop() {
+        match v {
+            Value::Object(o) => {
+                if let Some(i) = o.get("instance").and_then(Value::as_str) {
+                    instances.push(i.to_string());
+                }
+                walk.extend(o.values());
+            }
+            Value::Array(a) => walk.extend(a),
+            _ => {}
+        }
+    }
+    instances.dedup();
+    let Some(op) = by_tool_name("assembly_entities") else { return };
+    for instance in instances {
+        for kind in ["faces", "edges", "vertices"] {
+            if crate::refs::unknown_short_ids(args).is_empty() {
+                return;
+            }
+            let mut a = json!({ "instance": instance, "kind": kind, "limit": 1_000_000 });
+            for k in ["doc", "tab"] {
+                if let Some(v) = args.get(k) {
+                    a[k] = v.clone();
+                }
+            }
+            let _ = (op.run)(ctx, &Args { op, value: &a });
+        }
+    }
 }
 
 /// The arguments that are file or folder paths, at any depth (`doc`, an export's `file`…).

@@ -432,7 +432,8 @@ fn insert_in_assembly(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let names = |k: &str| -> Result<Vec<String>, OpError> { a.opt_array(k)?.map(|l| l.iter().enumerate().map(|(i, v)| v.as_str().map(str::to_string).ok_or_else(|| OpError::param(&format!("{k}[{i}]"), "a name"))).collect()).unwrap_or(Ok(Vec::new())) };
     let mut parts = Vec::new();
     for (i, n) in names("parts")?.into_iter().enumerate() {
-        let b = r.display.bodies.iter().find(|b| b.name == n).ok_or_else(|| OpError::param(&format!("parts[{i}]"), &format!("the Part Studio's parts: {}", r.display.bodies.iter().map(|b| b.name.as_str()).collect::<Vec<_>>().join(", "))))?;
+        let id = crate::refs::pick_part(&r.display.bodies.iter().map(|b| (b.name.clone(), b.id.clone())).collect::<Vec<_>>(), &n).map_err(|e| e.with_param(format!("parts[{i}]")))?;
+        let b = r.display.bodies.iter().find(|b| b.id == id).expect("listed");
         parts.push((b.id.clone(), b.name.clone()));
     }
     let mut sketches = Vec::new();

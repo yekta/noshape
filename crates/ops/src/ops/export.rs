@@ -140,15 +140,7 @@ fn parts(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         Some(list) => list
             .iter()
             .enumerate()
-            .map(|(i, v)| {
-                let key = v.as_str().unwrap_or_default();
-                r.display
-                    .bodies
-                    .iter()
-                    .find(|b| matches!(refs::parse_str(key), Some(noshape_model::Reference::Body(id)) if id == b.id) || b.name == key)
-                    .map(|b| b.id.clone())
-                    .ok_or_else(|| OpError::param(&format!("parts[{i}]"), "no such part"))
-            })
+            .map(|(i, v)| refs::pick_part(&r.display.bodies.iter().map(|b| (b.name.clone(), b.id.clone())).collect::<Vec<_>>(), v.as_str().unwrap_or_default()).map_err(|e| e.with_param(format!("parts[{i}]"))))
             .collect::<Result<_, _>>()?,
         None => Vec::new(),
     };

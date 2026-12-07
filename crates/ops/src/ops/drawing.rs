@@ -1100,8 +1100,8 @@ fn insert_other_document_view(od: &mut OpenDoc, a: &Args) -> Result<OpOutput, Op
         None => None,
         Some(p) => {
             let ctx = crate::derived::external_context(&r).ok_or_else(|| OpError::param("source", "its parts can't be built"))?;
-            let b = ctx.bodies.iter().find(|b| b.name == p || refs::body_id(&b.id) == p).ok_or_else(|| OpError::param("part", &format!("no part `{p}`; parts: {}", ctx.bodies.iter().map(|b| b.name.as_str()).collect::<Vec<_>>().join(", "))))?;
-            Some(b.id.clone())
+            let named: Vec<_> = ctx.bodies.iter().map(|b| (b.name.clone(), b.id.clone())).collect();
+            Some(refs::pick_part(&named, p).map_err(|e| e.with_param("part"))?)
         }
     };
     let o = a.opt_str("orientation")?.unwrap_or("front");

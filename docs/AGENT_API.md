@@ -141,9 +141,13 @@ edits with undo / redo, a configured part, an assembly with mates) added:
   |---|---|
   | `origin`, `plane:top`, `plane:front`, `plane:right` | default geometry |
   | `sketch:F…`, `entity:F…:7`, `region:F…:0,14,…` | a sketch, a sketch entity, a sketch region |
-  | `face:…`, `edge:…`, `vertex:…` | model topology (from `query_entities`) |
-  | `body:F….0` | a part |
+  | `face:…`, `edge:…`, `vertex:…` | model topology (from `query_entities`): a short id, 12 hex digits |
+  | `body:F….0` | a part (or the part's name, where only one part has it) |
   | `fplane:F…`, `mc:F….0`, `feature:F…` | Plane feature, mate connector, feature |
+
+  An id another call or process handed out resolves against the document as it is now; one no entity has any
+  more fails naming the parameter, with the nearest ids. Features and parts may also be named; a name two of them
+  share is refused with the matches listed (`type:name` picks a feature by type: `extrude:Pad`).
 
 - **Features** are given by type id and parameters exactly as their dialogs have them: `feature_types`
   lists the types (Extrude, Revolve, Sweep, Loft, Fillet, Chamfer, Hole, Shell, patterns, booleans, sheet
@@ -1195,7 +1199,7 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
-| `feature` | string | required | Feature id or name. |
+| `feature` | string | required | Feature id or name (`type:name` when two features share the name, e.g. `extrude:Pad`). |
 | `params` | object |  | Parameter values by parameter id (see `feature_schema`): booleans; enum option ids ("BLIND"); numbers as expression strings with units ("25 mm", "0.5 in", "30 deg", "#width / 2", "2 * #t + 1 mm"; a bare number uses the workspace units); selections as arrays of reference ids from the query and sketch tools ("region:…", "face:…", "edge:…", "plane:top", "body:…"), where a field takes mate connectors an item `{"mate_connector": {Mate connector parameters}}` makes one inside the feature (the field's "Select mate connectors" button; no Mate connector feature is added), and where a field takes a point an item `{"point": {cPoint parameters: pointType EDGE_POINT, entities [an edge], parameter 0…1}}` makes a construction point inside the feature (Onshape's in-feature "Edge point"); array parameters as arrays of objects of their item parameters. |
 | `name` | string |  | New name. |
 | `click` | string |  | A button of the dialog to click after `params` (a Routing curve's processInputs (Process), resetTriad, confirmOrthoPath): the feature's editing logic runs with it (std's `clickedButton`), as the click does. |
@@ -1216,7 +1220,7 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
-| `feature` | string | required | Feature id or name. |
+| `feature` | string | required | Feature id or name (`type:name` when two features share the name, e.g. `extrude:Pad`). |
 | `blame` | boolean |  | A failed Fillet or Chamfer: list in `red_selections` the selections that fail on their own, as its dialog shows them red (each is tried alone: up to 24 selections, 10 s). |
 
 #### feature_list
@@ -1292,7 +1296,7 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
-| `feature` | string |  | Feature id or name. |
+| `feature` | string |  | Feature id or name (`type:name` when two features share the name, e.g. `extrude:Pad`). |
 | `folder` | string |  | Instead of `feature`: a folder's name (feature_list lists folders). |
 | `unsuppressed_if` | string |  | Unsuppressed if: expression. |
 
@@ -1312,7 +1316,7 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
-| `feature` | string | required | Feature id or name. |
+| `feature` | string | required | Feature id or name (`type:name` when two features share the name, e.g. `extrude:Pad`). |
 | `param` | string |  | Only this selection field (its parameter id, feature_get). |
 
 #### feature_dependencies
@@ -1331,7 +1335,7 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
-| `feature` | string | required | Feature id or name. |
+| `feature` | string | required | Feature id or name (`type:name` when two features share the name, e.g. `extrude:Pad`). |
 
 #### feature_add_folder
 
@@ -1404,7 +1408,7 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
-| `after` | string |  | Feature id or name. |
+| `after` | string |  | Feature id or name (`type:name` when two features share the name, e.g. `extrude:Pad`). |
 | `index` | integer |  | Features above the bar. |
 
 #### feature_rename
@@ -1421,7 +1425,7 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
-| `feature` | string | required | Feature id or name. |
+| `feature` | string | required | Feature id or name (`type:name` when two features share the name, e.g. `extrude:Pad`). |
 | `name` | string | required | New name. |
 
 #### feature_reorder

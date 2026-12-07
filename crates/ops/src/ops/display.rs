@@ -137,11 +137,9 @@ fn display(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             sets.push(DisplaySet::IsolateInstances { transparent, instances: ids });
         } else {
             let r = od.regenerate(tab, None)?;
+            let named = r.display.bodies.iter().map(|b| (b.name.clone(), b.id.clone())).collect::<Vec<_>>();
             let parts = (0..list.len())
-                .map(|i| {
-                    let k = names(i);
-                    r.display.bodies.iter().find(|b| crate::refs::body_id(&b.id) == k || b.name == k).map(|b| b.id.clone()).ok_or_else(|| OpError::param(&format!("{field}[{i}]"), "a part (id or name)"))
-                })
+                .map(|i| crate::refs::pick_part(&named, &names(i)).map_err(|e| e.with_param(format!("{field}[{i}]"))))
                 .collect::<Result<Vec<_>, _>>()?;
             d.isolate = Some(Isolation::new(transparent, parts.iter().map(crate::refs::body_id).collect()));
             sets.push(DisplaySet::ExitIsolate);
