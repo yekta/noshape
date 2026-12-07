@@ -32,19 +32,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## P0 user MCP bugs (lead 20:5x, thread moved to Hello): worktree psui-mcp, branch psui-mcp
-1. MCP stale copy: Ctx::open/doc returned the open session without Session::sync_external (only the app polled it),
-   and Session::rebase let the stale writer win on non-tab blobs (settings/tab bar). Fix cef059b00b: registry::run
-   calls Ctx::sync_external before every op (all open docs; held commits and history views are left alone);
-   rebase merges document-level blobs field by field (merge_fields). Tests: e2e::an_open_document_picks_up_another_
-   processs_edits_and_never_writes_over_them, session::tests::a_stale_writer_keeps_the_other_writers_settings.
-2. render_image grey: the viewport's face_colors never reached render.rs. Fix 719cc26ce5: face_colors moved to ops,
-   render sets SceneOptions::vertex_colors. Then (uncommitted, same branch) assemblies drew no face appearances in
-   the app either: face_appearances_of/face_appearance_colors/vertex_colors_of/face_colors/lin_to_srgb moved to
-   model-core display.rs (ops re-exports); PartOccurrence.face_colors (per face, linear; none for external parts);
-   asm_scene uploads a coloured mesh per (mesh, colours hash), in occurrence_signature; assembly_open snapshot keeps
-   it. Test e2e::render_image_draws_face_and_feature_appearances (Part Studio + Assembly 1).
-   vibex9 target moved: ~/agents/psui/target -> ~/agents/psui-mcp/target (psui's next build is cold).
+## P0 user MCP bugs (lead 20:5x): worktree psui-mcp, branch psui-mcp (2 commits + uncommitted), NOT YET QUEUED
+1. MCP stale copy, commit cef059b00b: registry::run calls Ctx::sync_external before every op (Session::sync_external
+   on all open docs; skips held commits/history views); Session::rebase merges document-level blobs field by field
+   (merge_fields) instead of the stale writer winning. Tests: e2e::an_open_document_picks_up_another_processs_edits_
+   and_never_writes_over_them (FAILED before, ok after) + session::tests::a_stale_writer_keeps_the_other_writers_
+   settings (FAILED before, all 12 session tests ok after).
+2. render_image appearances, commit 719cc26ce5 (Part Studio: face_colors -> ops, render sets vertex_colors) + UNCOMMITTED
+   assembly part (the app's assembly view drew no face appearances either): face_appearances_of/face_appearance_colors/
+   vertex_colors_of/face_colors/lin_to_srgb now in model-core display.rs (ops re-exports); PartOccurrence.face_colors
+   (per face, linear; none for external parts; cached per mesh ptr in eval); asm_scene coloured upload per (mesh,
+   face_colors_hash), hash in occurrence_signature; assembly_open snapshot field. Test e2e::render_image_draws_face_
+   and_feature_appearances (failed before). Its first check was wrong (Part 1 is light blue, not grey): fixed to
+   blue[2] > blue[0]+30, NOT yet rerun. Last run: logs /root/psui-scratch/logs/mcp-after.log (asm_scene lib tests
+   were running).
+   NEXT: rerun `cargo test -p noshape-ops --test all e2e::render_image_draws` + `-p noshape-scene --lib asm_scene::`
+   + `-p noshape-assembly-ui --lib assembly_open`; commit the assembly part (amend into 719cc26ce5 or own commit);
+   land.sh from psui-mcp; report shas to the lead. Then run part-studio-ui appearance tests (re-export only).
+   vibex9: ~/agents/psui/target moved to ~/agents/psui-mcp/target (psui's next build is cold).
+
+## Queue after the P0s (rank by how far ours is off, check each first): B459, B460, B463, B464, B465
+B465 (live a67ada31, everyday editing): editing a feature rolls later ones back, the part a grey preview, no ghost of
+the old result; ✗ restores in ~0.7 s, Esc ~1 s, no undo step; editing a sketch hides later features; double-clicks
+in 3D open nothing; fields show the value, store the text; # autocomplete: Tab/Enter take the first match (Enter
+doesn't ✓); a bad value turns field, title and row red and ✓ does nothing; an unknown #name opens Create variable.
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
 
