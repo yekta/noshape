@@ -32,34 +32,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE: NOW-84 (12-07 00:07)
-QUEUED d250d0eb (11 commits, folds 45dc2d35): the whole stack rebased past skasm-qa 75b5f7d5 (sketch_ui_tests.rs: both
-sides' tests kept) + qa run-2027 fixes + B407 leftovers + Mass fixes. Full scene + part-studio-ui --lib green (t102,
-then t104/t105 for the later fixes): feedback row "a failed preview" now expects the field marked (live
-er391-fail-in-dialog s11, er391-fail-edit-fix; interaction-feel.md line updated); clicks_in_3d test steps its clock 1 s
-per press (two quick Shift+clicks were a double-click since dc411's rule).
-AFTER IT LANDS: mark TICKETS rows TOAST-CLOSED-BY-CAMERA-MENU-395 + TRANSLUCENT-PICK-EDGE-395 (docs/TICKETS.md ~29-32)
-fixed, from psui-handoff.
-r100 replay (vibex8, b407g = b407f minus un414 + cf137; results /root/psui-scratch/b407r3): 18/25 before the Mass
-fixes (mp412-two-faces-* / mp410-face-tab field error, mp413-override-com/-mass ✓ + focus text now fixed, untested
-by replay). Still open:
-- dc411-face-click-dbl s11: live 0 selected after a dblclick on the selected face, ours 1. The unit test
-  a_face_double_clicked_shows_its_features_sketch passes (it calls on_viewport_event directly). The runner sends both
-  clicks in one update (crates/app/src/ui_script.rs `mouse`, click_count 1 then 2); the viewport click_at change
-  (pending Click picks never overtaken) didn't fix it. Next: a GPUI test with real MouseDown/Up events (feel_tests
-  pointer helpers) on a selected face.
-- mp410-variance s20: '± 1.156e-9 lb' live vs ours '± 3.625e-10 lb' (variance bound estimate), low.
-- un414 (12 takes) = live's recorder gap (REQUESTS 19:34).
-- fa143-r-neg s5: timing, low.
-The paste fix and the dialog field tooltip (tt409/411-dialog-field) are in 46ff524a and match live (r99).
+## RESUME HERE: NOW-85 (12-07 00:56)
+LANDED through 0811d1a32d (qa run-2027 + B407 leftovers); TICKETS TOAST-CLOSED-BY-CAMERA-MENU-395 and
+TRANSLUCENT-PICK-EDGE-395 marked fixed (d298b85e2d). QUEUED 88fa18d6 (2 commits, lead told 00:5x):
+- Mass (B407 r100): faces that aren't coplanar mark "Faces to measure" (menus.rs field invalid + face_mass_ui_state
+  `bad`); an Override toggled at all keeps ✓ enabled (changed = com_edit/inertia_edit is_some, mass edit any >0);
+  Mass Override focus text null (run.py drops a checkbox's "on").
+- dc411-face-click-dbl: two causes, both fixed (test feel_tests a_selected_face_double_clicked_ends_deselected, real
+  MouseDown/Up cc 1+2 in one update): (1) a click answer re-asked after a frame was overtaken by the next click's:
+  viewport clicks carry `order`, answer_click emits them in order (held_clicks); (2) GPUI delivers emits after the
+  update, so a single left_click_count field read at handling was the NEXT click's: now ViewportEvent::ClickCount(n)
+  is emitted just before each Click, part studio stores ui.click_count (early return in on_viewport_event) and takes
+  it at the double-click check. take_click_count / left_click_count removed.
+RUNNING r101 on vibex8 (log /root/psui-scratch/resp/r101.log, out ~/tmp/psui/r63-rd, list rd): msr391-loft-noguides
+(core's coaxial loft e099b6b8af/ecf588ca0b landed: unpark, TICKETS row if it matches) + live's right-drag retakes
+(7c6c193111, ac02c8527c on main): view-right-drag-100/-200/-on-face/-tiny/-up, view-shift-right-drag,
+vw388-previous-view, vw391-named-view. Ours: navigation.rs rotation_per_px = 2π·3/canvas diagonal (Onshape's own
+formula); live 0.558°/px = a 1935 px diagonal: if ours differ, check the replay canvas size vs live's before
+changing the rate.
+Still open from B407: mp410-variance s20 (± bound 3.625e-10 vs live 1.156e-9 lb, low); un414 (12 takes) recorder gap
+(REQUESTS 19:34); fa143-r-neg s5 timing, low.
 Diff helpers: /root/psui-scratch/bin/alldiffs-h.py <ours dir> <names> (live takes from psui-handoff),
 bin/lsteps.py <name> [from] [to] [ours dir]. Replays: rb.sh bash -c "$(cat /root/psui-scratch/resp/r65.sh)" r65 10 <list>
-(list ~/tmp/psui/list-<list>.txt on the host; ~/tmp/psui/affected.txt must exist).
-Hosts: vibex8 target debug removed 23:0x (release 9.6 GB + test debug since): keep < 20 GB.
-msr391-loft-noguides parked on LOFT-ANALYTIC-COAXIAL (core 065d51c9): UNPARK once it lands (TICKETS row + replay).
-live's right-drag retakes (98459286c9, 8a60821334: 0.558 deg/px; vw388/vw391 150x60 px = 90.15 deg) queued: once on
-main, replay vw388-previous-view, vw391-named-view, view-right-drag-* (ours: 3 turns per canvas diagonal,
-navigation.rs rotation_per_px; 0.558 deg/px only at a 1935 px diagonal).
+(list ~/tmp/psui/list-<list>.txt on the host; ~/tmp/psui/affected.txt must exist). Results to fetch:
+scp 'vibex8:tmp/psui/r63-<list>/*.json' into a /root/psui-scratch dir.
+Hosts: vibex8 psui target trimmed to 9.6 GB 00:5x (debug removed; it regrows to ~28 GB with tests: trim after each).
 un414 (11 takes) = recorder gap (menu/panel not recorded), filed in live/REQUESTS.md 19:34; tt409 expand rule asked too.
 Open, no rule from live: ud365 s30 (one take: undo emptying the Sketch plane focuses it), msr391-loft-noguides (Section
 view on a loft of circles, not on a chamfer cone; planarity is not the rule), msp372 Max-dist ties, tg219-switch-purpose.
