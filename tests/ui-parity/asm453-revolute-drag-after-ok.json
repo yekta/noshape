@@ -1,0 +1,119 @@
+{
+ "name": "asm453-revolute-drag-after-ok",
+ "about": "pin-block-apart: Revolute mate, the pin's bottom edge + the hole's top edge, \u2713; then drag the pin by its side 10 mm above the block 150 px sideways: held (pose over REST), released (does it turn about the hole axis only?). Live: \u2713 puts the pin at (-60,0,20), axes unchanged. Mid-drag the saved pose is unchanged (REST). After release the pin has turned about the vertical (hole) axis only: x axis (0.449, 0.894, 0), a 63.3\u00b0 turn for the 150 px sideways drag, z stays 20; no tilt and no slide.",
+ "area": "asm",
+ "source": "live batch 453 (lead 12-07: assembly mate creation feel)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     65,
+     0,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "preview"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     63.54,
+     -3.54,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     150,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ]
+}

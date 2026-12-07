@@ -1,0 +1,137 @@
+{
+ "name": "asm453-hud-commit-then-drag",
+ "about": "pin-block-apart: Revolute mate picks, then the heads-up toolbar's green \u2713 (Commit current mate and start a new mate); with the new mate dialog open, drag the pin by its side 10 mm above the block 150 px: does it drag the pin or pick a connector?; Escape. Live: The heads-up \u2713 (Commit current mate and start a new mate) commits Revolute 1 (pin to (-60,0,20)) and opens Revolute 2 at once, title in the error state with no connectors. A 150 px drag on the pin with Revolute 2 open neither moves the pin (pose unchanged held and after release) nor picks a connector (the dialog stays in the error state); Escape closes it, Revolute 1 stays.",
+ "area": "asm",
+ "source": "live batch 453 (lead 12-07: assembly mate creation feel)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     65,
+     0,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "preview"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Commit current mate and start a new mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     63.54,
+     -3.54,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     150,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

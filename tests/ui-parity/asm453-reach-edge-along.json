@@ -1,0 +1,14 @@
+{
+ "name": "asm453-reach-edge-along",
+ "about": "Fastened mate: the first pick at the block's top edge midpoint (20,0,20) and 0-24 px along the edge toward the corner (20,-20,20); second pick the pin's top face; \u2713; inference type over REST, Ctrl+Z after each. Live: Moving along the edge keeps the edge picked at every offset 0-24 px and the connector stays MID_POINT: the connector snaps to the edge's midpoint however far along the edge the pointer is. Second pick CENTER.",
+ "area": "asm",
+ "source": "live batch 453 (lead 12-07: assembly mate creation feel)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "name": "asm453-reach-corner",
+ "about": "Fastened mate on pin-block-apart: the first pick at the block's top corner (20,-20,20) and 0-24 px from it toward the face (10,-10,20); the second pick the pin's top face; \u2713; the mate's implicit connector read over REST (inference type), Ctrl+Z after each. Live: Picked entity by offset (deterministic id): 0, 3, 6 px the corner vertex; 9 px the top edge; 12-24 px the top face. The connector is POINT at the corner at every offset, so on the face the nearest inference point (its corner) still wins at 24 px. The second pick (pin top face) gives CENTER each time.",
+ "area": "asm",
+ "source": "live batch 453 (lead 12-07: assembly mate creation feel)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

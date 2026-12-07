@@ -1,0 +1,14 @@
+{
+ "name": "asm453-reach-edge-mid",
+ "about": "Fastened mate: the first pick at the midpoint of the block's top edge (20,0,20) and 0-24 px from it inward toward (12,0,20); second pick the pin's top face; \u2713; the inference type read over REST, Ctrl+Z after each. Live: 0-6 px the top edge, connector MID_POINT; 9-24 px the top face, still MID_POINT (the face's nearest inference point is the edge midpoint, not its centroid). Second pick CENTER.",
+ "area": "asm",
+ "source": "live batch 453 (lead 12-07: assembly mate creation feel)",
+ "start": "pin-block-apart",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}
