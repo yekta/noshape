@@ -11128,7 +11128,10 @@ static BlendBuild fillet_build(const Scaled& sc, const std::vector<TopoDS_Edge>&
     auto build = [&](BRepFilletAPI_MakeFillet& mk) {
       for (size_t i = 0; i < es.size(); ++i)
         mk.Add(rs[i] * scale * sc.factor, TopoDS::Edge(img(es[i])));
-      return build_fillet_bounded(mk);
+      // (OCCT's fillet can crash checking two rounds' rims against each other (ChFi3d_StripeEdgeInter, impeller's
+      // Fillet Stevenrohr zum Halter): a failed build, so the fallbacks after it still run.)
+      bool built = false;
+      return run_guarded([&] { built = build_fillet_bounded(mk); }) && built;
     };
     // One lone edge's blend in several faces (ChFi3d's walk restarted part way at its default tolerances: the
     // Planetary Gears' root fillets, 0.5 + 4.6 mm of a 5.1 mm edge; Parasolid's is one face): again with tolerances
