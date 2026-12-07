@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 12:4x UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 12:17 UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Never end the turn on a build. Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0 (as 1a4285e7; qa verified bs208-reedit-swap + ex220-two-faces), 03acccf8, 95cd5180, 5d0457b4.
    dafb21be (core-lf3, Loft 3 Match tangent) was in land RETEST 08:30: check --status once.
