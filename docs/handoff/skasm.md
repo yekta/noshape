@@ -7,36 +7,34 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 19:58 RESUME HERE (newest; replaces the 19:05 block).
-  LANDED: cp415 (2725d2c27d), drw431 (d389ce42d6). Worktree skasm-b443 + its vibex8 copy removed.
-  QUEUED 6762810f from skasm-b454 (6 commits, folds f5f3f659): B454 callout + Underline, B455 6e53a9c79c, note "\P",
-  B458 e2a5 (no 2nd Length dim; fillet arrow release no toast), si451 Measure readout hidden while dragging.
-  STACKED in skasm-b454 after it (committed, NOT landed; re-run land.sh from skasm-b454 to fold 6762810f):
-  b00c6ffd44 fillet arrow press clears corner_pressed (fl458-arrow-drag-out: its release took the corner-press path and
-  toasted "...invalid geometry"; test the_fillet_arrow_dragged_past_the_side_and_released_says_nothing; Mac scene 354 ok).
-  0e4ece36fa drawing Delete keeps a Sel::Edge selected, no undo step (dr443-centermark-delete-undo; Mac drawing-ui ok) +
-  live_defects drawing.selection on dr443-ordinate-add-after-escape steps 19-23 and centermark steps 13-17 (live keeps
-  an edge through Escape there but clears it at step 9 of the ordinate take).
-  PENDING replays (vibex8 slot, results /root/tmp/skasm/uip-*.out): b458e (dd458-redundant-dup, fl458 out/out-enter/
-  too-big/in/mid; files touched first: the earlier b458c run was likely a STALE build since rb.sh keeps mtimes. Always
-  `git diff --name-only origin/main...HEAD | xargs touch -c` before a replay after commits), b458f (cd458-rect-corner-
-  origin, cd458-line-end-onto-end, cd458-fillet-arc-end-drag), dr443h (4 dr443 delete/escape takes + dp142-delete-key).
-  If b458e still shows dd458-redundant-dup making a 2nd LINEAR, the guard at sketch_mode.rs dimension_click (Length on
-  the same curve) doesn't see the app's first dimension: investigate. When green-ish: land.sh from skasm-b454.
-  DONE: uip-b458d si451 match + 6 dim takes match (pi193 tooltip "Front" unrelated). te150base: te150-ext-twice /
-  te150b-ext-twice fail on main too (3 vs 2 entities) = pre-existing, not the stack.
-  B458 OPEN: fl458-arrow-drag-in/-mid radius live = ours + 0.834 mm; cd458-line-end-onto-end / dd458-driven-to-driving
-  s41 release inference; cd458-rect-corner-origin (live: drag from the origin corner moves nothing, 1 entity selected
-  after release; ours 2); cd458-fillet-arc-end-drag s37.
-  ASM-453 (worktree skasm-si, branch agent/skasm-asm453): d282cf7a04 the mate HUD's ✓ and Solve marked for ui-script
-  ("button:Commit current mate and start a new mate": qa's replay said "not shown"); not yet replayed (vibex8 copy of
-  skasm-si was removed: a replay there builds cold; or cherry-pick it onto skasm-b454). Row 1 revolute drag PARKED:
-  live 63.34 deg, ours 63.9, screen-closest point 66.4; live stops short of the pointer in behaviours d1 too (32.32 of
-  33.69). The raw solver::solve probe gave 25 deg (not the app's eval solve_drag path): needs the app path to model.
-  Mac dirs: skasm-b454 (23G), skasm-si (21G), skasm-mac; noshape-host was 115G of 120 cap.
-  Parked: pg164, om204-mirror-across, conic/ellipse offsets, us201.
+- 12-07 20:42 RESUME HERE (newest; replaces the 19:58 block).
+  P0 FIRST (lead, user's agent via MCP; worktree skasm-si reset to branch agent/skasm-p0 on main; Mac warm dir):
+  probe test `probe_p0` at the END of crates/ops/tests/e2e.rs (TEMPORARY: remove before landing), run with
+  /root/tmp/skasm/mac-p0a.sh (outputs mac-p0a/b/c.out). Findings:
+  (1) sketch_fillet several corners in one call: NOT reproduced on a 40x30 corner_rectangle (all 4 arcs inside).
+      mac-p0c adds a triangle, an L (6 corners) and curve pairs (FILLETV0-2, FILLETPAIRS lines). If still not
+      reproduced: tell the lead exactly what ran.
+  (2) sketch_offset: REPRODUCED expression lost (Distance "6", expression null for "2 * 3 mm"). FIX in
+      ops/sketch_edit.rs offset(): the typed text goes into the open distance box (ed.dim_edit) via apply_dimension
+      (uncommitted). DOF: a single line offset reports 3 = right (live REST psb 10-24: copy ends free); dimensioning
+      both lengths gives 2 then 1, no over-define. mac-p0c probes rectangle / open chain / closed loop offsets (OFFV*).
+  (3) slot: live's slot is Ø20 at the pick, the pointer never sets the width (behaviours 7835); our op's description
+      said "then a point setting the width" (wrong). FIX in ops/sketch.rs: `width` option (top level and per shape)
+      typed into the slot's Ø dimension (slot_width()), description corrected (uncommitted).
+  Then: e2e tests that fail before / pass after (offset expression, slot width), land each from skasm-si, report shas.
+  QUEUED c53a37b1 from skasm-b454 (9 commits, folded 6762810f): B454/B455/B458 fixes, si451, fillet arrow
+  (b00c6ffd44), drawing Delete (0e4ece36fa), Escape out of a red fillet clears the corner (345a84f91a). b458e and
+  dr443h (5/5) replays confirm. DRW454-BALLOON (qa TICKETS) is fixed by a47862b195 in it: tick when it lands.
+  STACKED in skasm-b454 after it, NOT landed: 91624990c5 asm HUD marks (cherry-pick of d282cf7a04), ef90e670f4 +
+  45db2f35b7 cd458-rect-corner-origin live defect (selection, measure), 5b732b35e7 drop onto a line's extension by the
+  pointer + Origin level partner unless dropped on it (cd458-line-end-onto-end matches in b458f). Waiting on replays
+  drop1/drop2 (49 sketch drag takes) and asm453a (hud-commit-then-drag, fastened/slider after ok): if clean, land.sh.
+  PARKED: fl458-arrow-drag-in/-mid (live s = ours + 0.345 mm along the bisector, exact 0.7 / 4.6 mm; needs a capture
+  with several drag lengths); cd458-fillet-arc-end-drag (live's press grabs the R label over the arc end; label
+  position unknown); ASM-453 revolute row (63.34 vs 63.9 deg).
+  Parked older: pg164, om204-mirror-across, conic/ellipse offsets, us201.
   Scripts /root/skasm-scratch/bin: uipr3.sh replay (rb.sh bash -c "$(cat uipr3.sh)" _ <out> <scenarios dir> <names>),
-  sc455 dir for B455/B458 takes: /home/ngyekta/tmp/skasm/sc455; mac scripts /root/tmp/skasm/mac-*.sh.
+  touch -c the diff files first (rb.sh keeps mtimes). sc455 = B455/B458 takes (/home/ngyekta/tmp/skasm/sc455).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
