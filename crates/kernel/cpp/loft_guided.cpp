@@ -20,6 +20,8 @@
 #include <Geom_Conic.hxx>
 #include <Geom_Line.hxx>
 #include <BSplCLib.hxx>
+#include <math_Gauss.hxx>
+#include <math_Matrix.hxx>
 #include <GeomAdaptor_Curve.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepCheck_Shell.hxx>
@@ -1272,9 +1274,213 @@ TopoDS_Face as_analytic(const TopoDS_Face& f, double tol)
   return f;
 }
 
+// A clamped cubic B-spline's least-squares fit to `pts` at `ts` over the knots `knots` (distinct, from the first sample's
+// to the last's), its end poles the end points: its poles (empty when the samples don't fix them).
+std::vector<gp_XYZ> fit_cubic(const std::vector<double>& knots, const std::vector<double>& ts, const std::vector<gp_XYZ>& pts)
+{
+  const int                  np = (int)knots.size() + 2, inner = np - 2;
+  NCollection_Array1<double> flat(1, (int)knots.size() + 6);
+  for (int i = 0; i < 3; ++i)
+  {
+    flat(1 + i)            = knots.front();
+    flat(flat.Upper() - i) = knots.back();
+  }
+  for (size_t i = 0; i < knots.size(); ++i)
+    flat(4 + (int)i) = knots[i];
+  std::vector<gp_XYZ> out(np);
+  out.front() = pts.front();
+  out.back()  = pts.back();
+  if (inner == 0)
+    return out;
+  math_Matrix a(1, inner, 1, inner, 0.0);
+  math_Matrix rhs(1, inner, 1, 3, 0.0);
+  math_Matrix basis(1, 1, 1, 4);
+  for (size_t s = 0; s < ts.size(); ++s)
+  {
+    int first = 0;
+    BSplCLib::EvalBsplineBasis(0, 4, flat, ts[s], first, basis);
+    gp_XYZ r = pts[s];
+    for (int c = 0; c < 4; ++c)
+    {
+      const int k = first - 1 + c;
+      if (k == 0)
+        r -= basis(1, c + 1) * out.front();
+      else if (k == np - 1)
+        r -= basis(1, c + 1) * out.back();
+    }
+    for (int c = 0; c < 4; ++c)
+    {
+      const int k = first - 1 + c;
+      if (k < 1 || k > inner)
+        continue;
+      for (int d = 0; d < 4; ++d)
+      {
+        const int l = first - 1 + d;
+        if (l >= 1 && l <= inner)
+          a(k, l) += basis(1, c + 1) * basis(1, d + 1);
+      }
+      for (int x = 1; x <= 3; ++x)
+        rhs(k, x) += basis(1, c + 1) * r.Coord(x);
+    }
+  }
+  math_Gauss g(a, 1e-30);
+  if (!g.IsDone())
+    return {};
+  for (int x = 1; x <= 3; ++x)
+  {
+    math_Vector b(1, inner), sol(1, inner);
+    for (int k = 1; k <= inner; ++k)
+      b(k) = rhs(k, x);
+    g.Solve(b, sol);
+    for (int k = 1; k <= inner; ++k)
+      out[k].SetCoord(x, sol(k));
+  }
+  return out;
+}
+
+// A cubic surface within `tol` of a grid sampled at `tu` x `tv`, with few poles: least squares over knots at `v_nodes`
+// (where the profiles' cubic through the grid has its own: c2-surf-workshop-loft's guided faces, exact there), spans
+// halved where it is off. A face with fewer poles intersects faster (that model's Enclose 1 of four guided lofts' faces,
+// 51 x 27 poles each: 4.4 s). Null when it takes about as many poles as the grid.
+occ::handle<Geom_BSplineSurface> few_pole_surface(const std::vector<std::vector<gp_Pnt>>& g, const std::vector<double>& tu, const std::vector<double>& tv, const std::vector<double>& v_nodes, double tol)
+{
+  std::vector<double> ku = {tu.front(), tu.back()}, kv = {tv.front()};
+  for (double v : v_nodes)
+    if (v > tv.front() + 1e-9 && v < tv.back() - 1e-9)
+      kv.push_back(v);
+  kv.push_back(tv.back());
+  // The spans of `k` holding a sample of `ts` where `bad` is set, halved.
+  auto refine = [](std::vector<double>& k, const std::vector<double>& ts, const std::vector<bool>& bad) {
+    std::vector<double> out = {k.front()};
+    for (size_t i = 0; i + 1 < k.size(); ++i)
+    {
+      bool split = false;
+      for (size_t s = 0; s < ts.size(); ++s)
+        split = split || (bad[s] && ts[s] >= k[i] && ts[s] <= k[i + 1]);
+      if (split)
+        out.push_back(0.5 * (k[i] + k[i + 1]));
+      out.push_back(k[i + 1]);
+    }
+    k = out;
+  };
+  const size_t nu = tu.size(), nv = tv.size();
+  for (int round = 0; round < 8; ++round)
+  {
+    // Each row along v, then each column of those poles along u.
+    std::vector<std::vector<gp_XYZ>> rows(nu);
+    for (size_t i = 0; i < nu; ++i)
+    {
+      std::vector<gp_XYZ> pts(nv);
+      for (size_t j = 0; j < nv; ++j)
+        pts[j] = g[i][j].XYZ();
+      rows[i] = fit_cubic(kv, tv, pts);
+      if (rows[i].empty())
+        return nullptr;
+    }
+    const size_t                     mv = rows[0].size();
+    std::vector<std::vector<gp_XYZ>> cols(mv);
+    for (size_t c = 0; c < mv; ++c)
+    {
+      std::vector<gp_XYZ> pts(nu);
+      for (size_t i = 0; i < nu; ++i)
+        pts[i] = rows[i][c];
+      cols[c] = fit_cubic(ku, tu, pts);
+      if (cols[c].empty())
+        return nullptr;
+    }
+    const size_t               mu = cols[0].size();
+    NCollection_Array2<gp_Pnt> poles(1, (int)mu, 1, (int)mv);
+    for (size_t i = 0; i < mu; ++i)
+      for (size_t c = 0; c < mv; ++c)
+        poles((int)i + 1, (int)c + 1) = gp_Pnt(cols[c][i]);
+    auto knots = [](const std::vector<double>& k, NCollection_Array1<double>& kn, NCollection_Array1<int>& mu) {
+      for (size_t i = 0; i < k.size(); ++i)
+      {
+        kn((int)i + 1) = k[i];
+        mu((int)i + 1) = (i == 0 || i + 1 == k.size()) ? 4 : 1;
+      }
+    };
+    NCollection_Array1<double> uk(1, (int)ku.size()), vk(1, (int)kv.size());
+    NCollection_Array1<int>    um(1, (int)ku.size()), vm(1, (int)kv.size());
+    knots(ku, uk, um);
+    knots(kv, vk, vm);
+    occ::handle<Geom_BSplineSurface> s = new Geom_BSplineSurface(poles, uk, vk, um, vm, 3, 3);
+    std::vector<bool> bad_u(nu, false);
+    bool              ok = true;
+    for (size_t i = 0; i < nu; ++i)
+      for (size_t j = 0; j < nv; ++j)
+        if (s->Value(tu[i], tv[j]).Distance(g[i][j]) > tol)
+        {
+          ok       = false;
+          bad_u[i] = true;
+        }
+    if (ok)
+      return s;
+    // Halve the spans of the way whose own fit is off (the rows' along v first).
+    bool              v_off = false;
+    std::vector<bool> off_v(nv, false);
+    for (size_t i = 0; i < nu; ++i)
+    {
+      NCollection_Array1<gp_Pnt> p(1, (int)mv);
+      for (size_t c = 0; c < mv; ++c)
+        p((int)c + 1) = gp_Pnt(rows[i][c]);
+      const Geom_BSplineCurve cv(p, vk, vm, 3);
+      for (size_t j = 0; j < nv; ++j)
+        if (cv.Value(tv[j]).Distance(g[i][j]) > 0.5 * tol)
+          off_v[j] = v_off = true;
+    }
+    if (v_off)
+      refine(kv, tv, off_v);
+    else
+      refine(ku, tu, bad_u);
+    if (2 * (kv.size() + 2) > nv || 2 * (ku.size() + 2) > nu)
+      return nullptr;
+  }
+  return nullptr;
+}
+
+// Else the surface through every 8th, 4th or 2nd row along u (the coarsest within `tol` of all the grid's points): the
+// way round the profiles is often smooth where the way along them is not (that model's guided face: every 4th row
+// within 0.1 um, every 2nd column 6 to 360 um off).
+occ::handle<Geom_BSplineSurface> fewer_rows_surface(const std::vector<std::vector<gp_Pnt>>& g, double tol)
+{
+  const int nu = (int)g.size() - 1, nv = (int)g[0].size() - 1;
+  for (int step : {8, 4, 2})
+  {
+    if (nu % step != 0 || nu / step < 3)
+      continue;
+    std::vector<std::vector<gp_Pnt>> sub;
+    for (int i = 0; i <= nu; i += step)
+      sub.push_back(g[i]);
+    occ::handle<Geom_BSplineSurface> s = grid_surface(sub);
+    double                           u0, u1, v0, v1;
+    s->Bounds(u0, u1, v0, v1);
+    bool ok = true;
+    for (int i = 0; i <= nu && ok; ++i)
+      for (int j = 0; j <= nv && ok; ++j)
+        ok = s->Value(u0 + (u1 - u0) * i / nu, v0 + (v1 - v0) * j / nv).Distance(g[i][j]) <= tol;
+    if (ok)
+      return s;
+  }
+  return grid_surface(g);
+}
+
 TopoDS_Face simplest_face(const std::vector<std::vector<gp_Pnt>>& g, double tol)
 {
   return as_analytic(grid_face(g), tol);
+}
+
+// As simplest_face, with few poles (few_pole_surface, else fewer_rows_surface).
+TopoDS_Face simplest_face(const std::vector<std::vector<gp_Pnt>>& g, const std::vector<double>& tu, const std::vector<double>& tv, const std::vector<double>& v_nodes, double tol)
+{
+  // (Within a tenth of `tol` at the grid: between its rows, where the profiles are, it stays within `tol`.)
+  occ::handle<Geom_BSplineSurface> s = few_pole_surface(g, tu, tv, v_nodes, 0.1 * tol);
+  if (s.IsNull())
+    s = fewer_rows_surface(g, tol);
+  BRepBuilderAPI_MakeFace mf(s, 1e-7);
+  if (!mf.IsDone())
+    return simplest_face(g, tol);
+  return as_analytic(mf.Face(), tol);
 }
 
 // `c` on [0, len] run through at speed `a` times its own at its start, `b` at its end, eased between by a cubic map of
@@ -1992,7 +2198,10 @@ std::unique_ptr<OcShape> loft_guided_open(const OcShapeList& profiles, const OcS
         grid[i][j] = gp_Pnt(s);
       }
     }
-    sew.Add(simplest_face(grid, 1e-6 * (1 + size)));
+    std::vector<double> tu(NU + 1);
+    for (int i = 0; i <= NU; ++i)
+      tu[i] = (double)i / NU;
+    sew.Add(simplest_face(grid, tu, grid_v, n > 2 ? vs : std::vector<double>(), 1e-6 * (1 + size)));
   }
   sew.Perform();
   return wrap(sew.SewedShape());
