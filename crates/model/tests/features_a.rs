@@ -3463,6 +3463,41 @@ fn hole_merge_scope_as_live() {
     t.ok();
 }
 
+/// Live B452 (hole-gap-plates): two plates 10 mm apart and a point on the upper one. Up to next stops at the upper
+/// plate (depth 5 mm, Merge scope that plate); Through all and Blind 25 reach both.
+#[test]
+fn hole_over_a_gap_reaches_as_live() {
+    let mut t = T::new();
+    let (_, lower) = t.block(0.0, 0.0, 0.04, 0.03, "5 mm");
+    let at = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("15 mm"))]);
+    let s = t.sketch(Reference::FeaturePlane(at), rect(0.0, 0.0, 0.04, 0.03));
+    let r = t.regions(s)[0].clone();
+    let upper = t.extrude(r, "5 mm", "NEW");
+    let top = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("20 mm"))]);
+    let mut sk = noshape_sketch::Sketch::new();
+    let p = sk.add_point(DVec2::new(0.02, 0.015));
+    let ps = t.sketch(Reference::FeaturePlane(top), sk);
+    let h = t.add("hole", &[("locations", q(vec![Reference::SketchEntity { sketch: ps, entity: p.0 }])), ("unitsSystem", en("METRIC")), ("scope", q(vec![])), ("holeDiameterV3", e("5 mm")), ("holeDepthV3", e("25 mm"))]);
+    let mut both = vec![lower, upper];
+    both.sort();
+    for (end, want) in [("UP_TO_NEXT", vec![upper]), ("THROUGH", both.clone()), ("BLIND", both.clone())] {
+        t.set(h, "endStyleV2", en(end));
+        let r = t.regen();
+        let st = r.display.features.last().unwrap().clone();
+        assert_eq!(st.message.as_deref(), Some("No target parts selected for hole."), "{end}");
+        let mut got: Vec<_> = st.touched.iter().map(|b| b.feature).collect();
+        got.sort();
+        assert_eq!(got, want, "{end}: the parts it reaches");
+    }
+    t.set(h, "endStyleV2", en("UP_TO_NEXT"));
+    t.set(h, "scope", q(vec![Reference::Body(BodyId { feature: upper, index: 0 })]));
+    let r = t.ok();
+    match r.display.features.last().unwrap().computed.iter().find(|(k, _)| k == "holeDepthComputedV3").map(|(_, v)| v.clone()) {
+        Some(noshape_model::display::ComputedValue::Length(d)) => assert!((d * 1e3 - 5.0).abs() < 1e-6, "{d}"),
+        other => panic!("{other:?}"),
+    }
+}
+
 /// Sheet metal saved before std ran it (ScopeRule < 5) stays native on load;
 /// other old studios and new ones run std.
 #[test]
