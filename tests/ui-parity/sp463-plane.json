@@ -1,0 +1,135 @@
+{
+ "name": "sp463-plane",
+ "about": "pin-block-apart (Part 1 40 x 40 x 20 centred on the origin with a \u00d810 hole, Part 2 a \u00d810 pin at (60,0)): Split, click Part 1's top face (10,10,20) (into Parts), Entity to split with: hover then click Right in the feature list: preview look; \u2713: the Parts list. Live: Part 1 into Parts. Entity to split with is red until filled. Hovering Right in the feature list draws the Right plane in light orange (about 250,190,130); once picked, it is drawn orange (250,160,10). Keep tools switches itself on. The preview adds the split edges; Parts (3) in the preview and after \u2713 (Part 1 split in two: Part 1 + Part 3; the pin stays Part 2).",
+ "area": "part-studio",
+ "source": "live: everyday Booleans, batch 463, 2026-12-07",
+ "start": "pin-block-apart",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Split"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "part"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Entity to split with"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Right"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-right"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Right"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "preview"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "name": "cd458-fillet-arc-end-drag",
- "about": "Sketch on Top, n: corner rectangle (0,0)-(30,20); Sketch fillet R5 on (30,20) (Enter, Enter); drag the arc's top end (25,20) to (20,24): what follows, does R stay 5?. Live: After a sketch fillet R5 at (30,20), a press-drag at the arc's top end (25,20) to (20,24) changed nothing in the geometry (R stays 5, no line moves); the held shot shows only a highlight near the corner. Cause not resolved.",
+ "about": "Sketch on Top, n: corner rectangle (0,0)-(30,20); Sketch fillet R5 on (30,20) (Enter, Enter); drag the arc's top end (25,20) to (20,24): what follows, does R stay 5?. Live: Nothing moved because the fillet's R5 dimension label sits over the arc's top end: the press grabs the label and the drag moves it (geometry unchanged; batch 463 cd463-fillet-arc-end-probe). Drag the arc's middle to move the corner.",
  "area": "sketch",
  "source": "live: sketch interaction feel round 2, batch 458, 2026-12-07",
  "start": "empty",
