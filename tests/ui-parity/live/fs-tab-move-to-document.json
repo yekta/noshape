@@ -1,19 +1,23 @@
 {
  "scenario": "fs-tab-move-to-document",
- "recorded": "2026-11-08T07:21:23.795Z",
+ "recorded": "2026-12-07T16:29:32.710Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-08.3 6f77db4f + live2 2026-11-08.1"
+  "viewport": [
+   1919,
+   1079
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "3fe19fcda9744024aa39ddee",
-  "workspace": "f8781d594440f374cc71760c",
-  "element": "15390dccf04b7e924b18511f",
+  "document": "3bfcce3a643751474e99c85b",
+  "workspace": "c512ca70e78dc90928ef708f",
+  "element": "c0aee2777a2f505e67fc1569",
   "start": "fs-studio",
-  "startElement": "15390dccf04b7e924b18511f",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "c0aee2777a2f505e67fc1569",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -41,6 +45,33 @@
   "tooltip": null,
   "sketch": null,
   "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    68.58,
+    -118.784,
+    79.189
+   ],
+   "width_mm": 426.206,
+   "height_mm": 247.877,
+   "mmPerPixel": 0.254755,
+   "orthographic": true
+  },
+  "measure": null,
   "document": {
    "workspace": "Main",
    "history": null,
@@ -80,9 +111,17 @@
     }
    },
    "ok": true,
+   "ti": 23314,
+   "tmove": 23360,
+   "moves": 1,
+   "tdown": 23647,
    "at": [
     583,
-    976
+    1063
+   ],
+   "atExact": [
+    583,
+    1062.5
    ],
    "state": {
     "focus": {
@@ -97,10 +136,12 @@
       "Delete",
       "Open in new browser tab",
       "Rename",
-      "Properties…",
+      "Properties\u2026",
+      "Where used\u2026",
       "Duplicate",
       "Copy to clipboard",
-      "Move to document…"
+      "Move to document\u2026",
+      "Create task\u2026"
      ],
      "highlighted": null,
      "disabled": []
@@ -123,6 +164,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      68.58,
+      -118.784,
+      79.189
+     ],
+     "width_mm": 426.206,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.254755,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -152,20 +220,29 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 31615
+   "t": 36213,
+   "te": 36213
   },
   {
    "step": 2,
    "do": {
     "on": {
-     "menu": "Move to document…"
+     "menu": "Move to document\u2026"
     },
     "do": "click"
    },
    "ok": true,
+   "ti": 36213,
+   "tmove": 36309,
+   "moves": 2,
+   "tdown": 37353,
    "at": [
     572,
-    950
+    1015
+   ],
+   "atExact": [
+    571.5,
+    1015
    ],
    "state": {
     "focus": {
@@ -186,13 +263,18 @@
        "label": "Document name",
        "kind": "input",
        "value": "Untitled document"
+      },
+      {
+       "label": "Owned by",
+       "kind": "select",
+       "value": "Loopelf"
       }
      ],
      "buttons": [
       "Move",
       "Cancel"
      ],
-     "text": "New document Other documents Document name 1 tab selected Feature Studio 1"
+     "text": "New document Other documents Document name 1 tab selected Feature Studio 1 Owned by Loopelf Owned by me"
     },
     "dialogs": [],
     "panels": null,
@@ -215,6 +297,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      68.58,
+      -118.784,
+      79.189
+     ],
+     "width_mm": 426.206,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.254755,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -244,7 +353,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 36731
+   "t": 50291,
+   "te": 50291
   }
- ]
+ ],
+ "t0_epoch_ms": 1796660949564
 }

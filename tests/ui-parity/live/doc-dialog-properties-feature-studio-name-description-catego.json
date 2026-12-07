@@ -1,19 +1,23 @@
 {
  "scenario": "doc-dialog-properties-feature-studio-name-description-catego",
- "recorded": "2026-11-08T02:06:54.743Z",
+ "recorded": "2026-12-07T16:27:50.758Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-08.2 50b19f57 + live2 2026-11-07.11"
+  "viewport": [
+   1919,
+   1079
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "faf35921f2b5a8c50a97ddbd",
-  "workspace": "1203683732f494b53c1aca9b",
-  "element": "9d53c82592a88f6c33392b37",
+  "document": "d188467e5ba0db59afcfe8b4",
+  "workspace": "1f3b9264b89306facca4294b",
+  "element": "a7ccea9fd995f0a4e8138da0",
   "start": "doc-tabs",
-  "startElement": "9d53c82592a88f6c33392b37",
-  "runner": "live2 "
+  "startElement": "a7ccea9fd995f0a4e8138da0",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -62,6 +66,33 @@
   "tooltip": null,
   "sketch": null,
   "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 419.494,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.250744,
+   "orthographic": true
+  },
+  "measure": null,
   "document": {
    "workspace": "Main",
    "history": null,
@@ -116,9 +147,17 @@
     }
    },
    "ok": true,
+   "ti": 53687,
+   "tmove": 53769,
+   "moves": 1,
+   "tdown": 54069,
    "at": [
     987,
-    976
+    1063
+   ],
+   "atExact": [
+    987,
+    1062.5
    ],
    "state": {
     "focus": {
@@ -133,10 +172,12 @@
       "Delete",
       "Open in new browser tab",
       "Rename",
-      "Properties…",
+      "Properties\u2026",
+      "Where used\u2026",
       "Duplicate",
       "Copy to clipboard",
-      "Move to document…"
+      "Move to document\u2026",
+      "Create task\u2026"
      ],
      "highlighted": null,
      "disabled": []
@@ -180,6 +221,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -224,20 +292,29 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 73181
+   "t": 56134,
+   "te": 56134
   },
   {
    "step": 2,
    "do": {
     "on": {
-     "menu": "Properties…"
+     "menu": "Properties\u2026"
     },
     "do": "click"
    },
    "ok": true,
+   "ti": 56135,
+   "tmove": 56232,
+   "moves": 2,
+   "tdown": 57284,
    "at": [
     976,
-    882
+    925
+   ],
+   "atExact": [
+    975.5,
+    925
    ],
    "state": {
     "focus": {
@@ -259,7 +336,7 @@
        "value": ""
       },
       {
-       "label": "Onshape Feature Studio",
+       "label": "Category",
        "kind": "input",
        "value": ""
       }
@@ -315,6 +392,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -359,7 +463,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 75461
+   "t": 63254,
+   "te": 63254
   }
- ]
+ ],
+ "t0_epoch_ms": 1796660817291
 }

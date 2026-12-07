@@ -1,19 +1,23 @@
 {
  "scenario": "doc-tab-menu-featurestudio-rename",
- "recorded": "2026-11-08T04:24:05.962Z",
+ "recorded": "2026-12-07T16:29:16.322Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-08.3 6f77db4f + live2 2026-11-08.1"
+  "viewport": [
+   1919,
+   1079
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "944e646cfd4b0e594735d00d",
-  "workspace": "1998db602853cef2e3cfac11",
-  "element": "4fd1b22b01717641ac91b811",
+  "document": "a997c78c8635139b2a010107",
+  "workspace": "54c669ab011a1836821e7c13",
+  "element": "56183aec98915298571e9221",
   "start": "doc-tabs",
-  "startElement": "4fd1b22b01717641ac91b811",
-  "runner": "live2 "
+  "startElement": "56183aec98915298571e9221",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -62,6 +66,33 @@
   "tooltip": null,
   "sketch": null,
   "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 419.494,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.250744,
+   "orthographic": true
+  },
+  "measure": null,
   "document": {
    "workspace": "Main",
    "history": null,
@@ -115,6 +146,7 @@
     "ms": 300
    },
    "ok": true,
+   "ti": 52899,
    "state": {
     "focus": {
      "kind": "none"
@@ -162,6 +194,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -206,7 +265,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 62209
+   "t": 55212,
+   "te": 55212
   },
   {
    "step": 2,
@@ -217,9 +277,17 @@
     }
    },
    "ok": true,
+   "ti": 55212,
+   "tmove": 55279,
+   "moves": 1,
+   "tdown": 55563,
    "at": [
     987,
-    976
+    1063
+   ],
+   "atExact": [
+    987,
+    1062.5
    ],
    "state": {
     "focus": {
@@ -234,10 +302,12 @@
       "Delete",
       "Open in new browser tab",
       "Rename",
-      "Properties…",
+      "Properties\u2026",
+      "Where used\u2026",
       "Duplicate",
       "Copy to clipboard",
-      "Move to document…"
+      "Move to document\u2026",
+      "Create task\u2026"
      ],
      "highlighted": null,
      "disabled": []
@@ -281,6 +351,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -325,7 +422,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 66587
+   "t": 57692,
+   "te": 57692
   },
   {
    "step": 3,
@@ -336,9 +434,17 @@
     }
    },
    "ok": true,
+   "ti": 57692,
+   "tmove": 57812,
+   "moves": 2,
+   "tdown": 58872,
    "at": [
     976,
-    860
+    903
+   ],
+   "atExact": [
+    975.5,
+    903
    ],
    "state": {
     "focus": {
@@ -394,6 +500,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -438,7 +571,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 74382
+   "t": 60877,
+   "te": 60877
   },
   {
    "step": 4,
@@ -447,6 +581,8 @@
     "text": "Gears"
    },
    "ok": true,
+   "ti": 60877,
+   "tdown": 60877,
    "state": {
     "focus": {
      "kind": "other",
@@ -501,6 +637,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -545,7 +708,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 78117
+   "t": 63377,
+   "te": 63377
   },
   {
    "step": 5,
@@ -554,14 +718,16 @@
     "key": "Enter"
    },
    "ok": true,
+   "ti": 63377,
    "pointer": {
     "at": [
      975,
-     860
+     903
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
+   "tdown": 63387,
    "state": {
     "focus": {
      "kind": "none"
@@ -609,6 +775,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -653,7 +846,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 80115
+   "t": 65310,
+   "te": 65310
   }
- ]
+ ],
+ "t0_epoch_ms": 1796660903747
 }

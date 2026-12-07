@@ -1,19 +1,23 @@
 {
  "scenario": "fs-tab-open-new-browser-tab",
- "recorded": "2026-11-08T07:21:28.844Z",
+ "recorded": "2026-12-07T16:30:40.975Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-08.3 6f77db4f + live2 2026-11-08.1"
+  "viewport": [
+   1919,
+   1079
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "ed4d82f859fd5898e27b5b36",
-  "workspace": "9d741b6f6d24b3f8ded4cf2c",
-  "element": "9964c7f02c56d77bdd71e548",
+  "document": "e5ca4eced28d9e18091544a0",
+  "workspace": "a7b6173b46a5843847d6596d",
+  "element": "983405f411842fdcb4b5c8d6",
   "start": "fs-studio",
-  "startElement": "9964c7f02c56d77bdd71e548",
-  "runner": "live2 .nstate-uip-3.json"
+  "startElement": "983405f411842fdcb4b5c8d6",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -41,6 +45,33 @@
   "tooltip": null,
   "sketch": null,
   "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    68.58,
+    -118.784,
+    79.189
+   ],
+   "width_mm": 426.206,
+   "height_mm": 247.877,
+   "mmPerPixel": 0.254755,
+   "orthographic": true
+  },
+  "measure": null,
   "document": {
    "workspace": "Main",
    "history": null,
@@ -80,9 +111,17 @@
     }
    },
    "ok": true,
+   "ti": 20704,
+   "tmove": 20766,
+   "moves": 1,
+   "tdown": 21075,
    "at": [
     583,
-    976
+    1063
+   ],
+   "atExact": [
+    583,
+    1062.5
    ],
    "state": {
     "focus": {
@@ -97,10 +136,12 @@
       "Delete",
       "Open in new browser tab",
       "Rename",
-      "Properties…",
+      "Properties\u2026",
+      "Where used\u2026",
       "Duplicate",
       "Copy to clipboard",
-      "Move to document…"
+      "Move to document\u2026",
+      "Create task\u2026"
      ],
      "highlighted": null,
      "disabled": []
@@ -123,6 +164,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      68.58,
+      -118.784,
+      79.189
+     ],
+     "width_mm": 426.206,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.254755,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -152,7 +220,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 34682
+   "t": 33754,
+   "te": 33755
   },
   {
    "step": 2,
@@ -163,10 +232,19 @@
     "do": "click"
    },
    "ok": true,
+   "ti": 33755,
+   "tmove": 33866,
+   "moves": 2,
+   "tdown": 34938,
    "at": [
     572,
-    838
+    881
    ],
+   "atExact": [
+    571.5,
+    881
+   ],
+   "closedTab": "https://cad.onshape.com/documents/e5ca4eced28d9e18091544a0/w/a7b6173b46a5843847d6596d/e/a6339920c51317636b1e0043",
    "state": {
     "focus": {
      "kind": "none"
@@ -193,6 +271,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      68.58,
+      -118.784,
+      79.189
+     ],
+     "width_mm": 426.206,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.254755,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -222,7 +327,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 38352
+   "t": 49376,
+   "te": 49376
   }
- ]
+ ],
+ "t0_epoch_ms": 1796661020460
 }

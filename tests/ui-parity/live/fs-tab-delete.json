@@ -1,19 +1,23 @@
 {
  "scenario": "fs-tab-delete",
- "recorded": "2026-11-08T07:20:29.056Z",
+ "recorded": "2026-12-07T16:27:16.194Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-08.3 6f77db4f + live2 2026-11-08.1"
+  "viewport": [
+   1919,
+   1079
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "296997fc1fa06cd785da3c61",
-  "workspace": "2bcce0470dcc184601308d0a",
-  "element": "385919ff04a578556f054ee6",
+  "document": "5b4e8515a08a0e60aaf82c77",
+  "workspace": "db11cc58c8e3ac3f5a548cb1",
+  "element": "0d248e7c6ce8625187163c5b",
   "start": "fs-studio",
-  "startElement": "385919ff04a578556f054ee6",
-  "runner": "live2 .nstate-uip-3.json"
+  "startElement": "0d248e7c6ce8625187163c5b",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -41,6 +45,33 @@
   "tooltip": null,
   "sketch": null,
   "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    68.58,
+    -118.784,
+    79.189
+   ],
+   "width_mm": 426.206,
+   "height_mm": 247.877,
+   "mmPerPixel": 0.254755,
+   "orthographic": true
+  },
+  "measure": null,
   "document": {
    "workspace": "Main",
    "history": null,
@@ -80,9 +111,17 @@
     }
    },
    "ok": true,
+   "ti": 23237,
+   "tmove": 23329,
+   "moves": 1,
+   "tdown": 23639,
    "at": [
     583,
-    976
+    1063
+   ],
+   "atExact": [
+    583,
+    1062.5
    ],
    "state": {
     "focus": {
@@ -97,10 +136,12 @@
       "Delete",
       "Open in new browser tab",
       "Rename",
-      "Properties…",
+      "Properties\u2026",
+      "Where used\u2026",
       "Duplicate",
       "Copy to clipboard",
-      "Move to document…"
+      "Move to document\u2026",
+      "Create task\u2026"
      ],
      "highlighted": null,
      "disabled": []
@@ -123,6 +164,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      68.58,
+      -118.784,
+      79.189
+     ],
+     "width_mm": 426.206,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.254755,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -152,7 +220,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 35135
+   "t": 36205,
+   "te": 36205
   },
   {
    "step": 2,
@@ -163,9 +232,17 @@
     "do": "click"
    },
    "ok": true,
+   "ti": 36205,
+   "tmove": 36302,
+   "moves": 2,
+   "tdown": 37351,
    "at": [
     572,
-    815
+    858
+   ],
+   "atExact": [
+    571.5,
+    858
    ],
    "state": {
     "focus": {
@@ -193,6 +270,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      68.58,
+      -118.784,
+      79.189
+     ],
+     "width_mm": 426.206,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.254755,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -217,7 +321,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 38621
+   "t": 49782,
+   "te": 49782
   }
- ]
+ ],
+ "t0_epoch_ms": 1796660813172
 }
