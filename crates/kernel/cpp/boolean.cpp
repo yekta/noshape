@@ -12329,6 +12329,45 @@ bool free_half_space(const TopoDS_Shape& a, const TopoDS_Face& f, TopoDS_Shape& 
   if (d.Magnitude() <= 1e-30)
     return false;
   d.Normalize();
+  // (Where the face's edges lie on the solid's planar faces (a parting sheet ending on a part's end walls), swept within
+  // their planes: else its walls cut into the solid there; c2-parting-line-draft-parting-line's Split 3.)
+  std::vector<gp_Dir> walls;
+  for (TopExp_Explorer ex(f, TopAbs_EDGE); ex.More(); ex.Next())
+  {
+    const BRepAdaptor_Curve c(TopoDS::Edge(ex.Current()));
+    const double            tol = BRep_Tool::Tolerance(TopoDS::Edge(ex.Current())) + Precision::Confusion();
+    for (TopExp_Explorer fx(a, TopAbs_FACE); fx.More(); fx.Next())
+    {
+      const TopoDS_Face&  g = TopoDS::Face(fx.Current());
+      BRepAdaptor_Surface gs(g, false);
+      if (gs.GetType() != GeomAbs_Plane)
+        continue;
+      const gp_Pln pl = gs.Plane();
+      bool         on = true;
+      for (int k = 0; k <= 4 && on; ++k)
+        on = pl.Distance(c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * k / 4)) <= tol;
+      if (!on)
+        continue;
+      BRepClass_FaceClassifier fc(g, c.Value(0.5 * (c.FirstParameter() + c.LastParameter())), tol);
+      if (fc.State() != TopAbs_IN && fc.State() != TopAbs_ON)
+        continue;
+      const gp_Dir n = pl.Axis().Direction();
+      if (std::none_of(walls.begin(), walls.end(), [&](const gp_Dir& w) { return w.IsParallel(n, 1e-9); }))
+        walls.push_back(n);
+    }
+  }
+  if (walls.size() > 2)
+    return false;
+  if (walls.size() == 1)
+    d -= gp_Vec(walls[0]) * d.Dot(gp_Vec(walls[0]));
+  if (walls.size() == 2)
+  {
+    const gp_Vec along = gp_Vec(walls[0]).Crossed(gp_Vec(walls[1]));
+    d                  = along * (along.Dot(d) < 0 ? -1.0 : 1.0);
+  }
+  if (d.Magnitude() <= 0.1)
+    return false;
+  d.Normalize();
   constexpr int N = 8;
   for (int i = 0; i <= N; ++i)
     for (int j = 0; j <= N; ++j)
@@ -12441,10 +12480,26 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
       return false;
   }
   // (A curved face's sweep: its walls and far end gone from both, the solid split by the face alone.)
+  // (A wall lying on one of the solid's planar faces (swept within it): kept only as that face's image.)
+  auto as_solids = [&](const HHist& x, const TopoDS_Shape& w) {
+    const NCollection_List<TopoDS_Shape>& m = x->Modified(w);
+    if (m.IsEmpty() || !x->Generated(w).IsEmpty())
+      return false;
+    for (const TopoDS_Shape& r : m)
+    {
+      bool found = false;
+      for (TopExp_Explorer fx(a, TopAbs_FACE); fx.More() && !found; fx.Next())
+        for (const TopoDS_Shape& y : x->Modified(fx.Current()))
+          found = found || y.IsSame(r);
+      if (!found)
+        return false;
+    }
+    return true;
+  };
   for (TopExp_Explorer e(h, TopAbs_FACE); e.More() && !planar; e.Next())
     if (!e.Current().IsSame(hbase))
       for (const HHist& x : hs)
-        if (x.IsNull() || !x->IsRemoved(e.Current()))
+        if (x.IsNull() || !(x->IsRemoved(e.Current()) || as_solids(x, e.Current())))
           return false;
   // The halves share their cut faces, edges and vertices, as OCCT's Splitter's (the display meshes faces shared between
   // bodies once, and names go by them): the cut's replaced by the common's, matched by place.
@@ -12542,6 +12597,20 @@ bool split_by_plane_tried(const TopoDS_Shape& a, const TopoDS_Shape& tool, TopoD
     }
     parts[1] = rs->Apply(parts[1]);
     moved    = rs->History();
+    // (The common's edges on the cut's curved faces: their curves on those faces, each Boolean's surfaces its own.)
+    for (TopExp_Explorer fx(parts[1], TopAbs_FACE); fx.More(); fx.Next())
+      for (TopExp_Explorer ex(fx.Current(), TopAbs_EDGE); ex.More(); ex.Next())
+      {
+        const TopoDS_Edge& e = TopoDS::Edge(ex.Current());
+        const TopoDS_Face& f = TopoDS::Face(fx.Current());
+        double             t0, t1;
+        if (!rs->IsNewShape(e) || !BRep_Tool::CurveOnSurface(e, f, t0, t1).IsNull())
+          continue;
+        ShapeFix_Edge fix;
+        if (!fix.FixAddPCurve(e, f, false, BRep_Tool::Tolerance(e)) && fix.Status(ShapeExtend_FAIL))
+          return false;
+        fix.FixSameParameter(e);
+      }
   }
   // Where the cut's own history's images went in the sharing.
   auto shared = [&](const TopoDS_Shape& x, const std::function<void(const TopoDS_Shape&)>& add) {
