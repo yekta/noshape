@@ -1,0 +1,68 @@
+{
+ "name": "rh439-helix-cyl-ok",
+ "about": "pin (\u00d810 x 30 cylinder on Top): Helix, the cylinder's side face picked, \u2713 with the defaults: Helix 1, errors. Live: Helix on the pin (\u00d810 x 30). The tabs are Cylinder/Cone, Axis and Circle. A click on the cylindrical face fills \"Conical or cylindrical face\" with \"Face of Extrude 1\", with no errors. Defaults: Input type Turns, Start condition Start angle 0 deg, End condition Height, 4 revolutions, Clockwise. \u2713: Helix 1 OK. The curve is one wire, 129.1951 mm long, ending at (5, 0, 30) and (5, 0, 0): 4 turns spanning the face's full 30 mm height (4 x \u221a((2\u03c0\u00b75)\u00b2 + 7.5\u00b2) = 129.20). The stored params also show height 25 mm and pitch 25 mm, which the face height overrides. actualRevolutions is 4.",
+ "area": "part-studio",
+ "source": "live: Rib, Helix and Projected curve, batch 439, 2026-12-06",
+ "start": "pin",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     5,
+     0,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

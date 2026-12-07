@@ -1,0 +1,124 @@
+{
+ "name": "rh439-proj-curve-to-face-miss",
+ "about": "curves (block; Sketch 2 a line on Top at y -20, Sketch 3 a line on Front at z 20, both x -10..50): Projected curve, Curve to face tab, Sketch 2's line, then the block's top face (the line doesn't lie over it): the error; \u2713: row and tooltip. Live: Projected curve, Curve to face tab: fields Edges, Direction and Targets, plus Approximate. A click on Sketch 2's line fills Edges, and the error marks the Direction field. The planned target-face click at (20, 15, 10) hit Sketch 3's line instead (the curves start has only sketches there), which was added to Edges. Direction and Targets stayed empty. \u2713: Projected curve 1 is in ERROR (CANNOT_RESOLVE_ENTITIES), the row is red, and its tooltip reads \"Projected curve 1 did not regenerate properly: Cannot resolve entities.\"",
+ "area": "part-studio",
+ "source": "live: Rib, Helix and Projected curve, batch 439, 2026-12-06",
+ "start": "curves",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Projected curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Curve to face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "curve"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "face"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Projected curve 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "name": "rh439-helix-pitch-zero",
+ "about": "pin (\u00d810 x 30 cylinder on Top): Helix on the side face, \u25be Turns \u2192 Pitch, Pitch 0 Enter: the dialog's error; Escape. Live: Helix on the cylindrical face, Input type switched from Turns to Pitch (End condition Height; the number field is labelled Target pitch), then Target pitch set to 0 and Enter. The box turns invalid (os-invalid-textbox), the title takes the field-error state (ns-quantitylist-item-error, as for a zero Rib thickness) and the Helix 1 row turns red. Escape cancels.",
+ "area": "part-studio",
+ "source": "live: Rib, Helix and Projected curve, batch 439, 2026-12-06",
+ "start": "pin",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     5,
+     0,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Turns",
+    "pick": "Pitch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Target pitch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "0"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "zero"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

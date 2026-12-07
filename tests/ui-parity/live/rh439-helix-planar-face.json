@@ -1,0 +1,2481 @@
+{
+ "scenario": "rh439-helix-planar-face",
+ "recorded": "2026-12-07T00:18:12.848Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   1079
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "7079340ab82eec02755b0d43",
+  "start": "pin",
+  "startElement": "db77dffd4362b8fade201dc2",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 419.494,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.250744,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Helix"
+    }
+   },
+   "ok": true,
+   "ti": 26260,
+   "tmove": 26348,
+   "moves": 1,
+   "tdown": 26708,
+   "at": [
+    1163,
+    58
+   ],
+   "atExact": [
+    1162.515625,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Conical or cylindrical face",
+     "dialog": "Helix 1"
+    },
+    "dialog": {
+     "title": "Helix 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Cylinder/Cone",
+       "selected": true
+      },
+      {
+       "label": "Axis",
+       "selected": false
+      },
+      {
+       "label": "Circle",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Conical or cylindrical face",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Input type",
+       "kind": "enum",
+       "text": "Turns",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start condition",
+       "kind": "enum",
+       "text": "Start angle",
+       "state": "ok"
+      },
+      {
+       "label": "Start angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "End condition",
+       "kind": "enum",
+       "text": "Height",
+       "state": "ok"
+      },
+      {
+       "label": "Target revolutions",
+       "kind": "number",
+       "text": "4",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Clockwise",
+       "state": "ok"
+      },
+      {
+       "label": "Show start and end profiles",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Helix 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Cylinder/Cone",
+        "selected": true
+       },
+       {
+        "label": "Axis",
+        "selected": false
+       },
+       {
+        "label": "Circle",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Conical or cylindrical face",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Input type",
+        "kind": "enum",
+        "text": "Turns",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start condition",
+        "kind": "enum",
+        "text": "Start angle",
+        "state": "ok"
+       },
+       {
+        "label": "Start angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "End condition",
+        "kind": "enum",
+        "text": "Height",
+        "state": "ok"
+       },
+       {
+        "label": "Target revolutions",
+        "kind": "number",
+        "text": "4",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Clockwise",
+        "state": "ok"
+       },
+       {
+        "label": "Show start and end profiles",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Helix 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Helix 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 30237,
+   "te": 30238
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "dialog"
+   },
+   "ok": true,
+   "ti": 30238,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Conical or cylindrical face",
+     "dialog": "Helix 1"
+    },
+    "dialog": {
+     "title": "Helix 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Cylinder/Cone",
+       "selected": true
+      },
+      {
+       "label": "Axis",
+       "selected": false
+      },
+      {
+       "label": "Circle",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Conical or cylindrical face",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Input type",
+       "kind": "enum",
+       "text": "Turns",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start condition",
+       "kind": "enum",
+       "text": "Start angle",
+       "state": "ok"
+      },
+      {
+       "label": "Start angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "End condition",
+       "kind": "enum",
+       "text": "Height",
+       "state": "ok"
+      },
+      {
+       "label": "Target revolutions",
+       "kind": "number",
+       "text": "4",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Clockwise",
+       "state": "ok"
+      },
+      {
+       "label": "Show start and end profiles",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Helix 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Cylinder/Cone",
+        "selected": true
+       },
+       {
+        "label": "Axis",
+        "selected": false
+       },
+       {
+        "label": "Circle",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Conical or cylindrical face",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Input type",
+        "kind": "enum",
+        "text": "Turns",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start condition",
+        "kind": "enum",
+        "text": "Start angle",
+        "state": "ok"
+       },
+       {
+        "label": "Start angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "End condition",
+        "kind": "enum",
+        "text": "Height",
+        "state": "ok"
+       },
+       {
+        "label": "Target revolutions",
+        "kind": "number",
+        "text": "4",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Clockwise",
+        "state": "ok"
+       },
+       {
+        "label": "Show start and end profiles",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Helix 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Helix 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 34740,
+   "te": 34740
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 34740,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Conical or cylindrical face",
+     "dialog": "Helix 1"
+    },
+    "dialog": {
+     "title": "Helix 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Cylinder/Cone",
+       "selected": true
+      },
+      {
+       "label": "Axis",
+       "selected": false
+      },
+      {
+       "label": "Circle",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Conical or cylindrical face",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Input type",
+       "kind": "enum",
+       "text": "Turns",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start condition",
+       "kind": "enum",
+       "text": "Start angle",
+       "state": "ok"
+      },
+      {
+       "label": "Start angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "End condition",
+       "kind": "enum",
+       "text": "Height",
+       "state": "ok"
+      },
+      {
+       "label": "Target revolutions",
+       "kind": "number",
+       "text": "4",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Clockwise",
+       "state": "ok"
+      },
+      {
+       "label": "Show start and end profiles",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Helix 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Cylinder/Cone",
+        "selected": true
+       },
+       {
+        "label": "Axis",
+        "selected": false
+       },
+       {
+        "label": "Circle",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Conical or cylindrical face",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Input type",
+        "kind": "enum",
+        "text": "Turns",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start condition",
+        "kind": "enum",
+        "text": "Start angle",
+        "state": "ok"
+       },
+       {
+        "label": "Start angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "End condition",
+        "kind": "enum",
+        "text": "Height",
+        "state": "ok"
+       },
+       {
+        "label": "Target revolutions",
+        "kind": "number",
+        "text": "4",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Clockwise",
+        "state": "ok"
+       },
+       {
+        "label": "Show start and end profiles",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Helix 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Helix 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 37544,
+   "te": 37544
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      0,
+      2,
+      30
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 37544,
+   "tmove": 37624,
+   "moves": 1,
+   "hover": [],
+   "tdown": 41277,
+   "at": [
+    1086,
+    455
+   ],
+   "atExact": [
+    1086.4881387090886,
+    455.4313103075131
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Helix 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Cylinder/Cone",
+       "selected": true
+      },
+      {
+       "label": "Axis",
+       "selected": false
+      },
+      {
+       "label": "Circle",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Conical or cylindrical face",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Input type",
+       "kind": "enum",
+       "text": "Turns",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start condition",
+       "kind": "enum",
+       "text": "Start angle",
+       "state": "ok"
+      },
+      {
+       "label": "Start angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "End condition",
+       "kind": "enum",
+       "text": "Height",
+       "state": "ok"
+      },
+      {
+       "label": "Target revolutions",
+       "kind": "number",
+       "text": "4",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Clockwise",
+       "state": "ok"
+      },
+      {
+       "label": "Show start and end profiles",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Helix 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Cylinder/Cone",
+        "selected": true
+       },
+       {
+        "label": "Axis",
+        "selected": false
+       },
+       {
+        "label": "Circle",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Conical or cylindrical face",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Input type",
+        "kind": "enum",
+        "text": "Turns",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start condition",
+        "kind": "enum",
+        "text": "Start angle",
+        "state": "ok"
+       },
+       {
+        "label": "Start angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "End condition",
+        "kind": "enum",
+        "text": "Height",
+        "state": "ok"
+       },
+       {
+        "label": "Target revolutions",
+        "kind": "number",
+        "text": "4",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Clockwise",
+        "state": "ok"
+       },
+       {
+        "label": "Show start and end profiles",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Helix 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Helix 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 43287,
+   "te": 43287
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 43287,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Helix 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Cylinder/Cone",
+       "selected": true
+      },
+      {
+       "label": "Axis",
+       "selected": false
+      },
+      {
+       "label": "Circle",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Conical or cylindrical face",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Input type",
+       "kind": "enum",
+       "text": "Turns",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start condition",
+       "kind": "enum",
+       "text": "Start angle",
+       "state": "ok"
+      },
+      {
+       "label": "Start angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "End condition",
+       "kind": "enum",
+       "text": "Height",
+       "state": "ok"
+      },
+      {
+       "label": "Target revolutions",
+       "kind": "number",
+       "text": "4",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Clockwise",
+       "state": "ok"
+      },
+      {
+       "label": "Show start and end profiles",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Helix 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Cylinder/Cone",
+        "selected": true
+       },
+       {
+        "label": "Axis",
+        "selected": false
+       },
+       {
+        "label": "Circle",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Conical or cylindrical face",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Input type",
+        "kind": "enum",
+        "text": "Turns",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start condition",
+        "kind": "enum",
+        "text": "Start angle",
+        "state": "ok"
+       },
+       {
+        "label": "Start angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "End condition",
+        "kind": "enum",
+        "text": "Height",
+        "state": "ok"
+       },
+       {
+        "label": "Target revolutions",
+        "kind": "number",
+        "text": "4",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Clockwise",
+        "state": "ok"
+       },
+       {
+        "label": "Show start and end profiles",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Helix 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Helix 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 46102,
+   "te": 46102
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 46102,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Helix 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Cylinder/Cone",
+       "selected": true
+      },
+      {
+       "label": "Axis",
+       "selected": false
+      },
+      {
+       "label": "Circle",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Conical or cylindrical face",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Input type",
+       "kind": "enum",
+       "text": "Turns",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start condition",
+       "kind": "enum",
+       "text": "Start angle",
+       "state": "ok"
+      },
+      {
+       "label": "Start angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "End condition",
+       "kind": "enum",
+       "text": "Height",
+       "state": "ok"
+      },
+      {
+       "label": "Target revolutions",
+       "kind": "number",
+       "text": "4",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Clockwise",
+       "state": "ok"
+      },
+      {
+       "label": "Show start and end profiles",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Helix 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Cylinder/Cone",
+        "selected": true
+       },
+       {
+        "label": "Axis",
+        "selected": false
+       },
+       {
+        "label": "Circle",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Conical or cylindrical face",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Input type",
+        "kind": "enum",
+        "text": "Turns",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start condition",
+        "kind": "enum",
+        "text": "Start angle",
+        "state": "ok"
+       },
+       {
+        "label": "Start angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "End condition",
+        "kind": "enum",
+        "text": "Height",
+        "state": "ok"
+       },
+       {
+        "label": "Target revolutions",
+        "kind": "number",
+        "text": "4",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Clockwise",
+        "state": "ok"
+       },
+       {
+        "label": "Show start and end profiles",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Helix 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Helix 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 49154,
+   "te": 49154,
+   "liveRead": [
+    {
+     "read": "dlgdom",
+     "result": {
+      "text": "Helix 1 Cylinder/Cone Axis Circle Conical or cylindrical face Input type Turns Start condition Start angle Start angle End condition Height Target revolutions Clockwise Show start and end profiles",
+      "arr": [],
+      "items": [
+       [
+        "div",
+        "ns-dialog-title-container has-regen-error",
+        "Helix 1"
+       ],
+       [
+        "span",
+        "ns-dialog-title has-regen-error",
+        "Helix 1"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
+        "Cylinder/Cone Axis Circle"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "Cylinder/Cone Axis Circle"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Cylinder/Cone Axis Circle"
+       ],
+       [
+        "div",
+        "option os-active os-param-form-item ng-star-inserted",
+        "Cylinder/Cone"
+       ],
+       [
+        "span",
+        "",
+        "Cylinder/Cone"
+       ],
+       [
+        "div",
+        "option os-param-form-item ng-star-inserted",
+        "Axis"
+       ],
+       [
+        "span",
+        "",
+        "Axis"
+       ],
+       [
+        "div",
+        "option os-param-form-item ng-star-inserted",
+        "Circle"
+       ],
+       [
+        "span",
+        "",
+        "Circle"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Conical or cylindrical face"
+       ],
+       [
+        "osx-query-list-parameter",
+        "ng-star-inserted",
+        "Conical or cylindrical face"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
+        "Conical or cylindrical face"
+       ],
+       [
+        "div",
+        "os-row os-grow ng-star-inserted",
+        "Conical or cylindrical face"
+       ],
+       [
+        "div",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
+        "Conical or cylindrical face"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Conical or cylindrical face"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow",
+        "Conical or cylindrical face"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Input type Turns"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "Input type Turns"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-select ng-star-inserted",
+        "Input type Turns"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "Input type"
+       ],
+       [
+        "span",
+        "",
+        "Input type"
+       ],
+       [
+        "div",
+        "select-container-wrapper",
+        "Turns"
+       ],
+       [
+        "osx-select",
+        "select-input",
+        "Turns"
+       ],
+       [
+        "div",
+        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+        "Turns"
+       ],
+       [
+        "div",
+        "osx-select-match os-select-match",
+        "Turns"
+       ],
+       [
+        "span",
+        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+        "Turns"
+       ],
+       [
+        "span",
+        "os-select-match-text float-start ng-star-inserted",
+        "Turns"
+       ],
+       [
+        "span",
+        "",
+        "Turns"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Start condition Start angle"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "Start condition Start angle"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-select ng-star-inserted",
+        "Start condition Start angle"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "Start condition"
+       ],
+       [
+        "span",
+        "",
+        "Start condition"
+       ],
+       [
+        "div",
+        "select-container-wrapper",
+        "Start angle"
+       ],
+       [
+        "osx-select",
+        "select-input",
+        "Start angle"
+       ],
+       [
+        "div",
+        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+        "Start angle"
+       ],
+       [
+        "div",
+        "osx-select-match os-select-match",
+        "Start angle"
+       ],
+       [
+        "span",
+        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+        "Start angle"
+       ],
+       [
+        "span",
+        "os-select-match-text float-start ng-star-inserted",
+        "Start angle"
+       ],
+       [
+        "span",
+        "",
+        "Start angle"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Start angle"
+       ],
+       [
+        "osx-quantity-parameter",
+        "ng-star-inserted",
+        "Start angle"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Start angle"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "Start angle"
+       ],
+       [
+        "span",
+        "",
+        "Start angle"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "End condition Height"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "End condition Height"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-select ng-star-inserted",
+        "End condition Height"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "End condition"
+       ],
+       [
+        "span",
+        "",
+        "End condition"
+       ],
+       [
+        "div",
+        "select-container-wrapper",
+        "Height"
+       ],
+       [
+        "osx-select",
+        "select-input",
+        "Height"
+       ],
+       [
+        "div",
+        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+        "Height"
+       ],
+       [
+        "div",
+        "osx-select-match os-select-match",
+        "Height"
+       ],
+       [
+        "span",
+        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+        "Height"
+       ],
+       [
+        "span",
+        "os-select-match-text float-start ng-star-inserted",
+        "Height"
+       ],
+       [
+        "span",
+        "",
+        "Height"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Target revolutions"
+       ]
+      ]
+     }
+    },
+    {
+     "read": "ferr",
+     "result": {
+      "notOk": []
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "div",
+       "os-list-item edited selected ns-list-item-error ns-user-feature",
+       "Helix 1",
+       "",
+       40,
+       326
+      ],
+      [
+       "div",
+       "ns-dialog-title-container has-regen-error",
+       "Helix 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "span",
+       "ns-dialog-title has-regen-error",
+       "Helix 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "div",
+       "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
+       "Conical or cylindrical face",
+       "",
+       249,
+       141
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "shot",
+    "name": "top"
+   },
+   "ok": true,
+   "ti": 55152,
+   "shot": "/root/live-scratch/uipshots/rh439-helix-planar-face-top.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Helix 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Cylinder/Cone",
+       "selected": true
+      },
+      {
+       "label": "Axis",
+       "selected": false
+      },
+      {
+       "label": "Circle",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Conical or cylindrical face",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Input type",
+       "kind": "enum",
+       "text": "Turns",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start condition",
+       "kind": "enum",
+       "text": "Start angle",
+       "state": "ok"
+      },
+      {
+       "label": "Start angle",
+       "kind": "number",
+       "text": "0 deg",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "End condition",
+       "kind": "enum",
+       "text": "Height",
+       "state": "ok"
+      },
+      {
+       "label": "Target revolutions",
+       "kind": "number",
+       "text": "4",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Clockwise",
+       "state": "ok"
+      },
+      {
+       "label": "Show start and end profiles",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Helix 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Cylinder/Cone",
+        "selected": true
+       },
+       {
+        "label": "Axis",
+        "selected": false
+       },
+       {
+        "label": "Circle",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Conical or cylindrical face",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Input type",
+        "kind": "enum",
+        "text": "Turns",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start condition",
+        "kind": "enum",
+        "text": "Start angle",
+        "state": "ok"
+       },
+       {
+        "label": "Start angle",
+        "kind": "number",
+        "text": "0 deg",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "End condition",
+        "kind": "enum",
+        "text": "Height",
+        "state": "ok"
+       },
+       {
+        "label": "Target revolutions",
+        "kind": "number",
+        "text": "4",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Clockwise",
+        "state": "ok"
+       },
+       {
+        "label": "Show start and end profiles",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Helix 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Helix 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 57276,
+   "te": 57276
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 57276,
+   "pointer": {
+    "at": [
+     1086,
+     455
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 57283,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 60858,
+   "te": 60858
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 60858,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 63637,
+   "te": 63637
+  }
+ ],
+ "t0_epoch_ms": 1796602666725
+}

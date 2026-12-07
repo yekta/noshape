@@ -1,0 +1,92 @@
+{
+ "name": "rh439-rib-line-part-ok",
+ "about": "bracket (base 40x30x5, back wall, Sketch 3 a rib line on Right from the wall to the base): Rib, the rib line picked, then the base's top face clicked (into Parts?), \u2713: Rib 1, parts, errors. Live: Rib on the bracket. A click on the rib line (Sketch 3 edge at (0, 10, 10)) fills Sketch profiles with \"Edge of Sketch 3\" and also fills Parts with \"Part 1\" by itself; the dialog shows no errors. Clicking the part's face (10, 15, 5) afterwards changes nothing (Parts already holds Part 1). The dialog lists Thickness, Parallel to sketch plane, Draft, Extend profiles to part and Merge ribs. \u2713: Rib 1 regenerates OK with thickness 2.5 mm, ribExtrusionDirection PARALLEL_TO_SKETCH_PLANE, draftAngle 3 deg and mergeRibs true.",
+ "area": "part-studio",
+ "source": "live: Rib, Helix and Projected curve, batch 439, 2026-12-06",
+ "start": "bracket",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Rib"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "line"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "part"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

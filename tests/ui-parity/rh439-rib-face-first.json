@@ -1,0 +1,82 @@
+{
+ "name": "rh439-rib-face-first",
+ "about": "bracket (base 40x30x5, back wall, Sketch 3 a rib line on Right from the wall to the base): Rib open, the base's top face clicked first (does the profile field take a face?), then the rib line: where does each land. Live: Rib opened and the part's face (10, 15, 5) clicked first. Sketch profiles takes no face: the field stays empty and in error, Parts stays empty, and the title and the row show the regen error. A click on the rib line then fills Sketch profiles (\"Edge of Sketch 3\") and Parts (\"Part 1\") together, and every error clears.",
+ "area": "part-studio",
+ "source": "live: Rib, Helix and Projected curve, batch 439, 2026-12-06",
+ "start": "bracket",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Rib"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "face-first"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "then-line"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

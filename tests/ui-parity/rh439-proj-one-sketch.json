@@ -1,0 +1,89 @@
+{
+ "name": "rh439-proj-one-sketch",
+ "about": "curves (block; Sketch 2 a line on Top at y -20, Sketch 3 a line on Front at z 20, both x -10..50): Projected curve, only Sketch 2's line, \u2713: the row state and tooltip. Live: Projected curve with only Sketch 2's line in First sketch (Second sketch empty, the dialog in regen error), then \u2713. Projected curve 1 is created in ERROR (CANNOT_RESOLVE_ENTITIES) and the row is red. Hover tooltip: \"Projected curve 1 did not regenerate properly: Cannot resolve entities.\"",
+ "area": "part-studio",
+ "source": "live: Rib, Helix and Projected curve, batch 439, 2026-12-06",
+ "start": "curves",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Projected curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "first"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Projected curve 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  }
+ ]
+}

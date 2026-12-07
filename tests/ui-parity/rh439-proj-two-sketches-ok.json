@@ -1,0 +1,102 @@
+{
+ "name": "rh439-proj-two-sketches-ok",
+ "about": "curves (block; Sketch 2 a line on Top at y -20, Sketch 3 a line on Front at z 20, both x -10..50): Projected curve, Sketch 2's line then Sketch 3's line, \u2713: Projected curve 1 (the curve at y -20, z 20?). Live: Curves start, f. Projected curve opens under the Helix menu with tabs Two sketches and Curve to face, and fields First sketch, Second sketch and Approximate. A click on Sketch 2's line puts \"Edge of Sketch 2\" in First sketch, and the dialog is in error until Second sketch is filled. The field does not move on after a pick: a click on Sketch 3's line adds \"Edge of Sketch 3\" to First sketch too, and Second sketch stays empty. \u2713: Projected curve 1 is in ERROR with PROJECT_CURVES_DIFFERENT_SKETCHES (sketchEdges1 holds 2 edges) and the row is red. Two sketches only works with the Second sketch field clicked first.",
+ "area": "part-studio",
+ "source": "live: Rib, Helix and Projected curve, batch 439, 2026-12-06",
+ "start": "curves",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Projected curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "first"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "second"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "name": "rh439-rib-no-parts",
+ "about": "bracket (base 40x30x5, back wall, Sketch 3 a rib line on Right from the wall to the base): Rib, only the rib line picked (default Parallel to sketch plane), \u2713: Rib 1's state and tooltip. Live: Only the rib line picked, then \u2713 at once. Parts is never empty: the profile pick fills it with \"Part 1\", so Rib 1 regenerates OK (thickness 2.5 mm, parallel to the sketch plane, merge ribs) and hovering the row shows no error tooltip. A Rib with no parts cannot be reached by picking a profile on a one-part studio.",
+ "area": "part-studio",
+ "source": "live: Rib, Helix and Projected curve, batch 439, 2026-12-06",
+ "start": "bracket",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Rib"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "line"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Rib 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  }
+ ]
+}
