@@ -135,8 +135,8 @@ fn a_mate_connector_pick_is_two_undo_steps(cx: &mut TestAppContext) {
     };
     assert_eq!(press(cx, "secondary-z"), (0, 0, (true, true)), "first undo");
     assert_eq!(press(cx, "secondary-z"), (0, 0, (false, true)), "second undo");
-    assert_eq!(press(cx, "secondary-y"), (0, 0, (true, true)), "first redo");
-    assert_eq!(press(cx, "secondary-y"), (1, 1, (true, false)), "second redo");
+    assert_eq!(press(cx, "ctrl-y"), (0, 0, (true, true)), "first redo");
+    assert_eq!(press(cx, "ctrl-y"), (1, 1, (true, false)), "second redo");
 }
 
 /// Live hist25-branch-undo-per-workspace: Extrude 2 (New, a pin standing in the box) edited to Depth 5, wholly inside
