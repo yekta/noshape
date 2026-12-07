@@ -240,8 +240,9 @@ impl<'a> Edge3<'a> {
 
 /// At most this turn of the tangent a step (radians).
 const TURN: f64 = 0.12;
-/// How far a fitted section may be from either surface, of the boxes' size.
-const FIT: f64 = 1e-9;
+/// How far a fitted section may be from either surface, of the boxes' size (1e-8 m on a 0.1 m part, a tenth of OCCT's
+/// confusion: tighter only adds poles, each costing every crossing and check made on it).
+const FIT: f64 = 1e-7;
 
 fn solve4(m: [[f64; 4]; 4], r: [f64; 4]) -> Option<[f64; 4]> {
     let mut a = [[0.0; 5]; 4];
