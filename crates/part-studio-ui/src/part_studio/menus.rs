@@ -1938,7 +1938,8 @@ impl PartStudioView {
                     // Greyed with a reference connector (live ui-mass/07, interaction.md 5.4).
                     more_overrides: single.clone().filter(|_| material && has_mass && frame.is_none()).map(|body| MassOverrides { body, com_on, inertia_on, com: world.center_of_mass, inertia: world.inertia }),
                     override_part: single.map(|b| (b, edit.unwrap_or(stored).is_some(), shown.unwrap_or(0.0))),
-                    changed: edit.is_some_and(|e| e != stored && e.is_none_or(|v| v > 0.0)) || com_edit.is_some_and(|c| c != stored_props.com_override) || inertia_edit.is_some_and(|i| i != stored_props.inertia_override),
+                    // (An override box toggled at all keeps ✓ on, ticked back or not: live mp413-override-com s29, -mass s27.)
+                    changed: edit.is_some_and(|e| e.is_none_or(|v| v > 0.0)) || com_edit.is_some() || inertia_edit.is_some(),
                     volume: with_pm(fine(Quantity::new(mp.volume, len3), "volume"), var.as_ref().map(|b| b.volume / units.si_factor(len3))),
                     area: with_pm(fine(Quantity::new(mp.surface_area, len2), "area"), var.as_ref().map(|b| b.surface_area / units.si_factor(len2))),
                     mass: shown.filter(|_| has_mass).map(|m| {
@@ -2189,7 +2190,7 @@ impl PartStudioView {
                     // values while nothing (or nothing coplanar) is measured.
                     let blank = !fv.coplanar;
                     body = body
-                        .child(field("Faces to measure", fv.faces.clone(), true, false, false).mt(px(5.)).mb(px(0.)))
+                        .child(field("Faces to measure", fv.faces.clone(), true, blank && !fv.faces.is_empty(), false).mt(px(5.)).mb(px(0.)))
                         .child(field("Mate connector for reference frame", Vec::new(), false, false, false).mt(px(5.)).mb(px(0.)))
                         .child(div().mt(px(9.)).h(px(27.)).child(super::analysis_tools::marked_check("Show calculation variance", crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.mass_variance = !this.ui.mass_variance;
@@ -2781,12 +2782,14 @@ fn mass_ui_state(m: &MassView, faces: bool, ref_active: bool, variance: bool) ->
 
 /// The Face tab's state as live's recorder reads it (ui-parity mass-properties-face-tab).
 fn face_mass_ui_state(f: &FaceMassView, ref_active: bool, reference: Option<String>, variance: bool, edited: bool) -> serde_json::Value {
+    // (Live mp412-two-faces-coplanar s10: faces that aren't coplanar mark the field and the title.)
+    let bad = !f.coplanar && !f.faces.is_empty();
     use serde_json::json;
     let num = |label: &str, text: &str| json!({ "label": label, "kind": "number", "text": text, "focused": false, "state": "ok" });
     let toggle = |label: String| json!({ "label": label, "kind": "toggle", "checked": false, "state": "ok" });
     let cell = |r: usize, c: usize| f.inertia.as_ref().map(|i| i.0[r][c].clone()).unwrap_or_default();
     let fields = vec![
-        json!({ "label": "Faces to measure", "kind": "query", "items": f.faces, "active": !ref_active, "state": "ok" }),
+        json!({ "label": "Faces to measure", "kind": "query", "items": f.faces, "active": !ref_active, "state": if bad { "error" } else { "ok" } }),
         json!({ "label": "Mate connector for reference frame", "kind": "query", "items": reference.into_iter().collect::<Vec<_>>(), "active": ref_active, "state": "ok" }),
         json!({ "label": "Show calculation variance", "kind": "boolean", "checked": variance, "state": "ok" }),
         num("Surface area", &f.area),
@@ -2800,7 +2803,7 @@ fn face_mass_ui_state(f: &FaceMassView, ref_active: bool, reference: Option<Stri
         num("Lzz", f.polar.as_deref().unwrap_or_default()),
     ];
     json!({
-        "title": "Mass and section properties", "titleState": if f.coplanar || f.faces.is_empty() { "ok" } else { "error" }, "kind": "feature",
+        "title": "Mass and section properties", "titleState": if bad { "error" } else { "ok" }, "kind": "feature",
         "tabs": [{ "label": "Part", "selected": false }, { "label": "Face", "selected": true }],
         "fields": fields, "error": null, "ok": if edited { "enabled" } else { "disabled" },
     })

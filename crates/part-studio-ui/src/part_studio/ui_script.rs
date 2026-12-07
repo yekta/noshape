@@ -32,7 +32,7 @@ impl PartStudioView {
             let mut f = crate::feature_dialog::field_focus("", st);
             f["label"] = Value::Null;
             if self.ui.mass_override_ticked {
-                f = json!({ "kind": "field", "label": "Mass", "text": "on", "selection": null, "all": false });
+                f = json!({ "kind": "field", "label": "Mass", "text": null, "selection": null, "all": false });
             }
             f
         } else if let Some((label, st)) = self.ui.material_panel.as_ref().and_then(|m| m.focused_custom_field(window, cx)) {
