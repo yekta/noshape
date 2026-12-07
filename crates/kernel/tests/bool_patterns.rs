@@ -3595,6 +3595,15 @@ fn a_ring_whose_hole_six_tools_split_fuses_as_occt() {
     valid_as_occt("ba0d55475031e73a", 1e-9);
 }
 
+/// c2-surf-workshop-knifehandle's Fillet 3 (recorded 07e4d2ca): the blade cut by the round's cutter, whose section on a
+/// cone face leaves one of the face's edges tangent to it and ends tangent to another. At both ends the two curves'
+/// directions are a fit's 3e-4 rad apart, the wrong way round; ordered by where each first reaches a circle round
+/// the vertex, the face keeps its two pieces ("a face lost" before). Ours, as OCCT's (Mac 64 ms, OCCT 474).
+#[test]
+fn a_section_tangent_to_a_face_edge_at_both_ends_cuts_as_occt() {
+    valid_as_occt("07e4d2caf65fefc5", 1e-9);
+}
+
 /// c2-config-parts-screws (recorded 9031fbf1): a threaded screw cut by a drill wholly inside it under the head, and by
 /// chamfers: one solid with a void. The thread's two B-spline faces wind round the shank, and their fans give the
 /// screw's shell a negative volume as well as the void's; the shell whose box holds the other's is the solid's. Ours,

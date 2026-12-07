@@ -62,6 +62,35 @@ pub(crate) fn regions(pts: &[DVec2], segs: &[([u32; 2], C2)]) -> Result<Vec<Regi
                 list[i].0 = list[i - 1].0;
             }
         }
+        // (Curves leaving within 1e-2 rad of one another and not one direction: ordered by where each first reaches
+        // a circle round the point a quarter of the shortest one's chord out (a section tangent to a face's edges at
+        // both its ends: its direction at one a fit's 3e-4 rad off the edge's, the wrong way round: knifehandle
+        // Fillet 3).)
+        let mut i = 0;
+        while i < n {
+            let mut j = i + 1;
+            while j < n && list[j].0 - list[j - 1].0 < 1e-2 {
+                j += 1;
+            }
+            if j - i > 1 && list[j - 1].0 > list[i].0 {
+                let p = pts[from(list[i].3)];
+                let r = 0.25 * list[i..j].iter().map(|x| (curve(x.3).end() - p).length()).fold(f64::INFINITY, f64::min);
+                let base = list[i].0;
+                for x in &mut list[i..j] {
+                    let c = curve(x.3);
+                    let Some(k) = (1..=64).find(|&k| (c.at(k as f64 / 64.0) - p).length() >= r) else { continue };
+                    let (mut lo, mut hi) = ((k - 1) as f64 / 64.0, k as f64 / 64.0);
+                    for _ in 0..40 {
+                        let m = 0.5 * (lo + hi);
+                        if (c.at(m) - p).length() >= r { hi = m } else { lo = m }
+                    }
+                    let d = c.at(hi) - p;
+                    x.1 = (d.y.atan2(d.x) - base + PI).rem_euclid(TAU) - PI;
+                    x.0 = base;
+                }
+            }
+            i = j;
+        }
         list.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)).then(a.2.total_cmp(&b.2)));
         for i in 0..n {
             if n > 1 {
