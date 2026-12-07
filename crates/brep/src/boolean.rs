@@ -2972,8 +2972,8 @@ impl Ctx<'_> {
 
     /// Where a section's part inside one face of its two runs on along that face's boundary within its tolerance,
     /// inside the other face (OCCT's common block of the section and that edge): the boundary's edge, the other face,
-    /// that point and one along the boundary from it.
-    fn along_starts(&self, id: u32, c: &NurbsCurve, faces: [(usize, &Vec<Ival>); 2]) -> Vec<(usize, usize, DVec3, DVec3)> {
+    /// that point and one along the boundary from it; None for a point where two such runs meet (OCCT's vertex there).
+    fn along_starts(&self, id: u32, c: &NurbsCurve, faces: [(usize, &Vec<Ival>); 2]) -> Vec<(usize, usize, DVec3, Option<DVec3>)> {
         let alongs = self.alongs.lock().unwrap_or_else(|p| p.into_inner()).clone();
         let mut out = Vec::new();
         for (i, &(f, ivs)) in faces.iter().enumerate() {
@@ -2983,12 +2983,19 @@ impl Ctx<'_> {
                 if !other.iter().any(|iv| iv[0].0 <= m && m <= iv[1].0) {
                     continue;
                 }
+                let q = c.at(m);
+                let Some((e, _)) = self.faces[f].edges.iter().map(|&(e, _)| (e, self.seg_param(&self.edge_seg(e), q).1)).min_by(|x, y| x.1.total_cmp(&y.1)) else {
+                    continue;
+                };
+                let n = out.len();
                 for iv in ivs.iter() {
                     let at = if iv[1].0 == a { a } else if iv[0].0 == b { b } else { continue };
-                    let q = c.at(m);
-                    let near = self.faces[f].edges.iter().map(|&(e, _)| (e, self.seg_param(&self.edge_seg(e), q).1)).min_by(|x, y| x.1.total_cmp(&y.1));
-                    if let Some((e, _)) = near {
-                        out.push((e, g, c.at(at), q));
+                    out.push((e, g, c.at(at), Some(q)));
+                }
+                // (Where it meets another run, the run giving these points: a vertex.)
+                for t in [a, b] {
+                    if out.len() > n && alongs.iter().any(|x| x.0 == id && x.1 == f && (x.2 == t || x.3 == t) && (x.2, x.3) != (a, b)) {
+                        out.push((e, g, c.at(t), None));
                     }
                 }
             }
@@ -2997,7 +3004,7 @@ impl Ctx<'_> {
     }
 
     /// The pieces of edges between two of [`Ctx::along_starts`]' points, facing each other along it, in the other face.
-    fn edges_along_sections(&mut self, mut starts: Vec<(usize, usize, DVec3, DVec3)>) -> R<()> {
+    fn edges_along_sections(&mut self, mut starts: Vec<(usize, usize, DVec3, Option<DVec3>)>) -> R<()> {
         starts.sort_by_key(|x| (x.0, x.1));
         for run in starts.chunk_by(|x, y| (x.0, x.1) == (y.0, y.1)) {
             let (e, g) = (run[0].0, run[0].1);
@@ -3015,13 +3022,33 @@ impl Ctx<'_> {
                 }
                 _ => continue,
             };
-            let mut ends: Vec<(f64, bool, DVec3)> = run.iter().map(|&(_, _, p, q)| (at(p), at(q) > at(p), p)).collect();
+            let mut ends: Vec<(f64, bool, DVec3)> = run.iter().filter_map(|&(_, _, p, q)| Some((at(p), at(q?) > at(p), p))).collect();
+            let joints: Vec<(f64, DVec3)> = run.iter().filter(|x| x.3.is_none()).map(|&(_, _, p, _)| (at(p), p)).collect();
             ends.sort_by(|x, y| x.0.total_cmp(&y.0));
             ends.dedup_by(|x, y| x.2 == y.2);
             if !ends.len().is_multiple_of(2) || ends.chunks(2).any(|w| !w[0].1 || w[1].1) {
                 continue;
             }
-            let ivs: Vec<Ival> = ends.chunks(2).map(|w| [(w[0].0, End::Point(w[0].2)), (w[1].0, End::Point(w[1].2))]).collect();
+            // (Cut where two runs meet.)
+            let mut ivs: Vec<Ival> = Vec::new();
+            for w in ends.chunks(2) {
+                let mut pts: Vec<(f64, DVec3)> = vec![(w[0].0, w[0].2)];
+                let mut inner: Vec<(f64, DVec3)> = joints.iter().copied().filter(|j| j.0 > w[0].0 && j.0 < w[1].0).collect();
+                inner.sort_by(|x, y| x.0.total_cmp(&y.0));
+                // (Two walls' sections meeting where the other face crosses their corner, each along the edge to it:
+                // one vertex between their ends there, a grazing angle apart (Split 3's 60 um, OCCT's between).)
+                let near = 0.01 * (w[1].2 - w[0].2).length();
+                let mut merged: Vec<(f64, DVec3, usize)> = Vec::new();
+                for (t, p) in inner {
+                    match merged.last_mut() {
+                        Some(m) if (m.1 / m.2 as f64 - p).length() <= near => *m = (m.0 + t, m.1 + p, m.2 + 1),
+                        _ => merged.push((t, p, 1)),
+                    }
+                }
+                pts.extend(merged.into_iter().map(|(t, p, k)| (t / k as f64, p / k as f64)));
+                pts.push((w[1].0, w[1].2));
+                ivs.extend(pts.windows(2).map(|p| [(p[0].0, End::Point(p[0].1)), (p[1].0, End::Point(p[1].1))]));
+            }
             let (te, arg) = (self.edges[e].t, self.edges[e].arg);
             self.in_face_from(g, &path, ivs, te, arg)?;
         }
@@ -6302,7 +6329,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     };
     let rest = par_map_each(pending.len(), &|k| first[k].is_none().then(|| turned(k).map_or_else(|| place(k), Ok)))?;
     let places: Vec<R<(Vec<Ival>, Vec<Ival>)>> = first.into_iter().zip(rest).map(|(a, b)| a.or(b).expect("a part's places")).collect();
-    let mut starts: Vec<(usize, usize, DVec3, DVec3)> = Vec::new();
+    let mut starts: Vec<(usize, usize, DVec3, Option<DVec3>)> = Vec::new();
     for (p, x) in pending.into_iter().zip(places) {
         let (ia, ib) = x?;
         if let Pending::Section(fs, ft, Path::Nurbs { id, ref c }, ..) = p {
