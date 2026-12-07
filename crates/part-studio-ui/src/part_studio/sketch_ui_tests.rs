@@ -760,10 +760,14 @@ fn a_plane_picked_into_the_shown_sketch_plane_field_lets_it_go(cx: &mut TestAppC
     .unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_some());
     let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Sketch dialog").dialog.clone());
-    cx.update(|cx| dialog.update(cx, |d, _| {
+    // The field clicked: its list has the keyboard.
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| {
         d.user_focus_query("sketchPlane");
         d.plane_shows_focus = true;
-    }));
+        w.focus(&d.tab_stop_handle("q:sketchPlane").expect("the plane field's Tab stop"), cx);
+    }))
+    .unwrap();
+    draw(cx, window);
     let field = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| {
         let st = dialog.read(cx).ui_state(w, cx);
         st["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Sketch plane").map(|f| (f["items"].clone(), f["active"].clone())).unwrap()
@@ -771,6 +775,8 @@ fn a_plane_picked_into_the_shown_sketch_plane_field_lets_it_go(cx: &mut TestAppC
     assert_eq!(field(cx), (serde_json::json!(["Top plane"]), serde_json::json!(true)));
     cx.update(|cx| dialog.update(cx, |d, cx| d.add_pick(Reference::Plane(DatumPlane::Front), cx)));
     assert_eq!(field(cx), (serde_json::json!(["Front plane"]), serde_json::json!(false)), "at the pick");
+    draw(cx, window);
+    assert_eq!(field(cx), (serde_json::json!(["Front plane"]), serde_json::json!(false)), "drawn, its list no longer focused");
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     draw(cx, window);
     assert_eq!(field(cx), (serde_json::json!(["Front plane"]), serde_json::json!(false)), "once the sketch is on Front");

@@ -285,6 +285,9 @@ pub struct FeatureDialog {
     /// A pick filled the active field and moved on: the next field takes the keyboard at the next render (Onshape's
     /// autoAdvanceToNextControl focuses it; live ui-parity draft-on-side-face).
     focus_active_pending: bool,
+    /// A pick filled the Sketch plane field, which let go: its list gives the keyboard back to the dialog at the next
+    /// render, or keeping it would make it active again (live sh419-edit-plane-top-face s11: focus none).
+    plane_let_go: bool,
     /// The field whose "Select mate connectors" button is on: its picks make mate connectors inside the feature
     /// (Onshape's subFeatures; live 1851).
     pub mc_mode: Option<String>,
@@ -568,6 +571,7 @@ impl FeatureDialog {
             focus_select_pending: None,
             blur_pending: false,
             focus_active_pending: false,
+            plane_let_go: false,
             mc_mode: None,
             keyboard_left: false,
             plane_shows_focus: false,
@@ -1188,6 +1192,7 @@ impl FeatureDialog {
         // sh419-edit-plane-top-face s11: a click in the graphics, the field no longer active).
         if self.feature.type_id == "sketch" && path == "sketchPlane" && full && added {
             self.active_query = None;
+            self.plane_let_go = true;
         }
         self.changed(cx);
         cx.notify();
@@ -5180,6 +5185,9 @@ impl Render for FeatureDialog {
             && item.iter().any(|p| matches!(p.kind, ParamKind::Query { .. }) && p.is_visible(&self.entry_values(arr, k)))
         {
             cx.defer_in(window, move |this, window, cx| this.activate_entry_query(arr, k, &item, window, cx));
+        }
+        if std::mem::take(&mut self.plane_let_go) && self.tab_stops.get("q:sketchPlane").is_some_and(|h| h.is_focused(window)) {
+            window.focus(&self.focus, cx);
         }
         if std::mem::take(&mut self.focus_active_pending)
             && let Some(q) = self.active_query.clone()

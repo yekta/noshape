@@ -520,7 +520,16 @@ impl PartStudioView {
                 // A plane, or a circular / elliptical edge (offset from its plane).
                 let f = p.query("entities").iter().find_map(|r| noshape_model::regen::features::cplane::circular_edge_frame(ctx, r).or_else(|| self.frame_of_ref(r)))?;
                 let dir = if p.bool("oppositeDirection") { -f.normal } else { f.normal };
-                Some(Arrow { base: f.origin, dir, length: value("offset")?, param: "offset", flip: Some("oppositeDirection"), secondary: false, small: false, tangential: false, scale: 1.0 })
+                // From a face, the middle of its parameter box, where the plane is drawn (cplane.rs ev_plane; live
+                // pl230-drag-up grabs the arrow over the block top's centre), not its surface's origin.
+                let mid = p.query("entities").first().and_then(|r| {
+                    let Reference::Face(n) = r else { return None };
+                    ctx.bodies.iter().find_map(|b| {
+                        let face = b.shape.sub_shape(noshape_kernel::ShapeType::Face, *b.find_faces(n).first()?).ok()?;
+                        face.uv_bounds().and_then(|[u0, u1, v0, v1]| face.point_at_uv(0.5 * (u0 + u1), 0.5 * (v0 + v1))).ok()
+                    })
+                });
+                Some(Arrow { base: mid.unwrap_or(f.origin), dir, length: value("offset")?, param: "offset", flip: Some("oppositeDirection"), secondary: false, small: false, tangential: false, scale: 1.0 })
             }
             // moveFace.fs: Offset drives offsetDistance along the first
             // face's normal, Translate drives translationDistance along the
