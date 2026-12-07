@@ -32,15 +32,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## P0 FIRST (16:32, lead: blocks the 17:00 cut)
+## P0 hidden missing selections: QUEUED 061caa1a (17:16)
 
-B438 cascade work (5fe9422010, 7e4474184c, 1467bd5f77) counts missing selections in parameters the dialog HIDES:
-false "1 missing selection" warnings. Case hat15 "SSD pad 45° feet (-X)/(+X)" (extrude Ff8401d41b68a): endBound BLIND,
-endBoundEntityFace still holds an old face pick; 0.4.89 Ok, main Warning. Live evaluates only active parameters'
-queries. 8 ticket docs too (Chamfer/Fillet/Shell 2; qa-scratch/compat/5eb37e69.txt). Fix: count missing selections
-only for parameters visible in the dialog's current state (ParamSpec is_visible over the feature's params); test: a
-stale hidden Up-to-face pick under Blind reads Ok; land it first (before the uncommitted set below; that set can ride
-after). Private docs only as mode-700 copies.
+B438 counted missing selections in parameters the dialog hides (hat15 SSD pad feet: Blind with a stale
+endBoundEntityFace). Fix: drop_missing_regions / drop_filtered_picks skip parameters whose visibility rule hides them
+(always-hidden ones still count); test engine::a_stale_up_to_face_pick_under_blind_is_no_missing_selection. Worktree
+psui-p0 (remove once landed). Ticket-doc rows on a deleted feature's geometry are right (lead 17:20: accepted; qa
+checks the other 7 on the green).
 
 ## RESUME HERE: NOW-93 (12-07 16:27)
 
