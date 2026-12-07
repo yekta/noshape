@@ -150,11 +150,13 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
   entity"; mc232-undo-in-dialog s9 undo true/false; rt402-target-100, -120 s19 "100.001 mm"/"100 mm", "120.003"/"120" (as
   routing-target-1206); es233-loft3-click-3 s43 the dialog).
   qa 12-07 16:0x (green 5eb37e69, core 7a44fa15 + 4b8c8501, suites/uipv-fe223-1207, uipv-bo229s-1207): verified (match): mi228-vertex-plane, lf360-preselect, -sketch-row, mc232-preselect, -undo-in-dialog, lp226-flip, bo229-subtract-same. Unchanged: pl230-drag-from-face, -drag-through s15 title ok/error while the drag is held; sh225-drag-escape s11, -drag-thickness s12 Shell faces 1/2 while held. mc232-face-twice/-face-then-vertex, cp227/rv223-axis-twice wait for ddfaf8cb (qa-v-ax227).
-- [ ] P2 **SKETCH-399-415 (skasm)** (om400-circle-near-shots, -circle-on-line s29, om403-circle-drag-near s22, -circle-near-esc s31,
+- [x] P2 **SKETCH-399-415 (skasm)** VERIFIED 12-07 20:34 on green 75938887 (82f5ea215d): all match (uipv-sk451-1207, 15/15; om400/om403 compared up
+  to their live-defect steps). Was: (om400-circle-near-shots, -circle-on-line s29, om403-circle-drag-near s22, -circle-near-esc s31,
   -circle-near-x30 s29, om399-mirror-across2 s37: entity 0/1 live "line", ours "circle" (entity order or a missed line);
   om400-circle-noline s19 constraints 0/1; om403-circle-line-later s39 constraint 0 VERTICAL/COINCIDENT; cp415-line-to-sketch2 s30
   constraints 1/0; cp415-paste-twice s33 the second paste's point y 20.24/40.07).
-- [ ] P2 **THIN-SWEEP-405-TABS (skasm)** (sw405-thin-mid, -thin-top s4, -thin-region s22: tab 0 selected live false / ours true;
+- [x] P2 **THIN-SWEEP-405-TABS (skasm)** VERIFIED 12-07 20:34 on green 75938887 (82f5ea215d): all match (uipv-sk451-1207, 15/15; om400/om403 compared up
+  to their live-defect steps). Was: (sw405-thin-mid, -thin-top s4, -thin-region s22: tab 0 selected live false / ours true;
   sw405-thin-flip, -thin-tips s17 tab 3 live true / ours false).
 
 ## qa 12-07 01:0x: compat 640b74e5 vs 0.4.87 (qa-scratch/compat/640b74e5.txt): user documents SAME, NETSTORE 7/7
