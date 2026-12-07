@@ -2,38 +2,40 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 17:32 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 18:58 UTC.
 
-## RESUME HERE (12-07 17:32 UTC)
-- NEXT (lead 12-07 17:3x): OUR BOOLEAN'S OWN SHARE of impeller-loft's fillets (Mac release, NOSHAPE_KERNEL_PROFILE,
-  boolean.rust): "Fillet Stevenrohr zum Halter" 372 ms / 15 calls (feature 1259, live 54), "Fillet 3" 230 / 3 (1330,
-  live 100), "Fillet 4" 118 / 1 (350, live 91), "Chamfer Stevenrohr Halterung" 62 / 4 (142, live 15). Mostly
-  boolean.rust.brep, sections_ahead ~100 ms in Halter. core (roster) works op_fillet / min_distance / op_split on the
-  same features: TELL CORE what files/functions you touch before starting. Land on a clean gate. Impeller's 39
-  Booleans recorded in order: ymini2 ~/noshape-host/tmp/bool-perfeat/imprec (impr-mac.sh; order.txt in local
-  ~/tmp/bool/imp); profiles survey/c2-impeller-loft.prof (prof-mac.sh <models>).
-- LANDED 12-07: Halter fuse (d2d86535e7, 3187 -> 1333 ms); genesis Fillet 1's 1+30 fuse (223b7c1c9c, 513 -> 128 ms,
-  live 116; lead ruling 6c8f398275: our Kept vs OCCT tree path's Modified on an unchanged face is fine). Remove
-  worktree bool-gns + vibex8 ~/agents/bool-gns, bool-gns-gate (or reuse bool-gns for the next item).
-- GRAZING un-parked then PARKED AGAIN 12-07 (lead: OCCT keeps them; tolerance growth over 30-60 um slivers not worth it):
-  impeller e9fce85c (cut 1+2, 143 faces, Mac 575 ms; "a non-manifold result" at an edge with 4 users, across_material
-  None): the part's edge (hub face x z=-5) and the tool's floor/round edge cross twice 1.12 mm apart, 34 um apart
-  between (tols 5 / 0.1 um); OCCT closes the lens with 35 um vertex tolerances. Genesis "3" 74a0cf6c (fuzzy 0, OCCT
-  invalid) then cbe9def1 (fuzzy 1e-6 re-cut, OCCT fused-tools valid 178/435/261, 25119.65 mm3): at a fillet wedge's
-  end the part's face is 1.7 deg off the wedge's flank, the round's section veers 61 um off the knife edge; 22 pieces
-  decline "on another solid's face"; forced all In/Out/On (TMPFORCE) still non-manifold; ours declines fusing the 16
-  wedges ("a face lost"); ours spends 230 ms before declining (sections_ahead 150).
-  Kit (never commit): /root/bool-scratch/grz-dbg-full.diff (TMPDBG at the non-manifold and on-face declines, TMPX,
-  TMPFORCE=<piece>:<in|out|same|opp>,..., probe NOSHAPE_B26_ONE / NOSHAPE_B26_FUSED), grz1-6.sh + imp1-2.sh (vibex8
-  agents/bool-keep; cases agents/bool-keep/gnc, agents/bool-keep/imp).
-- Survey 12-07 (Mac release bool-gns build vs live, 140 models with live per-feature times; survey-mac.sh,
-  survey-gaps.py <dir>): every gap >=100 ms and >=2x is a fillet (list sent to the lead for core); outputs ymini2
-  ~/noshape-host/tmp/bool-perfeat/survey/*.out, local copy ~/tmp/bool/survey.
-- Probe kit: /root/bool-scratch/gns-probe-replay.diff (probe_b26), gns1-6.sh (vibex8 agents/bool-keep),
-  gen{c,p,r}-mac.sh, gnc{1,2}-mac.sh, c45-mac.sh, prof-mac.sh, impr-mac.sh (ymini2 ~/noshape-host/bool-keep).
-- Worktrees: bool-gns (landed, clean), bool-mt (Mac, clean, detached at old 6eed87e417; reset to main before reuse),
-  bool-gate-base, bool-rec, bool-handoff. vibex8 73%: keep bool-gate/occt (OCCT result cache). Mac A/B binaries ymini2
-  ~/noshape-host/tmp/bool-perfeat (bin-ops, -a, -b): rebuild from main for the next A/B.
+## RESUME HERE (12-07 18:58 UTC)
+- NOW (lead 12-07 17:3x): OUR BOOLEAN'S OWN SHARE of impeller-loft's fillets (Mac release boolean.rust: Halter 372-476 ms
+  / 16 calls, Fillet 3 230-267 / 11, Fillet 4 118-134 / 1, Chamfer Stevenrohr 62-90 / 4). Stay in crates/brep (core told
+  12-07 18:5x: boolean.rs + boolean/free.rs only; core owns op_fillet / min_distance / op_split).
+- IN FLIGHT: c6fd18e667 on branch bool-gns (worktree bool-gns): free::apart's Bézier patch hulls made once (cached with
+  the patches in GFace.bez, passed down bez_hulls_apart's halvings; off_face same order, cached hulls). Bit-identical
+  answers. vibex8 replay (RT=4): Halter big fuse 304da0a8 apart 57.6 -> 6.8 ms; 0095c99a 8 -> 1.6; brep lib 73 ok.
+  GATE RUNNING: unit bool-gate-gns2 -> /root/bool-scratch/gate-gns.out (started 18:44; NOTE gate.sh gates the BRANCH named
+  like the worktree: `git checkout -B bool-gns` first). MAC A/B RUNNING: unit bool-abimp (/root/bool-scratch/abimp.sh:
+  bool-mt at merge-base -> bin-ops-a, at HEAD -> bin-ops-b, impeller a,b,a,b with NOSHAPE_KERNEL_PROFILE) -> ymini2
+  ~/noshape-host/tmp/bool-perfeat/abimp-{a,b}{1,2}.out; per feature: featlaps.py (below) or grep "^  <feature>: ".
+  On clean gate: land from bool-gns (diff --stat, touch -c, land.sh), report with the A/B feature times.
+- WHERE THE TIME GOES (Mac per feature, TMPPROF laps; vibex8 per case): Halter = 16 calls; the big fuse 304da0a8 runs
+  twice (round 1 finds vertices to merge at the crossings -> boolean_with redoes it, ~60 ms Mac redone, sections kept).
+  Per Halter: `ahead` 155 (OCCT sections_ahead 112 + march::own), face_pair 66-74 (edges_in_pair + nurbs_pair Rust),
+  pairs_trial 67 (edges_trial: edges_in_pair done then rolled back, then done again in face_pair), states 43, place
+  26-41, C++ build 53 + check 45. Fillet 3: one big call (ahead 57, face_pair 55-81, trial 20). Fillet 4 (ead99ef5):
+  ahead 39-44, face_pair 33. Chamfer: ahead 30. edge_in_face is the edges_in_pair cost (projected pcurves ~1/3, the
+  rest spread: past_face bisection 60 steps, beyond_face, bound). OCCT ahead jobs: 15-44% of their thread time on pairs
+  whose section comes back EMPTY (BSpline x BSpline / extrusion x BSpline, likely faces touching along a shared edge,
+  off_shared_edges drops it): a safe skip test would be the next big win, risky (grazing). Next candidates: memo
+  free::projected across trial/real pass (exact key: f, e, path ends, t0, t1, tol); `states` sub-profile.
+- Kit (never commit): /root/bool-scratch/tmpprof-full.diff (TMPPROF laps in boolean_in, TMPACC sub-timers
+  edges_in_pair/nurbs_pair/apart/edges_trial/e_in_face/on17, TMPAHEAD per-job print in occt_ahead; env NOSHAPE_TMPPROF=1),
+  imprf2.sh (vibex8 replay of agents/bool-keep/imprec = impeller's 39 recordings, laps2.py + ahead.py),
+  implap-mac.sh / abimp-mac.sh (ymini2 bool-keep), featlaps.py (per feature laps from a parity run). Perf on vibex8
+  can't unwind the kernel test binary (use the laps).
+- Worktrees: bool-gns (branch bool-gns = c6fd18e667, gating), bool-mt (Mac, used by bool-abimp), bool-gate-base,
+  bool-rec, bool-handoff. vibex8: ~/agents/bool-gns/target dropped 12-07 18:58 (84% -> 77%); bool-gns-gate in use by
+  the gate. Mac A/B binaries bin-ops-a/-b: drop after the A/B.
+- GRAZING parked again 12-07 (DECISIONS): impeller e9fce85c, genesis 74a0cf6c / cbe9def1; kit grz-dbg-full.diff,
+  grz1-6.sh, imp1-2.sh (vibex8 agents/bool-keep). LANDED 12-07: d2d86535e7 (Halter fuse), 223b7c1c9c (genesis Fillet 1).
 
 ## Parked (lead)
 - Grazing sections (a section touching a face edge near-tangent; re-parked 12-07, see RESUME): genesis fillet "3"'s 1+16 cut (74a0cf6c, cbe9def1), impeller Bohrungssitz cut e9fce85c, 4fa221df (sliver pieces 0.5-1.4 um off the
