@@ -237,17 +237,24 @@ pub fn surface_result(ev: &mut EvalCtx, tool: NamedShape) -> FResult<()> {
     join_surface(ev, tool, scope)
 }
 
-/// `tool` sewn to the surfaces of `scope` it touches (a closed result a solid part), else a new surface.
+/// `tool` sewn to the surfaces of `scope` it shares an edge with (a closed result a solid part), else a new surface.
 pub fn join_surface(ev: &mut EvalCtx, tool: NamedShape, scope: Vec<usize>) -> FResult<()> {
-    // (Boxes apart: not touching; a vertex of the tool on it: touching (c2-hunting-knife's Loft 3 onto its other half,
-    // 18 ms of distance between their B-spline faces); else measured.)
+    // (Boxes apart: not touching; else points measured, not faces: 18 ms of distance between c2-hunting-knife's Loft 3
+    // and its other half's B-spline faces.)
     let tool_box = tool.shape.bounding_box(false).ok();
     let apart = |b: &Shape| match (b.bounding_box(false).ok(), &tool_box) {
         (Some(a), Some(t)) => (a.min - DVec3::splat(1e-6)).cmpgt(t.max).any() || (t.min - DVec3::splat(1e-6)).cmpgt(a.max).any(),
         _ => false,
     };
-    let tool_vertices = tool.shape.vertices();
-    let touches = |b: &Shape| tool_vertices.iter().any(|v| k::distance(v, b).is_ok_and(|d| d.distance < 1e-6)) || k::distance(b, &tool.shape).is_ok_and(|d| d.distance < 1e-6);
+    // Joined where an edge of the tool lies on it (c2-projected-curve-enclose Fill 2: the ellipse cap whose seam only
+    // touches Fill 1's surface joins the trimmed extrude alone).
+    let tool_edges: Vec<Vec<Shape>> = tool
+        .shape
+        .edges()
+        .iter()
+        .filter_map(|e| sample_edge(e, 4).ok()?[1..4].iter().map(|&p| k::make_vertex(p).ok()).collect())
+        .collect();
+    let touches = |b: &Shape| tool_edges.iter().any(|pts| pts.iter().all(|m| k::distance(m, b).is_ok_and(|d| d.distance < 1e-6)));
     let targets: Vec<usize> = scope.into_iter().filter(|&i| !apart(&ev.ctx.bodies[i].shape) && touches(&ev.ctx.bodies[i].shape)).collect();
     if targets.is_empty() {
         return ev.apply_operation(vec![tool], "NEW", None, BodyKind::Surface);

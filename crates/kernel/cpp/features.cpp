@@ -15958,6 +15958,8 @@ OpOut op_fill(const OcShapeList& edges, const OcShapeList& supports,
     for (const auto& f : supports.items)
       if (!f.IsNull())
         bb.Add(c, f);
+    for (const auto& e : edges.items)
+      bb.Add(c, e);
     std::ostringstream p;
     p << "fill orders";
     for (const int32_t o : orders)
