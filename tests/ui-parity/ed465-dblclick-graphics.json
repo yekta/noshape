@@ -1,0 +1,98 @@
+{
+ "name": "ed465-dblclick-graphics",
+ "about": "block-fillet (Sketch 1, Extrude 1 10 mm, Fillet 1 r 2 on the top front edge): double-click the fillet face (20,0.6,9.4), then the top face (20,15,10), then the top right edge (40,15,10) in the graphics: does any open its feature's dialog?. Live: Double-click on the fillet face, on the top face, and on the top right edge in the graphics: none opens a dialog (Fillet 1 / Extrude 1 stay closed), nothing is selected afterwards, only the hover highlight shows. Editing from the graphics is the right-click menu; the list row double-click opens the dialog (14507).",
+ "area": "part-studio",
+ "source": "live: everyday editing, batch 465, 2026-12-07",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "face": [
+     20,
+     0.6,
+     9.4
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "fillet-face"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "top-face"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

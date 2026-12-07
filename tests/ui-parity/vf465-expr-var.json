@@ -1,0 +1,112 @@
+{
+ "name": "vf465-expr-var",
+ "about": "vars (#wall_thickness = 2 mm, #width = 30 mm, Sketch 1, Extrude 1 depth 10): edit Extrude 1, Depth '2*#width + 3 mm' (shot while typing, Tab): the field text and preview (63 mm?); \u2713; reopen: what the field shows. Live: Depth '2*#width + 3 mm' (#width = 30 mm) + Tab: the field shows the value '63 mm' once it loses focus; the preview is 63 mm; no autocomplete list was read while typing. \u2713 keeps the expression ('2*#width + 3 mm' stored); reopened, the unfocused field again reads '63 mm'.",
+ "area": "part-studio",
+ "source": "live: everyday editing, batch 465, 2026-12-07",
+ "start": "vars",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "2*#width + 3 mm"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "expr-typed"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "expr"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "reopened"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

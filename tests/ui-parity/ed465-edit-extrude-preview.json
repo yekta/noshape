@@ -1,0 +1,89 @@
+{
+ "name": "ed465-edit-extrude-preview",
+ "about": "block-fillet (Sketch 1, Extrude 1 10 mm, Fillet 1 r 2 on the top front edge): double-click Extrude 1 in the list: what rolls back / greys (list + view); Depth 10 -> 20 (Tab): the preview vs the old result; then \u2717 timed (screencast): ms until the old 10 mm result with its fillet is back. Live: Double-click Extrude 1's row (screencast from the input): the row turns editing, Fillet 1 rolled back (grey italic) and the dialog opens; the first change shows ~0.22 s after the double-click, the view finishes changing at ~2.25 s. While open the part is drawn as the grey edit preview (lit faces about rgb 130,140,150, dark faces 160,160,130) instead of its blue, without the fillet; Parts (1). Depth 20 + Tab: the grey preview grows to 20 mm; no ghost of the old 10 mm result is drawn. \u2717 (screencast from the click): first changed frame 0.43 s, settled 0.70 s; the old 10 mm block with its fillet is back pixel for pixel, no undo step.",
+ "area": "part-studio",
+ "source": "live: everyday editing, batch 465, 2026-12-07",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "20"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "depth20"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "cancelled"
+  }
+ ]
+}

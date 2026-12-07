@@ -1,0 +1,111 @@
+{
+ "name": "ed465-edit-sketch-later",
+ "about": "block-fillet (Sketch 1, Extrude 1 10 mm, Fillet 1 r 2 on the top front edge): double-click Sketch 1 in the list (timed): the sketch opens; what is shown of Extrude 1 / Fillet 1 in the view and the list; drag a corner (0,0)->(-5,0) held; \u2717. Live: Double-click Sketch 1's row: Sketch 1 opens for editing without turning the view (first change ~0.22 s, settled ~2.6 s). Extrude 1 and Fillet 1 are rolled back (grey italic), Parts (0), and the part disappears from the view entirely: no ghost of the later features, only the sketch (its region lightly filled). Dragging the corner (0,0) to (-5,0) moves it (held and released; a Horizontal is added by the drag). \u2717 cancels: the toast 'Sketch 1 has been canceled. Restore \u00d7' and the block with its fillet back.",
+ "area": "part-studio",
+ "source": "live: everyday editing, batch 465, 2026-12-07",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     -5,
+     0
+    ]
+   },
+   "hold": true,
+   "moves": 12
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "drag-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "cancelled"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "name": "ed465-edit-extrude-esc",
+ "about": "block-fillet (Sketch 1, Extrude 1 10 mm, Fillet 1 r 2 on the top front edge): double-click Extrude 1, Depth 20 (Tab), then Escape timed (screencast): restored like \u2717? ms. Live: Same edit (Depth 20, Tab), then Escape: the dialog closes as with \u2717; the old result is back (only the pointer's hover differs), no undo step. Screencast from the key: first changed frame 0.61 s, settled 1.04 s (frames are sparse on this software-GL box: ~5 fps).",
+ "area": "part-studio",
+ "source": "live: everyday editing, batch 465, 2026-12-07",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "20"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "depth20"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  }
+ ]
+}
