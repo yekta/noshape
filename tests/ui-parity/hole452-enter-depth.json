@@ -1,6 +1,6 @@
 {
  "name": "hole452-enter-depth",
- "about": "Hole at the sketch point (20,15) (the account opened Metric Tapped M5x0.80, Through all; Blind showed 12 mm), Termination to Blind; the depth field clicked, select all, 7 typed, Enter, then Enter again; Escape. Live: Retake with the steps in the scenario (psui r110). The account opened the Hole on Metric Tapped M5x0.80, Through all; Blind showed 12 mm in the depth field (unlabelled, {field:'', index:2}). Click, select all, 7: the field holds 7. The first Enter only commits it: the dialog stays open, title M5x0.80 \u21a7 7 mm, focus stays in the field (7 mm). The second Enter is \u2713: the dialog closes and focus goes to the page body.",
+ "about": "Hole at the sketch point (20,15) (the account opened Metric Tapped M5x0.80, Through all; Blind showed 12 mm), Termination to Blind; the depth field clicked, select all, 7 typed, Enter, then Enter again; Escape. Live: Retake with the steps in the scenario (psui r110). The account opened the Hole on Metric Tapped M5x0.80, Through all; Blind showed 12 mm in the depth field (unlabelled, {field:'', index:2}). Click, select all, 7: the field holds 7. The first Enter only commits it: the dialog stays open, title M5x0.80 \u21a7 7 mm, focus stays in the field (7 mm). The second Enter is \u2713: the dialog closes and focus goes to the page body. (retaken 12-07 batch 461 from live's default Hole: Drilled 1/4, Blind 12 mm; the depth is the 2nd unlabelled number field)",
  "area": "part",
  "source": "live batch 452 retake (psui r110: steps in the scenario)",
  "start": "hole-sketch",
@@ -64,7 +64,8 @@
    "on": {
     "dropdown": "Through all",
     "pick": "Blind"
-   }
+   },
+   "optional": true
   },
   {
    "do": "wait",
@@ -79,7 +80,7 @@
    "do": "click",
    "on": {
     "field": "",
-    "index": 2
+    "index": 1
    }
   },
   {

@@ -1,6 +1,6 @@
 {
  "scenario": "hole452-tab-order",
- "recorded": "2026-12-07T09:53:10.661Z",
+ "recorded": "2026-12-07T18:30:29.653Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -14,7 +14,7 @@
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "207dc11096525280eca93ac6",
+  "element": "56dfbde4695d7e94071f846c",
   "start": "hole-sketch",
   "startElement": "b3ac1a8682017516d72643f4",
   "runner": "live2 .nstate-uip-2.json"
@@ -113,10 +113,10 @@
     }
    },
    "ok": true,
-   "ti": 25621,
-   "tmove": 25683,
+   "ti": 33404,
+   "tmove": 33508,
    "moves": 1,
-   "tdown": 26007,
+   "tdown": 33850,
    "at": [
     617,
     58
@@ -130,20 +130,20 @@
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "M5x0.80 \u21a7 12 mm"
+     "dialog": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "dialog": {
-     "title": "M5x0.80 \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
       {
        "label": "Inch",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Metric",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Simple",
@@ -176,55 +176,21 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Tapped",
+       "text": "Drilled",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Tap type",
+       "label": "Drill size",
        "kind": "enum",
-       "text": "Straight tap",
+       "text": "1/4 (0.25)",
        "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
+       "text": "6.35 mm",
        "focused": false,
        "state": "ok"
       },
@@ -258,20 +224,6 @@
        "kind": "enum",
        "text": "118 deg",
        "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "2.92 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "11.35",
-       "focused": false,
-       "state": "ok"
       }
      ],
      "error": null,
@@ -279,17 +231,17 @@
     },
     "dialogs": [
      {
-      "title": "M5x0.80 \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
        {
         "label": "Inch",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Metric",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Simple",
@@ -322,55 +274,21 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Tapped",
+        "text": "Drilled",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Tap type",
+        "label": "Drill size",
         "kind": "enum",
-        "text": "Straight tap",
+        "text": "1/4 (0.25)",
         "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
+        "text": "6.35 mm",
         "focused": false,
         "state": "ok"
        },
@@ -403,20 +321,6 @@
         "label": "",
         "kind": "enum",
         "text": "118 deg",
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "2.92 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "11.35",
-        "focused": false,
         "state": "ok"
        }
       ],
@@ -460,7 +364,7 @@
        "cls": ""
       },
       {
-       "name": "M5x0.80 \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -469,7 +373,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "M5x0.80 \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "parts": [
      "Part 1"
@@ -511,8 +415,8 @@
     },
     "measure": null
    },
-   "t": 29448,
-   "te": 29448
+   "t": 38061,
+   "te": 38062
   },
   {
    "step": 2,
@@ -521,26 +425,26 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 29448,
+   "ti": 38062,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "M5x0.80 \u21a7 12 mm"
+     "dialog": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "dialog": {
-     "title": "M5x0.80 \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
       {
        "label": "Inch",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Metric",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Simple",
@@ -573,55 +477,21 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Tapped",
+       "text": "Drilled",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Tap type",
+       "label": "Drill size",
        "kind": "enum",
-       "text": "Straight tap",
+       "text": "1/4 (0.25)",
        "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
+       "text": "6.35 mm",
        "focused": false,
        "state": "ok"
       },
@@ -655,20 +525,6 @@
        "kind": "enum",
        "text": "118 deg",
        "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "2.92 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "11.35",
-       "focused": false,
-       "state": "ok"
       }
      ],
      "error": null,
@@ -676,17 +532,17 @@
     },
     "dialogs": [
      {
-      "title": "M5x0.80 \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
        {
         "label": "Inch",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Metric",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Simple",
@@ -719,55 +575,21 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Tapped",
+        "text": "Drilled",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Tap type",
+        "label": "Drill size",
         "kind": "enum",
-        "text": "Straight tap",
+        "text": "1/4 (0.25)",
         "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
+        "text": "6.35 mm",
         "focused": false,
         "state": "ok"
        },
@@ -800,20 +622,6 @@
         "label": "",
         "kind": "enum",
         "text": "118 deg",
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "2.92 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "11.35",
-        "focused": false,
         "state": "ok"
        }
       ],
@@ -857,7 +665,7 @@
        "cls": ""
       },
       {
-       "name": "M5x0.80 \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -866,7 +674,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "M5x0.80 \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "parts": [
      "Part 1"
@@ -908,8 +716,8 @@
     },
     "measure": null
    },
-   "t": 33890,
-   "te": 33890
+   "t": 42888,
+   "te": 42888
   },
   {
    "step": 3,
@@ -919,26 +727,26 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 33890,
+   "ti": 42888,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "M5x0.80 \u21a7 12 mm"
+     "dialog": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "dialog": {
-     "title": "M5x0.80 \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
       {
        "label": "Inch",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Metric",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Simple",
@@ -971,55 +779,21 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Tapped",
+       "text": "Drilled",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Tap type",
+       "label": "Drill size",
        "kind": "enum",
-       "text": "Straight tap",
+       "text": "1/4 (0.25)",
        "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
+       "text": "6.35 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1053,20 +827,6 @@
        "kind": "enum",
        "text": "118 deg",
        "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "2.92 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "11.35",
-       "focused": false,
-       "state": "ok"
       }
      ],
      "error": null,
@@ -1074,17 +834,17 @@
     },
     "dialogs": [
      {
-      "title": "M5x0.80 \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
        {
         "label": "Inch",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Metric",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Simple",
@@ -1117,55 +877,21 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Tapped",
+        "text": "Drilled",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Tap type",
+        "label": "Drill size",
         "kind": "enum",
-        "text": "Straight tap",
+        "text": "1/4 (0.25)",
         "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
+        "text": "6.35 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1198,20 +924,6 @@
         "label": "",
         "kind": "enum",
         "text": "118 deg",
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "2.92 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "11.35",
-        "focused": false,
         "state": "ok"
        }
       ],
@@ -1255,7 +967,7 @@
        "cls": ""
       },
       {
-       "name": "M5x0.80 \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -1264,7 +976,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "M5x0.80 \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "parts": [
      "Part 1"
@@ -1306,8 +1018,8 @@
     },
     "measure": null
    },
-   "t": 36514,
-   "te": 36514
+   "t": 45656,
+   "te": 45656
   },
   {
    "step": 4,
@@ -1322,13 +1034,13 @@
     }
    },
    "ok": true,
-   "ti": 36514,
-   "tmove": 36557,
+   "ti": 45656,
+   "tmove": 45723,
    "moves": 1,
    "hover": [
     "II"
    ],
-   "tdown": 38033,
+   "tdown": 47310,
    "at": [
     1181,
     557
@@ -1342,17 +1054,17 @@
      "kind": "none"
     },
     "dialog": {
-     "title": "M5x0.80 \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
        "label": "Inch",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Metric",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Simple",
@@ -1389,55 +1101,21 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Tapped",
+       "text": "Drilled",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Tap type",
+       "label": "Drill size",
        "kind": "enum",
-       "text": "Straight tap",
+       "text": "1/4 (0.25)",
        "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
+       "text": "6.35 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1471,20 +1149,6 @@
        "kind": "enum",
        "text": "118 deg",
        "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "2.92 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "11.35",
-       "focused": false,
-       "state": "ok"
       }
      ],
      "error": null,
@@ -1492,17 +1156,17 @@
     },
     "dialogs": [
      {
-      "title": "M5x0.80 \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
         "label": "Inch",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Metric",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Simple",
@@ -1539,55 +1203,21 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Tapped",
+        "text": "Drilled",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Tap type",
+        "label": "Drill size",
         "kind": "enum",
-        "text": "Straight tap",
+        "text": "1/4 (0.25)",
         "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
+        "text": "6.35 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1620,20 +1250,6 @@
         "label": "",
         "kind": "enum",
         "text": "118 deg",
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "2.92 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "11.35",
-        "focused": false,
         "state": "ok"
        }
       ],
@@ -1683,7 +1299,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "M5x0.80 \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -1692,7 +1308,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "M5x0.80 \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "parts": [
      "Part 1"
@@ -1702,7 +1318,7 @@
      "undo": true,
      "redo": false
     },
-    "message": "Fastener fit will not be applied if there are fewer than two parts per hole. \u00d7 Close",
+    "message": null,
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -1734,8 +1350,8 @@
     },
     "measure": null
    },
-   "t": 40520,
-   "te": 40520
+   "t": 50330,
+   "te": 50330
   },
   {
    "step": 5,
@@ -1744,23 +1360,23 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 40520,
+   "ti": 50330,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "M5x0.80 \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
        "label": "Inch",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Metric",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Simple",
@@ -1797,55 +1413,21 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Tapped",
+       "text": "Drilled",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Tap type",
+       "label": "Drill size",
        "kind": "enum",
-       "text": "Straight tap",
+       "text": "1/4 (0.25)",
        "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
+       "text": "6.35 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1879,20 +1461,6 @@
        "kind": "enum",
        "text": "118 deg",
        "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "2.92 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "11.35",
-       "focused": false,
-       "state": "ok"
       }
      ],
      "error": null,
@@ -1900,17 +1468,17 @@
     },
     "dialogs": [
      {
-      "title": "M5x0.80 \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
         "label": "Inch",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Metric",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Simple",
@@ -1947,55 +1515,21 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Tapped",
+        "text": "Drilled",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Tap type",
+        "label": "Drill size",
         "kind": "enum",
-        "text": "Straight tap",
+        "text": "1/4 (0.25)",
         "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
+        "text": "6.35 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2028,20 +1562,6 @@
         "label": "",
         "kind": "enum",
         "text": "118 deg",
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "2.92 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "11.35",
-        "focused": false,
         "state": "ok"
        }
       ],
@@ -2091,7 +1611,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "M5x0.80 \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -2100,7 +1620,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "M5x0.80 \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "parts": [
      "Part 1"
@@ -2110,7 +1630,7 @@
      "undo": true,
      "redo": false
     },
-    "message": "Fastener fit will not be applied if there are fewer than two parts per hole. \u00d7 Close",
+    "message": null,
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -2142,8 +1662,8 @@
     },
     "measure": null
    },
-   "t": 44888,
-   "te": 44888
+   "t": 54961,
+   "te": 54961
   },
   {
    "step": 6,
@@ -2153,23 +1673,23 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 44888,
+   "ti": 54961,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "M5x0.80 \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
        "label": "Inch",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Metric",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Simple",
@@ -2206,55 +1726,21 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Tapped",
+       "text": "Drilled",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Tap type",
+       "label": "Drill size",
        "kind": "enum",
-       "text": "Straight tap",
+       "text": "1/4 (0.25)",
        "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
+       "text": "6.35 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2288,20 +1774,6 @@
        "kind": "enum",
        "text": "118 deg",
        "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "2.92 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "11.35",
-       "focused": false,
-       "state": "ok"
       }
      ],
      "error": null,
@@ -2309,17 +1781,17 @@
     },
     "dialogs": [
      {
-      "title": "M5x0.80 \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
         "label": "Inch",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Metric",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Simple",
@@ -2356,55 +1828,21 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Tapped",
+        "text": "Drilled",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Tap type",
+        "label": "Drill size",
         "kind": "enum",
-        "text": "Straight tap",
+        "text": "1/4 (0.25)",
         "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
+        "text": "6.35 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2437,20 +1875,6 @@
         "label": "",
         "kind": "enum",
         "text": "118 deg",
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "2.92 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "11.35",
-        "focused": false,
         "state": "ok"
        }
       ],
@@ -2500,7 +1924,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "M5x0.80 \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -2509,7 +1933,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "M5x0.80 \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "parts": [
      "Part 1"
@@ -2519,7 +1943,7 @@
      "undo": true,
      "redo": false
     },
-    "message": "Fastener fit will not be applied if there are fewer than two parts per hole. \u00d7 Close",
+    "message": null,
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -2551,8 +1975,8 @@
     },
     "measure": null
    },
-   "t": 47645,
-   "te": 47645,
+   "t": 57754,
+   "te": 57754,
    "liveRead": [
     {
      "read": "keys-core",
@@ -2574,11 +1998,11 @@
        "div||Merge scope|Merge scope Part 1 \u00d7|os-param-query-list os-param-selection-l|in",
        "input|text|||Select box focus|in",
        "input|text|||Select box focus|in",
-       "input|text|||Select box focus|in",
-       "input|text|||Select box focus|in",
-       "input|text|||Select box focus|in",
-       "input|checkbox|Thread class|on|os-param-checkbox-input|in",
-       "input|text||5.5 mm|os-param-number dropdown-source os-param|in"
+       "input|text||1/4 in|os-param-number dropdown-source os-param|in",
+       "button||||parameter-state-toggle is-button pe-auto|in",
+       "input|text|Start plane||Select box focus|in",
+       "input|text|Termination||Select box focus|in",
+       "osc-svg-icon||||os-param-icon-button os-inline-icon-butt|in"
       ]
      }
     }
@@ -2591,7 +2015,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 56026,
+   "ti": 66516,
    "pointer": {
     "at": [
      1181,
@@ -2600,7 +2024,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 56032,
+   "tdown": 66531,
    "state": {
     "focus": {
      "kind": "none"
@@ -2685,8 +2109,8 @@
     },
     "measure": null
    },
-   "t": 59432,
-   "te": 59432
+   "t": 70211,
+   "te": 70211
   },
   {
    "step": 8,
@@ -2696,7 +2120,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 59432,
+   "ti": 70211,
    "state": {
     "focus": {
      "kind": "none"
@@ -2781,8 +2205,8 @@
     },
     "measure": null
    },
-   "t": 61974,
-   "te": 61974
+   "t": 72804,
+   "te": 72804
   },
   {
    "step": 9,
@@ -2791,7 +2215,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 61974,
+   "ti": 72804,
    "pointer": {
     "at": [
      1181,
@@ -2800,7 +2224,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 61980,
+   "tdown": 72811,
    "state": {
     "focus": {
      "kind": "none"
@@ -2885,8 +2309,8 @@
     },
     "measure": null
    },
-   "t": 65336,
-   "te": 65336
+   "t": 76254,
+   "te": 76254
   },
   {
    "step": 10,
@@ -2896,7 +2320,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 65336,
+   "ti": 76254,
    "state": {
     "focus": {
      "kind": "none"
@@ -2981,8 +2405,8 @@
     },
     "measure": null
    },
-   "t": 67858,
-   "te": 67858
+   "t": 78844,
+   "te": 78844
   },
   {
    "step": 11,
@@ -2991,7 +2415,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 67858,
+   "ti": 78844,
    "state": {
     "focus": {
      "kind": "none"
@@ -3076,9 +2500,9 @@
     },
     "measure": null
    },
-   "t": 72207,
-   "te": 72207
+   "t": 83311,
+   "te": 83311
   }
  ],
- "t0_epoch_ms": 1796637165162
+ "t0_epoch_ms": 1796668196429
 }

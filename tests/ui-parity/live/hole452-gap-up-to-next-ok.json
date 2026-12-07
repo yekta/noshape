@@ -1,6 +1,6 @@
 {
  "scenario": "hole452-gap-up-to-next-ok",
- "recorded": "2026-12-07T10:08:29.920Z",
+ "recorded": "2026-12-07T18:20:39.097Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "e2f684c82e1a64ceb6259f78",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "4f28c3d85e25f59d8035d3b2",
   "start": "hole-gap-plates",
-  "startElement": "966116d162792e0040303f17",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "c1f4063071353ee8704b9b02",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -132,10 +132,10 @@
     }
    },
    "ok": true,
-   "ti": 26731,
-   "tmove": 26779,
+   "ti": 28209,
+   "tmove": 28301,
    "moves": 1,
-   "tdown": 27091,
+   "tdown": 28655,
    "at": [
     617,
     58
@@ -149,20 +149,20 @@
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "M5x0.80 THRU"
+     "dialog": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "dialog": {
-     "title": "M5x0.80 THRU",
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
       {
        "label": "Inch",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Metric",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Simple",
@@ -195,55 +195,21 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Tapped",
+       "text": "Drilled",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Tap type",
+       "label": "Drill size",
        "kind": "enum",
-       "text": "Straight tap",
+       "text": "1/4 (0.25)",
        "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
+       "text": "6.35 mm",
        "focused": false,
        "state": "ok"
       },
@@ -256,7 +222,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -266,9 +232,16 @@
        "state": "ok"
       },
       {
-       "label": "Tap through all",
-       "kind": "boolean",
-       "checked": true,
+       "label": "",
+       "kind": "number",
+       "text": "12 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
        "state": "ok"
       }
      ],
@@ -277,17 +250,17 @@
     },
     "dialogs": [
      {
-      "title": "M5x0.80 THRU",
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
        {
         "label": "Inch",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Metric",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Simple",
@@ -320,55 +293,21 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Tapped",
+        "text": "Drilled",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Tap type",
+        "label": "Drill size",
         "kind": "enum",
-        "text": "Straight tap",
+        "text": "1/4 (0.25)",
         "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
+        "text": "6.35 mm",
         "focused": false,
         "state": "ok"
        },
@@ -381,7 +320,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -391,9 +330,16 @@
         "state": "ok"
        },
        {
-        "label": "Tap through all",
-        "kind": "boolean",
-        "checked": true,
+        "label": "",
+        "kind": "number",
+        "text": "12 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
         "state": "ok"
        }
       ],
@@ -455,7 +401,7 @@
        "cls": ""
       },
       {
-       "name": "M5x0.80 THRU",
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -464,7 +410,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "M5x0.80 THRU"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "parts": [
      "Part 1",
@@ -507,8 +453,8 @@
     },
     "measure": null
    },
-   "t": 30447,
-   "te": 30447
+   "t": 33183,
+   "te": 33183
   },
   {
    "step": 2,
@@ -517,26 +463,26 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 30447,
+   "ti": 33183,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "M5x0.80 THRU"
+     "dialog": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "dialog": {
-     "title": "M5x0.80 THRU",
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
       {
        "label": "Inch",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Metric",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Simple",
@@ -569,55 +515,21 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Tapped",
+       "text": "Drilled",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Tap type",
+       "label": "Drill size",
        "kind": "enum",
-       "text": "Straight tap",
+       "text": "1/4 (0.25)",
        "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
+       "text": "6.35 mm",
        "focused": false,
        "state": "ok"
       },
@@ -630,7 +542,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -640,9 +552,16 @@
        "state": "ok"
       },
       {
-       "label": "Tap through all",
-       "kind": "boolean",
-       "checked": true,
+       "label": "",
+       "kind": "number",
+       "text": "12 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
        "state": "ok"
       }
      ],
@@ -651,17 +570,17 @@
     },
     "dialogs": [
      {
-      "title": "M5x0.80 THRU",
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
        {
         "label": "Inch",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Metric",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Simple",
@@ -694,55 +613,21 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Tapped",
+        "text": "Drilled",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Tap type",
+        "label": "Drill size",
         "kind": "enum",
-        "text": "Straight tap",
+        "text": "1/4 (0.25)",
         "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
+        "text": "6.35 mm",
         "focused": false,
         "state": "ok"
        },
@@ -755,7 +640,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -765,9 +650,16 @@
         "state": "ok"
        },
        {
-        "label": "Tap through all",
-        "kind": "boolean",
-        "checked": true,
+        "label": "",
+        "kind": "number",
+        "text": "12 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
         "state": "ok"
        }
       ],
@@ -829,7 +721,7 @@
        "cls": ""
       },
       {
-       "name": "M5x0.80 THRU",
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -838,7 +730,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "M5x0.80 THRU"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "parts": [
      "Part 1",
@@ -881,8 +773,8 @@
     },
     "measure": null
    },
-   "t": 34854,
-   "te": 34854
+   "t": 37595,
+   "te": 37595
   },
   {
    "step": 3,
@@ -892,26 +784,26 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 34854,
+   "ti": 37595,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "M5x0.80 THRU"
+     "dialog": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "dialog": {
-     "title": "M5x0.80 THRU",
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
       {
        "label": "Inch",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Metric",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Simple",
@@ -944,55 +836,21 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Tapped",
+       "text": "Drilled",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Tap type",
+       "label": "Drill size",
        "kind": "enum",
-       "text": "Straight tap",
+       "text": "1/4 (0.25)",
        "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
+       "text": "6.35 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1005,7 +863,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -1015,9 +873,16 @@
        "state": "ok"
       },
       {
-       "label": "Tap through all",
-       "kind": "boolean",
-       "checked": true,
+       "label": "",
+       "kind": "number",
+       "text": "12 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
        "state": "ok"
       }
      ],
@@ -1026,17 +891,17 @@
     },
     "dialogs": [
      {
-      "title": "M5x0.80 THRU",
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
        {
         "label": "Inch",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Metric",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Simple",
@@ -1069,55 +934,21 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Tapped",
+        "text": "Drilled",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Tap type",
+        "label": "Drill size",
         "kind": "enum",
-        "text": "Straight tap",
+        "text": "1/4 (0.25)",
         "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
+        "text": "6.35 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1130,7 +961,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -1140,9 +971,16 @@
         "state": "ok"
        },
        {
-        "label": "Tap through all",
-        "kind": "boolean",
-        "checked": true,
+        "label": "",
+        "kind": "number",
+        "text": "12 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
         "state": "ok"
        }
       ],
@@ -1204,7 +1042,7 @@
        "cls": ""
       },
       {
-       "name": "M5x0.80 THRU",
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -1213,7 +1051,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "M5x0.80 THRU"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
     },
     "parts": [
      "Part 1",
@@ -1256,8 +1094,8 @@
     },
     "measure": null
    },
-   "t": 37526,
-   "te": 37526
+   "t": 40339,
+   "te": 40339
   },
   {
    "step": 4,
@@ -1272,13 +1110,13 @@
     }
    },
    "ok": true,
-   "ti": 37526,
-   "tmove": 37578,
+   "ti": 40339,
+   "tmove": 40419,
    "moves": 1,
    "hover": [
     "IL"
    ],
-   "tdown": 39115,
+   "tdown": 41944,
    "at": [
     1122,
     608
@@ -1292,1199 +1130,17 @@
      "kind": "none"
     },
     "dialog": {
-     "title": "M5x0.80 THRU",
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
        "label": "Inch",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Metric",
-       "selected": true
-      },
-      {
-       "label": "Simple",
-       "selected": true
-      },
-      {
-       "label": "Counterbore",
        "selected": false
-      },
-      {
-       "label": "Countersink",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Sketch points to place holes",
-       "kind": "query",
-       "items": [
-        "Vertex of Sketch 3"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Merge scope",
-       "kind": "query",
-       "items": [
-        "Part 1",
-        "Part 2"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Hole type",
-       "kind": "enum",
-       "text": "Tapped",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Tap type",
-       "kind": "enum",
-       "text": "Straight tap",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Start plane",
-       "kind": "enum",
-       "text": "Start from part",
-       "state": "ok"
-      },
-      {
-       "label": "Termination",
-       "kind": "enum",
-       "text": "Through all",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tap through all",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "M5x0.80 THRU",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Inch",
-        "selected": false
-       },
-       {
-        "label": "Metric",
-        "selected": true
-       },
-       {
-        "label": "Simple",
-        "selected": true
-       },
-       {
-        "label": "Counterbore",
-        "selected": false
-       },
-       {
-        "label": "Countersink",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Sketch points to place holes",
-        "kind": "query",
-        "items": [
-         "Vertex of Sketch 3"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Merge scope",
-        "kind": "query",
-        "items": [
-         "Part 1",
-         "Part 2"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Hole type",
-        "kind": "enum",
-        "text": "Tapped",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Tap type",
-        "kind": "enum",
-        "text": "Straight tap",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Start plane",
-        "kind": "enum",
-        "text": "Start from part",
-        "state": "ok"
-       },
-       {
-        "label": "Termination",
-        "kind": "enum",
-        "text": "Through all",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Tap through all",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": "Sketch 3",
-       "id": "IL"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 3",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "M5x0.80 THRU",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "M5x0.80 THRU"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2"
-    ],
-    "partsHeading": "Parts (2)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 419.494,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 41538,
-   "te": 41538
-  },
-  {
-   "step": 5,
-   "do": {
-    "do": "wait",
-    "until": "regenerated"
-   },
-   "ok": true,
-   "ti": 41538,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "M5x0.80 THRU",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Inch",
-       "selected": false
-      },
-      {
-       "label": "Metric",
-       "selected": true
-      },
-      {
-       "label": "Simple",
-       "selected": true
-      },
-      {
-       "label": "Counterbore",
-       "selected": false
-      },
-      {
-       "label": "Countersink",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Sketch points to place holes",
-       "kind": "query",
-       "items": [
-        "Vertex of Sketch 3"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Merge scope",
-       "kind": "query",
-       "items": [
-        "Part 1",
-        "Part 2"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Hole type",
-       "kind": "enum",
-       "text": "Tapped",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Tap type",
-       "kind": "enum",
-       "text": "Straight tap",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Start plane",
-       "kind": "enum",
-       "text": "Start from part",
-       "state": "ok"
-      },
-      {
-       "label": "Termination",
-       "kind": "enum",
-       "text": "Through all",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tap through all",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "M5x0.80 THRU",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Inch",
-        "selected": false
-       },
-       {
-        "label": "Metric",
-        "selected": true
-       },
-       {
-        "label": "Simple",
-        "selected": true
-       },
-       {
-        "label": "Counterbore",
-        "selected": false
-       },
-       {
-        "label": "Countersink",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Sketch points to place holes",
-        "kind": "query",
-        "items": [
-         "Vertex of Sketch 3"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Merge scope",
-        "kind": "query",
-        "items": [
-         "Part 1",
-         "Part 2"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Hole type",
-        "kind": "enum",
-        "text": "Tapped",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Tap type",
-        "kind": "enum",
-        "text": "Straight tap",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Start plane",
-        "kind": "enum",
-        "text": "Start from part",
-        "state": "ok"
-       },
-       {
-        "label": "Termination",
-        "kind": "enum",
-        "text": "Through all",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Tap through all",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": "Sketch 3",
-       "id": "IL"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 3",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "M5x0.80 THRU",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "M5x0.80 THRU"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2"
-    ],
-    "partsHeading": "Parts (2)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 419.494,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 45965,
-   "te": 45965
-  },
-  {
-   "step": 6,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 900
-   },
-   "ok": true,
-   "ti": 45965,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "M5x0.80 THRU",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Inch",
-       "selected": false
-      },
-      {
-       "label": "Metric",
-       "selected": true
-      },
-      {
-       "label": "Simple",
-       "selected": true
-      },
-      {
-       "label": "Counterbore",
-       "selected": false
-      },
-      {
-       "label": "Countersink",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Sketch points to place holes",
-       "kind": "query",
-       "items": [
-        "Vertex of Sketch 3"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Merge scope",
-       "kind": "query",
-       "items": [
-        "Part 1",
-        "Part 2"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Hole type",
-       "kind": "enum",
-       "text": "Tapped",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Tap type",
-       "kind": "enum",
-       "text": "Straight tap",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Size",
-       "kind": "enum",
-       "text": "M5",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Pitch",
-       "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "5.5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "4.2 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Start plane",
-       "kind": "enum",
-       "text": "Start from part",
-       "state": "ok"
-      },
-      {
-       "label": "Termination",
-       "kind": "enum",
-       "text": "Through all",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tap through all",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "M5x0.80 THRU",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Inch",
-        "selected": false
-       },
-       {
-        "label": "Metric",
-        "selected": true
-       },
-       {
-        "label": "Simple",
-        "selected": true
-       },
-       {
-        "label": "Counterbore",
-        "selected": false
-       },
-       {
-        "label": "Countersink",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Sketch points to place holes",
-        "kind": "query",
-        "items": [
-         "Vertex of Sketch 3"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Merge scope",
-        "kind": "query",
-        "items": [
-         "Part 1",
-         "Part 2"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Hole type",
-        "kind": "enum",
-        "text": "Tapped",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Tap type",
-        "kind": "enum",
-        "text": "Straight tap",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Start plane",
-        "kind": "enum",
-        "text": "Start from part",
-        "state": "ok"
-       },
-       {
-        "label": "Termination",
-        "kind": "enum",
-        "text": "Through all",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Tap through all",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": "Sketch 3",
-       "id": "IL"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 3",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "M5x0.80 THRU",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "M5x0.80 THRU"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2"
-    ],
-    "partsHeading": "Parts (2)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 419.494,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 48721,
-   "te": 48721,
-   "liveRead": [
-    {
-     "read": "chain-core",
-     "result": null
-    },
-    {
-     "read": "t-next",
-     "result": "Through all -> Up to next"
-    }
-   ]
-  },
-  {
-   "step": 7,
-   "do": {
-    "do": "shot",
-    "name": "next"
-   },
-   "ok": true,
-   "ti": 54823,
-   "shot": "/root/live-scratch/uipshots/hole452-gap-up-to-next-ok-next.png",
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "input",
-     "label": "Termination",
-     "text": "",
-     "selection": [
-      0,
-      0
-     ],
-     "all": false,
-     "dialog": "M5x0.80 \u21a7 5 mm"
-    },
-    "dialog": {
-     "title": "M5x0.80 \u21a7 5 mm",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Inch",
-       "selected": false
-      },
-      {
-       "label": "Metric",
-       "selected": true
       },
       {
        "label": "Simple",
@@ -2521,55 +1177,1035 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Tapped",
+       "text": "Drilled",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Tap type",
+       "label": "Drill size",
        "kind": "enum",
-       "text": "Straight tap",
+       "text": "1/4 (0.25)",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Size",
+       "label": "",
+       "kind": "number",
+       "text": "6.35 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
        "kind": "enum",
-       "text": "M5",
-       "lookup": true,
+       "text": "Start from part",
        "state": "ok"
       },
       {
-       "label": "Pitch",
+       "label": "Termination",
        "kind": "enum",
-       "text": "0.80 mm (Coarse)",
-       "lookup": true,
+       "text": "Blind",
        "state": "ok"
       },
       {
-       "label": "Fastener fit",
-       "kind": "enum",
-       "text": "Normal",
-       "lookup": true,
-       "state": "ok"
-      },
-      {
-       "label": "Thread class",
-       "kind": "boolean",
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
        "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5.5 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
       {
        "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": true
+       },
+       {
+        "label": "Metric",
+        "selected": false
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [
+         "Vertex of Sketch 3"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [
+         "Part 1"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "1/4 (0.25)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "6.35 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "12 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": "Sketch 3",
+       "id": "IL"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 44294,
+   "te": 44294
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 44294,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": true
+      },
+      {
+       "label": "Metric",
+       "selected": false
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [
+        "Vertex of Sketch 3"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [
+        "Part 1"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "1/4 (0.25)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
        "kind": "number",
-       "text": "4.2 mm",
+       "text": "6.35 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "12 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": true
+       },
+       {
+        "label": "Metric",
+        "selected": false
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [
+         "Vertex of Sketch 3"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [
+         "Part 1"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "1/4 (0.25)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "6.35 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "12 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": "Sketch 3",
+       "id": "IL"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 48738,
+   "te": 48738
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 48738,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "\u00d8 6.35 mm \u21a7 12 mm",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": true
+      },
+      {
+       "label": "Metric",
+       "selected": false
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [
+        "Vertex of Sketch 3"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [
+        "Part 1"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "1/4 (0.25)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "6.35 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "12 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "\u00d8 6.35 mm \u21a7 12 mm",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": true
+       },
+       {
+        "label": "Metric",
+        "selected": false
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [
+         "Vertex of Sketch 3"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [
+         "Part 1"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "1/4 (0.25)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "6.35 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "12 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": "Sketch 3",
+       "id": "IL"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "\u00d8 6.35 mm \u21a7 12 mm",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 51609,
+   "te": 51609,
+   "liveRead": [
+    {
+     "read": "chain-core",
+     "result": null
+    },
+    {
+     "read": "t-next",
+     "result": "Blind -> Up to next"
+    }
+   ]
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "shot",
+    "name": "next"
+   },
+   "ok": true,
+   "ti": 57752,
+   "shot": "/root/live-scratch/uipshots/hole452-gap-up-to-next-ok-next.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Termination",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "\u00d8 6.35 mm \u21a7 5 mm"
+    },
+    "dialog": {
+     "title": "\u00d8 6.35 mm \u21a7 5 mm",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": true
+      },
+      {
+       "label": "Metric",
+       "selected": false
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [
+        "Vertex of Sketch 3"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [
+        "Part 1"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "1/4 (0.25)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "6.35 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2609,13 +2245,6 @@
        "kind": "enum",
        "text": "118 deg",
        "state": "ok"
-      },
-      {
-       "label": "",
-       "kind": "number",
-       "text": "2.92 mm",
-       "focused": false,
-       "state": "ok"
       }
      ],
      "error": null,
@@ -2623,17 +2252,17 @@
     },
     "dialogs": [
      {
-      "title": "M5x0.80 \u21a7 5 mm",
+      "title": "\u00d8 6.35 mm \u21a7 5 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
         "label": "Inch",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Metric",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Simple",
@@ -2670,55 +2299,21 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Tapped",
+        "text": "Drilled",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Tap type",
+        "label": "Drill size",
         "kind": "enum",
-        "text": "Straight tap",
+        "text": "1/4 (0.25)",
         "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Size",
-        "kind": "enum",
-        "text": "M5",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Pitch",
-        "kind": "enum",
-        "text": "0.80 mm (Coarse)",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Fastener fit",
-        "kind": "enum",
-        "text": "Normal",
-        "lookup": true,
-        "state": "ok"
-       },
-       {
-        "label": "Thread class",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5.5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "4.2 mm",
+        "text": "6.35 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2757,13 +2352,6 @@
         "label": "",
         "kind": "enum",
         "text": "118 deg",
-        "state": "ok"
-       },
-       {
-        "label": "",
-        "kind": "number",
-        "text": "2.92 mm",
-        "focused": false,
         "state": "ok"
        }
       ],
@@ -2831,7 +2419,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "M5x0.80 \u21a7 5 mm",
+       "name": "\u00d8 6.35 mm \u21a7 5 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -2840,7 +2428,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "M5x0.80 \u21a7 5 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 5 mm"
     },
     "parts": [
      "Part 1",
@@ -2851,7 +2439,7 @@
      "undo": true,
      "redo": false
     },
-    "message": "Fastener fit will not be applied if there are fewer than two parts per hole. \u00d7 Close",
+    "message": null,
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -2883,8 +2471,8 @@
     },
     "measure": null
    },
-   "t": 56957,
-   "te": 56957
+   "t": 59952,
+   "te": 59952
   },
   {
    "step": 8,
@@ -2895,10 +2483,10 @@
     }
    },
    "ok": true,
-   "ti": 56957,
-   "tmove": 57017,
+   "ti": 59952,
+   "tmove": 60019,
    "moves": 1,
-   "tdown": 57475,
+   "tdown": 60472,
    "at": [
     424,
     93
@@ -2967,7 +2555,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "M5x0.80 \u21a7 5 mm",
+       "name": "\u00d8 6.35 mm \u21a7 5 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2976,7 +2564,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "M5x0.80 \u21a7 5 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 5 mm"
     },
     "parts": [
      "Part 1",
@@ -3019,8 +2607,8 @@
     },
     "measure": null
    },
-   "t": 59858,
-   "te": 59858
+   "t": 62584,
+   "te": 62584
   },
   {
    "step": 9,
@@ -3029,7 +2617,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 59858,
+   "ti": 62584,
    "state": {
     "focus": {
      "kind": "none"
@@ -3090,7 +2678,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "M5x0.80 \u21a7 5 mm",
+       "name": "\u00d8 6.35 mm \u21a7 5 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3099,7 +2687,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "M5x0.80 \u21a7 5 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 5 mm"
     },
     "parts": [
      "Part 1",
@@ -3142,8 +2730,8 @@
     },
     "measure": null
    },
-   "t": 64250,
-   "te": 64250
+   "t": 66971,
+   "te": 66971
   },
   {
    "step": 10,
@@ -3153,7 +2741,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 64250,
+   "ti": 66971,
    "state": {
     "focus": {
      "kind": "none"
@@ -3214,7 +2802,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "M5x0.80 \u21a7 5 mm",
+       "name": "\u00d8 6.35 mm \u21a7 5 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3223,7 +2811,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "M5x0.80 \u21a7 5 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 5 mm"
     },
     "parts": [
      "Part 1",
@@ -3266,8 +2854,8 @@
     },
     "measure": null
    },
-   "t": 67021,
-   "te": 67021
+   "t": 69718,
+   "te": 69718
   },
   {
    "step": 11,
@@ -3276,7 +2864,7 @@
     "name": "after"
    },
    "ok": true,
-   "ti": 67021,
+   "ti": 69718,
    "shot": "/root/live-scratch/uipshots/hole452-gap-up-to-next-ok-after.png",
    "state": {
     "focus": {
@@ -3338,7 +2926,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "M5x0.80 \u21a7 5 mm",
+       "name": "\u00d8 6.35 mm \u21a7 5 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3347,7 +2935,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "M5x0.80 \u21a7 5 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 5 mm"
     },
     "parts": [
      "Part 1",
@@ -3390,9 +2978,9 @@
     },
     "measure": null
    },
-   "t": 69130,
-   "te": 69130
+   "t": 72034,
+   "te": 72034
   }
  ],
- "t0_epoch_ms": 1796638083308
+ "t0_epoch_ms": 1796667611092
 }

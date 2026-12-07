@@ -68,11 +68,13 @@ Take, first differing step, live / ours.
   requeued on a green with it. Was: tt444-short-hover-away3s and -away6s s4 (on ae1fe88b): back on Extrude after hovering away
   3 s / 6 s, live shows the long tooltip ("Extrude (shift+e) Create, add to, subtract from, ...") and ours only "Extrude (shift+e)".
 
-- [ ] P2 **TAKES-452-HOLE-REMEMBERED (live)**: all 9 failing hole452-* takes (chain-metric, -chain-inch, -gap-up-to-next-ok, -gap-blind-25-ok,
+- [x] P2 **TAKES-452-HOLE-REMEMBERED (live)**: all 9 failing hole452-* takes (chain-metric, -chain-inch, -gap-up-to-next-ok, -gap-blind-25-ok,
   -gap-through-all-ok, -box-corner-vertex-ok, -enter-depth, -shift-tab-order, -tab-order) s1: live's Hole opens at "M5x0.80 ↧ 12 mm" (a tapped
   M5 left from an earlier Hole in live's session), ours at "Ø 6.35 mm ↧ 12 mm"; the takes carry no "remembered" seed. Retake after a restore take
   (as TAKES-221-229-LEFTOVER-VALUES) or record the seed.
 - [x] P2 **RUNNER-MOVE-STEP-442 (psui)**: VERIFIED run-1832 (green e38ced1a): all 7 match. (fixed in 0ee6fb0370) the runner had no `move` step ({"do": "move", "on": {"sketch_point": [x, y]}}): hs442-line-tool-hover s46,
+  (as TAKES-221-229-LEFTOVER-VALUES) or record the seed. Done 12-07 (batch 461): all 9 retaken, each right after a restore take (Hole committed at live's default: Inch, Simple, Drilled 1/4, Blind 12 mm), so each starts at "Ø 6.35 mm ↧ 12 mm"; hole452-enter-depth's Through all → Blind step is optional now and it types into the depth (2nd unlabelled number field).
+- [ ] P2 **RUNNER-MOVE-STEP-442 (psui)**: (fixed in 0ee6fb0370, after 5eb37e69; the 7 takes requeued) the runner had no `move` step ({"do": "move", "on": {"sketch_point": [x, y]}}): hs442-line-tool-hover s46,
   -sel-glyph-hover s38, -dim-tool-glyph s51, -trim-hover s54, -line-rubber-snap s53, -sel-dim-hover s53, si451-time s29 fail "unknown step move".
 - [ ] P2 **DEPTH-1429-SKETCH-DRAWING (skasm)**: sh455-origin-vertical s11, sh455-line s21 .undo.redo live true / ours false; hs442-presel-trim s38
   selection 0/1; si451-drag-onto-selected s40 measure live null / ours a Point readout. Drawings: dr443-centerline-same-edge-twice s5 annotations
