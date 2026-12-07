@@ -154,7 +154,7 @@ impl PartStudioView {
         // In a sketch the selection is its own, with what the Dimension tool picked (drawn selected); in a feature
         // dialog what its active field picked (live). The Sketch dialog's plane field clicked, its plane (live
         // sh419-edit-plane-front s4: PLANE Top until a pick).
-        let plane_field = dialog.is_some_and(|d| d.feature.type_id == "sketch" && d.plane_shows_focus && d.active_query.as_deref() == Some("sketchPlane"));
+        let plane_field = self.plane_field_shown(cx);
         let in_sketch = self.sketch.as_ref().filter(|_| !plane_field).map(|ed| {
             let f = ed.feature;
             // A constraint tool's picks too (live sketch-key-t-after-line s9: Tangent's first pick counts 1).

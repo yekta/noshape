@@ -3077,6 +3077,20 @@ impl PartStudioView {
                 return;
             }
         }
+        // The Sketch plane field shown active takes a plane or a face, never the sketch's own entities (live
+        // sh419-edit-plane-top-face s11: Front plane under the pointer).
+        if self.sketch.is_some() && self.plane_field_shown(cx) && matches!(ev, ViewportEvent::Click { .. } | ViewportEvent::Hover(_)) {
+            let id = self.viewport.read(cx).pick_at_pointer_without(&|i| !self.built.as_ref().and_then(|b| b.picks.get(i)).is_some_and(|t| matches!(t.kind, PickKind::Plane | PickKind::Face))).flatten();
+            match ev {
+                ViewportEvent::Hover(_) => self.apply_hover_pick(id, vp, window, cx),
+                _ => {
+                    if let Some(t) = id.and_then(|i| self.built.as_ref()?.picks.get(i).cloned()) {
+                        self.pick(t, cx);
+                    }
+                }
+            }
+            return;
+        }
         if self.sketch.is_some() && self.ui.section_dialog.is_none() && self.sketch_viewport_event(vp, ev, window, cx) {
             return;
         }

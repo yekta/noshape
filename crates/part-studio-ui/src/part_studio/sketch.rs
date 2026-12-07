@@ -411,6 +411,14 @@ impl PartStudioView {
         })
     }
 
+    /// The Sketch dialog's plane field clicked and shown active (sh419-edit-plane-front s4).
+    pub(super) fn plane_field_shown(&self, cx: &App) -> bool {
+        self.edit.as_ref().is_some_and(|e| {
+            let d = e.dialog.read(cx);
+            d.feature.type_id == "sketch" && d.plane_shows_focus && d.active_query.as_deref() == Some("sketchPlane")
+        })
+    }
+
     pub(super) fn editing_sketch_id(&self, cx: &App) -> Option<FeatureId> {
         let e = self.edit.as_ref()?;
         let d = e.dialog.read(cx);
