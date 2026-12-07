@@ -7,31 +7,28 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 11:35 RESUME HERE (newest; replaces the 10:15 block). Thread moved off Bbedward (weekly limit to 12-08 07:00).
-  LANDED 4f42a367 (DRW441 + sw405 dialog) as 56e3e6c7b7; skasm-drw worktree + vibex8 copy removed. live's si451, sh455
-  and dr443 takes are on main now (no WIP takes commits any more).
-  B451 (P0) in skasm-si, branch agent/skasm-si = origin/main + 098c4e4fed (no snap hold) + b18aa4a728: a drag pressed
-  outside the selection moves the selected points along by the handle's displacement, no snap / Coincident
-  (sketch_mode.rs selection_dragged_along / dragged_along / drag_with; behaviours "batch 451" Drags); the measure readout
-  hidden during a geometry drag (part-studio-ui sketch.rs sketch_readout; Transform handle drags keep it, tf203/tr165);
-  ui_script.rs: live's timing runner's `move` step = hover (si451-time). Mac: scene sketch_mode 347 ok, ps-ui + app check.
-  RUNNING: replay si2 on vibex8 (drag-onto-selected, time, drag-onto-point, shift, glyph-line, om403-circle-line-later;
-  log skasm-scratch/si2.log). Then replay si3: sh455-line, sh455-origin-vertical + the SKETCH-399-415 scenarios
-  (om400-circle-near-shots, -circle-on-line, om403-circle-drag-near, -circle-near-esc, -circle-near-x30,
-  om399-mirror-across2, cp415-line-to-sketch2, cp415-paste-twice) + sw405-thin-top/-thin-region (THIN-SWEEP-405-TABS).
-  Then clippy scene/part-studio-ui/noshape, squash, land.sh, report lead + tell qa (they rerun the takes).
-  B443 in skasm-b443, branch skasm-b443 = origin/main + f5c8f2ddd0 (old stack kept as skasm-b443-old): Edge to edge
-  centerline drops a first edge picked again; a selected centerline under the pointer reads nothing (hover-tan, as a
-  note); Delete keeps an automatic centermark selected and deletes nothing (commit.rs no-op); Centermark takes an
-  Isometric hole's ellipse. 3 feel tests in drawing-ui feel.rs. RUNNING Mac drawing-ui + scene drawing_tools
-  (skasm-scratch/macb443.log). Then replay the 4 + the other 6 dr443 (note-enter-two-lines, note-escape-while-typing,
-  ordinate-add-after-escape, ordinate-delete-origin, radial-rclick-menu, vprops-cancel), fix, land.
-  THIN RECHECK: bool queued a01705a8 (joined two-sided thicken + my 2 thin patches; thin-mid 15000 mm3 as live). Once
-  it lands (lead reports): replay sw405-thin-mid/-flip/-tips (+ -thin-top/-thin-region tabs, THIN-SWEEP-405-TABS).
-  At 11:35 si2 was waiting for the vibex8 slot (behind bool-thk gate), Mac b443 run not finished yet: read both logs
-  first (background tasks died with the old context; re-run if a log has no "score"/"DONE").
-  Parked: sw405-thin-region s44
-  (THIN_TRIM_FAILED vs live SWEEP_FAILED), pg164, om204-mirror-across, conic/ellipse offsets, us201.
+- 12-07 14:00 RESUME HERE (newest; replaces the 11:35 block).
+  QUEUED B443 as 50a81d45 (skasm-b443): Edge to edge centerline drops an edge picked twice; a clicked centerline under
+  the pointer reads nothing; Delete keeps an automatic centermark selected; Centermark takes an Isometric ellipse; a
+  note's lines read joined by "\P"; ticking View label lists its Label row. Mac drawing-ui 206 ok; replay dr443 10/14
+  before the last 2 fixes; drw-centerline-*/centermark* 11/11 (no regression).
+  OPEN dr443 (not in 50a81d45): centermark-delete-undo s13 and ordinate-add-after-escape s19: live's pixel reader reads
+  EDGE after Escape (the auto centermark / placed ordinate under the resting pointer drawn hovered), ours []. Look at
+  drawing_ui_state.rs lit-pixel count (hover_text / esc_kept) for an Escape-kept hovered centermark / ordinate.
+  QUEUED B451 as ab5a2f97 (skasm-si): selection dragged along (no snap/Coincident), no snap hold, readout hidden in a
+  drag, replay `move` = hover; thin Sweep: a wall that can't be made, of a region (or closed loop of sketch curves,
+  "Edges of Sketch 1") the path misses, fails SWEEP_FAILED (solid_a.rs off_path; oracle_p1
+  a_thin_sweep_of_a_region_the_path_misses_fails_as_live); sh455-line live defect from s21 and sh455-origin-vertical
+  undo.redo s11-15 (the recorder's hold probes undid the line). Mac: scene 381+10, sketch 50+232, part-studio-ui 1019,
+  model thin 35 ok. Replays: si451 6/6, SKETCH-399-415 8/8, sh455 2/2, sw405-thin-top ok.
+  RUNNING: replay si6 (sw405-thin-region + -top, the curve-loop fix; log skasm-scratch/si6.log). If it still differs,
+  fix forward. When both lands are reported: tell qa (SKETCH-399-415 + THIN-SWEEP-405-TABS fixed; they rerun), then
+  remove worktrees skasm-si / skasm-b443 (+ skasm-b443-old branch) and their vibex8 ~/agents copies by exact name.
+  NEXT: B454 (lead 12-07): 7 dr454 takes (queued by live in fbf5556b): BOM table places with one sheet click; Callout
+  = Onshape's balloon (no Balloon tool), reads the BOM item or ---- without a BOM; Hole/thread callout has no dialog,
+  thread / counterbore / countersink sizes in the callout data. Hole table still pending in live.
+  THIN RECHECK: after bool's a01705a8 lands, replay sw405-thin-mid/-flip/-tips.
+  Parked: pg164, om204-mirror-across, conic/ellipse offsets, us201.
   Scripts /root/skasm-scratch/bin: uipr3.sh replay (run as rb.sh bash -c "$(cat uipr3.sh)" _ <out> tests/ui-parity <names>),
   mac scripts in /root/tmp/skasm/mac-*.sh (NOSHAPE_RB_HOST=ymini2 rb.sh bash -c "$(cat …)").
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
