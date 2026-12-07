@@ -45,7 +45,8 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
 
 Take, first differing step, live / ours.
 
-- [ ] P2 **TOOLTIP-444-HOVER-BACK (psui)**: tt444-short-hover-away3s and -away6s s4 (on ae1fe88b): back on Extrude after hovering away
+- [x] P2 **TOOLTIP-444-HOVER-BACK (psui)**: STALE (psui): live's a482c87606 retake (after ae1fe88b) shows only "Extrude (shift+e)" at s4, as ours;
+  requeued on a green with it. Was: tt444-short-hover-away3s and -away6s s4 (on ae1fe88b): back on Extrude after hovering away
   3 s / 6 s, live shows the long tooltip ("Extrude (shift+e) Create, add to, subtract from, ...") and ours only "Extrude (shift+e)".
 
 - [ ] P2 **TAKES-452-HOLE-REMEMBERED (live)**: all 9 failing hole452-* takes (chain-metric, -chain-inch, -gap-up-to-next-ok, -gap-blind-25-ok,
