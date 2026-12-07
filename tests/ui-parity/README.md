@@ -151,7 +151,9 @@ arrows: live's graphics area starts at x 627, ours at 246, so the same window pi
 
 ### steps
 - `{"do": "click" | "dblclick" | "rclick" | "hover", "on": TARGET}`; `hover` waits `ms` (default 1500); a click may
-  carry `"mods": "shift" | "mod" | "alt"`, held during the click.
+  carry `"mods": "shift" | "mod" | "alt"`, held during the click. A hover with `"tip_now": true` (live 12-07, tt444):
+  `ms` is the real dwell from the pointer's arrival and the step's `tooltip` is read at that moment, before the rest of
+  the state (live's state read keeps the pointer there a few seconds more, so a later tip may still show in the log).
 - `{"do": "type", "text": "..."}` types characters one key at a time.
 - `{"do": "key", "key": "Enter"}`: one key or chord; `mod` is Ctrl on Linux / Windows and Cmd on macOS (`mod+y`, redo, is Shift+Cmd+Z there) (`mod+z`,
   `shift+e`, `alt+c`). Key names: `Enter`, `Escape`, `Tab`, `Backspace`, `Delete`, `ArrowUp` / `Down` / `Left` /

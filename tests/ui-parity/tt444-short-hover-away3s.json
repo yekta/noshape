@@ -1,6 +1,6 @@
 {
  "name": "tt444-short-hover-away3s",
- "about": "block (40x30x10; Sketch 1, Extrude 1): hover Extrude 300 ms, away 3 s, then Extrude 800 ms, away: the tooltip sampler log (ms after the pointer left empty space ~600 ms before the hover; 20 ms samples; the pointer moves are logged too, so delays count from the last move): when it shows, when it expands, its text and look; then the pointer moves away and when it hides. Live: Toolbar tooltip timer after leaving: a first hover on the toolbar icon (meant as 300 ms, about 2 s in practice) shows the short tip; the pointer then rests 3 s on the graphics (4.7 s measured between leaving and returning). Back on the icon the short tip shows again 70-80 ms after arrival and the expanded tip only 2.2 s after this second arrival: time spent on the first visit does not count, the expand timer restarts.",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): hover Extrude 300 ms, away 3 s, then Extrude 800 ms, away: the tooltip sampler log (ms after the pointer left empty space ~600 ms before the hover; 20 ms samples; the pointer moves are logged too, so delays count from the last move): when it shows, when it expands, its text and look; then the pointer moves away and when it hides. Live: Retake with tip_now hovers (psui: the 800 ms hover had taken 3.5 s): each hover's tooltip is read at the measured dwell from arrival (rec.tipNow.ms): 1209 ms on the icon, the short tip 'Extrude (shift+e)'; after 3009 ms on the graphics, back on the icon for 808 ms: the short tip again. The pointer stays on the icon while the state is read, so per the tooltip log the first visit lasted about 3.7 s and expanded 2.1 s after the short tip showed; leaving hid it; on return the short tip showed and expanded 2.1 s later, after the 808 ms read: time on the first visit does not count.",
  "area": "part-studio",
  "source": "live: tooltip expand timer reset check (psui request 12-06 19:34), batch 444, 2026-12-07",
  "start": "block",
@@ -14,7 +14,8 @@
      750
     ]
    },
-   "ms": 600
+   "ms": 600,
+   "tip_now": true
   },
   {
    "do": "hover",
@@ -24,7 +25,8 @@
      58
     ]
    },
-   "ms": 300
+   "ms": 1200,
+   "tip_now": true
   },
   {
    "do": "hover",
@@ -34,7 +36,8 @@
      750
     ]
    },
-   "ms": 3000
+   "ms": 3000,
+   "tip_now": true
   },
   {
    "do": "hover",
@@ -44,7 +47,8 @@
      58
     ]
    },
-   "ms": 800
+   "ms": 800,
+   "tip_now": true
   },
   {
    "do": "hover",
@@ -54,7 +58,8 @@
      750
     ]
    },
-   "ms": 1500
+   "ms": 1500,
+   "tip_now": true
   }
  ]
 }

@@ -1,6 +1,6 @@
 {
  "scenario": "tt444-short-hover-away6s",
- "recorded": "2026-12-07T05:08:03.235Z",
+ "recorded": "2026-12-07T13:08:30.785Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "50efe90c1b0dca87c7241c41",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "1c6fde3f4a6cd576241601bc",
   "start": "block",
-  "startElement": "d0643b8ab31b96fd21acb45e",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -105,12 +105,17 @@
       750
      ]
     },
-    "ms": 600
+    "ms": 600,
+    "tip_now": true
    },
    "ok": true,
-   "ti": 24917,
-   "tmove": 24967,
+   "ti": 24744,
+   "tmove": 24798,
    "moves": 1,
+   "tipNow": {
+    "ms": 608,
+    "text": null
+   },
    "at": [
     1500,
     750
@@ -194,8 +199,8 @@
     },
     "measure": null
    },
-   "t": 27147,
-   "te": 27147,
+   "t": 26759,
+   "te": 26759,
    "liveRead": [
     {
      "read": "tips2",
@@ -215,12 +220,17 @@
       58
      ]
     },
-    "ms": 300
+    "ms": 1200,
+    "tip_now": true
    },
    "ok": true,
-   "ti": 28936,
-   "tmove": 28968,
+   "ti": 28702,
+   "tmove": 28751,
    "moves": 1,
+   "tipNow": {
+    "ms": 1215,
+    "text": "Extrude (shift+e)"
+   },
    "at": [
     219,
     58
@@ -304,8 +314,8 @@
     },
     "measure": null
    },
-   "t": 31055,
-   "te": 31055
+   "t": 32643,
+   "te": 32643
   },
   {
    "step": 3,
@@ -317,12 +327,17 @@
       750
      ]
     },
-    "ms": 6000
+    "ms": 6000,
+    "tip_now": true
    },
    "ok": true,
-   "ti": 31055,
-   "tmove": 31092,
+   "ti": 32643,
+   "tmove": 32697,
    "moves": 1,
+   "tipNow": {
+    "ms": 6008,
+    "text": null
+   },
    "at": [
     1500,
     750
@@ -406,8 +421,8 @@
     },
     "measure": null
    },
-   "t": 38708,
-   "te": 38708
+   "t": 40174,
+   "te": 40174
   },
   {
    "step": 4,
@@ -419,12 +434,17 @@
       58
      ]
     },
-    "ms": 800
+    "ms": 800,
+    "tip_now": true
    },
    "ok": true,
-   "ti": 38708,
-   "tmove": 38741,
+   "ti": 40174,
+   "tmove": 40222,
    "moves": 1,
+   "tipNow": {
+    "ms": 813,
+    "text": "Extrude (shift+e)"
+   },
    "at": [
     219,
     58
@@ -477,7 +497,7 @@
      "redo": false
     },
     "message": null,
-    "tooltip": "Extrude (shift+e) Create, add to, subtract from, or intersect parts (by extruding sketch regions or planar faces), surfaces (by extruding lines or curves), or thin parts (by extruding sketch regions, planar faces, lines, or curves).",
+    "tooltip": "Extrude (shift+e)",
     "sketch": null,
     "drawing": null,
     "camera": {
@@ -508,8 +528,8 @@
     },
     "measure": null
    },
-   "t": 42195,
-   "te": 42195
+   "t": 42724,
+   "te": 42724
   },
   {
    "step": 5,
@@ -521,12 +541,17 @@
       750
      ]
     },
-    "ms": 1500
+    "ms": 1500,
+    "tip_now": true
    },
    "ok": true,
-   "ti": 42195,
-   "tmove": 42221,
+   "ti": 42724,
+   "tmove": 42806,
    "moves": 1,
+   "tipNow": {
+    "ms": 1512,
+    "text": null
+   },
    "at": [
     1500,
     750
@@ -610,16 +635,16 @@
     },
     "measure": null
    },
-   "t": 45372,
-   "te": 45373,
+   "t": 45856,
+   "te": 45856,
    "liveRead": [
     {
      "read": "tipsr2",
      "result": {
-      "now": 18229,
+      "now": 19099,
       "log": [
        {
-        "t": 2067,
+        "t": 2288,
         "tips": [
          {
           "text": "Extrude (shift+e)",
@@ -630,36 +655,14 @@
            99,
            26
           ],
-          "op": "0.1116",
+          "op": "0.11118",
           "bg": "rgba(0, 0, 0, 0)",
           "font": "12px"
          }
         ]
        },
        {
-        "t": 4145,
-        "tips": []
-       },
-       {
-        "t": 11785,
-        "tips": [
-         {
-          "text": "Extrude (shift+e)",
-          "cls": "tooltip bs-tooltip-auto fade show",
-          "rect": [
-           169,
-           77,
-           99,
-           26
-          ],
-          "op": "0.111493",
-          "bg": "rgba(0, 0, 0, 0)",
-          "font": "12px"
-         }
-        ]
-       },
-       {
-        "t": 13924,
+        "t": 4436,
         "tips": [
          {
           "text": "Extrude (shift+e) Create, add to, subtract from, or intersect parts (by extruding sketch regions or planar faces), surfaces (by extruding lines or curves), or thin parts (by extruding sketch regions, planar faces, lines, or curves).",
@@ -677,63 +680,103 @@
         ]
        },
        {
-        "t": 15244,
+        "t": 6128,
+        "tips": []
+       },
+       {
+        "t": 13746,
+        "tips": [
+         {
+          "text": "Extrude (shift+e)",
+          "cls": "tooltip bs-tooltip-auto fade show",
+          "rect": [
+           169,
+           77,
+           99,
+           26
+          ],
+          "op": "0.222447",
+          "bg": "rgba(0, 0, 0, 0)",
+          "font": "12px"
+         }
+        ]
+       },
+       {
+        "t": 15897,
+        "tips": [
+         {
+          "text": "Extrude (shift+e) Create, add to, subtract from, or intersect parts (by extruding sketch regions or planar faces), surfaces (by extruding lines or curves), or thin parts (by extruding sketch regions, planar faces, lines, or curves).",
+          "cls": "tooltip bs-tooltip-auto fade show",
+          "rect": [
+           19,
+           77,
+           400,
+           88
+          ],
+          "op": "1",
+          "bg": "rgba(0, 0, 0, 0)",
+          "font": "12px"
+         }
+        ]
+       },
+       {
+        "t": 16242,
         "tips": []
        }
       ],
       "moves": [
        [
-        1824,
+        1994,
         1073,
         519
        ],
        [
-        1947,
+        2129,
         646,
         288
        ],
        [
-        2016,
+        2211,
         219,
         58
        ],
        [
-        3957,
+        5956,
         646,
         288
        ],
        [
-        3979,
+        5977,
         1073,
         519
        ],
        [
-        3995,
+        5999,
         1500,
         750
        ],
        [
-        11595,
+        13469,
         1073,
         519
        ],
        [
-        11637,
+        13529,
         646,
         288
        ],
        [
-        11724,
+        13675,
         219,
         58
        ],
        [
-        15095,
-        1073,
-        519
+        16063,
+        646,
+        288
        ],
        [
-        15111,
+        16097,
         1500,
         750
        ]
@@ -743,5 +786,5 @@
    ]
   }
  ],
- "t0_epoch_ms": 1796620058423
+ "t0_epoch_ms": 1796648886142
 }
