@@ -7,22 +7,28 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 02:30 RESUME HERE (newest; replaces the 12-07 00:10 block).
-  QUEUED, not landed (lead reports; don't poll): skasm-off fd39aabc (1 commit on main after e94e08a85d): live's spline
-  offset (greville_offset in tools.rs: clamped cubic over the source parameter through the exact offset at Greville
-  points, dyadic spans halved while > 8e-8 m, 512 max); ConstraintKind::Offset `by_param` (serde default false; slot on
-  a spline sets true: pair by parameter, refit = interpolate at the copy's knots); offset_num_grad (exact sparse gradient
-  in the copy's poles); dof.rs SPARSE_RESIDUAL_TOL 1e-6 (dependent rows' ~1e-7 remainders were fake pivots). Mac (ymini2)
-  all green. xf2 replay 15/20; the 5 others differ outside the spline code (maker-spline-face-use-offset s30 entities
-  before the offset step, offset rows' focus.kind other/none after Enter, om190-offset-delete-copy a line offset's
-  DISTANCE text pick): not this change. TICKETS ticked (om204-slot-spline queued). If it fails: fix forward from skasm-off.
-  Landed: skasm-thin d4342422fd, skasm-xf e94e08a85d (worktrees + host copies removed, TICKETS ticked).
-  NEXT (lead 12-07): live's B439 sketch rows if mine (Projected curve's "First sketch" doesn't advance: two sketches
-  in one field fail with the different-sketches error).
+- 12-07 03:57 RESUME HERE (newest; replaces the 12-07 02:16 block).
+  QUEUED, not landed (lead reports; don't poll):
+  - skasm-off fd39aabc: live's spline offset (greville_offset in tools.rs; ConstraintKind::Offset `by_param`, serde
+    default false, slot on a spline sets true; offset_num_grad exact sparse copy gradient; dof.rs SPARSE_RESIDUAL_TOL
+    1e-6). Mac (ymini2) all green after the rebase: sketch 232+50, onshape_ux 61, scene 342, psui part_studio 1006.
+    xf2 replay 15/20; the 5 others differ outside the spline code (not this change). On land: tick om204-slot-spline.
+  - skasm-hx 45de25f8: a circular edge in a cylinder/cone face field takes its curved face (behaviors.rs face_for_edge;
+    live rh439-helix-circle-edge). Mac psui part_studio 1007 ok.
+  If either fails: fix forward from its own worktree.
+  B439 (12 takes, replay b439 on skasm-off): 9/12; all 4 Projected curve rows match. Helix pitch-zero / Rib
+  thickness-zero (Escape in an invalid box reverts it, dialog stays) filed for psui: FIELD-ESCAPE-REVERTS-INVALID.
+  NOW (lead 12-07): the B440 Transform rows live re-took 4/4 identical (8220703f, not on main at 03:57): real gaps, not
+  live randomness: tr165 x11, tr170-scale-drag/-scale-type, tr171-ring-x/-ring-x-empty, tf203-box-all/-rect-move/
+  -scale-circle/-scale-half (19 files; the lead counted 21). Leave out (random in live): sk28-transform-dimensioned,
+  sk28-transform-shaft-drag-1205, tr171-default-jsdrag-empty empty clicks. Replay tr1 running from skasm-hx on vibex8
+  (scenarios in vibex8 ~/tmp/skasm/tr, log /root/skasm-scratch/tr1.log, names in tr-names.txt). tr165-point: live's point
+  moved +9.9/+5.0 after drag, white-space click, sketch ✓; ours unmoved (yet ✓ applies a pending Transform:
+  part_studio/mod.rs ~3760; sketch_mode.rs a_transform_stays_on_at_a_white_space_click_moved_or_not).
   Parked: om204-mirror-across (needs a hand check), conic/ellipse offsets (live's knots unsolved), us201-tangent-circle/
   -copy-paste/-extend-to-used (live request used-1206 unanswered), pg164 polygon rows.
-  Worktrees: skasm-off, skasm-handoff, skasm-mac. Mac scripts macqa25 (sketch all + scene), macqa24 (psui part_studio),
-  macqa30 (onshape_ux + psui part_studio).
+  Worktrees: skasm-off, skasm-hx, skasm-handoff, skasm-mac. Mac scripts macqa25 (sketch all + scene), macqa24 (psui
+  part_studio), macqa30 (onshape_ux + psui part_studio), macqa31 (psui dialogs + part_studio).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,

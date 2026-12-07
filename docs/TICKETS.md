@@ -126,6 +126,7 @@ Take, first differing step, live / ours. `python3 /root/qa-scratch/bin/uipwhy.py
 apart, 30.30/20.10), tf203-scale-circle, -scale-half (focus.kind other/none): live's random Transform empty click, as tr165 (12-05). live 3x 12-07: all four are identical in 4 of 4 takes (empty click result and drag ends): not random in live, so these diffs are gaps.
 Drawings and Variable Studio go to psui while studios is parked.
 
+- [ ] P2 **FIELD-ESCAPE-REVERTS-INVALID (psui; skasm 12-07 from B439)** (rh439-helix-pitch-zero s16, rh439-rib-thickness-zero s16): with an invalid 0 just entered in a number box (Helix Target pitch, Rib Thickness; the box and title in error), live's Escape puts back the last good value ("25 mm" / "2.5 mm"), blurs the box (focus none) and keeps the dialog open, the row back to ok; ours closes the dialog (the feature gone). rh439-helix-circle-edge is skasm 45de25f8 queued 12-07.
 - [ ] om204-mirror-across2 fixed, to verify (skasm e94e08a85d 12-07); om204-slot-spline fixed, to verify (skasm fd39aabc queued 12-07) P2 **SKETCH-PICKS-199-204 (skasm)** (cc206-concentric-fixed-second s46 selection 2/0; cc206-symmetric-points s50 x -4.957/-10.189;
   om204-conic-apex-drag s18, -conic-apex-drag2 s18, -offset-conic s18: the conic's points.length 0/3; om204-mirror-across s23,
   -mirror-across2 s45: entity "line"/"circle"; om204-offset-arc-inside s29 constraint HORIZONTAL/COINCIDENT; om204-offset-construction
