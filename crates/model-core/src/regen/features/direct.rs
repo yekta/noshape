@@ -713,7 +713,52 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
     if moved.iter().any(|&bi| ev.ctx.bodies.get(bi).is_some_and(|b| b.kind == BodyKind::Solid && nothing(&b.shape))) {
         return err(failed_msg);
     }
+    if ty == "OFFSET" {
+        for &bi in &moved {
+            cylinder_circles(ev, bi)?;
+        }
+    }
     alias_offset_faces(ev, &moved);
+    Ok(())
+}
+
+/// A body's B-spline edges that are circles round one of its cylinders rebuilt as circles (OCCT's offset leaves them
+/// B-splines: c2-cov-external-thread's undercut, live's 4 circles).
+fn cylinder_circles(ev: &mut EvalCtx, bi: usize) -> FResult<()> {
+    let Some(body) = ev.ctx.bodies.get(bi).cloned() else { return Ok(()) };
+    let (faces, ef) = (body.shape.faces(), body.shape.edge_faces()?);
+    let tol = (body.shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0) * 2e-6).clamp(1e-9, 1e-4);
+    let mut mids = Vec::new();
+    let mut conics = Vec::new();
+    for (e, fs) in body.shape.edges().iter().zip(&ef) {
+        let Ok(i) = e.edge_info() else { continue };
+        if !matches!(i.curve, k::Curve::BSpline { .. }) {
+            continue;
+        }
+        let at = |t: f64| e.point_at(i.first_param + (i.last_param - i.first_param) * t).ok();
+        let ts = if i.closed { [0.0, 1.0 / 3.0, 2.0 / 3.0] } else { [0.0, 0.5, 1.0] };
+        let (Some(a), Some(b), Some(c), Some(mid)) = (at(ts[0]), at(ts[1]), at(ts[2]), at(0.5)) else { continue };
+        let Some((centre, normal)) = super::solid_a::circumcentre(a, b, c) else { continue };
+        let r = (a - centre).length();
+        let round = fs.iter().any(|&f| match faces.get(f as usize).and_then(|f| f.face_surface().ok()) {
+            Some(k::Surface::Cylinder { origin, axis, radius, .. }) => {
+                let axis = axis.normalize();
+                let off = centre - origin;
+                (radius - r).abs() < tol && normal.cross(axis).length() < 1e-6 && (off - axis * off.dot(axis)).length() < tol
+            }
+            _ => false,
+        });
+        if round {
+            mids.push(mid);
+            conics.push(k::Conic { centre, normal, major_dir: (a - centre).normalize(), major: r, minor: r });
+        }
+    }
+    if conics.is_empty() {
+        return Ok(());
+    }
+    let res = k::canonical_edges(&body.shape, &mids, &conics, tol)?;
+    let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), None);
+    ev.replace_body(bi, res.shape, names);
     Ok(())
 }
 

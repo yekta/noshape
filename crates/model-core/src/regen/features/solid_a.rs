@@ -912,7 +912,7 @@ fn circular_ends(shape: Shape, profile: &Shape, tol: f64) -> Shape {
 }
 
 /// The centre of the circle through three points and its plane's normal; None where they are in line.
-fn circumcentre(a: DVec3, b: DVec3, c: DVec3) -> Option<(DVec3, DVec3)> {
+pub(super) fn circumcentre(a: DVec3, b: DVec3, c: DVec3) -> Option<(DVec3, DVec3)> {
     let (u, v) = (b - a, c - a);
     let n = u.cross(v);
     let nn = n.length_squared();

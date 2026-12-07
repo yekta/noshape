@@ -7005,6 +7005,10 @@ fn an_external_threads_chamfer_and_undercut_cut_the_rod() {
         let res = s.regen();
         let b = &res.context.bodies[0];
         assert_eq!((b.shape.faces().len(), b.shape.shown_topology().unwrap().edge_count()), (5, 4), "{standard:?}");
+        // Every shown edge a circle, as live's (the undercut's offset edges too).
+        let shown = b.shape.shown_topology().unwrap().edges;
+        let odd: Vec<String> = b.shape.edges().iter().zip(&shown).filter(|(_, s)| **s).map(|(e, _)| e.edge_curve()).filter(|c| !matches!(c, Ok(noshape_kernel::Curve::Circle { .. }) | Ok(noshape_kernel::Curve::Line { .. }))).map(|c| format!("{c:?}").chars().take(60).collect()).collect();
+        assert!(odd.is_empty(), "{standard:?}: {odd:?}");
         if let Some(live) = live {
             assert!(near(volume(&res, 0) * 1e9, live, 1e-3), "{standard:?}: {} mm³, live {live}", volume(&res, 0) * 1e9);
         }
