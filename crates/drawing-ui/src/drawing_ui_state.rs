@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::drawing_sketch::SkTool;
-use noshape_scene::drawing_tools::{DimTool, Pick, PickedPoint, Sel, Tool};
+use noshape_scene::drawing_tools::{DimTool, Pick, PickedPoint, Sel, TableTool, Tool};
 use noshape_model::drawing::sheet::GripKind;
 use serde_json::{Value, json};
 
@@ -567,6 +567,10 @@ impl DrawingEditor {
                 }
             }
             Tool::BrokenOut { parent: Some(v), done: true, .. } => selection.push(("EDGE".into(), self.ui_view_name(*v))),
+            // A hole table's origin while its panel is open (live dr454-hole-table s9, -types s6).
+            Tool::Table { kind: TableTool::Hole, origin: Some(PickedPoint { view, .. }), .. } if self.hole_dlg.is_some() && *view != noshape_model::drawing::SHEET_VIEW => {
+                selection.push(("EDGE".into(), self.ui_view_name(*view)));
+            }
             // The hole a Hole/thread callout is being placed for (live drw-hole-callout-palette).
             Tool::HoleCallout { circle: Some((v, ..)) } => selection.push(("EDGE".into(), self.ui_view_name(*v))),
             // An ordinate's datum and its values while the tool runs (live2 drw-ordinate-rclick); Add to ordinate
