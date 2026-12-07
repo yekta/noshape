@@ -10,17 +10,24 @@
    display/render/export/appearance/query/drawing/context/analysis). e2e: short_entity_ids_round_trip,
    duplicate_feature_names_are_never_guessed, parts_by_name_wherever_a_part_is_taken. Full ops + clippy green.
    After it lands: rm vibex9 ~/agents/core-mcx and the worktree.
- NEXT (lead 12-07 late, after compaction): 1) #29: bound each round's run-on by its THIRD face (half-space solid;
-   see the #29 notes below). 2) Check 37d7699b (fillet crash guard + Enclose 1, core-pl) landed or failed (git log
-   origin/main for its subjects; land.sh --status once, no polling); requeue from core-pl if needed, but core-pl also
-   holds the uncommitted #29 probe switches: commit/requeue ONLY the queued commits (stash the probe diff with a
-   tagged `git stash push -m core-pl-probe` or move it to a patch file first). 3) Impeller Fillet 3. Then the fillet
-   speed list. c8afd801 (user P0s) reported to the user by the lead.
-Queued earlier: 37d7699b (crash guard) carrying 12d887a4 (Enclose 1) and 68a9b7a6 (core-hx) were CHECKING 20:41.
+ STATE 12-07 22:46 UTC (after compaction):
+ - 37d7699b had FAILED (as 12d887a4): model loft_guides LG1n area 4e-4 mm2 off (the few-pole fit's cylinder). Fix
+   2a62187069 (simplest_face: analytic face from the exact grid first, the few-pole fit only for B-splines); model
+   loft 5/5, kernel loft 56, workshop-loft 18/18 931 ms release. REQUEUED 0bf858fd (core-pl, 3 commits). After it
+   lands: remove core-pl + vibex9/vibex8 ~/agents/core-pl. Probe diff kept as core-scratch/fil/probe-acut.patch
+   (core-pl worktree has it applied, uncommitted).
+ - #29 third-face bound: the code already does it (A = round of 79, u in vpair: cut by JfO's leaned tangent plane;
+   B = round of 78, t: trimmed at its third face x=5 + V wedge to centre-0.1r). New probe NOSHAPE_V_ACUT
+   (run|tool|rev: A minus B's run-on / B's final tool+wedge / B minus A): best ACUT=tool+NOCUT = 47 faces, only
+   A's 0.9267 mm2 run-on END CAP left (all crease planes gone); the cap moves with V_RUN (0.25: (5.41,1.29,-44.83),
+   1: z -45.85), inside live's B (JhC) bbox but outside our B (trimmed at the ball section). RUN 0 + BEND 0 (both
+   end at the three-face ball): OCCT split fails (BOPAlgo_AlertBuilderFailed). Not solved; parked for Fillet 3.
+   Idea left: B's wedge run past the three-face ball (not to centre-0.1r) so A's cap ends inside B, then ACUT=tool.
+ NEXT: 3) impeller Fillet 3 (below), then the fillet speed list.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0, 03acccf8, 95cd5180, 5d0457b4, c2c49f04, 4b8c8501a6, 7a44fa1555, 822da028, 2ee50fd54a,
    8cba081cca, 9a553ee295 (Mac redo test: Ctrl+Y), 5952b6eeda, 0d105fc9cf (pipe Loft), 5750f0a4d2 (workshop-loft).
- QUEUED 12d887a4 (core-pl): d73bd3258f ENCLOSE 1 few-pole loft faces (loft_guided.cpp fit at 0.1*tol): release
+ (now 0bf858fd) d73bd3258f ENCLOSE 1 few-pole loft faces (loft_guided.cpp fit at 0.1*tol): release
    4419 -> 1111 ms, workshop-loft 18/18, kernel loft tests 56 ok. Lead ruled (b): stop Enclose here. After it lands:
    remove core-pl + vibex9/vibex8 ~/agents/core-pl (vibex8: release target) -- but core-pl now also holds the
    uncommitted FILLET GUARD below: commit it first (or move it).
