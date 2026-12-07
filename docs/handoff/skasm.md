@@ -7,27 +7,33 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-07 09:36 RESUME HERE (newest; replaces the 09:05 block). Bbedward at 98% weekly until 12-08 07:00.
-  80ca7e57 LANDED (1a9040c6bc); skasm-hx and its vibex8 copies removed.
-  skasm-drw (agent/skasm-drw, base a5ef75fbed, WIP 5770de7ff5..2c7600e3f4): DRW441 + sw405 dialog fixes. dr4 showed
-  thin-top s26 (title tip null; now a non-Error invalid title's tip = its typed name), thin-region s29 (selection: a
-  Reference::Sketch in a field with SKETCH_REGION+EDGE+SKETCH_EDGE reads as its curves, ui_script.rs curves_of),
-  export-dxf s4 (live's tab "Part 1 Drawing 1 (2)": run.py compare strips " (N)" from a dialog field equal to the tab;
-  test_compare). RUNNING: dr5 replay of those 3 (log skasm-scratch/dr5.log, vibex8 ~/tmp/skasm/uip-dr5) and Mac
-  macthin6.sh (part-studio-ui lib + clippy part-studio-ui/noshape; log mac6.log). Both green -> squash after a clean
-  rebase (diff --stat: no crates/custom, crates/model), land.sh from skasm-drw, report lead.
-  LEAD DECISIONS 12-07: (1) om400-circle-noline s19 / om403-circle-line-later s39 are NOT live_defects (snap feel P0).
-  Cause: live's recorder rests ON the target (origin vertical / line x=0), 3 quick moves pass 2.7 and 5.3 px off, stop
-  8.0 px off: live no constraint, ours snaps in transit and holds (BAND_HOLD_PX 8.0 / HOLD_PX 9.5, sketch_mode.rs
-  ~447). Capture asked: live/REQUESTS.md "skasm 12-07 09:27" (files live/skasm/snap-hold-1207/); then fit the hold to all
-  takes (sketch-snap-1117, sketch-vertical-key, sketch-rclick-line-circle-menu). (2) sw405-thin-mid/-flip/-tips s17
-  PARKED: joined shell thicken goes to bool (lead passes /root/skasm-scratch/thin-*.patch).
-  B443: worktree skasm-b443 = skasm-drw + WIP commit 31d27ae489 with the 26 dr443 files from fb94bcd478 (live's batch,
-  not on main yet; drop that commit before land). RUNNING b1 replay (first 7 takes; log b1.log, uip-b1); then the other
-  6 (note-enter-two-lines, note-escape-while-typing, ordinate-add-after-escape, ordinate-delete-origin,
-  radial-rclick-menu, vprops-cancel). Then SKETCH-399-415, THIN-SWEEP-405-TABS (rest).
-  Parked: pg164, om204-mirror-across, conic/ellipse offsets, us201.
-  Worktrees: skasm-drw, skasm-b443, skasm-handoff, skasm-mac. Scripts /root/skasm-scratch/bin (uipr3 replay, macthin6).
+- 12-07 10:15 RESUME HERE (newest; replaces the 09:36 block). Bbedward at 98% weekly until 12-08 07:00.
+  QUEUED 4f42a367 from skasm-drw (DRW441 drawings + sw405 Sweep dialog; lead reports, don't poll). On land: remove
+  skasm-drw worktree + vibex8 ~/agents/skasm-drw. Not in it: sw405-thin-region s44 (live SWEEP_FAILED "Could not create
+  valid swept body" for a thin wall the path doesn't touch; ours builds the wall and fails the trim, THIN_TRIM_FAILED,
+  solid_a.rs ~765 / thin.rs thin_profiles_sided) = my THIN-SWEEP follow-up. thin-mid/-flip/-tips s17 PARKED for bool
+  (joined shell thicken; lead passed /root/skasm-scratch/thin-*.patch).
+  B451 NOW (P0, lead: before B443), worktree skasm-si (origin/main + WIP 96ff9db109 = live's 20 si451 files from
+  73a5da40, drop before land; WIP 814b8d591b): removed the snap hold (held_snap, HOLD_PX 9.5, HOLD_DIAGONAL_PX,
+  BAND_HOLD_PX in scene sketch_mode.rs; live has none: live/skasm/snap-hold-1207/index.md, behaviours.md "batch 451"
+  ~54490). Tests rewritten: a_lit_snap_lets_go_where_it_lit (screen_map normal view: 6 px lit, 8 out let go, 8 diag lit,
+  11 diag not), a_lines_own_vertical_lets_go_where_it_lit. Mac: scene sketch_mode 346 + sketch crate ok. Reach kept:
+  point 15 px square (fits si451), curve/H-V 7.5 (si451 6 yes/8 no fits; snap-hold says 5 lit/6 unlit at 3.9 px/mm:
+  only narrow if a take needs it). Shift already suppresses. RUNNING: replay si1 (10 si451 + om400-circle-noline +
+  om403-circle-line-later; log skasm-scratch/si1.log, vibex8 ~/tmp/skasm/uip-si1, rm after). The si451 scenarios only
+  replay the setup (reach probes are in behaviours): turn drag-onto-selected (selected point dragged: no snap, no
+  Coincident), glyph-line (a Line click on a constraint glyph starts nothing), reach rows into feel tests. Then
+  clippy scene + noshape, land (drop the WIP takes commit), report lead.
+  B443 next: worktree skasm-b443 (= old skasm-drw + WIP 31d27ae489 with the 26 dr443 files from fb94bcd478; drop before
+  land; rebase on main after 4f42a367 lands). b1 (first 7): angular-inside-outside, dim-drag-text, note-drag-undo match.
+  To fix (outputs in /root/skasm-scratch/b1/): centerline-delete-undo s10 (ours keeps 1 selected after Delete+undo? live
+  0), centerline-same-edge-twice s5 (ours makes a centerline; live: a second pick of the same edge drops it, none made),
+  centermark-delete-undo s4 (live: click at Top's hole centre selects the hole EDGE, ours nothing), centermark-isometric
+  -hole s4 (panel text 5 lines vs live 7). Then replay the other 6: note-enter-two-lines, note-escape-while-typing,
+  ordinate-add-after-escape, ordinate-delete-origin, radial-rclick-menu, vprops-cancel.
+  Then SKETCH-399-415, THIN-SWEEP-405-TABS rest. Parked: pg164, om204-mirror-across, conic/ellipse offsets, us201.
+  Worktrees: skasm-drw (queued), skasm-si, skasm-b443, skasm-handoff, skasm-mac (at skasm-si 814b8d591b). Scripts
+  /root/skasm-scratch/bin: uipr3 replay, macsi1 (scene+sketch tests), macthin6 (part-studio-ui + clippy).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
