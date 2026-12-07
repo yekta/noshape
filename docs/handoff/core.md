@@ -1,40 +1,49 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 16:45 UTC, thread on Unbind). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
+ RESUME HERE (12-07 17:35 UTC). Read docs/DECISIONS.md tail. Reads capped: grep | head -20, sed -n <=40, cut -c1-200.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0, 03acccf8, 95cd5180, 5d0457b4, c2c49f04, 4b8c8501a6, 7a44fa1555, 822da028, 2ee50fd54a,
-   8cba081cca (Mac P0), 5952b6eeda (afe5d33d es233), 0d105fc9cf (pipe Loft, 1st of bdbbb2b4). core-es + core-mac-1207 removed.
- WORKSHOP-LOFT: the 2nd commit of bdbbb2b4 (one-curve profiles split at equal parameter, point end, mean-chord v nodes;
-   18/18 to the end) was NOT on main at 16:45: ask the lead whether it landed or failed (no --status polling).
-   After it lands: remove core-pl + vibex9/vibex8 ~/agents/core-pl (vibex8 holds a ~release target: delete it).
- IN FLIGHT 1: ENCLOSE 1 SPEED (lead), c2-surf-workshop-loft. RELEASE (vibex8): 4419 ms, whole doc 4458; live 249 ms.
-   Cause: Enclose = BOPAlgo_MakerVolume over 4 guided-loft sheets (3 faces each) + a plane; our loft_guided_open faces
-   were 51x27 poles (fixed NU=48,NV=24 grid interpolated); all 54 cross-sheet face pairs overlap (they meet at the apex).
-   WIP UNCOMMITTED in core-pl (on top of bdbbb2b4): loft_guided.cpp fit_cubic + few_pole_surface (LSQ, v knots at the
-   profile nodes vs, spans halved where > tol) else fewer_rows_surface (every 8/4/2th u row) + simplest_face(g,tu,tv,
-   v_nodes,tol) at the open loft's sew.Add; faces 0/1 -> 7x6 poles (0.5 um), face 2 (guide face) -> 9x27.
-   STILL IN boolean.cpp: a TEMP dump_op("enclose") line -> REMOVE before commit; enc-*.sh scripts in the tree -> delete.
-   Results: fewer_rows only: release 1405 ms; + few_pole: dev 1216-1807 ms on loaded vibex9 (release not yet timed).
-   Probe (vibex9 ~/tmp/core: mv, ff, ph from core-scratch/enc/*.cpp on encd/enclose-0.brep): PaveFiller EF 1.23 s,
-   FF 0.55 s, VF 19 ms, MakerVolume after the filler 38 ms. NEXT: find which EF pairs cost (args without the plane;
-   sheets pairwise; likely edges lying on the mirrored neighbours' faces -> common blocks / Extrema BuildGrid), then fix
-   (e.g. fewer v poles on the guide face, or Enclose pre-sewing coincident edges); then kernel loft tests + loft docs
-   (core-scratch/pipe/lg2.sh) + release timing (vibex8 when qa's timing hold ends, or Mac). Grids: core-scratch/enc/grids.
- IN FLIGHT 2: HELIX-439 fix c278c8d57d (branch core-hx-1207, worktree core-hx; core-mac is detached on it for Mac runs):
-   pick_kinds adds Edge under a cylinder-only field (cylinder_field), hover shows face_for_edge's face; GPU feel test
-   helix_takes_the_cylinder_of_a_clicked_circle fails without the fix ("took []"), passes with it. Mac crate: 1026 ok,
-   1 FAIL = a_mate_connector_pick_is_two_undo_steps "first redo" (redo state (false,true), want (true,true)) in the full
-   run: main's 8cba081c test, unrelated to core-hx; solo reruns on Mac were running (task output lost at compaction:
-   rerun alone). If it fails solo too: tell the lead (P0 risk on macOS CI). Then land core-hx with land.sh.
-   Live REQUESTS core 15:28 (helix-hover-1207: what lights on a circle edge under Helix).
- NEXT 3: qa FE-223 leftovers (TICKETS 767cabd4f0, suites/uipv-fe223-1207): pl230-drag-from-face/-through s15 and
-   sh225-drag-escape/-thickness s11-12: a left drag that starts on a face box-selects in ours (app-core viewport.rs ~2994
-   "Dragging from geometry ... is a box select too", an Oct rule); live: nothing (held and released shots equal).
-   Asked live (REQUESTS core 16:09, geom-drag-1207) for the no-dialog case before changing it.
- NEXT 4: qa CASCADE-438 leftovers (TICKETS aedef0d801, suites/uipv-ce438-1207): ce438-two-level-cascade s37 Extrude 2
-   tooltip "2 missing selections" live vs "1" ours; ce438-sketch-plane-repick s26 Sketch 2 reopened after its plane's
-   feature is deleted shows its circle in live, no entities in ours.
- NEXT 5: ASM-MATE-DRAG-433 (lead may route it); the rest of the Loft group: opt-loft-continuity F11 Loft 2
-   (LOFT-DIRECTION-MIDSIDE, core-scratch/ld/*.py), transform F104 Loft thin midplane; pipe middle node 0.2365 unexplained.
+   8cba081cca, 9a553ee295 (Mac redo test: Ctrl+Y), 5952b6eeda, 0d105fc9cf (pipe Loft), c771076fcb (handoff).
+ LANDING (17:33, land.sh running in core-pl, no --status polling): bdbbb2b427 (workshop-loft one-curve profiles) +
+   d73bd3258f ENCLOSE 1 few-pole loft faces (loft_guided.cpp fit_cubic/few_pole_surface at 0.1*tol, else
+   fewer_rows_surface). Release vibex8: Enclose 1 4419 -> 941 ms (tol) / 1111 ms (0.1*tol, the committed one),
+   workshop-loft 18/18; kernel loft tests 56 ok; 9 loft docs unchanged. Lead ruled (b): stop Enclose here. If it fails:
+   fix forward in core-pl. After it lands: remove core-pl + vibex9/vibex8 ~/agents/core-pl (vibex8: release target).
+ QUEUED f4c30c25 (core-hx): HELIX-439 (pick_kinds Edge under a cylinder-only field; GPU test passes on Mac).
+ IN FLIGHT core-hx (on top of f4c30c25; all Mac-verified except the last):
+   - c3b8b7db90 box_select.rs: a box with no width or height takes nothing (pl230-drag-*/sh225-drag-*: live's drags are
+     straight up/down, dx ~1e-7 px; Onshape's rule window iff x1 > x0 is ours; a zero-width crossing box in
+     box_select.rs (Part Studio's path) took faces/edges). Row in box_select_takes_what_live_takes: passes on Mac.
+   - "WIP tests": GPU test an_axis_edge_clicked_again_on_screen_leaves_its_field (ax227 cp227/rv223): failed [1,1]
+     before the fix. Cause: the 2nd click's GPU pick is a pattern instance's edge (own feature), the fallback chain's
+     held_face_under returned the Entities field's held top face (any field), which the axis field rejects.
+   - "WIP held face fits": held_face_under keeps only held faces the active field's filter takes (face_fits; all when
+     no field is active). Mac run (task bwldfqdle) was running at 17:33: rerun `NOSHAPE_RB_HOST=ymini2 rb.sh cargo test
+     -p noshape-part-studio-ui --lib -- an_axis_edge_clicked_again box_select_takes_what_live_takes` from core-mac
+     (detach it on core-hx HEAD). Then squash the WIPs into one ax227 commit, land core-hx.
+   - mc232-face-twice/-face-then-vertex (ax227 rest): ours already empties Select owner entity; live then shows the
+     field + title in error. Ours infers an empty owner (refgeom.rs ~380, `inferred`); std V285+ verifyNonemptyQuery
+     errors. Changing it risks saved docs with no owner (legacyNoOwner covers some): run model/ops mate-connector
+     tests + asm parity docs before landing.
+ NEXT: FILLET SPEED list (item S below). Findings 17:30 (vibex8 release + NOSHAPE_DUMP_OPS, dumps vibex8
+   ~/tmp/core/fild/fillet-0..5 (6..11 = 2nd run); replay: core-scratch/fil/rp.sh <n> via rb.sh):
+   - Flansch zum Stroemungskanal = dump fillet-5 (23 edges, r 3 mm?): replay FAILS ("fillet failed", 2.0 s of
+     fallbacks: checked.retry 716, overflows 593, scaled 509, split_closed 465, by_groups 240). In the doc its entities
+     don't all translate (KsZB / BLEND_EDGE untranslated): it's after the first difference (#29 Stevenrohr zum Halter),
+     so Flansch, Ansaugflansch, Fillet 4, Delete face 2 aren't comparable until #29 matches. fillet-1 replay: SIGSEGV.
+   - Real gaps (before #29, matching): impeller Fillet 3 1330/100 = model-core blend_section.rs Rust path (op_split x12,
+     op_boolean x3 (bool owns boolean.rust: sections_ahead), min_distance x133 1.0 s, bounding_box x192, 4080
+     face_project_point_near); Chamfer Stevenrohr Halterung 142/15; knifehandle Fillet 3 365/11. Start: Fillet 3's
+     min_distance / bounding_box callers in blend_section.rs (bool touches only crates/brep/src/boolean.rs).
+ LATER (lead 12-07, ruled (b)): ENCLOSE sewn-sheets path: sew the sheets (BRepBuilderAPI_Sewing) into ONE MakerVolume
+   argument, other args (the plane) separate: 26 ms vs 1.9 s, same volume (probe core-scratch/enc/ph.cpp SEW=1e-5
+   ONE=1). Only sound when sheets meet only on sewn edges: check per sheet pair that tight boxes are separated by an
+   axis plane (A.max[k] <= B.min[k] + tol) and each sheet's contact with that plane is its sewn edges (fits mirrored
+   halves); else the full path. Probes: fp.cpp (per face pair), fe.cpp (per edge), ef1.cpp, ed.cpp. GlueShift drops
+   FF only (unsafe). EF cost = pave blocks at the shared apex vs every foreign face; BOPs serial (BOOL-THREAD-CRASH).
+ NEXT after fillets: qa CASCADE-438 leftovers (TICKETS aedef0d801, suites/uipv-ce438-1207): ce438-two-level-cascade
+   s37 tooltip "2 missing selections" live vs "1" ours; ce438-sketch-plane-repick s26 Sketch 2 reopened after its
+   plane's feature is deleted shows its circle in live, none in ours. Then ASM-MATE-DRAG-433 (lead may route), Loft
+   group (opt-loft-continuity F11, transform F104, pipe middle node).
  MANUALBLEND-BOUNDARY1 VERIFIED (qa re-saved corpus). KNIFEHANDLE-FILLET1-ERROR CLOSED (dup of parked trimmed round).
  FILL 5 PARKED (lofts-projected F35; STATE 06:15): our G0 fill is fair_g1_fill (features.cpp ~15468), not OCCT's plate.
    Grid refinement converges Fill 5 to 1526.254 (would pass) but moves ws/ie/bdn away from live; live's fill functional
