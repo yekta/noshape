@@ -3,15 +3,11 @@
  Never end the turn on a build. Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0 (as 1a4285e7; qa verified bs208-reedit-swap + ex220-two-faces), 03acccf8, 95cd5180, 5d0457b4.
    dafb21be (core-lf3, Loft 3 Match tangent) was in land RETEST 08:30: check --status once.
- QUEUED 78293bb5 (core-mb, folds ba57c2ec): bo229 Subtract with a tool among targets -> "Cannot subtract a part from itself."
-   + saved FitSpline intersections regenerate exact + test features_a::hole_over_a_gap_reaches_as_live (live B452
-   hole-gap-plates: ours already matched). qa-v-bo229s waits its green.
- QUEUED 304a3943 (core-fe, folds dad85c1f): FEATURE-ERRORS-223-232 (mi228, pl230, sh225, lf360, mc232-preselect, mc232-undo =
-   two undo steps, recorded in the dialog Changed handler) + mc232-face-twice (made_by covers the own MateConnector glyph;
-   before_face_under keeps held faces for fields that don't take faces; owner emptied -> Attachment NONE). qa told.
- IN core-fe, uncommitted, full psui run75 (vibex8, core-scratch/sw/fe10.sh, run75.log): cp227/rv223 axis-twice:
-   before_edge_under now runs for axis fields (LINEAR/CIRCULAR_EDGE) and lets a held edge out there; feel test
-   an_axis_edge_clicked_again_under_the_preview_leaves_its_field. Green -> commit, land.sh, tell qa.
+ LANDED 12-07 ~12:50: 4b8c8501a6 (core-mb: bo229 Subtract self-target error, exact FitSpline intersections, B452 hole-gap test)
+   and 7a44fa1555 (FEATURE-ERRORS-223-232). core-mb worktree + vibex8 copy removed. qa told.
+ QUEUED ddfaf8cb (core-fe, 2 commits): mc232-face-twice (own MateConnector glyph is made_by; before_face_under keeps held
+   faces for fields that don't take faces; owner emptied -> Attachment NONE) + cp227/rv223 axis-twice (before_edge_under
+   runs for axis fields and lets a held edge out there). Full psui green (run75). qa told.
  Open FEATURE-ERRORS: es233-loft3-click-3 (our submenu's "Edit Sketch 1…" click opens nothing); lp226-flip MATCHES on green.
    Replay: core-scratch/uip/run2.sh /root/green/noshape <names> then run.py --compare-only --out core-scratch/uip/out.
  MANUALBLEND-BOUNDARY1 VERIFIED (qa re-saved corpus). KNIFEHANDLE-FILLET1-ERROR CLOSED (dup of parked trimmed round).
