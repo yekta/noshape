@@ -292,6 +292,9 @@ pub struct FeatureDialog {
     /// keyboard then, the selection field stays active; `ui_focus`). A press in the dialog or a field's focus
     /// brings it back.
     pub keyboard_left: bool,
+    /// The Sketch dialog's plane field reads focused: clicked, or emptied by an undo; never just opened (live
+    /// ce438-sketch-plane-repick s1/s30, ud365-undo-in-sketch-after-ok-feature s11/s30). A pick ends it.
+    pub plane_shows_focus: bool,
     /// Tab or Shift+Tab took the keyboard out of the dialog (live dialogs-1118: Esc then does nothing until a click
     /// on the graphics or the dialog).
     pub tabbed_out: bool,
@@ -567,6 +570,7 @@ impl FeatureDialog {
             focus_active_pending: false,
             mc_mode: None,
             keyboard_left: false,
+            plane_shows_focus: false,
             tabbed_out: false,
             create_var: None,
             external_field: None,
@@ -1078,6 +1082,7 @@ impl FeatureDialog {
     /// Returns false if no field is active.
     pub fn add_picks(&mut self, refs: impl IntoIterator<Item = Reference>, cx: &mut Context<Self>) -> bool {
         self.auto_activated = None;
+        self.plane_shows_focus = false;
         let Some((path, filter, max)) = self.active_filter() else { return false };
         // The field's mate connector button on, or a field taking only mate connectors: each pick (a face, an edge, a
         // vertex, an inference point) becomes a mate connector made inside the feature, the field naming it (live 1851:
@@ -1824,6 +1829,7 @@ impl FeatureDialog {
             return;
         }
         self.keyboard_left = false;
+        self.plane_shows_focus = true;
         window.focus(&self.tab_stop(&format!("q:{path}"), cx), cx);
     }
 
@@ -4099,6 +4105,7 @@ impl FeatureDialog {
                             .when(can_reorder, |d| d.child(self.reorder_button(path, cx)))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                 this.user_focus_query(&path_s);
+                                this.plane_shows_focus = true;
                                 window.focus(&q_focus2, cx);
                                 cx.emit(DialogEvent::QueryFocused);
                                 cx.notify();

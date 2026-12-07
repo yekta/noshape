@@ -152,8 +152,10 @@ impl PartStudioView {
             .or_else(crate::ui_script::open_list);
         let feature_name = |id: FeatureId| self.studio(cx).and_then(|s| s.features.iter().find(|f| f.id == id).map(|f| f.name.clone())).unwrap_or_default();
         // In a sketch the selection is its own, with what the Dimension tool picked (drawn selected); in a feature
-        // dialog what its active field picked (live).
-        let in_sketch = self.sketch.as_ref().map(|ed| {
+        // dialog what its active field picked (live). The Sketch dialog's plane field clicked, its plane (live
+        // sh419-edit-plane-front s4: PLANE Top until a pick).
+        let plane_field = dialog.is_some_and(|d| d.feature.type_id == "sketch" && d.plane_shows_focus && d.active_query.as_deref() == Some("sketchPlane"));
+        let in_sketch = self.sketch.as_ref().filter(|_| !plane_field).map(|ed| {
             let f = ed.feature;
             // A constraint tool's picks too (live sketch-key-t-after-line s9: Tangent's first pick counts 1).
             let picks = if matches!(ed.tool, crate::sketch_mode::Tool::Dimension | crate::sketch_mode::Tool::Constraint(_)) { ed.tool_picks().into_iter().filter(|e| !ed.selection.contains(e)).collect() } else { Vec::new() };

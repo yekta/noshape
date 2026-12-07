@@ -763,6 +763,15 @@ fn picking_the_sketch_plane_is_an_undo_step(cx: &mut TestAppContext) {
     draw(cx, window);
     let state = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).draft_history_state());
     assert_eq!(state(cx), (false, false));
+    let focus = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| {
+            let d = view.read(cx).edit.as_ref().unwrap().dialog.read(cx);
+            (d.focused_control(w, cx), d.ui_focus(w, cx).and_then(|f| f["label"].as_str().map(str::to_string)))
+        })
+        .unwrap()
+    };
+    // Just opened, the plane field shows no focus (live ce438-sketch-plane-repick s1).
+    assert_eq!(focus(cx).1, None, "focus label of a new Sketch");
     cx.update_window(window, |_, _, cx| {
         let dialog = view.read(cx).edit.as_ref().unwrap().dialog.clone();
         dialog.update(cx, |d, cx| d.add_pick(Reference::Plane(DatumPlane::Top), cx));
@@ -770,6 +779,24 @@ fn picking_the_sketch_plane_is_an_undo_step(cx: &mut TestAppContext) {
     .unwrap();
     wait_until(cx, window, |cx| view.read(cx).sketch.is_some());
     assert_eq!(state(cx), (true, false));
+    // The plane field clicked: its plane is the selection until a pick (live sh419-edit-plane-front s4).
+    let selection = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"].clone()).unwrap();
+    let was_active = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.read(cx).active_query.clone());
+    let set_shown = |cx: &mut TestAppContext, on: bool| {
+        cx.update_window(window, |_, _, cx| {
+            let dialog = view.read(cx).edit.as_ref().unwrap().dialog.clone();
+            dialog.update(cx, |d, _| {
+                d.active_query = if on { Some("sketchPlane".into()) } else { was_active.clone() };
+                d.plane_shows_focus = on;
+            });
+        })
+        .unwrap();
+    };
+    set_shown(cx, true);
+    let s = selection(cx);
+    assert_eq!((s["count"].clone(), s["items"][0]["kind"].clone()), (serde_json::json!(1), serde_json::json!("PLANE")), "{s}");
+    set_shown(cx, false);
+    assert_eq!(selection(cx)["count"], 0, "the sketch's own selection otherwise");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
     draw(cx, window);
     click(cx, window, &view, (500., 400.));
@@ -787,13 +814,7 @@ fn picking_the_sketch_plane_is_an_undo_step(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| view.read(cx).sketch.is_none());
     assert!(cx.update(|cx| view.read(cx).sketch.is_none()), "the plane is un-picked");
     // The emptied plane field has the keyboard (live ud365-undo-in-sketch-after-ok-feature s30).
-    let focus = cx
-        .update_window(window, |_, w, cx| {
-            let d = view.read(cx).edit.as_ref().unwrap().dialog.read(cx);
-            (d.focused_control(w, cx), d.ui_focus(w, cx).and_then(|f| f["label"].as_str().map(str::to_string)))
-        })
-        .unwrap();
-    assert_eq!(focus, (Some("q:sketchPlane".to_string()), Some("Sketch plane".to_string())), "(keyboard, focus label)");
+    assert_eq!(focus(cx), (Some("q:sketchPlane".to_string()), Some("Sketch plane".to_string())), "(keyboard, focus label)");
 }
 
 /// Live 1853 (c): a plane selected before Sketch isn't an undo step.

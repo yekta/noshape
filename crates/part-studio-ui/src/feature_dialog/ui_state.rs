@@ -33,9 +33,8 @@ impl FeatureDialog {
             let label = self.spec_for_path(path).filter(|s| s.hints.has(Hints::SHOW_LABEL) && super::param_icon(self.ty.id, s.id).is_none()).map(|s| crate::i18n::spec(s.label));
             return Some(json!({ "kind": "field", "label": label, "text": "", "selection": [0, 0], "all": false }));
         }
-        // The Sketch dialog's plane field reads focused only while active: clicked, or emptied by an undo (live
-        // ce438-sketch-plane-repick s30, ud365-undo-in-sketch-after-ok-feature s30); a pick ends it.
-        let sketch_idle = |k: &str| self.feature.type_id == "sketch" && k.strip_prefix("q:").is_some_and(|p| self.active_query.as_deref() != Some(p));
+        // The Sketch dialog's plane field reads focused only while active and shown so (`plane_shows_focus`).
+        let sketch_idle = |k: &str| self.feature.type_id == "sketch" && k.strip_prefix("q:").is_some_and(|p| !self.plane_shows_focus || self.active_query.as_deref() != Some(p));
         if let Some((key, _)) = self.tab_stops.iter().find(|(k, h)| h.is_focused(window) && !sketch_idle(k)) {
             let label = match key.split_once(':') {
                 Some(("q" | "cb" | "add", path)) => self.spec_for_path(path).map(|s| crate::i18n::spec(s.label)),
