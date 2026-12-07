@@ -3205,6 +3205,8 @@ impl SketchEditor {
                 out
             }
             Tool::Fillet if self.fillet_arrow(&data.sketch).is_some_and(|(a, b)| dist_to_segment(p, a, b) <= self.world_per_px * 10.0) => {
+                // An arrow press isn't a corner press: its release keeps the preview (live fl458-arrow-drag-out).
+                self.corner_pressed = None;
                 if self.invalid_corner.is_some() {
                     self.drag = Some(DragState::FilletInvalid);
                 } else if let Some((arc, _)) = self.fillet_handle() {
@@ -15354,6 +15356,30 @@ mod tests {
         let m4 = fillet_mid(&d, pid, 0.004);
         ed.tool_drag(&mut d, m4);
         assert!(ed.pending_corner.is_some(), "valid again");
+    }
+
+    /// Live fl458-arrow-drag-out: the arrow pressed and dragged past the short side, then released, says nothing and
+    /// makes nothing.
+    #[test]
+    fn the_fillet_arrow_dragged_past_the_side_and_released_says_nothing() {
+        let (mut ed, mut d) = editor(Tool::Fillet);
+        ed.world_per_px = 0.000250744;
+        let r = d.sketch.corner_rectangle(v(0.0, 0.0), v(0.0300892, 0.0200595));
+        let corner = d.sketch.point(r.points[2]).unwrap();
+        click(&mut ed, &mut d, corner);
+        assert!(ed.pending_corner.is_some(), "a preview");
+        let (from, to) = (v(0.0286, 0.0186), v(0.024, 0.014));
+        ed.pointer_move(&mut d, from, false, false);
+        let h = d.sketch.pick(from, ed.world_per_px * 4.0);
+        ed.hover = h;
+        ed.tool_down(&mut d, from, h, false, false);
+        assert!(matches!(ed.drag, Some(DragState::FilletRadius { .. } | DragState::FilletInvalid)), "the arrow: {:?}", ed.drag);
+        for k in 1..=20 {
+            ed.tool_drag(&mut d, from.lerp(to, k as f64 / 20.0));
+        }
+        ed.tool_up(&mut d, to);
+        assert_eq!(ed.toast, None);
+        assert_eq!(count(&d, EntityKind::Arc), 0);
     }
 
     /// Live (c): a fillet using a whole leg types smaller; the leg grows back.
