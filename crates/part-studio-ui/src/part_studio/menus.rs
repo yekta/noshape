@@ -1374,6 +1374,10 @@ impl PartStudioView {
             self.ui.measure_last_line = None;
             return None;
         }
+        // None while sketch geometry is dragged; back on the release (live si451-drag-onto-selected s40).
+        if self.sketch.as_ref().is_some_and(|ed| ed.geometry_dragging()) {
+            return None;
+        }
         let line = if let Some(o) = self.readout_connector_origin() {
             vec![("Point".to_string(), Measurement::Point(o))]
         } else if self.show_mass && self.ui.mass_ref_active {

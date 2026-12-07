@@ -552,6 +552,9 @@ impl PartStudioView {
     /// no value, then each axis by its icon).
     fn ui_sketch_measure(&self, cx: &App) -> Option<Value> {
         let ed = self.sketch.as_ref()?;
+        if ed.geometry_dragging() {
+            return None;
+        }
         let data = self.sketch_data(cx)?;
         let units = self.doc.read(cx).session.doc.settings.units;
         let all = self.sketch_readout(ed, &data, &units, cx);
