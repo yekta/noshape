@@ -49,6 +49,14 @@ Queued earlier: 37d7699b (crash guard) carrying 12d887a4 (Enclose 1) and 68a9b7a
      AND A be cut by B's own blend surface (A minus outside-of-B past the crease), not by a plane. Remove the env
      switches and the DIST trace in crates/kernel/src/props.rs (temp backtrace for Fillet 3's 133 min_distance calls)
      before any commit.
+   - 12-07 23:xx: NOSHAPE_V_RUN=<radii past the three-face ball> (run-on length, default 0.25) with NOCUT+NOWEDGE
+     and with MUTUAL (each round kept behind the other's ball face): always 47 faces; the 0.9267 mm2 plane is edge
+     79's (A's) run-on END CAP (tool face 3, area = the ball section 0.9998) and only moves with the length (RUN 1:
+     z -45.85, 1.5: -46.61; 2.5 panics at blend_section.rs:6850). So A's run-on over the EXTENDED JfC/JfW never gets
+     buried: something must bound it. Live's A has edge Jhd on JfO although A never crosses JfO (FACECUT): likely past
+     the three-face ball live's A rolls on JfW + JfO (support switch), not JfC. NEXT: check live's A surface near Jhd
+     (f29.json: is Jhd a contact line, A's radius there 2 mm to JfO?), then build A's run-on with JfO as the second
+     support past the ball. Script ~/tmp/core/probev2.sh on vibex8 (run via rb.sh: bash /home/ngyekta/tmp/core/...).
    - Then: impeller Fillet 3 1330/100 (min_distance x133 1.0 s, bounding_box x192, op_split x12 0.45 s; perf dwarf
      failed, use NOSHAPE_DIST_TRACE run of core-scratch/fil/f3perf.sh-like rollback), Chamfer
      Stevenrohr Halterung 142/15, knifehandle Fillet 3 365/11.
