@@ -1,0 +1,186 @@
+{
+ "name": "lm444-loft-noguides-faces",
+ "about": "loft-guides: Loft (Solid) from the two end profiles only (no guides), \u2713; a raycast along the view direction names the face under each right-click point; right-click (8.84,-8.84,30), the side (25,0,30) and the top cap (0,10,60): the menu each time.. Live: Loft Solid of the circles r 30 (z 0) and r 20 (z 60), no guides: live makes an analytic CONE side (half-angle 9.462\u00b0, 9554.781 mm\u00b2) and two PLANE caps (live/psui/loft-menu-1207). Right-click at (8.84, -8.84, 30), inside the part, picks the cone side: Edit Loft 1\u2026, Edit sketches, Show dimensions, Show dependencies of Loft 1\u2026, Hide Part 1, Curve/surface analysis\u2026, Isolate\u2026, Make transparent\u2026, Section view\u2026, Copy Part 1, Create Drawing of Part 1\u2026, Export\u2026, Where used for Part 1\u2026, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, Delete Part 1\u2026, Delete Loft 1, Assign material for Part 1\u2026, Edit appearance for Part 1\u2026, Add appearance to face\u2026. At (25, 0, 30) the pick is Sketch 3 (the sketch menu: Edit Sketch 3\u2026, Show dimensions, Show dependencies of Sketch 3\u2026, Hide, Hide other sketches, Hide all sketches, Create Drawing of Sketch 3\u2026, Select, Select other\u2026, Zoom to fit, Delete Sketch 3, Edit sketch appearance\u2026). On the top cap (0, 10, 60) the planar rows are added (New sketch\u2026, Offset plane\u2026, Extrude\u2026, Revolve\u2026, Export as DXF/DWG\u2026, View normal to) and Section view\u2026 is there too; Curve/surface analysis\u2026 is not.",
+ "area": "part-studio",
+ "source": "live: loft right-click menu faces (psui request 12-07 02:40), batch 444, 2026-12-07",
+ "start": "loft-guides",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Loft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Solid"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Profiles"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10.6,
+     -10.6,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     7.1,
+     -7.1,
+     60
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "lofted"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     8.84,
+     -8.84,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     25,
+     0,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     0,
+     10,
+     60
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu3"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}
