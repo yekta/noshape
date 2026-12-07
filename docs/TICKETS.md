@@ -19,6 +19,52 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-07 07:3x: depth run-2148 (qa-depq, 323 takes on green 960416060: the 189 recovered recordings + batches 399-416; suites/uipdepq-1204/run-2148): 201/323 scenarios, 6401/7467 states
+
+Take, first differing step, live / ours. Full list: run-2148/fails.txt.
+
+- [ ] P2 **TAKES-221-229-LEFTOVER-VALUES (live)** (s1 values left by earlier takes): fl221-conic-drag, -corner-three, -drag-then-type,
+  -drag-too-far Fillet field 4 "0.024 mm"/"5 mm"; fl221-drag-escape, -two-edges-drag "1.5 mm"; fl221-drag-undo, -reedit-drag "2 mm";
+  fl221-preselect-two s11 "3 mm"; fl221-drag-out s1 field 2 "Width"/"Radius"; bo229-escape-preview, -subtract s1 field 1 checked
+  true/false. Retake after a restore take, as TAKES-391-LEFTOVER-VALUES.
+- [ ] P1 **DRAG-FOCUS-224-232 (psui)** (after a manipulator drag live focuses the dragged field, ours none): ch224-angle-drag s21,
+  -reedit-drag s26, -two-distances-drag s21; cp227-count-then-drag s39, -drag-back s31, -drag-escape s31, -drag-on s32,
+  -drag-past-zero s31, -reedit-drag s41, -unequal-drag s43; lp226-reedit-drag s27, -type-then-drag s32; mc232-drag-origin s12,
+  -drag-x s15, -drag-z s16, -drag-z-no-move s11; pl230-drag-escape, -drag-then-type, -drag-undo s12, -drag-up s13; ad401-3px-fast16 s9;
+  pl230-reedit-drag s22 label "Offset distance"/"Entities"; tf399-x-drag-10 s38 live "other"; if358-asm-drag-selected s4 "other";
+  tf399-x-drag-2 s34 text "0 mm"/"1.9 mm", -x-drag-4 "4.957 mm"/"4.1 mm". The other way (live none, ours a field): dr359-drag-face,
+  -face-twice s13, lf360-tab-switch s14, mp410-face-tab s9, -pick-graphics s7, -sketch-region s23, mp412-two-faces-coplanar,
+  -two-faces-wait s6.
+- [ ] P2 **ARROW-DRAG-401-404 (psui)** (ad401-3px-one, ad404-1px-fast16, -2px-fast16, -3px-fast4 s12 field 2 checked false/true: a
+  1-3 px arrow drag flips it in ours).
+- [ ] P2 **MENUS-399-416 (psui)** (ms416-delete-with-dependents, -delete-key-two s9: live no menu, ours the feature context menu;
+  ms416-ctrl-then-shift s7 row 1 "Hide other sketches"/"Section view…", -related-sketches s7 row 2 "Section view…"/"Show all
+  sketches", cp415-feature-menu-two s8 row 1 "Section view…"/"Hide other sketches" (the two-row menu's order); msr400-sphere-revolve
+  s45 row 4 "Hide Part 1"/"New sketch…"; es233-loft3-face s38 row 8 "Section view…"/"Copy Part 1"; es233-block-face s3 row 9
+  "Select"/"Select other…"; selection: dc407-sketch-line-edit s26, dc411-face-click-dbl s11 live 0 / ours 1, ms416-ctrl-toggle s12
+  1/0).
+- [ ] P2 **UNITS-414-DOC-MENU (psui)** (un414-cm-fillet-default, -decimals-measure, -inch-edit-depth, -inch-measure,
+  -inch-new-extrude, -inch-sketch-dim-new, -inch-type-units, -radian-measure s1; -inch-sketch-dim-after s41; -mass-decimals,
+  -mass-inch, -mass-kg s14: ours leaves the document menu ("Rename document", "Move to…", …) open where live has none, after
+  setting workspace units).
+- [ ] P2 **RUNNER-TARGETS-356-413 (psui)** (mp410-material, -override, -two-parts-both-alu, -two-parts-material, -variance,
+  mp413-override-com, -override-mass s5 "button:Select box activate is not shown"; ad401-still-then-3, -3px-steps, -4px-steps,
+  -5px-steps s9 "not a geometry target" (a path_px drag); if356-cube-right s5 "the view cube's Front isn't visible";
+  if358-asm-box-lr-all, -rl-cross s6 a world point "outside the graphics area"; if358-cube-corner, -cube-edge-top-front s3 camera
+  x -0.433 / 1.0, ours 0.0: the view cube click lands nowhere).
+- [ ] P2 **FEATURE-ERRORS-223-232 (core)** (live error, ours ok: bo229-subtract-same s14, cp227-axis-twice s15, mc232-face-twice,
+  -face-then-vertex s9, rv223-axis-twice s13; live ok, ours error: lp226-flip s10, mi228-vertex-plane s10, pl230-drag-from-face,
+  -drag-through s15; sh225-drag-escape s11, -drag-thickness s12 Shell's faces 1/2; lf360-preselect s5 Profiles "Face of Sketch 1"
+  / empty, lf360-sketch-row s6 "Faces of Sketch 2"/"Face of Sketch 2"; mc232-preselect s3 focus "Origin entity"/"Select owner
+  entity"; mc232-undo-in-dialog s9 undo true/false; rt402-target-100, -120 s19 "100.001 mm"/"100 mm", "120.003"/"120" (as
+  routing-target-1206); es233-loft3-click-3 s43 the dialog).
+- [ ] P2 **SKETCH-399-415 (skasm)** (om400-circle-near-shots, -circle-on-line s29, om403-circle-drag-near s22, -circle-near-esc s31,
+  -circle-near-x30 s29, om399-mirror-across2 s37: entity 0/1 live "line", ours "circle" (entity order or a missed line);
+  om400-circle-noline s19 constraints 0/1; om403-circle-line-later s39 constraint 0 VERTICAL/COINCIDENT; cp415-line-to-sketch2 s30
+  constraints 1/0; cp415-paste-twice s33 the second paste's point y 20.24/40.07).
+- [ ] P2 **THIN-SWEEP-405-TABS (skasm)** (sw405-thin-mid, -thin-top s4, -thin-region s22: tab 0 selected live false / ours true;
+  sw405-thin-flip, -thin-tips s17 tab 3 live true / ours false).
+
 ## qa 12-07 01:0x: compat 640b74e5 vs 0.4.87 (qa-scratch/compat/640b74e5.txt): user documents SAME, NETSTORE 7/7
 
 - [ ] P1 **SURFACE-PATTERN-TOPOLOGY-640B (bool)** (corpus cf-surface-pattern, last feature Surface Pattern 5): Part 1 faces / edges /
