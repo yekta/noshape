@@ -2,33 +2,41 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 16:01 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 17:32 UTC.
 
-## RESUME HERE (12-07 16:01 UTC)
-- QUEUED 93b4c22c (bool-gns, 1 commit): genesis Fillet 1's 1+30 fuse (ef2c54da) taken as OCCT's: sloped_side (a
-  planar sliver 1.5 deg off another tool's face is on its side); a solid touching itself along an edge between four
-  faces is one shell with that edge in four faces (614/1660/1040 = OCCT). The self-touch decline stays where the edge
-  lies inside two faces (cylinders touching along a line: bool-corpus 45f9c5b6, OCCT keeps both faces whole; live fails
-  the feature pattern, kernel_robustness::feature_pattern_of_a_boss_touching_it_along_a_line_fails_as_live): a subset of
-  main's decline. Mac release Fillet 1 513 -> 128 ms (live 116). Gate (before the scoped decline) flagged 551c0611
-  (Halter, decided), 2f2340cb/e36bbb68 (this fuse: OCCT's tree path says Modified where ours says Kept, same places),
-  45f9c5b6 (fixed); listed in the commit body. On a failed land: fix forward from bool-gns.
-- HALTER landed (d2d86535e7, 3187 -> 1333 ms). bool-gen removed.
-- GENESIS fillet "3" (2085 ms vs live 330) PARKED, timebox closed 12-07 (reported): its 1+16 cut (74a0cf6c "a piece's
-  point on another solid's face", cbe9def1 "near its face's boundary") is the grazing class: a wedge's spline flank 1.1
-  um off the part's spline face (antiparallel, tol 5.1 um), 0.06-0.3 mm pieces; 3-point 0.2 mm slivers 0.5-1.4 um off
-  their face's bound (tol 12 um). Needs coincident spline faces. OCCT's own result invalid there (bar = live: 242 -> 284
-  faces at "3"). Evidence: ymini2 ~/noshape-host/tmp/bool-perfeat/gnc/<case>-dbg.
-- Probe kit (never commit): /root/bool-scratch/gns-probe-replay.diff (probe_b26 + solids/shells + edges in >2 faces),
-  scripts gns1-6.sh (vibex8 agents/bool-keep; gns5 = NOSHAPE_BREP_DIFF of flagged cases), gen{c,p,r}-mac.sh,
-  gnc{1,2}-mac.sh, c45-mac.sh (ymini2 ~/noshape-host/bool-keep).
-- Decline ranking (12-07): vibex8 ~/tmp/bool/recdec/decl.txt, docmap/map.txt (case -> doc).
-- Worktrees: bool-gns (queued; remove it + vibex8 ~/agents/bool-gns, bool-gns-gate once on main), bool-mt (Mac, clean,
-  detached at old 6eed87e417), bool-gate-base, bool-rec, bool-handoff. vibex8 73%: keep bool-gate/occt (OCCT result
-  cache). Mac A/B binaries ymini2 ~/noshape-host/tmp/bool-perfeat (bin-ops-a/-b): delete after the land.
+## RESUME HERE (12-07 17:32 UTC)
+- NEXT (lead 12-07 17:3x): OUR BOOLEAN'S OWN SHARE of impeller-loft's fillets (Mac release, NOSHAPE_KERNEL_PROFILE,
+  boolean.rust): "Fillet Stevenrohr zum Halter" 372 ms / 15 calls (feature 1259, live 54), "Fillet 3" 230 / 3 (1330,
+  live 100), "Fillet 4" 118 / 1 (350, live 91), "Chamfer Stevenrohr Halterung" 62 / 4 (142, live 15). Mostly
+  boolean.rust.brep, sections_ahead ~100 ms in Halter. core (roster) works op_fillet / min_distance / op_split on the
+  same features: TELL CORE what files/functions you touch before starting. Land on a clean gate. Impeller's 39
+  Booleans recorded in order: ymini2 ~/noshape-host/tmp/bool-perfeat/imprec (impr-mac.sh; order.txt in local
+  ~/tmp/bool/imp); profiles survey/c2-impeller-loft.prof (prof-mac.sh <models>).
+- LANDED 12-07: Halter fuse (d2d86535e7, 3187 -> 1333 ms); genesis Fillet 1's 1+30 fuse (223b7c1c9c, 513 -> 128 ms,
+  live 116; lead ruling 6c8f398275: our Kept vs OCCT tree path's Modified on an unchanged face is fine). Remove
+  worktree bool-gns + vibex8 ~/agents/bool-gns, bool-gns-gate (or reuse bool-gns for the next item).
+- GRAZING un-parked then PARKED AGAIN 12-07 (lead: OCCT keeps them; tolerance growth over 30-60 um slivers not worth it):
+  impeller e9fce85c (cut 1+2, 143 faces, Mac 575 ms; "a non-manifold result" at an edge with 4 users, across_material
+  None): the part's edge (hub face x z=-5) and the tool's floor/round edge cross twice 1.12 mm apart, 34 um apart
+  between (tols 5 / 0.1 um); OCCT closes the lens with 35 um vertex tolerances. Genesis "3" 74a0cf6c (fuzzy 0, OCCT
+  invalid) then cbe9def1 (fuzzy 1e-6 re-cut, OCCT fused-tools valid 178/435/261, 25119.65 mm3): at a fillet wedge's
+  end the part's face is 1.7 deg off the wedge's flank, the round's section veers 61 um off the knife edge; 22 pieces
+  decline "on another solid's face"; forced all In/Out/On (TMPFORCE) still non-manifold; ours declines fusing the 16
+  wedges ("a face lost"); ours spends 230 ms before declining (sections_ahead 150).
+  Kit (never commit): /root/bool-scratch/grz-dbg-full.diff (TMPDBG at the non-manifold and on-face declines, TMPX,
+  TMPFORCE=<piece>:<in|out|same|opp>,..., probe NOSHAPE_B26_ONE / NOSHAPE_B26_FUSED), grz1-6.sh + imp1-2.sh (vibex8
+  agents/bool-keep; cases agents/bool-keep/gnc, agents/bool-keep/imp).
+- Survey 12-07 (Mac release bool-gns build vs live, 140 models with live per-feature times; survey-mac.sh,
+  survey-gaps.py <dir>): every gap >=100 ms and >=2x is a fillet (list sent to the lead for core); outputs ymini2
+  ~/noshape-host/tmp/bool-perfeat/survey/*.out, local copy ~/tmp/bool/survey.
+- Probe kit: /root/bool-scratch/gns-probe-replay.diff (probe_b26), gns1-6.sh (vibex8 agents/bool-keep),
+  gen{c,p,r}-mac.sh, gnc{1,2}-mac.sh, c45-mac.sh, prof-mac.sh, impr-mac.sh (ymini2 ~/noshape-host/bool-keep).
+- Worktrees: bool-gns (landed, clean), bool-mt (Mac, clean, detached at old 6eed87e417; reset to main before reuse),
+  bool-gate-base, bool-rec, bool-handoff. vibex8 73%: keep bool-gate/occt (OCCT result cache). Mac A/B binaries ymini2
+  ~/noshape-host/tmp/bool-perfeat (bin-ops, -a, -b): rebuild from main for the next A/B.
 
 ## Parked (lead)
-- Grazing sections (a section touching a face edge near-tangent): genesis fillet "3"'s 1+16 cut (74a0cf6c, cbe9def1), 4fa221df (sliver pieces 0.5-1.4 um off the
+- Grazing sections (a section touching a face edge near-tangent; re-parked 12-07, see RESUME): genesis fillet "3"'s 1+16 cut (74a0cf6c, cbe9def1), impeller Bohrungssitz cut e9fce85c, 4fa221df (sliver pieces 0.5-1.4 um off the
   bound, tol 12 um, OCCT 2.6 s), 8bcb1d20, 674f398f; britatap Fillet 1, Halter, genesis 1+30 fuses.
 - nurbs x sphere sections stay OCCT's for good (cf-surface-pattern SP3: live 131/387/258, ours with them 129/382/255).
 - knifehandle Fillet 1: the trimmed round (DECISIONS cdbe49cf21), core's.
