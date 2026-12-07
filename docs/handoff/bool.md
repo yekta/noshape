@@ -2,19 +2,22 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 10:45 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 11:45 UTC.
 
-## RESUME HERE (12-07 10:45 UTC)
+## RESUME HERE (12-07 11:45 UTC)
 - QUEUED 2d8dbda3 (bool-tan): curves leaving a vertex nearly tangent are ordered by where they reach a circle round it
-  (arrange.rs regions()); knifehandle Fillet 3's tangent-section cut is ours (Mac release Fillet 3 509 -> 438 ms, live 11:
-  the rest is the fillet itself). Gate rc 3 (knurls only), taken 4883 -> 4885, differing 82 -> 82.
-- GATING bool-thk 38b46b9a65 (THICKEN-CORNERED-SHEET-JOINED, P2 TICKETS): features.cpp thicken(): a sheet with sharp
-  edges thickened both ways builds each side joined (thicken_direct) and fuses them (sw405-thin-mid tube 9486 mm3
-  self-intersecting -> 15000, live's). Carries skasm's host patch (a self-intersecting many-face opThicken fails, as
-  live's sw405-thin-tips) and a thin Sweep's edges swept as one tube per chain. Gate unit bool-gate-thk ->
-  /root/bool-scratch/gate-thk.out ("GATE DONE rc N"). On clean: land from bool-thk, close the TICKETS row, tell the lead.
+  (knifehandle Fillet 3's tangent-section cut is ours, Mac release 509 -> 438 ms). Gate rc 3 (knurls only).
+- QUEUED a01705a8 (bool-thk, THICKEN-CORNERED-SHEET-JOINED marked fixed, to verify): a sheet with sharp edges thickened
+  both ways builds each side joined and fuses them (sw405-thin-mid 15000 mm3 as live) + skasm's 2 patches. Gate rc 3
+  (knurls only; taken/differing/models/shells as main). The lead tells skasm (thin-mid/-flip/-tips).
+- NOW (lead 12-07 11:4x): speed check of the costliest declines, 1-day timebox. (1) genesis features 1+30 fuses (6.1 s
+  OCCT): live's time (capture or REQUESTS) vs ours on a release build; if >= 100 ms and >= 2x live, un-park and take
+  them with our own Boolean correctly, report at the end of the day whether it can land, else it stays parked.
+  (2) If genesis is under the bar, the same check for the Halter fillet decline (2.4 s).
 - Decline ranking (12-07, today's parity docs): vibex8 ~/tmp/bool/recdec/decl.txt (every decline's OCCT ms), docmap
-  map.txt (case -> doc). The costliest left are parked (below). Next item: the lead's queue.
+  map.txt (case -> doc).
+- Worktrees: bool-thk, bool-tan (remove when landed), bool-thk-gate (gate tree), bool-gate-base, bool-rec, bool-handoff.
+  Old trees removed 12-07; their commits and diffs as patches in /root/bool-scratch/wt-archive-1207/.
 
 ## Parked (lead)
 - Grazing sections (a section touching a face edge near-tangent): genesis 4fa221df (sliver pieces 0.5-1.4 um off the
