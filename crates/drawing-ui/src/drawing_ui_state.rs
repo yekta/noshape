@@ -510,6 +510,11 @@ impl DrawingEditor {
                         // A picked point's disc (and the line from it to the pointer) in the 2 point and point to line
                         // tools (live drw-dimension-point-to-point-vertical s2-s3, -point-to-line-hole-centre s2).
                         Pick::Point(PickedPoint { view, .. }) if matches!(self.tool, Tool::Dimension { kind: DimTool::Point2 | DimTool::PointLine, .. }) => selection.push(("EDGE".into(), self.ui_view_name(*view))),
+                        // The smart tool's too, for the 11-15 recorders (live drw431-dim-vertex-frame s3: Front's top-left
+                        // vertex reads EDGE Front; the 11-07 drw-quad-mid-snap read nothing).
+                        Pick::Point(PickedPoint { view, .. }) if matches!(self.tool, Tool::Dimension { kind: DimTool::Linear, .. }) => selection.push(("EDGE+".into(), self.ui_view_name(*view))),
+                        // (The sheet frame's line picked reads nothing: live drw431-dim-frame-edge.)
+                        Pick::Line { a: PickedPoint { view, .. }, .. } if *view == noshape_model::drawing::SHEET_VIEW => {}
                         // Picked edges' orange, summed per view, read past 60 px as any lit line (live:
                         // Front's R4 fillet arc alone reads nothing, with the short side beside it it does:
                         // drw-max-min-fillet-arc s2-s3; the 4 mm chamfer edge alone, -chamfer-placed s1).

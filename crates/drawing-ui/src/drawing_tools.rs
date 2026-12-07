@@ -111,6 +111,13 @@ impl DrawingEditor {
         cx.notify();
     }
 
+    /// The sheet's border frame line under the sheet point `c` (sheet mm), its ends.
+    fn frame_line_at(&self, c: [f64; 2]) -> Option<([f64; 2], [f64; 2])> {
+        let b = self.built.as_ref()?;
+        let tol = self.tol_mm(4.0);
+        b.geometry.layers.iter().filter(|s| s.layer == SheetLayer::BorderFrame).flat_map(|s| s.lines.clone()).filter_map(|i| b.geometry.lines.get(i)).flat_map(|l| l.points.windows(2).map(|w| (w[0], w[1]))).find(|(a, b)| views::dist_to_segment(c, *a, *b) <= tol)
+    }
+
     /// Dimension, ordinate, datum and surface finish tools: a right-click on empty sheet keeps them (live drw-dims-1123).
     fn dimension_type_tool(&self) -> bool {
         match self.tool {
@@ -1290,6 +1297,19 @@ impl DrawingEditor {
                 // Drawing sketch geometry (SK7): pick, then place + value box.
                 self.tool = Tool::Dimension { kind: DimTool::Linear, picks: vec![] };
                 self.sketch_dim_click(c, window, cx);
+            }
+            // The sheet frame's line: a first pick, its own length to place (live drw431-dim-frame-edge: 7.740 in); with
+            // a pick made, a click on it does nothing (drw431-dim-edge-frame: no edge-to-frame distance, nothing placed).
+            Tool::Dimension { kind: DimTool::Linear, mut picks } if self.frame_line_at(c).is_some() => {
+                if picks.is_empty()
+                    && let (Some((a, b)), Some(pl)) = (self.frame_line_at(c), self.placement(SHEET_VIEW))
+                {
+                    self.selection.retain(|s| !matches!(s, Sel::Annotation(_)));
+                    self.dim_kept_points.clear();
+                    let at = |p: [f64; 2]| dt::PickedPoint { view: SHEET_VIEW, p: pl.to_view(p), r: None };
+                    picks.push(Pick::Line { a: at(a), b: at(b) });
+                }
+                self.tool = Tool::Dimension { kind: DimTool::Linear, picks };
             }
             Tool::Dimension { kind, mut picks } => {
                 // Smart Dimension: a click on another entity adds it (a second

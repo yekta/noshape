@@ -680,6 +680,44 @@ fn click_sheet(cx: &mut TestAppContext, window: AnyWindowHandle, editor: &Entity
     draw(cx, window);
 }
 
+/// Live drw431-dim-frame-edge, -edge-frame: with the Dimension tool the sheet frame's line is a first pick (nothing read
+/// selected) placed as its own length; once something is picked, a click on it neither adds nor places.
+#[gpui::test]
+fn the_dimension_tool_dimensions_the_frame_line_alone(cx: &mut TestAppContext) {
+    use noshape_model::drawing::SheetLayer;
+    use noshape_scene::drawing_tools::{DimTool, Pick, Tool};
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "frame-dim");
+    real_sheet(cx, window, &editor);
+    let (a, b) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let g = &e.built.as_ref().expect("built").geometry;
+        g.layers.iter().filter(|s| s.layer == SheetLayer::BorderFrame).flat_map(|s| s.lines.clone()).filter_map(|i| g.lines.get(i)).flat_map(|l| l.points.windows(2).map(|w| (w[0], w[1])).collect::<Vec<_>>()).filter(|(a, b)| (a[0] - b[0]).abs() < 1e-9).min_by(|x, y| x.0[0].total_cmp(&y.0[0])).expect("the frame's left line")
+    });
+    let mid = [a[0], (a[1] + b[1]) / 2.0];
+    // (Read as live's recorder does: a dimension being placed isn't one yet.)
+    let count = |e: &DrawingEditor, cx: &gpui_kit::App| e.ui_drawing_state(cx)["annotations"].as_array().map_or(0, |a| a.len());
+    let before = cx.update(|cx| count(editor.read(cx), cx));
+    let state = |cx: &mut TestAppContext| cx.update(|cx| {
+        let e = editor.read(cx);
+        let picks = match &e.tool { Tool::Dimension { picks, .. } => picks.len(), _ => 99 };
+        (picks, count(e, cx) - before, e.ui_drawing_state(cx)["selection"].clone())
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Dimension { kind: DimTool::Linear, picks: vec![] }, cx)));
+    click_sheet(cx, window, &editor, mid);
+    assert_eq!(state(cx), (1, 0, json!([])), "the frame line picked, read nowhere: {}", cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["annotations"].clone()));
+    assert!(cx.update(|cx| matches!(&editor.read(cx).tool, Tool::Dimension { picks, .. } if matches!(picks[0], Pick::Line { .. }))));
+    click_sheet(cx, window, &editor, [mid[0], mid[1] + 5.0]);
+    assert_eq!(state(cx), (1, 0, json!([])), "a second click on it neither adds nor places");
+    click_sheet(cx, window, &editor, [mid[0] + 25.0, mid[1]]);
+    assert_eq!(state(cx).1, 1, "placed");
+    let dims = cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["annotations"].clone());
+    let len = (b[1] - a[1]).abs();
+    let of_len = |v: f64| (v - len / 25.4).abs() < 1e-3 || (v - len).abs() < 1e-3;
+    let found = dims.as_array().into_iter().flatten().filter(|d| d["kind"] == "dimension").filter_map(|d| d["text"].as_str()?.parse::<f64>().ok()).any(of_len);
+    assert!(found, "the frame line's {len} mm: {dims}");
+}
+
 /// Live2 drw-feel-q (a): a press on the empty sheet shows its box only past 7 px from the press: none at 7 px along
 /// an axis, a box at (5, 5) px (7.07).
 #[gpui::test]
