@@ -6234,12 +6234,9 @@ impl SketchEditor {
                 }
             }
             Some(DragState::ChamferDistance) => EditOutcome::redraw(),
-            // Released on a radius the corner can't take: nothing is made
-            // (live's toast); the red preview stays to drag back.
-            Some(DragState::FilletInvalid) => {
-                self.toast = Some("The current fillet radius produces invalid geometry.".into());
-                EditOutcome::redraw()
-            }
+            // The arrow released on a radius the corner can't take: nothing is made and nothing said (live
+            // fl458-arrow-drag-out, -too-big); the red preview stays to drag back.
+            Some(DragState::FilletInvalid) => EditOutcome::redraw(),
             Some(DragState::OffsetArrow { moved, .. }) => {
                 if !moved {
                     self.offset_flip = !self.offset_flip;
@@ -7139,6 +7136,12 @@ impl SketchEditor {
             self.toast = Some(DIMENSION_FAILED.into());
             return EditOutcome::redraw();
         };
+        // Live dd458-redundant-dup: a second length dimension on a line isn't made (no value box, no message).
+        if let ConstraintKind::Length { curve, .. } = kind
+            && data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Length { curve: x, .. } if x == curve))
+        {
+            return EditOutcome::redraw();
+        }
         let Some(cid) = add_dimension(data, kind, Some(p), None) else {
             self.toast = Some(DIMENSION_FAILED.into());
             return EditOutcome::redraw();
@@ -15329,7 +15332,7 @@ mod tests {
     }
 
     /// Live: an over-drag turns the preview red (the default follows the
-    /// radius shown); released there, a toast and nothing made; dragged back,
+    /// radius shown); released there, nothing made and no toast; dragged back,
     /// the preview is valid again.
     #[test]
     fn fillet_overdrag_turns_red_and_drags_back() {
@@ -15345,7 +15348,7 @@ mod tests {
         assert!(ed.pending_corner.is_none() && ed.invalid_corner == Some(pid), "red past the corner");
         assert!((ed.fillet_radius - 0.05).abs() < 1e-6, "{}", ed.fillet_radius);
         ed.tool_up(&mut d, far);
-        assert_eq!(ed.toast.as_deref(), Some("The current fillet radius produces invalid geometry."));
+        assert_eq!(ed.toast, None, "the arrow says nothing (live fl458-arrow-drag-too-big)");
         assert!(!ed.commit_corner(&mut d).changed && count(&d, EntityKind::Arc) == 0);
         ed.drag = Some(DragState::FilletInvalid);
         let m4 = fillet_mid(&d, pid, 0.004);
@@ -17870,6 +17873,21 @@ mod tests {
         // Live sketch-dim-typed-negative: the dimension keeps "-10 mm", the solver the flipped line's length.
         assert_eq!(d.dimension_exprs.get(&cid.0).map(|e| e.text.as_str()), Some("-30 mm"));
         assert_eq!(d.sketch.constraint(cid).and_then(|c| c.kind.value()), Some(0.03));
+    }
+
+    /// Live dd458-redundant-dup: a line with a length dimension, dimensioned again: no second one, no value box.
+    #[test]
+    fn a_second_length_dimension_on_a_line_is_not_made() {
+        let (mut ed, mut d) = editor(Tool::Dimension);
+        d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
+        click(&mut ed, &mut d, v(0.015, 0.0));
+        click(&mut ed, &mut d, v(0.015, 0.008));
+        ed.dim_edit = None;
+        click(&mut ed, &mut d, v(0.015, 0.0));
+        click(&mut ed, &mut d, v(0.015, -0.008));
+        assert_eq!(d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).count(), 1);
+        assert!(ed.dim_edit.is_none() && ed.picks.is_empty() && ed.toast.is_none());
+        assert_eq!(ed.tool, Tool::Dimension);
     }
 
     /// Live dm455-pt-line-*: a point-to-line dimension placed on the point's side of the line (above it, between, past
