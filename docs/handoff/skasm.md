@@ -1,12 +1,35 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-08 19:26 UTC. Read docs/DECISIONS.md
+Updated 2026-12-08 20:59 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
+- 12-08 20:59 RESUME HERE (newest; then the 19:26 block). ORDER: P0 SIGTRAP, then P0 (6)(7)(8), then the rest.
+  P0 main CI 48130049960 (a596130735) macOS `noshape-drawing-ui --lib` SIGTRAP 0.7 s in, no panic text. Mac a596130735:
+  6/6 full runs green (3 single-thread, 3 parallel) + 60 binary loops green. CI finished tests 1-19 in name order (lists
+  /root/tmp/skasm/dui-all.txt, ci-done.txt; CI log /root/tmp/skasm/ci-mac.log), so the 3 in flight (runner has 3 cores):
+  drawing_ui_tests::a_box_on_the_empty_sheet_starts_past_7_px / a_box_takes_a_dimension_by_its_text_… / a_box_takes_a_
+  view_by_a_whole_edge_…; all build a real sheet (HLR via OCCT; psui's earlier SIGTRAP fix b0689603 = HLR under a
+  shared mesh lock). Loop of those 3 x300 on the Mac running (bp4otzkzx; script /root/tmp/skasm/mac-trap3.sh, prints
+  the .ips faulting thread if it traps). Also: ci-os.yml "Crash reports (macOS)" step is broken: under bash -eo pipefail
+  `grep -l` exit 1 (no match) fails `reports=$(…)` silently, so it printed nothing; add `|| true` (CI owner: lead).
+  CI rerun of the job was in progress at 20:5x. Report to the lead in <=5 lines.
+  P0 user (agent API, v0.4.91), each a test + TICKETS row: (6) adding text to a sketch also adds two wrong constraints,
+  sketch unsolvable; (7) Fix on a sketch line leaves its ends free to slide along it (live's Fix pins the whole line;
+  a DXF import needed ~3450 point fixes); (8) render_image "view normal to" takes only `sketch:<id>` (undocumented), not
+  a plane; Split by a face also needs sketch:<id> while its error points to region ids: accept planes / sketch names,
+  document the forms, make the error name the accepted form.
+  QUEUED 2fb6a1b9 (4 commits, folds 9ce518cf): cp465 + sp466 + dr463 + the editing matrix paste row moved by a real
+  mouse move (Mac part-studio-ui 1066+1 / drawing-ui 233 green). ta466 p2 replay on vibex8 (bjry4xg7q, log
+  /root/tmp/skasm/ta466-p2.log); p1 failures both pre-existing (qa's runs). Land run.py alone after p2.
+  Live answers (REQUESTS, takes c884d6dc): ac476-arc-end-origin-1/2/3: an arc ended on the Origin gets NO COINCIDENT;
+  the end click only sets the angle; in (3) the end lands where the circle crosses y = 0, with HORIZONTAL. Hole table
+  (dr454): after the origin pick the panel stays open (~480 s) through hovers and a sheet click; no table follows the
+  pointer, the click places nothing, the table needs ✓ (dr454-hole-table's close was the okif ✓). Check ours vs these.
+  cd458 waits on live's glyph layout (REQUESTS 12-08 19:24). el466 parked (live's major-end table fits no simple rule).
 - 12-08 19:26 RESUME HERE (newest).
   QUEUED 9ce518cf from skasm-b454 (folds e59a692a/1a514020 if still pending): d890fb12 cp465 paste at the last pointer
   over the graphics + runner row hover at live's pixel (live2 19:2x: live's spot on that path varies per take; the last
