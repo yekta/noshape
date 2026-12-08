@@ -1,6 +1,6 @@
 {
  "name": "ue470-point-on-front",
- "about": "empty: Sketch 1 on Top, center point rectangle at the origin, dimensions 60 (top line) and 40 (right line); Extrude 1 15 mm; Sketch 2 on the top face: the face's edges Used (u), a notch chain (30,-4)-(20,-4)-(20,4)-(30,4) from and back to the projected right edge, a point (0,5); Hole 1 (Metric, remembered type) at the point; Extrude 2 Remove 5 mm of the notch region; Fillet 1 on the vertical edges at (30,20) and (-30,20) (remembered radius); Chamfer 1 1 mm on the top front edge; Linear pattern 1 (Feature) of Sketch 2 + Extrude 2 along the top right edge, 10 mm x 2 (either direction stays on the part); Mirror 1 (Feature) of Sketch 2 + Extrude 2 + Linear pattern 1 about Right; pattern and mirror with Reapply features ticked (without it both fail: 'Could not create all instances as entered'; with it but without Sketch 2: 'Could not pattern selected features'). Then ONE upstream edit: Sketch 1: a Point placed on the bottom line at (0,-20) (coincident, no split), \u2713. After the edit: the list (rows, colours), the iso view, each downstream feature's row tooltip and its dialog when opened (then Cancel).. Live: the Point lands at (0,-20) on the bottom line, and the line stays whole. Every downstream row regenerates plain (Sketch 2, Hole \u21a7 15 mm, Extrude 2, Fillet 1, Chamfer 1, Linear pattern 1, Mirror 1), Part 1 is kept, no message. (Retake with recorder 12-08.9: the part 1 take placed the point at the origin.)",
+ "about": "empty: Sketch 1 on Top, center point rectangle at the origin, dimensions 60 (top line) and 40 (right line); Extrude 1 15 mm; Sketch 2 on the top face: the face's edges Used (u), a notch chain (30,-4)-(20,-4)-(20,4)-(30,4) from and back to the projected right edge, a point (0,5); Hole 1 (Metric, remembered type) at the point; Extrude 2 Remove 5 mm of the notch region; Fillet 1 on the vertical edges at (30,20) and (-30,20) (remembered radius); Chamfer 1 1 mm on the top front edge; Linear pattern 1 (Feature) of Sketch 2 + Extrude 2 along the top right edge, 10 mm x 2 (either direction stays on the part); Mirror 1 (Feature) of Sketch 2 + Extrude 2 + Linear pattern 1 about Right; pattern and mirror with Reapply features ticked (without it both fail: 'Could not create all instances as entered'; with it but without Sketch 2: 'Could not pattern selected features'). Then ONE upstream edit: Sketch 1: a Point placed on the bottom line at (0,-20) (coincident, no split), \u2713. After the edit: the list (rows, colours), the iso view, each downstream feature's row tooltip and its dialog when opened (then Cancel).. Live: the Point lands at (0,-20) on the bottom line, and the line stays whole. Every downstream row regenerates plain (Sketch 2, Hole \u21a7 15 mm, Extrude 2, Fillet 1, Chamfer 1, Linear pattern 1, Mirror 1), Part 1 is kept, no message. (Retake with recorder 12-08.9: the part 1 take placed the point at the origin.) Retaken 12-08 with hovers on the Dimension's way (skasm 15:22): 60 and 40 placed.",
  "area": "part-studio",
  "source": "live batch 470 (lead 12-08: upstream edits)",
  "start": "empty",
@@ -1297,6 +1297,10 @@
    "ms": 1200
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/deep.js"
+  },
+  {
    "do": "shot",
    "name": "built"
   },
@@ -1437,6 +1441,10 @@
    "ms": 1500
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/deep.js"
+  },
+  {
    "do": "shot",
    "name": "after"
   },
@@ -1446,6 +1454,10 @@
     "feature": "Sketch 2"
    },
    "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/tip.js"
   },
   {
    "do": "shot",
@@ -1459,6 +1471,10 @@
    "ms": 1500
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/tip.js"
+  },
+  {
    "do": "shot",
    "name": "tip-M5x0.80 \u21a7 15 mm"
   },
@@ -1468,6 +1484,10 @@
     "feature": "Extrude 2"
    },
    "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/tip.js"
   },
   {
    "do": "shot",
@@ -1481,6 +1501,10 @@
    "ms": 1500
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/tip.js"
+  },
+  {
    "do": "shot",
    "name": "tip-Fillet 1"
   },
@@ -1490,6 +1514,10 @@
     "feature": "Chamfer 1"
    },
    "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/tip.js"
   },
   {
    "do": "shot",
@@ -1503,6 +1531,10 @@
    "ms": 1500
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/tip.js"
+  },
+  {
    "do": "shot",
    "name": "tip-Linear pattern 1"
   },
@@ -1512,6 +1544,10 @@
     "feature": "Mirror 1"
    },
    "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/tip.js"
   },
   {
    "do": "shot",
@@ -1527,6 +1563,14 @@
    "do": "wait",
    "until": "ms",
    "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
   },
   {
    "do": "shot",
@@ -1573,6 +1617,14 @@
    "ms": 3000
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
    "do": "shot",
    "name": "dlg-M5x0.80 \u21a7 15 mm"
   },
@@ -1600,6 +1652,14 @@
    "do": "wait",
    "until": "ms",
    "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
   },
   {
    "do": "shot",
@@ -1631,6 +1691,14 @@
    "ms": 3000
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
    "do": "shot",
    "name": "dlg-Fillet 1"
   },
@@ -1658,6 +1726,14 @@
    "do": "wait",
    "until": "ms",
    "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
   },
   {
    "do": "shot",
@@ -1689,6 +1765,14 @@
    "ms": 3000
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
    "do": "shot",
    "name": "dlg-Linear pattern 1"
   },
@@ -1716,6 +1800,14 @@
    "do": "wait",
    "until": "ms",
    "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
   },
   {
    "do": "shot",
