@@ -938,12 +938,20 @@ impl PartStudioView {
             }
             // A click on an arrow flips it: std's flipManipulator (live 11-01, Extrude Through all) and a length
             // arrow too (live feel/dialogs.json: Extrude's depth arrow, offset 27 -> -27, the field still 27 mm).
-            ViewportEvent::ToolUp { .. } => {
+            ViewportEvent::ToolUp { modifiers, .. } => {
                 let clicked = self.manip_drag.is_some_and(|m| m.delta == 0.0);
                 if !a.param.is_empty() && !(clicked && a.flip.is_some()) {
-                    // A plain click on an arrow with no flip changes nothing and focuses no field (live walk6-4c, Fillet).
+                    // A plain click on an arrow with no flip changes nothing and focuses no field (live walk6-4c, Fillet);
+                    // on the Fillet arrow's shaft it picks what is under it, as without the arrow (live fe459-click-again
+                    // s10: the held edge comes out), though a drag from there grabs the arrow (ma459-fillet-esc-held).
                     if clicked {
                         self.manip_drag = None;
+                        if let Some(p) = self.ui.arrow_press.take()
+                            && self.viewport.read(cx).manipulator_shaft_at(p)
+                        {
+                            let modifiers = *modifiers;
+                            self.viewport.update(cx, |v, cx| v.click_through(p, modifiers, cx));
+                        }
                         return true;
                     }
                     return self.end_manip_drag(a.param, window, cx);

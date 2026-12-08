@@ -1192,7 +1192,22 @@ impl Viewport {
     /// The handle of [`Self::manipulators`] under a viewport-local position
     /// (the nearest when two overlap: an extrude's two depth arrows).
     pub fn manipulator_index_at(&self, p: DVec2) -> Option<usize> {
-        let mut best: Option<(usize, f64)> = None;
+        self.manipulator_hit(p).map(|(i, _)| i)
+    }
+
+    /// Whether a viewport-local position is on a drawn shaft behind its handle's glyph (a Fillet arrow's, from its edge).
+    pub fn manipulator_shaft_at(&self, p: DVec2) -> bool {
+        self.manipulator_hit(p).is_some_and(|(i, behind)| behind && self.manipulator_shaft.get(i).is_some_and(Option::is_some))
+    }
+
+    /// A click at a viewport-local position, as if no handle were there.
+    pub fn click_through(&mut self, p: DVec2, modifiers: Modifiers, cx: &mut Context<Self>) {
+        self.click_at(p, modifiers, 1, cx);
+    }
+
+    /// The handle under a position, and whether the position is behind its glyph.
+    fn manipulator_hit(&self, p: DVec2) -> Option<(usize, bool)> {
+        let mut best: Option<(usize, f64, bool)> = None;
         for (i, &(a, b, glyph_px)) in self.manipulators.iter().enumerate() {
             let (Some(a), Some(mut b)) = (self.project(a), self.project(b)) else { continue };
             // A screen-sized glyph: `glyph_px` long from `a` towards `b`.
@@ -1209,11 +1224,11 @@ impl Viewport {
             let across = ((p - a) - dir * along).length();
             // A drawn shaft behind the glyph grabs too, to 4 px behind its base (live ma459-fillet-esc-held s10).
             let behind = self.manipulator_shaft.get(i).copied().flatten().and_then(|w| self.project(w)).map_or(4.0, |q| (q - a).length() + 4.0);
-            if (-behind..=len).contains(&along) && across <= reach && best.is_none_or(|(_, x)| across < x) {
-                best = Some((i, across));
+            if (-behind..=len).contains(&along) && across <= reach && best.is_none_or(|(_, x, _)| across < x) {
+                best = Some((i, across, along < 0.0));
             }
         }
-        best.map(|(i, _)| i)
+        best.map(|(i, _, behind)| (i, behind))
     }
 
     /// Project a world point to viewport-local logical pixels.
