@@ -41,6 +41,16 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-08 06:5x: depth run-0625 (qa-depq, live's batches 468 + 469 first run, on green 4c486a54b; suites/uipdepq-1204/run-0625): 41/65 scenarios, 2222/2609 states
+
+- [ ] P1 **DEPTH-0625-OFFSET-FACE-PICK (skasm)** (of468-offset-face, -offset-face-drag, -offset-face-typed, -preselect-face-offset, -use-face, -use-then-offset; s12/s14): in a sketch on the block's top with Offset / Use open, a click on the face at (20, 15) selects it in live (selection 1, Measure Area 1200 mm²); ours selects nothing, so the offset / used loop never comes.
+- [ ] P1 **DEPTH-0625-SKETCH-FILLET-DIMS (skasm)** (sf468-fillet-status s42, -label-dblclick s43: a double click at (25, 20) after the sketch fillet: live selection 0, ours 1; sf468-fillet-then-dims s44: Dimension clicks at (15, 0) then (15, -8): live focus none, ours a field open).
+- [ ] P2 **DEPTH-0625-ARC-CENTRE-ORIGIN (skasm)** (sl468-arc-center-2 s18): the click on the Origin gives live COINCIDENT as the first constraint; ours HORIZONTAL.
+- [ ] P2 **DEPTH-0625-LINE-RCLICK-PLANES (skasm; psui if the menu is shared)** (hd468-line-rclick s32): right-click on a sketch line: live's menu row 3 "Hide other planes", ours "Hide Top plane".
+- [ ] P1 **DEPTH-0625-VARIABLE-DIALOG-OK (psui)** (vd469-description s17, -name-errors s30, -rename-used-dialog s20): ✓ on the Variable dialog after a typed name / description: live closes it and regenerates; ours keeps it open (title "#d = 5 mm", ok). vd469-rename-used-noupdate s19: "Update all references" checkbox not shown on renaming a used variable. vd469-delete-used-feature s25: Depth's tooltip with the variable deleted: live "Variable not found, is suppressed, or has not been set.", ours none.
+- [ ] P1 **DEPTH-0625-VARIABLE-TABLE-CELLS (psui)** (vt469-delete-used, -open-close-sort, -rename-used, -type-select, -value-commit-keys, -value-expression; s4/s14): the runner finds no `var_cell` ("var_cell:Name is not shown", "var_cell:width:Value ..."): the Variable table's cells are not marked (or the table isn't there).
+- [ ] P2 **DEPTH-0625-CONFIG-TIPS (psui)** (cf469-configure-from-dialog s27: a configured Depth's tooltip: live "Depth: 10 mm (Configured)", ours "Depth: 10 mm"; cf469-table-edit s54: after Escape in the configuration table, `config_cell` "Medium:" is not shown).
+
 ## qa 12-08 04:2x: depth run-0404 (qa-depq, live's gd457/fe459 Fillet retakes on green 151722fca; suites/uipdepq-1204/run-0404): 8/11 scenarios, 235/279 states
 
 TAKES-457/459-FILLET-REMEMBERED verified: fe459-click-again, -click-chain-off, -click-chain-on, -click-propagated-member, -hover-chain,
