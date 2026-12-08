@@ -1159,6 +1159,8 @@ struct Ctx<'a> {
     from_clear: HashMap<(usize, FacePair), bool>,
     /// Pairs of faces found clearly apart or not (`free::apart`), by the two faces as paired.
     apart: HashMap<(usize, usize), bool>,
+    /// [`Self::same_surface`] of the free-form pairs found ahead.
+    same: HashMap<(usize, usize), bool>,
     /// Pairs of free-form faces of arguments that must only touch, sharing an edge: they meet there alone (else the
     /// arguments overlap, which the classification tells), so OCCT's section isn't asked.
     edge_only: HashSet<(usize, usize)>,
@@ -3591,7 +3593,7 @@ impl Ctx<'_> {
             return Ok(());
         }
         // (One surface (a cone and a B-spline of it, two copies of a patch): coincident, like coplanar faces.)
-        if self.same_surface(fs, ft) {
+        if self.same.get(&(fs, ft)).copied().unwrap_or_else(|| self.same_surface(fs, ft)) {
             self.coplanar.push((fs, ft));
             // (A free-form face on an analytic one's surface: the analytic face's edges lie on it where they cross it,
             // its seam too (a thread's root strip on the bore's cylinder, split at the seam each turn as OCCT's
@@ -5510,6 +5512,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         from_clear: HashMap::default(),
         canon_secs: HashMap::default(),
         apart: HashMap::default(),
+        same: HashMap::default(),
         edge_only: HashSet::default(),
         polylines: HashMap::default(),
         on_surface: HashMap::default(),
@@ -6210,16 +6213,22 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             }
         }
         cx.edge_only.extend(edge_only);
-        // (Which are clearly apart, on all threads, kept for the pairing.)
+        // (Which are clearly apart, and which on one surface (coincident, never sectioned: c2-impeller-loft's 140
+        // empty sections of OCCT's), on all threads, kept for the pairing.)
         let apart = par_map(pairs.len(), &|k| {
             let (fs, ft) = pairs[k];
-            free::apart(&cx.faces[fs], &cx.faces[ft], GREY * tol.max(5e-6), [cx.face_box(fs), cx.face_box(ft)])
+            let apart = free::apart(&cx.faces[fs], &cx.faces[ft], GREY * tol.max(5e-6), [cx.face_box(fs), cx.face_box(ft)]);
+            (apart, !apart && cx.same_surface(fs, ft))
         })?;
         let mut ahead: Vec<FacePair> = Vec::new();
         let mut seen: HashSet<FacePair> = HashSet::default();
-        for (&(fs, ft), x) in pairs.iter().zip(apart) {
+        for (&(fs, ft), (x, same)) in pairs.iter().zip(apart) {
             cx.apart.insert((fs, ft), x);
             if x {
+                continue;
+            }
+            cx.same.insert((fs, ft), same);
+            if same {
                 continue;
             }
             let (x, y) = (&cx.faces[fs], &cx.faces[ft]);
