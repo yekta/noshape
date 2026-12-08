@@ -7,28 +7,28 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-08 06:3x)
+## RESUME HERE (12-08 09:1x)
 
-- Cut v0.4.90: GO posted 06:18 on 4c486a54 (delta check vs f9e12dd8 GO 04:48: identical; hat15/15b SAME, same 13 accepted ticket rows,
-  NETSTORE 7/7); lead branched release/v0.4.90. Timers qa-cut-0345/0450 RE-CREATED 06:2x (stopping a transient timer deletes it: never
-  stop them, they next fire 12-09; 1545/1650 untouched). Compat loop qa-compat-loop on 0.4.89 running (restart cmd: systemd-run --unit
-  qa-compat-loop -E HOME=/root -E PATH=$PATH /usr/bin/bash -c "cd /root/qa-scratch && exec bash bin/compat-loop3.sh 0.4.89 >
-  compat/loop3-0489.out 2>&1"). compat-check.sh takes COMPAT_BUILD_HOST and COMPAT_NOSLOT=1 (cut check outside the slot, timing advisory).
-- Hosts (lead 12-08): assembly/model parity on vibex8 via slot (qa-suites.sh defaults), depth parts on vibex8 (uipparts.sh QA_HOST
-  default vibex8); qa-suites.sh waits while green > 90 min old and vibex9 load >= 12. The vibex8 nightly window (x8-hold.sh) was
-  released 03:2x for the cut; nightly.sh retakes it next night.
-- 06:25 apt upgrade restarted every transient unit: qa-depq re-runs the 65 takes on 4c486a54 (run-0625; run-0548 aborted), suite run
-  restarted as 1208-0625-4c486a54 (1208-0427 aborted). Orphan Xvfb :471-473 on vibex9 killed.
-- Reruns waiting on green (wait4.sh list: qa-depq qa-redo-gd457 qa-redo-fe459 qa-suites qa-v-e176 qa-redo-bo463 qa-v-sk468 qa-v-sk8e2
-  qa-v-aa55): qa-v-e176 core e17615ec (23 takes: th122, tg216-form-mc, oc125 x6, pc61-ctf-miss, fl221 x12); qa-v-aa55 core aa5c1555
-  (ms463 x2, ut460 x3, th122-cone-mid, mc232 x2, mf109 x3: then TELL core which face mf109-sp-spline-r1's click [50.586,15,19.414]
-  took); qa-v-sk468 skasm f9e12dd806 (cp465 x2, dr454 x4, dr463-balloon-second-pick, sk28/sk36 split); qa-v-sk8e2 skasm bb29959d35
-  (us201-mirror-the-used, us172-line-snap); qa-redo-bo463 psui's keepTools seed (4 bo463 look takes back in the depth queue).
-  Results: suites/<label>/uip.log; file by owner in TICKETS, tell owners (agent_status first, ids from roster.md).
-- To tell: psui DEPTH-0404-FILLET-FOCUS (3c3ce4a17a; psui was compacting). Filed today: to-verify part 3 a30b69c36a, run-0157
-  131cb93eee, run-0252 92327a8533, run-0404 3c3ce4a17a. cd463 fillet-arc-end stays open (skasm).
-- Suite run 0134dbe3 (12-08 04:25): LOADED, 2024 takes not run: not comparable; models 153/189.
-- Backlog: the 87 to-verify rows with no take (tv-notakes.txt); FEATURE-ERRORS ax227 rest via aa55; DEPTH-2021-* rows.
+- v0.4.90 cut on 4c486a54 (GO 06:18), tagged 08:2x. Timers qa-cut-0345/0450 re-created 06:2x (never stop transient timers: stopping
+  deletes them). Compat loop qa-compat-loop on 0.4.89 checks the newest 3-platform CI green (last: 313c91e3, older than the cut, 08:52:
+  same 13 accepted rows, corpus Error->Ok only + c2-surf-workshop-pipe volume 28609.19->28691.29; no report). Restart cmd:
+  systemd-run --unit qa-compat-loop -E HOME=/root -E PATH=$PATH /usr/bin/bash -c "cd /root/qa-scratch && exec bash bin/compat-loop3.sh
+  0.4.89 > compat/loop3-0489.out 2>&1".
+- Hosts: qa UI runs on vibex8 through qaslot (one qa job at a time: compat-remote, verify runs, wf runs queue behind each other); suite
+  1208-0625-4c486a54 on vibex9 (UI stage, 15 parts x ~444 scenarios, 3 shards; part 1 since 06:26).
+- Waiter: bash /root/qa-scratch/bin/wait4.sh (run_in_background, timeout 7200000; re-arm after every fire). Units: qa-depq, qa-suites,
+  qa-redo-bo463 (psui keepTools seed), qa-v-aa55 (core aa5c1555 = 1a7597f866 on main, not yet green: ms463 x2, ut460 x3, th122-cone-mid,
+  mc232 x2, mf109 x3; then TELL core which face mf109-sp-spline-r1's click [50.586,15,19.414] took), qa-v-tv3 (32 takes for 25 no-take
+  rows + MEASURE-PERP-LINES; suites/uipv-tv3-1208; map rows with tv3/notake-scan.txt), qa-v-b472 (live's batch 472, 9 takes for the 8
+  rows asked in live REQUESTS "## qa 12-08 08:2x"; greps subject "batch 472": if live's commit says otherwise, re-arm with it).
+- Filed today: f8fc726741 (35 no-take rows verified: owners' T1 tests, SHELL x2 by CLI, MANUALBLEND by parity), 10fd721835 (depth run-0625
+  41/65, 7 DEPTH-0625-* rows: skasm x4, psui x3; both told), ea94c52363 (core e176 19/23; core told), de9ec1472d (LINUX-MIME + UIS-STATE-
+  GEOMETRY verified, 8 rows asked of live), fd3d9b7063 (skasm sk468 4/9; DRW454-BALLOON verified; told), 84c9f6fade (FEEL-DIM-SELECTED-
+  REF-LINE-YELLOW verified by wf32v s42), 934aa09551 (us201 verified; skasm told).
+- To tell psui (next batch): FEEL-DIM-SELECTED-REF-LINE-YELLOW verified. psui/skasm moved 07:16 (new ids in roster.md).
+- Still open without a take or capture: SKETCH-CLICK-ONE-PIXEL / UIP-DIALOG-TEXT-NATIVE-SELECT (runner), OPS-TANGENT-MATE (not fixed),
+  sheet metal rows (parked), IMP-FACE-APPEARANCE-ROWS (dx parked). DEPTH-2021-* rows; cd463 (skasm).
+- Notes: /root/qa-scratch/resume.md (running log).
 
 ## Done 12-03 (reported)
 - 11:3x UI-DUMP-SKETCH-MEASURE-PANEL to psui (3dabb3f07b); full suites dead since 12-02 15:12 found and fixed (lead told).
