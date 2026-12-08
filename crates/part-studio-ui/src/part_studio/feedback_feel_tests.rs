@@ -73,6 +73,26 @@ fn a_number_field_shows_its_label_and_value_on_hover(cx: &mut TestAppContext) {
     assert_eq!(hover_tooltip(cx, window, "numf-depth").as_deref(), Some("Depth: 25 mm"));
 }
 
+/// Live mistake-fillet-too-big-some-edges s18: Radius typed 12 and Tabbed out (its ± button holds the keyboard), the
+/// field hovered shows no tooltip, as a focused field.
+#[gpui::test]
+fn a_number_field_tabbed_to_its_tolerance_button_shows_no_tooltip(cx: &mut TestAppContext) {
+    let (window, view) = start(cx, "fb-number-field-tab-tip", starts()["block"].clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(hover_tooltip(cx, window, "numf-radius").as_deref().map(|t| t.starts_with("Radius: ")), Some(true), "unfocused");
+    let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("numf-radius").expect("the Radius box");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(b.center(), NONE);
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("secondary-a");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("12");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("tab");
+    draw(cx, window);
+    let focus = cx.update_window(window, |_, w, cx| view.read(cx).edit.as_ref().and_then(|e| e.dialog.read(cx).ui_focus(w, cx))).unwrap();
+    assert_eq!(focus.as_ref().map(|f| (f["label"].clone(), f["text"].is_null())), Some((serde_json::json!("Radius"), true)), "the ± button holds the keyboard");
+    assert_eq!(hover_tooltip(cx, window, "numf-radius"), None);
+}
+
 fn feature_id(cx: &mut TestAppContext, view: &Entity<PartStudioView>, name: &str) -> noshape_model::FeatureId {
     cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == name).unwrap().id)
 }

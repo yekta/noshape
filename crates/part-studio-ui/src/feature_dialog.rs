@@ -5018,7 +5018,9 @@ impl FeatureDialog {
         }));
         // A configured field says so (live cf469-configure-from-dialog s27: "Depth: 10 mm (Configured)").
         let configured = if self.configured.contains(path) { " (Configured)" } else { "" };
-        let text_tip = ((matches!(s.kind, ParamKind::Text { .. }) || (converted.is_none() && num.is_some())) && !invalid && !focused).then(|| format!("{}: {}", s.label, state.read(cx).value()).trim_end().to_string() + configured);
+        // Its ± button holding the keyboard (Tab out of the box) counts as the field's (live mistake-fillet-too-big s18).
+        let own_focus = focused || self.tab_stops.get(&format!("tol:{path}")).is_some_and(|h| h.is_focused(window));
+        let text_tip = ((matches!(s.kind, ParamKind::Text { .. }) || (converted.is_none() && num.is_some())) && !invalid && !own_focus).then(|| format!("{}: {}", s.label, state.read(cx).value()).trim_end().to_string() + configured);
         Some(
             field
                 .gap_0p5()
