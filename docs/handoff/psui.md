@@ -56,10 +56,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Live (REQUESTS 12-08 02:33): hole452 (5 rebuilt) + tm446 retakes and tm460-regen-spinner + 13 Properties takes land
   with B469; replay pp467/hole452/tm446 after B469. ut460-vertex capture still open.
 - Open, not fixed: cp465-paste-other-sketch (Front vs Top; needs replay), dr463-balloon-second-pick (needs replay),
-  us201-mirror-the-used s62 (live: a vertical line near a used line takes PERPENDICULAR to it, not VERTICAL; crates/sketch
-  inference.rs ~l.509 says used line -> Vertical (us172): conflict, skasm's crate, ask lead/skasm), asm371-chip-x-repick s8
-  (transform -60 vs 0), DRW-VIEW-SCALE-ON-OK (vp136 selection after Enter in Scale is EDGE in one take, [] in another:
-  live-inconsistent, propose dropping the key: decision for lead), ms463 (core's row), cd458/cd463 (skasm's row).
+  us201 (lead 12-08: handed to skasm, not in my stack), asm371-chip-x-repick s8 (transform -60 vs 0), DRW-VIEW-SCALE-ON-OK
+  (lead 12-08: vp136 drawing.selection after a View properties change not compared, live_defects in the 3 takes, in
+  the WIP), ms463 (core's row), cd458/cd463 (skasm's row).
 - qa rows: DEPTH-0157-PSUI (tm446 retake, tm460 x2 + vf465 x2 + ed465 + fl464 fixed in WIP), DEPTH-0157-HOLE (seeds +
   retakes), TAG-FIRST-FIELD / TAG-216-219 / FOCUS ud365 (patches), older: DEPTH-2021-PSUI, CFG-PIN-NOT-CONFIGURED-TWICE,
   DERIVED-EDIT-SOURCE-FIELD.
