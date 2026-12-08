@@ -6299,8 +6299,7 @@ impl PartStudioView {
             // Dragged glyphs sit centered on their stored offset. Live
             // (sketch/28; SKETCH-GLYPH-LAYOUT-LOST, 45690459 re-applied):
             // 20 px white boxes 22 px apart; a line's row is centred 20.5 px
-            // off its midpoint, a point's glyph (Show constraints on) sits up-left of it (top-left
-            // at -27, -26) with a leader.
+            // off its midpoint, a point's glyphs (Show constraints on) sit up-left of it with a leader.
             let mut leader = false;
             let mut hang = false;
             let mut side_leader = false;
@@ -6342,8 +6341,12 @@ impl PartStudioView {
                         });
                         (x, y, left + 22.0 * kf, top)
                     } else if g.on_point {
+                        // Show constraints on: one strip of 20 px icons centred 17 px up-left of the point, 5 px
+                        // further for each icon past the first, wherever other tiles are (live glyph-tiles-1208:
+                        // leaderOffset 0.8536 one icon, 1.1036 two).
                         leader = true;
-                        (x, y, -27.0 - 22.0 * kf, -26.0)
+                        let c = -17.0 - 5.0 * (n - 1.0);
+                        (x, y, c - 10.0 * n + 20.0 * kf, c - 10.0)
                     } else if let Some((nx, ny)) = line_side(g.entity) {
                         // Shown only because its line is (or just was)
                         // hovered (Show constraints off): the row sits ~40 px
