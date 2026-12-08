@@ -4,13 +4,13 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 13:05 UTC.
 
-## RESUME HERE (12-08 13:27 UTC)
-- SEED 1984 QUEUED 6cef5992 (13:2x; gate a3322c9cff clean: rc 3 knurls only, replay 4886 +0 -0, differing 85,
-  suites = main, shells 8 = 8, crate tests pass; reported to the lead). Remove worktree bool-1984 once landed.
-- RUNNING UNITS (re-arm waiters: `while systemctl is-active -q <unit>; do sleep 60; done` in the background), chained
-  on vibex8, one gate at a time: bool-gate-195 (started 13:19, GATE_REF=3c758699e6, out
-  /root/bool-scratch/gate-195.out) -> bool-gate-117 (gate-117.sh GATE_REF=4cdcd682f1, out gate-117.out). Each:
-  clean (rc 3 = knurls only) -> `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from bool-<seed>, report.
+## RESUME HERE (12-08 15:24 UTC)
+- QUEUED: seed 1984 6cef5992 (gate a3322c9cff clean), seed 195 9cfd57e1 (gate 3c758699e6 clean; rebased by hand over
+  0041's 552 test, both kept). Both reported. Remove worktrees bool-1984 / bool-195 once landed.
+- RUNNING: bool-gate-117 on vibex8 (GATE_REF=4cdcd682f1, out /root/bool-scratch/gate-117.out; re-arm waiter
+  `while systemctl is-active -q bool-gate-117; do sleep 60; done` in the background, timeout 2 h). Clean (rc 3 =
+  knurls only) -> `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from bool-117 (expect a rebase conflict at
+  e2e.rs's end and maybe shell.cpp vs 195: keep both), report. Then the full generator sweep on vibex8.
 - 0041 QUEUED e56a1d1e (12:2x; rebased over 2276's test, both tests kept). Gate: replay 4886 +0 -0, differing 85,
   suites = main, no check verdict changed. Lead installed the libs (backups *.pre0041) on vibex8, vibe2, /root/occt,
   vibex9, Mac ~/noshape-host/occt. Remove worktree bool-p41 once landed.
