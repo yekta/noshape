@@ -55,6 +55,45 @@ fn two_of_three_parts_export_as_individual_files() {
     assert!(bytes.contains("Part Studio 1 - Part 1.stl") && bytes.contains("Part Studio 1 - Part 3.stl") && !bytes.contains("Part 2.stl"), "the zip's entries");
 }
 
+/// Live ex467-all-hidden-tab: with every part hidden and Include hidden off, a tab export writes nothing and fails
+/// "Translation failed. No visible parts to export"; with Include hidden on, the hidden parts are exported.
+#[test]
+fn a_tab_export_with_every_part_hidden_fails() {
+    let mut ctx = Ctx::new();
+    let path = scratch("all-hidden-export.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [20, 10]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "5 mm", "operationType": "NEW" } }));
+    let ids: Vec<Value> = call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().iter().map(|p| p["id"].clone()).collect();
+    call(&mut ctx, "feature_set_visibility", json!({ "targets": ids, "hidden": true }));
+    let file = scratch("all-hidden-export.stl");
+    let e = try_call(&mut ctx, "export_parts", json!({ "format": "STL", "include_hidden": false, "file": file.to_str().unwrap() })).unwrap_err();
+    assert!(e.to_string().contains("No visible parts to export") && e.to_string().contains("include_hidden"), "{e}");
+    assert!(!file.exists(), "nothing written");
+    let r = call(&mut ctx, "export_parts", json!({ "format": "STL", "include_hidden": true, "file": file.to_str().unwrap() }));
+    assert_eq!(r["parts"].as_u64(), Some(1), "{r}");
+}
+
+/// Live ex467-rename-html: a part name with HTML ("Bracket <A>") is refused, "Name cannot contain HTML."; a lone "<"
+/// ("Bracket <A") is kept.
+#[test]
+fn a_part_name_with_html_is_refused() {
+    let mut ctx = Ctx::new();
+    let path = scratch("rename-html.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [20, 10]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "5 mm", "operationType": "NEW" } }));
+    let e = try_call(&mut ctx, "part_rename", json!({ "part": "Part 1", "name": "Bracket <A>" })).unwrap_err();
+    assert!(e.to_string().contains("(name): Name cannot contain HTML."), "{e}");
+    call(&mut ctx, "part_rename", json!({ "part": "Part 1", "name": "Bracket <A" }));
+    let names: Vec<Value> = call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().iter().map(|p| p["name"].clone()).collect();
+    assert_eq!(names, vec![json!("Bracket <A")]);
+}
+
 /// Live circle-rim-modes-1129: between two circles a distance measures near or far on each, so near_far is the
 /// first's near rim to the second's far one (r 8 and r 4, 35 apart: 31 mm).
 #[test]

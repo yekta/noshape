@@ -2198,6 +2198,26 @@ fn ctrl_c_ctrl_v_on_a_feature_row_add_nothing(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).studio(cx).unwrap().features.len()), 2, "nothing pasted");
 }
 
+/// Live (behaviours: "Closing a sketch with OK and no change still enables undo"; tm460-sketch-edit s7): a sketch
+/// opened and closed with ✓ and no change is an undo step.
+#[gpui::test]
+fn a_sketch_closed_with_no_change_is_an_undo_step(cx: &mut TestAppContext) {
+    let block = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "sketch-no-change", Some(block));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let can_undo = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).can_undo());
+    assert!(!can_undo(cx));
+    let sketch = cx.update(|cx| view.read(cx).display.sketches[0].feature);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(can_undo(cx), "Undo after ✓ on an unchanged sketch");
+}
+
 /// Live 1863 (ui-parity shortcut-shift-p-planes): Shift+P hides the origin, planes and sketches as an undo step; a
 /// second press isn't a toggle; Ctrl+Z brings back exactly what was hidden (a sketch hidden before stays hidden).
 /// (Live records the second press as an empty step of its own; our store keeps no step that changes nothing.)
@@ -6747,6 +6767,13 @@ fn a_face_double_clicked_shows_its_features_sketch(cx: &mut TestAppContext) {
     click_at(cx, pick);
     // (Its first click took the selected face out; the second doesn't bring it back: live dc411-face-click-dbl.)
     assert_eq!((shown(cx), related(cx), cx.update(|cx| view.read(cx).selection.len())), (1, 2, 0), "double-clicked again: sketch, related rows, selection");
+    // Live ed465-dblclick-graphics s12: an edge double-clicked then (select, deselect) leaves both rows lit.
+    let edge = cx.update(|cx| view.read(cx).built.as_ref().and_then(|b| (1..20_000).find(|i| b.picks.get(*i).is_some_and(|t| matches!(t.reference, Reference::Edge(_))))));
+    at.set(at.get() + std::time::Duration::from_millis(800));
+    click_at(cx, edge);
+    at.set(at.get() + std::time::Duration::from_millis(200));
+    click_at(cx, edge);
+    assert_eq!((related(cx), cx.update(|cx| view.read(cx).selection.len())), (2, 0), "after an edge's double-click: related rows, selection");
     at.set(at.get() + std::time::Duration::from_millis(800));
     click_at(cx, None);
     assert_eq!((shown(cx), related(cx), cx.update(|cx| view.read(cx).selection.len())), (0, 0, 0), "after an empty click: no sketch, no related row");
@@ -9096,6 +9123,19 @@ fn a_selections_measurement_doesnt_hold_up_the_frame(cx: &mut TestAppContext) {
     cx.update(|cx| assert!(view.read(cx).measure_cache.as_ref().is_some_and(|c| c.selection.len() == 1 && c.results.is_none())));
     draw(cx, window);
     cx.update(|cx| assert!(view.read(cx).measure_cache.as_ref().is_some_and(|c| c.selection.len() == 1 && c.results.is_some())));
+    // The face deselected beside its part: no readout stays (live tm460-list-highlight s30).
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.selection = vec![parts[0].clone(), bodies[0].clone()];
+        cx.notify();
+    }));
+    draw(cx, window);
+    cx.update(|cx| assert!(!view.read(cx).ui.measure_readout.is_empty(), "the face's readout"));
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.selection = vec![bodies[0].clone()];
+        cx.notify();
+    }));
+    draw(cx, window);
+    cx.update(|cx| assert!(view.read(cx).ui.measure_readout.is_empty(), "a part alone has no readout: {:?}", view.read(cx).ui.measure_readout));
 }
 
 /// Mass properties (lead 11-10, after the measure P0): the parts' mass properties are worked out off the UI thread,

@@ -141,6 +141,9 @@ fn rename(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if name.is_empty() {
         return Err(OpError::param("name", "a name"));
     }
+    if studio::name_has_html(&name) {
+        return Err(OpError::param("name", studio::NAME_HAS_HTML));
+    }
     if !od.regenerate(tab, None)?.display.bodies.iter().any(|b| b.id == body) {
         return Err(OpError::param("part", "no such part in the Part Studio"));
     }

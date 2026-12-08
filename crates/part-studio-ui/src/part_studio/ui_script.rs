@@ -509,15 +509,20 @@ impl PartStudioView {
         json!(rows)
     }
 
-    /// `part_data` (README "part_data", live 11-27): each part, surface and composite in the parts list's order, with
-    /// what the document holds for it; the colour is sRGB hex, the opacity 0..255, `default` while no colour is set.
+    /// `part_data` (README "part_data", live 11-27): each part, then composite, then surface, by name in each (live's
+    /// document data: ex467-renamed-slash lists "Part 2" before "Plate/v2: x" whatever the list's order), with what the
+    /// document holds for it; the colour is sRGB hex, the opacity 0..255, `default` while no colour is set.
     fn ui_part_data(&self, cx: &App) -> Value {
         // (An open colour editor's preview isn't in live's document yet.)
         let props = self.ui.appearance_edit.as_ref().and_then(|e| e.committed_props()).or(self.studio(cx).map(|s| &s.part_properties));
         let text = |t: Option<&String>| t.filter(|t| !t.is_empty()).cloned();
         let rows: Vec<Value> = ["parts", "composites", "surfaces"]
             .iter()
-            .flat_map(|key| self.display.bodies.iter().filter(move |b| super::part_section(b) == *key))
+            .flat_map(|key| {
+                let mut section: Vec<_> = self.display.bodies.iter().filter(|b| super::part_section(b) == *key).collect();
+                section.sort_by(|a, b| a.name.cmp(&b.name));
+                section
+            })
             .map(|b| {
                 let p = props.and_then(|ps| ps.get(&b.id));
                 let set = p.and_then(|p| p.appearance).map(|a| a.color);

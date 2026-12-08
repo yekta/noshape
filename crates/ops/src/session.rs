@@ -188,7 +188,7 @@ type Changes = Vec<(String, Option<Vec<u8>>)>;
 
 /// Whether a commit is an undo step.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Undo {
+pub enum Undo {
     No,
     Yes,
     /// A step even when it changes nothing.

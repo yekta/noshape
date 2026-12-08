@@ -845,8 +845,8 @@ fn configured_box(field: &'static str, value: String) -> AnyElement {
 
 impl MetaForm {
     /// The interaction suite's `state.dialog` for this modal, in live's recorder's form: its inputs, selects and checkboxes
-    /// by label (required ones with " *"), in order. Live's reader takes Category's typeahead input (empty) and leaves the
-    /// Description textarea out.
+    /// by label (required ones with " *"), in order. Live's reader takes Category's typeahead input (empty) and, since
+    /// recorder 12-08.4 (PROPS-RECORDER-1203), the Description textarea after Name.
     fn note_ui_state(&self, numbered: bool, sourced: bool, titled: bool, item: bool, cx: &App) {
         crate::ui_script::note_dialog(|| {
             let text = |st: &Entity<InputState>| st.read(cx).value().to_string();
@@ -871,7 +871,11 @@ impl MetaForm {
                 }
                 v
             };
-            let mut fields = vec![typed("Name *", "Name", &self.name), greyed(input("Category", String::new()))];
+            let mut description = input("Description", self.description.read(cx).value().to_string());
+            if self.description.read(cx).value().is_empty() && self.mixed("Description") {
+                description["placeholder"] = MULTIPLE_VALUES.into();
+            }
+            let mut fields = vec![typed("Name *", "Name", &self.name), description, greyed(input("Category", String::new()))];
             if numbered {
                 let state = self.state.clone().unwrap_or_else(|| RELEASE_STATES[0].to_string());
                 fields.extend([typed("Part number", "Part number", &self.part_number), typed("Revision", "Revision", &self.revision), greyed(serde_json::json!({ "label": "State *", "kind": "select", "value": state }))]);
@@ -895,18 +899,14 @@ impl MetaForm {
             if item {
                 fields.push(check("Exclude from all BOMs", self.exclude_from_bom));
                 fields.push(serde_json::json!({ "label": "Unit of measure", "kind": "select", "value": self.unit.clone().unwrap_or_else(|| DEFAULT_UNIT.to_string()) }));
-                if let Some(options) = &self.bom_options {
-                    // An assembly (live doc-dialog-properties-assembly…, 11-08 recorder): Override, Mass, then
-                    // Subassembly BOM behavior.
+                // Override, Mass (live doc-dialog-properties-assembly…, 11-08 recorder; a part's since recorder 12-08.4),
+                // then an assembly's Subassembly BOM behavior.
+                if self.bom_options.is_some() || self.material.is_some() || self.computed_mass.is_some() {
                     fields.push(check("Override", self.mass_on));
                     fields.push(input("Mass", if self.mass_on { text(&self.mass) } else { String::new() }));
+                }
+                if let Some(options) = &self.bom_options {
                     fields.push(serde_json::json!({ "label": "Subassembly BOM behavior *", "kind": "select", "value": options.get(self.bom).cloned().unwrap_or_default() }));
-                } else if self.material.is_some() || self.computed_mass.is_some() {
-                    let mut v = check("Mass Override", self.mass_on);
-                    if self.mixed("Override") {
-                        v["indeterminate"] = true.into();
-                    }
-                    fields.push(v);
                 }
             }
             // Undo and Redo are icon buttons (no text).

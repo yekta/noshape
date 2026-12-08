@@ -1,7 +1,7 @@
 //! Shared document entity: wraps the [`Session`] and broadcasts changes to
 //! every view of the document (tabs, feature lists, version graph).
 
-use crate::session::Session;
+use crate::session::{Session, Undo};
 use gpui_kit::*;
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::partstudio::PartStudio;
@@ -224,16 +224,18 @@ impl DocModel {
 
     /// Edit a Part Studio and commit the change as one microversion.
     pub fn edit_studio<R>(&mut self, tab: TabId, description: &str, cx: &mut Context<Self>, f: impl FnOnce(&mut PartStudio) -> R) -> Option<R> {
-        self.edit_studio_as(tab, description, true, cx, f)
+        self.edit_studio_as(tab, description, Undo::Yes, cx, f)
     }
 
     /// [`Self::edit_studio`] that Undo doesn't take back: part metadata (live parts-multi-properties: Properties'
     /// Save leaves Undo off).
     pub fn edit_studio_not_undoable<R>(&mut self, tab: TabId, description: &str, cx: &mut Context<Self>, f: impl FnOnce(&mut PartStudio) -> R) -> Option<R> {
-        self.edit_studio_as(tab, description, false, cx, f)
+        self.edit_studio_as(tab, description, Undo::No, cx, f)
     }
 
-    fn edit_studio_as<R>(&mut self, tab: TabId, description: &str, undoable: bool, cx: &mut Context<Self>, f: impl FnOnce(&mut PartStudio) -> R) -> Option<R> {
+    /// [`Self::edit_studio`] committed as `undo` says (`Undo::EvenUnchanged`: a sketch closed with ✓ and no change still
+    /// enables Undo, live).
+    pub fn edit_studio_as<R>(&mut self, tab: TabId, description: &str, undo: Undo, cx: &mut Context<Self>, f: impl FnOnce(&mut PartStudio) -> R) -> Option<R> {
         self.flush_pending(cx);
         if self.session.read_only() {
             cx.emit(DocEvent::Error("This is a read-only view of history. Return to the workspace to edit.".into()));
@@ -248,7 +250,11 @@ impl DocModel {
         let mut tabs = vec![tab];
         tabs.extend(noshape_model::assembly::follow_part_names(&mut self.session.doc, tab));
         let desc = format!("{tab_name} :: {description}");
-        let done = if undoable { self.session.commit(&tabs, false, &desc) } else { self.session.commit_not_undoable(&tabs, &desc) };
+        let done = match undo {
+            Undo::Yes => self.session.commit(&tabs, false, &desc),
+            Undo::No => self.session.commit_not_undoable(&tabs, &desc),
+            Undo::EvenUnchanged => self.session.commit_step(&tabs, &desc),
+        };
         if let Err(e) = done {
             cx.emit(DocEvent::Error(format!("Could not save change: {e:#}")));
         }

@@ -121,5 +121,19 @@
    "do": "shot",
    "name": "after"
   }
+ ],
+ "live_defects": [
+  {
+   "steps": [
+    [
+     18,
+     20
+    ]
+   ],
+   "keys": [
+    "drawing.selection"
+   ],
+   "why": "Live's drawing selection after a View properties change is not deterministic: the rclicked EDGE comes back in vp136-scale-ratio and vp136-orientation-iso, nothing in vp136-projected-suppress-alignment (lead 12-08: not compared)"
+  }
  ]
 }

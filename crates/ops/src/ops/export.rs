@@ -185,6 +185,10 @@ fn parts(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         s.pmi = crate::export::studio_pmi(ps, &r.context, &ids, &od.doc().settings.units, s.mbd_text());
         s.inspection = crate::export::inspection_list_csv(ps, &od.doc().settings.units);
     }
+    // Every part hidden and Include hidden off: nothing is written (live ex467-all-hidden-tab).
+    if list.is_empty() && selected.is_empty() && !r.context.bodies.is_empty() {
+        return Err(OpError::param("include_hidden", "Translation failed. No visible parts to export"));
+    }
     let n = list.len();
     write_out(od, tab, a, format, n, |file| crate::export::write_export(&s, file, list))
 }

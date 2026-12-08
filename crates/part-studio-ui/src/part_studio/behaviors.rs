@@ -2290,11 +2290,15 @@ impl PartStudioView {
         // An emptied name shows live's "Name is required." toast at once (live mistake-rename-blank).
         let sub = cx.subscribe_in(&st, window, move |this: &mut Self, st, ev: &InputEvent, _, cx| match ev {
             InputEvent::PressEnter { .. } | InputEvent::Blur => this.commit_part_rename(cx),
+            // A name with HTML shows "Name cannot contain HTML." as it is typed, and Enter keeps the old name (live
+            // ex467-rename-html).
             InputEvent::Change => {
-                let empty = st.read(cx).value().trim().is_empty();
-                if empty {
+                let text = st.read(cx).value().trim().to_string();
+                if text.is_empty() {
                     this.message = Some((noshape_model::display::FeatureStatus::Error, NAME_REQUIRED.into()));
-                } else if this.message.as_ref().is_some_and(|(_, m)| m == NAME_REQUIRED) {
+                } else if noshape_ops::studio::name_has_html(&text) {
+                    this.message = Some((noshape_model::display::FeatureStatus::Error, noshape_ops::studio::NAME_HAS_HTML.into()));
+                } else if this.message.as_ref().is_some_and(|(_, m)| m == NAME_REQUIRED || m == noshape_ops::studio::NAME_HAS_HTML) {
                     this.message = None;
                 }
                 cx.notify();
@@ -2313,11 +2317,11 @@ impl PartStudioView {
     pub(super) fn commit_part_rename(&mut self, cx: &mut Context<Self>) {
         let Some((body, st, _)) = self.ui.part_renaming.take() else { return };
         let text = st.read(cx).value().trim().to_string();
-        if self.message.as_ref().is_some_and(|(_, m)| m == NAME_REQUIRED) {
+        if self.message.as_ref().is_some_and(|(_, m)| m == NAME_REQUIRED || m == noshape_ops::studio::NAME_HAS_HTML) {
             self.message = None;
         }
         let old = self.display.body(&body).map(|b| b.name.clone()).unwrap_or_default();
-        if !text.is_empty() && text != old {
+        if !text.is_empty() && text != old && !noshape_ops::studio::name_has_html(&text) {
             self.doc.update(cx, |doc, cx| {
                 doc.edit_studio(self.tab, &noshape_ops::studio::rename_part_description(&text), cx, |ps| noshape_ops::studio::rename_part(ps, &body, &text));
             });

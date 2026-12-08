@@ -300,6 +300,13 @@ pub fn rename_part_description(name: &str) -> String {
     format!("Rename : {name}")
 }
 
+/// A part name live refuses (ex467-rename-html: "Bracket <A>"; "Bracket <A" is kept): a `<` with a `>` after it.
+pub const NAME_HAS_HTML: &str = "Name cannot contain HTML.";
+
+pub fn name_has_html(name: &str) -> bool {
+    name.find('<').is_some_and(|i| name[i..].contains('>'))
+}
+
 /// Parts list › Rename: the part's name.
 pub fn rename_part(ps: &mut PartStudio, body: &BodyId, name: &str) {
     ps.part_properties.entry(body.clone()).or_default().name = Some(name.to_string());

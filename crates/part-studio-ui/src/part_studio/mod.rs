@@ -2859,8 +2859,9 @@ impl PartStudioView {
         if self.ui.dyn_suppression.is_some() {
             return (false, false);
         }
-        // The Appearance dialog: its own change, as a feature dialog's (live fa113-alpha-half: off as it opens).
-        if let Some(a) = &self.ui.appearance_edit {
+        // The Appearance dialog: its own change, as a feature dialog's (live fa113-alpha-half: off as it opens). A part's
+        // popup previews until Enter: Undo and Redo stay the document's (live ap467-part-rows s6, s14).
+        if let Some(a) = self.ui.appearance_edit.as_ref().filter(|a| !matches!(a.target, appearance::EditTarget::Parts(_))) {
             return (a.undoable(), false);
         }
         if self.edit.is_some() {
@@ -3196,9 +3197,9 @@ impl PartStudioView {
                 };
                 let (now, os_double) = (self.viewport.read(cx).now(), std::mem::take(&mut self.ui.click_count) >= 2);
                 let dbl = target.as_ref().is_some_and(|t| self.edit.is_none() && self.is_double_click(&t.reference, now, os_double));
-                // A face double-clicked keeps its feature and sketch lit until the next click (live2 11-17 sel-feel 2:
-                // an empty click clears both sides).
-                if !dbl {
+                // A face double-clicked keeps its feature and sketch lit until an empty click (live2 11-17 sel-feel 2);
+                // an edge double-clicked after it (select, deselect) leaves them lit (live ed465-dblclick-graphics s12).
+                if !dbl && target.is_none() {
                     self.ui.dblclick_related = None;
                 }
                 let compared = crate::part_studio_hooks::compare_blend(&self.doc, cx).is_some().then(|| target.as_ref().map(|t| t.reference.clone()));
@@ -3832,6 +3833,7 @@ impl PartStudioView {
         // The sketch's selected entities stay selected after ✓, as its entities (live used22-box-window and -crossing),
         // but not the Transform tool's (live sk39-transform-free-rect s41: leaving Transform always deselects).
         let kept: Vec<Reference> = self.sketch.as_ref().filter(|ed| ed.tool != crate::sketch_mode::Tool::Transform).map(|ed| ed.selection.iter().map(|e| Reference::SketchEntity { sketch: ed.feature, entity: e.0 }).collect()).unwrap_or_default();
+        let was_sketch = self.sketch.is_some();
         self.leave_sketch(cx);
         if !kept.is_empty() {
             self.selection = kept;
@@ -3862,7 +3864,10 @@ impl PartStudioView {
         let config_values = self.config_values.clone();
         self.doc.update(cx, |doc, cx| {
             let desc = if is_new { noshape_ops::studio::insert_description(&name) } else { noshape_ops::studio::edit_description(&name) };
-            doc.edit_studio(self.tab, &desc, cx, |ps| {
+            // A sketch closed with ✓ is an undo step even with no change (live behaviours: "Closing a sketch with OK and
+            // no change still enables undo"; tm460-sketch-edit).
+            let undo = if was_sketch { noshape_ops::session::Undo::EvenUnchanged } else { noshape_ops::session::Undo::Yes };
+            doc.edit_studio_as(self.tab, &desc, undo, cx, |ps| {
                 if is_new {
                     noshape_ops::studio::insert_feature(ps, feature, index);
                 } else {
@@ -7444,8 +7449,12 @@ impl PartStudioView {
                 if this.sketch.is_some() {
                     return;
                 }
+                // The Appearance dialog's "Faces or features" field keeps the keyboard (live ap467-feature-colour s5).
+                let faces_field = this.ui.appearance_edit.as_ref().is_some_and(|e| e.faces_left.is_none()) && this.focus.is_focused(window);
                 this.click_feature(id, ev.modifiers().shift, cx);
-                window.focus(&this.ui.list_focus, cx);
+                if !faces_field {
+                    window.focus(&this.ui.list_focus, cx);
+                }
             }))
             // Live (feel/featurelist.json): the bar drops before a row from its top half, after it from its bottom half.
             // The row under it lights as hovered, its geometry too (live cov-1120 R8, m1-bar-drag.png; gpui's hover

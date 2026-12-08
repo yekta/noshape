@@ -2312,6 +2312,7 @@ impl FeatureDialog {
         use gpui_kit::component::input::{Enter, Escape, MoveDown, MoveUp};
         let open = |this: &Self, p: &str| this.completion.as_ref().is_some_and(|c| c.key == p);
         let (p1, p2, p3, p4, p5, p6) = (path.to_string(), path.to_string(), path.to_string(), path.to_string(), path.to_string(), path.to_string());
+        let p7 = path.to_string();
         el.capture_action(cx.listener(move |this, _: &MoveUp, _, cx| {
             if open(this, &p1) {
                 cx.stop_propagation();
@@ -2328,6 +2329,18 @@ impl FeatureDialog {
                     c.move_selection(1);
                 }
                 cx.notify();
+            }
+        }))
+        // Tab takes a highlighted variable as typed text, the caret staying in the field (live vf465-autocomplete s13);
+        // otherwise (nothing highlighted, New variable…, a unit) it moves on (fields-gaps 11-16, vf465-bad-expr, cs62).
+        .capture_action(cx.listener(move |this, _: &crate::actions::DialogTab, window, cx| {
+            let text = this.inputs.get(&p7).map(|s| s.read(cx).value().to_string()).unwrap_or_default();
+            let takes = |c: &crate::var_complete::VarCompletion| {
+                c.highlighted().is_some() && matches!(c.entries.get(c.selected), Some(crate::var_complete::Entry::Variable(_))) && c.changes(&text)
+            };
+            if open(this, &p7) && this.completion.as_ref().is_some_and(takes) {
+                cx.stop_propagation();
+                this.accept_completion(None, window, cx);
             }
         }))
         .capture_action(cx.listener(move |this, _: &Enter, window, cx| {
@@ -2411,7 +2424,11 @@ impl FeatureDialog {
             _ => (0, 0, Some(self.units.length.symbol())),
         };
         let fallback = noshape_model::params::default_expr(&noshape_model::params::NumSpec::length(25.0, 1.0), &self.units).text;
-        let value_text = self.baselines.get(&path).filter(|b| !b.trim().starts_with('#')).cloned().unwrap_or(fallback);
+        // The field's previous value, or its last valid one when that doesn't evaluate as the field's type (live
+        // vf465-bad-expr: "#nope" + Tab after "5 kg" in a Depth of 10 mm opens with Value "10 mm").
+        let dim = match kind { Some(NumKind::Integer) => noshape_units::Dim::UNITLESS, Some(k) => k.dim(), None => noshape_units::Dim::LENGTH };
+        let evaluates = |t: &&String| !t.trim().starts_with('#') && noshape_units::evaluate_as(t, dim, &self.units, &self.variables).is_ok();
+        let value_text = self.baselines.get(&path).filter(evaluates).or_else(|| self.valid_texts.get(&path).filter(evaluates)).cloned().unwrap_or(fallback);
         let bound = |n: &str| unit.map(|u| format!("{n} {u}")).unwrap_or_else(|| n.to_string());
         let (lo, hi) = (bound("0"), bound("100000"));
         let initial = name.clone();

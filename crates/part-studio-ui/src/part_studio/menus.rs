@@ -3212,7 +3212,9 @@ impl PartStudioView {
         // Onshape measures no whole part (live 2463: two parts leave the readout empty and the panel without rows;
         // their faces and edges measure as usual, alone beside one: measure-matrix part#2-7).
         if sel.iter().all(|r| matches!(r, noshape_model::reference::Reference::Body(_))) {
+            // Nor does the last readout stay (live tm460-list-highlight s30: a face deselected beside its part).
             self.measure_cache = None;
+            self.ui.measure_last_line = None;
             return None;
         }
         let origin_point = self.origin_is_point();

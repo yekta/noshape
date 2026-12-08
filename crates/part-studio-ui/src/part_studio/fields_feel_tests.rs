@@ -362,6 +362,40 @@ fn escape_in_create_variable_closes_only_the_popup(cx: &mut TestAppContext) {
     assert_eq!((field(cx, window, &view, "Depth"), state["focus"]["kind"].as_str(), state["dialog"]["titleState"].as_str()), (before.map(|t| (t, "ok".to_string())), Some("none"), Some("ok")), "(Depth, focus, title)");
 }
 
+/// Live vf465-bad-expr s30: "#nope" + Tab after "5 kg" (a mass in a length) opens Create variable with Value the
+/// Depth's last valid text, not the "5 kg" before it.
+#[gpui::test]
+fn create_variable_after_a_bad_value_takes_the_last_valid_one(cx: &mut TestAppContext) {
+    let (window, view, dialog) = edit_extrude(cx, "fl-cv-bad");
+    let before = field(cx, window, &view, "Depth").map(|f| f.0).expect("Depth");
+    type_in(cx, window, &dialog, "depth", "5 kg", &["tab"]);
+    draw(cx, window);
+    type_in(cx, window, &dialog, "depth", "#nope", &["tab"]);
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!((state["focus"]["label"].as_str(), state["focus"]["text"].as_str()), (Some("Value"), Some(before.as_str())), "{}", state["focus"]);
+}
+
+/// Live vf465-autocomplete s13: "#w" + Tab takes #wall_thickness as typed text, the caret after it in Depth, and Undo
+/// stays off.
+#[gpui::test]
+fn tab_takes_a_listed_variable_and_keeps_the_field(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fl-var-tab", Some(starts["vars"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    type_in(cx, window, &dialog, "depth", "#w", &["tab"]);
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let focus = (state["focus"]["label"].as_str(), state["focus"]["text"].as_str(), state["focus"]["selection"].clone());
+    assert_eq!(focus, (Some("Depth"), Some("#wall_thickness"), serde_json::json!([15, 15])), "{}", state["focus"]);
+    assert_eq!(state["undo"]["undo"], serde_json::json!(false), "{}", state["undo"]);
+}
+
 /// Live var45-create-from-field s10: the Create variable popup's ✓ gives Depth the keyboard back with the caret at the
 /// end of "#h", nothing selected.
 #[gpui::test]
