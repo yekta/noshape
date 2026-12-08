@@ -41,6 +41,28 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-08 02:3x: depth run-0157 (qa-depq, 71 takes on green 814cab9e2: batches 460-465, the hole452/tm446 retakes; suites/uipdepq-1204/run-0157): 39/71 scenarios, 1532/1933 states
+
+Take, first differing step, live / ours. fe460-repick-further, -repick-list-x, -repick-two-edges and tm460-dialog-open (s2/s12 Radius "2 mm" / "5 mm")
+are TAKES-459-FILLET-REMEMBERED: live's retake cb62f2e3ce is not in this green yet; they rerun once it is.
+
+- [ ] P2 **DEPTH-0157-HOLE (psui)**: after live's hole452 retake (84294c62) 3 of 9 match; hole452-gap-blind-25-ok, -gap-through-all-ok,
+  -gap-up-to-next-ok s7 and -chain-inch s10 focus live "field" / ours "none"; -chain-metric s7 title live "M5x0.80 ↧ 12 mm" / ours "Ø 5 mm ↧ 12 mm";
+  -enter-depth s2 focus.dialog live "Ø 6.35 mm ↧ 12 mm" / ours "M5x0.80 ↧ 12 mm".
+- [ ] P2 **DEPTH-0157-PSUI (psui)**: tm446-tab-menu-empty-then-view (retaken, b2027136) s8 dialog kind live "feature" / ours "drawing-panel";
+  tm460-list-highlight s31 ours shows a Measure readout (Area 1200 mm2), live none; tm460-regen-spinner s9 ours keeps Extrude 2's dialog open, live
+  closed; tm460-sketch-edit s7 undo live true / ours false; ed465-dblclick-graphics s12 features.rows[0].related live true / ours false;
+  vf465-autocomplete s13 undo live false / ours true; vf465-bad-expr s31 focus text live "10 mm" / ours "5 kg"; fl464-rollback-view-timing s2 runner
+  "failed: not a geometry target: null".
+- [ ] P2 **DEPTH-0157-BOOLEAN-KEEP (live to check, else psui)**: bo463-intersect-look-keep, -intersect-look-off, -subtract-look-keep,
+  -subtract-look-off s1 dialog.fields[1].checked live true / ours false at the dialog's opening (a remembered checkbox in live's session? the
+  union/apart takes match).
+- [ ] P2 **DEPTH-0157-CORE (core)**: ms463-extrude-remove-scope s33 and -scope-part-gone s18 merge scope item live "Part 1" / ours "Part 2";
+  ut460-face s28 and ut460-part s31 field 0 state live "ok" / ours "error"; ut460-vertex s33 fields[10] items live 1 / ours 2.
+- [ ] P2 **DEPTH-0157-SKETCH-DRAWING (skasm)**: cd463-fillet-arc-end-probe s41 point x live 25.09 / ours 20.06 (as cd458); cd463-fillet-arc-end-select-drag
+  s32 selection live 0 / ours 1; cp465-paste-constraints s60 point x live -165.99 / ours -156.97; cp465-paste-other-sketch s51 sketch plane live
+  "Front plane" / ours "Top plane"; dr463-balloon-second-pick s20 balloon text live "1" / ours "----" (as DRW454-BALLOON).
+
 ## qa 12-08 00:11: depth run-2234 (qa-depq, 32 takes on green 8d2134dd5: batches 458-459; suites/uipdepq-1204/run-2234): 16/32 scenarios, 1003/1205 states
 
 Take, first differing step, live / ours.
