@@ -32,6 +32,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
+## P0 NEXT (lead 12-08 22:0x, user, agent API): free camera for render_image + view_camera
+
+render_image and view_camera (ops/CLI/MCP) can't set a free camera angle (no iso view from below). Add a free camera to
+both: view direction + up (or Onshape's view matrix as its API takes), matching the app's view rotation; named views
+stay. skasm owns crates/cli core_tools.rs / mcp_instructions.md in the same batch: agree the schema line with skasm
+(roster.md id, agent_status first). e2e (crates/ops/tests/e2e.rs), TICKETS row, land; send the QUEUED sha to the lead.
+
+## LANDING at 22:0x (check land.sh --status once)
+- bbf89c2a98 (worktree psui): empty box keeps the focus; plane-less new sketch dropped when a feature starts; a closed
+  sketch's selected curves open Extrude as a surface; Number cell lists every unit (live 20:16 question answered in
+  REQUESTS 21:21, live/psui/value-units-1208/index.md: Number = every unit of every type + functions; Length only
+  lengths, Angle only angles; no 10-row cap; prefix matches first, then inner word starts (kN, GPa); row 0
+  highlighted; "4 mm" drops the bare m, not modelled). Mac tests green (mac-t4.log); land.sh was running in task
+  bmn4kn06s, which then `git apply`s /root/psui-scratch/asm418-wip.patch (the asm418 edits) back: if the worktree
+  lacks them, apply that patch.
+
 ## RESUME HERE (12-08 21:55, Yekta thread): QUEUED 612d1529 + 25a01d59 + 5ad4063a; replays p3/p4 on vibex9
 
 - Queued (fix forward from the SAME worktree if one fails):
