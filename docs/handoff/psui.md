@@ -32,35 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 10:58, Yekta thread): worktree psui, batch 4 uncommitted on c753e76cc7's parent (batch 3 LANDED c753e76cc7)
+## RESUME HERE (12-08 12:05, Yekta thread): worktree psui; batch 4 QUEUED 36fc10f9 (bc2e9727e1), batch 5 uncommitted
 
-- Batch 3 landed (c753e76cc7). Batch 4 is UNCOMMITTED in worktree psui; full part-studio-ui lib + app-core viewport
-  run t12 on vibex8 -> ~/psui-scratch-t12.log (read with grep -nE "test result|panicked|FAILED"). If green: commit
-  ("psui: v469 replay gaps: ..."), land.sh from worktree psui (it rebases onto main). Batch 4 holds:
-  - tm460 s32: sketch.rs action_btn ignores clicks while the sketch is planeless (Shift+E still works); test
-    dialogs_feel `a_planeless_sketch_ignores_esc_and_its_extrude_button` (passes).
-  - DEPTH-0404-FILLET-FOCUS: GPU test fields_feel `a_drag_across_a_face_keeps_the_fillet_field` (real mouse events;
-    needs RENDERING.set(true); passes, no code change needed).
-  - ap467 x5 (.undo.undo): a feature row clicked with a face appearance open goes into "Faces or features"
-    (appearance_picks = selected faces + selection features + selected_features; mod.rs list click calls
-    appearance_takes_picks); model-core display.rs face_appearances_of: a Faces target's Reference::Feature covers
-    that feature's faces. Test: the_pins_row_clicked_keeps_the_appearance_faces_field (target + Undo on).
-  - vt469 related rows: behaviors.rs variable_users also lights the selected pvar_cell's variable + its users (key
-    ends "-{fid}"); header press (debug "pvar-head-{c}") clears pvar_cell, focus self.focus; toggle_panel clears it;
-    the add-row commit selects the new variable's name cell; a Variable type cell press selects "pvar-kind-{fid}"
-    (focus other, vt469-type-select s13). Test extended: a_variable_cell_selects_then_types_and_tab_commits.
-  - vd469-rename-used-noupdate s19: Update all references click refocuses Name (debug "var-update-refs"); test
-    renaming_a_variable_updates_its_references_unless_unticked clicks it for real.
-  - ma459-fillet-esc-held s10: Fillet arrow grabbable along its shaft from the edge point (viewport
-    manipulator_shaft per handle, set for small arrows); test fillet_arrow_as_std asserts the grab.
-- v469 replay (r120-v469 on vibex8, release @ main before batch 3): 11/30, 809/960. Left after batch 4:
-  cf469-configure-from-dialog s31 (live writes a configured Depth typed in the open dialog into the config table on
-  Enter; ours only on ✓: overlay the dialog's pending value in the panel + ui_state, or write on Enter with Esc
-  revert), cf469-table-edit s54 (config_cell "Medium:" gutter; wait for live's cf469-gutter-probe), der46 s11
-  (derived source picked: preview errors "Select entities from another Part Studio." though params.partStudio is
-  set; parked test /root/psui-scratch/der46-preview-test.rs). vd469 tooltips / VARIABLE_NOT_FOUND are batch 3.
-- Next: rerun r120 v469 after batch 4 lands (vibex8 ~/tmp/psui/r120.sh v469@main via ~/bin/slot); B459/B463
-  ranking (b459x replay); keep vibex8 target <= 20 GB.
+- Batch 4 (bc2e9727e1, queued 36fc10f9): tm460 s32, FILLET-FOCUS, ap467 undo, vt469 related/type-select, vd469
+  rename-noupdate focus, ma459 fillet shaft grab (viewport.rs `manipulator_shaft`: from 4 px behind the edge point;
+  tests sync_manipulator before hit-testing). If it fails: fix forward in worktree psui, land.sh again.
+- Batch 5 (uncommitted in psui, on batch 4): cf469-configure-from-dialog s31: `shown_configuration` (config_panel.rs)
+  = the stored configuration with the open dialog's committed values in the active row (store_edit on a copy); the
+  Configuration panel and ui_script's variables.configuration read it. Test
+  enter_in_a_configured_field_writes_the_table_before_ok (green). Also in the tree: the der46 test
+  a_derived_source_picked_in_the_panel_previews_before_the_check (sketch_ui_tests.rs, with a debug `dbg` print;
+  run t15 -> ~/psui-scratch-t15.log). Fix der46 (importing.rs: empty partStudio at preview), drop the dbg, then
+  run the part-studio-ui lib and land batch 5.
+- Replay r121 (vibex8, release of batch 4+5 tree): v469@main + b459x@main -> ~/psui-scratch-r121.log
+  (r120-v469/, r120-b459x/ score.log). Run as: rb.sh bash /home/ngyekta/tmp/psui/r120.sh <list>@main (absolute
+  path: rb.sh quotes args, ~ and $HOME break).
+- Ranking (b459x 04:49, before batches 3/4: 39/53): psui's left = tm460-regen-spinner s32 only (live's focus drifts
+  to an osc-svg-icon 300 ms after Tab; likely a capture artefact). Not psui: ut460-face/part/vertex/b-direction and
+  ms463 x2 (core, 1a7597f866 + qa rerun), cd458/cd463 (skasm), dr463 (drawing), asm371 (asm).
+- cf469-table-edit s54: waits for live's cf469-gutter-probe (unit live-b470-gp; live messages the result).
+- vibex8 target trimmed to 18 GB (debug/incremental removed 12:0x); keep <= 20 GB.
+
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
 
 1. Esc with the mouse button still held on Extrude's/Fillet's arrow cancels the whole dialog at once.
