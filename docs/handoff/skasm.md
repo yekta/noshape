@@ -1,12 +1,23 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-08 14:00 UTC. Read docs/DECISIONS.md
+Updated 2026-12-08 14:35 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
+- 12-08 14:35 ADDENDUM (read first, then the 14:00 block):
+  UNLANDED in skasm-b454 (on top of queued bbbc4849): 7a848acb8d "ui-script double clicks press in an update each" (crates/app
+  ui_script.rs press(); psui owns the file: tell lead/psui when landing) + psui test
+  a_double_click_on_a_fillet_arc_leaves_nothing_selected_with_real_events (arc + tangent point, Show constraints on).
+  Cause of SKETCH-FILLET-DIMS s42/s43: the runner sent both presses of a dblclick in ONE update; the first press took
+  the shared-point glyph's press, the second fell to the point under it (selected 1; live 0). Replay sf468b
+  (blqlbdpev, log /root/tmp/skasm/sf468b.log) checks it; if it matches: land.sh from skasm-b454 (folds bbbc4849).
+  b1200 (fresh-ish build): of468-offset-face/-typed/-drag s14 live shows measure Area 1200 mm2 for the picked face, ours
+  null; of468-preselect-face-offset s16 selection live 0 / ours 1; ta466 still arc and dr463 still "----" (both pass in
+  GPUI tests: suspect the runner's event batching like the dblclick; probe the app next); cp465 s60 as before.
+  Still queued on vibex8: ue470 (in bu0ekpdwi after b1200), b1040b (buu4y6bcg), sf468b.
 - 12-08 14:00 RESUME HERE (newest; replaces the 13:10 block).
   LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES (qa VERIFIED); 00761a3ac5.
   QUEUED bbbc4849 from skasm-b454 (folds 135c5c5f/0c665272), 4 commits: own-face pick, Offset reads face, plane
