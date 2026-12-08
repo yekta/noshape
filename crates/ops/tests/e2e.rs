@@ -1682,6 +1682,126 @@ fn views_and_split_take_planes_and_sketches_by_name() {
     assert!(e.message.contains("`Sketch 1`"), "{e:?}");
 }
 
+/// Live split-names-1208: a block cut apart lists its pieces by the first of its sides, going round its profile from
+/// the rectangle's bottom edge (bottom, right, top, left), that one piece alone keeps: the +x piece is Part 1 whichever
+/// slot cuts it across, the origin's next, a middle piece last; the -y piece first for a slot along x; the same for a
+/// Split by a plane.
+#[test]
+fn a_block_cut_apart_lists_its_pieces_as_live() {
+    let sketch = |ctx: &mut Ctx, plane: &str| call(ctx, "sketch_create", json!({ "plane": plane }))["sketch"].as_str().unwrap().to_string();
+    let regions = |ctx: &mut Ctx, sk: &str, area: f64| -> Vec<Value> {
+        let all = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().clone();
+        all.iter().filter(|r| (num(&r["area"]) - area).abs() < 1e-3).map(|r| r["id"].clone()).collect()
+    };
+    // Each case: slots as rectangles on Top (none: Split by Right offset 30), and the pieces' top centres in live's order.
+    type Case<'a> = (&'a [[[f64; 2]; 2]], &'a [[f64; 2]]);
+    let cases: [Case; 5] = [
+        (&[[[30.0, -10.0], [34.0, 50.0]]], &[[67.0, 20.0], [15.0, 20.0]]),
+        (&[[[70.0, -10.0], [74.0, 50.0]]], &[[87.0, 20.0], [35.0, 20.0]]),
+        (&[[[20.0, -10.0], [24.0, 50.0]], [[60.0, -10.0], [64.0, 50.0]]], &[[82.0, 20.0], [10.0, 20.0], [42.0, 20.0]]),
+        (&[[[-10.0, 15.0], [110.0, 19.0]]], &[[50.0, 7.5], [50.0, 29.5]]),
+        (&[], &[[65.0, 20.0], [15.0, 20.0]]),
+    ];
+    for rust in [true, false] {
+        for (n, (slots, want)) in cases.iter().enumerate() {
+            noshape_kernel::set_rust_boolean(Some(rust));
+            let mut ctx = Ctx::new();
+            let path = scratch(&format!("block-cut-apart-{rust}-{n}.noshape"));
+            call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+            let sk = sketch(&mut ctx, "plane:top");
+            call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0.0, 0.0], [100.0, 40.0]] }));
+            let r = regions(&mut ctx, &sk, 4000.0);
+            call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": r, "depth": "20 mm" } }));
+            let r = if slots.is_empty() {
+                let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+                let plane = format!("fplane:{}", call(&mut ctx, "feature_add", json!({ "type": "cPlane", "params": { "entities": ["plane:right"], "cplaneType": "OFFSET", "offset": "30 mm" } }))["feature"].as_str().unwrap());
+                call(&mut ctx, "feature_add", json!({ "type": "splitPart", "params": { "splitType": "PART", "targets": [part], "tool": [plane] } }))
+            } else {
+                let sk = sketch(&mut ctx, "plane:top");
+                for s in slots.iter() {
+                    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": s }));
+                }
+                let area = ((slots[0][1][0] - slots[0][0][0]) * (slots[0][1][1] - slots[0][0][1])).abs();
+                let r = regions(&mut ctx, &sk, area);
+                call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": r, "operationType": "REMOVE", "endBound": "THROUGH_ALL", "symmetric": true } }))
+            };
+            noshape_kernel::set_rust_boolean(None);
+            assert_eq!(r["feature_status"]["status"], "Ok", "rust {rust} case {n}: {r}");
+            let parts: Vec<(String, String)> = call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().iter().map(|p| (p["id"].as_str().unwrap().to_string(), p["name"].as_str().unwrap().to_string())).collect();
+            let got: Vec<String> = want
+                .iter()
+                .map(|c| {
+                    let f = call(&mut ctx, "query_entities", json!({ "kind": "faces", "surface": "plane", "near": [c[0], c[1], 20.0], "limit": 1 }));
+                    let id = f["faces"][0]["part"].as_str().unwrap().to_string();
+                    parts.iter().find(|p| p.0 == id).unwrap().1.clone()
+                })
+                .collect();
+            let names: Vec<String> = (1..=want.len()).map(|i| format!("Part {i}")).collect();
+            assert_eq!(got, names, "rust {rust} case {n}: pieces at {want:?}");
+        }
+    }
+}
+
+/// Live lists parts by id and a part cut apart gets new ids, so its pieces follow the parts the cut left alone; a part
+/// cut but not apart keeps its place; a name the user gave passes to every piece, default names follow the list (live
+/// split-names-2-1208 (D), split-names-3-1208 (E), (F)).
+#[test]
+fn a_part_cut_apart_follows_the_parts_left_alone_as_live() {
+    let sketch = |ctx: &mut Ctx, plane: &str| call(ctx, "sketch_create", json!({ "plane": plane }))["sketch"].as_str().unwrap().to_string();
+    let block = |ctx: &mut Ctx, a: [f64; 2], b: [f64; 2]| {
+        let sk = sketch(ctx, "plane:top");
+        call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [a, b] }));
+        let r = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+        call(ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "operationType": "NEW", "depth": "20 mm" } }));
+    };
+    let cut = |ctx: &mut Ctx, tool: &str, points: Value| {
+        let sk = sketch(ctx, "plane:top");
+        call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": tool, "points": points }));
+        let r = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+        let x = call(ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "operationType": "REMOVE", "endBound": "THROUGH_ALL", "symmetric": true } }));
+        assert_eq!(x["feature_status"]["status"], "Ok", "{x}");
+    };
+    // The parts' names in list order, each found by a point on its top face.
+    let listed = |ctx: &mut Ctx, at: &[[f64; 2]]| -> Vec<String> {
+        let parts: Vec<(String, String)> = call(ctx, "query_parts", json!({}))["parts"].as_array().unwrap().iter().map(|p| (p["id"].as_str().unwrap().to_string(), p["name"].as_str().unwrap().to_string())).collect();
+        assert_eq!(parts.len(), at.len(), "{parts:?}");
+        at.iter()
+            .enumerate()
+            .map(|(i, c)| {
+                let f = call(ctx, "query_entities", json!({ "kind": "faces", "surface": "plane", "near": [c[0], c[1], 20.0], "limit": 1 }));
+                assert_eq!(f["faces"][0]["part"].as_str().unwrap(), parts[i].0, "listed {i} at {c:?}: {parts:?}");
+                parts[i].1.clone()
+            })
+            .collect()
+    };
+    for rust in [true, false] {
+        noshape_kernel::set_rust_boolean(Some(rust));
+        // (D) A split of a split: the piece the second slot leaves alone comes first.
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": scratch(&format!("cut-apart-d-{rust}.noshape")).to_str().unwrap() }));
+        block(&mut ctx, [0.0, 0.0], [100.0, 40.0]);
+        cut(&mut ctx, "corner_rectangle", json!([[30.0, -10.0], [34.0, 50.0]]));
+        cut(&mut ctx, "corner_rectangle", json!([[60.0, -10.0], [64.0, 50.0]]));
+        assert_eq!(listed(&mut ctx, &[[15.0, 20.0], [82.0, 20.0], [47.0, 20.0]]), ["Part 1", "Part 2", "Part 3"], "(D) rust {rust}");
+        // (E) A renamed part cut apart: both pieces keep its name, after the block left alone.
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": scratch(&format!("cut-apart-e-{rust}.noshape")).to_str().unwrap() }));
+        block(&mut ctx, [0.0, 0.0], [100.0, 40.0]);
+        block(&mut ctx, [0.0, 60.0], [40.0, 100.0]);
+        call(&mut ctx, "part_rename", json!({ "part": "Part 1", "name": "Bracket" }));
+        cut(&mut ctx, "corner_rectangle", json!([[30.0, -10.0], [34.0, 50.0]]));
+        assert_eq!(listed(&mut ctx, &[[20.0, 80.0], [67.0, 20.0], [15.0, 20.0]]), ["Part 1", "Bracket", "Bracket"], "(E) rust {rust}");
+        // (F) A hole: the part keeps its place and name.
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": scratch(&format!("cut-apart-f-{rust}.noshape")).to_str().unwrap() }));
+        block(&mut ctx, [0.0, 0.0], [100.0, 40.0]);
+        block(&mut ctx, [0.0, 60.0], [40.0, 100.0]);
+        cut(&mut ctx, "circle", json!([[50.0, 20.0], [55.0, 20.0]]));
+        assert_eq!(listed(&mut ctx, &[[10.0, 20.0], [20.0, 80.0]]), ["Part 1", "Part 2"], "(F) rust {rust}");
+    }
+    noshape_kernel::set_rust_boolean(None);
+}
+
 /// A block 80 x 40 x 20 with a Ø10 through hole at its center.
 fn block_with_hole(ctx: &mut Ctx, file: &str) {
     let sk = new_sketch(ctx, file, "plane:top");

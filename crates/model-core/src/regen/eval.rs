@@ -1541,10 +1541,17 @@ impl<'a> EvalCtx<'a> {
                     pieces = kept;
                 }
             }
+            if pieces.len() > 1 {
+                let order = crate::regen::features::split::first_kept_face_order(self, &target, &pieces);
+                let mut slots: Vec<Option<NamedShape>> = pieces.into_iter().map(Some).collect();
+                pieces = order.into_iter().filter_map(|k| slots[k].take()).collect();
+            }
             if perf {
                 log::info!(target: "perf", "boolean_into {:?} × {} tools: kernel {:.1} ms, naming + unify {:.1} ms, split {:.1} ms", op, near.len(), t_bool.as_secs_f64() * 1e3, (t_named - t_bool).as_secs_f64() * 1e3, (t0.elapsed() - t_named).as_secs_f64() * 1e3);
             }
             let t_split = t0.elapsed();
+            let own_name = self.ctx.own_names.contains(&target.id);
+            let default_name = ["Part ", "Surface ", "Curve "].into_iter().any(|x| target.name.strip_prefix(x).is_some_and(|r| !r.is_empty() && r.bytes().all(|c| c.is_ascii_digit())));
             let mut bodies = Vec::new();
             for (j, p) in pieces.into_iter().enumerate() {
                 if p.shape.count(ShapeType::Face) == 0 {
@@ -1553,8 +1560,19 @@ impl<'a> EvalCtx<'a> {
                 let (id, name, color) = if j == 0 {
                     (target.id.clone(), target.name.clone(), target.color)
                 } else {
-                    let name = self.ctx.alloc_part_name(target.kind);
-                    (BodyId { feature: self.feature, index: 10_000 + (ti as u32) * 64 + j as u32 }, name, target.color)
+                    // A name the user gave passes to every piece (a rename too, through `part_source`); default names
+                    // are numbered by the list (live split-names-3-1208).
+                    let id = BodyId { feature: self.feature, index: 10_000 + (ti as u32) * 64 + j as u32 };
+                    self.ctx.part_source.insert(id.clone(), (target.id.clone(), true));
+                    let name = if own_name {
+                        self.ctx.own_names.insert(id.clone());
+                        target.name.clone()
+                    } else if default_name {
+                        self.ctx.alloc_part_name(target.kind)
+                    } else {
+                        target.name.clone()
+                    };
+                    (id, name, target.color)
                 };
                 bodies.push(Arc::new(Body::named(id, name, target.kind, p.shape, p.names, color, self.feature)));
             }
@@ -1583,13 +1601,22 @@ impl<'a> EvalCtx<'a> {
                 }
             }
         }
-        // Replace targets (descending index order keeps indices valid).
+        // Replace targets (descending index order keeps indices valid). A part cut apart goes to the end of the list,
+        // its pieces in this feature's order: live lists parts by id, and every piece is new (split-names-2-1208).
         new_bodies.sort_by_key(|b| std::cmp::Reverse(b.0));
+        let mut apart = Vec::new();
         for (ti, bodies) in new_bodies {
             self.ctx.bodies.remove(ti);
+            if bodies.len() > 1 {
+                apart.push(bodies);
+                continue;
+            }
             for (k2, b) in bodies.into_iter().enumerate() {
                 self.ctx.bodies.insert(ti + k2, b);
             }
+        }
+        for b in apart.into_iter().rev().flatten() {
+            self.ctx.bodies.push(b);
         }
         Ok(())
     }

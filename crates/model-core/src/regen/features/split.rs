@@ -278,6 +278,48 @@ fn sheet_start_first(target: &Body, pieces: &[(f64, DVec3, NamedShape)], order: 
     order
 }
 
+/// The pieces of `target`, in live's order: the piece keeping the part's first face (in creation order, a single
+/// Extrude's sides round its profile) that not every piece keeps first; one keeping none after, in the kernel's order. A
+/// block's slot, wherever it is, leaves the piece with its +x end Part 1, the origin's Part 2, a middle piece last (live
+/// split-names-1208).
+pub(crate) fn first_kept_face_order(ev: &EvalCtx, target: &Body, pieces: &[NamedShape]) -> Vec<usize> {
+    let mut idx: Vec<usize> = (0..pieces.len()).collect();
+    let Some(order) = face_creation_order(ev, &target.faces).map(|o| sides_round_the_profile(target, o)) else { return idx };
+    let faces = &target.faces;
+    let holds = |p: &NamedShape, i: usize| p.names.faces.iter().any(|f| f.descends_from(&faces[i]));
+    let keys: Vec<usize> = pieces.iter().map(|p| order.iter().position(|&i| holds(p, i) && !pieces.iter().all(|o| holds(o, i))).unwrap_or(usize::MAX)).collect();
+    idx.sort_by_key(|&j| keys[j]);
+    idx
+}
+
+/// A single Extrude's face order (first side, start cap, end cap, other sides) with the other sides going round the
+/// profile loop counter-clockwise about the extrude direction from the first side, as live lists them (a corner
+/// rectangle's sides bottom, right, top, left; split-names-1208), not in the sketch's entity order. Others as given.
+fn sides_round_the_profile(target: &Body, order: Vec<usize>) -> Vec<usize> {
+    let faces = target.shape.faces();
+    if order.len() < 5 || faces.len() != order.len() || crate::naming::extrude_face_order(&target.faces).is_none() {
+        return order;
+    }
+    let (first, end_cap) = (order[0], order[2]);
+    let at = |i: usize| faces[i].centroid().ok().and_then(|c| faces[i].normal_at_point(c).ok().map(|n| (c, n)));
+    let (Some((_, up)), Some((c0, out0))) = (at(end_cap), at(first)) else { return order };
+    let ccw = up.cross(out0);
+    let edges: Vec<Vec<k::Shape>> = faces.iter().map(|f| f.edges()).collect();
+    let touch = |a: usize, b: usize| edges[a].iter().any(|e| edges[b].iter().any(|g| g.is_same(e)));
+    let sides: Vec<usize> = order[3..].to_vec();
+    let along = |i: usize| faces[i].centroid().map(|c| (c - c0).dot(ccw)).unwrap_or(f64::MIN);
+    let mut walked = vec![first];
+    let mut cur = sides.iter().copied().filter(|&s| touch(first, s)).max_by(|&a, &b| along(a).total_cmp(&along(b)));
+    while let Some(c) = cur {
+        walked.push(c);
+        cur = sides.iter().copied().find(|&s| !walked.contains(&s) && touch(c, s));
+    }
+    let mut out = vec![first, order[1], end_cap];
+    out.extend(walked[1..].iter().copied());
+    out.extend(sides.iter().copied().filter(|s| !walked.contains(s)));
+    out
+}
+
 /// A body's faces in creation order: by the feature that made each (its place in the list), then in that Extrude's own
 /// order. `None` when no face's maker is known.
 fn face_creation_order(ev: &EvalCtx, faces: &[Name]) -> Option<Vec<usize>> {
@@ -453,7 +495,7 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
         for (j, &k) in ids.iter().filter(|&&k| kept_side(&pieces[k])).enumerate() {
             id_of[k] = j;
         }
-        let names = match face_creation_order(ev, &target.faces) {
+        let names = match face_creation_order(ev, &target.faces).map(|o| sides_round_the_profile(&target, o)) {
             Some(order) => by_keys(first_held(&pieces, &order)),
             None => (0..pieces.len()).collect(),
         };
