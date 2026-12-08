@@ -1,7 +1,8 @@
 //! T2: a seeded sweep of everyday Part Studio models shaped like a user's (or an agent's) work: sketches on part
 //! faces and offset planes, extrudes that add, remove, intersect or make new parts (with a merge scope or without,
 //! blind, up to next, up to a face, through all), part patterns, mirrors and moves with Booleans between them,
-//! fillets and chamfers after, in millimetres, inches and odd arithmetic. Faces, edges and parts are picked as a user
+//! fillets and chamfers after (on a cut's edges too), shells, patterns of a cut and splits by a sketch's face, in
+//! millimetres, inches and odd arithmetic. Faces, edges and parts are picked as a user
 //! clicks them (the one nearest a random point), never by a list's order. Each seed's model is the same on every run;
 //! one JSON line per seed (each step's status, part count and volumes, the parts' validity at the end) goes to
 //! NOSHAPE_SWEEP_OUT, so a run with noshape's own Boolean and one with OCCT's (NOSHAPE_BOOL_RUST=0) compare
@@ -81,12 +82,15 @@ struct Model<'a> {
     steps: Vec<Value>,
     /// Where the entities picked for the next step are (their ids differ between the runs, their geometry must not).
     picks: Vec<String>,
+    /// The last Remove that cut: what users fillet, shell, pattern and split next.
+    last_cut: Option<String>,
 }
 
 impl Model<'_> {
     /// Adds a feature and records its status with the parts after it.
-    fn feature(&mut self, what: &str, ty: &str, params: Value) {
+    fn feature(&mut self, what: &str, ty: &str, params: Value) -> Option<String> {
         let r = try_call(self.ctx, "feature_add", json!({ "type": ty, "params": params }));
+        let made = r.as_ref().ok().filter(|v| v["feature_status"]["status"] == "Ok").and_then(|v| v["feature"].as_str()).map(str::to_string);
         let status = match &r {
             Ok(v) => {
                 let s = &v["feature_status"];
@@ -104,6 +108,7 @@ impl Model<'_> {
         let topology: Vec<String> = ps.iter().map(|p| format!("{}/{}/{}", p["faces"], p["edges"], p["vertices"])).collect();
         let centroids: Vec<Vec<f64>> = ps.iter().map(|p| (0..3).map(|i| (num(&p["centroid"][i]) * 100.0).round() / 100.0).collect()).collect();
         self.steps.push(json!({ "step": what, "type": ty, "params": params, "status": status, "parts": ps.len(), "volumes": vols, "centroids": centroids, "picks": std::mem::take(&mut self.picks), "names": names, "topology": topology, "decline": decline }));
+        made
     }
 
     fn part_ids(&mut self) -> Vec<Value> {
@@ -226,7 +231,12 @@ impl Model<'_> {
                 p["defaultScope"] = json!(true);
             }
         }
-        self.feature(what, "extrude", p);
+        let cut = op == "REMOVE";
+        if let Some(f) = self.feature(what, "extrude", p)
+            && cut
+        {
+            self.last_cut = Some(f);
+        }
     }
 
     /// A sketch on one of the parts' planar faces, a shape about its centroid (off it sometimes), extruded.
@@ -309,14 +319,95 @@ impl Model<'_> {
         self.feature("boolean", "booleanBodies", p);
     }
 
+    /// Shell: one or two clicked faces of a part removed (sometimes a face of the last cut), or the part hollowed.
+    fn shell(&mut self) {
+        let Some(part) = self.nearest_part() else { return };
+        let span = parts(self.ctx, false).iter().find(|p| p["id"] == part).map_or(10.0, |p| num(&p["volume"]).cbrt());
+        let k = 0.02 + 0.1 * self.rng.unit();
+        let t = length(&mut self.rng, (span * k).max(0.3));
+        let mut p = json!({ "thickness": t });
+        if self.rng.chance(0.2) {
+            p["isHollow"] = json!(true);
+            p["parts"] = json!([part]);
+        } else {
+            let mut q = json!({ "kind": "faces", "part": part });
+            if let Some(c) = self.last_cut.clone().filter(|_| self.rng.chance(0.5)) {
+                q["created_by"] = json!(c);
+            }
+            let mut faces: Vec<Value> = Vec::new();
+            for _ in 0..1 + self.rng.below(2) {
+                if let Some(f) = self.nearest(q.clone(), "faces")
+                    && !faces.contains(&f["id"])
+                {
+                    faces.push(f["id"].clone());
+                }
+            }
+            if faces.is_empty() {
+                return;
+            }
+            p["entities"] = json!(faces);
+        }
+        if self.rng.chance(0.3) {
+            p["oppositeDirection"] = json!(true);
+        }
+        self.feature("shell", "shell", p);
+    }
+
+    /// A feature pattern (linear, or a mirror across a default plane or a clicked face) of the last cut.
+    fn pattern_cut(&mut self) {
+        let Some(cut) = self.last_cut.clone() else { return };
+        let span = parts(self.ctx, false).iter().map(|p| num(&p["volume"]).cbrt()).fold(10.0, f64::max);
+        let dir = self.rng.pick(&["plane:right", "plane:front", "plane:top"]).to_string();
+        if self.rng.chance(0.7) {
+            // (Spaced within the part, as users pattern holes along it: wider, 3 of 4 instances fell off it.)
+            let d = span * (0.05 + 0.25 * self.rng.unit());
+            let p = json!({ "patternType": "FEATURE", "instanceFunction": [format!("feature:{cut}")], "directionOne": [dir], "distance": length(&mut self.rng, d), "instanceCount": 2 + self.rng.below(2) });
+            self.feature("pattern cut", "linearPattern", p);
+        } else {
+            let face = if self.rng.chance(0.5) { None } else { self.nearest(json!({ "kind": "faces", "surface": "plane" }), "faces") };
+            let plane = face.map_or(json!(dir), |f| f["id"].clone());
+            self.feature("mirror cut", "mirror", json!({ "patternType": "FEATURE", "instanceFunction": [format!("feature:{cut}")], "mirrorPlane": [plane] }));
+        }
+    }
+
+    /// Split a clicked part by a sketch's face drawn on an offset plane through the parts.
+    fn split(&mut self) {
+        let Some(part) = self.nearest_part() else { return };
+        let base = self.rng.pick(&["plane:top", "plane:front", "plane:right"]).to_string();
+        let c = self.click();
+        // (The plane's offset and the shape's centre in its sketch: the click's, as Front looks along +y.)
+        let (at, on) = match base.as_str() { "plane:top" => (c[2], [c[0], c[1]]), "plane:front" => (-c[1], [c[0], c[2]]), _ => (c[0], [c[1], c[2]]) };
+        let span = parts(self.ctx, false).iter().map(|p| num(&p["volume"]).cbrt()).fold(20.0, f64::max);
+        let mut p = json!({ "entities": [base], "cplaneType": "OFFSET", "offset": length(&mut self.rng, at.abs().max(0.5)) });
+        if at < 0.0 {
+            p["oppositeDirection"] = json!(true);
+        }
+        let Ok(r) = try_call(self.ctx, "feature_add", json!({ "type": "cPlane", "params": p })) else { return };
+        let plane = r["name"].clone();
+        let across = span * (0.5 + 1.5 * self.rng.unit());
+        let Some(region) = self.profile(plane, on, across) else { return };
+        let mut p = json!({ "splitType": "PART", "targets": [part], "tool": [region] });
+        if self.rng.chance(0.3) {
+            p["useTrimmed"] = json!(true);
+        }
+        if self.rng.chance(0.2) {
+            p["keepBothSides"] = json!(false);
+        }
+        self.feature("split", "splitPart", p);
+    }
+
     fn fillet_chamfer(&mut self) {
         let Some(part) = self.nearest_part() else { return };
         // (Up to four clicks near edges of the part; the size from the shortest picked, as a user sizes to the edges.)
         let n = 1 + self.rng.below(4);
         let mut picked: Vec<Value> = Vec::new();
         let mut shortest = f64::INFINITY;
+        let mut q = json!({ "kind": "edges", "part": part });
+        if let Some(c) = self.last_cut.clone().filter(|_| self.rng.chance(0.6)) {
+            q["created_by"] = json!(c);
+        }
         for _ in 0..n {
-            let Some(e) = self.nearest(json!({ "kind": "edges", "part": part }), "edges") else { continue };
+            let Some(e) = self.nearest(q.clone(), "edges") else { continue };
             if !picked.contains(&e["id"]) {
                 picked.push(e["id"].clone());
                 shortest = shortest.min(num(&e["length"]));
@@ -343,7 +434,7 @@ fn one(seed: u64, dir: &std::path::Path) -> Value {
     if let Err(e) = try_call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() })) {
         return json!({ "seed": seed, "error": e.message });
     }
-    let mut m = Model { ctx: &mut ctx, rng: Rng(seed.wrapping_mul(0x2545_f491_4f6c_dd1d) ^ 0x5eed), steps: Vec::new(), picks: Vec::new() };
+    let mut m = Model { ctx: &mut ctx, rng: Rng(seed.wrapping_mul(0x2545_f491_4f6c_dd1d) ^ 0x5eed), steps: Vec::new(), picks: Vec::new(), last_cut: None };
     // The base block (or disc) on a default plane.
     let base = m.rng.pick(&["plane:top", "plane:front", "plane:right"]).to_string();
     let size = 20.0 + 60.0 * m.rng.unit();
@@ -354,12 +445,15 @@ fn one(seed: u64, dir: &std::path::Path) -> Value {
     }
     let steps = 3 + m.rng.below(6);
     for _ in 0..steps {
-        match m.rng.below(10) {
+        match m.rng.below(14) {
             0..=3 => m.on_face(),
             4 | 5 => m.on_offset_plane(),
             6 => m.pattern_mirror_move(),
             7 => m.boolean(),
-            _ => m.fillet_chamfer(),
+            8..=10 => m.fillet_chamfer(),
+            11 => m.shell(),
+            12 => m.pattern_cut(),
+            _ => m.split(),
         }
     }
     let end: Vec<Value> = parts(m.ctx, true).iter().map(|p| json!({ "volume": (num(&p["volume"]) * 1000.0).round() / 1000.0, "valid": p["valid"] })).collect();
