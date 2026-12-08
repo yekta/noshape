@@ -1,44 +1,51 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-08 06:58 UTC. Read docs/DECISIONS.md
+Updated 2026-12-08 10:28 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 08:58 RESUME HERE (newest; replaces the 06:58 block).
-  QUEUED 98115089 (from worktree skasm-mac, branch agent/skasm-arc-menu, commit b28c32f91f): a centre point arc's end
-  on the Origin is COINCIDENT (sl468-arc-center-2 s18; DEPTH-0625-ARC-CENTRE-ORIGIN); with Dimension on, the sketch's
-  own plane has no "Hide <plane>" row (hd468-line-rclick; DEPTH-0625-LINE-RCLICK-PLANES; the Line tool keeps it,
-  hover_matrix the_sketchs_own_plane_right_clicked_gives_its_menu). Mac: psui lib 1040 ok + those 2 ok, scene lib 391 ok.
-  0c3463e3 (3pt arc level end, B466) was checking at 07:15: the lead reports. Tell qa when both land.
-  IN skasm-b454 (branch agent/skasm-probe; HEAD = the queued commit's pre-rebase copy), UNCOMMITTED:
-  DEPTH-0625-OFFSET-FACE-PICK fix. Live picks the face of a sketch on it as the Sketch's FACE (its imprinted piece,
-  Area 1200); ours left imprinted pieces out of picking while editing (scene builder.rs bd7aba691e). Now: builder.rs
-  picks them (pick-only mesh, not filled); sketch.rs imprinted_face() maps a picked/selected imprinted piece to the
-  sketchPlane face for Use (used_source, use_preselection) and the Offset click. New test
-  a_click_inside_the_own_face_selects_it_and_use_takes_its_edges. Tests running on vibex8 (log
-  /root/tmp/skasm/ownface.log, script /root/tmp/skasm/x8-ownface.sh: psui own_face/use_inside + scene lib). Next:
-  if green, commit (after rebasing skasm-b454 on main: its HEAD commit is already queued from skasm-mac, drop it),
-  replay of468 x6 (uipr3.sh, names /root/tmp/skasm/of468-names.txt), full psui lib on the Mac (skasm-mac,
-  NOSHAPE_RB_HOST=ymini2, script /root/tmp/skasm/mac-psui-res.sh), land. of468-preselect-face-offset (select, then o)
-  may need Offset's preselection to take imprinted_selection_face too.
-  qa DEPTH-0625 rows: ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES queued (above); OFFSET-FACE-PICK in progress (above);
-  SKETCH-FILLET-DIMS open: ours keeps 1 selected after a double-click at (25,20) / (28.63,18.6) next to the fillet's
-  R5 label (live: 0, nothing picked there: the label blocks picks, sf468-second-radius-3); suspect our first click
-  takes the R label or the arc and the second (click_count 2) doesn't toggle (sketch.rs ~1725 label press, ~1904).
-  sf468-fillet-then-dims s44 (live added no bottom-line dimension) looks like a live miss: retake requested.
-  REPLAY all0745 (vibex8 ~/tmp/skasm/uip-all0745, 24 takes): 7/24. hd468-line-rclick match; sl468 next diff s38
-  (slot geometry[1] points); B466 diffs left: sp466 spline tip derivatives (point-add/delete/delete-4: tip handles =
-  end + derivative/6, the B466 NEXT item), sp466-handle-shorten message ("Some of the geometry intersects itself or is
-  degenerate." vs ours "Sketch could not be solved."), ta466-line-dragback s17 (live back to Line, ours Tangent arc),
-  tx466-font-width (live default font Roboto, ours Open Sans), tx466-rightclick-edit (menu row 11), el466 major-end
-  drags (live fits a^2 = x^2 + ~6 y^2, rim/minor = ellipse through the drop; capture requested).
-  LIVE REQUESTS filed 07:22 (REQUESTS.md "skasm 12-08 07:22"): cparc end on the Origin off the circle, ellipse
-  major-end drags, sf468-fillet-then-dims retake.
+- 12-08 10:28 RESUME HERE (newest; replaces the 08:58 block).
+  LANDED (main): e572558331 3pt arc level end (B466 ar466); bb29959d35 us201 mirror (qa verified 934aa09551).
+  CHECKING 98115089 (worktree skasm-mac, commit b28c32f91f; batch since 09:28): centre point arc end on the Origin is
+  COINCIDENT (ARC-CENTRE-ORIGIN) + no "Hide <own plane>" row with Dimension on (LINE-RCLICK-PLANES). Mac psui 1040 ok.
+  Tell qa when it lands. No Mac run is in flight (Mac slot free).
+  IN skasm-b454 (branch agent/skasm-probe; HEAD b28c32f91f = the queued commit, DROP it when rebasing), UNCOMMITTED:
+  1. OFFSET-FACE-PICK (P1): scene builder.rs picks the own face's imprinted pieces while editing (pick-only mesh);
+     sketch.rs sketch_region_pick_at no longer skips imprinted regions (the smallest region wins, own profiles first);
+     imprinted_face()/imprinted_selection_face() map the piece to the sketchPlane face for Use (used_source,
+     use_preselection) and the Offset click. Test a_click_inside_the_own_face_selects_it_and_use_takes_its_edges +
+     use_inside/quick_use own-face tests PASS on vibex8.
+  2. cp465-paste-constraints s60 (my a2c941ce37 was wrong: ours -225.54, live -165.99): live pastes where the
+     pointer's straight way to the list left the graphics (live (963,642)->(89,183) crosses the graphics edge at
+     (379.8,336) = exactly live's paste). viewport.rs: new last_inside + pointer_last_inside(); paste_sketch_entities
+     clips the last-inside -> pointer segment at the viewport rect. Test renamed
+     a_paste_with_the_pointer_over_the_feature_list_lands_at_the_graphics_edge (real moves inside then to the list).
+  3. ui_script.rs: (a) a plane target under a dialog whose list row holds live's `at` clicks that row
+     (cp465-paste-other-sketch s51: live clicked Front's row at (89,235); ours picked Top); (b) a hover on the
+     sketch point the pointer rests on no longer comes from 40 px above (ta466-line-dragback s17: that left the Line
+     chain end and toggled tangent mode; live's one move never left).
+  RUNNING (bg, vibex8): x8-ownface.sh (psui lands_at_the_graphics_edge own_face paste) -> /root/tmp/skasm/ownface.log,
+  then replay b0908 (uipr3.sh, names /root/tmp/skasm/b0908-names.txt: of468 x6, cp465 x2, dr463-balloon-second-pick,
+  dr454-hole-table(-types), sf468-label-dblclick/-fillet-status/-fillet-then-dims, ta466-line-dragback) ->
+  /root/tmp/skasm/b0908.log (states vibex8 ~/tmp/skasm/uip-b0908). If the run died, rerun both the same way.
+  NEXT: read the results; fix; commit as one skasm commit (rebase on main first); psui lib on the Mac (skasm-mac,
+  NOSHAPE_RB_HOST=ymini2, mac-psui-res.sh: the GPU-lock tests hang on vibex8, never run the full lib there); land.
+  OPEN from qa rerun fd3d9b7063 (green 94cf228f): dr463-balloon-second-pick s20 live "1" / ours "----" (need our
+  state from b0908: "----" = body not in a BOM row, drawing build.rs callout_text); dr454-hole-table s6 is a live
+  state-reader error (page.evaluate got HTML): tell qa; live's panel closes by itself after the Origin pick
+  (-types s8, s11): capture requested (REQUESTS.md "skasm 12-08 09:44"), no change until it comes.
+  SKETCH-FILLET-DIMS (P1): sf468-label-dblclick s43 double-click at (28.63,18.6), ON the fillet arc at 45 deg:
+  live selection 0, focus none; ours 1: read b0908 states (label or arc hit; does the 2nd click toggle?).
+  sf468-fillet-then-dims s44 looks like a live miss: retake requested 07:22.
+  of468-preselect-face-offset: live clears the preselected face on o and makes nothing.
+  B466 diffs left: sp466 spline tip derivatives (tip handles = end + derivative/6), sp466-handle-shorten message
+  (live "Some of the geometry intersects itself or is degenerate."), tx466 font (Roboto) / rightclick menu row 11,
+  el466 major-end drags (capture requested 07:22), sl468 s38 slot geometry[1].
+  NEXT after the rows: B466 diffs, then B455/B458 leftovers, ASM-453.
   Hung replay note: an orphaned run.py (ppid 1, defunct noshape child) hangs forever: kill by its exact pid.
-  NEXT after the rows: B466 diffs above, then B455/B458 leftovers, ASM-453.
   Scripts /root/skasm-scratch/bin: uipr3.sh replay (rb.sh bash -c "$(cat uipr3.sh)" _ <out> <scenarios dir> <names>),
   give rb.sh runs run_in_background with timeout 7200000 (the 30 min default kills slot waits). touch -c changed files.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
