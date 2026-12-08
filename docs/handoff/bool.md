@@ -4,19 +4,18 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UTC.
 
-## RESUME HERE (12-08 21:43 UTC)
-- P0 FRONT THROUGH ALL (user, agent API): live answered (REQUESTS 21:33, live/bool/frontcut-1208): G/H/I = ours (std
-  flips every new Remove; from Front the cut goes +y and misses a part extruded from Front: parity). J differs: live
-  keeps Merge scope Part 1 (dialog opens as Add, Remove keeps it): INFO "Selected tools and targets do not intersect.";
-  ours ERROR "No merge scope selected." FIX 3e95eb8c37 on branch bool-p0front (worktree bool-p0front, from main):
-  feature_add reply adds `warning` naming `oppositeDirection` when the other way cuts (feature.rs direction_missed);
-  e2e a_remove_from_a_plane_missing_the_part_names_the_direction_that_cuts_it; TICKETS rows (P0 fixed, J open P2
-  REMOVE-GIVEN-DIRECTION-SCOPE). TODO: Mac test result (bg; rerun: bool-mt detached at 3e95eb8c37, rb-main.sh bash
-  /Users/yekta/noshape-host/bool-keep/tp0-mac.sh); then AGENT_API.md regen (op description changed): bool-keep/
-  tdocs-mac.sh, then scp ymini2:noshape-host/agents/bool-mt/src/docs/AGENT_API.md back, amend, land.sh from
-  bool-p0front (ops crate: no bool gate needed), report. Then J (feature_add runs the dialog's steps in order).
-- GATES (vibex8, chained systemd units, outs /root/bool-scratch/gate-<n>.out): 1009 (87d45dba9e, running since 20:30)
-  -> 345 (3cec7831bd) -> 1703 (bf26c0fc5d, worktree bool-1703) -> split (a898135f6e, detached worktree bool-splitg).
+## RESUME HERE (12-08 23:0x UTC)
+- P0 STACK on bool-p0front (on core's a6174d40, queued, not yet on main): 528100d7c3 (Front Through all Remove: my
+  `warning` dropped for core's `hint` per lead; e2e a_remove_from_a_plane_missing_the_part_names_the_direction_that_cuts_it
+  asserts core's hint; TICKETS rows: P0 fixed + J open P2 REMOVE-GIVEN-DIRECTION-SCOPE) + eb43a1bd58 (user P0 Union of
+  parts apart, live union-apart-1208 K-O: basic.rs INFO NO_GEOMETRY_CHANGE unless the parts touch as one group (live
+  O: edge pair + a part apart = INFO; 1760: edge pair alone = Ok silent); feature.rs union_apart_hint `hint`
+  {params.tools}; e2e a_union_of_letters_apart_says_so_and_a_plate_under_them_joins_them). Mac T1 green (both e2e +
+  27 model union/boolean/touching). systemd unit bool-land-p0 (/root/bool-scratch/land-p0.sh, out land-p0.out) waits
+  for a6174d40 on main, rebases, land.sh. TODO: QUEUED sha to lead. Then J (feature_add runs the dialog's steps in
+  order).
+- 1009 QUEUED e5bd1583 (22:2x).
+- GATES (vibex8, chained systemd units, outs /root/bool-scratch/gate-<n>.out): 345 (3cec7831bd, running since 22:10) -> 1703 (bf26c0fc5d, worktree bool-1703) -> split (a898135f6e, detached worktree bool-splitg).
   Each clean (GATE DONE rc 3 = knurls only): land.sh from its worktree (bool-1009, bool-345, bool-1703; split: from
   bool-mt on branch bool-split2 or a fresh worktree at a898135f6e), report.
 - 1703 CLASS FIX bf26c0fc5d (bool-1703): boolean.cpp tools_within_args: each tool's vertices AND 4 points per edge
@@ -35,7 +34,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
 - DONE, no action: 2304 (face order); 2274/2991 (OCCT path keeps the chunk; ours right); 1473 (live = ours).
 - SEED 18: OURS TODO: fillet 1/8 in of the arc + x 20.735 edge on the flipped state: live 2529.4044 (= OCCT 2529.42),
   ours 2524.196 (same picked edges).
-- ORDER: P0 (Front Through all) on live's answer; lands as gates finish (1009, 345, 1703, split); then seed 18 fillet.
+- ORDER: P0 stack land; lands as gates finish (345, 1703, split); then seed 18 fillet.
 - SWEEP order after these: shell (44 seeds), large fillet/chamfer (942, 1073, 853, 575). compare
   ~/tmp/bool/sw1208/compare.txt; traces ~/tmp/bool/sseed/<seed>-{1,0}.{jsonl,txt} (sseed-mac.sh <seeds> on the Mac).
 - Mac: bool-mt (the one Mac tree) switches branches: bool-1703-mt (711ff50a29), bool-split2 (a898135f6e); probes as diffs in /root/bool-scratch (mt-probe-tfront.diff).
