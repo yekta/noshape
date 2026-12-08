@@ -38,12 +38,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
   core_tools.rs render_image line carries them (agreed with skasm, which owns the rest of that file and
   mcp_instructions.md). e2e free_camera_view_direction, TICKETS API-FREE-CAMERA (tick on land). Remove worktree
   psui-cam once landed.
-- f6b5b69e (worktree psui; folds 8cc06ca7 = old bbf89c2a): empty box keeps the focus; plane-less new sketch dropped;
+- 1ebe3e36 (worktree psui; folds f6b5b69e / 8cc06ca7 = old bbf89c2a; adds dg393 x3: a press on a dialog's title or
+  preview slider leaves no focus, press_drops_keyboard): empty box keeps the focus; plane-less new sketch dropped;
   closed sketch's curves open Extrude as a surface; Number cell lists every unit (live value-units-1208); asm418 mate row
   flyout again after a click + group row as instance row (test fails without the fix); Draft's angle head at 70 px
   screen radius (DRAFT_ARC_MIN_PX, Move face's ring style), face middle not a handle, no hover look (live
   draft-arc-1208: dr483/dr487). Mac tests green (mac-t6/t7.log).
-- Next: dg393 (dialog header/body press -> focus none), then the b459x remainder; rerun p4 (asm418) after the land.
+- Running (12-08 23:1x): d120 b459r@main (the 23 b459x takes never run) + p4@main on vibex9, log
+  /root/psui-scratch/d120-b459r.log, scores ~/tmp/psui/d120-{b459r,p4}/score.log. Next: fix what they show.
 
 ## RESUME HERE (12-08 21:55, Yekta thread): QUEUED 612d1529 + 25a01d59 + 5ad4063a; replays p3/p4 on vibex9
 
