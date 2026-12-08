@@ -37,6 +37,12 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 20:38 UT
   volume again; its up-to trim). Probes: /root/bool-scratch/t1703-probes.diff (tmp1703b: pin x opp x rust; tmp1703r
   replay fails: ids random). NEXT: check 2100/714/2464/1952/2441 for the same edit-logic flip (sseed traces: an
   extrude without oppositeDirection in params, on a plane, Remove/Intersect) before fixing; then OCCT path up-to.
+  20:55: 2100 / 714 / 2464 diverge the same way (feature pattern/mirror step; OCCT path removes more, +1 face).
+  OCCT PATH BUG LOCATED: drawn-over Up to next cut = 3129.56 on BOTH paths; only the pattern (no Reapply ->
+  geometric_feature_pattern -> faces_tool / apply_tools / overhang_growth, pattern.rs ~904-1232, ~1518 "reaching
+  past it") gives 3077.17 on OCCT = 2 x 163.74 removals. Per-instance eval (instance_body) is NOT used here. Next:
+  TMP eprint in apply_tools/overhang_growth (tool volume + centroid per path; probes diff has tmp1703b with
+  set_rust_boolean loop; Mac script bool-keep/t1703t-mac.sh sets TMP1703=1).
 - DONE, no action: 2304 (face order); 2274/2991 (OCCT path keeps the chunk; ours right); 1473 (live = ours).
 - SEED 18: OURS TODO: fillet 1/8 in of the arc + x 20.735 edge on the flipped state: live 2529.4044 (= OCCT 2529.42),
   ours 2524.196 (same picked edges).
