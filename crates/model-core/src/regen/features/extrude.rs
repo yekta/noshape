@@ -31,8 +31,9 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
         }
     });
     // Live errors-1123 depth0: its region drawn red; not when the error names its field (ex220-two-faces s8: Merge
-    // scope red, the faces' field not).
-    if res.as_ref().is_err_and(|e| e.message == "Failed to extrude selections, check input." && e.faulty.is_empty()) {
+    // scope red, the faces' field not), nor under an Up to end (ut460-face: only the title red).
+    let up_to = ev.enum_("endBound").starts_with("UP_TO") || (ev.bool("hasSecondDirection") && ev.enum_("secondDirectionBound").starts_with("UP_TO"));
+    if !up_to && res.as_ref().is_err_and(|e| e.message == "Failed to extrude selections, check input." && e.faulty.is_empty()) {
         ev.error_refs = ev.query("entities").to_vec();
     }
     res

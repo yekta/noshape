@@ -1957,6 +1957,28 @@ fn extrude_of_faces_lying_along_the_first_ones_normal_fails() {
     assert_ne!(run(-DVec3::Z).0, FeatureStatus::Error);
 }
 
+/// Live ut460-face: an Extrude of Part 2's top face Up to Part 1's side face (parallel to the direction) fails with only
+/// its title red, the faces' field not (errors-1123 depth0: a failed Blind draws its region red).
+#[test]
+fn a_failed_up_to_face_extrude_blames_no_face() {
+    let run = |up_to: bool| {
+        let mut t = T::new();
+        t.block(0.0, 0.0, 0.04, 0.04, "20 mm");
+        t.block(0.06, 0.0, 0.08, 0.02, "10 mm");
+        let res = t.ok();
+        let top = face_with_normal(&res.context.bodies[1], DVec3::Z);
+        let side = face_with_normal(&res.context.bodies[0], DVec3::X);
+        let end = if up_to { [("endBound", en("UP_TO_SURFACE")), ("endBoundEntityFace", q(vec![side]))] } else { [("endBound", en("BLIND")), ("depth", e("0 mm"))] };
+        let mut params = vec![("entities", q(vec![top])), ("operationType", en("NEW"))];
+        params.extend(end);
+        t.add("extrude", &params);
+        let st = t.regen().display.features.last().unwrap().clone();
+        (st.status, st.error_refs.len())
+    };
+    assert_eq!(run(true), (FeatureStatus::Error, 0));
+    assert_eq!(run(false), (FeatureStatus::Error, 1));
+}
+
 /// A Face split only splits faces the tool crosses fully (live depth batch 209, sp209-face-extends): Part 2's front
 /// face (y 10, x 30..50) splits Part 1's right face (x 40) but crosses its top face only from x 30 to 40: INFO, the
 /// top face whole.

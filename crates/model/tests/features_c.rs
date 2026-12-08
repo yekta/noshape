@@ -2791,9 +2791,9 @@ fn failed_extrude_reads_onshape_text() {
         p.set("endBoundEntityFace", q(side));
     });
     assert_eq!(s.last_status(), (FeatureStatus::Error, "Failed to extrude selections, check input.".to_string()));
-    // Live errors-1123: its region drawn red (depth0 too); Up to next's failure leaves it orange (upnext).
+    // Live ut460-face: an Up to failure turns only the title red; errors-1123 depth0: a Blind one draws its region red.
     let blames = |s: &mut Studio| s.regen().display.features.last().unwrap().error_refs.clone();
-    assert_eq!(blames(&mut s), vec![blamed.clone()], "up to a face it can't reach");
+    assert_eq!(blames(&mut s), Vec::new(), "up to a face it can't reach");
     for (k, v, msg, red) in [("endBound", en("BLIND"), "Failed to extrude selections, check input.", true), ("endBound", en("UP_TO_NEXT"), "Up to next termination problem, consider switching it to up to part.", false)] {
         let p = &mut s.ps.features.iter_mut().find(|f| f.id == x).unwrap().params;
         p.set(k, v);
