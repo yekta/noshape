@@ -13790,3 +13790,48 @@ fn remove_up_to_next_outward_from_a_face_misses_on_both_booleans() {
         assert!((num(&parts[0]["volume"]) - before).abs() < 1e-6 * before, "rust {rust}: {} mm³, was {before}", parts[0]["volume"]);
     }
 }
+
+/// Sweep seed 552: a filleted disc with a blind hole, then a rectangle on the hole's floor clipped by its wall added up
+/// to the disc's face: the hole's mouth left as four segments of its circle, the part valid on both Boolean paths
+/// (OCCT's face check capped the arc crossing the circle's origin at one turn and saw it overlap the other arcs, in
+/// some orders of the face's loops: ours, OCCT patch 0041).
+#[test]
+fn rectangle_added_through_a_hole_keeps_the_part_valid_on_both_booleans() {
+    let first_region = |ctx: &mut Ctx, sk: &str, at: [f64; 2]| -> String {
+        let regions = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().clone();
+        let holds = |g: &&Value| (0..2).all(|i| num(&g["bounds"]["min"][i]) <= at[i] && at[i] <= num(&g["bounds"]["max"][i]));
+        let g = regions.iter().filter(holds).min_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap();
+        g["id"].as_str().unwrap().to_string()
+    };
+    let face = |ctx: &mut Ctx, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": "faces", "surface": "plane", "near": near, "limit": 1 }))["faces"][0]["id"].clone();
+    for rust in [false, true] {
+        noshape_kernel::set_rust_boolean(Some(rust));
+        let mut ctx = Ctx::new();
+        let path = scratch(&format!("hole-segments-{rust}.noshape"));
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:front" }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0.0, 0.0], [15.31, 0.0]] }));
+        let region = first_region(&mut ctx, &sk, [0.0, 0.0]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "30 mm" } }));
+        let edge = call(&mut ctx, "query_entities", json!({ "kind": "edges", "near": [15.31, -30, 0], "limit": 1 }))["edges"][0]["id"].clone();
+        call(&mut ctx, "feature_add", json!({ "type": "fillet", "params": { "entities": [edge], "radius": "4 mm" } }));
+        let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+        let mouth = face(&mut ctx, [0.0, -30.0, 0.0]);
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": mouth }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0.0, 0.0], [4.05, 0.0]] }));
+        let region = first_region(&mut ctx, &sk, [0.0, 0.0]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "REMOVE", "depth": "25.4 / 3 * 2.2 mm", "booleanScope": [part] } }));
+        let floor = face(&mut ctx, [0.0, -11.37, 0.0]);
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": floor }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-2.94, -3.13], [2.94, 3.13]] }));
+        let region = first_region(&mut ctx, &sk, [0.0, 0.0]);
+        let mouth = face(&mut ctx, [10.0, -30.0, 0.0]);
+        let r = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "ADD", "endBound": "UP_TO_SURFACE", "endBoundEntityFace": [mouth], "booleanScope": [part] } }));
+        noshape_kernel::set_rust_boolean(None);
+        assert_eq!(r["feature_status"]["status"], "Ok", "rust {rust}: {r}");
+        let parts = call(&mut ctx, "query_parts", json!({ "check": true }))["parts"].as_array().unwrap().clone();
+        assert_eq!(parts.len(), 1, "rust {rust}");
+        assert_eq!(parts[0]["valid"], true, "rust {rust}: {}", parts[0]);
+        assert!((num(&parts[0]["volume"]) - 21501.5).abs() < 0.1, "rust {rust}: {} mm³", parts[0]["volume"]);
+    }
+}

@@ -1,0 +1,47 @@
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepCheck/BRepCheck_Face.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepCheck/BRepCheck_Face.cxx
+@@ -232,12 +232,13 @@
+     {
+       const TopoDS_Edge& anEdge = TopoDS::Edge(exp2.Current());
+       aC.Load(BRep_Tool::CurveOnSurface(anEdge, TopoDS::Face(myShape), aFirst, aLast));
+-      // To avoid exception in Segment if C1 is BSpline
+-      if (aC.FirstParameter() > aFirst)
++      // To avoid exception in Segment if C1 is BSpline (not a periodic curve: an edge's range may run past its
++      // period, an arc across a circle's origin)
++      if (!aC.IsPeriodic() && aC.FirstParameter() > aFirst)
+       {
+         aFirst = aC.FirstParameter();
+       }
+-      if (aC.LastParameter() < aLast)
++      if (!aC.IsPeriodic() && aC.LastParameter() < aLast)
+       {
+         aLast = aC.LastParameter();
+       }
+@@ -701,11 +702,11 @@
+     //    cur1.Initialize(edg1,F);
+     C1.Load(BRep_Tool::CurveOnSurface(edg1, F, first1, last1));
+     // To avoid exception in Segment if C1 is BSpline - IFV
+-    if (C1.FirstParameter() > first1)
++    if (!C1.IsPeriodic() && C1.FirstParameter() > first1)
+     {
+       first1 = C1.FirstParameter();
+     }
+-    if (C1.LastParameter() < last1)
++    if (!C1.IsPeriodic() && C1.LastParameter() < last1)
+     {
+       last1 = C1.LastParameter();
+     }
+@@ -727,11 +728,11 @@
+         // cur2.Initialize(edg2,F);
+         C2.Load(BRep_Tool::CurveOnSurface(edg2, F, first2, last2));
+         // To avoid exception in Segment if C2 is BSpline - IFV
+-        if (C2.FirstParameter() > first2)
++        if (!C2.IsPeriodic() && C2.FirstParameter() > first2)
+         {
+           first2 = C2.FirstParameter();
+         }
+-        if (C2.LastParameter() < last2)
++        if (!C2.IsPeriodic() && C2.LastParameter() < last2)
+         {
+           last2 = C2.LastParameter();
+         }
