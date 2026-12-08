@@ -9018,6 +9018,49 @@ fn flex_pcb_model_features() {
     assert!(st["status"] == "Ok" || (st["status"] == "Info" && st["message"].as_str().is_some_and(|m| m.contains("flat pattern"))), "{f}");
 }
 
+/// A free camera (view_direction, up) for view_camera and render_image, as
+/// the app's view rotation: isometric from below; along -1, 1, -1 the
+/// Isometric view itself.
+#[test]
+fn free_camera_view_direction() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "free_camera.noshape");
+    let cam = |ctx: &mut Ctx, args: Value| call(ctx, "view_camera", args);
+    let c = cam(&mut ctx, json!({ "action": "view", "view_direction": [-1, 1, -1] }));
+    assert_eq!(c["standard_view"], "isometric", "{c}");
+    let c = cam(&mut ctx, json!({ "action": "view", "view_direction": [-1, 1, 1] }));
+    let dir: Vec<f64> = (0..3).map(|i| num(&c["view_direction"][i]) * 3f64.sqrt()).collect();
+    assert!(dir.iter().zip([-1.0, 1.0, 1.0]).all(|(a, b)| (a - b).abs() < 1e-9), "{c}");
+    assert!(num(&c["up"][2]) > 0.8 && c["standard_view"].is_null(), "up is world Z's side: {c}");
+    let c = cam(&mut ctx, json!({ "action": "view", "view_direction": [1, 0, 0], "up": [0, 1, 0] }));
+    assert!((num(&c["up"][1]) - 1.0).abs() < 1e-9, "{c}");
+    let c = cam(&mut ctx, json!({ "action": "view", "view_direction": [0, 0, 1] }));
+    assert_eq!(c["standard_view"], "bottom", "looking up Z: the Bottom view's up: {c}");
+    for (args, param) in [
+        (json!({ "action": "view", "view_direction": [0, 0, 1], "up": [0, 0, -2] }), "up"),
+        (json!({ "action": "view", "view_direction": [0, 0, 0] }), "view_direction"),
+        (json!({ "action": "view", "up": [0, 0, 1] }), "up"),
+        (json!({ "action": "view", "view": "top", "view_direction": [1, 0, 0] }), "view_direction"),
+    ] {
+        let e = try_call(&mut ctx, "view_camera", args.clone()).unwrap_err();
+        assert_eq!(e.param.as_deref(), Some(param), "{args} {e:?}");
+    }
+    let png = |ctx: &mut Ctx, extra: Value| -> Vec<u8> {
+        let file = scratch("free_camera.png");
+        let mut a = json!({ "width": 160, "height": 120, "file": file.to_str().unwrap() });
+        a.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        call(ctx, "render_image", a);
+        std::fs::read(&file).unwrap()
+    };
+    let iso = png(&mut ctx, json!({ "view": "isometric" }));
+    assert_eq!(png(&mut ctx, json!({ "view_direction": [-1, 1, -1], "up": [0, 0, 1] })), iso, "the Isometric view's camera");
+    assert_ne!(png(&mut ctx, json!({ "view_direction": [-1, 1, 1] })), iso, "isometric from below");
+    let r = call(&mut ctx, "render_image", json!({ "width": 64, "height": 48, "view_direction": [1, 1, 1], "perspective": true }));
+    assert_eq!(r["view"], "free", "{r}");
+    let e = try_call(&mut ctx, "render_image", json!({ "normal_to": "plane:top", "view_direction": [1, 1, 1] })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("view_direction"), "{e:?}");
+}
+
 /// render_image's view menu options and analysis displays.
 #[test]
 fn render_image_view_options() {

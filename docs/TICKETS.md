@@ -52,6 +52,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   parts, planes, sketches and mate connectors by name too (`Top`, `Plane 1`, `Sketch 1`); the errors and the ops' help
   name the forms. e2e views_and_split_take_planes_and_sketches_by_name. Open: a whole sketch as Split (Face)'s tool
   leaves "Use sketch plane direction" off (std edit logic sees no sketch edges); live's pick asked (REQUESTS skasm 12-08 22:15).
+## lead 12-08 22:2x: agent API free camera (user P0); owner psui
+- [ ] P0 **API-FREE-CAMERA (psui)**: render_image and view_camera took only standard / named views (no isometric
+  from below). Both now take `view_direction` [x, y, z] and `up` (default world Z; along Z the Top / Bottom view's),
+  zoomed to fit through the app's look rotation (`Camera::look_rotation`, as the standard views'), named views kept;
+  e2e `free_camera_view_direction`. Tick with the land.
 
 ## bool 12-08 15:4x: Up to next past a part's side (sweep seed 18; live REQUESTS "bool 12-08 13:00", live/bool/seed18-1208); owner core
 - [ ] P2 **UPTO-NEXT-NO-DIVISION-PARTIAL (core)**: Front plane, corner rectangle (-23.91,-26.38)-(23.91,26.38), Extrude

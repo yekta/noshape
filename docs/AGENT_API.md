@@ -7748,12 +7748,13 @@ Examples:
 
 Render a Part Studio or an Assembly to a PNG image from a standard or named view.
 
-Draws the parts, sketches, planes and origin as the 3D view does (Onshape's look: white background, shaded with edges), zoomed to fit. With `tab` an Assembly: the solved assembly in its active configuration (standard views; sections on plane:top|front|right; `section_exclude` instance names). The view menu's options as in the app: `perspective`, `tangent_edges`, `hidden_edges`, `boundary_edges`, `isolate` / `transparent` (Make isolate / Make transparent), `normal_to` (View normal to), `high_quality` (View in high quality), and the analysis displays `zebra` (Zebra stripes) and `reflection` (Reflection analysis). Returned as an image (MCP image content) and, with `file`, written to disk.
+Draws the parts, sketches, planes and origin as the 3D view does (Onshape's look: white background, shaded with edges), zoomed to fit, from a standard or named view or any direction (`view_direction`, `up`). With `tab` an Assembly: the solved assembly in its active configuration (standard views; sections on plane:top|front|right; `section_exclude` instance names). The view menu's options as in the app: `perspective`, `tangent_edges`, `hidden_edges`, `boundary_edges`, `isolate` / `transparent` (Make isolate / Make transparent), `normal_to` (View normal to), `high_quality` (View in high quality), and the analysis displays `zebra` (Zebra stripes) and `reflection` (Reflection analysis). Returned as an image (MCP image content) and, with `file`, written to disk.
 
 Examples:
 
 ```json
 {"view": "isometric", "file": "/tmp/part.png"}
+{"view_direction": [-1, 1, 1], "up": [0, 0, 1]}
 {"tab": "Assembly 1", "view": "isometric", "section": [{"plane": "plane:front"}]}
 {"view": "front", "section": [{"plane": "plane:right"}], "display_mode": "hidden_line"}
 {"view": "front", "perspective": true, "tangent_edges": "phantom", "hidden_edges": true}
@@ -7769,6 +7770,8 @@ Examples:
 | `section` | array of object |  | Section view: up to 3 planes [{"plane": a plane / planar face / sketch / mate connector id, or a cylinder or cone face (the plane through its axis), "offset": length along its normal (default 0), "flip": cut the other side}]; the side the normal points to is cut away. A named `view` keeps its own section unless this is given. |
 | `section_exclude` | array of string |  | Section view › Items to exclude: parts (`body:…`) left whole. |
 | `view` | string |  | isometric (default), front, back, left, right, top, bottom, dimetric, trimetric, the name of a saved named view, or "window": the window's camera (as the app shows it in live mode, else as view_camera set it; perspective and fit options then don't apply). |
+| `view_direction` | array of number |  | A free camera instead of `view`: the world direction it looks along [x, y, z] (view_camera returns it; isometric is [-1, 1, -1], isometric from below [-1, 1, 1]), zoomed to fit. |
+| `up` | array of number |  | With `view_direction`: the world direction shown up [x, y, z] (default world Z; looking along Z, the Top / Bottom view's). |
 | `width` | integer |  | Pixels (default 800; with `view` "window" the graphics area's width, or its aspect when only `height` is given). |
 | `height` | integer |  | Pixels (default 600; with `view` "window" the graphics area's height, or its aspect when only `width` is given). |
 | `display_mode` | one of `shaded_with_edges`, `shaded`, `hidden_line`, `translucent` |  | Render style (default shaded_with_edges). |
@@ -7840,13 +7843,14 @@ Examples:
 
 Move the graphics area's camera as the view menus do (zoom to fit / selection / window, zoom in / out, previous view, standard views, view normal to, align vertical, perspective).
 
-The camera of a Part Studio's or Assembly's graphics area, or a drawing's zoom, as the window has it (kept per tab for the session; `get` reads it). 3D tabs: `zoom_fit` (Zoom to fit: the shown parts, sketches, planes and origin; an assembly's instances), `view` (a standard view zoomed to fit, `view` default isometric; or a saved named view: its camera, as the Named views dialog's pick, which in the app also restores its section), `zoom_selection` (the `refs`, else the window's selection (ui_select): parts, faces, edges, vertices, sketches, planes; an assembly's instances), `zoom_in` / `zoom_out` (Z / Shift+Z: ×1.75 about the centre, within Onshape's limits), `zoom_window` (`box`: two corners in graphics-area pixels), `previous` (Previous view: back one change), `normal_to` (View normal to the first of `refs`: a planar face, plane, sketch or mate connector; in an assembly a planar face {"instance", "entity"}; again on the same plane turns to its back), `normal_to_sketch` (View normal to sketch plane: `refs` [the sketch]), `align_vertical` (Align view with vertical axis: `refs` [a straight edge]), `perspective` (`on`). Drawings: `zoom_fit` / `zoom_sheet`, `zoom_in` / `zoom_out` (×2 / ×½), `zoom_window`. The graphics area is 1280×800 px until `viewport` sets it. With the app open the window does the same move at its own size. Returns the camera: the viewing direction and up (world), the target point and the visible height (document units), projection, `standard_view` (the standard view, else the view cube face looked at square on: `bottom` after `normal_to` twice on Top); a drawing's zoom (px per mm) and the sheet point at the centre (mm).
+The camera of a Part Studio's or Assembly's graphics area, or a drawing's zoom, as the window has it (kept per tab for the session; `get` reads it). 3D tabs: `zoom_fit` (Zoom to fit: the shown parts, sketches, planes and origin; an assembly's instances), `view` (a standard view zoomed to fit, `view` default isometric; or a saved named view: its camera, as the Named views dialog's pick, which in the app also restores its section; or a free camera: `view_direction` and `up`, zoomed to fit), `zoom_selection` (the `refs`, else the window's selection (ui_select): parts, faces, edges, vertices, sketches, planes; an assembly's instances), `zoom_in` / `zoom_out` (Z / Shift+Z: ×1.75 about the centre, within Onshape's limits), `zoom_window` (`box`: two corners in graphics-area pixels), `previous` (Previous view: back one change), `normal_to` (View normal to the first of `refs`: a planar face, plane, sketch or mate connector; in an assembly a planar face {"instance", "entity"}; again on the same plane turns to its back), `normal_to_sketch` (View normal to sketch plane: `refs` [the sketch]), `align_vertical` (Align view with vertical axis: `refs` [a straight edge]), `perspective` (`on`). Drawings: `zoom_fit` / `zoom_sheet`, `zoom_in` / `zoom_out` (×2 / ×½), `zoom_window`. The graphics area is 1280×800 px until `viewport` sets it. With the app open the window does the same move at its own size. Returns the camera: the viewing direction and up (world), the target point and the visible height (document units), projection, `standard_view` (the standard view, else the view cube face looked at square on: `bottom` after `normal_to` twice on Top); a drawing's zoom (px per mm) and the sheet point at the centre (mm).
 
 Examples:
 
 ```json
 {"action": "zoom_fit"}
 {"action": "normal_to", "refs": ["plane:top"]}
+{"action": "view", "view_direction": [-1, 1, 1]}
 {"tab": "Drawing 1", "action": "zoom_window", "box": [[400, 200], [800, 500]]}
 ```
 
@@ -7860,6 +7864,8 @@ Examples:
 | `box` | array of array of number |  | zoom_window: [[x, y], [x, y]] corners in graphics-area pixels from the top left. |
 | `on` | boolean |  | perspective: on or off. |
 | `viewport` | array of number |  | The graphics area's size [width, height] in pixels from now on (default 1280×800). |
+| `view_direction` | array of number |  | view: a free camera instead of `view`: the world direction it looks along [x, y, z] (as returned; isometric is [-1, 1, -1], isometric from below [-1, 1, 1]), zoomed to fit. |
+| `up` | array of number |  | view, with `view_direction`: the world direction shown up [x, y, z] (default world Z; looking along Z, the Top / Bottom view's). |
 
 #### view_display
 

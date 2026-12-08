@@ -36,7 +36,7 @@ pub fn ops() -> Vec<Op> {
         group: "view",
         verb: "camera",
         summary: "Move the graphics area's camera as the view menus do (zoom to fit / selection / window, zoom in / out, previous view, standard views, view normal to, align vertical, perspective)",
-        description: "The camera of a Part Studio's or Assembly's graphics area, or a drawing's zoom, as the window has it (kept per tab for the session; `get` reads it). 3D tabs: `zoom_fit` (Zoom to fit: the shown parts, sketches, planes and origin; an assembly's instances), `view` (a standard view zoomed to fit, `view` default isometric; or a saved named view: its camera, as the Named views dialog's pick, which in the app also restores its section), `zoom_selection` (the `refs`, else the window's selection (ui_select): parts, faces, edges, vertices, sketches, planes; an assembly's instances), `zoom_in` / `zoom_out` (Z / Shift+Z: ×1.75 about the centre, within Onshape's limits), `zoom_window` (`box`: two corners in graphics-area pixels), `previous` (Previous view: back one change), `normal_to` (View normal to the first of `refs`: a planar face, plane, sketch or mate connector; in an assembly a planar face {\"instance\", \"entity\"}; again on the same plane turns to its back), `normal_to_sketch` (View normal to sketch plane: `refs` [the sketch]), `align_vertical` (Align view with vertical axis: `refs` [a straight edge]), `perspective` (`on`). Drawings: `zoom_fit` / `zoom_sheet`, `zoom_in` / `zoom_out` (×2 / ×½), `zoom_window`. The graphics area is 1280×800 px until `viewport` sets it. With the app open the window does the same move at its own size. Returns the camera: the viewing direction and up (world), the target point and the visible height (document units), projection, `standard_view` (the standard view, else the view cube face looked at square on: `bottom` after `normal_to` twice on Top); a drawing's zoom (px per mm) and the sheet point at the centre (mm).",
+        description: "The camera of a Part Studio's or Assembly's graphics area, or a drawing's zoom, as the window has it (kept per tab for the session; `get` reads it). 3D tabs: `zoom_fit` (Zoom to fit: the shown parts, sketches, planes and origin; an assembly's instances), `view` (a standard view zoomed to fit, `view` default isometric; or a saved named view: its camera, as the Named views dialog's pick, which in the app also restores its section; or a free camera: `view_direction` and `up`, zoomed to fit), `zoom_selection` (the `refs`, else the window's selection (ui_select): parts, faces, edges, vertices, sketches, planes; an assembly's instances), `zoom_in` / `zoom_out` (Z / Shift+Z: ×1.75 about the centre, within Onshape's limits), `zoom_window` (`box`: two corners in graphics-area pixels), `previous` (Previous view: back one change), `normal_to` (View normal to the first of `refs`: a planar face, plane, sketch or mate connector; in an assembly a planar face {\"instance\", \"entity\"}; again on the same plane turns to its back), `normal_to_sketch` (View normal to sketch plane: `refs` [the sketch]), `align_vertical` (Align view with vertical axis: `refs` [a straight edge]), `perspective` (`on`). Drawings: `zoom_fit` / `zoom_sheet`, `zoom_in` / `zoom_out` (×2 / ×½), `zoom_window`. The graphics area is 1280×800 px until `viewport` sets it. With the app open the window does the same move at its own size. Returns the camera: the viewing direction and up (world), the target point and the visible height (document units), projection, `standard_view` (the standard view, else the view cube face looked at square on: `bottom` after `normal_to` twice on Top); a drawing's zoom (px per mm) and the sheet point at the centre (mm).",
         fields: vec![
             doc_field(),
             opt("tab", s(), "Part Studio, Assembly or Drawing tab, by name or id. Default: the window's tab."),
@@ -46,6 +46,8 @@ pub fn ops() -> Vec<Op> {
             opt("box", json!({ "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "minItems": 2, "maxItems": 2 }), "zoom_window: [[x, y], [x, y]] corners in graphics-area pixels from the top left."),
             opt("on", json!({ "type": "boolean" }), "perspective: on or off."),
             opt("viewport", json!({ "type": "array", "items": { "type": "number", "minimum": 16 }, "minItems": 2, "maxItems": 2 }), "The graphics area's size [width, height] in pixels from now on (default 1280×800)."),
+            opt("view_direction", json!({ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }), "view: a free camera instead of `view`: the world direction it looks along [x, y, z] (as returned; isometric is [-1, 1, -1], isometric from below [-1, 1, 1]), zoomed to fit."),
+            opt("up", json!({ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }), "view, with `view_direction`: the world direction shown up [x, y, z] (default world Z; looking along Z, the Top / Bottom view's)."),
         ],
         mutates: false,
         destructive: false,
@@ -85,6 +87,29 @@ fn viewport(a: &Args) -> Result<Option<DVec2>, OpError> {
         Some([w, h]) if *w >= 16.0 && *h >= 16.0 => Ok(Some(DVec2::new(*w, *h))),
         _ => Err(OpError::param("viewport", "[width, height] in pixels, at least 16")),
     }
+}
+
+/// `view_direction` (and `up`): a free camera's rotation, the app's look
+/// rotation; up defaults to world Z, looking along Z to the Top / Bottom view's.
+pub(crate) fn free_rotation(a: &Args) -> Result<Option<glam::DQuat>, OpError> {
+    let vec3 = |k: &str| -> Result<Option<DVec3>, OpError> {
+        let Some(v) = a.opt_array(k)? else { return Ok(None) };
+        match v.iter().map(Value::as_f64).collect::<Option<Vec<f64>>>().as_deref() {
+            Some(&[x, y, z]) if DVec3::new(x, y, z).length() > 1e-9 => Ok(Some(DVec3::new(x, y, z).normalize())),
+            _ => Err(OpError::param(k, "[x, y, z] (world), not zero")),
+        }
+    };
+    let up = vec3("up")?;
+    let Some(dir) = vec3("view_direction")? else {
+        return if up.is_some() { Err(OpError::param("up", "only with `view_direction`")) } else { Ok(None) };
+    };
+    let up = match up {
+        Some(u) if u.cross(dir).length() < 1e-6 => return Err(OpError::param("up", "not parallel to `view_direction`")),
+        Some(u) => u,
+        None if dir.cross(DVec3::Z).length() < 1e-6 => Camera::rotation_for(if dir.z < 0.0 { StandardView::Top } else { StandardView::Bottom }) * DVec3::Y,
+        None => DVec3::Z,
+    };
+    Ok(Some(Camera::look_rotation(dir, up)))
 }
 
 /// The `box` corners (pixels), checked against the graphics area.
@@ -150,6 +175,20 @@ fn camera(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             co::fit_camera_to_box(&mut to, lo, hi, vc.viewport, 0.0);
             vc.set(to);
             Some(CameraMove::Fit(None))
+        }
+        // A free camera: looking along `view_direction`, zoomed to fit.
+        "view" if a.get("view_direction").is_some() || a.get("up").is_some() => {
+            if a.get("view").is_some() {
+                return Err(OpError::param("view_direction", "either `view` or `view_direction`"));
+            }
+            let rotation = free_rotation(a)?.ok_or_else(|| OpError::param("up", "only with `view_direction`"))?;
+            let mut to = cam;
+            to.rotation = rotation;
+            if let Some((lo, hi)) = fit {
+                co::fit_camera_to_box(&mut to, lo, hi, vc.viewport, 0.0);
+            }
+            vc.set(to);
+            Some(CameraMove::Fit(Some(rotation)))
         }
         "view" => {
             let name = a.opt_str("view")?.unwrap_or("isometric");

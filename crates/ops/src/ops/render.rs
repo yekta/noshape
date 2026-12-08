@@ -43,13 +43,15 @@ pub fn ops() -> Vec<Op> {
         group: "render",
         verb: "image",
         summary: "Render a Part Studio or an Assembly to a PNG image from a standard or named view",
-        description: "Draws the parts, sketches, planes and origin as the 3D view does (Onshape's look: white background, shaded with edges), zoomed to fit. With `tab` an Assembly: the solved assembly in its active configuration (standard views; sections on plane:top|front|right; `section_exclude` instance names). The view menu's options as in the app: `perspective`, `tangent_edges`, `hidden_edges`, `boundary_edges`, `isolate` / `transparent` (Make isolate / Make transparent), `normal_to` (View normal to), `high_quality` (View in high quality), and the analysis displays `zebra` (Zebra stripes) and `reflection` (Reflection analysis). Returned as an image (MCP image content) and, with `file`, written to disk.",
+        description: "Draws the parts, sketches, planes and origin as the 3D view does (Onshape's look: white background, shaded with edges), zoomed to fit, from a standard or named view or any direction (`view_direction`, `up`). With `tab` an Assembly: the solved assembly in its active configuration (standard views; sections on plane:top|front|right; `section_exclude` instance names). The view menu's options as in the app: `perspective`, `tangent_edges`, `hidden_edges`, `boundary_edges`, `isolate` / `transparent` (Make isolate / Make transparent), `normal_to` (View normal to), `high_quality` (View in high quality), and the analysis displays `zebra` (Zebra stripes) and `reflection` (Reflection analysis). Returned as an image (MCP image content) and, with `file`, written to disk.",
         fields: vec![
             doc_field(),
             opt("tab", s(), "Part Studio or Assembly tab, by name or id. Default: the first Part Studio."),
             opt("section", json!({ "type": "array", "items": { "type": "object" }, "maxItems": 3 }), "Section view: up to 3 planes [{\"plane\": a plane / planar face / sketch / mate connector id, or a cylinder or cone face (the plane through its axis), \"offset\": length along its normal (default 0), \"flip\": cut the other side}]; the side the normal points to is cut away. A named `view` keeps its own section unless this is given."),
             opt("section_exclude", json!({ "type": "array", "items": { "type": "string" } }), "Section view › Items to exclude: parts (`body:…`) left whole."),
             opt("view", json!({ "type": "string" }), "isometric (default), front, back, left, right, top, bottom, dimetric, trimetric, the name of a saved named view, or \"window\": the window's camera (as the app shows it in live mode, else as view_camera set it; perspective and fit options then don't apply)."),
+            opt("view_direction", json!({ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }), "A free camera instead of `view`: the world direction it looks along [x, y, z] (view_camera returns it; isometric is [-1, 1, -1], isometric from below [-1, 1, 1]), zoomed to fit."),
+            opt("up", json!({ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }), "With `view_direction`: the world direction shown up [x, y, z] (default world Z; looking along Z, the Top / Bottom view's)."),
             opt("width", json!({ "type": "integer", "minimum": 16, "maximum": 4096 }), "Pixels (default 800; with `view` \"window\" the graphics area's width, or its aspect when only `height` is given)."),
             opt("height", json!({ "type": "integer", "minimum": 16, "maximum": 4096 }), "Pixels (default 600; with `view` \"window\" the graphics area's height, or its aspect when only `width` is given)."),
             opt("display_mode", json!({ "type": "string", "enum": ["shaded_with_edges", "shaded", "hidden_line", "translucent"] }), "Render style (default shaded_with_edges)."),
@@ -169,6 +171,14 @@ fn image_with(ctx: &mut Ctx, a: &Args, render: RenderFn) -> Result<OpOutput, OpE
         zebra: vo.zebra,
         ..Default::default()
     };
+    let free = super::camera::free_rotation(a)?;
+    if free.is_some() {
+        for k in ["view", "normal_to"] {
+            if a.get(k).is_some() {
+                return Err(OpError::param("view_direction", &format!("either `{k}` or `view_direction`")));
+            }
+        }
+    }
     let view_name = a.opt_str("view")?.unwrap_or("isometric").to_string();
     if super::configuration::asm::is_assembly(ctx, a)? {
         for k in ["boundary_edges", "normal_to"] {
@@ -176,7 +186,7 @@ fn image_with(ctx: &mut Ctx, a: &Args, render: RenderFn) -> Result<OpOutput, OpE
                 return Err(OpError::param(k, "Part Studios only"));
             }
         }
-        return image_assembly(ctx, a, (width, height), vo, mode, &view_name, render);
+        return image_assembly(ctx, a, (width, height), vo, mode, (&view_name, free), render);
     }
     for k in ["exploded_view", "explode_progress"] {
         if a.get(k).is_some() {
@@ -251,6 +261,11 @@ fn image_with(ctx: &mut Ctx, a: &Args, render: RenderFn) -> Result<OpOutput, OpE
         None => fit_camera(lo, hi, aspect, view),
     };
     let mut camera = camera;
+    // A free camera: looking along `view_direction`, zoomed to fit.
+    if let Some(rotation) = free {
+        camera.rotation = rotation;
+        camera.fit_box(lo, hi, aspect);
+    }
     // View normal to: looking at the plane's front, its y up (the app's).
     if let Some(f) = normal_to {
         camera.rotation = noshape_render::Camera::look_rotation(-f.normal, f.y);
@@ -261,7 +276,8 @@ fn image_with(ctx: &mut Ctx, a: &Args, render: RenderFn) -> Result<OpOutput, OpE
     }
     let style = vo.style();
     let png = render(off, &built.scene, &camera, &style, width, height).map_err(|e| OpError::new("render_failed", e))?;
-    let mut v = json!({ "width": width, "height": height, "view": if normal_to.is_some() { "normal_to".to_string() } else { view_name }, "bytes": png.len() });
+    let view_name = if normal_to.is_some() { "normal_to".to_string() } else if free.is_some() { "free".to_string() } else { view_name };
+    let mut v = json!({ "width": width, "height": height, "view": view_name, "bytes": png.len() });
     if let Some(f) = a.opt_str("file")? {
         std::fs::write(f, &png).map_err(|e| OpError::new("io", format!("writing {f}: {e}")).with_param("file"))?;
         v["file"] = json!(f);
@@ -460,7 +476,7 @@ fn asm_section(od: &crate::OpenDoc, a: &Args) -> Result<Vec<(glam::DVec3, f64)>,
 
 /// render_image of an Assembly tab: the solved assembly in its active
 /// configuration, drawn as the Assembly view does.
-fn image_assembly(ctx: &mut Ctx, a: &Args, (width, height): (u32, u32), vo: ViewOptions, mode: DisplayMode, view_name: &str, render: RenderFn) -> Result<OpOutput, OpError> {
+fn image_assembly(ctx: &mut Ctx, a: &Args, (width, height): (u32, u32), vo: ViewOptions, mode: DisplayMode, (view_name, free): (&str, Option<glam::DQuat>), render: RenderFn) -> Result<OpOutput, OpError> {
     use noshape_model::document::TabContent;
     use noshape_scene::asm_scene::{self, AsmGpuCache, AsmSceneOptions};
     let view = VIEWS.iter().find(|v| v.0 == view_name).map(|v| v.1);
@@ -532,12 +548,16 @@ fn image_assembly(ctx: &mut Ctx, a: &Args, (width, height): (u32, u32), vo: View
         }
         (None, None) => fit_camera(lo, hi, aspect, view),
     };
+    if let Some(rotation) = free {
+        camera.rotation = rotation;
+        camera.fit_box(lo, hi, aspect);
+    }
     if window.is_none() && named.is_none() {
         vo.finish_camera(&mut camera, lo, hi, aspect);
     }
     let style = vo.style();
     let png = render(off, &built.scene, &camera, &style, width, height).map_err(|e| OpError::new("render_failed", e))?;
-    let mut v = json!({ "width": width, "height": height, "view": view_name, "bytes": png.len(), "instances": result.occurrences.iter().filter(|o| !o.hidden).count() });
+    let mut v = json!({ "width": width, "height": height, "view": if free.is_some() { "free" } else { view_name }, "bytes": png.len(), "instances": result.occurrences.iter().filter(|o| !o.hidden).count() });
     if let Some(f) = a.opt_str("file")? {
         std::fs::write(f, &png).map_err(|e| OpError::new("io", format!("writing {f}: {e}")).with_param("file"))?;
         v["file"] = json!(f);
