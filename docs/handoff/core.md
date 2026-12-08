@@ -1,39 +1,32 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 12-08 08:13 UTC). LANDED 1a7597f866 (was aa5c1555: ms463, ut460, th122-cone-mid, mc232; Mac 1746 ok).
- QUEUED 3ef9cb25 (core-pl, branch core-pl-1208): Fillet 3 run-on contact via k::touching (meshes first) + run-on vertices
-   only inside the face's box. Release A/B, same base 0bf858fd0f, vibex8 5 alternating runs: mean 6703 -> 5925 ms (median
-   6921 / 6604, faster in each pair); live 100 (numbers in the commit body). Model tests 943 ok vibex8 + Mac. If it
-   fails: fix forward in core-pl, land.sh again.
- WIP in core-pl on top of 3ef9cb25 (uncommitted; copy core-scratch/qa1208-wip.patch), from qa's ea94c52363 rerun
-   (19/23 of c52ccf69's rows match):
-   - oc125-p1-loop-round-out s43 (Round gap fill errored "arc through 3 points"): curves.rs ~1148 no longer skips the
-     prismatic path for gapFill ROUND (offsets down a prism's sides meet at corners). T1 features_c::
-     offset_curve_of_a_rounded_loop_fills_its_corner_gaps_round (expects Linear = Round = 120 + 5pi mm).
-   - tg216-form-mc s16 (Tag 1 row related, live false): behaviors.rs related_features: a Form Tag doesn't light itself
-     while its active cSysMateConnector field holds a pick. psui test ps_audit_feel_tests::
-     a_form_tags_row_unlit_once_its_origin_mate_connector_is_picked.
-   Both tests RUNNING on vibex8 (rb.sh bash ~/tmp/core/t2.sh from core-pl; local copy core-scratch/t2.sh) at compaction:
-   rerun t2.sh if the result is lost; then the whole offset_curve set + part-studio-ui lib (Mac slot) and land.sh.
-   - fl221-two-edges-drag s20 (ours adds the top face, live nothing): live's 5x4 px right-to-left box from Edge 1 under
-     the Radius-2 preview takes nothing, though "Box selection (5)" says a crossing box takes touched faces. Asked live
-     (REQUESTS.md "core 12-08 08:01"); act on the answer (box under a preview: before-model, preview, or no box).
- LOCAL REPLAY running (task in this session, may be lost): 70 scenarios (fl221/oc125/ec116/fv51/th122/cv50/pc61/rv131/
-   tg216) on /root/green/noshape (94cf228fc) via core-scratch/uip/run2.sh, log core-scratch/uip/rp1208.log, out
-   core-scratch/uip/out. qa reruns aa5c1555's rows once it's in a green.
- MODIFY-FILLET-SPLINE-RADIUS: the dialog fills 2 mm given Fillet 2's face (T1 passes); live's click point is 0.47 mm
-   off that face in ours, so the replay likely clicks another face. Waiting on qa's replay of mf109-sp-spline-r1.
- HOSTS: vibex9 overloaded, lead 03:27: build on vibex8 (NOSHAPE_RB_HOST=vibex8); its queue can be 40+ min deep too.
- OPEN: one app build + replays (fl221 x2, oc125-*, pc61-ctf-miss, ec116, cv50-trim-curve-planes, fv51, rv131-peek3,
-   tg216-form-mc, th122-*, mf109-sp-spline-r1, ms463-*, ut460-*, mc232-*). Parked low-yield (Parasolid fit digits):
-   COMPOSITE-CURVE-MAX-DEVIATION, CONSTRAINED-SURFACE-DEVIATION, EDIT-CURVE-APPROXIMATE. psui-side: ENCLOSE-ERRORS-
-   AND-EDIT s29 selection, BSURF-ONE-U-ONE-V presel s3.
- B470 (live, upstream edits under fillets/holes/patterns/sketches on faces): its regeneration and reference rows come
-   FIRST when they arrive (lead 05:xx).
- FILLET 3 (impeller: Mac release 1330 ms, vibex8 ~5.9 s, live 100). After 3ef9cb25 the costs left are tight boxes
-   (~256 ms on the Mac) and the run-on splits (op_split 211-330). Probe: core-scratch/fil/f3t.sh (DIST/BBOX trace
-   patch core-scratch/fil/core-pl-probe4.patch, RUNFACE lines per face); A/B: core-scratch/fil/f3ab.sh a|b (release
-   CLIs ~/tmp/core/f3-a/-b on vibex8, delete after). Per run-on only 1 of 2-4 touching faces cuts; the non-touching
-   blade face (9) is first in reach order, so a lazy touch doesn't cut wall time.
+ RESUME HERE (12-08 09:51 UTC). LANDED c5783b6d8c (Fillet 3 run-on contact on meshes first; release A/B in its body).
+ QUEUED 8482ef20 (core-pl): oc125-p1-loop-round-out (Round gap fill as Linear down a rounded loop) + tg216-form-mc
+   (Form Tag row unlit once its origin MC is picked); vibex8 tests ok. QUEUED 8b95c251 (core-mac, stacks 8482ef20):
+   oc125-p1-arc-flip: a round's arc alone picks its face by its loop neighbours (against_its_loop: OCCT runs the fillet
+   arc against the top face's loop), planar side test uses the offset's middle sample (not chord), open-curve ends take
+   a 2nd-order tangent (11.19 -> 10.9951 live). T1 features_c::offset_curve_of_a_round_arc_runs_down_the_round_or_
+   flipped_across_the_top; offset set 48 ok on the Mac. If either fails: fix forward in its worktree, land.sh again.
+ WIP in core-mac (uncommitted on 8b95c251; copy core-scratch/fv51-wip.patch): fv51-partial-offset s30 (Start offset 50
+   past a 40 mm edge: live reds only Start offset; ours also reds Entities via blend_blame's rerun-alone). Fix:
+   part_studio/mod.rs blend_blame skips errors whose faulty names a field other than "entities". psui test
+   feedback_feel_tests::a_partial_fillets_offset_past_the_end_reds_only_its_field. Model side verified (faulty
+   [startPartialOffset], no error_refs). The Mac psui run (--lib fillet) hit the 30-min task cap at 09:2x: rerun it
+   (vibex8 if the Mac slot is busy), then commit + land.sh.
+ LOCAL REPLAY done (green 08:10, 64 scenarios): 58 match. Failing: oc125-p1-loop-round-out, tg216-form-mc (fixed in
+   8482ef20), oc125-p1-arc-flip (8b95c251), fv51-partial-offset (WIP above), ec116-reedit-swap s22 (titleState error;
+   failed at s14 in older qa runs, TICKETS 639 psui scroll row: not yet looked at), fl221-two-edges-drag s20 (below).
+   Out: core-scratch/uip/out, log rp1208.log.
+ fl221-two-edges-drag s20 (ours adds the top face, live nothing): asked live (REQUESTS.md "core 12-08 08:01"); act on
+   the answer.
+ MODIFY-FILLET-SPLINE-RADIUS: waiting on qa's replay of mf109-sp-spline-r1.
+ B470 (live, due ~10:30): its regeneration and reference rows come FIRST.
+ FILLET 3 (impeller: vibex8 release ~6.1 s, live 100). Tried 09:00: touches = k::touching only (drop the vertex
+   pre-check): no gain (imp F3 6135 vs 6160 ms; knife Fillet 2 362 -> 441 ms worse), dropped (core-scratch/fil/
+   touch-only-noGain.patch). Costs left: tight boxes (~256 ms Mac), op_split (211-330 ms). Probe core-scratch/fil/f3t.sh;
+   A/B core-scratch/fil/ab2.sh a|b (impeller F3 + knife Fillets 2/3/5/8; knife saved at vibex8
+   ~/agents/core-keep/hk/c2-hunting-knife.noshape; release CLIs ~/tmp/core/f3-a/-b, deleted after; core-pl release
+   target removed).
+ HOSTS: vibex8 for builds (vibex9 loaded); Mac slot for crate tests (psui lib is slow there).
  #29 (parked): third-face bound = current code; ACUT=tool+NOCUT 47 faces with only A's 0.9267 run-on cap; B wedge
    past the ball (BEND -0.1/-0.2) exposes B's cap (53/55); RUN 0+BEND 0 split fails.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
