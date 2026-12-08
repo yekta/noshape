@@ -14692,3 +14692,55 @@ fn a_remove_from_a_plane_missing_the_part_names_the_direction_that_cuts_it() {
         assert!((volume(&mut ctx) - 7200.0).abs() < 1e-6);
     }
 }
+
+/// User P0 12-08 (0.4.91): a Union of extruded text, one part per letter, "silently does nothing". As live (std
+/// reportBooleanNoOpWarning, REQUESTS 8032) the letters stay apart with INFO "Boolean resulted in no geometry change.";
+/// the reply's `hint` says how to join them, and a plate under the letters joins them into one part.
+#[test]
+fn a_union_of_letters_apart_says_so_and_a_plate_under_them_joins_them() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "union-letters.noshape", "plane:top");
+    call(&mut ctx, "sketch_text", json!({ "sketch": sk, "text": "Noshape union 17", "corner": [0, 0], "height": "10 mm" }));
+    let regions = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"].clone();
+    let regions: Vec<Value> = regions.as_array().unwrap().iter().map(|r| r["id"].clone()).collect();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": regions, "depth": "3 mm", "operationType": "NEW" } }));
+    let parts = |ctx: &mut Ctx| -> Vec<Value> { call(ctx, "query_parts", json!({}))["parts"].as_array().unwrap().iter().map(|p| p["id"].clone()).collect() };
+    let letters = parts(&mut ctx);
+    assert!(letters.len() > 10, "{letters:?}");
+    let b = call(&mut ctx, "feature_add", json!({ "type": "booleanBodies", "params": { "operationType": "UNION", "tools": letters } }));
+    assert_eq!((b["feature_status"]["status"].as_str(), b["feature_status"]["message"].as_str()), (Some("Info"), Some(noshape_model::regen::eval::NO_GEOMETRY_CHANGE)), "{b}");
+    assert_eq!(b["hint"]["param"], "params.tools", "{b}");
+    assert_eq!(parts(&mut ctx).len(), letters.len());
+    call(&mut ctx, "feature_delete", json!({ "features": [b["feature"]] }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-5.0, -5.0], [150.0, 20.0]] }));
+    let r = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "2 mm", "oppositeDirection": true, "operationType": "NEW" } }));
+    let all = parts(&mut ctx);
+    let b = call(&mut ctx, "feature_add", json!({ "type": "booleanBodies", "params": { "operationType": "UNION", "tools": all } }));
+    assert_eq!(b["feature_status"]["status"], "Ok", "{b}");
+    assert!(b.get("hint").is_none(), "{b}");
+    assert_eq!(parts(&mut ctx).len(), 1);
+    // Squares touching along an edge stay apart: silent as a pair (live 1760), INFO with a third part away from them
+    // (live union-apart-1208 O).
+    for far in [false, true] {
+        let mut ctx = Ctx::new();
+        let mut sk = new_sketch(&mut ctx, &format!("union-edge-{far}.noshape"), "plane:top");
+        let squares: &[[f64; 2]] = if far { &[[0.0, 0.0], [10.0, 10.0], [60.0, 0.0]] } else { &[[0.0, 0.0], [10.0, 10.0]] };
+        for (n, c) in squares.iter().enumerate() {
+            if n > 0 {
+                sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+            }
+            call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [c, [c[0] + 10.0, c[1] + 10.0]] }));
+            let r = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+            call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "3 mm", "operationType": "NEW" } }));
+        }
+        let all = parts(&mut ctx);
+        assert_eq!(all.len(), squares.len());
+        let b = call(&mut ctx, "feature_add", json!({ "type": "booleanBodies", "params": { "operationType": "UNION", "tools": all } }));
+        let want = if far { ("Info", Some(noshape_model::regen::eval::NO_GEOMETRY_CHANGE)) } else { ("Ok", None) };
+        assert_eq!((b["feature_status"]["status"].as_str().unwrap(), b["feature_status"]["message"].as_str()), want, "{b}");
+        assert_eq!(b.get("hint").is_some(), far, "{b}");
+        assert_eq!(parts(&mut ctx).len(), squares.len());
+    }
+}

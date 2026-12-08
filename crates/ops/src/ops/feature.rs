@@ -768,7 +768,10 @@ fn add(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     edit_studio(od, tab, &studio::insert_description(&name), |ps| Ok(studio::insert_feature(ps, feature, index)))?;
     let report = super::regen_report_with(od, tab, &[id])?;
     let st = this_feature_status(&report, &id.to_string());
-    let hint = fix_hint(od, tab, id, &st)?;
+    let hint = match fix_hint(od, tab, id, &st)? {
+        None => union_apart_hint(od, tab, id, &st)?,
+        h => h,
+    };
     let mut out = json!({ "feature": id.to_string(), "name": name, "feature_status": st, "regeneration": report });
     if !ignored.is_empty() {
         out["ignored"] = json!(ignored);
@@ -777,6 +780,20 @@ fn add(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         out["hint"] = h;
     }
     Ok(out.into())
+}
+
+/// A Boolean Union of parts that neither overlap nor share a face: live's INFO "Boolean resulted in no geometry change."
+/// keeps them apart (extruded text stays a part per letter); the reply says how to join them.
+fn union_apart_hint(od: &crate::OpenDoc, tab: noshape_model::document::TabId, id: noshape_model::reference::FeatureId, st: &Value) -> Result<Option<Value>, OpError> {
+    if st["message"].as_str() != Some(noshape_model::regen::eval::NO_GEOMETRY_CHANGE) {
+        return Ok(None);
+    }
+    let ps = doc::studio(od.doc(), tab)?;
+    let Some(f) = ps.index_of(id).map(|i| &ps.features[i]) else { return Ok(None) };
+    if f.type_id != "booleanBodies" || !f.params.is("operationType", "UNION") {
+        return Ok(None);
+    }
+    Ok(Some(json!({ "param": "params.tools", "message": "Union joins only parts that overlap or share a face: parts apart, or touching only along an edge or at a point, each stay a part of their own. To make one part, add a part sharing a face with them all (for text, a plate under the letters) and include it in `tools`." })))
 }
 
 /// What the reply's `hint` names when the feature fails in a way one of its own parameters fixes, tried on a preview: a
@@ -878,7 +895,10 @@ fn edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     })?;
     let report = super::regen_report_with(od, tab, &[id])?;
     let st = this_feature_status(&report, &id.to_string());
-    let hint = fix_hint(od, tab, id, &st)?;
+    let hint = match fix_hint(od, tab, id, &st)? {
+        None => union_apart_hint(od, tab, id, &st)?,
+        h => h,
+    };
     let mut out = json!({ "feature": id.to_string(), "name": name, "feature_status": st, "regeneration": report });
     if !ignored.is_empty() {
         out["ignored"] = json!(ignored);

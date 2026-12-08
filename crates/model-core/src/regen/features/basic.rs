@@ -13,6 +13,24 @@ const OFFSET_WORK: u64 = 200_000;
 /// The most points k::offset_solid marches along one face's edges.
 const OFFSET_FACE_BUDGET: u32 = 20_000;
 
+/// Whether the shapes are one group, each touching another of it (along a face, an edge or at a point).
+fn one_touching_group(shapes: &[k::Shape]) -> bool {
+    let mut group = vec![false; shapes.len()];
+    let Some(first) = group.first_mut() else { return true };
+    *first = true;
+    let mut grew = true;
+    while grew {
+        grew = false;
+        for j in 0..shapes.len() {
+            if !group[j] && (0..shapes.len()).any(|i| group[i] && k::touching(&shapes[i], &shapes[j], 1e-9).unwrap_or(false)) {
+                group[j] = true;
+                grew = true;
+            }
+        }
+    }
+    group.iter().all(|&g| g)
+}
+
 pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
     let tools_idx = ev.resolve_bodies(ev.query("tools"));
     if tools_idx.is_empty() {
@@ -57,15 +75,11 @@ pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
                 }
                 return Ok(());
             }
-            // Live (qa5 BOOL1): parts apart stay as they were, with a blue
-            // note while editing; parts touching only along an edge or at a
-            // point stay two parts too, with no note (live 1760).
-            if ev.ctx.bodies.len() == before {
-                let s = &picked_shapes;
-                let touching = (0..s.len()).any(|i| (i + 1..s.len()).any(|j| k::touching(&s[i], &s[j], 1e-9).unwrap_or(false)));
-                if !touching {
-                    ev.infos.push(NO_GEOMETRY_CHANGE.into());
-                }
+            // Live (qa5 BOOL1, union-apart-1208 K O): parts apart stay as they were, INFO "no geometry change"; parts
+            // touching only along an edge or at a point stay apart too, with no note when they all touch as one group
+            // (live 1760's pair) and the note when a part is left apart from the rest (live O).
+            if ev.ctx.bodies.len() == before && !one_touching_group(&picked_shapes) {
+                ev.infos.push(NO_GEOMETRY_CHANGE.into());
             }
             Ok(())
         }

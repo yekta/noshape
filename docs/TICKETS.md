@@ -206,6 +206,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   tools and targets do not intersect." on a part extruded from Front. Live does the same (std extrudeEditLogic flips
   every new Remove: from Front the cut goes +y, live G); the reply's `hint` (core's API-REMOVE-DIRECTION-HINT) names
   `oppositeDirection`, which cuts. Geometry unchanged (both Booleans alike).
+- [x] fixed (bool, queued; e2e a_union_of_letters_apart_says_so_and_a_plate_under_them_joins_them) P0
+  **UNION-APART-SILENT (bool)** (user, 0.4.91: "a Boolean union of separate bodies silently does nothing, extruded text
+  stays one part per letter"; live union-apart-1208 K-N): ours already matched live: INFO "Boolean resulted in no
+  geometry change. The parts either do not intersect or are totally contained.", every letter kept (15 parts, the i's
+  dot one). The reply now adds a `hint` {param: params.tools} saying Union joins only parts that overlap or share a
+  face, and that a part sharing a face with them all (a plate under the letters) joins them. Live O: a pair touching
+  only along an edge plus a part away from it is INFO too (ours was Ok, silent, as soon as any pair touched); the
+  edge-touching pair alone stays Ok with no note (live 1760). Ours now notes it unless the parts touch as one group.
 - [ ] P2 **REMOVE-GIVEN-DIRECTION-SCOPE (bool)** (live frontcut-1208 J): a part at y 0..20, a Remove from Front given
   `oppositeDirection` so that it misses: live opens the dialog as Add with Merge scope Part 1 (the region touches the
   part's face), Remove keeps that scope: INFO "Selected tools and targets do not intersect." Ours (feature_add runs
