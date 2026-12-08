@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## bool 12-08 15:4x: Up to next past a part's side (sweep seed 18; live REQUESTS "bool 12-08 13:00", live/bool/seed18-1208); owner core
+- [ ] P2 **UPTO-NEXT-NO-DIVISION-PARTIAL (core)**: Front plane, corner rectangle (-23.91,-26.38)-(23.91,26.38), Extrude
+  (0.1 + 0.2) * 1.85 in; Chamfer 1/8 in of the edges at (23.91,-7.05,26.38), (-23.91,-14.097,0), (23.91,0,0)
+  (34974.26 mm³, 9 faces, = live). Sketch on the y = 0 face, circle centred at model (18.35, 0, -9.97) r 9.49 (it sticks
+  out past x = 23.91 and the chamfer); Extrude Intersect, Up to next. Live: EXTRUDE_UPTO_NEXT_NO_DIVISION in both
+  directions, and Remove Up to next the same; Blind 14.097 / Through all 3307.96 mm³. Ours (both Boolean paths, same
+  result): Ok, 2625.60 mm³: extrude.rs UP_TO_NEXT -> k::extrude_up_to(next_parts) keeps a partial tool where part of the
+  profile never meets a part instead of refusing. Generator: `NOSHAPE_SWEEP_SEEDS=18` bool_sweep (crates/ops tests).
+
 ## live 12-07 05:0x: drawings basics, batch 441 (04f9699244, tests/ui-parity/dr441-*, behaviours "Drawings basics (batch 441)"); owner skasm
 Live's behaviour as recorded; ours not yet replayed on these takes, so a row may already match: replay first, close those that do.
 - [ ] P2 **DRW441-INSERT-THEN-PROJECT (skasm)** (dr441-insert-diagonal, -insert-above-below, -insert-esc-before-place): Escape before placing the first view ends Insert view with nothing on the sheet. After the base view is placed the tool becomes Projected view from it: a click up-right places an Isometric (parent Front), straight above places Top. The next click (right of / below the base) places nothing.
