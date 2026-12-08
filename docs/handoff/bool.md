@@ -2,35 +2,34 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 05:13 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 06:30 UTC.
 
-## RESUME HERE (12-08 05:13 UTC)
+## RESUME HERE (12-08 06:30 UTC)
 - SWEEP (lead 12-08, NOW). Generator: worktree bool-sweep (uncommitted): crates/ops/tests/bool_sweep.rs (T2 `sweep`,
-  NOSHAPE_SWEEP_SEEDS=a..b, NOSHAPE_SWEEP_OUT; extrudes without a picked scope use Merge with all; per step status,
-  volumes, part names, topology f/e/v, `decline` = last_rust_decline), all.rs merged, tools/bool/sweep-compare.py
-  (ids canonicalised by first appearance; classes status/part count/volume/topology/naming; ours' decline reasons).
-  NOTE: our BLEND runs in both modes (NOSHAPE_BLEND_RUST, not BOOL_RUST). TMP probe (never commit) appended to
-  crates/kernel/tests/bool_replay.rs: corpus_case_probe (NOSHAPE_BOOL_CASE=<dir>/<hash>; inputs' faces, ours + OCCT).
-- RUNS ONLY ON vibex8 via ~/bin/slot (lead 04:49: vibex9 is watcher/core/psui/qa; my sweep there was stopped).
-  Binary vibex8 ~/tmp/bool/sweep/ops-sweep (built 04:26 from bool-sweep WITHOUT names/topology: rebuild).
-  Runner /root/bool-scratch/sweep-run.sh a b par (copy to vibex8 agents/bool-keep; build via rb-main.sh
-  NOSHAPE_RB_HOST=vibex8, then wrap the run in ~/bin/slot). Results of the 3000 run: local ~/tmp/bool/{ours,occt}.jsonl.
-- CLASSES (2968 seeds, 17.8k steps, 70 differ; reported to lead 04:5x): (1) 50 fillet/chamfer after a Boolean (same
-  volume, topology differs into our blend; attribute per seed LAST); (2) 7 our geometry wrong: through-all cuts 1429
-  (no split; case vibex8 ~/tmp/bool/rec-ours/597806388da59250, ours removes 0.26 mm3, OCCT 3603), 1461 (rec-1461
-  fbd3f6304d4998d3), adds 643 (rec-643 032933ab602b241d), 2281 (rec-2281 956f7170bfae5fe2), 391 (21c02df2f39b92de)
-  and 1729 at tolerance; (3) 9 status flips on touching/disjoint tools (1401, 2146 mirror, 2252, 689, 1417, 2896, 751,
-  2921, 1343; recordings vibex8 ~/tmp/bool/rec-<seed>); (4) 4 split-piece naming.
-- ORDER (lead): (2) first, a test each, land on clean gates by sha; then (3); then attribute (1).
+  NOSHAPE_SWEEP_SEEDS=a..b, NOSHAPE_SWEEP_OUT; per step status, volumes, centroids, part names, topology f/e/v,
+  `picks` (where each clicked entity is, sketch frames, regions), `decline`), all.rs merged, tools/bool/sweep-compare.py
+  (different picks = "diverged"). Picks are CLICKS (lead 06:2x): the face/edge/part nearest a random point in the
+  parts' box (query_entities `near`, limit 1); the region whose bounds hold the drawn shape's centre. Never by list order.
+  NOTE: our BLEND runs in both modes. TMP probe (never commit) in crates/kernel/tests/bool_replay.rs: corpus_case_probe
+  (NOSHAPE_BOOL_CASE=<dir>/<hash>; inputs' faces, ours + OCCT); Mac copy: bool-mt + ymini2 noshape-host/bool-keep.
+- RUNS: vibex8 only (rb-main.sh NOSHAPE_RB_HOST=vibex8; heavy runs in ~/bin/slot). Local unit bool-sweep-chain2
+  (/root/bool-scratch/sweep-chain.sh): 10 seeds (vibex8 agents/bool-keep/sweep-seeds.sh; out seeds-run.out,
+  vibex8 ~/tmp/bool/sweep/seeds-*.jsonl), then the full 0..3000 in two slot tickets (sweep-run.sh; out
+  sweep-full-{0,1500}.out; results vibex8 ~/tmp/bool/sweep/{ours,occt}.jsonl). Done marker sweep-chain.done.
+  Split-order keys vs every OCCT split: /root/bool-scratch/split-keys.py occt.jsonl.
+- FINDINGS 12-08: class (2) is NOT our Boolean: all 5 recorded cases (1429, 1461, 643, 2281, 391) give ours == OCCT on
+  the same inputs (Mac probes, /root/bool-scratch/probes-mac.out); the runs had picked differently (now clicks).
+  602 / 1874 are OCCT's extra seam faces (ours 4/3/0 and 3/2/0, cleaner). Class (4) = 33, 2276: OCCT gives Part 1 to
+  the smaller piece in both; pick the key from the full sweep's splits. Status flips: 2146 / 2252 ours says "no
+  geometry change" where volumes are equal (OCCT Ok); 689 ours leaves a 0.33 mm3 sliver part (real: record + probe);
+  1401 after a tolerance-level through-all length.
+- ORDER (lead): real Boolean differences first (a test each, Mac brep+kernel tests before land.sh, gate by sha);
+  then status flips; then attribute (1) fillet/chamfer topology.
 - (4) RULING (lead 12-08, DECISIONS e8c30ed07f): split pieces named by ONE kernel-independent rule, live's. Capture
-  filed REQUESTS line 9199 (bool 12-08 04:50). Until it lands: reproduce the OCCT path's current piece order with a
-  geometric key (e.g. centroid along the split direction; whichever reproduces OCCT on the 4 seeds: 33, 2276, 14,
-  602, 1874) applied to our Boolean's pieces (eval.rs ~1556: piece 0 keeps the target's id); switch to live's on capture.
-- IN FLIGHT: probe of 1429's cut (task: rb-main.sh case-probe.sh on vibex8; out /root/bool-scratch/probe-1429.out;
-  vibex8 agents/bool-keep/case-probe.sh <case> [lines]). Gate bool-gate-same3 (bc28aca0a2, systemd unit, out
-  /root/bool-scratch/gate-same3.out, started 03:31, first line right): on 0 differences land.sh from bool-gns, report,
-  then drop vibex8 ~/agents/bool-gns-gate. Lead 12-08: no more ahead shaving after it.
-- vibex8 disk 79 % (05:00: dropped ~/agents/bool-gns and bool2-keep/ops-{c5a70b8c5,fanb2,xs}).
+  filed REQUESTS line 9199 (bool 12-08 04:50). Until it lands: reproduce the OCCT path's piece order with a geometric
+  key applied to our Boolean's pieces (eval.rs ~1556: piece 0 keeps the target's id); switch to live's on capture.
+- QUEUED 5c3bee8d = bc28aca0a2 (OCCT asked ahead for no same-surface sections): gate clean (85 -> 85 +0 -0, shells
+  8 = 8, crate tests pass, knurls not run), Mac brep+kernel pass. vibex8 ~/agents/bool-gns-gate removed; disk 79 %.
 - LANDED 12-08: 5fe347281c (check skips kept input faces; survey own Boolean 23.5 -> 22.8 s, check 2.8 -> 1.9 s, no
   feature under 2x live) and b8c5abe7fc (P0 extrude Remove + merge scope; e2e feature_add_on_a_face_with_its_merge_scope).
   5fe347281c's first gate had tested a stale branch (gate.sh resolves its arg as a ref: ALWAYS GATE_REF=<sha> with
@@ -57,7 +56,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 05:13 UT
   imprf2.sh (vibex8 replay of agents/bool-keep/imprec = impeller's 39 recordings, laps2.py + ahead.py),
   implap-mac.sh / abimp-mac.sh (ymini2 bool-keep), featlaps.py (per feature laps from a parity run). Perf on vibex8
   can't unwind the kernel test binary (use the laps).
-- Worktrees: bool-gns (c6fd18e667 queued), bool-mt (Mac, clean), bool-gate-base, bool-rec, bool-handoff. vibex8 66%
+- Worktrees: bool-sweep (generator, uncommitted), bool-gns (bc28aca0a2 queued), bool-mt (Mac copy, at bc28aca0a2), bool-gate-base, bool-rec, bool-handoff. vibex8 79%
   (bool-gns-gate removed 12-07 19:5x); Mac A/B binaries removed. states timers: /root/bool-scratch/tmpprof-states.diff.
 - GRAZING parked again 12-07 (DECISIONS): impeller e9fce85c, genesis 74a0cf6c / cbe9def1; kit grz-dbg-full.diff,
   grz1-6.sh, imp1-2.sh (vibex8 agents/bool-keep). LANDED 12-07: d2d86535e7 (Halter fuse), 223b7c1c9c (genesis Fillet 1).
