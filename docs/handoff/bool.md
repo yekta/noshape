@@ -4,16 +4,26 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 13:05 UTC.
 
-## RESUME HERE (12-08 16:55 UTC)
-- QUEUED (all gated clean, rc 3 knurls only; reported): seed 195 9cfd57e1, seed 1984 2a0e0799 (requeued after a test
-  conflict: its e2e test now sits before 552's), seed 117 5072e538 (test before 2276's). Remove worktrees bool-195,
-  bool-1984, bool-117 once landed. 0041 LANDED 773f13d8ad (bool-p41 removed).
-- SWEEP 12-08 DONE (main da59df9a; vibex8 ~/agents/bool-keep/sweep1208/, local ~/tmp/bool/sw1208/compare.txt via
-  /root/bool-scratch/swcmp.py ours.jsonl occt.jsonl): 157/3000 differ. Boolean-step order of work: 897 (IN HAND: our
-  result crashes OCCT USD UnionPCurves in usd_kept_volume; repro NOSHAPE_REPLAY=<Mac bool-keep/s897/dump/unify-13>
-  crash_inputs::replay_one; Mac scripts bool-keep/s897*-mac.sh, r897-mac.sh, sseed-mac.sh <seeds>; bool-mt has a
-  TMP897 eprintln in extrude.rs, never commit), 1009, 2304/2100/1703, 714/2464/345, 2274/2991, 1952/2441; then shell
-  (44), fillet/chamfer large ones (942, 1073, 853, 575). Reported to the lead.
+## RESUME HERE (12-08 17:43 UTC)
+- QUEUED (gated clean, reported): 195 9cfd57e1, 1984 2a0e0799 (test before 552's), 117 5072e538 (test before
+  2276's). Remove worktrees bool-195 / bool-1984 / bool-117 once landed (lead reports lands).
+- SEED 897 IN HAND (not committed; WIP diff /root/bool-scratch/wip-897.diff, applied in bool-mt, includes TMPV
+  eprintlns to strip): CAUSE FOUND: boolean.cpp rotate_round_wires (usd_kept_volume's k>=1 copies) built the new wire
+  without the old wire's Location; after a Mirror the cylinder faces' wires are located, so the rotated copy's edges
+  sat elsewhere with no pcurves (185 -> 197 edges, invalid) and OCCT USD UnionPCurves crashed (empty pcurve seq ->
+  ConcatC1 alloc -1). FIX: `nw.Location(w.Value().Location());` before rs->Replace (verified on vibex8 harness
+  ~/agents/bool-keep/usd/rot.cpp: all k valid, no crash; usdk.cpp + usd_dbg.cxx = ASan debug USD). TEST being
+  written: e2e block_added_to_a_mirrored_shelled_disc_unifies_on_both_booleans (end of e2e.rs; steps from the sweep
+  trace ~/tmp/bool/sseed/897-1.txt; regions picked by the sweep's areas 1859.66/512.82/167.54/35.76 mm², shell face
+  and fillet edge picked created_by the Remove; OCCT final volume 79537.46, sweep volumes per step 100375, 122727,
+  113684, 45673, 78928, 79034, 79537). Last run had areas mis-scaled (fixed); rerun t897v-mac.sh (prints TMPV per
+  step) until it matches, check it FAILS without the fix, then worktree bool-897 from main, commit, gate by sha
+  (gate-*.sh pattern, GATE_REF=<sha>), land.
+- SWEEP 12-08 order after 897: 1009, 2304/2100/1703, 714/2464/345, 2274/2991, 1952/2441; then shell (44), large
+  fillet/chamfer (942, 1073, 853, 575). Report ~/tmp/bool/sw1208/compare.txt (swcmp.py); vibex8 results
+  ~/agents/bool-keep/sweep1208/. Mac: sseed-mac.sh <seeds> (bool-keep/sseed), s897*/r897*/t897*-mac.sh.
+- SEED 18: live ask filed REQUESTS "bool 12-08 17:30" (single 186.25 mm² region); no action until answered. core
+  queued 2763d313 (Up to next refusal).
 - SEED 18 (live 12-08 14:43): live refuses Extrude 2 (Intersect Up to next, EXTRUDE_UPTO_NEXT_NO_DIVISION); ours
   accepts it on both paths (2625.60 mm³): not the Boolean, filed for core TICKETS UPTO-NEXT-NO-DIVISION-PARTIAL.
 - SEED 195 FIXED 3c758699e6 (bool-195; shell.cpp by_slabs reruns fuse + common + unify with OCCT's Boolean when the
