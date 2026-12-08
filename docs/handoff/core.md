@@ -1,41 +1,30 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-08 18:43 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, Mac 1076 -> 984), 3d9f817a2d (spf),
-   eb752053e7, 35c14fbf4c + bc7813657f. QUEUED: 4947124b (core-mac core-f3d: shapes_touch mesh cache; parity 117/148
-   same; Mac A/B 6/6 faster, means 1177 -> 1130), 2763d313 (core-spf core-upto: Up to next partial), 6e409ca5 (core-spf
-   core-b472 b8384ab1be: B472 rim blend). Failed land: fix forward from the same worktree, land.sh again.
+RESUME HERE (12-08 19:45 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, Mac 1076 -> 984), 3d9f817a2d (spf),
+   eb752053e7, 35c14fbf4c + bc7813657f, dc28c045ef (Up to next partial). QUEUED: 4947124b (core-mac core-f3d:
+   shapes_touch mesh cache; Mac means 1177 -> 1130), 6e409ca5 (core-spf core-b472 b8384ab1be: B472 rim blend; reported),
+   f2491922 (core-hd core-qa1208 472794b0bb: qa 3176e7fe6c rows). Failed land: fix forward from the same worktree.
  LEAD RULE 12-08 18:4x: grep -n + sed <= 60 lines only; never whole files, diffs or logs.
- B472 DONE (b8384ab1be): blend_section::face_rim_overflow_blend + inset-corner check (opposite blends overlapping ->
-   fail, keeps oversize_fillets_like_onshape 40x20 R12 and fail_as_live R20 erroring). Exact fillet volume 8351.858
-   (ours 8351.867, live 8352.018: band 0.2). T1 + model fillet/chamfer/oversize green on vibex9. NOT YET REPORTED to
-   the lead: report it (<=5 lines).
- NEXT: qa TICKETS 3176e7fe6c, worktree core-hd branch core-qa1208 (from a596130735), UNCOMMITTED:
-   (1) ms463 s44: part_studio/mod.rs row tooltip: dialog_msg path appends "\n1 missing selection" from state.missing;
-       feedback_feel_tests row "error / the row's tooltip, its dialog open" (block-broken, edit Fillet 1).
-   (2) no-reapply: pattern.rs manifold_kept non-Reapply pinched -> err(SWITCH_TO_PER_INSTANCE) (live s14 text);
-       kernel_robustness feature_pattern_of_a_boss_touching... expects it when !reapply.
-   (3) ut460-vertex: vertex at origin is under the glyph's pick cover (ORIGIN_COVER_PX), so the pick gives an EDGE ->
-       Part 1. behaviors.rs origin_under(t, position): Vertex at origin, or Edge/Face within ORIGIN_COVER_PX of the
-       projected origin, its part has a corner at origin, no face in front (ray depth) -> Origin; used in mod.rs click
-       handler (replaced the vertex-only match). sketch_ui_tests a_part_corner_at_the_origin... extended (edge click).
-   (4) mf109: our Modify fillet ERRORs on Fillet 2's B-spline face even at 2 mm (live OK at 2 and 1 mm). Probe: ops
-       e2e modify_fillet_takes_a_spline_fillets_radius now asserts status Ok at 2 mm and after feature_edit 1 mm.
-       detail_a.rs modify_fillet: as_asked only knows cyl/sphere/torus (use rolled_radius-like curvature for BSpline);
-       find which step fails (delete_faces or fillet_checked) from the e2e message.
-   Tests: core-hd/.qa.sh on vibex8 (log core-scratch/qa1208.out; q1 model, q2 psui feedback). Its appended lines
-   (corner UI test q3, ops e2e q4) did NOT run in that pass: rerun .qa.sh after. Then commit, land alone.
- THEN Fillet 3: bool_named_with, corner split reuse, ball_tools. Mac prof t4 (core-scratch/prof-t4.out): op_split 226
-   ms/12, op_boolean 226/3, bounding_box 217 ms/200 calls (box.tighten 52/45: worth a look), shapes_touch_meshed 89/17,
-   face_project_point_near 86/4080, min_distance 77/46, classify_point 73/98, touch_mesh 45/9.
- SEED 18 NOTE (tell lead/bool): live2's REST build extruded qSketchRegion(sketch) = ALL regions (whole circle; Through
-   all box x to 23.91), the sweep picks the smallest region at the centre (ours 186.25 mm2, clipped by the face's
-   edges) -> ours still Ok 2625.60 on that pick. With the whole circle the fix refuses like live. Live not asked about
-   the single in-face region.
- B470 (17 ue470-* takes): all 0/17 from the BUILD-UP: s132 Extrude 2 takes the whole top face; reapplied Extrude 2 in
-   Linear pattern 1 / Mirror 1 can't resolve that consumed face (live ok). Asked live (REQUESTS core 12-08 14:59): NOT
-   answered yet (the 15:25 answer under it is skasm's). Fix reapply_as_tools' reference rule after the answer.
-   core-uip has an UNCOMMITTED trace line (pattern.rs "every instance failed" under NOSHAPE_PATTERN_TRACE).
-   live 12-08: 8 takes retaken with Sketch 1 dims (2e0e1dc0); 8 mm all plain, 25 mm Linear pattern 1 red ('Select a
-   pattern direction. 1 missing selection'); passed to skasm. Replay: core-scratch/uip/b470.sh, rows.py.
+ QA 3176e7fe6c (472794b0bb, NOT YET REPORTED to the lead when it lands: <=5 lines):
+   (1) ms463 s44: part_studio/mod.rs row tooltip keeps "\n1 missing selection" with the dialog open (feedback row).
+   (2) no-reapply pattern: pattern.rs manifold_kept -> SWITCH_TO_PER_INSTANCE (kernel_robustness feature_pattern).
+   (3) ut460-vertex: behaviors.rs origin_under: an Edge/Face pick within ORIGIN_COVER_PX of the origin on a part with a
+       corner there, nothing in front -> the Origin (sketch_ui_tests a_part_corner_at_the_origin...).
+   (4) mf109: OCCT Defeaturing hands the part back UNCHANGED (AlertUnableToRemoveTheFeature) for the R2 round along the
+       spline wall's top edge. kernel ops.rs delete_faces: unchanged result (faces + volume) -> rounds.rs fill_rounds:
+       box round the rounds split by the faces beside them (planes extended, an Extrusion's section re-swept: OCCT
+       fails plane x extended extrusion) + the rounds; cells outside the solid and behind every face fused, unify,
+       merge_on_surfaces for the curved ones; needs one valid solid with faces - rounds. ops e2e modify_fillet_takes_a_
+       spline_fillets_radius: Ok at 2 mm, 1 mm 28354.08 (live 28354.0797). kernel 680 + model fillet/delete green.
+ NEXT Fillet 3: bool_named_with, corner split reuse, ball_tools (each lands alone, Mac release numbers). The 180 ms
+   bool_named_with is blend_section.rs ~2272 (rolling balls' Cut then Fuse of all tools, tools_touch). Mac prof t4
+   (core-scratch/prof-t4.out): op_split 226 ms/12, op_boolean 226/3 (boolean.rust.brep 196/11, sections_ahead 67/11),
+   bounding_box 217/200 (box.tighten 52/45), shapes_touch_meshed 89/17, face_project_point_near 86/4080, min_distance
+   77/46, classify_point 73/98. Work in core-mac (at 4947124b, rebase after it lands).
+ UE470 (lead 12-08 19:4x): NO reapply-rule change. psui's replay on today's tree flips the camera below at s78 like
+   live and matches to s81 (first diff s81: skasm's 416cd82bdf, on main). Between Fillet 3 steps: rerun the ue470
+   replays (core-scratch/uip/b470.sh, rows.py) on the newest green, send the real remaining diffs to their owners.
+   Live's s132 numbers (live/core/ue470-s132-1208/index.md): Remove 5 mm off the BOTTOM 35792.18 -> 23861.4558, Fillet
+   21398.1689, Chamfer 21363.8529, Linear pattern 1 + Mirror 1 INFO 21363.8529. core-uip: an UNCOMMITTED trace line.
  FILLET 3 SPEED (lead: 200 ms target, no re-scope; each step lands alone; gate core-mac/.par.sh base|tag on vibex8
    (4 blend docs, diff features-match lines) + Mac A/B (.f3mac.sh build|ab|prof; one script: core-scratch/f3gate.sh).
    After eca06720 (Mac release): rolling_balls ~1007 ms: closed_run_on ~548 (corners 182: per corner split 34 +
@@ -47,9 +36,8 @@ RESUME HERE (12-08 18:43 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, 
    then bool_named_with, corner split reuse, ball_tools; each lands alone with Mac release numbers. Seed 18 single-
    region take: lead passed to bool (not ours). Cut list sent to lead 12-08 17:0x: touches, then
    bool_named_with, corner split+cut reuse, ball_tools; reface after. Untracked helpers .f3mac.sh/.par.sh: never commit.
- mf109 MODIFY-FILLET-SPLINE-RADIUS (PARKED, lead 12-08 17:3x): OCCT Defeaturing fails for the round
-   between cap plane and spline extrusion side; patch core-scratch/mf109-wip.patch; needs a kernel removal path.
- ec116-reedit-swap s22: likely psui (told lead). fl221-two-edges-drag s20: waiting on live (REQUESTS core 12-08 08:01).
+ ec116-reedit-swap s22: likely psui (told lead). fl221-two-edges-drag s20: live ANSWERED 12-08 (REQUESTS core 08:01): with the Fillet dialog open NO box adds anything
+   (5x4 / 20x16 px, either direction, R 2 or 0.1; outline drawn while held); no dialog: 5x4 R->L box takes 3 faces + an edge.
  HOSTS: vibex8 builds; Mac (ymini2) release CLI A/Bs via rb.sh from core-mac.
  #29 (parked): third-face bound = current code; ACUT=tool+NOCUT 47 faces with only A's 0.9267 run-on cap; B wedge
    past the ball (BEND -0.1/-0.2) exposes B's cap (53/55); RUN 0+BEND 0 split fails.
