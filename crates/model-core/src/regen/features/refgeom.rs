@@ -375,17 +375,11 @@ pub fn mate_connector(ev: &mut EvalCtx) -> FResult<()> {
         }
     }
 
-    // Live L37: the owner is required (the dialog fills it); connectors
-    // saved before kept working without one.
+    // std V285+ (live mc232-face-twice): the owner is required (the dialog fills it); connectors saved before kept
+    // working without one.
     if ev.bool("allowOwnerEntity") && ev.bool("requireOwnerPart") {
         let owner = ev.query("ownerPart");
-        // An empty owner is what connectorEditLogic would fill: the origin
-        // entity's part, else the only part.
-        let inferred = || {
-            let one = std::slice::from_ref(&origin_ref);
-            ev.resolve_faces(one).first().map(|x| x.0).or_else(|| ev.resolve_edges(one).first().map(|x| x.0)).or_else(|| (ev.ctx.bodies.len() == 1).then_some(0))
-        };
-        let unknown = if owner.is_empty() { !ev.params.bool("legacyNoOwner") && inferred().is_none() } else { ev.resolve_bodies(owner).is_empty() && sketch_owner(owner).is_none() };
+        let unknown = if owner.is_empty() { !ev.params.bool("legacyNoOwner") } else { ev.resolve_bodies(owner).is_empty() && sketch_owner(owner).is_none() };
         if unknown {
             return crate::regen::eval::err_at(&["ownerPart"], "Cannot determine owner of mate connector.");
         }
@@ -412,6 +406,16 @@ pub fn mate_connector(ev: &mut EvalCtx) -> FResult<()> {
     }
     ev.ctx.connectors.push(Connector { reference, name, origin: cs.origin, x: cs.x, z: cs.z });
     Ok(())
+}
+
+/// connectorEditLogic's owner for a new connector at `origin` on the model `before` it: the origin entity's part, else
+/// the only part.
+pub fn connector_owner(before: &crate::display::StudioDisplay, origin: &Reference) -> Option<BodyId> {
+    let of = before.bodies.iter().find(|b| b.face_refs.contains(origin) || b.edge_refs.contains(origin) || b.vertex_refs.contains(origin));
+    match (of, &before.bodies[..]) {
+        (Some(b), _) | (None, [b]) => Some(b.id.clone()),
+        _ => None,
+    }
 }
 
 /// The sketch an owner query picks (a sketch's entity, region or the sketch itself).

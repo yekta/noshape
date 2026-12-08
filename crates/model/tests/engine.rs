@@ -2448,6 +2448,29 @@ fn up_to_a_part_over_some_of_the_face_with_a_gap_fails() {
     assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Failed to extrude selections, check input.")));
 }
 
+/// Live ut460-face s28 / ut460-part s31: Part 2's top face extruded up to Part 1's right face (parallel to the extrude)
+/// or up to Part 1 (not in its path) fails with Merge scope in error, not the faces' field.
+#[test]
+fn up_to_a_face_or_part_out_of_reach_faults_merge_scope() {
+    let mut t = T::new();
+    let (_, x1) = t.block(0.0, 0.0, 0.04, 0.04, "20 mm");
+    let (_, x2) = t.block(0.06, 0.0, 0.08, 0.02, "10 mm");
+    let r = t.ok();
+    let p1 = r.context.bodies.iter().find(|b| b.id.feature == x1).unwrap();
+    let right = p1.shape.faces().iter().position(|f| (f.centroid().unwrap().x - 0.04).abs() < 1e-9).expect("right face");
+    let p2 = r.context.bodies.iter().find(|b| b.id.feature == x2).unwrap();
+    let top = p2.shape.faces().iter().position(|f| (f.centroid().unwrap().z - 0.01).abs() < 1e-9).expect("top face");
+    let entities = q(vec![Reference::Face((*p2.faces[top]).clone())]);
+    let ends = [("UP_TO_SURFACE", "endBoundEntityFace", Reference::Face((*p1.faces[right]).clone())), ("UP_TO_BODY", "endBoundEntityBody", Reference::Body(p1.id.clone()))];
+    for (bound, field, target) in ends {
+        let up = t.add("extrude", &[("entities", entities.clone()), ("operationType", en("ADD")), ("endBound", en(bound)), (field, q(vec![target]))]);
+        let r = t.regen();
+        let st = r.display.features.iter().find(|f| f.id == up).unwrap();
+        assert_eq!((st.status, st.message.as_deref(), &st.faulty[..]), (FeatureStatus::Error, Some("Failed to extrude selections, check input."), &["booleanScope".to_string()][..]), "{bound}");
+        t.ps.features.retain(|f| f.id != up);
+    }
+}
+
 /// psui DEPTH-PATTERN-REMOVE-OWN-PART (live depth batch 2 mistake-linear-pattern-remove-own-part): a block, a Linear
 /// pattern of it (its only part), Remove, ☑ Merge with all: live's pattern is in error "No merge scope selected." (std
 /// subfeatureToolsTargets: the merge scope less the seeds); ours cut the copy out of the block.

@@ -1945,19 +1945,22 @@ pub fn thicken(ev: &mut EvalCtx) -> FResult<()> {
             ev.error_refs = blamed;
             return err("Failed to thicken all selections.");
         }
-        let res = k::thicken(&inp.shape, t1, t2).map_err(|e| {
-            ev.error_refs = blamed.clone();
-            log::debug!("Failed to thicken all selections. ({e})");
-            crate::regen::eval::FeatureError::new("Failed to thicken all selections.")
-        })?;
-        if res.shape.count(ShapeType::Solid) == 0 {
+        let made = match cone_slab(&inp.shape, t1, t2) {
+            Some(slab) => slab,
+            None => k::thicken(&inp.shape, t1, t2).map_err(|e| {
+                ev.error_refs = blamed.clone();
+                log::debug!("Failed to thicken all selections. ({e})");
+                crate::regen::eval::FeatureError::new("Failed to thicken all selections.")
+            })?.shape,
+        };
+        if made.count(ShapeType::Solid) == 0 {
             ev.error_refs = blamed;
             return err("Failed to thicken all selections.");
         }
         // A slab holding the picked face itself (one side 0): its own copy, else OCCT's fuse with the part keeps both
         // solids at the face they share (live th122-sphere: the r 10 sphere 5 mm out is one r 15 sphere).
-        let shared = res.shape.faces().iter().any(|f| inp.shape.faces().iter().any(|g| g.is_same(f)));
-        let shape = if shared { res.shape.tightened(res.shape.max_edge_tolerance().max(1e-7))? } else { res.shape };
+        let shared = made.faces().iter().any(|f| inp.shape.faces().iter().any(|g| g.is_same(f)));
+        let shape = if shared { made.tightened(made.max_edge_tolerance().max(1e-7))? } else { made };
         let names = thicken_names(ev, inp, &shape, t1.max(t2));
         let slab = NamedShape::new(shape, names);
         match inp.group.and_then(|g| grouped.get(&g).copied()) {
@@ -2062,6 +2065,37 @@ fn corner_fills(body: &Shape, fis: &[usize], t1: f64, t2: f64) -> FResult<Vec<Sh
 
 /// Geometric naming for thicken: faces on the input are start caps, faces
 /// parallel to it are end caps, the rest are sides of the nearest input edge.
+/// A whole cone face up to its apex thickened `t1` along its normal and `t2` against it, as live: each offset cone runs
+/// to its own apex (live th122-cone-mid: 2 mm each side of a 26.6° cone, the outer apex 2 / sin 26.6° above the cone's),
+/// where OCCT's offset leaves the slab open there. The slab is its (radius, height) quadrilateral revolved.
+fn cone_slab(sheet: &Shape, t1: f64, t2: f64) -> Option<Shape> {
+    let [face] = &sheet.faces()[..] else { return None };
+    let k::Surface::Cone { apex, .. } = face.face_surface().ok()? else { return None };
+    if !face.vertices().iter().any(|v| v.vertex_point().is_ok_and(|p| p.distance(apex) < 1e-7)) {
+        return None;
+    }
+    let mut circles = face.edges().into_iter().filter_map(|e| match e.edge_info().ok()? {
+        k::EdgeInfo { curve: k::Curve::Circle { center, radius, x_dir, .. }, closed: true, .. } => Some((center, radius, x_dir.normalize())),
+        _ => None,
+    });
+    let (Some((c, r, x)), None) = (circles.next(), circles.next()) else { return None };
+    let h = apex.distance(c);
+    let u = (apex - c) / h;
+    // The cone's outward normal in (radius, height); which way the face's normal goes picks the sides.
+    let n = DVec2::new(h, r) / r.hypot(h);
+    let outward = face.normal_at_point(c + x * r).ok()?.dot(x * n.x + u * n.y) > 0.0;
+    let (out, inn) = if outward { (t1, t2) } else { (t2, t1) };
+    let base = DVec2::new(r, 0.0);
+    let quad = [DVec2::new(0.0, h + out / n.y), base + n * out, base - n * inn, DVec2::new(0.0, h - inn / n.y)];
+    if out + inn <= 1e-9 || quad[1].x <= 1e-9 || quad[2].x <= 1e-9 {
+        return None;
+    }
+    let pts: Vec<DVec3> = quad.iter().map(|q| c + x * q.x + u * q.y).collect();
+    let wire = k::make_polyline(&pts, true).ok()?;
+    let profile = k::make_face(&k::Plane::new(c, x.cross(u), x), &wire, &[]).ok()?;
+    k::revolve(&profile, c, u, std::f64::consts::TAU).ok().map(|r| r.shape)
+}
+
 fn thicken_names(ev: &EvalCtx, inp: &ThickenInput, out: &Shape, tmax: f64) -> Vec<Name> {
     let in_faces = inp.shape.faces();
     let in_edges = inp.shape.edges();

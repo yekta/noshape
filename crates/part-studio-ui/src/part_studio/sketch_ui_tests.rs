@@ -10882,6 +10882,118 @@ fn a_remove_missing_with_no_merge_scope_shows_only_its_error(cx: &mut TestAppCon
     assert_eq!(bubble(cx), None, "an empty merge scope: the error only");
 }
 
+/// The overlap start (Part 1 a 40 x 30 x 10 block at the origin, Part 2 20 x 10 x 15 at x 30..50, y 10..20) with
+/// Extrude on Part 2's top face, Remove, Merge with all off and Merge scope active: the view and the dialog.
+fn remove_scoped_to_part_2(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, Entity<crate::feature_dialog::FeatureDialog>) {
+    use noshape_model::params::ParamValue;
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, name, Some(starts["overlap"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 2);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![part_face(v, true, 0.015)];
+        v.start_feature("extrude", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    let part_2 = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.name == "Part 2").expect("Part 2").id.clone());
+    for (k, v) in [("operationType", ParamValue::Enum("REMOVE".into())), ("defaultScope", ParamValue::Bool(false)), ("booleanScope", ParamValue::Query(vec![Reference::Body(part_2)]))] {
+        dialog.update(cx, |d, cx| d.set_value(k, v, cx));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    }
+    assert_eq!(merge_scope(cx, &view, &dialog), ["Part 2"], "Part 2 in the scope");
+    // (Clicked into once std's logic has run: the scope it fills gives the focus back to Faces.)
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).ui.std_edit_task.is_none());
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.click_query("booleanScope", w, cx))).unwrap();
+    draw(cx, window);
+    let p = cx.update(|cx| dialog.read(cx).feature.params.clone());
+    assert_eq!((p.get("operationType"), p.bool("defaultScope")), (Some(&ParamValue::Enum("REMOVE".into())), false), "Remove, Merge with all off");
+    assert_eq!(cx.update(|cx| dialog.read(cx).active_filter().map(|x| x.0)).as_deref(), Some("booleanScope"), "Merge scope active");
+    (window, view, dialog)
+}
+
+/// The overlap start's top face at height `z` of Part 2 (`part2`) or Part 1.
+fn part_face(v: &PartStudioView, part2: bool, z: f64) -> Reference {
+    let b = v.display.bodies.iter().find(|b| b.mesh.positions.iter().any(|p| (p[0] - 0.05).abs() < 1e-6) == part2).expect("the part");
+    b.face_refs.iter().find(|f| v.frame_of_ref(f).is_some_and(|fr| fr.normal.z.abs() > 0.99 && (fr.origin.z - z).abs() < 1e-6)).expect("the top face").clone()
+}
+
+fn merge_scope(cx: &mut TestAppContext, view: &Entity<PartStudioView>, dialog: &Entity<crate::feature_dialog::FeatureDialog>) -> Vec<String> {
+    cx.update(|cx| {
+        // (Named in the model before the Remove, whose preview cuts Part 2 away.)
+        let v = view.read(cx);
+        let before = v.ui.preview_before.as_deref().unwrap_or(&v.display);
+        dialog.read(cx).feature.params.query("booleanScope").iter().filter_map(|r| noshape_ops::studio::body_of(before, r).and_then(|b| before.body(&b)).map(|b| b.name.clone())).collect()
+    })
+}
+
+/// A click of pick `pick` at world point `at` (m), as the viewport sends it.
+fn click_pick(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, pick: impl Fn(&PartStudioView) -> u32, at: glam::DVec3) {
+    let (pick, at) = cx.update(|cx| (pick(view.read(cx)), view.read(cx).viewport.read(cx).project(at).expect("on screen")));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+        v.on_viewport_event(&vp, &ViewportEvent::Click { pick: Some(pick), position: at, modifiers: Modifiers::default() }, w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+}
+
+/// Live ms463-extrude-remove-scope s33: with Merge scope active, a click where Part 2 covers Part 1 (in the model
+/// before the Remove, whose preview cuts Part 2 away) takes Part 2 out of the scope, not Part 1.
+#[gpui::test]
+fn a_merge_scope_click_takes_the_part_the_model_before_shows(cx: &mut TestAppContext) {
+    let (window, view, dialog) = remove_scoped_to_part_2(cx, "scope-under-preview");
+    // Part 1's top face at (34, 18, 10), under Part 2 before the Remove, drawn where the preview cut Part 2 away.
+    let top = |v: &PartStudioView| v.built.as_ref().unwrap().picks.ids_for(&part_face(v, false, 0.01)).first().copied().expect("Part 1's top face's pick");
+    click_pick(cx, window, &view, top, glam::DVec3::new(0.034, 0.018, 0.01));
+    assert_eq!(merge_scope(cx, &view, &dialog), Vec::<String>::new(), "the click takes Part 2 out");
+    assert_eq!(cx.update(|cx| dialog.read(cx).feature.params.query("entities").len()), 1, "the Faces field keeps Part 2's top");
+}
+
+/// Live ut460-vertex s32 (and cs105-front-face s9: "Vertex of Origin"): in a dialog the click on a part's corner at
+/// the origin is the Origin's, which Merge scope doesn't take: Part 1 stays out.
+#[gpui::test]
+fn a_part_corner_at_the_origin_clicked_into_merge_scope_is_the_origins(cx: &mut TestAppContext) {
+    let (window, view, dialog) = remove_scoped_to_part_2(cx, "scope-origin-corner");
+    let corner = |v: &PartStudioView| {
+        let picks = &v.built.as_ref().unwrap().picks;
+        (0..picks.len() as u32).find(|&i| picks.get(i).is_some_and(|t| t.kind == crate::scene_builder::PickKind::Vertex && t.anchor.is_some_and(|a| a.length() < 1e-9))).expect("Part 1's corner at the origin")
+    };
+    click_pick(cx, window, &view, corner, glam::DVec3::ZERO);
+    assert_eq!(merge_scope(cx, &view, &dialog), ["Part 2"], "nothing taken");
+}
+
+/// Live mf109-sp-spline-r1 (qa MODIFY-FILLET-SPLINE-RADIUS): Fillet 2's R2 rolling-ball face along the spline picked in
+/// Modify fillet fills Fillet radius with 2 mm, as through the agent API.
+#[gpui::test]
+fn modify_fillet_takes_a_spline_fillets_radius_in_the_dialog(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "mf-spline-radius", Some(starts["spline-fillet-asm"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).context.is_some());
+    let face = cx.update(|cx| {
+        let p = glam::DVec3::new(0.050586, 0.015, 0.019414);
+        let ctx = view.read(cx).context.clone().expect("regenerated");
+        let near = ctx.bodies.iter().flat_map(|b| b.shape.faces().iter().enumerate().filter_map(|(i, f)| Some((f.project_point(p).ok()?.distance, Reference::Face((*b.faces[i]).clone())))).collect::<Vec<_>>());
+        let (d, face) = near.min_by(|a, b| a.0.total_cmp(&b.0)).expect("faces");
+        // (Live's click point, 0.47 mm off the round in ours: the nearest face, the R2 round.)
+        assert!(d < 1e-3, "Fillet 2's face near the point: nearest {d}");
+        face
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("modifyFillet", w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).ui.std_edit_old.is_some() && view.read(cx).ui.std_edit_task.is_none() && !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Modify fillet dialog").dialog.clone());
+    dialog.update(cx, |d, cx| {
+        d.add_pick(face, cx);
+    });
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).ui.std_edit_task.is_none() && !view.read(cx).ui_busy());
+    let radius = cx.update(|cx| format!("{:?}", dialog.read(cx).feature.params.get("radius")));
+    assert!(radius.contains("\"2 mm\""), "{radius}");
+}
+
 /// Live2 feedback.json (documentLoad): an opening studio shows "Loading studio data…" until a result is in and
 /// "Loading graphics…" while its scene builds; nothing in the first moment of a quick open, nor once it is drawn.
 #[gpui::test]

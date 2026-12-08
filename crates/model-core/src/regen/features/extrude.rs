@@ -20,12 +20,18 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
     // "Contrast: a failed EXTRUDE", 10-22): the kernel's reason isn't shown.
     // Up to next that finds nothing to stop at: EXTRUDE_UPTO_NEXT_NO_DIVISION (live err18).
     let next = ev.is("endBound", "UP_TO_NEXT") || (ev.bool("hasSecondDirection") && ev.is("secondDirectionBound", "UP_TO_NEXT"));
+    // An Add, Remove or Intersect up to a face or part it doesn't reach: Merge scope in error, the faces' field not
+    // (live ut460-face s28, ut460-part s31); a New one's region red (errors-1123).
+    let up_to = |k| ev.is(k, "UP_TO_SURFACE") || ev.is(k, "UP_TO_BODY");
+    let merges = ["ADD", "REMOVE", "INTERSECT"].iter().any(|o| ev.is("operationType", o));
+    let up_to = merges && !next && (up_to("endBound") || (ev.bool("hasSecondDirection") && up_to("secondDirectionBound")));
     let res = eval_inner(ev).map_err(|e| {
         // (A Boolean noshape's declined with NOSHAPE_BOOL_FALLBACK=0: its reason kept.)
         if e.message.starts_with(crate::regen::eval::KERNEL_FAILURE) && !e.message.contains("noshape's Boolean declined") {
             log::debug!("extrude: {}", e.message);
             let message = if next { "Up to next termination problem, consider switching it to up to part." } else { "Failed to extrude selections, check input." };
-            crate::regen::eval::FeatureError { message: message.into(), ..e }
+            let faulty = if up_to && e.faulty.is_empty() { vec!["booleanScope"] } else { e.faulty };
+            crate::regen::eval::FeatureError { message: message.into(), faulty, ..e }
         } else {
             e
         }

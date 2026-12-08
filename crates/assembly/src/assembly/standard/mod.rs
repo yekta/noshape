@@ -347,6 +347,7 @@ pub fn part_studio(spec: &StandardSpec) -> Option<PartStudio> {
         let mut m = ps.new_feature("mateConnector", &units)?;
         m.id = FeatureId(PART_FEATURE.0 + 1 + i as u64);
         m.params.set("originQuery", ParamValue::Query(vec![crate::reference::Reference::Origin]));
+        m.params.set("ownerPart", ParamValue::Query(vec![crate::reference::Reference::Feature(PART_FEATURE)]));
         if !up {
             m.params.set("flipPrimary", ParamValue::Bool(true));
         }

@@ -549,9 +549,10 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
-    /// live th122-sphere: a sphere thickened 5 mm out merges into its part (9 parts, no info), an r 15 sphere.
+    /// live th122-sphere: a sphere thickened 5 mm out merges into its part (9 parts, no info), an r 15 sphere; th122-cone-mid
+    /// the same for a cone.
     #[test]
-    fn a_thickened_sphere_merges_into_its_part() {
+    fn a_thickened_sphere_and_cone_merge_into_their_parts() {
         let starts: Value = serde_json::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/ui-parity/starts.json")).unwrap()).unwrap();
         let dir = std::env::temp_dir().join(format!("noshape-uip-thicken-sphere-{}", std::process::id()));
         let mut ctx = Ctx::new();
@@ -566,6 +567,17 @@ mod tests {
         let v = call(&mut ctx, "query_mass_properties", json!({ "parts": ["Part 6"] })).unwrap()["volume"].as_f64().unwrap();
         let live = 14137.1669;
         assert!((v - live).abs() < 1e-3, "{v} mm³, live {live}");
+        // Live th122-cone-mid: Part 5's cone 4 mm about its face (Mid plane) is one part of 4 faces and 3 edges, each
+        // offset cone run to its own apex.
+        let query = entity(&mut ctx, "face through [152.5, -4.33, 10]").unwrap();
+        let face = call(&mut ctx, "query_entities", query["query"].clone()).unwrap()["faces"][0]["id"].clone();
+        let r = call(&mut ctx, "feature_add", json!({ "type": "thicken", "params": { "entities": [face], "midplane": true, "thickness": "4 mm" } })).unwrap();
+        assert_eq!((parts(&mut ctx), &r["feature_status"]["status"]), (before, &json!("Ok")), "{r}");
+        let all = call(&mut ctx, "query_parts", json!({})).unwrap();
+        let p5 = all["parts"].as_array().unwrap().iter().find(|p| p["name"] == "Part 5").expect("Part 5").clone();
+        let live = 3820.0738;
+        let v = p5["volume"].as_f64().unwrap();
+        assert!((v - live).abs() < 1e-3 && p5["faces"] == 4 && p5["edges"] == 3, "{v} mm³, live {live}: {p5}");
         let _ = std::fs::remove_dir_all(dir);
     }
 

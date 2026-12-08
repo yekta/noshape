@@ -188,7 +188,7 @@ pub struct ScopeRule(pub u8);
 
 impl Default for ScopeRule {
     fn default() -> Self {
-        ScopeRule(20)
+        ScopeRule(21)
     }
 }
 
@@ -654,7 +654,7 @@ impl PartStudio {
             }
         }
         // Mate connectors without an owner worked before.
-        if self.scope_rule.0 < 3 {
+        if self.scope_rule.0 < 21 {
             for f in self.features.iter_mut().filter(|f| f.type_id == "mateConnector" && f.params.query("ownerPart").is_empty()) {
                 f.params.set("legacyNoOwner", ParamValue::Bool(true));
             }

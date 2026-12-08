@@ -2261,7 +2261,7 @@ impl PartStudioView {
     /// edges), nor a face it changed where that face wasn't, nor (nothing new) a changed face the dialog holds (walk6-3:
     /// Shell's removed face).
     fn preview_hides(&self, r: &Reference, position: glam::DVec2, cx: &App) -> bool {
-        let (Some(e), Some(_)) = (&self.edit, &self.ui.preview_before) else { return false };
+        let (Some(e), Some(before)) = (&self.edit, &self.ui.preview_before) else { return false };
         let dialog = e.dialog.read(cx);
         if behaviors::made_by(r, dialog.feature.id) {
             return true;
@@ -2269,14 +2269,20 @@ impl PartStudioView {
         if !matches!(r, Reference::Face(_)) {
             return false;
         }
+        let (o, d) = self.viewport.read(cx).ray(position);
+        // A face the preview uncovered: the model before it has another in front there (live ms463-extrude-remove-scope
+        // s33: Part 1's top under Part 2, which the Remove's preview cuts away, picks Part 2).
+        let depths = face_depths(before, Some(r), o, d);
+        if let Some(t) = depths.iter().copied().reduce(f64::min) && face_depths(before, None, o, d).iter().any(|n| n + 5e-5 < t) {
+            return true;
+        }
         if self.changed_picks(std::slice::from_ref(r)).is_empty() {
             return false;
         }
         if dialog.selected_refs().contains(r) {
             return true;
         }
-        let (o, d) = self.viewport.read(cx).ray(position);
-        !self.before_face_hit(r, o, d)
+        depths.is_empty()
     }
 
     /// A click whose pick is the open feature's own preview (or nothing) where a changed face the dialog holds was:
@@ -2525,11 +2531,6 @@ impl PartStudioView {
         });
         let cap = |n: &noshape_model::reference::TopoName| matches!(n, noshape_model::reference::TopoName::Face { feature, role: noshape_model::reference::Role::CapEnd(_) } if *feature == f);
         matches!(nearest, Some((_, Reference::Face(n))) if cap(n))
-    }
-
-    /// Whether the ray from `o` along `d` meets face `r` as the model before the previewed feature has it.
-    fn before_face_hit(&self, r: &Reference, o: glam::DVec3, d: glam::DVec3) -> bool {
-        self.ui.preview_before.as_ref().is_some_and(|before| !face_depths(before, Some(r), o, d).is_empty())
     }
 
     fn on_viewport_event(&mut self, vp: &Entity<Viewport>, ev: &ViewportEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -3174,6 +3175,14 @@ impl PartStudioView {
                     other => other,
                 };
                 let target = target.map(|t| if modifiers.alt { t } else { self.face_field_exact(t, *position, cx) });
+                // In a dialog a part's vertex at the origin is the shown Origin's (live cs105-front-face s9: "Vertex of
+                // Origin"; ut460-vertex s32: Merge scope takes nothing).
+                let target = match target {
+                    Some(t) if t.kind == PickKind::Vertex && self.edit.is_some() && self.opts.show_origin && t.anchor.is_some_and(|a| a.length() < 1e-7) => {
+                        Some(scene_builder::PickTarget { reference: Reference::Origin, kind: PickKind::Origin, anchor: Some(glam::DVec3::ZERO) })
+                    }
+                    t => t,
+                };
                 // A click picks the hovered midpoint target (update_hover:
                 // only once its edge is hovered, with a field that takes
                 // points).

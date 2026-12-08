@@ -2023,8 +2023,9 @@ impl PartStudioView {
         if !filter.intersects(QueryFilter::BODY | QueryFilter::WIRE_BODY) || !matches!(r, Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_)) {
             return None;
         }
-        // Only a body of a kind the field takes (Split's "Entity to split with": sheets, not a solid's edge).
-        let b = self.body_of(r)?;
+        // Only a body of a kind the field takes (Split's "Entity to split with": sheets, not a solid's edge). A face the
+        // preview took away is the model before it's (live ms463-extrude-remove-scope s33: the Remove cuts Part 2 away).
+        let b = self.body_of(r).or_else(|| noshape_ops::studio::body_of(self.ui.preview_before.as_deref()?, r))?;
         let takes = match self.context.as_ref().and_then(|c| c.body(&b)).map(|b| b.kind) {
             Some(noshape_model::display::BodyKind::Solid) => filter.intersects(QueryFilter::SOLID_BODY),
             Some(noshape_model::display::BodyKind::Surface) => filter.intersects(QueryFilter::SHEET_BODY),

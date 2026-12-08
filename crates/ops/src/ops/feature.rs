@@ -336,6 +336,15 @@ fn dialog_logic(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, fe
         }
         any
     };
+    // connectorEditLogic, as the dialog: the owner is the origin entity's part, else the only part.
+    if feature.type_id == "mateConnector" && !set("ownerPart") && feature.params.bool("allowOwnerEntity") && feature.params.query("ownerPart").is_empty() {
+        let Some(origin) = feature.params.query("originQuery").first().cloned() else { return Ok(()) };
+        let before = od.regenerate_with(tab, None, |o| o.upto = Some(index))?.display;
+        if let Some(o) = noshape_model::regen::features::refgeom::connector_owner(&before, &origin) {
+            feature.params.set("ownerPart", ParamValue::Query(vec![noshape_model::reference::Reference::Body(o)]));
+        }
+        return Ok(());
+    }
     if feature.type_id == "hole" {
         hole_standard(feature, &set)?;
         let ps = doc::studio(od.doc(), tab)?;

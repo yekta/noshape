@@ -1587,6 +1587,14 @@ impl FeatureDialog {
 
     /// The user made `path` the active field (a click, Tab): coming to it from another field re-arms a disarmed
     /// field's auto-advance (live rule 6: ×, click elsewhere, click back, pick ⇒ advances).
+    /// A selection field clicked in a test: active, its list focused.
+    #[cfg(test)]
+    pub fn click_query(&mut self, path: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.user_focus_query(path);
+        let h = self.tab_stop(&format!("q:{path}"), cx);
+        window.focus(&h, cx);
+    }
+
     pub fn user_focus_query(&mut self, path: &str) {
         self.entry_query_pending = None;
         if self.active_query.as_deref() != Some(path) {

@@ -46,6 +46,13 @@ impl Studio {
     fn add(&mut self, ty: &str, set: impl FnOnce(&mut ParamValues)) -> FeatureId {
         let mut f = self.ps.new_feature(ty, &self.units).unwrap_or_else(|| panic!("unknown feature {ty}"));
         set(&mut f.params);
+        // A connector's owner as the dialog fills it.
+        if ty == "mateConnector" && f.params.bool("allowOwnerEntity") && f.params.query("ownerPart").is_empty()
+            && let Some(origin) = f.params.query("originQuery").first().cloned()
+            && let Some(o) = noshape_model::regen::features::refgeom::connector_owner(&self.regen().display, &origin)
+        {
+            f.params.set("ownerPart", ParamValue::Query(vec![Reference::Body(o)]));
+        }
         let id = f.id;
         self.ps.features.push(f);
         id
