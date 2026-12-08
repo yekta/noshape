@@ -23,20 +23,13 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 06:43 UT
   the smaller piece in both; pick the key from the full sweep's splits. Status flips: 2146 / 2252 ours says "no
   geometry change" where volumes are equal (OCCT Ok); 689 ours leaves a 0.33 mm3 sliver part (real: record + probe);
   1401 after a tolerance-level through-all length.
-- NOW (lead 06:3x: don't wait for the sweep): SEED 2276 (click-pick generator) step 4: REMOVE up to next, flipped,
-  from a sketch on the block's +y face (tool outside, only touching). Ours: Info "Selected tools and targets do not
-  intersect." (live's answer for a touching miss, eval.rs comments); OCCT path: "Ok", volume unchanged. NOT our
-  Boolean: both cuts give the same 17 faces, unified to the same 12 faces / 30 edges (Mac probes,
-  /root/bool-scratch/probe-39062172f9354ae4.out; recordings vibex8 ~/tmp/bool/rec-2276b-{ours,occt}). Cause: eval.rs
-  `unchanged()` (~2299) compares QUICK tolerant boxes with tol 1e-6 x diagonal (0.08 um here); OCCT's result box is
-  0.1 um wider (min x -0.0002 vs -0.0001 mm), so the untouched part reads "changed". FIX (to write): when the quick
-  boxes differ, compare exact boxes (bounding_box(true)) before returning false, as `lost_tool` does. TEST: ops e2e
-  rebuilding the model with set_rust_boolean(Some(false)) (thread-local), expecting the miss info and an unchanged
-  volume; with ours too. The model's calls: generator trace NOSHAPE_SWEEP_TRACE=1 (added to bool_sweep.rs try_call),
-  vibex8 agents/bool-keep/trace-seed.sh <seed> [occt] via rb-main.sh from bool-sweep (was running 06:4x: rerun it).
-  Model: block x 0..24, y +-27.26, z +-25.73 mm (right-plane rectangle, 24 mm); a through-all cut (region 174.83 mm2);
-  chamfer 25.4/3*0.4 mm on the edge at (24, 27.26, 0); sketch on the +y face (frame x = -X), region 183.01 mm2.
-  Then: 689 (sliver part) and the class (4) key from the full sweep's results.
+- QUEUED 07bc8325 (08:2x): SEED 2276 fixed. An outward REMOVE up to next that only touches: OCCT path said "Ok" where
+  ours (and live) give the miss info. Cause: eval.rs same_edges ordered each edge's ends by coordinates, so noise on
+  edges with equal x at both ends flipped OCCT's copies and the untouched part read "cut" (boxes were equal: the
+  0.1 um box note was the probe's, not the regen's). Fix: edges matched either way round. Test: ops e2e
+  remove_up_to_next_outward_from_a_face_misses_on_both_booleans (failed before). NOW: 689 (sliver part), then the
+  class (4) key from the full sweep's results (unit bool-sweep-chain2; trace a seed: vibex8
+  agents/bool-keep/trace-seed.sh <seed> [occt], NOSHAPE_SWEEP_TRACE=1).
 - ORDER (lead): real Boolean differences first (a test each, Mac brep+kernel tests before land.sh, gate by sha);
   then status flips; then attribute (1) fillet/chamfer topology.
 - (4) RULING (lead 12-08, DECISIONS e8c30ed07f): split pieces named by ONE kernel-independent rule, live's. Capture
