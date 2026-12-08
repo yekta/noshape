@@ -476,6 +476,12 @@ fn a_spline_ending_on_its_own_start_warns_as_live() {
     let mut data = fresh;
     let Some(noshape_sketch::Geometry::FitSpline { handles: Some((h0, _)), .. }) = data.sketch.entity(s).map(|e| e.geometry.clone()) else { panic!("handles") };
     data.sketch.set_point(h0, DVec2::ZERO).unwrap();
+    ps.features[0].params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data.clone())));
+    assert_eq!(message(&ps), degenerate);
+    // Dropped there by a drag: held by a third COINCIDENT, its arm of no length.
+    data.sketch.add_handle_arms(s);
+    let start = data.sketch.entity(s).unwrap().point_refs()[0];
+    data.sketch.add_constraint(noshape_sketch::ConstraintKind::Coincident { a: h0, b: start }).unwrap();
     ps.features[0].params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
     assert_eq!(message(&ps), degenerate);
 }

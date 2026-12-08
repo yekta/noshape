@@ -533,3 +533,23 @@ fn a_chain_of_thousands_of_curves_solves() {
     sk.add_constraint(ConstraintKind::Length { curve: lines[0], value: 1.0 }).unwrap();
     assert!(sk.solve_with(&SolveOptions { constructive: true, analyze: false, ..Default::default() }).is_solved());
 }
+
+/// Live sp466-handle-shorten s33: a spline from the Origin, its start handle's tip dragged onto the Origin too (a
+/// third COINCIDENT, the arm of no length): solved (the regeneration then calls it degenerate), not overconstrained.
+#[test]
+fn a_spline_handle_tip_held_on_the_origin_beside_its_start_solves() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(v(0.0, 0.0));
+    sk.set_external(origin, true).unwrap();
+    let s = sk.add_fit_spline_with_handles(&[v(0.0, 0.0), v(0.03009, 0.02006), v(0.06018, 0.0)]).unwrap();
+    sk.add_handle_arms(s);
+    let Some(Geometry::FitSpline { points, handles: Some((h0, _)) }) = sk.entity(s).map(|e| e.geometry.clone()) else { panic!("handles") };
+    sk.add_constraint(ConstraintKind::Coincident { a: points[0], b: origin }).unwrap();
+    sk.add_constraint(ConstraintKind::Horizontal { a: points[2], b: Some(origin) }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_point(h0, v(0.0005, 0.0005)).unwrap();
+    sk.add_constraint(ConstraintKind::Coincident { a: h0, b: origin }).unwrap();
+    let r = sk.solve_with(&SolveOptions { constructive: true, ..Default::default() });
+    assert!(r.is_solved(), "{r:?}");
+    assert!(sk.point(h0).unwrap().length() < 1e-9, "the tip on the Origin");
+}

@@ -2008,14 +2008,15 @@ impl Sketch {
         rep
     }
 
-    /// Lines of `before` that have collapsed to a point here.
+    /// Lines of `before` that have collapsed to a point here. A handle's arm may (live sp466-handle-shorten s33: the
+    /// tip dropped on the spline's start solves; the regeneration calls the spline degenerate).
     fn collapsed_lines(&self, before: &Sketch) -> Vec<EntityId> {
         let len = |sk: &Sketch, id| match sk.curve(id) {
             Some(crate::Curve2::Line { a, b }) => Some((b - a).length()),
             _ => None,
         };
         self.entities()
-            .filter(|e| e.kind() == EntityKind::Line)
+            .filter(|e| e.kind() == EntityKind::Line && e.handle_of.is_none())
             .filter(|e| matches!((len(before, e.id), len(self, e.id)), (Some(b), Some(a)) if b > 1e-9 && a <= 1e-9))
             .map(|e| e.id)
             .collect()
