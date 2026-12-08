@@ -4705,9 +4705,19 @@ impl SketchEditor {
                         inf.constraints.retain(|a| auto_target(a) != Some(ARC_CENTRE));
                     }
                     // The third click only sets the sweep: level with the Origin there stores nothing either (live
-                    // dt157-center-arc-below: the end on the circle, 0.14 mm above the axis).
+                    // dt157-center-arc-below: the end on the circle, 0.14 mm above the axis), but plumb or level with the
+                    // point the centre sits on is VERTICAL / HORIZONTAL to it (live cparc-end-1121, sketch-vb-place-cparc
+                    // s19: centred on the Origin).
+                    let centre_on = c[0].inference.as_ref().and_then(|i| i.constraints.iter().find_map(|a| match a {
+                        AutoConstraint::CoincidentPoint(p) => Some(*p),
+                        _ => None,
+                    }));
                     if let Some(inf) = c[2].inference.as_mut() {
-                        inf.constraints.retain(|a| matches!(a, AutoConstraint::CoincidentPoint(_) | AutoConstraint::OnCurve(_)));
+                        inf.constraints.retain(|a| match a {
+                            AutoConstraint::CoincidentPoint(_) | AutoConstraint::OnCurve(_) => true,
+                            AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) => Some(*p) == centre_on,
+                            _ => false,
+                        });
                     }
                     attach(sk, center, None, &c[0]);
                     let (s_click, e_click) = if ccw { (&c[1], &c[2]) } else { (&c[2], &c[1]) };
@@ -13603,8 +13613,8 @@ mod tests {
     /// Live sk2-1121 dim-circle-centres: a circle's centre picked by Dimension shows Construction active; a line's end
     /// (dim-hv-two-points) doesn't.
     /// Live cparc-end-1121: a centre point arc's end clicked on a line's end, on its circle or a few pixels off, makes no
-    /// COINCIDENT (to the end or the line) and keeps the start click's radius; nor VERTICAL to the centre (live stores
-    /// nothing for the sweep click, dt157-center-arc-below).
+    /// COINCIDENT (to the end or the line) and keeps the start click's radius; its one constraint is VERTICAL to the
+    /// centre, the Origin (behaviours "Centre on the origin, start (20, 0)").
     #[test]
     fn a_centre_point_arc_end_takes_no_point() {
         for off in [0.0, 3.0 * PX] {
@@ -13620,8 +13630,23 @@ mod tests {
             let Some(Curve2::Arc { radius, .. }) = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).and_then(|e| d.sketch.curve(e.id)) else { panic!() };
             let on_line = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if [a, b].iter().any(|e| *e == end || *e == l)));
             let vertical = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. }));
-            assert_eq!((on_line, vertical, (radius - 0.02).abs() < 1e-9), (false, false, true), "off {off}: radius {radius}");
+            assert_eq!((on_line, vertical, (radius - 0.02).abs() < 1e-9), (false, true, true), "off {off}: radius {radius}");
         }
+    }
+
+    /// qa SKT-CPARC-END-VERTICAL (live sketch-vb-place-cparc s19): centred on the Origin, started at (20, 0), the end
+    /// clicked in empty space straight above the centre is VERTICAL to it (COINCIDENT, HORIZONTAL, VERTICAL).
+    #[test]
+    fn a_centre_point_arc_end_above_the_centre_is_vertical() {
+        let (mut ed, mut d) = editor(Tool::CenterArc);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(0.02, 0.0));
+        for a in [0.4f64, 0.8, 1.2, 1.5] {
+            ed.pointer_move(&mut d, DVec2::from_angle(a) * 0.02, false, false);
+        }
+        click(&mut ed, &mut d, v(0.0, 0.02));
+        let kinds = d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>();
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { b: Some(_), .. })), "{kinds:?}");
     }
 
     /// Live sl468-arc-center-2: the end clicked on the Origin (on the circle) is COINCIDENT with it, unlike a sketch
