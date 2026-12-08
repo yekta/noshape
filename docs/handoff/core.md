@@ -1,45 +1,28 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 11:0x UTC). LANDED 8482ef20 + 8b95c251 (oc125 loop/arc, tg216). QUEUED 57acdcea (core-mac,
-   b07edbd2b6): fv51-partial-offset (blend_blame skips errors naming another field); vibex8 psui --lib fillet 21 ok.
- B470 (live): not in behaviours/main at 10:34; its rows come FIRST when they land.
- WIP core-spf (uncommitted, on origin/main c7e5db67; NOT yet tested, all T1s written):
-   a. ms463-...-part-gone s36: psui mod.rs labeler: a Body ref gone from the model whose feature exists reads "Part of
-      <feature>". Test dialogs_feel_tests::a_part_gone_from_the_model_reads_its_feature.
-   b. ut460-vertex s33: behaviors.rs part_for_field: a part's vertex gives no part (only a wire body's); vertex stays in
-      pick_kinds so it still blocks the edges under it (live hover [] at the corner; edges do give parts, lp226).
-      Test dialogs_feel_tests::a_parts_vertex_gives_no_part_in_a_parts_field. Run the whole psui lib (pick change).
-   c. FEATURE-PATTERN-BOSS-NOREAPPLY (qa 12-08): pattern.rs manifold_kept reds instanceFunction only with Reapply
-      (live -no-reapply s10 no field red); feature_pattern's geometric path fails "Could not pattern selected
-      features." when a copy's transform is identity (360 deg, Equal spacing off: live circular...-reapply-ok s10
-      error). Tests kernel_robustness feature_pattern_of_a_boss_touching_it_along_a_line_fails_as_live (faulty),
-      circular_feature_pattern_of_a_boss_overlapping_it_as_live (360 case).
-   d. mf109 MODIFY-FILLET-SPLINE-RADIUS: T1 features_a::modify_fillet_keeps_a_spline_edges_round FAILS as live's bug:
-      "Could not modify selected fillets." (the R2 round on a fit-spline edge is a B-spline face: as_asked only knows
-      cylinder/sphere/torus). PROBE eprintlns in detail_a.rs modify_fillet (REMOVE before commit); probe run
-      bqmolxout on vibex8 tells which path fails (tangent count / delete_faces / no edges). Live then also takes
-      radius 1 mm at s14-18 (check those titles): fix the real path, not only as_asked.
-   Untracked tests/ui-parity/zz-core-{circle,line,add}.json in core-spf: probes, never commit (delete by name).
-   Then: rb.sh vibex8 model tests (features_a::modify_fillet, kernel_robustness::feature_pattern, ::circular_feature)
-   + psui lib, touch -c, land.sh from core-spf.
- ec116-reedit-swap s22: on re-edit of a committed Edit curve, NO graphics click picks anything (line or circle, with
-   or without the x first); a fresh Edit curve picks the same circle fine (zz-core-circle). std editCurve.fs deletes
-   no source. Next: psui test re-editing editCurve and clicking a sketch curve (likely psui's area; ask lead).
+ RESUME HERE (12-08 11:30 UTC). LANDED 57acdcea fv51. B470 (live): not on main at 11:00; its rows FIRST when they land.
+ QA ROWS core-spf (uncommitted on c7e5db67; model tests ok on vibex8; psui --lib running on vibex8, then touch -c +
+   land.sh from core-spf): a. ms463 part-gone s36 labeler "Part of <feature>" (psui mod.rs); b. ut460-vertex s33
+   part_for_field: a part's vertex gives no part (behaviors.rs); c. FEATURE-PATTERN-BOSS-NOREAPPLY (pattern.rs:
+   instanceFunction red only with Reapply; identity copy fails). T1s in dialogs_feel_tests + kernel_robustness.
+ FILLET 3 SPEED (lead 11:2x: steps 1-4, each landed only if the Mac release A/B shows a gain; then REBUILD closed_run_on
+   = the item that reaches 200 ms; then mf109). Target 200 ms on the Mac (live ~100).
+   Mac sample (core-scratch/fil/f3-base.sample; f3mac.sh build|prof|sample|ab, copied as core-mac/.f3mac.sh, never
+   commit; doc ymini2 ~/noshape-host/core-keep/impsave): per regen rolling_balls 728 ms = closed_run_on 421 (wall
+   splits 127 + extend 25, touches threads 79, inner() tight box + line crossings 70, booleans 37, boxes 22) +
+   bool_named_with 110 + ball_tools 58 + reface_on 30 + merges 27. Kernel profile base 1106 ms (boxes 256, op_split
+   209, op_boolean 206, shapes_touch 153).
+   Step 1 (touch-only, no vertex distances): NO gain (Mac 6 pairs 1291 vs 1291) - dropped.
+   Step 2 (core-mac, uncommitted): kept_along tight boxes only where loose meets, edges once (~50 ms of sample);
+     A/B 10 pairs running. Then step 3 cliff_end_round nearest by box, step 4 batch op_split per body.
+   REBUILD: trim each run-on once against all candidate walls (one split + one classify), contact on cached face
+     meshes. Gate: impeller parity + fillet corpus regenerate the same; land alone.
+ mf109 MODIFY-FILLET-SPLINE-RADIUS (parked after the rebuild; correctness): OCCT Defeaturing reports
+   UnableToRemoveTheFeature for the round between the cap plane and the spline extrusion side; defeature_by_region
+   fails too, so the body comes back unchanged and no healed edge exists. Patch core-scratch/mf109-wip.patch (T1
+   features_a::modify_fillet_keeps_a_spline_edges_round + image() hoisted). Needs a kernel removal path.
+ ec116-reedit-swap s22: on re-edit of a committed Edit curve no click picks anything; likely psui (told lead).
  fl221-two-edges-drag s20: waiting on live (REQUESTS "core 12-08 08:01").
- FILLET 3 SPEED (lead: biggest speed item; live 98-103 ms). Profile 12-08 10:4x:
-   vibex8 release (qa-bisect's 04:20 CLI copied to ~/tmp/core/f3-prof; batch ab.batch = open impeller + rollback after
-   Fillet 3): Fillet 3 3.8-4.2 s of a 6.4 s run. NOSHAPE_KERNEL_PROFILE (vibex8 ~/tmp/core/kp.err line 728) vs the Mac
-   survey (ymini2 ~/noshape-host/tmp/bool-perfeat/survey/c2-impeller-loft.prof line 939, 1238 ms): SAME call counts
-   (min_distance 133, bounding_box 192, op_boolean 3, op_split 12, face_project_point_near 4080, classify_point 98),
-   each ~3x slower on vibex8 => the host gap is CPU (x86-64 baseline build, VM, load 6-15), not a code path.
-   Mac ms: min_distance 373, bounding_box 256 (box.tighten 79), op_boolean 233 (boolean.rust.brep 193), op_split 211,
-   face_project_point_near 75, classify_point 70, reface_on 50, line_crossings 48.
-   perf record on vibex8 (f3.perf, dwarf) did NOT unwind (children == self): flat leaves only, top OCCT BSplCLib::Bohm
-   6.5 %, Extrema_GenExtPS::BuildGrid 3.9 % (min_distance / project), Extrema_GenExtSS 2.1 %, FS lexer 1.4 %.
-   Next: who makes the 133 min_distance / 192 bounding_box calls (grep blend code: 54 call sites in features/*;
-   detail.rs fillet) -> count per caller with a counter probe, then the 5-line plan to the lead (likely: cache tight
-   boxes per face for the feature, replace min_distance pair checks by box/mesh pre-tests, fewer op_split).
-   Mac `sample` needs a release CLI on the Mac (none there now; core-mac worktree, rb.sh ymini2 build --release).
- HOSTS: vibex8 for builds (vibex9 loaded); Mac slot for crate tests (psui lib is slow there).
+ HOSTS: vibex8 builds; Mac (ymini2) release CLI A/Bs via rb.sh from core-mac.
  #29 (parked): third-face bound = current code; ACUT=tool+NOCUT 47 faces with only A's 0.9267 run-on cap; B wedge
    past the ball (BEND -0.1/-0.2) exposes B's cap (53/55); RUN 0+BEND 0 split fails.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
