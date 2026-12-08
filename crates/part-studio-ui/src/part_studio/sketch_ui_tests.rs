@@ -5820,6 +5820,10 @@ fn a_variable_cell_selects_then_types_and_tab_commits(cx: &mut TestAppContext) {
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_input(" mm");
     draw(cx, window);
     assert_eq!(focus(cx), ("other".to_string(), Some("2 mm".to_string())), "typing edits from the typed key");
+    // Its row reads as typed, before any commit (live s18: "35 mm" while the cell is edited).
+    let row = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["variables"]["tables"][0]["rows"][0].clone();
+    assert_eq!((row["name"].clone(), row["value"].clone()), (serde_json::json!("rib_diameter"), serde_json::json!("2 mm")), "the row as typed");
+    assert_eq!(var_values(cx, &view)[0].1, "1.2 mm", "not committed yet");
     keys(cx, window, &["escape"]);
     assert_eq!(focus(cx), ("other".to_string(), Some("2 mm".to_string())), "Esc keeps the edit");
     assert!(cx.update(|cx| view.read(cx).right_panel.is_some()), "the table stays open");

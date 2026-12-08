@@ -1135,6 +1135,51 @@ fn a_mate_connectors_face_clicked_twice_takes_its_owner_out(cx: &mut TestAppCont
     assert_eq!(fields(cx), (1, 0, "NONE".to_string()), "(origin, owner, attachment) after the second click");
 }
 
+/// Live ue470 s78 (live2 ue470-s132-1208 camera trace): N in a sketch whose plane the view already looks normal to turns
+/// to its other side: Sketch 1's N looks down Top, Sketch 2 on the part's top face then looks up from below.
+#[gpui::test]
+fn n_in_a_sketch_already_viewed_normal_turns_to_its_other_side(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "n-other-side", Some(starts["maker-plate"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let n_settled = |cx: &mut TestAppContext| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("n");
+        for _ in 0..300 {
+            draw(cx, window);
+            if !cx.update(|cx| view.read(cx).viewport.read(cx).camera_moving()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        cx.update(|cx| view.read(cx).viewport.read(cx).camera.forward())
+    };
+    let sketch_on = |cx: &mut TestAppContext, plane: Reference| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.selection = vec![plane];
+                v.start_feature("sketch", w, cx);
+            })
+        })
+        .unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_some());
+    };
+    sketch_on(cx, Reference::Plane(DatumPlane::Top));
+    let fwd = n_settled(cx);
+    assert!(fwd.distance(glam::DVec3::NEG_Z) < 1e-6, "Sketch 1 looks down Top: {fwd:?}");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_none());
+    let top = cx.update(|cx| {
+        let v = view.read(cx);
+        let at = v.vp().read(cx).project(glam::DVec3::new(0.03, 0.02, 0.01)).unwrap();
+        v.model_face_at(at, cx).unwrap()
+    });
+    sketch_on(cx, top);
+    let fwd = n_settled(cx);
+    assert!(fwd.distance(glam::DVec3::Z) < 1e-6, "Sketch 2 on the top face looks up from below: {fwd:?}");
+}
+
 /// Live cp227-axis-twice: Circular pattern's axis edge clicked a second time, under the pattern's preview, leaves Axis of
 /// pattern (empty, the dialog in error); the first click puts it in.
 #[gpui::test]

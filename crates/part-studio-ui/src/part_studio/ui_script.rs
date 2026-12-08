@@ -479,12 +479,21 @@ impl PartStudioView {
             "TABLE" => "From import",
             _ => "Any",
         };
+        // A cell being edited reads as typed (live vt469-value-commit-keys s18: "35 mm" before Enter; -rename-used s16).
+        let typed = |key: String| {
+            let editing = self.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *editing && *k == key);
+            editing.then(|| self.panel_inputs.get(&key).map(|(st, _)| st.read(cx).value().to_string())).flatten()
+        };
         let rows: Vec<Value> = match self.ui.var_folded {
             true => Vec::new(),
             false => self
                 .variable_rows(cx)
                 .into_iter()
-                .map(|r| json!({ "name": r.name, "type": kind(&r.kind), "value": noshape_units::localize(&r.value), "description": r.description }))
+                .map(|r| {
+                    let name = typed(format!("pvar-name-{}", r.feature)).unwrap_or(r.name);
+                    let value = typed(format!("pvar-value-{}", r.feature)).unwrap_or_else(|| noshape_units::localize(&r.value));
+                    json!({ "name": name, "type": kind(&r.kind), "value": value, "description": r.description })
+                })
                 .collect(),
         };
         tables.push(json!({ "title": "", "collapsed": self.ui.var_folded, "rows": rows }));
