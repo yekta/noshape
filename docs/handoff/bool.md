@@ -4,11 +4,13 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 13:05 UTC.
 
-## RESUME HERE (12-08 13:05 UTC)
+## RESUME HERE (12-08 13:27 UTC)
+- SEED 1984 QUEUED 6cef5992 (13:2x; gate a3322c9cff clean: rc 3 knurls only, replay 4886 +0 -0, differing 85,
+  suites = main, shells 8 = 8, crate tests pass; reported to the lead). Remove worktree bool-1984 once landed.
 - RUNNING UNITS (re-arm waiters: `while systemctl is-active -q <unit>; do sleep 60; done` in the background), chained
-  on vibex8, one gate at a time: bool-gate-1984 (GATE_REF=a3322c9cff, out /root/bool-scratch/gate-1984.out, built
-  12:40) -> bool-gate-195 (gate-195.sh GATE_REF=3c758699e6, out gate-195.out) -> bool-gate-117 (gate-117.sh
-  GATE_REF=4cdcd682f1, out gate-117.out). Each: clean (rc 3 = knurls only) -> land.sh from bool-<seed>.
+  on vibex8, one gate at a time: bool-gate-195 (started 13:19, GATE_REF=3c758699e6, out
+  /root/bool-scratch/gate-195.out) -> bool-gate-117 (gate-117.sh GATE_REF=4cdcd682f1, out gate-117.out). Each:
+  clean (rc 3 = knurls only) -> `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from bool-<seed>, report.
 - 0041 QUEUED e56a1d1e (12:2x; rebased over 2276's test, both tests kept). Gate: replay 4886 +0 -0, differing 85,
   suites = main, no check verdict changed. Lead installed the libs (backups *.pre0041) on vibex8, vibe2, /root/occt,
   vibex9, Mac ~/noshape-host/occt. Remove worktree bool-p41 once landed.
@@ -22,8 +24,8 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 13:05 UT
 - TRIAL 0..300 REST (Mac trial-{ours,occt}.jsonl, copy ~/tmp/bool): fillet 18/79, chamfer 30, picks 196 = FACE ORDER
   only (same geometry/picks; OCCT's fillet ends a two-edge corner by face order: seed 18 standalone 2480 vs 2506 mm3,
   harness vibex8 ~/agents/bool-keep/usd/fil <brep> <r> <edges>; dumps ~/tmp/bool/s18). Live asked (REQUESTS bool
-  12-08 13:00). DECISION ASKED (lead): (b') fillet/chamfer + pick tie-break sort input by a geometric key, or (a) wait
-  for live. 215 (ours Ok, OCCT Error) fine; 15 = 3e-6 relative noise on 1.6e6 mm3 parts.
+  12-08 13:00). DECIDED (a), DECISIONS ecc3f0feef: face-order class = known sweep noise, filed per seed, live's
+  capture decides; no input sort (b' broke 8 blend/model tests that match live). bool-order branch dropped. 215 (ours Ok, OCCT Error) fine; 15 = 3e-6 relative noise on 1.6e6 mm3 parts.
 - NEXT after the gates: full generator sweep on vibex8; then the rerun classes below.
 - RULES: never kill computed pids; no glob rm in shared dirs; Mac writes only in ~/noshape-host; scripts run via
   rb.sh on the Mac live on the Mac (noshape-host/bool-keep); bool-mt = the one Mac tree (TMP probes never committed; saved diffs /root/bool-scratch/mt-probe-*.diff). Mac runs: systemd-run unit -> `NOSHAPE_RB_HOST=ymini2
