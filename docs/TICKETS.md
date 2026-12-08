@@ -41,6 +41,18 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-08 00:11: depth run-2234 (qa-depq, 32 takes on green 8d2134dd5: batches 458-459; suites/uipdepq-1204/run-2234): 16/32 scenarios, 1003/1205 states
+
+Take, first differing step, live / ours.
+
+- [ ] P2 **TAKES-459-FILLET-REMEMBERED (live)**: fe459-click-chain-on, -click-chain-off, -click-again, -click-propagated-member, -hover-chain s2 and
+  ma459-fillet-esc-held s1: live's Fillet opens at Radius "2 mm" (a leftover, as gd457), ours at 5 mm. Retake after a Fillet restore.
+- [ ] P2 **SKETCH-FILLET-ARROW-458 (skasm)**: fl458-arrow-drag-out, -too-big, -out-enter s30: ours shows "The current fillet radius produces invalid
+  geometry.", live no message; fl458-arrow-drag-in s33 radius field live "1.68995 mm" / ours "0.85609 mm"; -mid s33 point x 18.98/19.82.
+- [ ] P2 **DEPTH-2234-SKETCH (skasm)**: cd458-fillet-arc-end-drag s37 point x 25.09/20.06; cd458-rect-corner-origin s22 selection 1/2;
+  cd458-line-end-onto-end s32 constraint 1 COINCIDENT/HORIZONTAL; dd458-driven-to-driving s41 constraints 3/2; dd458-redundant-dup s41 focus
+  "none"/"other".
+
 ## qa 12-07 22:04: depth run-2021 (qa-depq, 41 takes on green a94b2a838: batches 454-457 + live's retakes; suites/uipdepq-1204/run-2021): 33/41 scenarios, 1550/1617 states
 
 Take, first differing step, live / ours.
