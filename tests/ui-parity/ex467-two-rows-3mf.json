@@ -1,0 +1,130 @@
+{
+ "name": "ex467-two-rows-3mf",
+ "about": "doc-pin-block (Part Studio 1: Part 1 block -20..20 x -20..20 x 0..20, Part 2 the r5 pin at (60,0) z 0..30): two rows \u203a Export\u2026: 3MF, Resolution Medium, individual off: the file (objects). Live: Export 2 Parts, 3MF Medium, individual off: one 'Part Studio 1.3mf' (unit meter), objects named 'Part 2' then 'Part 1', each with its colour as an m:color (#A5A5A5FF, #9DCFEDFF), 2 build items.",
+ "area": "part-studio",
+ "source": "live: everyday part output, batch 467, 2026-12-07",
+ "start": "doc-pin-block",
+ "remembered": {
+  "export": {
+   "Format": "STL",
+   "Export models oriented Y axis up": false,
+   "STL Format": "Binary",
+   "Units": "Millimeter",
+   "Resolution": "Medium",
+   "Options": "Download",
+   "Export unique parts as individual files": true,
+   "Apply export rules to contents": false,
+   "Include hidden instances in export": false,
+   "3MF": {
+    "Resolution": "Fine"
+   }
+  }
+ },
+ "studioOnly": true,
+ "part_data": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2",
+    "mods": "shift"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Export\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Format",
+    "pick": "3MF"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Resolution",
+    "pick": "Medium"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Export unique parts as individual files"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "exported"
+  }
+ ]
+}

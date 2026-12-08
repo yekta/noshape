@@ -1,0 +1,147 @@
+{
+ "name": "ex467-typed-filename",
+ "about": "doc-pin-block (Part Studio 1: Part 1 block -20..20 x -20..20 x 0..20, Part 2 the r5 pin at (60,0) z 0..30): Part 2 row \u203a Export\u2026: File name typed 'my pin.v1', STL: the downloaded name (extension added?). Live: Part 2 row \u203a Export\u2026, File name typed 'my pin.v1', STL: the download is 'my pin.v1.stl' (the extension is appended, the typed dot kept).",
+ "area": "part-studio",
+ "source": "live: everyday part output, batch 467, 2026-12-07",
+ "start": "doc-pin-block",
+ "remembered": {
+  "export": {
+   "Format": "STL",
+   "Export models oriented Y axis up": false,
+   "STL Format": "Binary",
+   "Units": "Millimeter",
+   "Resolution": "Medium",
+   "Options": "Download"
+  }
+ },
+ "studioOnly": true,
+ "part_data": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Export\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Format",
+    "pick": "STL"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "STL Format",
+    "pick": "Binary"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Units",
+    "pick": "Millimeter"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Resolution",
+    "pick": "Medium"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "File name"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "my pin.v1"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "exported"
+  }
+ ]
+}

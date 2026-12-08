@@ -1,0 +1,114 @@
+{
+ "name": "ex467-two-rows-step",
+ "about": "doc-pin-block (Part Studio 1: Part 1 block -20..20 x -20..20 x 0..20, Part 2 the r5 pin at (60,0) z 0..30): two rows \u203a Export\u2026: STEP (defaults: Use latest version on), individual off: the file (solids, names). Live: Export 2 Parts, STEP (AP242, Use latest version on, as remembered), individual off: one STEP file 'Part Studio 1.step' (the browser saved it as 'Part Studio 1 (1).step' because the name was taken in its download folder): AP242 MIM LF, METRE, 2 manifold solids, products 'Part 2' and 'Part 1', default colours as COLOUR_RGB.",
+ "area": "part-studio",
+ "source": "live: everyday part output, batch 467, 2026-12-07",
+ "start": "doc-pin-block",
+ "remembered": {
+  "export": {
+   "Format": "3MF",
+   "Export models oriented Y axis up": false,
+   "Resolution": "Medium",
+   "Options": "Download",
+   "Export unique parts as individual files": false,
+   "Include hidden instances in export": false,
+   "STEP": {
+    "Preprocessing": "None",
+    "Version": "AP242",
+    "Use latest version": true,
+    "Use custom units for export": false,
+    "Include derived tolerances in export": true,
+    "Use custom annotation text height for MBD export": false
+   }
+  }
+ },
+ "studioOnly": true,
+ "part_data": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2",
+    "mods": "shift"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Export\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Format",
+    "pick": "STEP"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "exported"
+  }
+ ]
+}

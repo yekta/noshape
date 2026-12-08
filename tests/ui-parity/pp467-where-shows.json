@@ -1,0 +1,288 @@
+{
+ "name": "pp467-where-shows",
+ "about": "doc-pin-block (Part Studio 1: Part 1 block -20..20 x -20..20 x 0..20, Part 2 the r5 pin at (60,0) z 0..30): Part 1 \u203a Properties\u2026: Name Bracket, Part number PN-100, Description Steel bracket, Save; then: the parts list row, its hover tooltip, the row menu, the Appearance panel row, Mass properties' chip, Fillet's edge chip, the row's Export\u2026 File name (Cancel). Live: Properties\u2026 fields: Name *, Description, Category, Part number, Revision, State * (In progress), Vendor, Project, Product line, Material (Unassigned), Title 1-3, Not revision managed, Exclude from all BOMs, Unit of measure (Each). Name Bracket, Part number PN-100, Description Steel bracket, Save: the parts list row and the Appearance panel show 'Bracket'; the row tooltip is 'Bracket' only (no number, description); the row menu says Copy Bracket / Create Drawing of Bracket\u2026; the row's Export\u2026 File name is 'Part Studio 1 - Bracket'; Fillet's edge chip still reads 'Edge of Extrude 1' (the feature, not the part).",
+ "area": "part-studio",
+ "source": "live: everyday part output, batch 467, 2026-12-07",
+ "start": "doc-pin-block",
+ "remembered": {
+  "export": {
+   "Format": "STL",
+   "Export models oriented Y axis up": false,
+   "STL Format": "Binary",
+   "Units": "Millimeter",
+   "Resolution": "Medium",
+   "Options": "Download"
+  }
+ },
+ "studioOnly": true,
+ "part_data": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Properties\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Name *"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "Bracket"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Part number"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "PN-100"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Description"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "Steel bracket"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Save"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "saved"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Bracket"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "row-hover"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Bracket"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "row-menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Appearance panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "panel"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mass properties"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Bracket"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "mass"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     -20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fillet-chip"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Bracket"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Export\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "export"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  }
+ ]
+}

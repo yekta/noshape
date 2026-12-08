@@ -1,0 +1,63 @@
+{
+ "name": "ap467-feature-row-menu",
+ "about": "doc-pin-block (Part Studio 1: Part 1 block -20..20 x -20..20 x 0..20, Part 2 the r5 pin at (60,0) z 0..30): right-click Extrude 2 in the feature list: is there an appearance item? (menu dump); Escape; right-click the pin top: the face menu's appearance items. Live: Right-click Extrude 2 in the feature list: Rename, Edit\u2026, Edit Sketch 2\u2026, Show dimensions, Add selection to folder\u2026, Suppress, Dynamic suppression, Add comment, Zoom to selection, Show dependencies\u2026, Add appearance to feature\u2026, Delete. The pin top's menu (no appearance yet) lists the face and part items.",
+ "area": "part-studio",
+ "source": "live: everyday part output, batch 467, 2026-12-07",
+ "start": "doc-pin-block",
+ "studioOnly": true,
+ "part_data": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "feat-menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     62,
+     1,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "face-menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

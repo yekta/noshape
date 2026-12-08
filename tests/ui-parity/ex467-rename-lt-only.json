@@ -1,0 +1,126 @@
+{
+ "name": "ex467-rename-lt-only",
+ "about": "doc-pin-block (Part Studio 1: Part 1 block -20..20 x -20..20 x 0..20, Part 2 the r5 pin at (60,0) z 0..30): Part 1 \u203a Rename, type 'Bracket <A' (no closing '>'), Enter: accepted? its row \u203a Export\u2026: File name (cut before '<'?); Cancel. Live: Part 1 \u203a Rename 'Bracket <A' (no closing '>'): accepted, the part is 'Bracket <A'. Its row \u203a Export\u2026: File name 'Part Studio 1 - Bracket' (cut before the '<' and trimmed).",
+ "area": "part-studio",
+ "source": "live: everyday part output, batch 467, 2026-12-07",
+ "start": "doc-pin-block",
+ "remembered": {
+  "export": {
+   "Format": "STL",
+   "Export models oriented Y axis up": true,
+   "STL Format": "Binary",
+   "Units": "Millimeter",
+   "Resolution": "Custom",
+   "Chordal tolerance (mm)": "0.01",
+   "Angular deviation (deg)": "2",
+   "Minimum facet width (mm)": "0.1",
+   "Options": "Download"
+  }
+ },
+ "studioOnly": true,
+ "part_data": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Rename"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "Bracket <A"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "entered"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "after-esc"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Bracket <A"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Export\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "export"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "modal-cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  }
+ ]
+}

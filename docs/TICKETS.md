@@ -87,6 +87,11 @@ Take, first differing step, live / ours.
   -click-propagated-member, -hover-chain, fe460-repick-further, -repick-list-x, -repick-two-edges, ma459-fillet-esc-held,
   tm460-dialog-open) open Fillet at Radius "2 mm" (live's per-account remembered radius), ours at the default "5 mm"; the
   takes carry no seed, so every later state differs too (psui r120, 12-07). Retake after zz466-fillet-restore (5 mm).
+- [x] P2 **TAKES-459-FILLET-REMEMBERED (live)**: 10 B459/B460 takes (fe459-click-again, -click-chain-off, -click-chain-on,
+  -click-propagated-member, -hover-chain, fe460-repick-further, -repick-list-x, -repick-two-edges, ma459-fillet-esc-held,
+  tm460-dialog-open) open Fillet at Radius "2 mm" (live's per-account remembered radius), ours at the default "5 mm"; the
+  takes carry no seed, so every later state differs too (psui r120, 12-07). Retake after zz466-fillet-restore (5 mm).
+  Done 12-08 00:09 (live): retaken after zz466-fillet-restore (5 mm); all 10 now open Fillet at Radius 5 mm, same steps and outcomes (ma459 held drag 5 → 26.07351 mm).
 - [x] P2 **TAKES-452-HOLE-REMEMBERED (live)**: all 9 failing hole452-* takes (chain-metric, -chain-inch, -gap-up-to-next-ok, -gap-blind-25-ok,
   -gap-through-all-ok, -box-corner-vertex-ok, -enter-depth, -shift-tab-order, -tab-order) s1: live's Hole opens at "M5x0.80 ↧ 12 mm" (a tapped
   M5 left from an earlier Hole in live's session), ours at "Ø 6.35 mm ↧ 12 mm"; the takes carry no "remembered" seed. Retake after a restore take
