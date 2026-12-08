@@ -1,13 +1,13 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-08 14:35 UTC. Read docs/DECISIONS.md
+Updated 2026-12-08 14:12 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 14:35 ADDENDUM (read first, then the 14:00 block):
+- 12-08 14:12 ADDENDUM (read first, then the 14:00 block):
   UNLANDED in skasm-b454 (on top of queued bbbc4849): 7a848acb8d "ui-script double clicks press in an update each" (crates/app
   ui_script.rs press(); psui owns the file: tell lead/psui when landing) + psui test
   a_double_click_on_a_fillet_arc_leaves_nothing_selected_with_real_events (arc + tangent point, Show constraints on).
