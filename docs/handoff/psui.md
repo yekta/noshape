@@ -54,7 +54,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
     a_number_cell_lists_every_units_type_in_lives_order passed on vibex9 (7/7 var_complete).
   - The planeless-sketch test moved into dialogs_feel_tests a_planeless_sketch_ignores_esc_and_its_extrude_button
     (the sketch_ui_tests one asserted before the sketch opened). Mac runs: mac-t3.log (old tree), mac-t4.log (current:
-    planeless, extrude_with_a_closed, empty_box). Commit when mac-t4 is green, then land.sh.
+    planeless, extrude_with_a_closed, empty_box). mac-t3 (21:5x): extrude_with_a_closed + empty_box ok; planeless failed
+    2/1 sketches: a plane-less sketch has no editor (self.sketch None), so start_feature now keys on the open edit being
+    a new "sketch" with sketchPlane empty. mac-t5.log = the run with that fix: commit when green (ignore mac-t4), then
+    land.sh. The Mac test build's "1 warning" is the linker's __eh_frame note.
   - NOT in that commit: assembly_flyout.rs `.tooltip_after_press()` + assembly_view.rs group rows `instance:<name>`
     (asm418): need a GPUI test (history_feel_tests.rs:110 pattern) and the p4 replay; commit separately.
 - Replay results (d120, tree 25a01d59; our records /root/psui-scratch/{dragf,b459x,p2}):
