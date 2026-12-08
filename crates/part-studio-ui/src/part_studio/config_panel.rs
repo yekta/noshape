@@ -60,6 +60,7 @@ impl PartStudioView {
     pub(super) fn toggle_panel(&mut self, panel: RightPanel, window: &mut Window, cx: &mut Context<Self>) {
         self.right_panel = if self.right_panel == Some(panel) { None } else { Some(panel) };
         self.ui.show_code = None;
+        self.ui.pvar_cell = None;
         // The click takes the keyboard off the Configurations box's list (live config-panel-close-keeps-config).
         if self.ui.cfg_selects.values().any(|(s, _)| s.read(cx).has_focus(window)) {
             window.focus(&self.focus, cx);
@@ -694,6 +695,15 @@ impl PartStudioView {
                     .map(|d| crate::ui_script::mark(d, move || format!("var_header:{h}")))
                     // Live's recorder names these headers as the Configured table's (vt469-open-close-sort).
                     .map(|d| crate::ui_script::mark(d, move || format!("cp_header:{h}")))
+                    .debug_selector(move || format!("pvar-head-{c}"))
+                    // A header press unselects the cell and leaves the table without the keyboard; it never sorts (live
+                    // vt469-open-close-sort s13: nothing lit, focus none).
+                    .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                        if this.ui.pvar_cell.take().is_some() {
+                            window.focus(&this.focus, cx);
+                            cx.notify();
+                        }
+                    }))
                     .text_size(px(14.))
                     .bg(if active == Some(c) { pal.table_header_focus } else { pal.table_header })
                     .relative()
@@ -837,6 +847,14 @@ impl PartStudioView {
                 })
             })
             .w(px(ws[1]));
+            // A press selects the cell (the keyboard to the table, its variable's users lit) before its list opens
+            // (live vt469-type-select s13: "other").
+            let kind_key = format!("pvar-kind-{fid}");
+            let kind_select = div().child(kind_select).on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
+                this.ui.pvar_cell = Some((kind_key.clone(), false));
+                window.focus(&this.panel_row_focus, cx);
+                cx.notify();
+            }));
             let (n1, name) = (r.name.clone(), r.name.clone());
             let view = cx.entity();
             // Measured / From import: the evaluated value, or "Not set", and
@@ -1023,12 +1041,16 @@ impl PartStudioView {
                 return;
             }
             let units = this.doc.read(cx).session.doc.settings.units;
-            let mut renamed = false;
+            let (mut renamed, mut added) = (false, None);
             this.edit_config("Add variable", cx, |ps| {
                 let unique = noshape_model::variable_table::unique_name(ps, &name);
                 renamed = unique != name.trim_start_matches('#');
-                let _ = noshape_model::variable_table::create(ps, &unique, "LENGTH", &noshape_model::variable_table::default_value("LENGTH", &units), "", None, &units);
+                added = noshape_model::variable_table::create(ps, &unique, "LENGTH", &noshape_model::variable_table::default_value("LENGTH", &units), "", None, &units).ok();
             });
+            // The new variable's name cell is the selected one (live vt469-open-close-sort s6: its row lit).
+            if let Some(f) = added {
+                this.ui.pvar_cell = Some((format!("pvar-name-{f}"), false));
+            }
             if renamed {
                 this.message = Some((noshape_model::display::FeatureStatus::Info, "Renamed some new variables to avoid name conflicts.".into()));
             }

@@ -3694,6 +3694,28 @@ fn helix_takes_a_circular_edges_cylinder_face(cx: &mut TestAppContext) {
     assert!(faces.iter().filter(|f| !cx.update(|cx| view.read(cx).face_fits(f, QueryFilter::CYLINDRICAL_FACE))).count() == 2, "the pin's two flat ends");
 }
 
+/// Live tm460-dialog-open s21-s37: a new sketch with no plane yet (the keyboard nowhere) stays open on Esc and on its
+/// toolbar's Extrude; Shift+E opens Extrude 2.
+#[gpui::test]
+fn a_planeless_sketch_ignores_esc_and_its_extrude_button(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-planeless-sketch");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("sketch", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let open = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).feature.type_id.clone()));
+    assert_eq!(open(cx).as_deref(), Some("sketch"), "the new sketch's dialog");
+    keys(cx, window, &["escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(open(cx).as_deref(), Some("sketch"), "Esc leaves it open");
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("sk-extrude").expect("the sketch toolbar's Extrude").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(open(cx).as_deref(), Some("sketch"), "the toolbar's Extrude does nothing");
+    keys(cx, window, &["shift-e"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(open(cx).as_deref(), Some("extrude"), "Shift+E opens Extrude");
+}
+
 /// Live vd469-description s16-s17: a new Variable with its Name, Value and Description typed (each field clicked, then
 /// typed), one ✓ click closes the dialog and the variable is in the list.
 #[gpui::test]

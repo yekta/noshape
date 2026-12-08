@@ -854,9 +854,17 @@ pub fn face_appearances_of(body: &BodyDisplay, all: &[FaceAppearance], own: &Has
                 Reference::Face(n) => lineage(n),
                 _ => Vec::new(),
             };
+            let of_feature = |f: FeatureId| r.depends_on() == Some(f) || from.iter().any(|m| m.creator() == Some(f)) || (body.id.feature == f && r.depends_on().is_none_or(|d| !own.contains(&d)));
+            // A face appearance's "Faces or features" may hold features: their faces (live ap467-feature-colour).
             let hit = match &a.target {
-                AppearanceTarget::Faces(faces) => faces.contains(r) || faces.iter().any(|f| matches!(f, Reference::Face(m) if from.contains(&m))),
-                AppearanceTarget::Feature(f) => r.depends_on() == Some(*f) || from.iter().any(|m| m.creator() == Some(*f)) || (body.id.feature == *f && r.depends_on().is_none_or(|d| !own.contains(&d))),
+                AppearanceTarget::Faces(faces) => {
+                    faces.contains(r) || faces.iter().any(|f| match f {
+                        Reference::Face(m) => from.contains(&m),
+                        Reference::Feature(f) => of_feature(*f),
+                        _ => false,
+                    })
+                }
+                AppearanceTarget::Feature(f) => of_feature(*f),
             };
             if hit {
                 out[fi] = Some(k);

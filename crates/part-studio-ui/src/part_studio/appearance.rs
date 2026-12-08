@@ -666,7 +666,7 @@ impl PartStudioView {
     /// The face dialog's "Faces or features" field is active: faces clicked in the graphics go in and out of it (live
     /// fa113-face-toggled s8: the one face clicked off, ✓ off, Undo on).
     pub(super) fn appearance_takes_picks(&mut self, cx: &mut Context<Self>) {
-        let sel = self.selected_faces();
+        let sel = self.appearance_picks();
         let Some(EditTarget::Faces(f, _)) = self.ui.appearance_edit.as_mut().map(|e| &mut e.target) else { return };
         if *f != sel {
             *f = sel;
@@ -676,6 +676,18 @@ impl PartStudioView {
 
     pub(super) fn selected_faces(&self) -> Vec<Reference> {
         self.selection.iter().filter(|r| matches!(r, Reference::Face(_))).cloned().collect()
+    }
+
+    /// What the "Faces or features" field holds: the selected faces and features (live ap467-feature-colour s6: a
+    /// feature clicked in the list goes in after the face).
+    fn appearance_picks(&self) -> Vec<Reference> {
+        let mut out: Vec<Reference> = self.selection.iter().filter(|r| matches!(r, Reference::Face(_) | Reference::Feature(_))).cloned().collect();
+        for f in &self.selected_features {
+            if !out.contains(&Reference::Feature(*f)) {
+                out.push(Reference::Feature(*f));
+            }
+        }
+        out
     }
 
     /// The floating Appearance editor (live dom/dialog-appearance-editor.txt,
@@ -1013,7 +1025,7 @@ impl PartStudioView {
                                     if let Some(e) = &mut this.ui.appearance_edit {
                                         e.faces_left = None;
                                     }
-                                    let sel = this.selected_faces();
+                                    let sel = this.appearance_picks();
                                     if let Some(EditTarget::Faces(f, _)) = this.ui.appearance_edit.as_mut().map(|e| &mut e.target)
                                         && !sel.is_empty()
                                     {

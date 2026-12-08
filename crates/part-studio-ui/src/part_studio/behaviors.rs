@@ -1542,8 +1542,18 @@ impl PartStudioView {
     /// selecting a face or part highlights the features that created it).
     /// Features using the variable hovered in the variable table.
     fn variable_users(&self, cx: &App) -> HashSet<FeatureId> {
-        let (Some(name), Some(studio)) = (self.ui.var_hover.as_ref(), self.studio(cx)) else { return HashSet::new() };
-        interaction::filter_features(studio, &self.display, &format!(":variable {name}")).unwrap_or_default()
+        let Some(studio) = self.studio(cx) else { return HashSet::new() };
+        let users = |name: &str| interaction::filter_features(studio, &self.display, &format!(":variable {name}")).unwrap_or_default();
+        let mut out = self.ui.var_hover.as_deref().map(users).unwrap_or_default();
+        // The Variable table's selected cell lights its variable and the features using it (live vt469-rename-used s13).
+        let cell_row = self.ui.pvar_cell.as_ref().and_then(|(key, _)| {
+            noshape_model::variable_table::rows(studio).into_iter().find(|r| key.strip_suffix(&r.feature.to_string()).is_some_and(|p| p.ends_with('-')))
+        });
+        if let Some(r) = cell_row {
+            out.insert(r.feature);
+            out.extend(users(&r.name));
+        }
+        out
     }
 
     /// Hidden sketches drawn for now: a part face double-clicked shows its feature's sketch while that selection

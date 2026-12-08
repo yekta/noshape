@@ -597,6 +597,8 @@ pub struct Viewport {
     pub manipulators: Vec<(DVec3, DVec3, f64)>,
     /// Per handle of [`Self::manipulators`], how far across its axis it grabs in px (none: [`MANIP_REACH_ACROSS_PX`]).
     pub manipulator_across: Vec<f64>,
+    /// Per handle, where its drawn shaft starts behind the glyph (a Fillet arrow's edge point): grabbable from there.
+    pub manipulator_shaft: Vec<Option<DVec3>>,
     /// Pick ids that win ties in the pick radius (edges/points over faces).
     pub pick_priority: Arc<dyn Fn(u32) -> i32 + Send + Sync>,
     /// Which pick ids are edges and faces: over a face an edge is taken from [`EDGE_OVER_FACE_REACH`] px.
@@ -930,6 +932,7 @@ impl Viewport {
             step_clock: None,
             manipulators: Vec::new(),
             manipulator_across: Vec::new(),
+            manipulator_shaft: Vec::new(),
             pick_priority: Arc::new(|_| 0),
             pick_class: Arc::new(|_| noshape_render::PickClass::Other),
             pick_body: Arc::new(|_| 0),
@@ -1196,7 +1199,9 @@ impl Viewport {
             let dir = d / len.max(1e-9);
             let along = (p - a).dot(dir);
             let across = ((p - a) - dir * along).length();
-            if (-4.0..=len).contains(&along) && across <= reach && best.is_none_or(|(_, x)| across < x) {
+            // A drawn shaft behind the glyph grabs too, to 4 px behind its base (live ma459-fillet-esc-held s10).
+            let behind = self.manipulator_shaft.get(i).copied().flatten().and_then(|w| self.project(w)).map_or(4.0, |q| (q - a).length() + 4.0);
+            if (-behind..=len).contains(&along) && across <= reach && best.is_none_or(|(_, x)| across < x) {
                 best = Some((i, across));
             }
         }

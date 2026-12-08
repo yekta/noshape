@@ -6941,8 +6941,13 @@ impl PartStudioView {
             bar.child(crate::ui::tool_group(SharedString::from(format!("skg-{:?}", group[0])), main, caret))
         };
         let action_btn = |id: &'static str, icon: &'static str, tip: &'static str, action: Box<dyn Action>, cx: &mut Context<Self>| {
-            let button = search_lit(crate::ui::tool_button(id, icon, false, cx), found_feature == Some(icon), icon.to_string());
-            crate::ui::with_tool_tooltip(SharedString::from(format!("{id}-tt")), tip, button.on_click(move |_, window, cx| window.dispatch_action(action.boxed_clone(), cx)))
+            let button = search_lit(crate::ui::tool_button(id, icon, false, cx).debug_selector(move || id.to_string()), found_feature == Some(icon), icon.to_string());
+            // Before the plane is picked the click does nothing; Shift+E / Shift+W still do (live tm460-dialog-open s31, s36).
+            crate::ui::with_tool_tooltip(SharedString::from(format!("{id}-tt")), tip, button.on_click(move |_, window, cx| {
+                if !disabled {
+                    window.dispatch_action(action.boxed_clone(), cx)
+                }
+            }))
         };
         // Undo / Redo follow the sketch's own history, greyed out with
         // nothing to undo / redo (live: both off on entering a sketch).

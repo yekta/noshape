@@ -4,6 +4,7 @@
 //! row's status moves either way.
 
 use super::*;
+use gpui_kit::{MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent};
 
 /// Extrude 1 of the block opened for editing; its window, view and dialog.
 fn edit_extrude(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, Entity<crate::feature_dialog::FeatureDialog>) {
@@ -451,6 +452,53 @@ fn escape_in_a_failing_box_puts_its_good_value_back(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the Shell dialog stays");
     let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_eq!((field(cx, window, &view, "Shell thickness"), state["focus"]["kind"].as_str(), state["dialog"]["titleState"].clone()), (before.map(|t| (t, "ok".to_string())), Some("none"), title), "(Thickness, focus, title as before)");
+}
+
+/// Live gd457-fillet-drag s7-s13 (DEPTH-0404-FILLET-FOCUS): in a new Fillet, a press on the block's top face dragged
+/// 10 mm across it, held and released, picks nothing and leaves Entities to fillet the keyboard.
+#[gpui::test]
+fn a_drag_across_a_face_keeps_the_fillet_field(cx: &mut TestAppContext) {
+    let Some(_gpu) = super::feel::gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fl-fillet-drag", Some(starts["block"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    view.update(cx, |v, cx| {
+        v.viewport.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.040, size.x / size.y);
+            vp.request_frame(cx);
+        })
+    });
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| {
+        let s = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        (s["focus"]["kind"].as_str().map(str::to_string), s["selection"]["count"].as_u64())
+    };
+    assert_eq!(focus(cx), (Some("field".to_string()), Some(0)), "Entities to fillet active at the opening");
+    let pointer = super::feel::Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, p: glam::DVec3| {
+        let local = cx.update(|cx| view.read(cx).viewport.read(cx).project(p).unwrap());
+        pointer.window_point(cx, local)
+    };
+    let (from, to) = (at(cx, glam::DVec3::new(0.015, 0.015, 0.010)), at(cx, glam::DVec3::new(0.025, 0.015, 0.010)));
+    let local = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(0.015, 0.015, 0.010)).unwrap());
+    pointer.move_to(cx, &view, local);
+    assert!(matches!(cx.update(|cx| view.read(cx).hover.clone()), Some(Reference::Face(_))), "the top face under the press");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(MouseMoveEvent { position: from, pressed_button: None, modifiers: Modifiers::default() });
+    vcx.simulate_event(MouseDownEvent { button: MouseButton::Left, position: from, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    for k in 1..=15 {
+        let p = from + (to - from) * (k as f32 / 15.);
+        vcx.simulate_event(MouseMoveEvent { position: p, pressed_button: Some(MouseButton::Left), modifiers: Modifiers::default() });
+    }
+    vcx.simulate_event(MouseUpEvent { button: MouseButton::Left, position: to, modifiers: Modifiers::default(), click_count: 1 });
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(focus(cx), (Some("field".to_string()), Some(0)), "the drag picks nothing and the field keeps the keyboard");
 }
 
 /// Live gd457-extrude-drag s11: a box dragged in a new Extrude that picks nothing leaves its Faces field the keyboard;

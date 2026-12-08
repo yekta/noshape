@@ -704,21 +704,25 @@ impl PartStudioView {
             let drawn = view.project(end + tangent * (stem + head) * wpp).zip(view.project(end)).map_or(stem + head, |(a, b)| (a - b).length());
             ((end, end + tangent * 1e-3, drawn + 3.0), RING_REACH_ACROSS_PX)
         };
-        // How far across each grabs (none: an arrow's).
-        let mut across = Vec::new();
+        // How far across each grabs (none: an arrow's), and a Fillet arrow's shaft from its edge point.
+        let (mut across, mut shaft) = (Vec::new(), Vec::new());
         // In handle order (Viewport::manipulator_index_at: 0 the first, 1 the second end's).
         let handles: Vec<(DVec3, DVec3, f64)> = match self.current_manip(cx) {
             // The arrow glyph at the end of the length (see manipulator_overlay).
             Some(Manip::Handles(hs)) => {
-                let (handles, reach): (Vec<_>, Vec<_>) = hs
-                    .into_iter()
-                    .flatten()
-                    .map(|h| match h {
-                        Handle::Arrow(a) | Handle::StdArrow(a, _) => (arrow(&a), MANIP_REACH_ACROSS_PX),
-                        Handle::Arc(h) | Handle::StdArc(h, _) => arc(&h),
-                    })
-                    .unzip();
-                across = reach;
+                let mut handles = Vec::new();
+                for h in hs.into_iter().flatten() {
+                    let (hit, reach) = match &h {
+                        Handle::Arrow(a) | Handle::StdArrow(a, _) => (arrow(a), MANIP_REACH_ACROSS_PX),
+                        Handle::Arc(h) | Handle::StdArc(h, _) => arc(h),
+                    };
+                    handles.push(hit);
+                    across.push(reach);
+                    shaft.push(match &h {
+                        Handle::Arrow(a) if a.small => Some(a.base),
+                        _ => None,
+                    });
+                }
                 handles
             }
             Some(Manip::Triad(t)) => {
@@ -740,6 +744,7 @@ impl PartStudioView {
         self.viewport.update(cx, |v, _| {
             v.manipulators = handles;
             v.manipulator_across = across;
+            v.manipulator_shaft = shaft;
         });
     }
 

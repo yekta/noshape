@@ -3348,9 +3348,15 @@ impl FeatureDialog {
         let cb = crate::ui::os_checkbox_focused(SharedString::from("var-update-refs"), "", on, false)
             .child(div().flex_1().min_w_0().ml(px(-4.)).mr(px(6.)).truncate().child("Update all references"))
             .rounded(px(2.))
-            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .debug_selector(|| "var-update-refs".into())
+            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 if let Some((_, on)) = &mut this.var_rename {
                     *on = !*on;
+                }
+                // The Name keeps the keyboard (live vd469-rename-used-noupdate s18).
+                if let Some(st) = this.inputs.get("name").cloned() {
+                    st.update(cx, |s, cx| s.focus(window, cx));
+                    this.keyboard_left = false;
                 }
                 cx.notify();
             }));

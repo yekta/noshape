@@ -7492,6 +7492,7 @@ impl PartStudioView {
                 // list took it at the press).
                 let faces_field = this.ui.appearance_edit.as_ref().is_some_and(|e| e.faces_left.is_none());
                 this.click_feature(id, ev.modifiers().shift, cx);
+                this.appearance_takes_picks(cx);
                 window.focus(if faces_field { &this.focus } else { &this.ui.list_focus }, cx);
             }))
             // Live (feel/featurelist.json): the bar drops before a row from its top half, after it from its bottom half.

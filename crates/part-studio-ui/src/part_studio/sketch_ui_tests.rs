@@ -2118,13 +2118,18 @@ fn renaming_a_variable_updates_its_references_unless_unticked(cx: &mut TestAppCo
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(var, w, cx))).unwrap();
         let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Variable dialog").dialog.clone());
         let before = cx.update(|cx| dialog.read(cx).var_rename.clone());
-        cx.update(|cx| dialog.update(cx, |d, cx| {
-            d.set_value("name", noshape_model::ParamValue::Text(to.into()), cx);
-            if untick {
-                d.var_rename.as_mut().unwrap().1 = false;
-            }
-        }));
+        cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("name", noshape_model::ParamValue::Text(to.into()), cx)));
         draw(cx, window);
+        if untick {
+            // Live vd469-rename-used-noupdate s18: the box clicked off, Name keeps the keyboard.
+            cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("name", w, cx))).unwrap();
+            let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("var-update-refs").expect("the box").center();
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+            draw(cx, window);
+            let focus = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+            assert_eq!((focus["kind"].as_str(), focus["label"].as_str()), (Some("field"), Some("Name")), "Name keeps the keyboard");
+            assert_eq!(cx.update(|cx| dialog.read(cx).var_rename.clone()).map(|r| r.1), Some(false), "unticked");
+        }
         // Live var-rename-used-variable s16: the parity state reads the box under Name.
         let fields = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)["fields"].clone()).unwrap();
         let shown: Vec<(String, serde_json::Value)> = fields.as_array().unwrap().iter().take(3).map(|f| (f["label"].as_str().unwrap_or_default().to_string(), f["checked"].clone())).collect();
@@ -5570,6 +5575,16 @@ fn fillet_arrow_as_std(cx: &mut TestAppContext) {
     let ratio = std::f64::consts::SQRT_2 - 1.0;
     let a = arrow(cx).expect("the radius arrow");
     assert!(a.0 == "radius" && (a.1 - ratio).abs() < 1e-9 && a.2.z < -0.5, "{a:?}");
+    // Live ma459-fillet-esc-held s10: a press on the edge point grabs the arrow by its shaft.
+    draw(cx, window);
+    view.update(cx, |v, cx| v.sync_manipulator(cx));
+    let grab = cx.update(|cx| {
+        let v = view.read(cx);
+        let base = v.param_arrow(cx)?.base;
+        let vp = v.viewport.read(cx);
+        vp.project(base).map(|p| vp.manipulator_index_at(p))
+    });
+    assert_eq!(grab, Some(Some(0)), "the press on the edge grabs the arrow");
     set(cx, "radius", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("2 mm")));
     set(cx, "nonCircularRadius", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("5 mm")));
     set(cx, "crossSection", noshape_model::ParamValue::Enum("CONIC".into()));
@@ -5753,6 +5768,14 @@ fn a_variable_cell_selects_then_types_and_tab_commits(cx: &mut TestAppContext) {
     keys(cx, window, &["tab"]);
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert_eq!((focus(cx), var_values(cx, &view)[0].1.clone()), (("other".to_string(), None), "2 mm".to_string()), "Tab commits, the cell selected");
+    // Live vt469-rename-used s13: the selected cell's variable lit in the list; a header press unselects it (s13 of
+    // vt469-open-close-sort: nothing lit, focus none).
+    assert!(cx.update(|cx| view.read(cx).related_features(cx).contains(&ids[0])), "rib_diameter lit");
+    let head = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("pvar-head-0").expect("the Name header").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(head, Modifiers::default());
+    draw(cx, window);
+    assert_eq!(focus(cx), ("none".to_string(), None), "a header press leaves the table");
+    assert!(!cx.update(|cx| view.read(cx).related_features(cx).contains(&ids[0])), "nothing lit after the header press");
 }
 
 /// Live fv-1121 dark: an edited Value cell greys its column's header (#d7d7d7 light, #333333 dark) and shows its
@@ -6649,6 +6672,12 @@ fn the_pins_row_clicked_keeps_the_appearance_faces_field(cx: &mut TestAppContext
     draw(cx, window);
     let faces_left = cx.update(|cx| view.read(cx).ui.appearance_edit.as_ref().map(|e| format!("{:?}", e.faces_left)));
     assert_eq!(focus(cx), ("field".into(), Some("Faces or features".into())), "Extrude 2's row clicked (faces_left {faces_left:?})");
+    // Live ap467-feature-colour s6: the feature goes in after the face and Undo turns on.
+    let target = cx.update(|cx| view.read(cx).ui.appearance_edit.as_ref().map(|e| e.target.clone()));
+    let extrude2 = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 2").map(|f| f.id))).expect("Extrude 2");
+    assert!(matches!(&target, Some(super::super::appearance::EditTarget::Faces(f, _)) if *f == vec![top.clone(), Reference::Feature(extrude2)]), "the field holds the face and Extrude 2: {target:?}");
+    let undo = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["undo"]["undo"].clone();
+    assert_eq!(undo, serde_json::json!(true), "Undo on");
 }
 
 /// Live fa113-face-toggled, -two-faces s8: with the face Appearance dialog open a face clicked in the graphics goes in or
