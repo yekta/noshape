@@ -1959,6 +1959,10 @@ impl SketchEditor {
     /// Offset; Onshape "select curves, then click the tool").
     pub fn apply_preselection(&mut self, data: &mut SketchData) -> EditOutcome {
         self.follow_transform_selection(&data.sketch);
+        // A preselected region is dropped by Offset, not offset (live of468-preselect-face-offset s15).
+        if self.tool == Tool::Offset {
+            self.selected_regions.clear();
+        }
         if self.selection.is_empty() {
             return EditOutcome::none();
         }
@@ -16567,6 +16571,15 @@ mod tests {
         d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
         click(&mut ed, &mut d, v(0.08, 0.08));
         assert_eq!(count(&d, EntityKind::Line), 1);
+    }
+
+    /// Live of468-preselect-face-offset s15: Offset with a region selected drops it and offsets nothing.
+    #[test]
+    fn offset_drops_a_preselected_region() {
+        let (mut ed, mut d) = editor(Tool::Offset);
+        ed.selected_regions.push(vec![1, 2]);
+        ed.apply_preselection(&mut d);
+        assert_eq!((ed.selected_regions.len(), ed.offset_pending.clone()), (0, None));
     }
 
     /// Live offset-iso-1124: the offset's arrow is 60 px long in the normal view; in a foreshortened view its head

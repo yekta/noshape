@@ -5488,7 +5488,7 @@ impl PartStudioView {
     /// sk38-*-count-typed s29: no measure until Enter).
     pub(super) fn sketch_readout(&self, ed: &SketchEditor, data: &SketchData, units: &noshape_units::UnitPrefs, cx: &App) -> Vec<(String, String)> {
         // (Hidden while geometry is dragged: live si451-drag-onto-selected s40.)
-        if self.pattern_box_open() || ed.geometry_dragging() {
+        if self.pattern_box_open() || ed.geometry_dragging() || self.offset_face_pick().is_some() {
             return Vec::new();
         }
         self.sketch_mixed_readout(cx).or_else(|| self.sketch_text_readout(cx)).unwrap_or_else(|| ed.selection_readout(data, units))

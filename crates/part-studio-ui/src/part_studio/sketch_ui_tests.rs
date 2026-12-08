@@ -9912,6 +9912,9 @@ fn offset_inside_the_own_face_reads_as_the_face(cx: &mut TestAppContext) {
     assert_eq!(pending, 4, "the face's loop is offset");
     let items = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["items"].clone()).unwrap();
     assert_eq!(items.as_array().map(|a| a.iter().map(|i| i["kind"].as_str().unwrap_or("")).collect::<Vec<_>>()), Some(vec!["FACE"]), "{items}");
+    // The face's area reads bottom right (live s14: "Area 1200.000 mm2").
+    let measure = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"].clone()).unwrap();
+    assert_eq!(measure["readout"][0]["name"], "Area", "{measure}");
 }
 
 /// ui-parity maker-use-face-outline: a quick Use click inside the sketch's own face, before the GPU hover arrives,

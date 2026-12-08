@@ -171,7 +171,7 @@ impl PartStudioView {
             let first_of_text = |e: &&noshape_sketch::EntityId| data.as_ref().and_then(|d| d.text_of_entity(**e)).filter(|t| whole.contains(t)).is_none_or(|t| texts.insert(t));
             let boxed = self.pattern_box_open();
             // A face's loop being offset reads as the face (live of468-offset-face s14).
-            if let Some(face) = ed.offset_face.clone().filter(|_| ed.offset_pending.as_ref() == Some(&ed.selection)) {
+            if let Some(face) = self.offset_face_pick() {
                 return vec![face];
             }
             ed.selection.iter().filter(|_| !boxed).chain(&picks).filter(first_of_text).map(|e| linked(e).unwrap_or(Reference::SketchEntity { sketch: f, entity: e.0 })).chain(ed.selected_regions.iter().map(|k| Reference::SketchRegion { sketch: f, key: k.clone() })).chain(ed.model_selection.iter().cloned()).collect::<Vec<_>>()

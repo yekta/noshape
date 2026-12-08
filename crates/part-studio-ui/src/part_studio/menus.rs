@@ -1301,7 +1301,14 @@ impl PartStudioView {
     /// In a sketch with only model entities selected (the Origin, a plane), their readout as outside it (live
     /// sketch-key-l-twice s11-12: the Origin reads "Point" X Y Z, with the Front plane "Min dist").
     pub(super) fn sketch_model_readout(&self) -> bool {
-        self.sketch.as_ref().is_some_and(|ed| ed.selection.is_empty()) && !self.model_picks().is_empty()
+        (self.sketch.as_ref().is_some_and(|ed| ed.selection.is_empty()) || self.offset_face_pick().is_some()) && !self.model_picks().is_empty()
+    }
+
+    /// The face whose loop the Offset tool is offsetting, while its curves are the selection: it measures as the face
+    /// (live of468-offset-face s14: "Area 1200.000 mm2").
+    pub(super) fn offset_face_pick(&self) -> Option<noshape_model::reference::Reference> {
+        let ed = self.sketch.as_ref()?;
+        ed.offset_face.clone().filter(|_| ed.offset_pending.as_ref() == Some(&ed.selection))
     }
 
     /// What the Measure panel's field lists: the selection; in a sketch its picks as well, each list in pick order from
@@ -1331,6 +1338,9 @@ impl PartStudioView {
     pub(super) fn model_picks(&self) -> Vec<noshape_model::reference::Reference> {
         use noshape_model::reference::Reference;
         let mut out = self.selection.clone();
+        if let Some(face) = self.offset_face_pick() {
+            return vec![face];
+        }
         let Some(ed) = &self.sketch else {
             // A mate connector's row measures as the connector, in pick order (live mmq-07: with Part 1, its "Point").
             let rows = self.selected_features.iter().filter_map(|f| self.display.connectors.iter().find(|c| matches!(c.reference, Reference::MateConnector { feature, .. } if feature == *f)));
