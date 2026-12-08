@@ -23,13 +23,32 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 06:43 UT
   the smaller piece in both; pick the key from the full sweep's splits. Status flips: 2146 / 2252 ours says "no
   geometry change" where volumes are equal (OCCT Ok); 689 ours leaves a 0.33 mm3 sliver part (real: record + probe);
   1401 after a tolerance-level through-all length.
-- QUEUED 07bc8325 (08:2x): SEED 2276 fixed. An outward REMOVE up to next that only touches: OCCT path said "Ok" where
-  ours (and live) give the miss info. Cause: eval.rs same_edges ordered each edge's ends by coordinates, so noise on
-  edges with equal x at both ends flipped OCCT's copies and the untouched part read "cut" (boxes were equal: the
-  0.1 um box note was the probe's, not the regen's). Fix: edges matched either way round. Test: ops e2e
-  remove_up_to_next_outward_from_a_face_misses_on_both_booleans (failed before). NOW: 689 (sliver part), then the
-  class (4) key from the full sweep's results (unit bool-sweep-chain2; trace a seed: vibex8
-  agents/bool-keep/trace-seed.sh <seed> [occt], NOSHAPE_SWEEP_TRACE=1).
+- QUEUED 07bc8325 (08:2x): SEED 2276 fixed (eval.rs same_edges matched edges only in coordinate order; now either way
+  round; ops e2e remove_up_to_next_outward_from_a_face_misses_on_both_booleans). 689 CLOSED (old generator's index
+  picks; lead 08:4x). CLASS (4) RULED (lead 08:4x): keep our current split order (111/117 as OCCT; no geometric key:
+  best, volume desc, 97/117); switch both paths to live's rule when REQUESTS 9199 (+ core's 8875) answer; don't chase
+  the equal-volume mirrored pieces (276, 609, 1626, 2186). Test the first-face hypothesis meanwhile (low priority).
+- NOW (lead: priority) SEED 552, ours INVALID at the end, OCCT valid (old generator; full sweep 08:00). Step 5 Add
+  up to the filleted cap y=-30 from a rectangle region inside a r4.05 blind hole (region clipped by the hole circle):
+  fuse 41b1c3ad9be6e1cd, recorded on the Mac ymini2 noshape-host/bool-keep/rec-552/ (raw BREPs -ours/-occt.brep
+  there and here ~/tmp/bool/c552/). Our raw fuse is VALID and matches OCCT's (18 faces, same surfaces, same face UV
+  bounds, 21 V / 36 E / 19 W); unify_same_domain then gives ours 17 faces, cap face INVALID, OCCT's 16, valid. The hole
+  wall's two strips either side of its seam line (x 0, z -4.05; faces 4 and 8 of ours) stay apart in ours, merge in
+  OCCT's, so the cap keeps a vertex at (0,-30,-4.05) and its rebuilt face fails BRepCheck. Seam edge records look
+  alike (both "3 c2d c2d C0 surf 4"); next: compare the two pcurves of that edge and of the 2.784 mm arcs beside it
+  (parse Curve2ds properly: entries span lines) and the vertices' params; suspect rust_boolean.cpp ~2580 two_curves /
+  ~2756 seam-line pcurves. Probe: bool-mt (DETACHED at 5d6a4b2346 = fix + old generator, TMP bool_replay.rs edits
+  print cap/strip faces, bad faces, write the BREPs; reset before any landing run), Mac script
+  noshape-host/bool-keep/probe552.sh via NOSHAPE_RB_HOST=ymini2 rb.sh. Trace any old-generator seed on the Mac:
+  bool-keep/trace-seed.sh <seed> (records Booleans in rec-<seed>).
+- RERUN of the 71 differing seeds on top of 07bc8325 (unit bool-rerun-diff, vibex8; output
+  ~/tmp/bool/sweep/seeds-{ours,occt}.jsonl there; compare with tools/bool/sweep-compare.py). Full sweep results:
+  local ~/tmp/bool/sweep/{ours,occt,compare-all}.jsonl/txt (102 of 3000 differ; many no-change flips both ways, the
+  same_edges bug). Then take its classes (status flips, fillet/chamfer volumes = class 1, mirror topology 2827, 1591).
+- GENERATOR (lead 08:3x) widened, UNCOMMITTED in bool-sweep (on top of its commit 5d6a4b2346): Shell (clicked faces,
+  sometimes the last cut's, or hollow), fillet/chamfer on the last cut's edges (created_by), feature pattern / mirror
+  of the last cut, Split by a sketch face on an offset plane through a click. Not compiled yet: build + a 20-seed
+  trial (Mac slot or vibex8 after the rerun), then commit and run the next full sweep.
 - ORDER (lead): real Boolean differences first (a test each, Mac brep+kernel tests before land.sh, gate by sha);
   then status flips; then attribute (1) fillet/chamfer topology.
 - (4) RULING (lead 12-08, DECISIONS e8c30ed07f): split pieces named by ONE kernel-independent rule, live's. Capture
