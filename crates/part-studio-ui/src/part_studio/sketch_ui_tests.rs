@@ -12829,25 +12829,36 @@ fn a_double_click_on_a_fillet_arc_leaves_nothing_selected(cx: &mut TestAppContex
     assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "no box");
 }
 
-/// The same with real window events, the pointer just come to the arc (the replay's double click: both clicks in one
-/// frame).
+/// The same with real window events, the pointer just come to the arc, the presses with no frame between (a quick
+/// double click; sf468-fillet-status s42 on the tangent point too).
 #[gpui::test]
 fn a_double_click_on_a_fillet_arc_leaves_nothing_selected_with_real_events(cx: &mut TestAppContext) {
     let Some(_gpu) = feel::gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view, at) = filleted_square(cx, "fillet-dbl-real");
+    // (The takes turn Show constraints on first: the tangents' glyphs sit by both places.)
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().set_show_constraints(true)));
+    let r_px = (500.0 - at.x) / (1.0 - std::f64::consts::FRAC_1_SQRT_2);
     let pointer = feel::Pointer::new(cx, window, &view);
-    pointer.move_to(cx, &view, at);
-    let w = pointer.window_point(cx, at);
-    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-    for n in 1..=2 {
-        vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: w, modifiers: Modifiers::default(), click_count: n, first_mouse: false });
-        vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: w, modifiers: Modifiers::default(), click_count: n });
+    // The arc's middle (sf468-label-dblclick s43), then the top line's end on it (sf468-fillet-status s42).
+    for (what, at) in [("the arc", at), ("the tangent point", DVec2::new(500.0 - r_px, 300.0))] {
+        pointer.move_to(cx, &view, at);
+        let position = pointer.window_point(cx, at);
+        let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+        // Each press in its own update, as the OS delivers them.
+        for click_count in 1..=2 {
+            cx.update_window(window, |_, w, cx| {
+                w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers, click_count, first_mouse: false }), cx);
+                w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count }), cx);
+            })
+            .unwrap();
+        }
+        pointer.settle(cx, &view);
+        // (The tangent point's shared glyph lies over it: its click picks the glyph, which live's selection doesn't list.)
+        let got = cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| s.selection.clone()));
+        assert_eq!(got, Some(Vec::new()), "{what}: no entity selected");
+        assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "{what}: no box");
     }
-    pointer.settle(cx, &view);
-    let got = cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| (s.selection.len(), s.selected_constraints.len())));
-    assert_eq!(got, Some((0, 0)), "nothing selected (entities, constraints)");
-    assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "no box");
 }
 
 /// Live sc183-chamfer-delete: with the tool ended and Show constraints off, a click at a chamfer's middle selects it.

@@ -653,15 +653,18 @@ fn visible_center(b: Bounds<Pixels>, clip: Option<Bounds<Pixels>>) -> Point<Pixe
 /// Presses at `at`, where the pointer already is (a pointer that doesn't move sends no second move: a repeated
 /// one would snap an edge's midpoint).
 fn mouse(window: &mut Window, cx: &mut App, at: Point<Pixels>, button: MouseButton, modifiers: Modifiers, clicks: usize) {
-    // (A hover's time is its last move's.)
-    if clicks == 0 {
-        return;
+    for n in 1..=clicks {
+        press(window, cx, at, button, modifiers, n);
     }
+}
+
+/// The `n`th press and release of a click (`click_count` n). A double click's presses go in an update each, as the OS
+/// delivers them: the first's deferred work runs before the second (sf468-fillet-status s42: a constraint glyph's
+/// press taken by the first click left the second to the point under it).
+fn press(window: &mut Window, cx: &mut App, at: Point<Pixels>, button: MouseButton, modifiers: Modifiers, n: usize) {
     timed(window, cx, |window, cx| {
-        for n in 1..=clicks {
-            window.dispatch_event(PlatformInput::MouseDown(MouseDownEvent { button, position: at, modifiers, click_count: n, first_mouse: false }), cx);
-            window.dispatch_event(PlatformInput::MouseUp(MouseUpEvent { button, position: at, modifiers, click_count: n }), cx);
-        }
+        window.dispatch_event(PlatformInput::MouseDown(MouseDownEvent { button, position: at, modifiers, click_count: n, first_mouse: false }), cx);
+        window.dispatch_event(PlatformInput::MouseUp(MouseUpEvent { button, position: at, modifiers, click_count: n }), cx);
     });
 }
 
@@ -1021,7 +1024,10 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             let _ = cx.update(|window, cx| window.dispatch_event(held_keys(mods), cx));
                             sleep(cx, 150).await;
                         }
-                        let _ = cx.update(|window, cx| mouse(window, cx, at, button, mods, clicks));
+                        // (A hover's time is its last move's: no press.)
+                        for n in 1..=clicks {
+                            let _ = cx.update(|window, cx| press(window, cx, at, button, mods, n));
+                        }
                         if mods != Modifiers::default() {
                             let _ = cx.update(|window, cx| window.dispatch_event(held_keys(Modifiers::default()), cx));
                         }
@@ -1548,7 +1554,9 @@ pub fn start_page(cx: &mut App) {
                             let _ = w.update(cx, |_, window, cx| window.dispatch_event(held_keys(mods), cx));
                             sleep(cx, 150).await;
                         }
-                        let _ = w.update(cx, |_, window, cx| mouse(window, cx, at, button, mods, clicks));
+                        for n in 1..=clicks {
+                            let _ = w.update(cx, |_, window, cx| press(window, cx, at, button, mods, n));
+                        }
                         if mods != Modifiers::default() {
                             let _ = w.update(cx, |_, window, cx| window.dispatch_event(held_keys(Modifiers::default()), cx));
                         }
