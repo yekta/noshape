@@ -273,6 +273,8 @@ pub struct OsMenu {
     truncate: bool,
     /// The checked row is the active one, `#b2ddf6` whatever the pointer is on (live's sort menus, class `active`).
     active_checked: bool,
+    /// Read by the ui-parity runner as Onshape's select (see `onshape_select`).
+    onshape_select: bool,
     /// A submenu live's recorder doesn't read: its menu stays the list (`unread`).
     unread: bool,
     /// The pointer has moved over the menu since it opened (a row merely under the pointer when it opened hasn't
@@ -295,7 +297,7 @@ impl Focusable for OsMenu {
 impl OsMenu {
     pub fn build(window: &mut Window, cx: &mut App, f: impl FnOnce(Self, &mut Window, &mut Context<Self>) -> Self) -> Entity<Self> {
         bind_keys(cx);
-        cx.new(|cx| f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default() }, window, cx))
+        cx.new(|cx| f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default() }, window, cx))
     }
 
     /// Select-list style, `width` wide (the field's width).
@@ -342,6 +344,13 @@ impl OsMenu {
     /// The checked row drawn active (see `active_checked`).
     pub fn active_checked(mut self) -> Self {
         self.active_checked = true;
+        self
+    }
+
+    /// An Onshape select's open list (a `select_list`): live's runner reads it as a "dropdown", its highlighted row the
+    /// one drawn so (the current one until the pointer moves over a row; live vt469-type-select s13).
+    pub fn onshape_select(mut self) -> Self {
+        self.onshape_select = true;
         self
     }
 
@@ -1156,6 +1165,10 @@ fn state_of(menu: &Entity<OsMenu>, in_camera: bool, deepest: bool, cx: &App) -> 
     // "Context 1"; in-context-follow-position: none with Follow position hovered).
     if m.page || m.active_checked {
         highlighted = checks.iter().position(|c| *c);
+    }
+    if m.onshape_select {
+        let highlighted = highlighted.or_else(|| checks.iter().position(|c| *c));
+        return Some(serde_json::json!({ "kind": "dropdown", "rows": rows, "highlighted": highlighted, "disabled": disabled }));
     }
     let mut state = serde_json::json!({ "kind": "context-menu", "rows": rows, "highlighted": highlighted, "disabled": disabled });
     if badges.iter().any(Option::is_some) {

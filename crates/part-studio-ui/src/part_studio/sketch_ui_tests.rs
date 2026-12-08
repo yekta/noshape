@@ -5840,6 +5840,23 @@ fn a_variable_cell_selects_then_types_and_tab_commits(cx: &mut TestAppContext) {
     assert!(!cx.update(|cx| view.read(cx).related_features(cx).contains(&ids[0])), "nothing lit after the header press");
 }
 
+/// Live vt469-type-select s13: a Variable type cell's open list is Onshape's select, read as a dropdown with the
+/// current type highlighted until the pointer moves over a row.
+#[gpui::test]
+fn a_variable_type_list_reads_as_a_select_with_its_type_highlighted(cx: &mut TestAppContext) {
+    let (window, _view, _) = rib_variables(cx, "vt-type-list");
+    cx.update_window(window, |_, w, cx| {
+        let menu = crate::os_menu::OsMenu::build(w, cx, |m, _, _| {
+            ["Length", "Angle", "Number"].iter().enumerate().fold(m.select_list(120.).onshape_select(), |m, (k, n)| m.item(crate::os_menu::OsMenuItem::new(n.to_string()).checked(k == 1)))
+        });
+        crate::os_menu::open_anchored(gpui_kit::point(px(300.), px(200.)), gpui_kit::Anchor::TopLeft, menu, w, cx);
+    })
+    .unwrap();
+    draw(cx, window);
+    let list = cx.update(|cx| crate::os_menu::ui_state(cx)).expect("the open list");
+    assert_eq!((list["kind"].clone(), list["highlighted"].clone()), (serde_json::json!("dropdown"), serde_json::json!(1)), "{list}");
+}
+
 /// Live fv-1121 dark: an edited Value cell greys its column's header (#d7d7d7 light, #333333 dark) and shows its
 /// value in a chip over the row above, as a Variable Studio's.
 #[gpui::test]

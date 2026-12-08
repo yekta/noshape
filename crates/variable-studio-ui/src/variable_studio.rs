@@ -877,7 +877,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
                     let (options, on_select, b) = (options.clone(), on_select.clone(), bounds.get());
                     // Onshape's select list (live, document/16).
                     let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
-                        m = m.select_list(col_w(1));
+                        m = m.select_list(col_w(1)).onshape_select();
                         for (k, o) in options.iter().enumerate() {
                             let f = on_select.clone();
                             m = m.item(crate::os_menu::OsMenuItem::new(o.clone()).checked(k == current).on_click(move |_, window, cx| f(k, window, cx)));

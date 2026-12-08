@@ -850,9 +850,11 @@ impl PartStudioView {
             let current = KINDS.iter().position(|(k, _)| *k == r.kind).unwrap_or(0);
             let v_kind = cx.entity();
             // Drawn as an inserted Variable Studio's (live psb/t-807, qa5 VS3).
-            let kind_select = crate::part_studio_hooks::variable_type_cell(SharedString::from(format!("pvar-kind-{fid}")), KINDS.iter().map(|(_, n)| n.to_string()).collect(), current, move |i, _, cx| {
+            let kind_select = crate::part_studio_hooks::variable_type_cell(SharedString::from(format!("pvar-kind-{fid}")), KINDS.iter().map(|(_, n)| n.to_string()).collect(), current, move |i, window, cx| {
                 let kind = KINDS[i].0;
                 v_kind.update(cx, |this, cx| {
+                    // The select keeps the keyboard after its pick (live vt469-type-select s16).
+                    window.focus(&this.panel_row_focus, cx);
                     let units = this.doc.read(cx).session.doc.settings.units;
                     this.edit_config("Edit variable", cx, |ps| noshape_model::variable_table::set_kind(ps, fid, kind, &units));
                     this.config_dirty(cx);
