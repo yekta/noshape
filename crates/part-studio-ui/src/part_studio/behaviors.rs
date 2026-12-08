@@ -1637,10 +1637,12 @@ impl PartStudioView {
         let tag_pick = |e: &super::EditSession| e.tag_part_at_open.is_none() && e.dialog.read(cx).active_field() == Some(super::TAG_PART);
         let picked = cs_picks.or_else(|| self.edit.as_ref().map(|e| if tag_pick(e) { Vec::new() } else { e.dialog.read(cx).active_refs() }));
         // Only a Form Tag that works and is the part's first (live tg216-form-remove-same s12: an error, tg219-switch-purpose
-        // s11: back on Frame, tg219-two-tags s25: a second Tag on Part 1, light nothing).
+        // s11: back on Frame, tg219-two-tags s25: a second Tag on Part 1, light nothing), and not while a mate connector
+        // picked into its active origin field is what's selected (live tg216-form-mc s16).
         if let Some(e) = &self.edit {
             let d = e.dialog.read(cx);
             let f = &d.feature;
+            let origin_picked = d.active_field() == Some("cSysMateConnector") && !f.params.query("cSysMateConnector").is_empty();
             let parts = f.params.query(super::TAG_PART);
             let failed = matches!(d.status, Some((FeatureStatus::Error, _)));
             let tagged_before = self.studio(cx).is_some_and(|s| {
@@ -1648,7 +1650,7 @@ impl PartStudioView {
                     g.type_id == "tag" && !g.suppressed && g.params.is("tagPurpose", "FORM") && g.params.query(super::TAG_PART).iter().any(|r| parts.contains(r))
                 })
             });
-            if f.params.is("tagPurpose", "FORM") && !parts.is_empty() && !failed && !tagged_before {
+            if f.params.is("tagPurpose", "FORM") && !parts.is_empty() && !failed && !tagged_before && !origin_picked {
                 out.insert(f.id);
             }
         }

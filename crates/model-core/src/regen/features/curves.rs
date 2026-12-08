@@ -1145,7 +1145,8 @@ fn offset_edges(ev: &mut EvalCtx, found: &[(usize, usize)], edges: &[Shape], tar
         let Some(f) = offset_face(&ev.ctx.bodies[bi].shape, ei, &edges[0], flip)? else { return crate::regen::eval::err_at(&["edges"], "Offset only works on non-curve edges.") };
         f
     };
-    if targets.is_empty() && !extend && ev.is("offsetType", "GEODESIC") && !ev.is("gapFill", "ROUND") {
+    // Round gap fill too: offsets down a prism's sides meet at its corners, leaving no gaps (live oc125-p1-loop-round-out s43).
+    if targets.is_empty() && !extend && ev.is("offsetType", "GEODESIC") {
         let mut picks = Vec::new();
         for (&(bi, ei), e) in found.iter().zip(edges) {
             let Some(f) = offset_face(&ev.ctx.bodies[bi].shape, ei, e, flip)? else { break };

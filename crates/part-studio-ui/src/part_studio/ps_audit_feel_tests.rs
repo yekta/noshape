@@ -756,6 +756,36 @@ fn a_form_tags_origin_warning_lights_its_own_row(cx: &mut TestAppContext) {
     assert_eq!(got, vec![(Some(noshape_model::display::FeatureStatus::Warning), true), (None, true)], "(the Tag's status, its row related) for a part away from the origin, one round it");
 }
 
+/// Live tg216-form-mc s14-s16: a Form Tag's row is lit with its origin field active and empty, and unlit once a mate
+/// connector on a part's vertex is picked into it.
+#[gpui::test]
+fn a_form_tags_row_unlit_once_its_origin_mate_connector_is_picked(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-tag-form-mc", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let (part, vertex) = cx.update(|cx| {
+        let b = &view.read(cx).display.bodies[0];
+        (Reference::Body(b.id.clone()), b.vertex_refs[0].clone())
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("tagPurpose", noshape_model::ParamValue::Enum("FORM".into()), cx)));
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("positivePart", noshape_model::ParamValue::Query(vec![part]), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| d.update(cx, |d, _| d.user_focus_query("cSysMateConnector")));
+    let id = cx.update(|cx| d.read(cx).feature.id);
+    let empty = cx.update(|cx| view.read(cx).related_features(cx).contains(&id));
+    let mc = Reference::Implicit { on: Box::new(vertex), inference: noshape_model::reference::Inference::Vertex };
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("cSysMateConnector", noshape_model::ParamValue::Query(vec![mc]), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let picked = cx.update(|cx| (d.read(cx).active_field().map(str::to_string), view.read(cx).related_features(cx).contains(&id)));
+    assert_eq!((empty, picked), (true, (Some("cSysMateConnector".to_string()), false)), "Tag 1 lit with the field empty; the field active and Tag 1 unlit once picked");
+}
+
 /// Live tg110-form-add-flat s16: a Form Tag's Sketch for flat view takes any number of sketches (std: a FeatureList
 /// with no MaxNumberOfPicks), so Sketch 2 picked keeps it active; Form origin mate connector isn't made active.
 #[gpui::test]
