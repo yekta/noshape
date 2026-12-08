@@ -32,44 +32,37 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 ~03:00): worktree psui, WIP b6d60caf47 (on 65962a83 ut460-face, QUEUED)
-- QUEUED a3b49faf (data-loss P0, worktree psui-mcp; reported to lead) and 65962a83 (ut460-face). After both land: rm
-  vibex9 ~/agents/psui-mcp/target + worktree psui-mcp.
-- WIP b6d60caf47 (squash into "psui: ..." commits or one, then land.sh from psui):
-  - tm460-sketch-edit: sketch ✓ with no change is an undo step (DocModel::edit_studio_as pub with session::Undo, now
-    pub; accept_edit uses Undo::EvenUnchanged for sketches). Test sketch::ui_tests::a_sketch_closed_with_no_change_... ✓.
-  - tm460-list-highlight s30: selection_measurement clears measure_last_line for body-only selections (test appended
-    to sketch::ui_tests::a_selections_measurement_doesnt_hold_up_the_frame ✓).
-  - ap467-part-rows: a part's appearance popup reports the document's undo (undo_redo_state, mod.rs).
-  - ap467-feature-*: feature-row click keeps focus in the Appearance "Faces or features" field.
-  - ex467-all-hidden-tab: "Translation failed. No visible parts to export" (app export.rs, ops export refuses
-    param include_hidden; e2e::a_tab_export_with_every_part_hidden_fails).
-  - ex467-rename-html: studio::name_has_html/NAME_HAS_HTML; parts rename box message + refusal; ops part_rename
-    refuses (e2e::a_part_name_with_html_is_refused).
-  - ex467-renamed-slash: ui part_data sorted by name per section (all live part_data are name-sorted).
-  - Export "Apply export rules" ui label without " View export rules" (newer recorder).
-  - Takes: seeded remembered keepTools in bo463-{subtract,intersect}-look-{keep,off}; Apply export rules false in
-    ex467-hidden-tab-individual / two-rows-individual.
-  - vf465-bad-expr s30: Create variable Value = baseline if it evaluates else valid_texts (feature_dialog.rs);
-    test fields_feel_tests::create_variable_after_a_bad_value_takes_the_last_valid_one (NOT run yet).
-- Test run in flight when compacted (vibex8, log ~/psui-scratch-psu2.log): ops e2e 3 tests + app-core lib +
-  part-studio-ui lib (synced BEFORE the vf465 change; rerun the vf465 test + fields_feel_tests after). Earlier full
-  part-studio-ui lib (pre-B467 edits): 1033 ok. Use NOSHAPE_RB_HOST=vibex8; module path is sketch::ui_tests::.
-- Then replay b467 + b459/b463/b465 lists to confirm (resp/r120.sh on vibex9 ~/tmp/psui/r120.sh: `rb.sh bash
-  /home/ngyekta/tmp/psui/r120.sh b467@main`; compare: run.py --compare-only --scenarios tests/ui-parity --out <dir>).
-- Open with live: PROPS-RECORDER-1203 (pp467 Properties: Description + "Mass" checkbox/input vs older takes' "Mass
-  Override"; await answer before changing properties_dialog.rs note_ui_state); ut460-vertex capture request (REQUESTS.md:
-  origin pick at (0,0,0)?); tm460-regen-spinner retake.
-- Remaining B467 diffs: pp467 x5 (above), ap467 rest after replay. B463: cd458/cd463 fillet arc-end drag (sketch x 25.09
-  vs 20.10), cd463-select-drag selection, dr463-balloon-second-pick text, ms463-extrude-remove-scope s32 (click on Part 2's
-  face [45,15,15] with Merge scope active doesn't toggle Part 2 off in ours: likely the Remove preview body takes the
-  pick). B465: cp465-paste-other-sketch (Front vs Top plane), ed465-dblclick-graphics (row related), fl464-rollback-
-  view-timing (runner: not a geometry target), vf465-autocomplete s13 undo.
-- qa rows (with B467 + r120 list): DEPTH-0157-HOLE (hole452 focus/title after live's retake), DEPTH-0157-PSUI (tm446,
-  tm460, ed465, vf465; TICKETS 131cb93eee); still failing from part 3 (TICKETS a30b69c36a): FOCUS-AND-KEYS-365-374
-  (asm371-chip-x-repick s8, ud365 s30), TAG-216-219 (tg219-switch-purpose s14), TAG-FIRST-FIELD (tg166-tag-reedit s42
-  focus "Part to add" vs live "Part to remove"), DRW-VIEW-SCALE-ON-OK (vp136-scale-ratio s8 selection VIEW vs EDGE);
-  older: DEPTH-2021-PSUI, CFG-PIN-NOT-CONFIGURED-TWICE, DERIVED-EDIT-SOURCE-FIELD.
+## RESUME HERE (12-08 ~03:40): worktree psui, branch psui-wip (WIP 1d77c4461f+fl464) on cb2281bd
+
+- QUEUED: a3b49faf (data-loss P0, kill-mid-write stress test), cb2281bd (ut460-face requeued: 65962a83 failed on
+  features_c::failed_extrude_reads_onshape_text, now expects no red region for Up to; model all 786 ok). Lead reports
+  lands; a failure = fix forward. After both land: rm vibex9 ~/agents/psui-mcp/target + worktree psui-mcp.
+- Worktree psui: branch agent/psui = cb2281bd; branch psui-wip (checked out) = WIP commit on it: B467/B460/B465 fixes,
+  Properties (Description after Name; Override checkbox + Mass input, live PROPS-RECORDER-1203 12-08.4), vf465 Tab takes
+  a highlighted variable (feature_dialog completion_keys), ed465 edge dblclick keeps related (mod.rs dblclick_related
+  cleared only on empty click), hole452-chain-metric/-enter-depth seeded remembered iso Tapped M5, fl464 drags given
+  rollback_to targets. Tested: ops e2e 3 new ok, app-core 125 ok (with Properties), part-studio-ui 1033 ok on vibex8
+  (synced before vf465/ed465/Properties). IN FLIGHT: vibex9 rb.sh run (task log ~/psui-scratch-wip.log): app-core +
+  full part-studio-ui lib on the WIP. When green: split into "psui: …" commits (or one), read diff --stat vs
+  origin/main, land.sh from worktree psui.
+- Parked patches (apply after the WIP lands, one full part-studio-ui lib run, then land): ~/psui-scratch/tg166.patch
+  (TAG-FIRST-FIELD: feature_dialog filled_at_open; a reopened field toggled off in the graphics and refilled advances;
+  test a_reopened_tags_part_clicked_off_and_on_advances), tg219.patch (TAG-216-219: part kept through Frame lights
+  Extrude 1; draft_checkpoint sets tag_part_at_open off Form), ud365.patch (FOCUS-AND-KEYS ud365 s30: EditSession
+  sketch_reached, empty sketch state after the plane pick is undone). Untested, never built.
+- Replay next (vibex9, after the tests; r120.sh): `tools/tiers/rb.sh bash /home/ngyekta/tmp/psui/r120.sh b467@main
+  d157@main b459@main b463@main` (list-d157 = cp465, dr463-balloon, fl464, ed465, vf465 x2, hole452 x3, tm460 x2,
+  cd463-select-drag, tm446). Rank the B459/B460/B463 list below from it (Esc-held already has a feel test).
+- Live (REQUESTS 12-08 02:33): hole452 (5 rebuilt) + tm446 retakes and tm460-regen-spinner + 13 Properties takes land
+  with B469; replay pp467/hole452/tm446 after B469. ut460-vertex capture still open.
+- Open, not fixed: cp465-paste-other-sketch (Front vs Top; needs replay), dr463-balloon-second-pick (needs replay),
+  us201-mirror-the-used s62 (live: a vertical line near a used line takes PERPENDICULAR to it, not VERTICAL; crates/sketch
+  inference.rs ~l.509 says used line -> Vertical (us172): conflict, skasm's crate, ask lead/skasm), asm371-chip-x-repick s8
+  (transform -60 vs 0), DRW-VIEW-SCALE-ON-OK (vp136 selection after Enter in Scale is EDGE in one take, [] in another:
+  live-inconsistent, propose dropping the key: decision for lead), ms463 (core's row), cd458/cd463 (skasm's row).
+- qa rows: DEPTH-0157-PSUI (tm446 retake, tm460 x2 + vf465 x2 + ed465 + fl464 fixed in WIP), DEPTH-0157-HOLE (seeds +
+  retakes), TAG-FIRST-FIELD / TAG-216-219 / FOCUS ud365 (patches), older: DEPTH-2021-PSUI, CFG-PIN-NOT-CONFIGURED-TWICE,
+  DERIVED-EDIT-SOURCE-FIELD.
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
 
