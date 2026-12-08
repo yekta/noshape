@@ -134,6 +134,15 @@ fn rows() -> Vec<Row> {
             let (first, second) = tip.split_once('\n').ok_or(format!("one line: {tip:?}"))?;
             expect((first.starts_with("Fillet 1 did not regenerate properly: "), second), (true, "1 missing selection"), &tip)
         } },
+        Row { id: "error / the row's tooltip, its dialog open", live: "ms463-extrude-remove-scope-part-gone s44: 'Extrude 3 did not regenerate properly: No merge scope selected.', then '1 missing selection'", gap: false, check: |cx| {
+            let (window, view) = start(cx, "fb-error-editing", starts()["block-broken"].clone());
+            let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Fillet 1").map(|f| f.id)).ok_or("no Fillet 1")?;
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+            let tip = row_tooltip(cx, window, "Fillet 1").ok_or("no tooltip")?;
+            let (first, second) = tip.split_once('\n').ok_or(format!("one line: {tip:?}"))?;
+            expect((first.starts_with("Fillet 1 did not regenerate properly: "), second), (true, "1 missing selection"), &tip)
+        } },
         Row { id: "error / the row and the Features header", live: "the row an error (rgb(170,37,45) name, red icon, warning overlay); the header's failures icon", gap: false, check: |cx| {
             let (window, view) = start(cx, "fb-error-row", starts()["block-broken"].clone());
             let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();

@@ -1299,10 +1299,10 @@ fn manifold_kept(ev: &EvalCtx, feats: &[FeatureId], before: &crate::regen::conte
     let changed = ev.ctx.bodies.untracked().iter().filter(|b| b.kind == BodyKind::Solid && !before.bodies.untracked().iter().any(|x| Arc::ptr_eq(x, b)));
     for b in changed {
         let old: BTreeSet<&Name> = before.bodies.untracked().iter().find(|x| x.id == b.id).map(|x| x.faces.iter().collect()).unwrap_or_default();
-        // Reapply reds Features to pattern; the geometry's failure reds no field (live
-        // mistake-linear-pattern-feature-boss-no-reapply s10).
+        // Reapply reds Features to pattern; the geometry's failure reds no field and asks for Reapply (live
+        // mistake-linear-pattern-feature-boss-no-reapply s10, s14).
         if pinched(b, &old) {
-            return if ev.bool("fullFeaturePattern") { err_at(&["instanceFunction"], "Could not pattern selected features.") } else { err("Could not pattern selected features.") };
+            return if ev.bool("fullFeaturePattern") { err_at(&["instanceFunction"], "Could not pattern selected features.") } else { err(SWITCH_TO_PER_INSTANCE) };
         }
     }
     Ok(())

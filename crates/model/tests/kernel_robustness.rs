@@ -3118,7 +3118,9 @@ fn feature_pattern_of_a_boss_touching_it_along_a_line_fails_as_live() {
             let (st, msg, v) = status(&mut u, p);
             let label = format!("{distance} reapply {reapply}");
             if fails {
-                assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("Could not pattern selected features.")), "{label}");
+                // Without Reapply it asks for it (live -no-reapply s14).
+                let want = if reapply { "Could not pattern selected features." } else { "Could not create all instances as entered. Try selecting \"Reapply features\" option." };
+                assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some(want)), "{label}");
                 // Only Reapply reds Features to pattern (live -no-reapply s10, -reapply s12).
                 let faulty = u.regen().display.features.iter().find(|s| s.id == p).map(|s| s.faulty.clone()).unwrap_or_default();
                 assert_eq!(faulty.is_empty(), !reapply, "{label}: {faulty:?}");

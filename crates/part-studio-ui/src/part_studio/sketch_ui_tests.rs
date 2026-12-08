@@ -11304,6 +11304,18 @@ fn a_part_corner_at_the_origin_clicked_into_merge_scope_is_the_origins(cx: &mut 
     };
     click_pick(cx, window, &view, corner, glam::DVec3::ZERO);
     assert_eq!(merge_scope(cx, &view, &dialog), ["Part 2"], "nothing taken");
+    // The corner's own pick is under the Origin's glyph: there the pick gives one of the part's edges, still the
+    // Origin's; the edge clicked away from it gives its part.
+    let edge = |v: &PartStudioView| {
+        let picks = &v.built.as_ref().unwrap().picks;
+        let at = |kind| (0..picks.len() as u32).find(|&i| picks.get(i).is_some_and(|t| t.kind == kind && (kind != crate::scene_builder::PickKind::Vertex || t.anchor.is_some_and(|a| a.length() < 1e-9))));
+        let body = at(crate::scene_builder::PickKind::Vertex).and_then(|i| v.body_of(&picks.get(i)?.reference)).expect("the corner's part");
+        (0..picks.len() as u32).find(|&i| picks.get(i).is_some_and(|t| t.kind == crate::scene_builder::PickKind::Edge && v.body_of(&t.reference) == Some(body.clone()))).expect("an edge of that part")
+    };
+    click_pick(cx, window, &view, edge, glam::DVec3::ZERO);
+    assert_eq!(merge_scope(cx, &view, &dialog), ["Part 2"], "an edge under the Origin: nothing taken");
+    click_pick(cx, window, &view, edge, glam::DVec3::new(0.01, 0.0, 0.0));
+    assert_eq!(merge_scope(cx, &view, &dialog).len(), 2, "the edge away from the Origin takes its part");
 }
 
 /// Live mf109-sp-spline-r1 (qa MODIFY-FILLET-SPLINE-RADIUS): Fillet 2's R2 rolling-ball face along the spline picked in

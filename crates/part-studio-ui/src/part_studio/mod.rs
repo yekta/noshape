@@ -3210,10 +3210,10 @@ impl PartStudioView {
                     other => other,
                 };
                 let target = target.map(|t| if modifiers.alt { t } else { self.face_field_exact(t, *position, cx) });
-                // In a dialog a part's vertex at the origin is the shown Origin's (live cs105-front-face s9: "Vertex of
+                // In a dialog a part's corner at the origin is the shown Origin's (live cs105-front-face s9: "Vertex of
                 // Origin"; ut460-vertex s32: Merge scope takes nothing).
                 let target = match target {
-                    Some(t) if t.kind == PickKind::Vertex && self.edit.is_some() && self.opts.show_origin && t.anchor.is_some_and(|a| a.length() < 1e-7) => {
+                    Some(t) if self.edit.is_some() && self.origin_under(&t, *position, cx) => {
                         Some(scene_builder::PickTarget { reference: Reference::Origin, kind: PickKind::Origin, anchor: Some(glam::DVec3::ZERO) })
                     }
                     t => t,
@@ -7132,7 +7132,14 @@ impl PartStudioView {
                     _ => Some(m),
                 }
             });
-            let msg = dialog_msg.map(|(_, m)| format!("{named} did not regenerate properly: {}{hidden}", m.trim_start())).or(regen_msg);
+            // Its lost selections still add their line (live ms463-extrude-remove-scope-part-gone s44).
+            let lost = state.map_or(0, |s| s.missing);
+            let msg = dialog_msg
+                .map(|(_, m)| match (m.trim_start(), noshape_model::regen::missing_text(lost)) {
+                    (m, more) if lost > 0 && m != more => format!("{named} did not regenerate properly: {m}{hidden}\n{more}"),
+                    (m, _) => format!("{named} did not regenerate properly: {m}{hidden}"),
+                })
+                .or(regen_msg);
             // A sketch lists no inputs; an under-defined one says so.
             let sketch_tip = (f.type_id == "sketch").then(|| format!("{head}{}", if underdefined { " is not fully defined" } else { "" }));
             // Live (qa4 r5 s8 (3), ui 10-25 c): a suppressed row reads "Extrude 1

@@ -872,7 +872,13 @@ pub fn delete_faces(shape: &Shape, faces: &[Shape]) -> Result<OpResult> {
         return Ok(r);
     }
     let l = vec_to_list(faces);
-    op(ffi::op_defeature(shape.raw(), &l))
+    let r = op(ffi::op_defeature(shape.raw(), &l))?;
+    // Handed back as it was (OCCT unable to remove them): rounds filled in instead.
+    let same = || r.shape.faces().len() == shape.faces().len() && matches!((crate::volume_properties(shape), crate::volume_properties(&r.shape)), (Ok(a), Ok(b)) if (a.mass - b.mass).abs() <= 1e-12 * a.mass.abs().max(1e-9));
+    if same() && let Some(filled) = crate::rounds::fill_rounds(shape, faces) {
+        return Ok(filled);
+    }
+    Ok(r)
 }
 
 /// `faces` of `shape` moved by the rigid motion `t` in place: their edges with the faces that stay re-intersected, the

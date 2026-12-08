@@ -3636,6 +3636,35 @@ impl PartStudioView {
     /// A click in a field that takes faces but no edges, on a part's edge: the face of that part at the pointer's exact
     /// point, on the edge itself the one above it, as Section view's (live rf92-with-edge: Part 2's top right edge in
     /// Replace face's Faces to replace with takes its top face, not the side face the pick buffer had).
+    /// Whether a click on `t` at `position` is the shown Origin's: on its glyph, on a part with a corner there, nothing
+    /// in front of it (live ut460-vertex s33: Part 1's corner at the Origin clicked in Merge scope gives nothing;
+    /// cs105-front-face s9 "Vertex of Origin"). The corner's own pick is under the glyph's cover, so an edge or face of
+    /// the part is what the pick gives there.
+    pub(super) fn origin_under(&self, t: &PickTarget, position: DVec2, cx: &App) -> bool {
+        if !matches!(t.kind, PickKind::Vertex | PickKind::Edge | PickKind::Face) || !self.opts.show_origin {
+            return false;
+        }
+        if t.kind == PickKind::Vertex && t.anchor.is_some_and(|a| a.length() < 1e-7) {
+            return true;
+        }
+        let vp = self.viewport.read(cx);
+        if vp.project(glam::DVec3::ZERO).is_none_or(|at| at.distance(position) > ORIGIN_COVER_PX) {
+            return false;
+        }
+        let (Some(built), Some(body)) = (self.built.as_ref(), self.body_of(&t.reference)) else { return false };
+        let corner = (0..built.picks.len() as u32).filter_map(|i| built.picks.get(i)).any(|c| c.kind == PickKind::Vertex && c.anchor.is_some_and(|a| a.length() < 1e-7) && self.body_of(&c.reference).as_ref() == Some(&body));
+        if !corner {
+            return false;
+        }
+        let (o, dir) = vp.ray(position);
+        let dir = dir.normalize_or_zero();
+        let px = (vp.ray(position + DVec2::X).0 - o).length();
+        let behind = (-o).dot(dir) - 2.0 * ORIGIN_COVER_PX * px;
+        let mut front = false;
+        super::face_hits(&self.display, None, o, dir, |_, d| front |= d < behind);
+        !front
+    }
+
     pub(super) fn face_field_exact(&self, t: PickTarget, position: DVec2, cx: &App) -> PickTarget {
         let Some(kinds) = self.pick_kinds(cx) else { return t };
         if t.kind != PickKind::Face || !kinds.contains(&PickKind::Face) || kinds.contains(&PickKind::Edge) || !self.opts.section.is_empty() {

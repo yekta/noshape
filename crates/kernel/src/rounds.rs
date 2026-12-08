@@ -200,3 +200,83 @@ fn meet(a: (DVec3, DVec3), b: (DVec3, DVec3), c: (DVec3, DVec3)) -> Option<DVec3
     let (da, db, dc) = (a.1.dot(a.0), b.1.dot(b.0), c.1.dot(c.0));
     Some((b.1.cross(c.1) * da + c.1.cross(a.1) * db + a.1.cross(b.1) * dc) / det)
 }
+
+/// `del` (rounds of `solid`) taken away by filling the corners they cut back in, where OCCT's Defeaturing gives up on
+/// them (mf109: a 2 mm round along a spline wall's top edge): a box round them split by the faces beside them, carried
+/// on; the cells outside the solid and behind every one of those faces fused on, the patches unified into their faces.
+/// `None` unless the result is one valid solid without the rounds.
+pub fn fill_rounds(solid: &Shape, del: &[Shape]) -> Option<OpResult> {
+    let faces = solid.faces();
+    let ef = solid.edge_faces().ok()?;
+    let gone: Vec<usize> = del.iter().map(|d| faces.iter().position(|f| f.is_same(d))).collect::<Option<_>>()?;
+    let mut beside: Vec<usize> = Vec::new();
+    for fs in &ef {
+        if fs.len() == 2 && fs.iter().any(|f| gone.contains(&(*f as usize))) {
+            for f in fs.iter().map(|f| *f as usize) {
+                if !gone.contains(&f) && !beside.contains(&f) {
+                    beside.push(f);
+                }
+            }
+        }
+    }
+    let (mut lo, mut hi) = (DVec3::INFINITY, DVec3::NEG_INFINITY);
+    for d in del {
+        let b = d.bounding_box(true).ok()?;
+        (lo, hi) = (lo.min(b.min), hi.max(b.max));
+    }
+    let m = (hi - lo).length() * 0.25 + 1e-4;
+    let (lo, hi) = (lo - DVec3::splat(m), hi + DVec3::splat(m));
+    let corners: Vec<DVec3> = (0..8).map(|i| DVec3::new([lo.x, hi.x][i & 1], [lo.y, hi.y][(i >> 1) & 1], [lo.z, hi.z][i >> 2])).collect();
+    let tools: Vec<Shape> = beside.iter().map(|&f| match faces[f].face_surface() {
+        Ok(Surface::BSpline { .. }) => crate::extend_face_over(&faces[f], &corners, m),
+        Ok(Surface::Plane(_)) => crate::extend_face(&faces[f], 4.0 * (hi - lo).length()),
+        // Its section swept again over the box (OCCT's planes cut a carried-on extrusion's B-spline badly).
+        Ok(Surface::Extrusion { direction }) => {
+            let along = |e: &Shape| matches!(e.edge_curve(), Ok(Curve::Line { direction: d, .. }) if d.normalize().cross(direction.normalize()).length() < 1e-6);
+            let section = faces[f].sub_shapes(ShapeType::Edge).into_iter().filter(|e| !along(e)).max_by(|a, b| a.length().unwrap_or(0.0).total_cmp(&b.length().unwrap_or(0.0)));
+            let Some(section) = section else { return Err(crate::KernelError::OperationFailed("no section".into())) };
+            let reach = 2.0 * ((hi - lo).length() + section.bounding_box(false)?.min.distance(lo));
+            crate::extrude_symmetric(&section, direction.normalize() * reach).map(|r| r.shape)
+        }
+        _ => crate::extend_face(&faces[f], 2.0 * m),
+    }).collect::<crate::Result<_>>().ok()?;
+    let cells = crate::split(&[crate::make_box_corners(lo, hi).ok()?], &[&tools[..], del].concat(), &crate::BooleanOptions::default()).ok()?.shape.solids();
+    let behind = |p: DVec3| beside.iter().zip(&tools).all(|(&f, t)| {
+        let (Ok(own), Ok(on)) = (faces[f].project_point(p), t.project_point(p)) else { return false };
+        let (Ok(n0), Ok(n)) = (faces[f].normal_at_uv(own.u, own.v), t.normal_at_uv(on.u, on.v)) else { return false };
+        (p - on.point).dot(n) * n.dot(n0).signum() < 0.0
+    });
+    let fill: Vec<Shape> = cells.into_iter().filter(|c| {
+        let Some(p) = inside_point(c) else { return false };
+        matches!(solid.classify_point(p, TOL), Ok(crate::PointClass::Outside)) && behind(p)
+    }).collect();
+    if fill.is_empty() {
+        return None;
+    }
+    let fused = crate::fuse_all(&[&[solid.clone()][..], &fill].concat(), &crate::BooleanOptions::default()).ok()?;
+    let unified = crate::unify_same_domain(&fused.shape).ok()?;
+    let curved: Vec<Shape> = beside.iter().filter(|&&f| !matches!(faces[f].face_surface(), Ok(Surface::Plane(_)))).map(|&f| faces[f].clone()).collect();
+    let merged = crate::merge_on_surfaces(&unified.shape, &curved, TOL).ok()?;
+    let out = &merged.shape;
+    if out.solids().len() != 1 || !out.is_valid() || out.faces().len() != faces.len() - del.len() {
+        return None;
+    }
+    Some(OpResult { shape: merged.shape.clone(), history: fused.history.then(&unified.history).then(&merged.history) })
+}
+
+/// A point inside `cell` (a solid), just behind the middle of one of its faces: its centroid can lie outside it (a
+/// round's curved corner).
+fn inside_point(cell: &Shape) -> Option<DVec3> {
+    for f in cell.faces() {
+        let Ok([u0, u1, v0, v1]) = f.uv_bounds() else { continue };
+        let (u, v) = ((u0 + u1) / 2.0, (v0 + v1) / 2.0);
+        let (Ok(true), Ok(p), Ok(n)) = (f.contains_uv(u, v, 0.0), f.point_at_uv(u, v), f.normal_at_uv(u, v)) else { continue };
+        for eps in [1e-5, 1e-6] {
+            let q = p - n * eps;
+            if matches!(cell.classify_point(q, TOL), Ok(crate::PointClass::Inside)) {
+                return Some(q);
+            }
+        }
+    }
+    None
+}

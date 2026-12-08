@@ -13606,6 +13606,13 @@ fn modify_fillet_takes_a_spline_fillets_radius() {
     let f = call(&mut ctx, "feature_add", json!({ "type": "modifyFillet", "params": { "faces": [face] } }));
     let got = call(&mut ctx, "feature_get", json!({ "feature": f["feature"].clone() }));
     assert_eq!(got["params"]["radius"], "2 mm", "{got}");
+    // Live mf109-sp-spline-r1 s7, s19: the round as it is and at 1 mm, no error.
+    assert_eq!(f["feature_status"]["status"], "Ok", "{f}");
+    let e = call(&mut ctx, "feature_edit", json!({ "feature": f["feature"].clone(), "params": { "radius": "1 mm" } }));
+    assert_eq!(e["feature_status"]["status"], "Ok", "{e}");
+    let parts = call(&mut ctx, "query_parts", json!({}));
+    let p1 = parts["parts"].as_array().unwrap().iter().find(|p| p["name"] == "Part 1").unwrap();
+    assert!((num(&p1["volume"]) - 28354.0797).abs() < 0.5, "{p1}");
 }
 
 /// A document on a network drive (forced: SMB, NFS, a Windows network drive), opened, edited and closed: kept
