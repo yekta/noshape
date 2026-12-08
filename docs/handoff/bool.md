@@ -2,46 +2,50 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 18:43 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 20:15 UTC.
 
-## RESUME HERE (12-08 18:43 UTC)
+## RESUME HERE (12-08 20:15 UTC)
 - LANDED: 195, 1984 (worktrees removed); 117 5072e538 still queued (remove bool-117 + bool-117-gate once landed).
-- SEED 897 GATING: ff526f06d3 (worktree bool-897): rotate_round_wires keeps the old wire's Location (mirrored part's
-  located wires lost pcurves, OCCT USD crashed). e2e block_added_to_a_mirrored_shelled_disc_unifies_on_both_booleans
-  runs OURS FIRST (after OCCT's run the crash didn't happen) and keeps the sweep's no-op Up to next Add + failing
-  Shell; fails without the fix, passes with it (Mac). Gate: systemd unit bool-gate-897 (vibex8, /root/bool-scratch/
-  gate-897.sh, out gate-897.out; started 18:14). When rc 3 + clean (replay differing 85 -> 85, shells 8 = 8, crate tests
-  pass): land.sh from bool-897, report.
-- SEED 1009 COMMITTED 87d45dba9e (worktree bool-1009), gate NEXT (after 897's; brep change = full gate): shell_volume
-  fanned a whole-turn cylinder/cone face from one point (cuts across the axis), so a hollow rod's void came out
-  positive and became its own solid -> "no geometry change". round_face_volume triangulates cylinder/cone faces
-  unrolled (mesh::cdt). e2e box_through_a_hollow_rod_adds_on_both_booleans fails on main, passes; brep lib 73 ok
-  (Mac). Gate: copy gate-897.sh -> gate-1009.sh (sed bool-897 -> bool-1009), GATE_REF=87d45dba9e.
-- SEED 345 IN HAND: Mirror PART about the top face of a part with a through-all rod: rod + mirror image overlap on
-  one cylinder of opposite axes; OCCT 20 faces, ours 21 (two cylinder faces unmerged by USD; cf. seed 195's cause).
-  Test drafted /root/bool-scratch/t345.rs (appended in bool-mt; run task was going on the Mac). Next: confirm it
-  fails, dump unify (NOSHAPE_DUMP_OPS) and find why USD won't merge our pieces.
-- WAITING ON LIVE (REQUESTS "bool 12-08 18:38"): feature pattern / feature mirror of an Up to next / Up to surface
-  feature: ours re-evaluates each instance's end (1703: ours 3185.187 = the rectangle cut again 3.5 mm over on both
-  paths; OCCT path 3132.799 = the first cut's depth). Same class: 2100, 714, 2464, 1952, 2441. No action till answered.
-- DONE, no action: 2304 (face order: split's coincident faces, each path picks the other); 2274/2991 (OCCT path's Up
-  to next Remove keeps the cut chunk as a part; ours removes it: ours right); 1473 (live 12-08 18:4x = ours 6313.6895).
-- SEED 18: live answered (live/bool/seed18-1208/region-1730/): default direction refused live, flipped 2625.5978;
-  added to core's TICKETS UPTO-NEXT-NO-DIVISION-PARTIAL (096c897c1c). OURS TODO: fillet 1/8 in of the arc + x 20.735
-  edge on the flipped state: live 2529.4044 (= OCCT 2529.42), ours 2524.196 (same picked edges): after 345.
-- LEAD ORDER 12-08 18:5x: 897 + 1009 gates first, then SPLIT NAMES, then 345. Split names: implement the
-  earliest-original-vertex rule now (pieces ordered by the earliest vertex of the ORIGINAL body each keeps; the input
-  body's order is the same on both Boolean paths), check it gives live's 7 cases, then file a REQUESTS ask for ~4 new
-  splits off the block (a cylinder split by a plane, an L-extrude split through its corner, a part split by a sketch
-  face, a split of a part that itself came from a split) with OUR rule's predicted Part order written next to each
-  BEFORE live answers; land only if all match, else report the misses.
-- SPLIT NAMES (live 12-08 18:31, live/bool/split-names-1208/index.md): Part 1 = piece holding the block's (100,0)
-  corner in every case (+x piece for x cuts, -y for the y cut, normal side for Split by plane), then the origin's,
-  then the middle; no piece keeps the old id. Hypothesis: order by the original body's earliest kept vertex. Not
-  yet reported to the lead: report with the 897 land and propose the rule (eval.rs ~1556 piece order).
+- SEED 897: gate CLEAN 20:06 (rc 3 knurls only; replay 85 -> 85, shells 8 = 8, crate tests pass). land.sh from
+  bool-897 started 20:10 (task output not yet read: check `land.sh --status` ONCE; if not QUEUED, rerun land.sh there).
+  Report the land to the lead.
+- SEED 1009 GATING: unit bool-gate-1009 started 20:13 (GATE_REF=87d45dba9e, out /root/bool-scratch/gate-1009.out).
+  When GATE DONE rc 3 + clean: land.sh from bool-1009, report.
+- SPLIT NAMES: COMMITTED 7fca4b9da6 on branch bool-split in bool-mt (Mac tree), NOT to land until live answers.
+  The vertex rule FAILED on our order (our block lists (0,0) first: origin piece came out Part 1; told lead 19:3x).
+  Rule implemented instead: split.rs first_kept_face_order + sides_round_the_profile: an Extrude's faces = first side,
+  start cap, end cap, other sides ROUND THE PROFILE LOOP CCW about the extrude direction from the first side (not the
+  sketch's entity order: our rectangle stores bottom, top, left, right); Part 1 = piece alone keeping the earliest.
+  Used in eval.rs boolean_into (pieces reordered before ids/names) and in split.rs's names. e2e
+  a_block_cut_apart_lists_its_pieces_as_live = live cases 1, 2, 3, 6, 7 on both paths: PASS (Mac).
+  REQUESTS "bool 12-08 19:23" filed with predictions (A cylinder split by Top+5: z 0-5 slice Part 1; B L drawn from
+  (0,60)->(0,0) slotted x 18-22: leg Part 1; C block drawn (100,40)->(0,0) split by a sketch face at x 60: x 0-60
+  Part 1; D split of a split: Part 1 x 64-100, Part 2 x 0-30, Part 3 x 34-60). Probe /root/bool-scratch/tsplitp.rs
+  (append, run, never commit): ours = A, B, C as predicted; D ours lists the new x 34-60 piece right after its parent
+  (Part 2 = x 34-60, Part 3 = x 0-30: renumber_default_names by list order; insert at ti + k): asked live which.
+  When answered: all match -> full gate (model-core change, piece order moves ids) then land; else report misses.
+  Note: Remove Through all from Top with neither direction flag said "do not intersect"? (only symmetric worked in
+  the test: check whether a one-direction Through all Remove from the block's bottom plane is a bug.)
+- SEED 345 IN PROGRESS (bool-mt, UNCOMMITTED in crates/kernel/cpp/boolean.cpp + t345 test appended to e2e.rs; TMP345
+  fprintf traces at merge_cylinder_groups' continues: strip before commit). Cause: merge_cylinder_groups declined
+  (line ~4646: chains > 2): the rod runs partly outside the block, so its cylinder group's boundary = 2 end circles +
+  1 loop where it enters the block. Added: chains that don't go round (winding < pi) become HOLES of the merged face
+  (outer = the 2 round chains as before; hole wires CW in (u, v) via pc). Last Mac run: test still fails (21 faces)
+  and NO TMP345 trace printed: find where it bails now (bail-outs without a trace: inside replace_by (validity / volume
+  check), 4469/4481/4612/4625/4764/4828/4916/4941/4991/5000/5060/5096/5112/5167/5189). Mac script
+  ~/noshape-host/bool-keep/t345-mac.sh (TMP345=1; run: rb-main.sh bash /Users/yekta/noshape-host/bool-keep/t345-mac.sh).
+  Rename the lambda `round` -> `goes_round` (shadows ::round).
+- LIVE ANSWERED 1703 class (REQUESTS 18:38, live/bool/seed1703-1208): each instance stops at its OWN next face.
+  Pattern outward 3129.5589 (13 faces); inward without Reapply ERROR PATTERN_SWITCH_TO_PER_INSTANCE; inward with
+  Reapply 3167.3797 (14 faces, stops on the pin); mirror about a plane 1 mm off Front 3063.8239 (13 faces). Live
+  matches neither ours 3185.187 nor OCCT 3132.799. TODO after 345 (same class: 2100, 714, 2464, 1952, 2441).
+- DONE, no action: 2304 (face order); 2274/2991 (OCCT path keeps the chunk; ours right); 1473 (live = ours).
+- SEED 18: OURS TODO: fillet 1/8 in of the arc + x 20.735 edge on the flipped state: live 2529.4044 (= OCCT 2529.42),
+  ours 2524.196 (same picked edges).
+- ORDER: 1009 land, then 345, then (on live's answer) split names, then 1703 class, seed 18 fillet.
 - SWEEP order after these: shell (44 seeds), large fillet/chamfer (942, 1073, 853, 575). compare
   ~/tmp/bool/sw1208/compare.txt; traces ~/tmp/bool/sseed/<seed>-{1,0}.{jsonl,txt} (sseed-mac.sh <seeds> on the Mac).
-- Mac: bool-mt (detached origin/main + t345 test appended); its target was pruned once mid-build (mac-prune), rerun.
+- Mac: bool-mt = branch bool-split (7fca4b9da6) + uncommitted 345 work; its target was pruned once mid-build (mac-prune), rerun.
 - TRIAL 0..300 REST (Mac trial-{ours,occt}.jsonl, copy ~/tmp/bool): fillet 18/79, chamfer 30, picks 196 = FACE ORDER
   only (same geometry/picks; OCCT's fillet ends a two-edge corner by face order: seed 18 standalone 2480 vs 2506 mm3,
   harness vibex8 ~/agents/bool-keep/usd/fil <brep> <r> <edges>; dumps ~/tmp/bool/s18). Live asked (REQUESTS bool
