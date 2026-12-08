@@ -12,11 +12,8 @@ RESUME HERE (12-08 23:13 UTC). QUEUED: 0afb95d3 (core-p0: P0 batch 1 a6174d40 + 
  Mac means in mac-ab.out (lead gets them with the gate verdict).
  PASS + faster: diff to bool for a read, then land.sh from core-mac, report the Mac numbers. Check the host first
  (rb.sh runs outlive a stopped local task); never run two gates.
- IN FLIGHT (2), UNCOMMITTED in core-p0: FILLET-DRAG-221 fl221-two-edges-drag s20 (live 2 entities / ours 3): live's
- arrow sits on the LAST picked edge, so the drag from (20,0,10) is a crossing box in both apps; ours added a Face.
- behaviors.rs box_field_picks: a field taking edges takes no faces from a box (was: only when the box met an edge);
- unit test box_take_tests extended. `cargo test -p noshape-part-studio-ui --lib box` was running (bg task, log
- lost at compaction: rerun). Green -> TICKETS row (P2 FILLET-DRAG-221 two-edges-drag), commit, land, report.
+ QUEUED 23:32 (core-p0 6afa22e2db, on 0afb95d3; reported): FILLET-DRAG-221 fl221-two-edges-drag s20: a box into
+ an edge-taking field takes no faces (behaviors.rs box_field_picks; live arrow on the LAST edge, so the drag is a box).
  UE470: my uip/outg replays were of the old takes (inch seeds); every first difference is already filed by qa
  (skasm s25 plane pick; Hole seed now METRIC). Nothing to send; qa's uipv-ue470c rescore pending.
  THEN: qa P2 UE470-HOLE-DEPTH-FROM-VERTEX after qa's rescore (s121 vertex (0,5,15): live "15 mm", ours 12; may follow
