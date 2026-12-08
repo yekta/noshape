@@ -1,9 +1,25 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 07:50 UTC). LANDED 1a7597f866 (was aa5c1555: ms463 merge scope click, ut460, th122-cone-mid,
-   mc232 owner; Mac 1746 ok); its vibex8/vibex9 copies removed.
- QUEUED 3ef9cb25 (core-pl, branch core-pl-1208 on main): Fillet 3 run-on contact via k::touching (meshes first) and
-   run-on vertices only inside the face's box. Release A/B same base 0bf858fd0f, vibex8: 6703 -> 5925 ms mean, live 100.
-   Model tests 943 ok on vibex8 and Mac. If it fails: fix forward in core-pl, land.sh again.
+ RESUME HERE (12-08 12-08 08:13 UTC). LANDED 1a7597f866 (was aa5c1555: ms463, ut460, th122-cone-mid, mc232; Mac 1746 ok).
+ QUEUED 3ef9cb25 (core-pl, branch core-pl-1208): Fillet 3 run-on contact via k::touching (meshes first) + run-on vertices
+   only inside the face's box. Release A/B, same base 0bf858fd0f, vibex8 5 alternating runs: mean 6703 -> 5925 ms (median
+   6921 / 6604, faster in each pair); live 100 (numbers in the commit body). Model tests 943 ok vibex8 + Mac. If it
+   fails: fix forward in core-pl, land.sh again.
+ WIP in core-pl on top of 3ef9cb25 (uncommitted; copy core-scratch/qa1208-wip.patch), from qa's ea94c52363 rerun
+   (19/23 of c52ccf69's rows match):
+   - oc125-p1-loop-round-out s43 (Round gap fill errored "arc through 3 points"): curves.rs ~1148 no longer skips the
+     prismatic path for gapFill ROUND (offsets down a prism's sides meet at corners). T1 features_c::
+     offset_curve_of_a_rounded_loop_fills_its_corner_gaps_round (expects Linear = Round = 120 + 5pi mm).
+   - tg216-form-mc s16 (Tag 1 row related, live false): behaviors.rs related_features: a Form Tag doesn't light itself
+     while its active cSysMateConnector field holds a pick. psui test ps_audit_feel_tests::
+     a_form_tags_row_unlit_once_its_origin_mate_connector_is_picked.
+   Both tests RUNNING on vibex8 (rb.sh bash ~/tmp/core/t2.sh from core-pl; local copy core-scratch/t2.sh) at compaction:
+   rerun t2.sh if the result is lost; then the whole offset_curve set + part-studio-ui lib (Mac slot) and land.sh.
+   - fl221-two-edges-drag s20 (ours adds the top face, live nothing): live's 5x4 px right-to-left box from Edge 1 under
+     the Radius-2 preview takes nothing, though "Box selection (5)" says a crossing box takes touched faces. Asked live
+     (REQUESTS.md "core 12-08 08:01"); act on the answer (box under a preview: before-model, preview, or no box).
+ LOCAL REPLAY running (task in this session, may be lost): 70 scenarios (fl221/oc125/ec116/fv51/th122/cv50/pc61/rv131/
+   tg216) on /root/green/noshape (94cf228fc) via core-scratch/uip/run2.sh, log core-scratch/uip/rp1208.log, out
+   core-scratch/uip/out. qa reruns aa5c1555's rows once it's in a green.
  MODIFY-FILLET-SPLINE-RADIUS: the dialog fills 2 mm given Fillet 2's face (T1 passes); live's click point is 0.47 mm
    off that face in ours, so the replay likely clicks another face. Waiting on qa's replay of mf109-sp-spline-r1.
  HOSTS: vibex9 overloaded, lead 03:27: build on vibex8 (NOSHAPE_RB_HOST=vibex8); its queue can be 40+ min deep too.
