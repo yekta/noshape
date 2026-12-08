@@ -2,34 +2,32 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:10 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UTC.
 
-## RESUME HERE (12-08 21:10 UTC)
-- P0 (lead 21:0x, user on v0.4.91 via agent API): Through all Remove sketched on Front says "do not intersect".
-  REPRODUCED (probe /root/bool-scratch/tfront.rs, append to e2e, never commit; out tfront.out): std extrudeEditLogic's
-  canSetBooleanFlip flips ANY new Remove (geometry blind) -> from Front (normal -y) the cut goes +y, misses a part on
-  the -y side (a part extruded from Front itself). Both sides / +y: Ok. A GIVEN direction that misses: Error "No merge
-  scope selected." (not Info). Both Booleans alike; 2a0e0799 (landed 17:54 as 6792409683) NOT in v0.4.91, not involved.
-  ASKED live REQUESTS "bool 12-08 21:03" (G-J: does the UI miss the same; J: Info or the scope error). NEXT on answer:
-  if live = ours, the agent API's result names oppositeDirection as the way out (no geometry change); else match
-  live. e2e + TICKETS row either way. Reported to lead 21:1x.
-- GATES (vibex8, one at a time, chained systemd units, outs /root/bool-scratch/gate-<n>.out):
-  1009 (87d45dba9e, running) -> 345 (3cec7831bd) -> 1703 (711ff50a29, worktree bool-1703) -> split (a898135f6e,
-  detached worktree bool-splitg). Each clean (GATE DONE rc 3 = knurls only): land.sh from its worktree
-  (bool-1009, bool-345, bool-1703; split: from bool-mt on branch bool-split2), report.
+## RESUME HERE (12-08 21:43 UTC)
+- P0 FRONT THROUGH ALL (user, agent API): live answered (REQUESTS 21:33, live/bool/frontcut-1208): G/H/I = ours (std
+  flips every new Remove; from Front the cut goes +y and misses a part extruded from Front: parity). J differs: live
+  keeps Merge scope Part 1 (dialog opens as Add, Remove keeps it): INFO "Selected tools and targets do not intersect.";
+  ours ERROR "No merge scope selected." FIX 3e95eb8c37 on branch bool-p0front (worktree bool-p0front, from main):
+  feature_add reply adds `warning` naming `oppositeDirection` when the other way cuts (feature.rs direction_missed);
+  e2e a_remove_from_a_plane_missing_the_part_names_the_direction_that_cuts_it; TICKETS rows (P0 fixed, J open P2
+  REMOVE-GIVEN-DIRECTION-SCOPE). TODO: Mac test result (bg; rerun: bool-mt detached at 3e95eb8c37, rb-main.sh bash
+  /Users/yekta/noshape-host/bool-keep/tp0-mac.sh); then AGENT_API.md regen (op description changed): bool-keep/
+  tdocs-mac.sh, then scp ymini2:noshape-host/agents/bool-mt/src/docs/AGENT_API.md back, amend, land.sh from
+  bool-p0front (ops crate: no bool gate needed), report. Then J (feature_add runs the dialog's steps in order).
+- GATES (vibex8, chained systemd units, outs /root/bool-scratch/gate-<n>.out): 1009 (87d45dba9e, running since 20:30)
+  -> 345 (3cec7831bd) -> 1703 (bf26c0fc5d, worktree bool-1703) -> split (a898135f6e, detached worktree bool-splitg).
+  Each clean (GATE DONE rc 3 = knurls only): land.sh from its worktree (bool-1009, bool-345, bool-1703; split: from
+  bool-mt on branch bool-split2 or a fresh worktree at a898135f6e), report.
+- 1703 CLASS FIX bf26c0fc5d (bool-1703): boolean.cpp tools_within_args: each tool's vertices AND 4 points per edge
+  IN/ON an arg, added to the glue == 4 recheck (OCCT's glued cut took a tool's whole volume when it poked out of the
+  part, 1703, or into a hole already there, 2100). e2e ..._poking_out_of_the_part_cuts_only_the_part (3129.5589/13)
+  and a_feature_pattern_of_a_hole_overlapping_it_cuts_only_the_lune (25347.874; FAILS without the edge points): PASS
+  (Mac). Seeds 2100 / 714 / 2464 now agree ours = OCCT (sseedf). Watch the gate's speed lines.
+- SPLIT NAMES a898135f6e (bool-split2): live's id-order rule (lead yes): pieces of a part cut apart listed after the
+  untouched parts; a user name passes to every piece (ctx name + part_source); a hole keeps the part's place. e2e
+  a_part_cut_apart_follows_the_parts_left_alone_as_live (live D/E/F) + a_block_cut_apart_lists_its_pieces_as_live PASS.
 - SEED 897: QUEUED f005845f (20:15). LANDED: 195, 1984; 117 5072e538 queued (rm bool-117 + bool-117-gate once landed).
-- SPLIT NAMES (lead: yes to live's id-order rule; land after gate): a898135f6e on branch bool-split2 (origin/main +
-  one commit). Live split-names-2 (D) + -3 (E, F): a part cut apart -> pieces listed after the untouched parts (eval.rs
-  boolean_into: apart pieces pushed to the end; piece 0 keeps its BodyId); a user name passes to every piece (ctx
-  name copied, part_properties via part_source (new id -> target, true)); a part cut but not apart keeps its place.
-  e2e a_part_cut_apart_follows_the_parts_left_alone_as_live (D, E, F) + a_block_cut_apart_lists_its_pieces_as_live:
-  PASS (Mac, both Booleans).
-- 1703 CLASS FIX: 711ff50a29 on bool-1703 (from origin/main): boolean.cpp tools_within_args (every tool vertex IN/ON
-  an arg, classifier per arg) added to the glue == 4 recheck: a pattern's glued cut by a copy poking out of the part
-  lost the copy's whole volume and passed cut_volumes_add_up. e2e
-  a_feature_pattern_of_a_cut_poking_out_of_the_part_cuts_only_the_part (3129.5589 / 13 faces both paths) PASS (Mac).
-  Seeds 2100 714 2464 re-running on the Mac (sseedf-mac.sh -> ~/noshape-host/bool-keep/sseedf/<seed>-{1,0}.jsonl;
-  old traces in .../sseed/): ours vs OCCT "end" volumes should now agree. Watch the gate's speed lines.
 - SEED 345: 3cec7831bd on bool-345 (merge_cylinder_groups: loops not round the axis = holes; seam pair moved to the
   widest hole-free angle; e2e rod_mirrored_onto_itself_is_one_face_on_both_booleans PASS).
 - 1703 note: the sweep's feature_add runs std extrudeEditLogic, which FLIPS a Remove with no oppositeDirection (same
