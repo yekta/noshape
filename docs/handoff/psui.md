@@ -42,6 +42,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
   - VARIABLE_NOT_FOUND tip is a recorded page tooltip (`with_dialog_field_tooltip`; other input tips stay unrecorded
     as live's native titles). vt469-type-select s14 focus; Update all references = Tab stop `cb:name`.
   If it fails: fix forward in psui. t22 full lib green except the one test fixed after (t23 Variable tests 31/31).
+- Lead 15:0x order: (1) cf469-configure-from-dialog (Enter in a configured dialog field writes the configured value;
+  check its score line in vibex8 ~/tmp/psui/r120-v469 or rerun cf469 alone), (2) the B459/B463 gap ranking, (3) v469 +
+  b459x replay after 651fe7fe lands. core's 1c888ffc touches crates/app/src/ui_script.rs watchdog(): rebase over it.
 - Next: once landed, rerun replays v469 + b459x: rb.sh bash /home/ngyekta/tmp/psui/r120.sh v469@main b459x@main
   (absolute path; results vibex8 ~/tmp/psui/r120-<list>/score.log). core's 1c888ffc (ui_script watchdog, run.py 180 s)
   lifts the long-take cap once on main.
