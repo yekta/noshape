@@ -35,6 +35,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 ## RESUME HERE (12-08 07:24, thread moved to Yekta): worktree psui, branch psui-wip = 9be1fca8 (CHECKING, batch 2) + uncommitted batch 3
 
 - QUEUED/CHECKING 9be1fca8 = batch 2. A failure = fix forward from worktree psui.
+- 07:2x STATE (before compaction): batch 3 grew, all UNCOMPILED (not built yet): Variable table cell model in
+  config_panel.rs (ui.pvar_cell (key, editing) in behaviors.rs; pvar_cell() wrapper with debug_selector
+  "pvar-cell:<input key>", start_pvar_edit, pvar_cell_key on right-panel-body's on_key_down; the value cell's result
+  overlay moved inside the wrapper; cell_input's Enter/Blur leave the cell selected on panel_row_focus); tests:
+  sketch_ui_tests a_variable_cell_selects_then_types_and_tab_commits (new), double_click_at helper, two older tests now
+  double-click to edit. NEXT: once ~/psui-scratch-r5.log says BUILT (release build for the v469 replay; don't resync
+  src before), run on vibex8: cargo test -p noshape-part-studio-ui --lib -- a_derived_source a_pins_row
+  the_pins_row a_typed_variable a_variable_cell a_variable_expression an_edited_value variable_table a_variable_row
+  (fix compile errors first). ~/psui-scratch-t5.log = the older 2-test run (derived/appearance) still queued on vibex8.
+  Then land batch 3 with land.sh from worktree psui (after batch 2 lands), then read r120-v469 diffs.
 - Batch 3 (uncommitted in worktree psui), tests in flight ~/psui-scratch-t5.log (vibex8):
   - der46 s11: new Derived in an EMPTY Part Studio never previews after the source pick. Test dialogs_feel_tests
     a_derived_source_picked_in_the_panel_previews_before_the_check (prints field, source, sources).
