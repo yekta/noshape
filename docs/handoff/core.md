@@ -1,44 +1,48 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 ~01:05 UTC). QUEUED 36708fb1 (core-mcx): agent-API P0s (variable_create/_set reply one
-   variable + count; sketch_create/paste plane names + ambiguity; query_entities `feature` alias + faces direction;
-   render_image `output` alias; AGENT_API.md regenerated; full ops 547/0). Reported to lead. LANDED earlier:
-   7363d245fb, 8110030049, 8cc2da10e6.
- QA FIXES, core-mcx, UNCOMMITTED on top of 36708fb1 (needs: tests run, clippy, commit, land.sh, tell qa the shas):
-   - FILLET-DRAG-221 conic: manipulators.rs fillet Arrow length from `radius` even for nonCircularRadius (std
-     addFilletControlManipulator); `focuses_its_field` skips field focus for nonCircularRadius (live keeps focus).
-     T1 sketch_ui_tests::fillet_arrow_as_std extended (radius 2, conic 5: length = 2*ratio).
-   - FILLET-DRAG-221 two-edges: box_select.rs crossing box hits a line within LINE_PICK_HALF_PX 1.5 (unit test
-     a_crossing_box_reaches_a_line_at_its_drawn_width). Cause: 5 px R->L box from the edge missed the 0-width edge,
-     took the top face.
-   - OFFSET-CURVE-CURVED-EDGES-FAIL: curves.rs fold error -> FeatureError::new (no faulty; live OFFSET_CURVE_ON_FACE_
-     FAILED, Edges ok). T1 features_c::offset_curve_curved_edges extended (7 flip, 25 unflipped: faulty empty).
-   - OFFSET-CURVE-LOOP-ONE-CURVE: prismatic_offset takes arcs (Piece{a,b,arc}), concentric arc through the mid's
-     section walk; join_pieces (was join_lines); closed loop joined whole. New T1 features_c::offset_curve_of_a_
-     rounded_loop_runs_past_the_rim (expects 90 + 2.5*pi mm at z 0; my derivation, live geometry not captured).
-   - PROJECTED-CURVE-TO-FACE-MISS: mod.rs ERROR_BUBBLES += "No projections found with current selections.".
-     T1 sketch_ui_tests::a_projected_curve_missing_its_targets_says_so.
-   - FILL-ADJACENT-FACE-ERROR (12-06 fix misread: scenario is a row PER edge): surfaces.rs tangency_breaks_at_a_corner
-     -> FILL_TANGENCY warning. T1 oracle_p1::a_fill_tangent_to_a_wall_its_neighbours_leave_warns_as_live. RISK: run
-     model parity fills (c2-surf-intro-fill etc.) before landing.
-   - EDIT-CURVE-CLOSED-INPUT-ERROR (ec116 s18): makes_faces skips wire bodies (no "Add appearance to feature…").
-   - TRIM-CURVE-ERRORS (cv50-trim-curve-planes s30): related_features adds a wire body's edge_refs' features.
-   - ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS (fv51 s17): blend_blame skipped for an error with an empty message.
-   - REVOLVE-OP-ADD-ON-ERROR: rv131-peek3 scenario seeded "remembered": revolve bodyType SURFACE (scenario gap).
-   Scripts on vibex9 ~/tmp/core: fd.sh (psui tests; ran in bg b400xj27h before the later edits: touch -c edited
-   files, rerun), oc.sh (model offset tests); add oracle_p1 fill + features_c rim + projected/menu UI tests.
-   Then one app build + replays (core-scratch/uip/run1.sh, point it at core-mcx scenarios): fl221 x2, oc125-ell-flip-2/
-   -7/-spl-targets/-p1-loop-flip/-round-out, pc61-ctf-miss, fl91-*-front, ec116-suppress, cv50-trim-curve-planes,
-   fv51-variable-point-on-edge, rv131-peek3, + ax227 debug.
- STILL OPEN qa rows:
-   - ax227 (2ee50fd54a 0/4: cp227/rv223-axis-twice, mc232-face-twice/-face-then-vertex): unit test (pick None) passes,
-     app keeps the axis. Click path mod.rs ~3160-3195; held_face_under/before_edge_under order or a real pick id.
-     Needs an app debug replay.
-   - qa part 3 (TICKETS a30b69c36a): THICKEN-NEW-PART-NO-MERGE (th122: ours 10 parts, live 9);
-     MODIFY-FILLET-SPLINE-RADIUS (mf109-sp-spline-r1 s7); tg216-form-mc s16 (MATE_CONNECTOR vs FEATURE).
-   - qa 12-08 reopened on 8d2134dd (bd8b30fb41): the four above (REVOLVE/OFFSET x2/PROJECTED) are in the fixes.
+ RESUME HERE (12-08 ~02:05 UTC). 36708fb1 LANDED as 5560263b78 (agent-API P0s); main green 814cab9e2.
+ QA FIXES, core-mcx, UNCOMMITTED on top of 5560263b78's parent (land.sh rebases). ALL TESTS BELOW PASS on vibex9:
+   psui fillet_arrow_as_std, box_select::, box_select_takes_what_live_takes, a_projected_curve_missing_its_targets_
+   says_so, related_/appearance/blame/ui_script/tag filters (22+28 ok); model offset (46 ok), fill + oracle_p1 fill,
+   thicken (8 ok); ops ui_parity::tests::a_thickened_sphere_merges_into_its_part.
+   NEXT: read the fill parity run (vibex9 ~/tmp/core/pf.out, local log core-scratch/pf.log; started ~02:00 via slot:
+   pf.sh = parity_models on the 12 docs with Fill features): any Fill feature mismatch -> check it is not from
+   tangency_breaks_at_a_corner (surfaces.rs). Then clippy, ONE commit "core: qa rows: ..." (body lists rows),
+   land.sh, tell qa the sha (qa: "Tell me the commit when one lands").
+   - FILLET-DRAG-221 conic: manipulators.rs Arrow length from `radius` for nonCircularRadius; focuses_its_field.
+   - FILLET-DRAG-221 two-edges: box_select.rs crossing box hits a line within LINE_PICK_HALF_PX 1.5.
+   - OFFSET-CURVE-CURVED-EDGES-FAIL: fold error and the extruded side's past-the-end error (offset_parallels
+     Extrusion branch) -> FeatureError::new, no faulty field (oc125-ell-flip-7, -flip-2 s6).
+   - OFFSET-CURVE-LOOP-ONE-CURVE: prismatic_offset takes arcs (Piece); offset_edges makes a loop's picks all take
+     the first edge's side of the common face (an edge's own orientation picked the top face for the round's arc).
+     T1 features_c::offset_curve_of_a_rounded_loop_runs_past_the_rim.
+   - PROJECTED-CURVE-TO-FACE-MISS: ERROR_BUBBLES += "No projections found with current selections." (T1 waits for
+     std's first editing-logic run: projectCurvesEditLogic sets dropTools = preselection on the first run).
+     NOTE live pc61-ctf-miss after OK is WARNING CURVE_PROJECTION_NO_RESULT (row drawn as error); ours Error.
+   - FILL-ADJACENT-FACE-ERROR: surfaces.rs tangency_breaks_at_a_corner -> FILL_TANGENCY warning.
+   - EDIT-CURVE-CLOSED-INPUT-ERROR (makes_faces skips wires), TRIM-CURVE-ERRORS (related wire edge_refs),
+     ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS (blame needs a message), REVOLVE-OP-ADD-ON-ERROR (rv131-peek3 seeded).
+   - THICKEN-NEW-PART-NO-MERGE, sphere part (th122-sphere, -sphere-t2): the slab held the picked face's own TShape,
+     OCCT fuse kept 2 solids; solid_a.rs thicken copies such a slab (tightened). STILL OPEN th122-cone-mid: the
+     Mid plane slab of the cone face has 3 faces (no closure at the apex), fuse gives 2 solids (3796 vs live
+     3820.07 mm3, 4 faces 3 edges); fix the cone slab at its apex (k::thicken).
+   - tg216-form-mc s16: ui_script.rs selection kind of a mate connector is FEATURE (live never reports
+     MATE_CONNECTOR in any recording).
+   Then one app build (rb.sh --get noshape cargo build -p noshape, CARGO_TARGET_DIR local) + replays
+   (core-scratch/uip/run1.sh, cd it to core-mcx): fl221 x2, oc125-*, pc61-ctf-miss, ec116, cv50-trim-curve-planes,
+   fv51, rv131-peek3, tg216-form-mc, th122-sphere*, mf109-sp-spline-r1 + ax227 debug.
+ STILL OPEN qa rows (after the land, before FILLET 3):
+   - MODIFY-FILLET-SPLINE-RADIUS (mf109-sp-spline-r1 s7: ours 5 mm red, live 2 mm ok): ops e2e modify_fillet_takes_a_
+     spline_fillets_radius passes (std editing logic, ev_fillet_radius rolled_radius); app path differs: check in the
+     replay whether the click picks Fillet 2's face (chip "Face of Fillet 2") and whether std_edit_logic runs.
+   - DEPTH-0157-CORE (TICKETS 131cb93eee): ms463-extrude-remove-scope s33 / -scope-part-gone s18 merge scope item
+     live "Part 1" ours "Part 2"; ut460-face s28 / ut460-part s31 field 0 state live ok ours error; ut460-vertex s33
+     fields[10] items live 1 ours 2.
+   - ax227 (cp227/rv223-axis-twice, mc232-face-twice/-face-then-vertex): unit test passes, app keeps the axis.
+     Click path mod.rs ~3160-3195. Needs an app debug replay.
+   - th122-cone-mid (above).
    - Parked low-yield (Parasolid fit digits): COMPOSITE-CURVE-MAX-DEVIATION, CONSTRAINED-SURFACE-DEVIATION,
      EDIT-CURVE-APPROXIMATE. psui-side parts: ENCLOSE-ERRORS-AND-EDIT s29 selection, BSURF-ONE-U-ONE-V presel s3.
- ORDER after compaction: land the fixes above, the part-3 rows + ax227, then FILLET 3.
+ ORDER: land the fixes, the open qa rows above, then FILLET 3 (impeller).
  FILLET 3 (parked), core-pl UNCOMMITTED: blend_section `touches` made one fn with a box prefilter
    (vertex distances 116 -> 46) -- but the cost is the 17 face-vs-run-on distances in closed_run_on (tens of ms
    each, B-spline faces vs lofted run-on) + bounding_box x192 + op_split x12. Probes also applied there (strip before
