@@ -1,45 +1,50 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-07 23:0x UTC, thread on Hello). USER P0s (lead 12-07), all done:
- - #1 mate connector on sketch point = world axes, #2 extrude second direction: PARITY with live (REST probes
-   core-scratch/mc/probe*.mjs). QUEUED c8afd801 (core-mcx, 2 commits): a7f6f6fd feature_schema note (ops-side
-   PARAM_NOTES in feature.rs, not ParamSpec.describe = dialog tooltip) + e2e::extrude_second_direction_flips_from_the_normal;
-   c8afd801 short ids (refs.rs topo_id FNV `kind:`+12 hex, registry learn_ids; long ids still parse) + duplicate
-   feature names refused (doc.rs find_feature_of: lists id+type, `type:name` picks, `sketch` params look at sketches)
-   + part names wherever a part is taken (refs PART_NAMES scope set in registry::run part_names for groups
-   feature/part/query/analysis/sheetmetal/material, incl. parts before an edited feature; refs::pick_part used by
-   display/render/export/appearance/query/drawing/context/analysis). e2e: short_entity_ids_round_trip,
-   duplicate_feature_names_are_never_guessed, parts_by_name_wherever_a_part_is_taken. Full ops + clippy green.
-   After it lands: rm vibex9 ~/agents/core-mcx and the worktree.
- RESUME HERE (12-08 ~00:40 UTC). LANDED: 7363d245fb (user P0s: short ids, dup names, part names), 8110030049 +
-   8cc2da10e6 (fillet crash guard, Enclose 1 + loft LG1 fix). Remove core-pl's host copies only after Fillet 3 (it
-   holds the Fillet 3 probe work, see below).
- API-MISMATCH P0s (lead 12-08, AHEAD of Fillet 3), core-mcx, UNCOMMITTED, all four coded:
-   1. variable_create / variable_set reply only {variable, count, regeneration|variable_studio, message, renamed}
-      (variables.rs `only` + `reply_one`; picks by name / feature / VS index). e2e vs tests updated (r["variable"]).
-   2. sketch_create + sketch paste: plane by name (sketch.rs `named_plane`): Top/"top plane", Plane feature name or id
-      (find_feature_of cPlane); default+feature or two Plane features -> invalid, param plane, both ids listed; none
-      -> not_found listing planes.
-   3. query_entities: `feature` alias of created_by (registry ALIASES table, applied before the unknown-arg check);
-      `direction` on faces = planar normal or turned face's axis, either way, 1 deg; on vertices -> error param
-      direction.
-   4. render_image: `output` alias of `file` (ALIASES). Unknown args already error with "`tool` takes: …" (checked).
-   e2e::agent_api_takes_the_names_agents_use PASSES (vibex9). IN FLIGHT at compaction: tmp/core/p0full.sh via rb.sh
-   (UPDATE_DOCS=1 coverage + full noshape-ops tests). NEXT: check it; scp vibex9 ~/agents/core-mcx/src/docs/
-   AGENT_API.md back (generated), clippy, commit "core: agent API takes the names agents use: …", land.sh, report
-   sha to lead.
- QA ROWS (qa 12-07 late), after the P0s: FILLET-DRAG-221 (fl221-conic-drag s20 Radius live 0.024 mm / ours 5 mm;
-   fl221-two-edges-drag s20 entities live 2 / ours 3); ax227 fix 2ee50fd54a 0/4 (second click on the same edge/face:
-   live drops the pick, items 0 + "error"; ours keeps it); REOPENED on green 8d2134dd (f7350fe54d, failing step in
-   each row): BSURF-ONE-U-ONE-V, EDIT-CURVE-CLOSED-INPUT-ERROR, ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS,
-   COMPOSITE-CURVE-MAX-DEVIATION (1.915 vs 1.918 mm), CONSTRAINED-SURFACE-DEVIATION, TRIM-CURVE-ERRORS,
-   ENCLOSE-ERRORS-AND-EDIT, FILL-ADJACENT-FACE-ERROR (live error / ours ok), EDIT-CURVE-APPROXIMATE. Verified:
-   WRAP-POSITION-FIELDS + 6 core rows.
- FILLET 3 (parked for the P0s), core-pl UNCOMMITTED: blend_section `touches` made one fn with a box prefilter
+ RESUME HERE (12-08 ~01:05 UTC). QUEUED 36708fb1 (core-mcx): agent-API P0s (variable_create/_set reply one
+   variable + count; sketch_create/paste plane names + ambiguity; query_entities `feature` alias + faces direction;
+   render_image `output` alias; AGENT_API.md regenerated; full ops 547/0). Reported to lead. LANDED earlier:
+   7363d245fb, 8110030049, 8cc2da10e6.
+ QA FIXES, core-mcx, UNCOMMITTED on top of 36708fb1 (needs: tests run, clippy, commit, land.sh, tell qa the shas):
+   - FILLET-DRAG-221 conic: manipulators.rs fillet Arrow length from `radius` even for nonCircularRadius (std
+     addFilletControlManipulator); `focuses_its_field` skips field focus for nonCircularRadius (live keeps focus).
+     T1 sketch_ui_tests::fillet_arrow_as_std extended (radius 2, conic 5: length = 2*ratio).
+   - FILLET-DRAG-221 two-edges: box_select.rs crossing box hits a line within LINE_PICK_HALF_PX 1.5 (unit test
+     a_crossing_box_reaches_a_line_at_its_drawn_width). Cause: 5 px R->L box from the edge missed the 0-width edge,
+     took the top face.
+   - OFFSET-CURVE-CURVED-EDGES-FAIL: curves.rs fold error -> FeatureError::new (no faulty; live OFFSET_CURVE_ON_FACE_
+     FAILED, Edges ok). T1 features_c::offset_curve_curved_edges extended (7 flip, 25 unflipped: faulty empty).
+   - OFFSET-CURVE-LOOP-ONE-CURVE: prismatic_offset takes arcs (Piece{a,b,arc}), concentric arc through the mid's
+     section walk; join_pieces (was join_lines); closed loop joined whole. New T1 features_c::offset_curve_of_a_
+     rounded_loop_runs_past_the_rim (expects 90 + 2.5*pi mm at z 0; my derivation, live geometry not captured).
+   - PROJECTED-CURVE-TO-FACE-MISS: mod.rs ERROR_BUBBLES += "No projections found with current selections.".
+     T1 sketch_ui_tests::a_projected_curve_missing_its_targets_says_so.
+   - FILL-ADJACENT-FACE-ERROR (12-06 fix misread: scenario is a row PER edge): surfaces.rs tangency_breaks_at_a_corner
+     -> FILL_TANGENCY warning. T1 oracle_p1::a_fill_tangent_to_a_wall_its_neighbours_leave_warns_as_live. RISK: run
+     model parity fills (c2-surf-intro-fill etc.) before landing.
+   - EDIT-CURVE-CLOSED-INPUT-ERROR (ec116 s18): makes_faces skips wire bodies (no "Add appearance to feature…").
+   - TRIM-CURVE-ERRORS (cv50-trim-curve-planes s30): related_features adds a wire body's edge_refs' features.
+   - ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS (fv51 s17): blend_blame skipped for an error with an empty message.
+   - REVOLVE-OP-ADD-ON-ERROR: rv131-peek3 scenario seeded "remembered": revolve bodyType SURFACE (scenario gap).
+   Scripts on vibex9 ~/tmp/core: fd.sh (psui tests; ran in bg b400xj27h before the later edits: touch -c edited
+   files, rerun), oc.sh (model offset tests); add oracle_p1 fill + features_c rim + projected/menu UI tests.
+   Then one app build + replays (core-scratch/uip/run1.sh, point it at core-mcx scenarios): fl221 x2, oc125-ell-flip-2/
+   -7/-spl-targets/-p1-loop-flip/-round-out, pc61-ctf-miss, fl91-*-front, ec116-suppress, cv50-trim-curve-planes,
+   fv51-variable-point-on-edge, rv131-peek3, + ax227 debug.
+ STILL OPEN qa rows:
+   - ax227 (2ee50fd54a 0/4: cp227/rv223-axis-twice, mc232-face-twice/-face-then-vertex): unit test (pick None) passes,
+     app keeps the axis. Click path mod.rs ~3160-3195; held_face_under/before_edge_under order or a real pick id.
+     Needs an app debug replay.
+   - qa part 3 (TICKETS a30b69c36a): THICKEN-NEW-PART-NO-MERGE (th122: ours 10 parts, live 9);
+     MODIFY-FILLET-SPLINE-RADIUS (mf109-sp-spline-r1 s7); tg216-form-mc s16 (MATE_CONNECTOR vs FEATURE).
+   - qa 12-08 reopened on 8d2134dd (bd8b30fb41): the four above (REVOLVE/OFFSET x2/PROJECTED) are in the fixes.
+   - Parked low-yield (Parasolid fit digits): COMPOSITE-CURVE-MAX-DEVIATION, CONSTRAINED-SURFACE-DEVIATION,
+     EDIT-CURVE-APPROXIMATE. psui-side parts: ENCLOSE-ERRORS-AND-EDIT s29 selection, BSURF-ONE-U-ONE-V presel s3.
+ ORDER after compaction: land the fixes above, the part-3 rows + ax227, then FILLET 3.
+ FILLET 3 (parked), core-pl UNCOMMITTED: blend_section `touches` made one fn with a box prefilter
    (vertex distances 116 -> 46) -- but the cost is the 17 face-vs-run-on distances in closed_run_on (tens of ms
    each, B-spline faces vs lofted run-on) + bounding_box x192 + op_split x12. Probes also applied there (strip before
    commit): #29 V-corner env switches (patch core-scratch/fil/probe-acut.patch), DIST/BBOX timed trace
    (props.rs trace_call, geom.rs bounding_box). core-scratch/fil/f3t.sh: per-caller ms (fix: "~/tmp/core/f3t-$f.txt"
-   redirect needs $HOME, not ~ in quotes). Idea: evaluate `touching` lazily in reach order (loop breaks early).
+   redirect needs $HOME). Idea: evaluate `touching` lazily in reach order (loop breaks early).
  #29 (parked): third-face bound = current code; ACUT=tool+NOCUT 47 faces with only A's 0.9267 run-on cap; B wedge
    past the ball (BEND -0.1/-0.2) exposes B's cap (53/55); RUN 0+BEND 0 split fails.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
