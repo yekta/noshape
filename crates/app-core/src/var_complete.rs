@@ -63,6 +63,12 @@ fn units_for(dim: Option<Dim>) -> &'static [&'static str] {
     }
 }
 
+/// A Variable Studio Number cell's units: every type's (live vs477-value-units; letters not probed there may lack some).
+const ALL_UNITS: &[&str] = &[
+    "cm", "deg", "ft", "GPa", "in", "in/s^2", "in^2", "in^3", "kg", "kg/m^3", "kN", "kPa", "ksi", "m", "m/s^2", "m^2", "m^3", "mm",
+    "mm/s^2", "mm^2", "mm^3", "MPa", "N", "N*m", "N*mm", "Pa", "psi", "rad", "yd",
+];
+
 /// One row of the list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Entry {
@@ -102,10 +108,11 @@ fn match_rank(name: &str, needle: &str) -> Option<u8> {
     if lower.starts_with(needle) {
         return Some(0);
     }
-    // A word starts at an upper-case letter after a lower-case one (not
-    // inside "PI": live's `i` doesn't list it).
+    // A word starts at an upper-case letter after a lower-case one or before one (kN, GPa; not inside "PI": live's `i`
+    // doesn't list it, vs477-value-units).
     let b = name.as_bytes();
-    (1..b.len()).any(|i| b[i].is_ascii_uppercase() && b[i - 1].is_ascii_lowercase() && lower[i..].starts_with(needle)).then_some(1)
+    let starts_word = |i: usize| b[i].is_ascii_uppercase() && (b[i - 1].is_ascii_lowercase() || b.get(i + 1).is_some_and(u8::is_ascii_lowercase));
+    (1..b.len()).any(|i| starts_word(i) && lower[i..].starts_with(needle)).then_some(1)
 }
 
 /// The word under the cursor (letters, digits, `_`, starting with a letter
@@ -113,6 +120,10 @@ fn match_rank(name: &str, needle: &str) -> Option<u8> {
 /// matches at the start, then at a camelCase word, then (a unit after a
 /// number) functions by its first letter, each alphabetical.
 pub fn word_entries(text: &str, cursor: usize, variables: &[&str], dim: Option<Dim>) -> Option<(Range<usize>, Vec<Entry>)> {
+    unit_word_entries(text, cursor, variables, units_for(dim))
+}
+
+fn unit_word_entries(text: &str, cursor: usize, variables: &[&str], units: &'static [&'static str]) -> Option<(Range<usize>, Vec<Entry>)> {
     let mut cursor = cursor.min(text.len());
     while !text.is_char_boundary(cursor) {
         cursor -= 1;
@@ -134,17 +145,18 @@ pub fn word_entries(text: &str, cursor: usize, variables: &[&str], dim: Option<D
     // starting with its first letter, after the matches (live vs-value-chip: mm, max(, min(; sketch-dim-sel: abs();
     // any other unit only itself (skdim18-typed-unit-cm: cm).
     let after_number = before[..start].trim_end().ends_with(|c: char| c.is_ascii_digit() || c == '.');
-    let default_unit = matches!(needle.as_str(), "mm" | "deg") && units_for(dim).contains(&needle.as_str());
+    let default_unit = matches!(needle.as_str(), "mm" | "deg") && units.contains(&needle.as_str());
     // Variables by Onshape's word-prefix rule, alphabetical (live: "fancontrol" finds #fan_control_board_depth);
     // then the functions, units and constants: at the start, then at a camelCase word, each alphabetical.
     let mut vars: Vec<&str> = variables.iter().copied().filter(|v| words_match(v, &needle)).collect();
     vars.sort_by_key(|v| (v.to_ascii_uppercase(), v.to_string()));
     let mut all: Vec<Entry> = FUNCTIONS.iter().map(|(n, a)| Entry::Function(n, a)).collect();
-    all.extend(units_for(dim).iter().map(|u| Entry::Unit(u)));
+    all.extend(units.iter().map(|u| Entry::Unit(u)));
     all.extend(CONSTANTS.iter().map(|c| Entry::Constant(c)));
     let unmatched = vars.is_empty() && all.iter().all(|e| match_rank(e.name(), &needle).is_none());
     let first_letter = |e: &Entry| (after_number && (default_unit || unmatched) && matches!(e, Entry::Function(..)) && e.name().to_ascii_lowercase().starts_with(&needle[..1])).then_some(2);
-    let mut ranked: Vec<(u8, String, usize, Entry)> = all.into_iter().enumerate().filter_map(|(i, e)| Some((match_rank(e.name(), &needle).or_else(|| first_letter(&e))?, e.name().to_ascii_lowercase(), i, e))).collect();
+    // Upper-cased: "/" before the letters, "^" after them (live vs477-value-units: m, m/s^2, max(, …, MPa, m^2).
+    let mut ranked: Vec<(u8, String, usize, Entry)> = all.into_iter().enumerate().filter_map(|(i, e)| Some((match_rank(e.name(), &needle).or_else(|| first_letter(&e))?, e.name().to_ascii_uppercase(), i, e))).collect();
     ranked.sort_by(|a, b| (a.0, &a.1, a.2).cmp(&(b.0, &b.1, b.2)));
     let entries: Vec<Entry> = vars.into_iter().map(|v| Entry::Variable(v.to_string())).chain(ranked.into_iter().map(|r| r.3)).collect();
     (!entries.is_empty()).then_some((start..end, entries))
@@ -171,6 +183,15 @@ impl VarCompletion {
     /// The list for `state`'s text and cursor, or `None`. `dim` is the
     /// field's kind (which units to offer).
     pub fn compute(key: &str, state: &InputState, variables: &BTreeMap<String, noshape_units::Quantity>, dim: Option<Dim>) -> Option<Self> {
+        Self::compute_with(key, state, variables, units_for(dim))
+    }
+
+    /// A Variable Studio Number cell's list: every type's units (live vs477-value-units).
+    pub fn compute_number_cell(key: &str, state: &InputState, variables: &BTreeMap<String, noshape_units::Quantity>) -> Option<Self> {
+        Self::compute_with(key, state, variables, ALL_UNITS)
+    }
+
+    fn compute_with(key: &str, state: &InputState, variables: &BTreeMap<String, noshape_units::Quantity>, units: &'static [&'static str]) -> Option<Self> {
         let text = state.value().to_string();
         let cursor = state.cursor();
         if let Some((range, name)) = fragment(&text, cursor) {
@@ -179,7 +200,7 @@ impl VarCompletion {
             return Some(Self { key: key.to_string(), range, entries: matches.into_iter().map(Entry::Variable).collect(), selected: 0, moved: false, scroll: ScrollHandle::new(), new_variable });
         }
         let names: Vec<&str> = variables.keys().map(String::as_str).collect();
-        let (range, entries) = word_entries(&text, cursor, &names, dim)?;
+        let (range, entries) = unit_word_entries(&text, cursor, &names, units)?;
         Some(Self { key: key.to_string(), range, entries, selected: 0, moved: false, scroll: ScrollHandle::new(), new_variable: None })
     }
 
@@ -434,6 +455,23 @@ mod tests {
     use super::*;
     // The glob import brings GPUI's `test` attribute; use the built-in one.
     use std::prelude::v1::test;
+
+    /// Live vs477-value-units: a Number cell lists every type's units, starts first, then inner words (kN, GPa, not PI
+    /// for i), upper-cased order, no cap; a Length cell only lengths, an Angle cell only angles.
+    #[test]
+    fn a_number_cell_lists_every_units_type_in_lives_order() {
+        let names = |text: &str, units: &'static [&'static str]| -> Vec<String> {
+            unit_word_entries(text, text.len(), &[], units).map(|(_, e)| e.iter().map(|e| e.name().to_string()).collect()).unwrap_or_default()
+        };
+        assert_eq!(names("4 m", ALL_UNITS), ["m", "m/s^2", "max", "min", "mm", "mm/s^2", "mm^2", "mm^3", "MPa", "m^2", "m^3"]);
+        assert_eq!(names("4 k", ALL_UNITS), ["kg", "kg/m^3", "kN", "kPa", "ksi"]);
+        assert_eq!(names("4 i", ALL_UNITS), ["in", "in/s^2", "in^2", "in^3", "isInteger"]);
+        assert_eq!(names("4 N", ALL_UNITS), ["N", "N*m", "N*mm", "kN"]);
+        assert_eq!(names("4 p", ALL_UNITS), ["Pa", "PI", "psi", "GPa", "kPa", "MPa", "roundToPrecision"]);
+        assert_eq!(names("4 m", units_for(Some(Dim::LENGTH))), ["m", "max", "min", "mm"]);
+        assert_eq!(names("4 m", units_for(Some(Dim::ANGLE))), ["max", "min"]);
+        assert!(names("4 k", units_for(Some(Dim::LENGTH))).is_empty());
+    }
 
     /// Live2 11-17 sketch-dim-sel: "1abc" Enter commits the text though the list offers abs( by its first letter;
     /// "45 c" Enter still takes cm, a matching entry.

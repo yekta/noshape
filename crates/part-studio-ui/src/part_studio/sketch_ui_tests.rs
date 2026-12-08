@@ -10272,6 +10272,29 @@ fn extrude_from_a_sketch_with_curves_selected_extrudes_them_as_a_surface(cx: &mu
     }
 }
 
+/// Live sh419-construction-region s27: a closed sketch's curve still selected after ✓ opens Extrude on the Surface tab.
+#[gpui::test]
+fn extrude_with_a_closed_sketchs_curve_selected_opens_as_a_surface(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "extrude-closed-curve", Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 360.));
+    keys(cx, window, &["escape", "escape"]);
+    let line = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id);
+    let sketch = view.update(cx, |v, _| v.sketch.as_ref().unwrap().feature);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.finish_sketch(w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![Reference::SketchEntity { sketch, entity: line.0 }];
+        v.start_feature("extrude", w, cx);
+    }))
+    .unwrap();
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    assert_eq!(cx.update(|cx| dialog.read(cx).feature.params.enum_("bodyType").to_string()), "SURFACE");
+}
+
 /// A sketch on the block's top face, with `tool`; and one of that face's edges: its reference, its pick id and its two
 /// ends in the sketch plane.
 fn sketch_on_top_face(cx: &mut TestAppContext, name: &str, tool: Tool) -> (AnyWindowHandle, Entity<PartStudioView>, Reference, u32, DVec2, DVec2) {

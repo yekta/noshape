@@ -311,7 +311,13 @@ impl VariableStudioView {
     fn value_completion(&mut self, key: &str, row: usize, st: &InputState, cx: &App) {
         let (scope, dim) = self.scope_above(row, cx);
         // No list when nothing matches (live mistake-vs-circular s4: `#height` in the first row).
-        let c = crate::var_complete::VarCompletion::compute(key, st, &scope, dim).map(|mut c| {
+        // A Number cell lists every type's units (live vs477-value-units).
+        let c = if dim == Some(noshape_units::Dim::UNITLESS) {
+            crate::var_complete::VarCompletion::compute_number_cell(key, st, &scope)
+        } else {
+            crate::var_complete::VarCompletion::compute(key, st, &scope, dim)
+        };
+        let c = c.map(|mut c| {
             c.new_variable = None;
             c
         });

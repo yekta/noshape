@@ -2577,6 +2577,7 @@ impl PartStudioView {
             Some(e) => e.dialog.read(cx).focus_handle(cx),
             None => self.focus.clone(),
         };
+        let focused_before = window.focused(cx).filter(|_| self.panel_focused.is_none());
         if press && (self.panel_focused.is_some() || (self.sketch.is_none() && !target.is_focused(window))) {
             window.focus(&target, cx);
             cx.notify();
@@ -2589,7 +2590,7 @@ impl PartStudioView {
         // A box that picks nothing leaves the field its keyboard (live gd457-extrude-drag s11): decided after it.
         let before_box = matches!(ev, ViewportEvent::BoxSelect { .. }).then(|| {
             let d = self.edit.as_ref().map(|e| e.dialog.read(cx));
-            (self.selection.clone(), d.map(|d| (d.feature.params.clone(), d.keyboard_left, d.tabbed_out)))
+            (self.selection.clone(), d.map(|d| (d.feature.params.clone(), d.keyboard_left, d.tabbed_out, focused_before.clone())))
         });
         if press && let Some(e) = &self.edit {
             e.dialog.update(cx, |d, _| {
@@ -2611,12 +2612,16 @@ impl PartStudioView {
             e.history.dragging = true;
         }
         self.dispatch_viewport_event(vp, ev, window, cx);
-        if let Some((sel, Some((params, left, tabbed)))) = before_box
+        // Nor the focus: a dialog's toggle or field keeps it (live cp227-drag-on s32, lp226-type-then-drag s32).
+        if let Some((sel, Some((params, left, tabbed, focused)))) = before_box
             && let Some(e) = &self.edit
             && sel == self.selection
             && params == e.dialog.read(cx).feature.params
         {
             e.dialog.update(cx, |d, _| (d.keyboard_left, d.tabbed_out) = (left, tabbed));
+            if let Some(f) = focused {
+                window.focus(&f, cx);
+            }
         }
         // Parts picked in the graphics leave "Parts to measure" without the keyboard; only a list click gives it
         // (live mp410-pick-graphics s7, mass-properties-add-part s4).
@@ -3373,7 +3378,14 @@ impl PartStudioView {
         // preselects all of its regions (Onshape behavior).
         // Live (sketch-used-ctrl-multiselect s84): Extrude… with sketch curves selected takes those curves, as a surface.
         let mut sketch_curves = false;
-        if self.sketch.is_some() && type_id != "sketch" {
+        // A new sketch with no plane yet goes, quietly: no canceled note, no undo step (live tm460-dialog-open s37,
+        // Shift+E: Sketch 2 gone).
+        let planeless = self.edit.as_ref().is_some_and(|e| e.is_new && e.dialog.read(cx).feature.type_id == "sketch" && e.dialog.read(cx).selection_empty("sketchPlane"));
+        if planeless && type_id != "sketch" {
+            self.cancel_edit(window, cx);
+            self.canceled_edit = None;
+            self.message = None;
+        } else if self.sketch.is_some() && type_id != "sketch" {
             let curves = if type_id == "extrude" { self.selected_sketch_curves(cx) } else { Vec::new() };
             let regions = self.finish_sketch(window, cx);
             sketch_curves = !curves.is_empty();
@@ -3407,7 +3419,11 @@ impl PartStudioView {
                 ParamKind::Query { filter, .. } => Some(filter),
                 _ => None,
             }).collect();
-            if sketch_curves && feature.params.is("bodyType", "SOLID") {
+            // Curves of a closed sketch still selected do too, a construction one as well (live sh419-construction-region
+            // s27: Surface, "Sketch curves to extrude" focused).
+            let curves_selected = !self.selection.is_empty()
+                && self.selection.iter().all(|r| matches!(r, Reference::SketchEntity { sketch, entity } if self.display.sketches.iter().any(|s| s.feature == *sketch && s.curves.iter().any(|c| c.entity == *entity))));
+            if (sketch_curves || (type_id == "extrude" && curves_selected)) && feature.params.is("bodyType", "SOLID") {
                 feature.params.set("bodyType", ParamValue::Enum("SURFACE".into()));
             }
             let mut sel = self.selection.clone();

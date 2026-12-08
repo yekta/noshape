@@ -3733,6 +3733,9 @@ fn helix_takes_a_circular_edges_cylinder_face(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_planeless_sketch_ignores_esc_and_its_extrude_button(cx: &mut TestAppContext) {
     let (window, view) = block(cx, "dlg-planeless-sketch");
+    let rows = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).studio(cx).map_or(0, |s| s.features.iter().filter(|f| f.type_id == "sketch").count()));
+    let before = rows(cx);
+    let undo_before = cx.update(|cx| view.read(cx).doc.read(cx).can_undo());
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("sketch", w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let open = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).feature.type_id.clone()));
@@ -3748,6 +3751,10 @@ fn a_planeless_sketch_ignores_esc_and_its_extrude_button(cx: &mut TestAppContext
     keys(cx, window, &["shift-e"]);
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert_eq!(open(cx).as_deref(), Some("extrude"), "Shift+E opens Extrude");
+    // The sketch is dropped, quietly: no canceled note, no undo step (live tm460-dialog-open s37).
+    assert_eq!(rows(cx), before, "no Sketch row");
+    assert!(cx.update(|cx| view.read(cx).message.is_none()), "no canceled note");
+    assert_eq!(cx.update(|cx| view.read(cx).doc.read(cx).can_undo()), undo_before, "no undo step");
 }
 
 /// Live vd469-description s16-s17: a new Variable with its Name, Value and Description typed (each field clicked, then

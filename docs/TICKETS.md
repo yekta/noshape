@@ -71,7 +71,7 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
 TAKES-457/459-FILLET-REMEMBERED verified: fe459-click-again, -click-chain-off, -click-chain-on, -click-propagated-member, -hover-chain,
 fe460-repick-further, -repick-list-x, -repick-two-edges all match (Fillet opens at 5 mm in both). Duplicate TAKES-457/459 rows dropped.
 
-- [ ] P2 **DEPTH-0404-FILLET-FOCUS (psui)**: gd457-fillet-drag s11 and ma459-fillet-esc-held s11 focus live "field" / ours "none";
+- [x] psui 12-08 21:4x, tree 25a01d59 debug replays (d120 b459x, dragf): gd457-fillet-drag and ma459-fillet-esc-held match; tm460-dialog-open passes s32 (its s37 is TM460-PLANELESS-SKETCH below). P2 **DEPTH-0404-FILLET-FOCUS (psui)**: gd457-fillet-drag s11 and ma459-fillet-esc-held s11 focus live "field" / ours "none";
   tm460-dialog-open s32 focus live "none" / ours "field".
 
 ## qa 12-08 03:4x: depth run-0252 (qa-depq, 62 takes on green 151722fca: batches 466-467; suites/uipdepq-1204/run-0252): 33/62 scenarios, 1906/2189 states
@@ -103,7 +103,7 @@ are TAKES-459-FILLET-REMEMBERED: live's retake cb62f2e3ce is not in this green y
   closed; tm460-sketch-edit s7 undo live true / ours false; ed465-dblclick-graphics s12 features.rows[0].related live true / ours false;
   vf465-autocomplete s13 undo live false / ours true; vf465-bad-expr s31 focus text live "10 mm" / ours "5 kg"; fl464-rollback-view-timing s2 runner
   "failed: not a geometry target: null".
-- [ ] P2 **DEPTH-0157-BOOLEAN-KEEP (live to check, else psui)**: bo463-intersect-look-keep, -intersect-look-off, -subtract-look-keep,
+- [x] psui 12-08 21:4x, tree 25a01d59 debug replay (d120 b459x): all four look-keep / look-off takes match. P2 **DEPTH-0157-BOOLEAN-KEEP (live to check, else psui)**: bo463-intersect-look-keep, -intersect-look-off, -subtract-look-keep,
   -subtract-look-off s1 dialog.fields[1].checked live true / ours false at the dialog's opening (a remembered checkbox in live's session? the
   union/apart takes match).
 - [ ] 12-08 18:24 on green f1c68b69 (uipv-c3d9-1208, core 3d9f817a2d): ms463-extrude-remove-scope-part-gone s36 "Part of Extrude 1" VERIFIED; its s44 row tooltip lacks the count: live "Extrude 3 did not regenerate properly: No merge scope selected. 1 missing selection" / ours without " 1 missing selection" (54/55). ut460-vertex STILL FAILS s32: the click on the vertex (0,0,0) adds Part 1 to the field (live keeps Part 2 only; items 1 / 2, 36/41). P2 **DEPTH-0157-CORE (core)** PARTLY VERIFIED 12-08 09:5x on green c5783b6d (uipv-aa55-1208, core 1a7597f866): ms463-extrude-remove-scope, ut460-face, ut460-part match; STILL FAILS ms463-extrude-remove-scope-part-gone s36 fields[10] item live "Part of Extrude 1" / ours "Part" (45/55 states); ut460-vertex s33 fields[10] items live 1 / ours 2 (36/41).: ms463-extrude-remove-scope s33 and -scope-part-gone s18 merge scope item live "Part 1" / ours "Part 2";
@@ -204,8 +204,13 @@ Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already 
 - [ ] P2 **FOCUS-393-419 (psui)**: dg393-collapse, -drag-header, -preview-slider s7 focus none/field (after the retake, live leaves no focus);
   sh419-edit-plane-front s4, -edit-plane-top-face s6 focus field/none; sh419-construction-region s27 "Sketch curves to extrude"/"Faces and
   sketch regions to extrude"; hs437-multi-sel-fillet s3 selection 1/0.
+  psui 12-08 21:4x (d120 p2, tree 25a01d59): dg393 x3 still differ (a press on the dialog's header or empty body: live drops the
+  focus, ours gives the active query field it; next). sh419-construction-region: a closed sketch's selected curve opens Extrude on
+  Surface, fixed in this commit (live then shows the construction curve as "Missing Edge of Sketch 1"; replay to see the rest).
 - [ ] P2 **VARIABLES-418 (psui)**: vs418-angle-in-length-field s22 "#ang 30 deg"/"#ang 30°"; -length-given-number s6 value "(#count * 10) mm"/
   "#count * 10"; -number-given-length s5 completion "mm"/"max("; -value-mixed-expression s6 "65.4 mm"/"2.575 in".
+  psui 12-08 21:5x: -angle-in-length-field fixed by 25a01d59 (queued); -number-given-length: a Number cell now lists every type's
+  units in live's order (live vs477-value-units, REQUESTS 21:21), in this commit. -length-given-number, -value-mixed-expression open.
 - [ ] P2 **DEPTH-0750-SKETCH-DRAWING (skasm)**: 12-07 21:29 rerun on green a94b2a83 (2725d2c27d, f562970d09): cp415-two-lines-coincident,
   drw431-dim-edge-frame and -dim-vertex-frame VERIFIED. Left: drw431-dim-frame-edge s10 annotations live 0 / ours 1 (steps 8-9 skipped as
   live's defect; at s10 live still lists none). Was: cp415 s41 point x 27.58/35.10; edge-frame s6 annotations 0/1, frame-edge s6 selection 0/1,
@@ -228,18 +233,31 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
   tf399-x-drag-2 s34 text "0 mm"/"1.9 mm", -x-drag-4 "4.957 mm"/"4.1 mm". The other way (live none, ours a field): dr359-drag-face,
   -face-twice s13, lf360-tab-switch s14, mp410-face-tab s9, -pick-graphics s7, -sketch-region s23, mp412-two-faces-coplanar,
   -two-faces-wait s6.
+  psui 12-08 21:4x, tree 25a01d59 debug replay (d120 dragf): 17/34. Match: ch224 x3, cp227-reedit, lp226-reedit, mc232-drag-z-no-move,
+  pl230 x5, tf399-x-drag-10, -2, gd457-fillet-drag, ma459-fillet-esc-held, mp410-pick-graphics, -sketch-region. cp227 x6, lp226-type-then-drag,
+  mc232-drag-x, -z (an empty box gave the focus to the dialog's query field): fixed in this commit. Left: ad401-3px-fast16 (live's
+  3 px takes disagree: fast16 focuses, steps/one don't), dr359-drag-face (ours grabs Draft's angle arc at the face middle; live
+  REQUESTS 12-08 21:37), lf360-tab-switch (live's Thin-tab focus varies by take), tf399-x-drag-4 text 4.957/4.13, mp410/mp412
+  messages (a separate row).
+- [ ] P2 **TM460-PLANELESS-SKETCH (psui)**: tm460-dialog-open s37: Shift+E in a new sketch with no plane drops it (no note, no undo
+  step); ours kept Sketch 2. Fixed in this commit (a_feature_started_from_a_planeless_new_sketch_drops_it); replay to tick.
 - [ ] P2 **ARROW-DRAG-401-404 (psui)** (ad401-3px-one, ad404-1px-fast16, -2px-fast16, -3px-fast4 s12 field 2 checked false/true: a
   1-3 px arrow drag flips it in ours).
+  psui 12-08 21:5x (d120 p3, tree 25a01d59): all four still differ (a 1-3 px drag still flips the arrow).
 - [ ] P2 **MENUS-399-416 (psui)** (ms416-delete-with-dependents, -delete-key-two s9: live no menu, ours the feature context menu;
   ms416-ctrl-then-shift s7 row 1 "Hide other sketches"/"Section view…", -related-sketches s7 row 2 "Section view…"/"Show all
   sketches", cp415-feature-menu-two s8 row 1 "Section view…"/"Hide other sketches" (the two-row menu's order); msr400-sphere-revolve
   s45 row 4 "Hide Part 1"/"New sketch…"; es233-loft3-face s38 row 8 "Section view…"/"Copy Part 1"; es233-block-face s3 row 9
   "Select"/"Select other…"; selection: dc407-sketch-line-edit s26, dc411-face-click-dbl s11 live 0 / ours 1, ms416-ctrl-toggle s12
   1/0).
+  psui 12-08 21:5x (d120 p3, tree 25a01d59): match: cp415-feature-menu-two, ms416-ctrl-then-shift, -ctrl-toggle, -delete-key-two,
+  -delete-with-dependents, -related-sketches. Left: es233-loft3-face s38 row 8, msr400-sphere-revolve s45 row 4.
 - [ ] P2 **UNITS-414-DOC-MENU (psui)** (un414-cm-fillet-default, -decimals-measure, -inch-edit-depth, -inch-measure,
   -inch-new-extrude, -inch-sketch-dim-new, -inch-type-units, -radian-measure s1; -inch-sketch-dim-after s41; -mass-decimals,
   -mass-inch, -mass-kg s14: ours leaves the document menu ("Rename document", "Move to…", …) open where live has none, after
   setting workspace units).
+  psui 12-08 21:5x (d120 p3): all 12 differ only where live's record has no list after the Document menu click (10 takes) while
+  -inch-measure and -radian-measure record the open menu with our rows: a live recording artefact; live to retake or drop.
 - [ ] P2 **RUNNER-TARGETS-356-413 (psui)** (mp410-material, -override, -two-parts-both-alu, -two-parts-material, -variance,
   mp413-override-com, -override-mass s5 "button:Select box activate is not shown"; ad401-still-then-3, -3px-steps, -4px-steps,
   -5px-steps s9 "not a geometry target" (a path_px drag); if356-cube-right s5 "the view cube's Front isn't visible";

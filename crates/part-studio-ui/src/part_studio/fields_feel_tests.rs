@@ -528,3 +528,30 @@ fn an_empty_box_keeps_the_query_fields_keyboard(cx: &mut TestAppContext) {
     boxed(cx, (DVec2::new(0.0, 0.0), DVec2::new(2000.0, 2000.0)));
     assert_eq!(focus(cx).as_deref(), Some("none"), "a box round the block");
 }
+
+/// Live lp226-type-then-drag s32: a box that picks nothing leaves a dialog's typed-in field its focus (ours gave it to
+/// the dialog's query field, Direction).
+#[gpui::test]
+fn an_empty_box_leaves_a_number_field_focused(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "lp-empty-box", Some(starts["block"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("linearPattern", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Linear pattern dialog").dialog.clone());
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("instanceCount", w, cx))).unwrap();
+    draw(cx, window);
+    let label = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"]["label"].as_str().map(str::to_string);
+    assert_eq!(label(cx).as_deref(), Some("Instance count"));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            let rect = (DVec2::new(5.0, 5.0), DVec2::new(15.0, 15.0));
+            v.on_viewport_event(&vp, &ViewportEvent::BoxSelect { ids: Vec::new(), modifiers: Modifiers::default(), crossing: false, rect }, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    assert_eq!(label(cx).as_deref(), Some("Instance count"), "the empty box keeps the field's focus");
+}
