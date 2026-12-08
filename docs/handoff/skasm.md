@@ -7,7 +7,41 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 21:29 RESUME HERE (newest; replaces the 20:59 block; then the 19:26 block).
+- 12-08 22:41 RESUME HERE (newest; then the 21:29 block, whose P0 (6)(7a)(8) part is done).
+  - (6)(7a)(8) QUEUED 80d07f10 from skasm-b454 (stack of 5 with 2fb6a1b9's work; lead told). Insert DXF: live
+    dxf485-insert-fix adds 0 constraints; ours too (assert in batch 2's sketch_text_and_imports).
+  - FOLLOW-UP (lead 22:39, after batch 2): live REQUESTS 22:39: a whole sketch picked as Split (Face)'s tool reads
+    "Edges of Cut lines", "Use sketch plane direction" ticked, split works. Ours: std splitEditLogic
+    (crates/featurescript/std/splitpart.fs ~299) sees no sketch EDGES, because a Reference::Sketch reaches FS as sketch
+    bodies (crates/custom/src/custom/run.rs ~150: curves_only excludes faceTools, whose filter has WIRE_BODY). Fix: a
+    whole sketch in a field taking SKETCH_EDGE becomes its curves (as qCreatedBy(sketch, EDGE)) even when the filter
+    also takes wire bodies (check live keeps a wire-body pick), then drop `"useSketchPlaneDirection": true` from e2e
+    views_and_split_take_planes_and_sketches_by_name. Follow-up commit, own land; TICKETS API-REFS-BY-NAME "Open:" line.
+  - BATCH 2 (lead 22:0x, user P0, MCP surface; land ALONE, tell the lead the QUEUED sha): UNCOMMITTED in worktree
+    skasm-mac, branch agent/skasm-api2 (on 80d07f10's P0 commit). Done in code: (A) core_tools.rs adds sketch_fillet,
+    sketch_text, part_set_appearance; mcp.rs instructions() appends "Named above but not in the tool list (run each with
+    ops_call ...)" listing the off-list tools; mcp_instructions.md names fields (`points`, `constraint`, `picks`,
+    `dimensions`, appearance). (B) sketch.rs region_areas + only_changed_regions (regions_removed, regions_unchanged)
+    in draw / constrain / dimension / set_dimension / sketch_edit finish + paste. (C) sketch_dimension `dimensions`
+    list (dimension_one; item keys checked). (D) scene second_size -> Option<ConstraintId>; error = live's words + the
+    existing dim id + sketch_set_dimension. (E) registry SYNONYMS hint in the unknown-argument error. TICKETS rows
+    (section "lead 12-08 22:0x"). Tests: e2e sketch_replies_say_what_changed_and_dimensions_go_in_one_edit, cli
+    tools_the_instructions_name_are_listed_or_say_how_to_call_them.
+    Mac run (/root/tmp/skasm/mac-b2.sh, NOSHAPE_RB_HOST=ymini2 from skasm-mac) FAILS 2: (1) e2e.rs:1061 the dimensions
+    reply lists 6 regions, not 1: the text's region ids/areas change on an unrelated edit (keys look index-based?),
+    find what differs (print before/after ids) and compare by a stable key; (2) cli default_tool_list_fits_an_agents_context:
+    over 40 000 chars: shorten the new briefs / instructions text. AGENT_API regenerated on the Mac before (2): fetch
+    ymini2:~/noshape-host/skasm-AGENT_API.md again after the last code change (regen via UPDATE_DOCS=1 coverage::).
+  - Then: SIGTRAP libgmalloc loop (/root/tmp/skasm/mac-gm.sh from skasm-mac), report <=5 lines.
+  - Then cd458 (live REQUESTS 22:27, live/skasm/glyph-tiles-1208/index.md): Show-constraints tiles: centre = anchor +
+    20 px x (-leaderOffset.x, +leaderOffset.y); 1-icon point (-17,-17) [box -26..-6 x -27..-7], 2-icon point (-22,-22),
+    horizontal line strip 20 below, vertical 20 right; tangents in the lines' strips; no collision avoidance; an end's
+    tile never covers its own point (the tile over T is E's). Ours: part-studio-ui sketch.rs ~6345 `(x, y, -27 - 22k, -26)`
+    for points (2-icon grows left: wrong). psui owns that file: coordinate.
+  - UE470: qa armed rescore uipv-ue470c (first green with 9681249266); waits on qa's first divergence.
+  - ta466 p2 (bjry4xg7q) was KILLED at the 2 h limit, waiting on vibex8's slot: rerun later; run.py patch still
+    /root/tmp/skasm/run-py-ta466.patch (not committed; skasm-b454 tree clean).
+- 12-08 21:29 RESUME HERE (older).
   1. LAND P0s (6)(7a)(8): code uncommitted in skasm-b454 (on 2fb6a1b9, the queued stack; run.py's ta466 change is
      also uncommitted there: keep it OUT of this commit, land it alone later from /root/tmp/skasm/run-py-ta466.patch).
      Mac T1s + AGENT_API regen running (bzrii4ico, log /root/tmp/skasm/mac-p0b.log; the regenerated file is fetched to
