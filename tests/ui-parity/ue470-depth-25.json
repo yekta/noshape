@@ -1,22 +1,9 @@
 {
  "name": "ue470-depth-25",
- "about": "empty: Sketch 1 on Top, center point rectangle at the origin, no dimensions (the Dimension tool's place clicks missed); Extrude 1 15 mm; Sketch 2 on the top face: the face's edges Used (u), a notch chain (30,-4)-(20,-4)-(20,4)-(30,4) from and back to the projected right edge, a point (0,5); Hole 1 (Metric, remembered type) at the point; Extrude 2 Remove 5 mm of the notch region; Fillet 1 on the vertical edges at (30,20) and (-30,20) (remembered radius); Chamfer 1 1 mm on the top front edge; Linear pattern 1 (Feature) of Sketch 2 + Extrude 2 along the top right edge, 10 mm x 2 (either direction stays on the part); Mirror 1 (Feature) of Sketch 2 + Extrude 2 + Linear pattern 1 about Right; pattern and mirror with Reapply features ticked (without it both fail: 'Could not create all instances as entered'; with it but without Sketch 2: 'Could not pattern selected features'). Then ONE upstream edit: Extrude 1 Depth 15 -> 25 mm, \u2713. After the edit: the list (rows, colours), the iso view, each downstream feature's row tooltip and its dialog when opened (then Cancel).. Live: Every feature regenerates (no red row). The Hole row is renamed 'M5x0.80 \u21a7 25 mm'. Recorder gap: the later steps target the Hole by its old name, so its tooltip and dialog are missing.",
+ "about": "empty: Sketch 1 on Top, center point rectangle at the origin, dimensions 60 (top line) and 40 (right line); Extrude 1 15 mm; Sketch 2 on the top face: the face's edges Used (u), a notch chain (30,-4)-(20,-4)-(20,4)-(30,4) from and back to the projected right edge, a point (0,5); Hole 1 (Metric, remembered type) at the point; Extrude 2 Remove 5 mm of the notch region; Fillet 1 on the vertical edges at (30,20) and (-30,20) (remembered radius); Chamfer 1 1 mm on the top front edge; Linear pattern 1 (Feature) of Sketch 2 + Extrude 2 along the top right edge, 10 mm x 2 (either direction stays on the part); Mirror 1 (Feature) of Sketch 2 + Extrude 2 + Linear pattern 1 about Right; pattern and mirror with Reapply features ticked (without it both fail: 'Could not create all instances as entered'; with it but without Sketch 2: 'Could not pattern selected features'). Then ONE upstream edit: Extrude 1 Depth 15 -> 25 mm, \u2713. After the edit: the list (rows, colours), the iso view, each downstream feature's row tooltip and its dialog when opened (then Cancel).. Live: Every feature regenerates except Linear pattern 1 (red row): tooltip 'Linear pattern 1 did not regenerate properly: Select a pattern direction. 1 missing selection'. The Hole row is renamed 'M5x0.80 \u21a7 25 mm'; Mirror 1 stays ok. Recorder gap: the later steps target the Hole by its old name, so its tooltip and dialog are missing.",
  "area": "part-studio",
  "source": "live batch 470 (lead 12-08: upstream edits)",
  "start": "empty",
- "remembered": {
-  "hole": {
-   "": {
-    "isoHoleTableEx": [
-     "Tapped",
-     "Straight tap",
-     "M5",
-     "0.80 mm (Coarse)",
-     "Normal"
-    ]
-   }
-  }
- },
  "steps": [
   {
    "do": "click",
@@ -138,7 +125,7 @@
    "do": "hover",
    "on": {
     "sketch_point": [
-     0,
+     15,
      20
     ]
    },
@@ -148,7 +135,7 @@
    "do": "click",
    "on": {
     "sketch_point": [
-     0,
+     15,
      20
     ]
    }
@@ -159,10 +146,30 @@
    "ms": 600
   },
   {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15.0,
+     24.0
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15,
+     28
+    ]
+   },
+   "ms": 400
+  },
+  {
    "do": "click",
    "on": {
     "sketch_point": [
-     0,
+     15,
      28
     ]
    }
@@ -232,7 +239,7 @@
    "on": {
     "sketch_point": [
      30,
-     0
+     10
     ]
    },
    "ms": 400
@@ -242,7 +249,7 @@
    "on": {
     "sketch_point": [
      30,
-     0
+     10
     ]
    }
   },
@@ -252,11 +259,31 @@
    "ms": 600
   },
   {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     34.0,
+     10.0
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     38,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
    "do": "click",
    "on": {
     "sketch_point": [
      38,
-     0
+     10
     ]
    }
   },
