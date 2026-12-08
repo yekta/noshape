@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 05:25 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 05:13 UTC.
 
-## RESUME HERE (12-08 05:25 UTC)
+## RESUME HERE (12-08 05:13 UTC)
 - SWEEP (lead 12-08, NOW). Generator: worktree bool-sweep (uncommitted): crates/ops/tests/bool_sweep.rs (T2 `sweep`,
   NOSHAPE_SWEEP_SEEDS=a..b, NOSHAPE_SWEEP_OUT; extrudes without a picked scope use Merge with all; per step status,
   volumes, part names, topology f/e/v, `decline` = last_rust_decline), all.rs merged, tools/bool/sweep-compare.py
