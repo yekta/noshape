@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 21:45, Yekta thread): QUEUED 612d1529 + 25a01d59 + 5ad4063a; replays p3/p4 on vibex9
+## RESUME HERE (12-08 21:55, Yekta thread): QUEUED 612d1529 + 25a01d59 + 5ad4063a; replays p3/p4 on vibex9
 
 - Queued (fix forward from the SAME worktree if one fails):
   - 612d1529 (worktree psui-upd, lead P1, lands alone): update check reads the newest tag from github.com's
@@ -48,6 +48,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
   - mod.rs start_feature: a closed sketch's selected curves open Extrude on Surface (sh419-construction-region s27);
     test extrude_with_a_closed_sketchs_curve_selected_opens_as_a_surface.
   - docs/TICKETS.md: DEPTH-0404 + DEPTH-0157 ticked; notes on DRAG-FOCUS, FOCUS-393-419; new TM460-PLANELESS-SKETCH.
+  - app-core var_complete.rs + variable_studio.rs: a Number cell lists every type's units (ALL_UNITS,
+    `compute_number_cell`), inner words also at an upper-case letter before a lower-case one (GPa), rows ordered
+    upper-cased (live vs477-value-units; REQUESTS 21:21 answer in live/psui/value-units-1208). Test
+    a_number_cell_lists_every_units_type_in_lives_order passed on vibex9 (7/7 var_complete).
+  - The planeless-sketch test moved into dialogs_feel_tests a_planeless_sketch_ignores_esc_and_its_extrude_button
+    (the sketch_ui_tests one asserted before the sketch opened). Mac runs: mac-t3.log (old tree), mac-t4.log (current:
+    planeless, extrude_with_a_closed, empty_box). Commit when mac-t4 is green, then land.sh.
   - NOT in that commit: assembly_flyout.rs `.tooltip_after_press()` + assembly_view.rs group rows `instance:<name>`
     (asm418): need a GPUI test (history_feel_tests.rs:110 pattern) and the p4 replay; commit separately.
 - Replay results (d120, tree 25a01d59; our records /root/psui-scratch/{dragf,b459x,p2}):
@@ -57,7 +64,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
     open), dg393 x3 = NEXT (a press on a feature dialog's header/empty body: live focus none, ours the active query
     field via capture_any_mouse_down keyboard_left=false in feature_dialog.rs ~5326; and an input keeps focus there),
     ed465-dblclick-graphics s12, tm446-tab-menu-empty-then-view s8, vf465 x2.
-  - p3, p4 still waiting on vibex9 (tasks buq3g3xn3, b83ax8ss7; logs /root/psui-scratch/d120-p3.log, -p4.log).
+  - p3 9/27 (notes in TICKETS ARROW-DRAG, MENUS, UNITS-414: un414 is a live recording artefact). p4 still waiting on
+    vibex9 (task b83ax8ss7; log /root/psui-scratch/d120-p4.log).
 - Left open: ad401-3px-fast16 (live's 3 px takes disagree), dr359-drag-face (live REQUESTS 12-08 21:37: Draft's angle
   arc), lf360-tab-switch (live's Thin-tab focus varies), tf399-x-drag-4.
 - d120.sh = debug-build replays; `~/bin/slot --list` WAITS for a slot. Records: `steps[i]["do"]`, `steps[i]["state"]`;
