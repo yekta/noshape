@@ -199,7 +199,7 @@ impl VarCompletion {
             .entries
             .iter()
             .map(|e| match e {
-                Entry::Variable(name) => match variables.get(name).map(|q| noshape_units::format_quantity(*q, units)) {
+                Entry::Variable(name) => match variables.get(name).map(|q| shown_value(*q, units)) {
                     Some(value) if !value.is_empty() => format!("#{name} {value}"),
                     _ => format!("#{name}"),
                 },
@@ -355,7 +355,7 @@ impl VarCompletion {
             let id = SharedString::from(format!("var-complete-{i}"));
             match e {
                 Entry::Variable(name) => {
-                    let value = variables.get(name).map(|q| noshape_units::format_quantity(*q, units)).unwrap_or_default();
+                    let value = variables.get(name).map(|q| shown_value(*q, units)).unwrap_or_default();
                     row(id, i, "variable").justify_between().child(div().flex_1().child(format!("#{name}"))).child(div().px(px(4.)).italic().text_color(faint).child(value))
                 }
                 // Live wf37: "(f) max(x,y)", the arguments close up to their commas.
@@ -399,6 +399,16 @@ impl VarCompletion {
         )
         .with_priority(4)
         .into_any_element()
+    }
+}
+
+/// A variable's value beside its name: an angle in `deg`, as the Variable table (live vs418-angle-in-length-field s22:
+/// "#ang 30 deg").
+fn shown_value(q: noshape_units::Quantity, units: &noshape_units::UnitPrefs) -> String {
+    let text = noshape_units::format_quantity(q, units);
+    match text.strip_suffix('°') {
+        Some(n) => format!("{n} deg"),
+        None => text,
     }
 }
 
@@ -500,6 +510,14 @@ mod tests {
         assert_eq!(shown("2*fcb", len, &vars), ["#fan_control_board_depth"]);
         assert_eq!(shown("f", len, &vars), ["#fan_clearance", "#fan_control_board_depth", "#Fan_Diameter", "false", "floor(x)", "floor(x,unit)", "ft"]);
         assert_eq!(shown("FAN", len, &vars), ["#fan_clearance", "#fan_control_board_depth", "#Fan_Diameter"]);
+    }
+
+    /// Live vs418-angle-in-length-field s22: "#ang 30 deg"; a length as everywhere ("#height 30 mm").
+    #[test]
+    fn a_variables_value_reads_as_the_variable_table() {
+        let units = noshape_units::UnitPrefs::default();
+        assert_eq!(shown_value(noshape_units::Quantity::radians(30f64.to_radians()), &units), "30 deg");
+        assert_eq!(shown_value(noshape_units::Quantity::length(30.0, noshape_units::LengthUnit::Millimeter), &units), "30 mm");
     }
 
     /// Live: ↓ stops on the last row and ↑ on the first (no wrap); every row is in the list (9 show, more scroll).
