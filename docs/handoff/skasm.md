@@ -1,12 +1,37 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-07 23:30 UTC. Read docs/DECISIONS.md
+Updated 2026-12-08 00:20 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
+- 12-08 00:20 RESUME HERE (newest; above the 23:30 block, which still holds the queue/B466 notes).
+  USER P0s (lead 23:4x, ahead of B466; live records them as B468 and sends findings). Work COMMITTED LOCALLY in
+  skasm-si as 80928d26cd on top of queued 358fe984 (NOT landed yet):
+  1. Slot clicks/width/arc: matches live (behaviours 164/213/7835: Slot needs an existing line/arc, empty clicks do
+     nothing, pointer never sets width). Slot on 3pt arc and centre arc WORKS via ops (probe: 4 arcs each). Done:
+     DRAW_TOOLS slot text in ops/sketch.rs says so. Await B468 for any difference.
+  2. sketch_text flips: REAL, FIXED (live tx199-flip-h/-v shots: horizontal = left-right mirror, vertical = upside
+     down; ours was swapped). crates/sketch/src/text.rs TextPlacement::map swapped; schema text in sketch_edit.rs;
+     e2e sketch_text_flips_as_live (region bounds: x -> w-x / y -> 10-y) PASSES.
+  3. Offset DOF: NOT REPRODUCED: face, its 4 edges, sketch_use+offset (on Top and on the face) all fully defined,
+     dof 0; one edge alone dof 2. Next: try a filleted plate (fillet feature on 4 vertical edges, e2e.rs ~300 shows
+     the query), else ask the lead for the user's model.
+  4. Polyline closing vertical: REAL, FIXED: scene sketch_mode.rs infer() end: Line tool point snap exactly level/
+     plumb with the anchor adds HorizontalLine/VerticalLine (live 0.66 deg-off close gets none, behaviours 14127).
+     e2e a_closed_polylines_last_side_infers_as_its_others_and_one_line_takes_a_horizontal_distance PASSES.
+  5. Horizontal dim on one line: REAL, FIXED (ops/sketch.rs line_ends(): one line -> its end points, also vertical).
+  6. sketch_fillet radius dim: parity (one R dimension + Equal, live sk28); adding another goes in driven, sketch stays
+     under defined (probe). Fillet op description corrected (it wrongly said one dimension per fillet).
+  WIDE RUN (vibex8) before landing: coverage:: 12 ok (UPDATE_DOCS=1 regenerated docs/AGENT_API.md ON VIBEX8 ONLY:
+  scp vibex8:agents/skasm-si/src/docs/AGENT_API.md back into skasm-si and amend before land.sh), e2e:: 337 ok,
+  scene --lib 388 ok; part-studio-ui --lib sketch was KILLED by the 30 min task limit: rerun it (foreground-free:
+  run_in_background with timeout 3600000), then land.sh from skasm-si, report shas to the lead.
+  Mac (ymini2) unreachable since 22:25: use NOSHAPE_RB_HOST=vibex8; scripts /root/tmp/skasm/x8-*.sh.
+  B466 replay prepared: scenarios in vibex8:~/tmp/skasm/sc466 (names in /root/tmp/skasm/sc466-names.txt); run
+  uipr3.sh there only when no other rb.sh run of skasm-si is going.
 - 12-07 23:30 RESUME HERE (newest; replaces the 22:28 block).
   QUEUED 358fe984 from skasm-si (branch agent/skasm-p0), 3 commits: USE-EDGES REGION P0 (58d62ea099: same_sketch in
   regen/mod.rs also compares regions/imprinted/split; e2e a_region_of_a_sketch_on_a_face_follows_the_faces_hole_changed_upstream
