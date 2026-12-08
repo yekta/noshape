@@ -2199,7 +2199,17 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     let kept_along: Vec<Shape> = if refaced.len() > joined_refaced {
         let boxes: Vec<k::BoundingBox> = cuts.iter().filter_map(|t| t.shape.bounding_box(true).ok()).collect();
         let meets = |b: k::BoundingBox| boxes.iter().any(|t| t.min.cmple(b.max).all() && b.min.cmple(t.max).all());
-        faces.iter().filter(|f| f.bounding_box(true).is_ok_and(meets)).flat_map(|f| f.edges()).filter(|e| e.bounding_box(true).is_ok_and(|b| !meets(b))).collect()
+        // (Tight boxes only where the loose one meets: a tight box lies inside it; each edge once. Every face's and edge's
+        // tight box was 50 ms of c2-impeller-loft's Fillet 3.)
+        let tight_meets = |s: &Shape| s.bounding_box(false).is_ok_and(meets) && s.bounding_box(true).is_ok_and(meets);
+        let mut edges: Vec<Shape> = Vec::new();
+        for e in faces.iter().filter(|f| tight_meets(f)).flat_map(|f| f.edges()) {
+            if !edges.iter().any(|x| x.is_same(&e)) {
+                edges.push(e);
+            }
+        }
+        edges.retain(|e| !tight_meets(e));
+        edges
     } else {
         Vec::new()
     };
