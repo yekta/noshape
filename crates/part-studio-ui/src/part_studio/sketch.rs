@@ -3423,7 +3423,7 @@ impl PartStudioView {
         self.display
             .sketches
             .iter()
-            .filter(|s| Some(s.feature) != own)
+            .filter(|s| !s.hidden && Some(s.feature) != own)
             .flat_map(|s| s.points.iter().filter(|p| !p.external && !p.handle).filter_map(move |p| Some((at(p.position)?, p.position, Reference::SketchEntity { sketch: s.feature, entity: p.entity }))))
             .filter(|(d, q, _)| *d <= OTHER_SKETCH_POINT_REACH_PX && seen(*q))
             .min_by(|a, b| a.0.total_cmp(&b.0))

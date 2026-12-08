@@ -14309,6 +14309,49 @@ fn n_in_a_sketch_on_a_face_centres_the_view_on_the_face(cx: &mut TestAppContext)
     assert!((to.target - before.target).dot(to.forward()).abs() < 1e-9, "only panned: {:?} -> {:?}", before.target, to.target);
 }
 
+/// Live ue470 s81: in a sketch on the block's top face, turned normal, a click over the Origin takes the Origin, not the
+/// centre point of the hidden Sketch 1 under the face (hidden sketches give no points).
+#[gpui::test]
+fn a_hidden_sketchs_point_under_the_click_is_not_taken(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "center_rectangle": [[0, 0], [30, 20]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "15 mm", "operationType": "NEW" } },
+    ] });
+    let (window, view) = part_studio_from(cx, "hidden-sketch-point", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let top = cx.update(|cx| {
+        let v = view.read(cx);
+        let at = v.vp().read(cx).project(glam::DVec3::new(0.01, 0.005, 0.015)).unwrap();
+        v.model_face_at(at, cx).unwrap()
+    });
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![top];
+            v.start_feature("sketch", w, cx);
+        });
+    })
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_some());
+    view.update(cx, |v, cx| v.view_normal(cx));
+    wait_until(cx, window, |cx| view.read(cx).viewport.read(cx).animation().is_none());
+    let at = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(0.0, 0.0, 0.015)).unwrap());
+    // The Origin lit under the pointer (what live's hover shows there).
+    let origin = cx.update(|cx| view.read(cx).built.as_ref().and_then(|b| b.picks.ids_for(&Reference::Origin).first().copied())).expect("the Origin's pick");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            for ev in [ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, ViewportEvent::Hover(Some(origin))] {
+                v.on_viewport_event(&vp, &ev, w, cx);
+            }
+        })
+    })
+    .unwrap();
+    click(cx, window, &view, (at.x, at.y));
+    draw(cx, window);
+    let picked = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().model_selection.clone());
+    assert_eq!(picked, vec![Reference::Origin], "the Origin, not Sketch 1's centre point");
+}
+
 /// Live text23-edit-rclick, text23-delete: inside a letter the text is what a click takes; its menu has Edit text after
 /// Confirm, which reopens the Text dialog with the text.
 #[gpui::test]
