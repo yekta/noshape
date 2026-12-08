@@ -7,14 +7,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 12:00 RESUME HERE (newest; replaces the 10:45 block).
+- 12-08 12:30 RESUME HERE (newest; replaces the 10:45 block).
   LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES; 00761a3ac5 scorer test (qa told 11:55).
-  COMMIT ee6c8f58bd in skasm-b454 (rebased on main, one commit; also checked out detached in skasm-mac): own-face pick
-  (FACE of the sketch; new sketch: its dialog name), Offset on that face reads as the face (ed.offset_face), plane
-  edge-on no measure, spline handle on its end degenerate, fillet arrow grab, paste edge rule, ui_script plane-row /
-  hover fixes, + tests (scene a_drag_from_the_live_chain_end_keeps_drawing_lines, psui ..._then_a_click_draws_a_line).
-  CHECKING: Mac full psui lib (/root/tmp/skasm/mac-psui-ee6c.out), vibex8 scene lib + model sketch (x8-full-ee6c.out).
-  Both green -> land.sh from skasm-b454; then send qa the subject (SKETCH-MIRROR-ABOUT-POINT, of468 rows).
+  QUEUED 0c665272 (= ee6c8f58bd from skasm-b454; Mac psui 1052 ok, scene 395 ok, model sketch 56 ok): own-face pick,
+  Offset on it reads as the face, plane edge-on no measure, spline handle degenerate, fillet arrow grab, paste edge rule.
+  qa told the subject 12:25 (SKETCH-MIRROR-ABOUT-POINT, OFFSET-FACE-PICK rows, sp466, fl458). If it fails: fix forward.
+  dr463 balloon: body = a.refs slot 0's body (build.rs balloon_text ~1745); "----" = that body in no BOM row: check which
+  body the pin's top-edge pick stores (instance id vs BOM row bodies) with a drawing test.
   RUNNING (vibex8, slot behind bool's gate since 11:03): b1040 replay (b1040.log) -> b1200 (of468 x6, ta466, cp465;
   b1200.log) -> ue470 (6 B470 takes from /home/ngyekta/tmp/skasm/ue470 on vibex8, local copy /root/skasm-scratch/ue470;
   ue470.log). If dead, rerun with uipr3.sh (run_in_background, timeout 7200000).
