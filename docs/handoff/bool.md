@@ -2,52 +2,46 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 09:13 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 11:43 UTC.
 
-## RESUME HERE (12-08 11:13 UTC; moved to the Ubeyd account, lead 11:1x)
+## RESUME HERE (12-08 11:43 UTC, before a compaction)
+- RUNNING UNITS (re-arm waiters: `while systemctl is-active -q <unit>; do sleep 60; done` in the background):
+  bool-gate-p41 (0041 gate, out /root/bool-scratch/gate-p41.out, built 10:43, tests running) -> bool-gate-1984
+  (waits for p41, then /root/bool-scratch/gate-1984.sh GATE_REF=a3322c9cff, out gate-1984.out) -> bool-gate-195
+  (waits for both, gate-195.sh GATE_REF=3c758699e6, out gate-195.out); bool-s117e-mac (seed 117 corner probe, out
+  /root/bool-scratch/s117e-mac.out; Mac logs ~/noshape-host/bool-keep/s117/log-{1,0}.txt).
+- 0041 NEXT: when the gate ends, send the lead verdict + changed check verdicts (invalid -> valid lines) + the staged
+  lib paths/sha256s; land.sh from bool-p41 (a326074ce6) only when the lead says the libs are installed. LIBS STAGED:
+    vibex8 ~/tmp/bool/p41/libTKTopAlgo.a sha256 671034199049b63fffabce11201b03db9d07150f4339f8368dc1e44d0e75b5c2
+    vibex9 ~/tmp/bool/p41/libTKTopAlgo.a sha256 629126f36c522b0092f11207ade2ac77d1ca1e5d84d80472793c01be17c0bf89
+    Mac ~/noshape-host/bool-keep/p41/libTKTopAlgo.a sha256 520520518470a18842cceb3f241953892e146a0b15021929a175a7d7f4f5a77e
+  (host ~/tmp pruned after 6-12 h: re-copy lib/libTKTopAlgo.a from ~/agents/bool-keep/occt0041 on vibex8/vibex9,
+  noshape-host/bool-keep/occt0041 on the Mac). Gate script copy: bool-p41/tools/bool/gate-p41.sh (UNTRACKED).
+- 1984 NEXT: gate verdict -> land.sh from bool-1984 (NOSHAPE_LAND_QUEUE_HOST=vibe2).
+- SEED 195 FIXED, COMMITTED 3c758699e6 in worktree bool-195 (shell.cpp by_slabs: fuse + common + unify in a loop;
+  when the unified wall fails the check on our Boolean's pieces, again with QuickWhich::Occt). Cause: the slab
+  fuse keeps the 31.4 mm2 coincident piece on the -X cylinder (our tree rule, later argument), OCCT on the +X one
+  (filler's); unify's TransformPCurves (OCCT USD, X_Reverse) then makes the edges along the +X surface's u=0 seams
+  IN PLACE, the merge fails, face 79 becomes its band's complement (-1668.7 mm2), heal -> 33 faces. Offline repro:
+  vibex8 ~/agents/bool-keep/usd (usd, f79 harnesses; common-0/1.brep = OCCT/ours dumps). Mac: e2e test ok (failed
+  before), kernel 674 ok, model shell 7 ok. NEXT: gate verdict -> land.sh from bool-195. bool-mt now detached at
+  3c758699e6 + TMP117 probes (old TMP diff /root/bool-scratch/mt-probe-195.diff).
+- SEED 117 (in progress): Shell of 2 faces 0.099 in: ours 4153.3 mm3 / 61 faces vs OCCT 4168.5 / 41. Same input part.
+  Slab tools: ours 36, OCCT 40 (union 4.18368 vs 4.19884e-6 m3); OCCT has 4 tools of 6.7176 mm3 ours lacks; edge
+  tools identical; "a corner on the offsets": OCCT 6 failed, ours 2 -> suspect corner tools (exact =
+  within_offsets(...) runs our Boolean). s117e probe prints poly/exact volume per corner (TMP117C) + tool lists
+  (TMP117T). Then decide which is right (independent check) and fix with a test.
 - RULES: never kill computed pids; no glob rm in shared dirs; Mac writes only in ~/noshape-host; scripts run via
   rb.sh on the Mac live on the Mac (noshape-host/bool-keep); bool-mt = the one Mac tree (NOW detached 86d4edb1cf + TMP
   probe edits in bool_replay.rs + TMP seed-195 test at the end of ops e2e.rs: never commit; its earlier TMP diffs in
   /root/bool-scratch/mt-probe-1984.diff). Mac runs: systemd-run unit -> `NOSHAPE_RB_HOST=ymini2
   /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/bool-keep/<script>` from bool-mt.
-- 0041 (lead-approved, DECISIONS 1f464f8aff): COMMITTED a326074ce6 in worktree bool-p41 (patch
-  patches/occt/0041-brepcheck-periodic-edge-range.patch + ops e2e rectangle_added_through_a_hole_keeps_the_part_valid_
-  on_both_booleans; body says the user-visible effect: feature Ok, part check invalid on our path). Stock T1 confirmed
-  rust=true invalid (valid false). LIBS STAGED (not installed), all RC 0:
-    vibex8 ~/tmp/bool/p41/libTKTopAlgo.a sha256 671034199049b63fffabce11201b03db9d07150f4339f8368dc1e44d0e75b5c2
-    vibex9 ~/tmp/bool/p41/libTKTopAlgo.a sha256 629126f36c522b0092f11207ade2ac77d1ca1e5d84d80472793c01be17c0bf89
-    Mac ~/noshape-host/bool-keep/p41/libTKTopAlgo.a sha256 520520518470a18842cceb3f241953892e146a0b15021929a175a7d7f4f5a77e
-  (full installs ~/agents/bool-keep/occt0041 on vibex8/vibex9, noshape-host/bool-keep/occt0041 on the Mac; host ~/tmp
-  is pruned after 6-12 h: re-copy lib/libTKTopAlgo.a from those installs if gone). Mac with occt0041 (bool-mt at
-  a326074ce6): brep 73 ok, kernel 674 ok, the 552 test ok (/root/bool-scratch/p41-tests-mac.out).
-  GATE RUNNING: unit bool-gate-p41 (/root/bool-scratch/gate-p41-run.sh, GATE_REF=a326074ce6, copy of
-  bool-p41/tools/bool/gate-p41.sh = gate.sh + branch side OCCT_ROOT=occt0041; UNTRACKED, never commit). Out
-  /root/bool-scratch/gate-p41.out (started 09:51, built 10:43, both sides cache miss). NEXT: read its VERDICT; list
-  model-suite "changed/better" lines where an "invalid solid" disappears (= check verdicts invalid -> valid, the
-  lead's condition 1); send the lead the 3 staged paths + sha256s + gate verdict + that list; land.sh from bool-p41
-  ONLY when the lead says the libs are installed.
-- SEED 1984 FIXED, COMMITTED a3322c9cff in worktree bool-1984 (eval.rs unchanged(): the box test allows the shapes'
-  max edge tolerance: our Boolean returned a missed part at 1e-7 tolerance where it had 7.8e-7, its box 0.7 um smaller
-  read as changed -> Remove said Ok, live/OCCT Info). Test ops e2e remove_beside_an_intersected_cylinder_misses_on_
-  both_booleans (a replica of the seed's chamfer + fillets + Intersect; fails on our path before the fix). Mac:
-  test ok, model-core --lib 154 ok, model 790 ok. NEXT: gate by sha on vibex8 after 0041's gate (one at a time:
-  copy gate.sh like gate-chk.sh, GATE_REF=a3322c9cff), then land.sh from bool-1984.
 - GENERATOR: 5d6a4b2346 + 2214002072 had NOT landed; rebased onto main and QUEUED 86d4edb1 (11:0x, bool-sweep; its
   TMP replay diff saved /root/bool-scratch/sweep-tmp-replay.diff). Mac trial seeds 0..300 (new generator): 8 differ
   (~/tmp/bool/s300/compare.txt): fillet volume 18/79, chamfer 30, fillet status 215 (ours Ok, OCCT Error), diverged
   picks 15/196, SHELL 117 (volume 4153.3 ours vs 4168.5, ours 61 faces vs 41; ours decline "a piece's point near its
   face's boundary") and SHELL 195. Full sweep on vibex8 when the gates are done (gentrial-mac.sh shape, or the old
   sweep-run.sh with the new binary).
-- SEED 195 (NOW, ours): Hollow Shell (0.119 in) of a moved copy of a rounded disc + block: ours 33 faces / 73 edges
-  (edge tolerance 0.01 mm) vs OCCT 20 / 33, same volume 27601.014. Shell = shell.cpp slab path: quick_boolean fuse of
-  19 slabs (direct_rust_slab_union), common with the solid (direct_rust), then ShapeUpgrade_UnifySameDomain(1e-7 lin,
-  1e-10 rad) at shell.cpp ~11640: on our pieces it leaves splits. Repro: TMP test hollow_shell_of_a_copied_rounded_
-  disc_merges_its_faces_on_both_booleans at the end of bool-mt's ops e2e.rs (Mac script t195-mac.sh; unit
-  bool-t195b-mac printed each face as "TMPF <rust> {json}" into /root/bool-scratch/t195-mac.out: compare which faces
-  stay split on rust=true). Recordings Mac noshape-host/bool-keep/rec-195-{ours,occt} (common b43bf82b vs a08de574;
-  the probe's replay of b43bf82b gave 40457 mm3, not the recorded 27601: check the probe before trusting it).
-  Likely fix: our pieces of one surface carry tolerances/surfaces USD's 1e-7 refuses; try the kernel's own unify
-  there, or our Boolean's same-surface pieces sharing one surface. Then a test (move the TMP one to a bool-195 branch).
 - RERUN CLASSES (on 2276's fix, ~/tmp/bool/rerun/compare.txt): 1473 + 824: the Up-to-next TOOL differs by path
   (extrude.rs next_parts = compound of all parts incl. a pattern's overlapping instances; op_prism_until splits a long
   prism by them, results depend on the parts' face order): 1473 asked live (REQUESTS "bool 12-08 10:5x"); wait for it.
