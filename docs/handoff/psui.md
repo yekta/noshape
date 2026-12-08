@@ -32,22 +32,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 04:20): worktree psui, branch psui-wip = 06e69c43 (queued) + batch 2 uncommitted
+## RESUME HERE (12-08 06:27): worktree psui, branch psui-wip = 9be1fca8 (queued)
 
-- QUEUED 06e69c43: B467/B460/B465 WIP (DEPTH-0252-OUTPUT, DEPTH-0157-PSUI; part-studio-ui 1035 + app-core 125 green).
-  Landed: cab1cc8a (ut460-face), d0f0b694 (data-loss P0). After that: rm vibex9 ~/agents/psui-mcp/target + worktree
-  psui-mcp. A failure = fix forward from worktree psui.
-- Batch 2 (uncommitted in worktree psui; backup ~/psui-scratch/batch2.patch): tg166/tg219/ud365 patches; cfg46 takes
-  live_defects (recorder reads shown from a highlighted row; pin-suppression from s24 = live lost click, lead 12-08);
-  run.py live_defects keys index lists; sec456 base disc / arrow from the stem (section_manip); cp465 edge-on plane ->
-  list row (ui_script visible_plane_point); der46 Select Part Studio panel read as the dialog; gd457 empty box keeps the
-  field (mod.rs before_box); ap467 row click returns the keyboard to Faces or features; hole452-chain-metric remembered
-  on B469's retake; configured sketch visibility (lead 12-08: mine): model-core interaction::auto_hidden_sketches shared
-  with ops sync_sketch_visibility, Configuration::suppressed, regen apply_configured_sketch_visibility ->
-  display.configured_sketch_hidden, list rows via feature_hidden; query_datums takes `configuration`; e2e
-  a_used_sketch_shows_where_a_configuration_suppresses_its_extrude. IN FLIGHT on vibex8 (~/psui-scratch-b2.log): ops
-  coverage UPDATE_DOCS=1 (scp docs/AGENT_API.md back from vibex8 ~/agents/psui/src), the e2e, ops studio::, full
-  part-studio-ui lib. Green -> commit, land.sh.
+- LANDED 06e69c43 (B467/B460/B465 WIP; DEPTH-0252-OUTPUT, DEPTH-0157-PSUI). Next: rm vibex9 ~/agents/psui-mcp/target
+  + worktree psui-mcp once a3b49faf is on main.
+- QUEUED 9be1fca8 (batch 2): configured sketch visibility (model-core interaction::auto_hidden_sketches shared with ops
+  sync_sketch_visibility, Configuration::suppressed, regen -> display.configured_sketch_hidden (no serde skip: the
+  display cache is bincode), list rows via feature_hidden; query_datums `configuration`; e2e
+  a_used_sketch_shows_where_a_configuration_suppresses_its_extrude); sec456 arrow base handle; cp465 edge-on plane ->
+  list row; der46 panel as dialog; gd457 empty box keeps the field; ap467 row click keeps Faces; cfg46 live_defects
+  (pin-suppression from s24 = live lost click, lead 12-08); tg166/tg219/ud365 patches; chain-metric remembered.
+  Green: part-studio-ui 1040, coverage, e2e, ops studio::. A failure = fix forward from worktree psui.
+- Replay IN FLIGHT on vibex8 (~/psui-scratch-r3.log, batch 2 binary): q157, q469, b467; then (~/psui-scratch-r4.log)
+  b459x = B459 + B463 takes + asm371-chip-x-repick, to rank the B459/B460/B463 queue below.
 - Replays (r120.sh, vibex8 copy; lists ~/tmp/psui/list-*.txt there): q157 (cfg46, der46, sec456 x2, gd457, dr463,
   cp465), q469 (22 vd/vt/cf469 + hole452 x6 + 9 Properties + tm460-regen-spinner; files in ~/tmp/psui/uip469, now on
   main: use @main). Last b467: 20/30 (pp467 used pre-B469 live records; ap467 x5 focus = fixed in batch 2).
