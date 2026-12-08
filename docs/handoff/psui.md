@@ -32,36 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 03:13): worktree psui, branch psui-wip (WIP 1d77c4461f+fl464) on cb2281bd
+## RESUME HERE (12-08 04:20): worktree psui, branch psui-wip = 06e69c43 (queued) + batch 2 uncommitted
 
-- QUEUED: a3b49faf (data-loss P0, kill-mid-write stress test), cb2281bd (ut460-face requeued: 65962a83 failed on
-  features_c::failed_extrude_reads_onshape_text, now expects no red region for Up to; model all 786 ok). Lead reports
-  lands; a failure = fix forward. After both land: rm vibex9 ~/agents/psui-mcp/target + worktree psui-mcp.
-- Worktree psui: branch agent/psui = cb2281bd; branch psui-wip (checked out) = WIP commit on it: B467/B460/B465 fixes,
-  Properties (Description after Name; Override checkbox + Mass input, live PROPS-RECORDER-1203 12-08.4), vf465 Tab takes
-  a highlighted variable (feature_dialog completion_keys), ed465 edge dblclick keeps related (mod.rs dblclick_related
-  cleared only on empty click), hole452-chain-metric/-enter-depth seeded remembered iso Tapped M5, fl464 drags given
-  rollback_to targets. Tested: ops e2e 3 new ok, app-core 125 ok (with Properties), part-studio-ui 1033 ok on vibex8
-  (synced before vf465/ed465/Properties). IN FLIGHT: vibex9 rb.sh run (task log ~/psui-scratch-wip.log): app-core +
-  full part-studio-ui lib on the WIP. When green: split into "psui: …" commits (or one), read diff --stat vs
-  origin/main, land.sh from worktree psui.
-- Parked patches (apply after the WIP lands, one full part-studio-ui lib run, then land): ~/psui-scratch/tg166.patch
-  (TAG-FIRST-FIELD: feature_dialog filled_at_open; a reopened field toggled off in the graphics and refilled advances;
-  test a_reopened_tags_part_clicked_off_and_on_advances), tg219.patch (TAG-216-219: part kept through Frame lights
-  Extrude 1; draft_checkpoint sets tag_part_at_open off Form), ud365.patch (FOCUS-AND-KEYS ud365 s30: EditSession
-  sketch_reached, empty sketch state after the plane pick is undone). Untested, never built.
-- Replay next (vibex9, after the tests; r120.sh): `tools/tiers/rb.sh bash /home/ngyekta/tmp/psui/r120.sh b467@main
-  d157@main b459@main b463@main` (list-d157 = cp465, dr463-balloon, fl464, ed465, vf465 x2, hole452 x3, tm460 x2,
-  cd463-select-drag, tm446). Rank the B459/B460/B463 list below from it (Esc-held already has a feel test).
-- Live (REQUESTS 12-08 02:33): hole452 (5 rebuilt) + tm446 retakes and tm460-regen-spinner + 13 Properties takes land
-  with B469; replay pp467/hole452/tm446 after B469. ut460-vertex capture still open.
-- Open, not fixed: cp465-paste-other-sketch (Front vs Top; needs replay), dr463-balloon-second-pick (needs replay),
-  us201 (lead 12-08: handed to skasm, not in my stack), asm371-chip-x-repick s8 (transform -60 vs 0), DRW-VIEW-SCALE-ON-OK
-  (lead 12-08: vp136 drawing.selection after a View properties change not compared, live_defects in the 3 takes, in
-  the WIP), ms463 (core's row), cd458/cd463 (skasm's row).
-- qa rows: DEPTH-0157-PSUI (tm446 retake, tm460 x2 + vf465 x2 + ed465 + fl464 fixed in WIP), DEPTH-0157-HOLE (seeds +
-  retakes), TAG-FIRST-FIELD / TAG-216-219 / FOCUS ud365 (patches), older: DEPTH-2021-PSUI, CFG-PIN-NOT-CONFIGURED-TWICE,
-  DERIVED-EDIT-SOURCE-FIELD.
+- QUEUED 06e69c43: B467/B460/B465 WIP (DEPTH-0252-OUTPUT, DEPTH-0157-PSUI; part-studio-ui 1035 + app-core 125 green).
+  Landed: cab1cc8a (ut460-face), d0f0b694 (data-loss P0). After that: rm vibex9 ~/agents/psui-mcp/target + worktree
+  psui-mcp. A failure = fix forward from worktree psui.
+- Batch 2 (uncommitted in worktree psui; backup ~/psui-scratch/batch2.patch): tg166/tg219/ud365 patches; cfg46 takes
+  live_defects (recorder reads shown from a highlighted row; pin-suppression from s24 = live lost click, lead 12-08);
+  run.py live_defects keys index lists; sec456 base disc / arrow from the stem (section_manip); cp465 edge-on plane ->
+  list row (ui_script visible_plane_point); der46 Select Part Studio panel read as the dialog; gd457 empty box keeps the
+  field (mod.rs before_box); ap467 row click returns the keyboard to Faces or features; hole452-chain-metric remembered
+  on B469's retake; configured sketch visibility (lead 12-08: mine): model-core interaction::auto_hidden_sketches shared
+  with ops sync_sketch_visibility, Configuration::suppressed, regen apply_configured_sketch_visibility ->
+  display.configured_sketch_hidden, list rows via feature_hidden; query_datums takes `configuration`; e2e
+  a_used_sketch_shows_where_a_configuration_suppresses_its_extrude. IN FLIGHT on vibex8 (~/psui-scratch-b2.log): ops
+  coverage UPDATE_DOCS=1 (scp docs/AGENT_API.md back from vibex8 ~/agents/psui/src), the e2e, ops studio::, full
+  part-studio-ui lib. Green -> commit, land.sh.
+- Replays (r120.sh, vibex8 copy; lists ~/tmp/psui/list-*.txt there): q157 (cfg46, der46, sec456 x2, gd457, dr463,
+  cp465), q469 (22 vd/vt/cf469 + hole452 x6 + 9 Properties + tm460-regen-spinner; files in ~/tmp/psui/uip469, now on
+  main: use @main). Last b467: 20/30 (pp467 used pre-B469 live records; ap467 x5 focus = fixed in batch 2).
+- dr463-balloon-second-pick s20: annotation text live "1" / ours "----" (skasm's Callout; check after a rebuild).
+- Open: asm371-chip-x-repick s8, ut460-vertex (live capture), DEPTH-0157-BOOLEAN-KEEP (seeded in WIP), us201 (skasm).
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
 
