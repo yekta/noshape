@@ -792,7 +792,8 @@ impl<'a> SheetPick<'a> {
                     let t = t.clamp(0.0, 1.0);
                     [a[0] + d[0] * t, a[1] + d[1] * t]
                 }
-                EdgeGeom::Circle { center, radius, .. } if len(sub(vp, center)) > 1e-12 => {
+                // Face-on only: a circle seen edge-on (a line in the view) gives the click itself (live dr463-balloon-second-pick s17).
+                EdgeGeom::Circle { center, radius, face_on: true, .. } if len(sub(vp, center)) > 1e-12 => {
                     let k = radius / len(sub(vp, center));
                     [center[0] + (vp[0] - center[0]) * k, center[1] + (vp[1] - center[1]) * k]
                 }

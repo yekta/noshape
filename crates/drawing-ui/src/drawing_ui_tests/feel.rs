@@ -3109,7 +3109,8 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
 }
 
 /// Live dr463-balloon-second-pick s17-s22: with the BOM table placed, a callout on the pin's edge in the pin-block
-/// assembly's Front view shows the pin's item ("2"), not "----".
+/// assembly's Front view shows the pin's item ("2"), not "----": the click on the pin's top circle, seen edge-on, is
+/// the leader's point (not a point a radius away, off the pin).
 #[gpui::test]
 fn a_callout_on_the_pins_edge_shows_its_item(cx: &mut TestAppContext) {
     use noshape_model::drawing::AnnotationKind;
@@ -3134,6 +3135,9 @@ fn a_callout_on_the_pins_edge_shows_its_item(cx: &mut TestAppContext) {
     let mut shown = Vec::new();
     for (edge, to) in [([20.0, -20.0, 10.0], [40.0, -20.0, 30.0]), ([0.0, -5.0, 25.0], [-35.0, -5.0, 40.0])] {
         let (e, t) = (at(cx, edge), at(cx, to));
+        // The pointer rests on the edge first: the pin's top circle, edge-on in Front, is the lit edge (s16 hover).
+        let lit = lit_at(cx, window, &editor, e);
+        assert!(lit.is_some(), "an edge lights at {edge:?}");
         click_at(cx, window, &editor, e, Modifiers::default());
         let anchor = cx.update(|cx| format!("{:?}", editor.read(cx).tool));
         click_at(cx, window, &editor, t, Modifiers::default());
