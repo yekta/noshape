@@ -1,38 +1,44 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 09:51 UTC). LANDED c5783b6d8c (Fillet 3 run-on contact on meshes first; release A/B in its body).
- QUEUED 8482ef20 (core-pl): oc125-p1-loop-round-out (Round gap fill as Linear down a rounded loop) + tg216-form-mc
-   (Form Tag row unlit once its origin MC is picked); vibex8 tests ok. QUEUED 8b95c251 (core-mac, stacks 8482ef20):
-   oc125-p1-arc-flip: a round's arc alone picks its face by its loop neighbours (against_its_loop: OCCT runs the fillet
-   arc against the top face's loop), planar side test uses the offset's middle sample (not chord), open-curve ends take
-   a 2nd-order tangent (11.19 -> 10.9951 live). T1 features_c::offset_curve_of_a_round_arc_runs_down_the_round_or_
-   flipped_across_the_top; offset set 48 ok on the Mac. If either fails: fix forward in its worktree, land.sh again.
- WIP in core-mac (uncommitted on 8b95c251; copy core-scratch/fv51-wip.patch): fv51-partial-offset s30 (Start offset 50
-   past a 40 mm edge: live reds only Start offset; ours also reds Entities via blend_blame's rerun-alone). Fix:
-   part_studio/mod.rs blend_blame skips errors whose faulty names a field other than "entities". psui test
-   feedback_feel_tests::a_partial_fillets_offset_past_the_end_reds_only_its_field. Model side verified (faulty
-   [startPartialOffset], no error_refs). The Mac psui run (--lib fillet) hit the 30-min task cap at 09:2x: rerun it
-   (vibex8 if the Mac slot is busy), then commit + land.sh.
- LOCAL REPLAY done (green 08:10, 64 scenarios): 58 match. Failing: oc125-p1-loop-round-out, tg216-form-mc (fixed in
-   8482ef20), oc125-p1-arc-flip (8b95c251), fv51-partial-offset (WIP above), ec116-reedit-swap s22 (titleState error;
-   failed at s14 in older qa runs, TICKETS 639 psui scroll row: not yet looked at), fl221-two-edges-drag s20 (below).
-   Out: core-scratch/uip/out, log rp1208.log.
- fl221-two-edges-drag s20 (ours adds the top face, live nothing): asked live (REQUESTS.md "core 12-08 08:01"); act on
-   the answer.
- MODIFY-FILLET-SPLINE-RADIUS: waiting on qa's replay of mf109-sp-spline-r1.
- B470 (live, due ~10:30): its regeneration and reference rows come FIRST.
- QA df55253ef2 (aa55 rerun on c5783b6d: 8/11; lead: after B470, before the Fillet 3 profile): ms463-...-part-gone s36
-   item reads "Part" (live "Part of Extrude 1"); ut460-vertex s33 items 1/2; mf109-sp-spline-r1 s7-s18 the click takes
-   "Face of Fillet 2" and radius fills 2 mm but the title stays "error" (live "ok").
- FILLET 3 SPEED (lead 12-08: biggest speed item): live 98-103 ms (live.jsonl fresh-copy median, regenTimes); ours
-   release 5.9-6.1 s vibex8 (load 12-15), 1.33 s Mac. Next after QA rows: Mac `sample` release profile + vibex8 perf
-   (explain the 4.5x host gap), then a 5-line plan to the lead.
- fv51 psui tests RUNNING on vibex8 (core-mac, --lib fillet) at 10:0x: rerun if lost, then commit + land.sh.
- FILLET 3 (impeller: vibex8 release ~6.1 s, live 100). Tried 09:00: touches = k::touching only (drop the vertex
-   pre-check): no gain (imp F3 6135 vs 6160 ms; knife Fillet 2 362 -> 441 ms worse), dropped (core-scratch/fil/
-   touch-only-noGain.patch). Costs left: tight boxes (~256 ms Mac), op_split (211-330 ms). Probe core-scratch/fil/f3t.sh;
-   A/B core-scratch/fil/ab2.sh a|b (impeller F3 + knife Fillets 2/3/5/8; knife saved at vibex8
-   ~/agents/core-keep/hk/c2-hunting-knife.noshape; release CLIs ~/tmp/core/f3-a/-b, deleted after; core-pl release
-   target removed).
+ RESUME HERE (12-08 11:0x UTC). LANDED 8482ef20 + 8b95c251 (oc125 loop/arc, tg216). QUEUED 57acdcea (core-mac,
+   b07edbd2b6): fv51-partial-offset (blend_blame skips errors naming another field); vibex8 psui --lib fillet 21 ok.
+ B470 (live): not in behaviours/main at 10:34; its rows come FIRST when they land.
+ WIP core-spf (uncommitted, on origin/main c7e5db67; NOT yet tested, all T1s written):
+   a. ms463-...-part-gone s36: psui mod.rs labeler: a Body ref gone from the model whose feature exists reads "Part of
+      <feature>". Test dialogs_feel_tests::a_part_gone_from_the_model_reads_its_feature.
+   b. ut460-vertex s33: behaviors.rs part_for_field: a part's vertex gives no part (only a wire body's); vertex stays in
+      pick_kinds so it still blocks the edges under it (live hover [] at the corner; edges do give parts, lp226).
+      Test dialogs_feel_tests::a_parts_vertex_gives_no_part_in_a_parts_field. Run the whole psui lib (pick change).
+   c. FEATURE-PATTERN-BOSS-NOREAPPLY (qa 12-08): pattern.rs manifold_kept reds instanceFunction only with Reapply
+      (live -no-reapply s10 no field red); feature_pattern's geometric path fails "Could not pattern selected
+      features." when a copy's transform is identity (360 deg, Equal spacing off: live circular...-reapply-ok s10
+      error). Tests kernel_robustness feature_pattern_of_a_boss_touching_it_along_a_line_fails_as_live (faulty),
+      circular_feature_pattern_of_a_boss_overlapping_it_as_live (360 case).
+   d. mf109 MODIFY-FILLET-SPLINE-RADIUS: T1 features_a::modify_fillet_keeps_a_spline_edges_round FAILS as live's bug:
+      "Could not modify selected fillets." (the R2 round on a fit-spline edge is a B-spline face: as_asked only knows
+      cylinder/sphere/torus). PROBE eprintlns in detail_a.rs modify_fillet (REMOVE before commit); probe run
+      bqmolxout on vibex8 tells which path fails (tangent count / delete_faces / no edges). Live then also takes
+      radius 1 mm at s14-18 (check those titles): fix the real path, not only as_asked.
+   Untracked tests/ui-parity/zz-core-{circle,line,add}.json in core-spf: probes, never commit (delete by name).
+   Then: rb.sh vibex8 model tests (features_a::modify_fillet, kernel_robustness::feature_pattern, ::circular_feature)
+   + psui lib, touch -c, land.sh from core-spf.
+ ec116-reedit-swap s22: on re-edit of a committed Edit curve, NO graphics click picks anything (line or circle, with
+   or without the x first); a fresh Edit curve picks the same circle fine (zz-core-circle). std editCurve.fs deletes
+   no source. Next: psui test re-editing editCurve and clicking a sketch curve (likely psui's area; ask lead).
+ fl221-two-edges-drag s20: waiting on live (REQUESTS "core 12-08 08:01").
+ FILLET 3 SPEED (lead: biggest speed item; live 98-103 ms). Profile 12-08 10:4x:
+   vibex8 release (qa-bisect's 04:20 CLI copied to ~/tmp/core/f3-prof; batch ab.batch = open impeller + rollback after
+   Fillet 3): Fillet 3 3.8-4.2 s of a 6.4 s run. NOSHAPE_KERNEL_PROFILE (vibex8 ~/tmp/core/kp.err line 728) vs the Mac
+   survey (ymini2 ~/noshape-host/tmp/bool-perfeat/survey/c2-impeller-loft.prof line 939, 1238 ms): SAME call counts
+   (min_distance 133, bounding_box 192, op_boolean 3, op_split 12, face_project_point_near 4080, classify_point 98),
+   each ~3x slower on vibex8 => the host gap is CPU (x86-64 baseline build, VM, load 6-15), not a code path.
+   Mac ms: min_distance 373, bounding_box 256 (box.tighten 79), op_boolean 233 (boolean.rust.brep 193), op_split 211,
+   face_project_point_near 75, classify_point 70, reface_on 50, line_crossings 48.
+   perf record on vibex8 (f3.perf, dwarf) did NOT unwind (children == self): flat leaves only, top OCCT BSplCLib::Bohm
+   6.5 %, Extrema_GenExtPS::BuildGrid 3.9 % (min_distance / project), Extrema_GenExtSS 2.1 %, FS lexer 1.4 %.
+   Next: who makes the 133 min_distance / 192 bounding_box calls (grep blend code: 54 call sites in features/*;
+   detail.rs fillet) -> count per caller with a counter probe, then the 5-line plan to the lead (likely: cache tight
+   boxes per face for the feature, replace min_distance pair checks by box/mesh pre-tests, fewer op_split).
+   Mac `sample` needs a release CLI on the Mac (none there now; core-mac worktree, rb.sh ymini2 build --release).
  HOSTS: vibex8 for builds (vibex9 loaded); Mac slot for crate tests (psui lib is slow there).
  #29 (parked): third-face bound = current code; ACUT=tool+NOCUT 47 faces with only A's 0.9267 run-on cap; B wedge
    past the ball (BEND -0.1/-0.2) exposes B's cap (53/55); RUN 0+BEND 0 split fails.
