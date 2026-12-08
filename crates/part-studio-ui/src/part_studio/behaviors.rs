@@ -5705,11 +5705,11 @@ pub(super) fn select_other_fits(r: &Reference, filter: QueryFilter) -> bool {
 
 /// What a box puts in the active dialog field: what the field accepts, and only edges when it takes edges (live
 /// 10-27, part-studio.md 3.7: a box around a block in Fillet's Entities to fillet, which takes faces too, gives the
-/// 12 edges and no face; Shell's and Extrude's face fields get the 6 faces).
+/// 12 edges and no face; Shell's and Extrude's face fields get the 6 faces), none of the faces it crosses when it
+/// meets no edge (live fl221-two-edges-drag s20: a crossing box beside two picked edges adds nothing).
 pub(super) fn box_field_picks(targets: &[PickTarget], filter: QueryFilter) -> Vec<&Reference> {
-    let fits: Vec<&PickTarget> = targets.iter().filter(|t| kind_matches(t.kind, &t.reference, filter)).collect();
-    let edges = fits.iter().any(|t| t.kind == PickKind::Edge);
-    fits.into_iter().filter(|t| !(edges && t.kind == PickKind::Face)).map(|t| &t.reference).collect()
+    let edges = filter.intersects(QueryFilter::EDGE);
+    targets.iter().filter(|t| kind_matches(t.kind, &t.reference, filter) && !(edges && t.kind == PickKind::Face)).map(|t| &t.reference).collect()
 }
 
 /// The roll items of a feature row's menu, (Roll to here, Roll to end), for
@@ -5957,6 +5957,7 @@ mod box_take_tests {
         assert!(fillet.intersects(QueryFilter::ANY_FACE), "Fillet takes faces too");
         assert_eq!(box_field_picks(&targets, fillet), vec![&targets[1].reference, &targets[3].reference]);
         assert_eq!(box_field_picks(&targets, QueryFilter::ANY_FACE), vec![&targets[0].reference, &targets[2].reference]);
+        assert!(box_field_picks(&[targets[0].clone(), targets[2].clone()], fillet).is_empty(), "faces alone: none into Fillet");
     }
 
     /// Live BOX-FILLET-FACES: Extrude's "Faces and sketch regions" takes the planar faces of a preselected tube,
