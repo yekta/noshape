@@ -2,39 +2,31 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 11:43 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 13:05 UTC.
 
-## RESUME HERE (12-08 11:43 UTC, before a compaction)
-- RUNNING UNITS (re-arm waiters: `while systemctl is-active -q <unit>; do sleep 60; done` in the background):
-  bool-gate-p41 (0041 gate, out /root/bool-scratch/gate-p41.out, built 10:43, tests running) -> bool-gate-1984
-  (waits for p41, then /root/bool-scratch/gate-1984.sh GATE_REF=a3322c9cff, out gate-1984.out) -> bool-gate-195
-  (waits for both, gate-195.sh GATE_REF=3c758699e6, out gate-195.out); bool-s117e-mac (seed 117 corner probe, out
-  /root/bool-scratch/s117e-mac.out; Mac logs ~/noshape-host/bool-keep/s117/log-{1,0}.txt).
-- 0041 NEXT: when the gate ends, send the lead verdict + changed check verdicts (invalid -> valid lines) + the staged
-  lib paths/sha256s; land.sh from bool-p41 (a326074ce6) only when the lead says the libs are installed. LIBS STAGED:
-    vibex8 ~/tmp/bool/p41/libTKTopAlgo.a sha256 671034199049b63fffabce11201b03db9d07150f4339f8368dc1e44d0e75b5c2
-    vibex9 ~/tmp/bool/p41/libTKTopAlgo.a sha256 629126f36c522b0092f11207ade2ac77d1ca1e5d84d80472793c01be17c0bf89
-    Mac ~/noshape-host/bool-keep/p41/libTKTopAlgo.a sha256 520520518470a18842cceb3f241953892e146a0b15021929a175a7d7f4f5a77e
-  (host ~/tmp pruned after 6-12 h: re-copy lib/libTKTopAlgo.a from ~/agents/bool-keep/occt0041 on vibex8/vibex9,
-  noshape-host/bool-keep/occt0041 on the Mac). Gate script copy: bool-p41/tools/bool/gate-p41.sh (UNTRACKED).
-- 1984 NEXT: gate verdict -> land.sh from bool-1984 (NOSHAPE_LAND_QUEUE_HOST=vibe2).
-- SEED 195 FIXED, COMMITTED 3c758699e6 in worktree bool-195 (shell.cpp by_slabs: fuse + common + unify in a loop;
-  when the unified wall fails the check on our Boolean's pieces, again with QuickWhich::Occt). Cause: the slab
-  fuse keeps the 31.4 mm2 coincident piece on the -X cylinder (our tree rule, later argument), OCCT on the +X one
-  (filler's); unify's TransformPCurves (OCCT USD, X_Reverse) then makes the edges along the +X surface's u=0 seams
-  IN PLACE, the merge fails, face 79 becomes its band's complement (-1668.7 mm2), heal -> 33 faces. Offline repro:
-  vibex8 ~/agents/bool-keep/usd (usd, f79 harnesses; common-0/1.brep = OCCT/ours dumps). Mac: e2e test ok (failed
-  before), kernel 674 ok, model shell 7 ok. NEXT: gate verdict -> land.sh from bool-195. bool-mt now detached at
-  3c758699e6 + TMP117 probes (old TMP diff /root/bool-scratch/mt-probe-195.diff).
-- SEED 117 (in progress): Shell of 2 faces 0.099 in: ours 4153.3 mm3 / 61 faces vs OCCT 4168.5 / 41. Same input part.
-  Slab tools: ours 36, OCCT 40 (union 4.18368 vs 4.19884e-6 m3); OCCT has 4 tools of 6.7176 mm3 ours lacks; edge
-  tools identical; "a corner on the offsets": OCCT 6 failed, ours 2 -> suspect corner tools (exact =
-  within_offsets(...) runs our Boolean). s117e probe prints poly/exact volume per corner (TMP117C) + tool lists
-  (TMP117T). Then decide which is right (independent check) and fix with a test.
+## RESUME HERE (12-08 13:05 UTC)
+- RUNNING UNITS (re-arm waiters: `while systemctl is-active -q <unit>; do sleep 60; done` in the background), chained
+  on vibex8, one gate at a time: bool-gate-1984 (GATE_REF=a3322c9cff, out /root/bool-scratch/gate-1984.out, built
+  12:40) -> bool-gate-195 (gate-195.sh GATE_REF=3c758699e6, out gate-195.out) -> bool-gate-117 (gate-117.sh
+  GATE_REF=4cdcd682f1, out gate-117.out). Each: clean (rc 3 = knurls only) -> land.sh from bool-<seed>.
+- 0041 QUEUED e56a1d1e (12:2x; rebased over 2276's test, both tests kept). Gate: replay 4886 +0 -0, differing 85,
+  suites = main, no check verdict changed. Lead installed the libs (backups *.pre0041) on vibex8, vibe2, /root/occt,
+  vibex9, Mac ~/noshape-host/occt. Remove worktree bool-p41 once landed.
+- SEED 195 FIXED 3c758699e6 (bool-195; shell.cpp by_slabs reruns fuse + common + unify with OCCT's Boolean when the
+  unified wall fails the check on ours: OCCT USD TransformPCurves made seams in place). Mac tests ok.
+- SEED 117 FIXED 4cdcd682f1 (bool-117): the corner tools read each edge's convexity off the other face's area
+  centroid (a cylinder's anywhere -> face-order dependent; ours skipped 4 corners); now into_face() at the vertex.
+  e2e shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans: fails on main (61 vs 41 faces),
+  passes; kernel 674 ok, model shell ok (Mac). bool-mt detached at 4cdcd682f1 (TMP117 probes saved
+  /root/bool-scratch/mt-probe-117.diff).
+- TRIAL 0..300 REST (Mac trial-{ours,occt}.jsonl, copy ~/tmp/bool): fillet 18/79, chamfer 30, picks 196 = FACE ORDER
+  only (same geometry/picks; OCCT's fillet ends a two-edge corner by face order: seed 18 standalone 2480 vs 2506 mm3,
+  harness vibex8 ~/agents/bool-keep/usd/fil <brep> <r> <edges>; dumps ~/tmp/bool/s18). Live asked (REQUESTS bool
+  12-08 13:00). DECISION ASKED (lead): (b') fillet/chamfer + pick tie-break sort input by a geometric key, or (a) wait
+  for live. 215 (ours Ok, OCCT Error) fine; 15 = 3e-6 relative noise on 1.6e6 mm3 parts.
+- NEXT after the gates: full generator sweep on vibex8; then the rerun classes below.
 - RULES: never kill computed pids; no glob rm in shared dirs; Mac writes only in ~/noshape-host; scripts run via
-  rb.sh on the Mac live on the Mac (noshape-host/bool-keep); bool-mt = the one Mac tree (NOW detached 86d4edb1cf + TMP
-  probe edits in bool_replay.rs + TMP seed-195 test at the end of ops e2e.rs: never commit; its earlier TMP diffs in
-  /root/bool-scratch/mt-probe-1984.diff). Mac runs: systemd-run unit -> `NOSHAPE_RB_HOST=ymini2
+  rb.sh on the Mac live on the Mac (noshape-host/bool-keep); bool-mt = the one Mac tree (TMP probes never committed; saved diffs /root/bool-scratch/mt-probe-*.diff). Mac runs: systemd-run unit -> `NOSHAPE_RB_HOST=ymini2
   /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/bool-keep/<script>` from bool-mt.
 - GENERATOR: 5d6a4b2346 + 2214002072 had NOT landed; rebased onto main and QUEUED 86d4edb1 (11:0x, bool-sweep; its
   TMP replay diff saved /root/bool-scratch/sweep-tmp-replay.diff). Mac trial seeds 0..300 (new generator): 8 differ
