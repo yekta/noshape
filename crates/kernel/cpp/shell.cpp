@@ -10441,6 +10441,20 @@ TopoDS_Shape under_offset(const TopoDS_Face& f, double d, double m, SourceMap& s
 // Filler `wide` (swept on past where the faces' offsets meet) within the offsets of `faces` run
 // on (the tangent planes' mitre runs off a curved face's offset: weld-fillet part 3's R20 round across its
 // 45-degree faces left wall out and its facets in the cavity); its faces keep their sources. Null where that fails.
+// The direction from `e` (oriented as its face's boundary runs) into the face at `v`: the face's outward normal `n`
+// crossed with the edge's tangent, the face on the boundary's left.
+gp_Vec into_face(const TopoDS_Edge& e, const TopoDS_Vertex& v, const gp_Vec& n)
+{
+  BRepAdaptor_Curve c(e);
+  gp_Pnt            p;
+  gp_Vec            t;
+  c.D1(BRep_Tool::Parameter(v, e), p, t);
+  if (e.Orientation() == TopAbs_REVERSED)
+    t.Reverse();
+  const gp_Vec in = n.Crossed(t);
+  return in.Magnitude() < 1e-12 ? in : in.Normalized();
+}
+
 TopoDS_Shape within_offsets(const TopoDS_Shape& wide, const std::vector<TopoDS_Face>& faces, double d, double m, SourceMap& sources)
 {
   TopoDS_Shape r = wide;
@@ -11072,12 +11086,14 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       if (BRep_Tool::Degenerated(e) || seen_edges.Contains(e))
         continue;
       seen_edges.Add(e);
-      int a = -1, b = -1;
+      int         a = -1, b = -1;
+      TopoDS_Edge eb;
       for (int k = 0; k < (int)fs.size(); ++k)
         for (TopExp_Explorer x(fs[k], TopAbs_EDGE); x.More(); x.Next())
           if (x.Current().IsSame(e))
           {
             (a < 0 ? a : b) = k;
+            eb = TopoDS::Edge(x.Current());
             break;
           }
       if (a < 0 || b < 0 || a == b)
@@ -11085,10 +11101,10 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         all_gaps = false;
         break;
       }
-      // Convex pair when face b's area centroid lies behind face a's plane.
-      GProp_GProps g;
-      BRepGProp::SurfaceProperties(fs[b], g);
-      const double behind = gp_Vec(V, g.CentreOfMass()).Dot(n[a]);
+      // Convex pair when face b turns away behind face a's tangent plane at the vertex. Not b's area centroid: a
+      // cylinder's lies anywhere, the answer hanging on which face comes first (sweep seed 117: a cut disc's corners
+      // left out on our Boolean's part only).
+      const double behind = into_face(eb, vx, n[b]).Dot(n[a]);
       all_gaps = d > 0 ? behind < -1e-9 : behind > 1e-9;
       pairs.push_back({a, b});
     }

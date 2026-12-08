@@ -13747,6 +13747,61 @@ fn render_image_draws_face_and_feature_appearances() {
     assert!(dark.iter().all(|&c| c < 70), "the assembly draws the part's face appearance: {dark:?}");
 }
 
+/// Sweep seed 117: a disc with a boss below it, a hole across, a block through both, shelled open at the block's end
+/// and the disc's rim: the corners where the boss meets the block's sides at the disc get their wall on both Boolean
+/// paths (ours left them out, 4153.3 mm³ and 61 faces: their convexity was read off the boss's area centroid, whose
+/// side hung on face order).
+#[test]
+fn shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans() {
+    let face = |ctx: &mut Ctx, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": "faces", "surface": "plane", "near": near, "limit": 1 }))["faces"][0]["id"].as_str().unwrap().to_string();
+    let sketch = |ctx: &mut Ctx, plane: &str| call(ctx, "sketch_create", json!({ "plane": plane }))["sketch"].as_str().unwrap().to_string();
+    let first_region = |ctx: &mut Ctx, sk: &str, at: [f64; 2]| -> String {
+        let regions = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().clone();
+        let holds = |g: &&Value| (0..2).all(|i| num(&g["bounds"]["min"][i]) <= at[i] && at[i] <= num(&g["bounds"]["max"][i]));
+        let g = regions.iter().filter(holds).min_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap();
+        g["id"].as_str().unwrap().to_string()
+    };
+    let mut got = vec![];
+    for rust in [false, true] {
+        noshape_kernel::set_rust_boolean(Some(rust));
+        let mut ctx = Ctx::new();
+        let path = scratch(&format!("shell-boss-{rust}.noshape"));
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = sketch(&mut ctx, "plane:top");
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0.0, 0.0], [14.35, 0.0]] }));
+        let region = first_region(&mut ctx, &sk, [0.0, 0.0]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "9.7 mm" } }));
+        let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+        let f = face(&mut ctx, [3.733, -2.544, 3.309]);
+        let sk = sketch(&mut ctx, &f);
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0.0, 0.0], [7.89, 0.0]] }));
+        let region = first_region(&mut ctx, &sk, [0.0, 0.0]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "ADD", "depth": "11.8 mm", "booleanScope": [part] } }));
+        call(&mut ctx, "feature_add", json!({ "type": "cPlane", "params": { "entities": ["plane:right"], "cplaneType": "OFFSET", "offset": "2/8 in" } }));
+        let sk = sketch(&mut ctx, "Plane 1");
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[-6.09, 3.66], [-4.55, 3.66]] }));
+        let region = first_region(&mut ctx, &sk, [-6.09, 3.66]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "REMOVE", "depth": "24 mm", "defaultScope": true } }));
+        let f = face(&mut ctx, [7.440, 13.128, 4.927]);
+        let sk = sketch(&mut ctx, &f);
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-8.79, -5.5], [8.79, 5.5]] }));
+        let region = first_region(&mut ctx, &sk, [0.0, 0.0]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "ADD", "depth": "26 mm", "oppositeDirection": true, "booleanScope": [part] } }));
+        let pick = |ctx: &mut Ctx, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": "faces", "part": part, "near": near, "limit": 1 }))["faces"][0]["id"].clone();
+        let open = [pick(&mut ctx, [-10.738, 11.049, 1.462]), pick(&mut ctx, [-18.280, 20.546, 11.728])];
+        let r = call(&mut ctx, "feature_add", json!({ "type": "shell", "params": { "thickness": "0.099 in", "entities": open } }));
+        noshape_kernel::set_rust_boolean(None);
+        assert_eq!(r["feature_status"]["status"], "Ok", "rust {rust}: {r}");
+        let shelled = call(&mut ctx, "query_parts", json!({ "check": true }))["parts"][0].clone();
+        assert_eq!(shelled["valid"], true, "rust {rust}: {shelled}");
+        got.push((num(&shelled["faces"]), num(&shelled["volume"])));
+    }
+    assert!((got[0].1 - 4168.47).abs() < 0.1, "volumes, OCCT then ours: {got:?}");
+    assert_eq!(got[0].0, 41.0, "faces, OCCT then ours: {got:?}");
+    assert_eq!(got[1].0, got[0].0, "faces, OCCT then ours: {got:?}");
+    assert!((got[0].1 - got[1].1).abs() < 1e-3, "volumes, OCCT then ours: {got:?}");
+}
+
 /// Bool sweep seed 2276: a block (right plane, 54.52 x 51.46 mm, 24 deep) cut through from an offset plane, a corner
 /// chamfered, then a Remove up to next from a sketch on its +y face turned outward: the tool only touches the part,
 /// so live's info "Selected tools and targets do not intersect." with the part as before, on both Boolean paths (the
