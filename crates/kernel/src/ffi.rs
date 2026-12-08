@@ -583,6 +583,8 @@ pub(crate) mod ffi {
         fn min_distance(a: &OcShape, b: &OcShape) -> Result<DistanceF>;
         fn part_distance(a: &OcShape, b: &OcShape) -> Result<DistanceF>;
         fn shapes_touch(a: &OcShape, b: &OcShape, tol: f64) -> Result<bool>;
+        fn touch_mesh(s: &OcShape, defl: f64) -> Result<UniquePtr<OcShape>>;
+        fn shapes_touch_meshed(meshed: &OcShape, defl: f64, b: &OcShape, tol: f64) -> Result<bool>;
         fn angle_between(a: &OcShape, b: &OcShape) -> Result<f64>;
         fn classify_point(solid: &OcShape, p: P3, tol: f64) -> Result<i8>;
         fn line_crossings(s: &OcShape, p: P3, dir: P3, len: f64) -> Result<Vec<f64>>;

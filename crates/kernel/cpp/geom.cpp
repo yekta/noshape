@@ -2371,7 +2371,8 @@ DistanceF part_distance(const OcShape& a, const OcShape& b)
 // Whether two shapes come within `tol` of each other, measured until the first pair that does: their pieces (faces,
 // free edges, free vertices) whose boxes meet; of two faces, only those whose coarse meshes (of copies) come within
 // the meshes' error. Parts far apart in most places then cost the meshing, not an exact distance per face pair.
-bool shapes_touch(const OcShape& a, const OcShape& b, double tol)
+// (`a_defl` > 0: `a`'s faces carry their meshes, of that deflection, from touch_mesh.)
+static bool touch(const OcShape& a, double a_defl, const OcShape& b, double tol)
 {
   require_non_null(a.shape, "first shape");
   require_non_null(b.shape, "second shape");
@@ -2386,7 +2387,8 @@ bool shapes_touch(const OcShape& a, const OcShape& b, double tol)
       for (; x.More(); x.Next())
       {
         Piece p{x.Current(), {}};
-        BRepBndLib::Add(p.s, p.box);
+        // (Not by a mesh of its own: a mesh's box is inside the face's by up to its deflection.)
+        BRepBndLib::Add(p.s, p.box, false);
         p.box.Enlarge(tol);
         v.push_back(p);
       }
@@ -2418,7 +2420,7 @@ bool shapes_touch(const OcShape& a, const OcShape& b, double tol)
   {
     // Copies (sharing the geometry) take the meshes; a face that doesn't mesh is measured against each it may touch.
     const double defl = std::max(1e-3 * std::sqrt(reach.SquareExtent()), 10 * tol);
-    auto meshed = [defl](const std::vector<Piece>& p, const std::vector<char>& used, TopoDS_Compound& with, std::vector<TopoDS_Shape>& without, std::vector<size_t>& without_at) {
+    auto meshed = [defl](const std::vector<Piece>& p, const std::vector<char>& used, bool own, TopoDS_Compound& with, std::vector<TopoDS_Shape>& without, std::vector<size_t>& without_at) {
       BRep_Builder bb;
       TopoDS_Compound c;
       bb.MakeCompound(c);
@@ -2429,11 +2431,16 @@ bool shapes_touch(const OcShape& a, const OcShape& b, double tol)
           bb.Add(c, p[i].s);
           at.push_back(i);
         }
-      BRepBuilderAPI_Copy copy(c, false);
-      BRepMesh_IncrementalMesh(copy.Shape(), defl, false, 0.5, true);
+      TopoDS_Shape m = c;
+      if (!own)
+      {
+        BRepBuilderAPI_Copy copy(c, false);
+        BRepMesh_IncrementalMesh(copy.Shape(), defl, false, 0.5, true);
+        m = copy.Shape();
+      }
       bb.MakeCompound(with);
       size_t k = 0;
-      for (TopoDS_Iterator x(copy.Shape()); x.More(); x.Next(), ++k)
+      for (TopoDS_Iterator x(m); x.More(); x.Next(), ++k)
       {
         TopLoc_Location loc;
         if (BRep_Tool::Triangulation(TopoDS::Face(x.Value()), loc).IsNull())
@@ -2448,9 +2455,9 @@ bool shapes_touch(const OcShape& a, const OcShape& b, double tol)
     TopoDS_Compound ma, mb;
     std::vector<TopoDS_Shape> ua, ub;
     std::vector<size_t> ua_at, ub_at;
-    meshed(pa, face_a, ma, ua, ua_at);
-    meshed(pb, face_b, mb, ub, ub_at);
-    BRepExtrema_ShapeProximity prox(ma, mb, tol + 10 * defl);
+    meshed(pa, face_a, a_defl > 0, ma, ua, ua_at);
+    meshed(pb, face_b, false, mb, ub, ub_at);
+    BRepExtrema_ShapeProximity prox(ma, mb, tol + 10 * std::max(defl, a_defl));
     prox.Perform(); // not "done" when no faces overlap
     for (NCollection_DataMap<int, TColStd_PackedMapOfInteger>::Iterator x(prox.OverlapSubShapes1()); x.More(); x.Next())
       for (TColStd_PackedMapOfInteger::Iterator y(x.Value()); y.More(); y.Next())
@@ -2476,6 +2483,26 @@ bool shapes_touch(const OcShape& a, const OcShape& b, double tol)
       found = true;
   });
   return found;
+}
+
+bool shapes_touch(const OcShape& a, const OcShape& b, double tol)
+{
+  return touch(a, 0, b, tol);
+}
+
+std::unique_ptr<OcShape> touch_mesh(const OcShape& s, double defl)
+{
+  require_non_null(s.shape, "shape");
+  BRepBuilderAPI_Copy copy(s.shape, false);
+  BRepMesh_IncrementalMesh(copy.Shape(), defl, false, 0.5, true);
+  return wrap(copy.Shape());
+}
+
+bool shapes_touch_meshed(const OcShape& meshed, double defl, const OcShape& b, double tol)
+{
+  if (!(defl > 0))
+    fail_invalid("a touch mesh's deflection must be positive");
+  return touch(meshed, defl, b, tol);
 }
 
 // Direction of a planar face normal or linear edge.

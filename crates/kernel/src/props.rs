@@ -136,6 +136,17 @@ pub fn touching(a: &Shape, b: &Shape, tol: f64) -> Result<bool> {
     ck(ffi::shapes_touch(a.raw(), b.raw(), tol))
 }
 
+/// A copy of `s` (sharing its geometry) whose faces carry meshes of `deflection`, for [`touching_meshed`] against many
+/// shapes without meshing `s` again each time.
+pub fn touch_mesh(s: &Shape, deflection: f64) -> Result<Shape> {
+    Shape::from_res(ffi::touch_mesh(s.raw(), deflection))
+}
+
+/// [`touching`] of `meshed` (from [`touch_mesh`] with `deflection`) and `b`.
+pub fn touching_meshed(meshed: &Shape, deflection: f64, b: &Shape, tol: f64) -> Result<bool> {
+    ck(ffi::shapes_touch_meshed(meshed.raw(), deflection, b.raw(), tol))
+}
+
 /// Angle (radians, 0..π) between planar faces (normals) and/or linear edges
 /// (directions). For a plane and a line, the angle between line and plane.
 pub fn angle_between(a: &Shape, b: &Shape) -> Result<f64> {

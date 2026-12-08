@@ -378,7 +378,8 @@ fn part_distance_as_brepextrema() {
 }
 
 /// Contact of two parts (Boolean's "touching" check): face to face, along an edge, at a corner, a cylinder lying on a
-/// face and a ball resting on it (contacts inside both faces), and each moved 1 µm away.
+/// face and a ball resting on it (contacts inside both faces), and each moved 1 µm away; the same with either part's
+/// mesh made once beforehand (its curved faces' meshes inside them by up to their deflection).
 #[test]
 fn touching_parts_at_faces_edges_points_and_inside_faces() {
     let mm = 1e-3;
@@ -398,7 +399,12 @@ fn touching_parts_at_faces_edges_points_and_inside_faces() {
         assert!(touching(&a, &near, 1e-9).unwrap(), "{what}");
         assert!(touching(&near, &a, 1e-9).unwrap(), "{what}, the other way");
         assert!(!touching(&a, &apart, 1e-9).unwrap(), "{what} 1 µm away");
+        let d = 0.05 * mm;
+        let (ma, mn, mp) = (touch_mesh(&a, d).unwrap(), touch_mesh(&near, d).unwrap(), touch_mesh(&apart, d).unwrap());
+        assert!(touching_meshed(&ma, d, &near, 1e-9).unwrap() && touching_meshed(&mn, d, &a, 1e-9).unwrap(), "{what}, meshed");
+        assert!(!touching_meshed(&ma, d, &apart, 1e-9).unwrap() && !touching_meshed(&mp, d, &a, 1e-9).unwrap(), "{what} 1 µm away, meshed");
     }
+    assert!(touching_meshed(&a, 0.0, &a, 1e-9).is_err(), "a mesh without a deflection");
 }
 
 #[test]

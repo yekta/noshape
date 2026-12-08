@@ -725,8 +725,8 @@ fn trimmed_run_on(shape: &Shape, supports: [usize; 2], (tool, names): (Shape, Ve
         .par_iter()
         .enumerate()
         .map(|(i, f)| !supports.contains(&i) && near_box(f) && k::with_kernel_legacy(legacy.clone(), || {
-            let b = f.bounding_box(false).ok();
-            run_on.iter().any(|p| touches(f, b, p, tol))
+            let (b, mesh) = (f.bounding_box(false).ok(), FaceMesh::new());
+            run_on.iter().any(|p| touches(f, b, &mesh, p, tol))
         }))
         .collect();
     for (i, f) in body_faces.iter().enumerate() {
@@ -826,11 +826,26 @@ fn sheet_blend(ev: &EvalCtx, sheet: &NamedShape, tools: Vec<NamedShape>, rounded
 /// Whether the run-on piece `p` touches face `f` (within `tol`): a vertex of it first (its distance to the grind face
 /// took 6 ms of c2-hunting-knife's Fillet 2), only those within `f`'s box `b` (116 vertex distances, 9 ms each, of
 /// c2-impeller-loft's Fillet 3), then the faces' meshes before an exact distance (the blade face's distance to a
-/// run-on took 140-200 ms of it).
-fn touches(f: &Shape, b: Option<k::BoundingBox>, p: &Shape, tol: f64) -> bool {
+/// run-on took 140-200 ms of it), `f`'s mesh made once in `mesh` for all the run-ons it's tried against (its blade
+/// faces' took 10-18 ms each time).
+fn touches(f: &Shape, b: Option<k::BoundingBox>, mesh: &FaceMesh, p: &Shape, tol: f64) -> bool {
     let in_box = |v: &Shape| b.is_none_or(|b| v.vertex_point().is_ok_and(|q| (b.min - DVec3::splat(tol)).cmple(q).all() && q.cmple(b.max + DVec3::splat(tol)).all()));
-    p.vertices().iter().any(|v| in_box(v) && k::distance(v, f).is_ok_and(|d| d.distance <= tol)) || k::touching(f, p, tol).unwrap_or(false)
+    if p.vertices().iter().any(|v| in_box(v) && k::distance(v, f).is_ok_and(|d| d.distance <= tol)) {
+        return true;
+    }
+    let meshed = mesh.get_or_init(|| {
+        let d = (1e-3 * b.or_else(|| f.bounding_box(false).ok()).map_or(0.0, |b| b.diagonal())).max(10.0 * tol);
+        k::touch_mesh(f, d).ok().map(|m| (m, d))
+    });
+    match meshed {
+        Some((m, d)) => k::touching_meshed(m, *d, p, tol),
+        None => k::touching(f, p, tol),
+    }
+    .unwrap_or(false)
 }
+
+/// A face's mesh for [`touches`] (a copy of the face carrying it, and its deflection), made when first needed.
+type FaceMesh = std::sync::OnceLock<Option<(Shape, f64)>>;
 
 /// A convex round's tool with its run-on pieces past its edge's free ends (each with the edge's end and the way out).
 struct RunOnTool {
@@ -864,6 +879,7 @@ fn closed_run_on(shape: &Shape, ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f
     let loose: Vec<Option<k::BoundingBox>> = body_faces.iter().map(|f| f.bounding_box(false).ok()).collect();
     let tight: Vec<std::cell::OnceCell<Option<k::BoundingBox>>> = body_faces.iter().map(|_| std::cell::OnceCell::new()).collect();
     let tight_of = |i: usize| *tight[i].get_or_init(|| body_faces[i].bounding_box(true).ok());
+    let meshes: Vec<FaceMesh> = body_faces.iter().map(|_| FaceMesh::new()).collect();
     // (A point inside a solid without its area integral where its box's middle is one: B-spline and offset faces made
     // c2-impeller-loft's Fillet 3's tools' and cells' centroids 0.6 of its 4 s.)
     let inner = |s: &Shape| -> FResult<DVec3> {
@@ -970,7 +986,7 @@ fn closed_run_on(shape: &Shape, ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f
             // c2-impeller-loft's Fillet 3 one after another.)
             let legacy = k::kernel_legacy();
             let touching: Vec<bool> = std::thread::scope(|sc| {
-                let hs: Vec<_> = met.iter().map(|&(_, i)| { let (f, b, l) = (&body_faces[i], tight_of(i), legacy.clone()); sc.spawn(move || k::with_kernel_legacy(l, || touches(f, b, run, tol))) }).collect();
+                let hs: Vec<_> = met.iter().map(|&(_, i)| { let (f, b, m, l) = (&body_faces[i], tight_of(i), &meshes[i], legacy.clone()); sc.spawn(move || k::with_kernel_legacy(l, || touches(f, b, m, run, tol))) }).collect();
                 hs.into_iter().map(|h| h.join().unwrap_or(false)).collect()
             });
             let mut met: Vec<(f64, usize)> = met.into_iter().zip(touching).filter_map(|(m, t)| t.then_some(m)).collect();
