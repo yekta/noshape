@@ -39,6 +39,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
   IndentInline action, caught by capture_action), var_cell / var_header marks, ✓ press applies typed text first ONLY for
   number fields (a typed Description closes, vd469), checkbox:Update all references, "(Configured)" tip, "Variable not
   found…" tip, empty-box guard. A failure = fix forward from worktree psui.
+- 09:3x (lead: take both now, no replay needed), UNCOMMITTED in worktree psui on top of batch 3; test run
+  ~/psui-scratch-t8.log (vibex8): a_planeless_sketch a_drag_across_a_face an_empty_box.
+  - tm460 s32: live's runner clicked the SKETCH toolbar's Extrude (130,58; ours sk-extrude). Fix in sketch.rs
+    action_btn: no dispatch while `disabled` (no plane yet); sk-extrude/sk-revolve got debug_selectors. Test
+    dialogs_feel_tests a_planeless_sketch_ignores_esc_and_its_extrude_button (also asserts live's Esc-does-nothing:
+    if that part fails, ours closes the planeless sketch on Esc -> fix too).
+  - DEPTH-0404-FILLET-FOCUS: test fields_feel_tests a_drag_across_a_face_keeps_the_fillet_field (GPU pointer, real
+    mouse press on the top face, 15 moves, release). If it fails, the cause is on the real-mouse path (press on a
+    picked face), not in before_box (its synthetic-BoxSelect test passes).
 - der46 s11 (parked, NOT in batch 3): test text in /root/psui-scratch/der46-preview-test.rs (put it back in
   dialogs_feel_tests). Fails: after the Select Part Studio pick, params.partStudio = the source, but the preview error is
   importing.rs's empty-partStudio "Select entities from another Part Studio." -> the preview regen never sees the pick
