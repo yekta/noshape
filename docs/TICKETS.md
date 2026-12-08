@@ -12,6 +12,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   directions, and Remove Up to next the same; Blind 14.097 / Through all 3307.96 mm³. Ours (both Boolean paths, same
   result): Ok, 2625.60 mm³: extrude.rs UP_TO_NEXT -> k::extrude_up_to(next_parts) keeps a partial tool where part of the
   profile never meets a part instead of refusing. Generator: `NOSHAPE_SWEEP_SEEDS=18` bool_sweep (crates/ops tests).
+  The sweep's case, the 186.25 mm² in-face region alone (live 12-08 17:30, live/bool/seed18-1208/region-1730/): live
+  refuses it in the default direction (+y, out of the part: EXTRUDE_UPTO_NEXT_NO_DIVISION) and gives 2625.5978 mm³,
+  4 faces, flipped. Ours gives Ok 2625.60 in the default direction: it must refuse there too.
 
 ## live 12-07 05:0x: drawings basics, batch 441 (04f9699244, tests/ui-parity/dr441-*, behaviours "Drawings basics (batch 441)"); owner skasm
 Live's behaviour as recorded; ours not yet replayed on these takes, so a row may already match: replay first, close those that do.
