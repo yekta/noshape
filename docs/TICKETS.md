@@ -41,6 +41,14 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-08 04:2x: depth run-0404 (qa-depq, live's gd457/fe459 Fillet retakes on green 151722fca; suites/uipdepq-1204/run-0404): 8/11 scenarios, 235/279 states
+
+TAKES-457/459-FILLET-REMEMBERED verified: fe459-click-again, -click-chain-off, -click-chain-on, -click-propagated-member, -hover-chain,
+fe460-repick-further, -repick-list-x, -repick-two-edges all match (Fillet opens at 5 mm in both). Duplicate TAKES-457/459 rows dropped.
+
+- [ ] P2 **DEPTH-0404-FILLET-FOCUS (psui)**: gd457-fillet-drag s11 and ma459-fillet-esc-held s11 focus live "field" / ours "none";
+  tm460-dialog-open s32 focus live "none" / ours "field".
+
 ## qa 12-08 03:4x: depth run-0252 (qa-depq, 62 takes on green 151722fca: batches 466-467; suites/uipdepq-1204/run-0252): 33/62 scenarios, 1906/2189 states
 
 Take, first differing step, live / ours.
@@ -93,8 +101,6 @@ Take, first differing step, live / ours.
 
 Take, first differing step, live / ours.
 
-- [ ] P2 **TAKES-457-FILLET-REMEMBERED (live)**: gd457-fillet-drag s2: live's Fillet opens at Radius "2 mm" (a leftover from live's session; the take
-  has no "remembered" seed), ours at 5 mm. Retake after a Fillet restore.
 - [x] P2 **TAKES-457-FILLET-REMEMBERED (live)**: gd457-fillet-drag s2: live's Fillet opens at Radius "2 mm" (a leftover from live's session; the take
   has no "remembered" seed), ours at 5 mm. Retake after a Fillet restore. Done 12-07 22:24 (live): retaken after a Fillet restore (5 mm
   committed, reopened at 5 mm); live now opens at Radius 5 mm, the rest unchanged (box while held, nothing added).
@@ -119,10 +125,6 @@ Take, first differing step, live / ours.
   requeued on a green with it. Was: tt444-short-hover-away3s and -away6s s4 (on ae1fe88b): back on Extrude after hovering away
   3 s / 6 s, live shows the long tooltip ("Extrude (shift+e) Create, add to, subtract from, ...") and ours only "Extrude (shift+e)".
 
-- [x] P2 **TAKES-459-FILLET-REMEMBERED (live)**: 10 B459/B460 takes (fe459-click-again, -click-chain-off, -click-chain-on,
-  -click-propagated-member, -hover-chain, fe460-repick-further, -repick-list-x, -repick-two-edges, ma459-fillet-esc-held,
-  tm460-dialog-open) open Fillet at Radius "2 mm" (live's per-account remembered radius), ours at the default "5 mm"; the
-  takes carry no seed, so every later state differs too (psui r120, 12-07). Retake after zz466-fillet-restore (5 mm).
 - [x] P2 **TAKES-459-FILLET-REMEMBERED (live)**: 10 B459/B460 takes (fe459-click-again, -click-chain-off, -click-chain-on,
   -click-propagated-member, -hover-chain, fe460-repick-further, -repick-list-x, -repick-two-edges, ma459-fillet-esc-held,
   tm460-dialog-open) open Fillet at Radius "2 mm" (live's per-account remembered radius), ours at the default "5 mm"; the
