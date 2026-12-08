@@ -1,31 +1,35 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 13:0x UTC). QUEUED 52a237f3 (core-spf: qa ms463 part-gone, ut460-vertex, FEATURE-PATTERN-BOSS-
-   NOREAPPLY) and ee3da1db (core-mac: Fillet 3 step 2 kept_along boxes, Mac 1298 -> 1231 ms, 4 blend parity docs same).
-   If either fails: fix forward from the same worktree, land.sh again.
- B470 (live c155f265 on main: 17 ue470-* takes; behaviours "Upstream edits (batch 470)"; live/psui/upstream-1208/
-   summary.txt has live's rows/tips/dialogs per take). FIRST.
-   Replays against green c7e5db67 (core-p0, run3.sh = run2.sh from core-p0): 0/17 "no recording": the app's UI-script
-   WATCHDOG (180 s, crates/app/src/ui_script.rs) kills them at ~step 122 of ~300 (live's scripted waits alone 132-149 s).
-   FIX in worktree core-uip (uncommitted, on origin/main): watchdog(scenario) = 180 s + the steps' "ms" sum (both start
-   and start_page); run.py run_one timeout + the same sum. App build on vibex8 running (rb.sh --get noshape into
-   core-uip/target/debug/noshape). NEXT: replay the 17 with NOSHAPE_UIP_LOGS=1 run3.sh <core-uip app> ...; land the
-   runner fix (psui owns ui_script.rs: tell lead/psui in the land report), then fix our rows (error texts, Hole row
-   name "M5x0.80 ↧ <depth>" tracking Up-to-next depth (failed Hole ↧ 12 mm), plain row + tooltip "Mirror 1 1 missing
-   selection" when a feature loses a selection but regenerates). Width/height/delete/split edits: live's 2nd commit.
- FILLET 3 SPEED (lead: target 200 ms on the Mac; live ~100). Steps done: 1 touch-only NO gain (dropped); 2 queued
-   ee3da1db; 3 cliff_end_round distances ~10 ms/regen (skipped, unmeasurable); 4 = part of the rebuild.
-   NEXT (lead-approved, not parked): REBUILD closed_run_on: trim each run-on ONCE against all its candidate walls (one
-   k::split of the piece by every met face's wall, one classify of the seed cell) instead of the per-face cut_by +
-   classify loop; keep the semantics: faces met only past the first that closes it must not cut (union back cells
-   split only by walls past the closing one, or order walls by reach and drop those beyond the first full cut), ties
-   at the end face, corner ends, free-form reface (refaced walls). Contact (touches) on face meshes cached once per
-   feature. Gate: impeller parity + fillet corpus regenerate the same (core-mac/.par.sh base|tag on vibex8: 4 blend
-   docs, diff the features-match lines), Mac A/B (core-mac/.f3mac.sh build|ab|prof|sample; doc
-   ymini2 ~/noshape-host/core-keep/impsave). Land alone.
-   Mac sample per regen (core-scratch/fil/f3-base.sample): rolling_balls 728 ms = closed_run_on 421 (cut_by splits
-   127 + extend 25, touches threads 79, inner() tight box + line crossings 70, booleans 37, boxes 22) +
-   bool_named_with 110 + ball_tools 58 + reface_on 30 + merges 27. Sampling recipe: batch of 8 document_open copies
-   each + feature_rollback after "Fillet 3" (rollbacks alone are cached), sample after 1 s for 15 s.
+ RESUME HERE (12-08 15:2x UTC). QUEUED: 5b31052d (core-spf, fix-forward of failed 52a237f3: ms463 part-gone, a corner
+   gives no part ONLY on the Origin (ut460-vertex; hs363 Transform: a corner elsewhere gives the part), FEATURE-
+   PATTERN-BOSS-NOREAPPLY); ee3da1db (core-mac, Fillet 3 step 2, Mac 1298 -> 1231 ms); 91191707 (core-uip: UI-script
+   watchdog + run.py timeout = 180 s + steps' waits + 2 s/step, folds 1c888ffc; + ue470 scenarios seed the Hole type
+   Tapped M5). A failed land: fix forward from the same worktree, land.sh again.
+ B470 (17 ue470-* takes; live/psui/upstream-1208/summary.txt): replays record now (core-scratch/uip/b470.sh: build
+   core-uip app + 3 groups on :133-135 via run5.sh; logs uip/ue470-g{0,1,2}.log; docs kept in /tmp/noshape-uip-<pid>/
+   empty.noshape; rows.py <name> diffs row states). All 0/17, from the BUILD-UP, not the edits:
+   - s132 Extrude 2's click takes the whole top face "Face of Extrude 1" (live too). Re-applied Extrude 2 in Linear
+     pattern 1 / Mirror 1 (Reapply, Sketch 2 + Extrude 2) can't resolve that face (consumed by Extrude 2): "Select face
+     or sketch region to extrude" -> "Could not pattern selected features." Live: both ok. Asked live (REQUESTS core
+     12-08 14:59) what live's Extrude 2 / instance remove; fix reapply_as_tools' reference rule after the answer.
+     core-uip has an UNCOMMITTED trace line (pattern.rs: "every instance failed: <first>" under NOSHAPE_PATTERN_TRACE).
+   - skasm's (told lead): s26 Dimension place clicks leave 2 selected (live 0); s81 'u' selection SKETCH_ENTITY vs
+     VERTEX, PERPENDICULAR vs HORIZONTAL.
+   Then our rows: error texts exist (pattern direction, fillet/chamfer, sketch plane, could-not-pattern, reapply);
+   Hole name tracks holeDepthComputedV3 (interaction.rs ~616); check the "1 missing selection" plain-row tooltip.
+ FILLET 3 SPEED (lead 12-08: keep 200 ms; order: closed_run_on rebuild, then profile, then bool_named_with / ball_tools
+   / reface list; each lands alone, gate = impeller parity + fillet corpus same, release Mac numbers in the report).
+   Corrected profile: no 500 ms outside rolling_balls (old per-regen split was wrong: the 15 s sample caught only part
+   of the 8 regens). Fillet 3 1434 ms cold on the Mac; fillet_in = section_blend 92% + cliff_end_round 7.5%;
+   closed_run_on 58% of rolling_balls (its splits, touches threads, inner(), booleans, boxes).
+   IN FLIGHT: core-mac has an UNCOMMITTED NOSHAPE_F3_DEBUG eprintln (cut_by timing, met/ties per run, closed after n):
+   Mac build "dbg" to count splits per run-on (remove before commit).
+   REBUILD plan: one k::split of the piece by every met face's wall; per cell a side per wall (signed distance of
+   the cell's farthest vertex to the wall's surface; the seed's side from the seed point); emulate the sequential
+   loop on the cell set (a wall cuts if cells lie on both sides; stop when the kept cells' max reach < tip; n == 0 and
+   no cut -> corner); final piece = the one kept cell, else a second split by the walls up to the closing one + seed
+   classify. Keep ties, corner ends, free-form reface. Contact: shapes_touch meshes copies per call (geom.cpp 2374);
+   caching = a kernel API taking pre-meshed faces. Gate: core-mac/.par.sh base|tag (vibex8; 4 blend docs; diff the
+   features-match lines) + Mac A/B (.f3mac.sh build|ab; doc ymini2 ~/noshape-host/core-keep/impsave). Land alone.
  mf109 MODIFY-FILLET-SPLINE-RADIUS (after the rebuild; correctness): OCCT Defeaturing UnableToRemoveTheFeature for the
    round between the cap plane and the spline extrusion side; defeature_by_region fails too, body comes back unchanged.
    Patch core-scratch/mf109-wip.patch (T1 + image() hoisted). Needs a kernel removal path.
