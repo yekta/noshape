@@ -4,16 +4,16 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 13:05 UTC.
 
-## RESUME HERE (12-08 15:24 UTC)
-- QUEUED: seed 1984 6cef5992 (gate a3322c9cff clean), seed 195 9cfd57e1 (gate 3c758699e6 clean; rebased by hand over
-  0041's 552 test, both kept). Both reported. Remove worktrees bool-1984 / bool-195 once landed.
-- RUNNING: bool-gate-117 on vibex8 (GATE_REF=4cdcd682f1, out /root/bool-scratch/gate-117.out; re-arm waiter
-  `while systemctl is-active -q bool-gate-117; do sleep 60; done` in the background, timeout 2 h). Clean (rc 3 =
-  knurls only) -> `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from bool-117 (expect a rebase conflict at
-  e2e.rs's end and maybe shell.cpp vs 195: keep both), report. Then the full generator sweep on vibex8.
-- 0041 QUEUED e56a1d1e (12:2x; rebased over 2276's test, both tests kept). Gate: replay 4886 +0 -0, differing 85,
-  suites = main, no check verdict changed. Lead installed the libs (backups *.pre0041) on vibex8, vibe2, /root/occt,
-  vibex9, Mac ~/noshape-host/occt. Remove worktree bool-p41 once landed.
+## RESUME HERE (12-08 16:55 UTC)
+- QUEUED (all gated clean, rc 3 knurls only; reported): seed 195 9cfd57e1, seed 1984 2a0e0799 (requeued after a test
+  conflict: its e2e test now sits before 552's), seed 117 5072e538 (test before 2276's). Remove worktrees bool-195,
+  bool-1984, bool-117 once landed. 0041 LANDED 773f13d8ad (bool-p41 removed).
+- RUNNING: unit bool-sweep1208 (/root/bool-scratch/sweep-chain2.sh, from worktree bool-sweep at main f42ba8df5f, generator
+  landed as d2fce7c03b + 0fe7c9d86b): seeds 0..1500 then 1500..3000 on vibex8 via slot, 4 procs per path; results
+  vibex8 ~/agents/bool-keep/sweep1208/{ours,occt}-{0,1500}.jsonl, logs /root/bool-scratch/sweep1208-*.out, done
+  marker sweep1208.done. Then compare (ours vs OCCT per seed), file each real difference; face-order class = noise.
+- SEED 18 (live 12-08 14:43): live refuses Extrude 2 (Intersect Up to next, EXTRUDE_UPTO_NEXT_NO_DIVISION); ours
+  accepts it on both paths (2625.60 mm³): not the Boolean, filed for core TICKETS UPTO-NEXT-NO-DIVISION-PARTIAL.
 - SEED 195 FIXED 3c758699e6 (bool-195; shell.cpp by_slabs reruns fuse + common + unify with OCCT's Boolean when the
   unified wall fails the check on ours: OCCT USD TransformPCurves made seams in place). Mac tests ok.
 - SEED 117 FIXED 4cdcd682f1 (bool-117): the corner tools read each edge's convexity off the other face's area
