@@ -1,20 +1,20 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-08 20:59 UTC). LEAD P0 (user, agent-API use of v0.4.91), BEFORE Fillet 3; each with an e2e/T1 + a
- TICKETS row, live via REQUESTS where unsure: (1) Blind extrude Remove starting on the face it cuts fails (user used
- Symmetric) -- START HERE; (3) Circular pattern of FACES fails (feature pattern works); (4) editing a feature by name
- confused when a sketch has the same name (needed the id): resolve or refuse listing the choices; (5) a collar Revolve
- merged into the body by itself: check Revolve's default operation / merge scope via ops vs live; (9) variable_create
- "15 deg" makes a broken length variable, not an angle. (bool has (2), skasm (6)(7)(8).)
- FILLET 3 PARKED: core-mac branch core-f3e aedbfac1ae (on origin/main after 737afd9970 landed): corner's behind-walls
- region from ONE box split by the walls (cut each round by it; old per-round split = fallback) + body faces' tight boxes
- shared (closed_run_on takes (&faces, &tight_faces); kept_along uses them). Mac prof t7 852 ms. Gate running/ran:
- core-scratch/f3gate.sh aedbfac1ae t8 -> par-base.out / par-t8.out (features match), mac-ab.out (base vs t8). If equal:
- model-core fillet/blend T1s on vibex9, land.sh from core-mac, report Mac numbers. Then (lead order) brep edge_in_face
- speedup (cached polyline per pcurve / NurbsCurve::at only near a hit) under bool's gate.sh <sha>, diff to bool for a
- read before land; leave OCCT sections alone (DECISIONS bc28aca0a2). Ball Cut replay: core-scratch/f3-site-replay.patch
- (crash_inputs f3_ball_replay + SITE track_caller timers; .f3mac.sh dump/rbuild/replay/rsample/variants): 143 ms/Cut.
- UE470 replays on green ff8300649 running: core-scratch/uip/b470g.sh -> uip/outg, ue470g-g*.log (rows.py reads uip/out:
- point it at outg). Send real diffs to owners.
+RESUME HERE (12-08 22:45 UTC). P0s (1)(3)(4)(5)(9) DONE: QUEUED a6174d40 (core-p0 3f6df835fe; ops e2e x5 + TICKETS
+ section "lead 12-08 20:59"; full ops binary green): Remove-misses `hint` {param params.oppositeDirection} (bool's
+ 3e95eb8c37 `warning` will reuse `hint`, lead), Face pattern from entities/faces (pattern_kind), feature_edit resolves a
+ shared name by its params (edit_target; duplicate_feature_names test updated), Revolve auto-Add = live std (no change),
+ variable kind of value (kind_of_value). Failed land: fix forward from core-p0.
+ FILLET 3: core-mac branch core-f3e f61ea0dcc0 = tight-box cache ONLY (the corner wedge was dropped: box round run-ons
+ changed impeller Fillet 29 topology, box round rounds made Fillet 3 fail: finite walls don't divide a big box).
+ Gate t10: parity = base, Mac 896-916 vs 928-1037 ms. T1s running (model-core --lib blend, model --test all fillet,
+ logs core-scratch/f3t1*.log); then land.sh from core-mac, report.
+ NEXT: brep edge_in_face speedup (cached polyline per pcurve / NurbsCurve::at only near a hit) under bool's
+ gate.sh <sha> (every corpus + parity56 at 0 OCCT differences), diff to bool for a read before land; OCCT sections
+ alone (DECISIONS bc28aca0a2). Ball Cut replay: core-scratch/f3-site-replay.patch (143 ms/Cut).
+ THEN: UE470 replays on green ff8300649 (core-scratch/uip/b470g.sh -> uip/outg; rows.py reads uip/out: point it at
+ outg), real diffs to owners; qa P2 UE470-HOLE-DEPTH-FROM-VERTEX (s121 vertex (0,5,15): live "15 mm", ours 12; may
+ follow skasm's s25 plane pick); fl221 box-in-Fillet-dialog.
+ Repro driver for ops via MCP: core-scratch/p0/mcp.py (M()(tool, **args) on /root/green/noshape mcp).
 EARLIER (12-08 19:45 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, Mac 1076 -> 984), 3d9f817a2d (spf),
    eb752053e7, 35c14fbf4c + bc7813657f, dc28c045ef (Up to next partial). QUEUED: 4947124b (core-mac core-f3d:
    shapes_touch mesh cache; Mac means 1177 -> 1130), 6e409ca5 (core-spf core-b472 b8384ab1be: B472 rim blend; reported),
