@@ -14,6 +14,26 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   mt-probe-s18fillet.diff). The arc's two faces come in the other order on ours (cap, cylinder vs cylinder, cap). Live's
   capture picks the order-independent corner, so per DECISIONS 12-08 a corner rule changes: the corner must not depend
   on the input's edge order or on the order of an edge's two faces.
+## lead 12-08 20:5x: user P0s, agent API of v0.4.91, and main's macOS SIGTRAP; owner skasm
+- [ ] P0 **DRAWING-HLR-SIGTRAP (skasm)** (open): main's macOS CI (run 48130049960) died with SIGTRAP in drawing-ui
+  --lib. Reproduced on ymini2: 2 in 291 loops of drawing_ui_tests::a_box_* / a_bom_border / a_cached_sheet (3 threads),
+  both an xzone malloc trap (heap corruption detected) in Standard::Allocate under OCCT's exact HLR Update
+  (HLRBRep_Data::Update) of a view computed on a rayon worker. The corrupting write is elsewhere; their part is a plain
+  block (no outlines). Next: the same loop under guard malloc (libgmalloc) for the writer's stack.
+- [x] P0 **SKETCH-TEXT-FAR-CORNER-ALIGNMENT (skasm)** (fixed, queued): a text's second click (its height) gave its
+  inferred Vertical / Horizontal / Coincident to the box's far corner, which need not be under it (the box is as wide
+  as its text): a text on a rectangle's corner or above another text left the sketch over defined. The second click's
+  inference is kept (live keeps its Vertical, sketch-tools-1123) unless the sketch, solved before, then can't solve.
+  e2e a_text_box_takes_no_alignment_its_corner_is_not_on.
+- [x] P0 **SKETCH-FIX-WHOLE-SKETCH (skasm)** (done, queued): Fix on a line holds the line, its ends free (live2 11-17;
+  lead: stays), so an imported DXF took ~3450 Fixes. sketch_constrain takes `entities: "all"` and `with_ends`. Open:
+  what live's Insert DXF leaves in a sketch (REQUESTS skasm 12-08 21:21, dxf-fix-1208), to match.
+  e2e fix_takes_a_whole_sketch_or_lines_with_their_ends_in_one_call.
+- [x] P0 **API-REFS-BY-NAME (skasm)** (fixed, queued): render_image / view_camera normal_to and Split's tools took a
+  sketch only as `sketch:<id>` (planes as `plane:top`), and the error pointed to region ids. Reference parameters take
+  parts, planes, sketches and mate connectors by name too (`Top`, `Plane 1`, `Sketch 1`); the errors and the ops' help
+  name the forms. e2e views_and_split_take_planes_and_sketches_by_name. Open: a whole sketch as Split (Face)'s tool
+  leaves "Use sketch plane direction" off (std edit logic sees no sketch edges); live's pick asked (REQUESTS skasm 12-08 22:15).
 
 ## bool 12-08 15:4x: Up to next past a part's side (sweep seed 18; live REQUESTS "bool 12-08 13:00", live/bool/seed18-1208); owner core
 - [ ] P2 **UPTO-NEXT-NO-DIVISION-PARTIAL (core)**: Front plane, corner rectangle (-23.91,-26.38)-(23.91,26.38), Extrude

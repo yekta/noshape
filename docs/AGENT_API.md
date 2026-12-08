@@ -1177,7 +1177,7 @@ Examples:
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
 | `type` | string | required | Feature type id (see `feature_types`). |
 | `click` | string |  | A button of the dialog to click after `params` (a Routing curve's processInputs (Process), resetTriad, confirmOrthoPath): the feature's editing logic runs with it (std's `clickedButton`), as the click does. |
-| `params` | object |  | Parameter values by parameter id (see `feature_schema`): booleans; enum option ids ("BLIND"); numbers as expression strings with units ("25 mm", "0.5 in", "30 deg", "#width / 2", "2 * #t + 1 mm"; a bare number uses the workspace units); selections as arrays of reference ids from the query and sketch tools ("region:…", "face:…", "edge:…", "plane:top", "body:…"), where a field takes mate connectors an item `{"mate_connector": {Mate connector parameters}}` makes one inside the feature (the field's "Select mate connectors" button; no Mate connector feature is added), and where a field takes a point an item `{"point": {cPoint parameters: pointType EDGE_POINT, entities [an edge], parameter 0…1}}` makes a construction point inside the feature (Onshape's in-feature "Edge point"); array parameters as arrays of objects of their item parameters. |
+| `params` | object |  | Parameter values by parameter id (see `feature_schema`): booleans; enum option ids ("BLIND"); numbers as expression strings with units ("25 mm", "0.5 in", "30 deg", "#width / 2", "2 * #t + 1 mm"; a bare number uses the workspace units); selections as arrays of reference ids from the query and sketch tools ("region:…", "face:…", "edge:…", "plane:top", "sketch:…", "body:…"; a part, plane, sketch or mate connector also by its name: "Part 1", "Top", "Plane 1", "Sketch 1"), where a field takes mate connectors an item `{"mate_connector": {Mate connector parameters}}` makes one inside the feature (the field's "Select mate connectors" button; no Mate connector feature is added), and where a field takes a point an item `{"point": {cPoint parameters: pointType EDGE_POINT, entities [an edge], parameter 0…1}}` makes a construction point inside the feature (Onshape's in-feature "Edge point"); array parameters as arrays of objects of their item parameters. |
 | `name` | string |  | Feature name (default: "Extrude 1", ...). |
 | `index` | integer |  | Position in the feature list (default: at the rollback bar). |
 
@@ -1200,7 +1200,7 @@ Examples:
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
 | `feature` | string | required | Feature id or name (`type:name` when two features share the name, e.g. `extrude:Pad`). |
-| `params` | object |  | Parameter values by parameter id (see `feature_schema`): booleans; enum option ids ("BLIND"); numbers as expression strings with units ("25 mm", "0.5 in", "30 deg", "#width / 2", "2 * #t + 1 mm"; a bare number uses the workspace units); selections as arrays of reference ids from the query and sketch tools ("region:…", "face:…", "edge:…", "plane:top", "body:…"), where a field takes mate connectors an item `{"mate_connector": {Mate connector parameters}}` makes one inside the feature (the field's "Select mate connectors" button; no Mate connector feature is added), and where a field takes a point an item `{"point": {cPoint parameters: pointType EDGE_POINT, entities [an edge], parameter 0…1}}` makes a construction point inside the feature (Onshape's in-feature "Edge point"); array parameters as arrays of objects of their item parameters. |
+| `params` | object |  | Parameter values by parameter id (see `feature_schema`): booleans; enum option ids ("BLIND"); numbers as expression strings with units ("25 mm", "0.5 in", "30 deg", "#width / 2", "2 * #t + 1 mm"; a bare number uses the workspace units); selections as arrays of reference ids from the query and sketch tools ("region:…", "face:…", "edge:…", "plane:top", "sketch:…", "body:…"; a part, plane, sketch or mate connector also by its name: "Part 1", "Top", "Plane 1", "Sketch 1"), where a field takes mate connectors an item `{"mate_connector": {Mate connector parameters}}` makes one inside the feature (the field's "Select mate connectors" button; no Mate connector feature is added), and where a field takes a point an item `{"point": {cPoint parameters: pointType EDGE_POINT, entities [an edge], parameter 0…1}}` makes a construction point inside the feature (Onshape's in-feature "Edge point"); array parameters as arrays of objects of their item parameters. |
 | `name` | string |  | New name. |
 | `click` | string |  | A button of the dialog to click after `params` (a Routing curve's processInputs (Process), resetTriad, confirmOrthoPath): the feature's editing logic runs with it (std's `clickedButton`), as the click does. |
 
@@ -1612,7 +1612,8 @@ Examples:
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
 | `sketch` | string | required | Sketch feature id or name. |
 | `constraint` | one of `coincident`, `concentric`, `parallel`, `tangent`, `horizontal`, `vertical`, `midpoint`, `perpendicular`, `equal`, `symmetric`, `mirror`, `fix`, `normal`, `pierce`, `curvature`, `flow` | required | Constraint. |
-| `entities` | array of string | required | Sketch entity ids, or the origin (`origin`) to constrain to it. |
+| `entities` | array or string | required | Sketch entity ids, or the origin (`origin`) to constrain to it; or `"all"`: every entity of the sketch, curves and points (a whole sketch fixed in one call). Fix on a line holds the line where it lies, its ends free to slide along it (Onshape's): fix the ends too, or give `with_ends`. |
+| `with_ends` | boolean |  | The curves' end points too, as if selected with them (Fix on lines with their ends: the lines pinned whole). |
 
 #### sketch_dimension
 
@@ -7778,7 +7779,7 @@ Examples:
 | `boundary_edges` | boolean |  | Part Studios: Highlight boundary edges. |
 | `isolate` | array of string |  | Make isolate: these parts (Part Studio ids or names) or instances (Assembly; one inside a subassembly instance by its path, "Sub <1>/Part 1 <1>"), the rest as ghosts. |
 | `transparent` | array of string |  | Make transparent: these parts or instances as ghosts. |
-| `normal_to` | string |  | Part Studios: View normal to a planar face, plane, sketch or mate connector (replaces `view`). |
+| `normal_to` | string |  | Part Studios: View normal to a planar face, plane, sketch or mate connector (replaces `view`): its id (`plane:top`, `face:…`, `sketch:…`, `mc:…`) or its name (`Top`, `Plane 1`, `Sketch 1`). |
 | `high_quality` | boolean |  | View in high quality (finer tessellation). |
 | `zebra` | object |  | Zebra stripes: {"stripes": 35, "flip": false, "show_edges": true}. |
 | `reflection` | object |  | Reflection analysis: {"image": an environment map name ("Blue sky", default the first) or an image file path, "rotation": degrees, "opposite": bool, "blur": bool, "show_edges": bool (default false)}. |
@@ -7854,7 +7855,7 @@ Examples:
 | `tab` | string |  | Part Studio, Assembly or Drawing tab, by name or id. Default: the window's tab. |
 | `action` | one of `get`, `zoom_fit`, `zoom_sheet`, `view`, `zoom_selection`, `zoom_in`, `zoom_out`, `zoom_window`, `previous`, `normal_to`, `normal_to_sketch`, `align_vertical`, `perspective` | required | What to do. |
 | `view` | string |  | view: a standard view (isometric (default), front, back, left, right, top, bottom, dimetric, trimetric) or a saved named view (render_named_view; as the Named views dialog's pick). |
-| `refs` | array of string or object |  | zoom_selection / normal_to / normal_to_sketch / align_vertical: entity ids (query_entities); in an assembly instance ids or names, and for normal_to {"instance", "entity": a planar face id}. |
+| `refs` | array of string or object |  | zoom_selection / normal_to / normal_to_sketch / align_vertical: entity ids (query_entities), planes, sketches and mate connectors also by name (`Top`, `Sketch 1`); in an assembly instance ids or names, and for normal_to {"instance", "entity": a planar face id}. |
 | `box` | array of array of number |  | zoom_window: [[x, y], [x, y]] corners in graphics-area pixels from the top left. |
 | `on` | boolean |  | perspective: on or off. |
 | `viewport` | array of number |  | The graphics area's size [width, height] in pixels from now on (default 1280×800). |

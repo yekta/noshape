@@ -133,7 +133,12 @@ pub fn ops() -> Vec<Op> {
                 tab_field(),
                 req("sketch", s(), "Sketch feature id or name."),
                 req("constraint", json!({ "type": "string", "enum": CONSTRAINTS.iter().map(|c| c.0).collect::<Vec<_>>() }), "Constraint."),
-                req("entities", json!({ "type": "array", "items": { "type": "string" }, "minItems": 1 }), "Sketch entity ids, or the origin (`origin`) to constrain to it."),
+                req(
+                    "entities",
+                    json!({ "type": ["array", "string"], "items": { "type": "string" }, "minItems": 1 }),
+                    "Sketch entity ids, or the origin (`origin`) to constrain to it; or `\"all\"`: every entity of the sketch, curves and points (a whole sketch fixed in one call). Fix on a line holds the line where it lies, its ends free to slide along it (Onshape's): fix the ends too, or give `with_ends`.",
+                ),
+                opt("with_ends", json!({ "type": "boolean" }), "The curves' end points too, as if selected with them (Fix on lines with their ends: the lines pinned whole)."),
             ],
             mutates: true,
             destructive: false,
@@ -1011,7 +1016,15 @@ fn constrain(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         OpError::param("constraint", &format!("`{name}` is not a constraint{}; constraints: {}", crate::error::did_you_mean(name, names.iter().copied()), names.join(", ")))
     })?;
     let pierce = c == ConstraintTool::Pierce;
-    let given = a.array("entities")?.iter().enumerate().map(|(i, v)| parse_entity(v, &mut t, true, pierce).map_err(|e| e.with_param(format!("entities[{i}]")))).collect::<Result<Vec<_>, _>>()?;
+    let mut given = match a.get("entities") {
+        Some(Value::String(all)) if all.eq_ignore_ascii_case("all") => t.data.sketch.entities().filter(|e| !e.external).map(|e| e.id).collect(),
+        Some(Value::String(_)) => return Err(OpError::param("entities", "a list of entity ids, or \"all\"")),
+        _ => a.array("entities")?.iter().enumerate().map(|(i, v)| parse_entity(v, &mut t, true, pierce).map_err(|e| e.with_param(format!("entities[{i}]")))).collect::<Result<Vec<_>, _>>()?,
+    };
+    if a.bool_or("with_ends", false)? {
+        let ends: Vec<EntityId> = given.iter().filter_map(|e| t.data.sketch.endpoints(*e)).flat_map(|(a, b)| [a, b]).collect();
+        given.extend(ends);
+    }
     // The entities are a selection, as in the UI: each once.
     let mut ids: Vec<EntityId> = Vec::new();
     for e in &given {

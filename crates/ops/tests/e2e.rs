@@ -1594,6 +1594,31 @@ fn export_parts_as_in_a_version() {
 
 // ------------------------------------------------------------ drawings
 
+/// User 12-08 (their agent, v0.4.91): View normal to and Split's tools took a sketch only as `sketch:<id>`, and the
+/// error pointed to region ids. Planes, sketches and mate connectors are taken by name too, and errors name the forms.
+#[test]
+fn views_and_split_take_planes_and_sketches_by_name() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "by-name.noshape");
+    let s2 = call(&mut ctx, "sketch_create", json!({ "plane": "plane:front", "name": "Cut lines" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "line", "points": [[20, -10], [20, 40]] }));
+    let normal = |ctx: &mut Ctx, r: &str| call(ctx, "view_camera", json!({ "action": "normal_to", "refs": [r] }))["view_direction"].clone();
+    for (r, axis) in [("Top", 2), ("top plane", 2), ("Right", 0), ("Cut lines", 1), ("Sketch 1", 2)] {
+        let d = normal(&mut ctx, r);
+        assert!((num(&d[axis]).abs() - 1.0).abs() < 1e-9, "{r}: {d}");
+    }
+    let e = try_call(&mut ctx, "view_camera", json!({ "action": "normal_to", "refs": ["Nope"] })).unwrap_err();
+    assert!(e.message.contains("`Sketch 1`") && e.message.contains("`plane:top`"), "{e:?}");
+    // Split a part by the Right plane, and its top face by the sketch, both by name.
+    let split = call(&mut ctx, "feature_add", json!({ "type": "splitPart", "params": { "targets": ["Part 1"], "tool": ["Right"] } }));
+    assert_eq!(split["feature_status"]["status"], "Ok", "{split}");
+    let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, 0, 1], "near": [30, 10, 20], "limit": 1 }))["faces"][0]["id"].clone();
+    let faces = call(&mut ctx, "feature_add", json!({ "type": "splitPart", "params": { "splitType": "FACE", "faceTargets": [top], "faceTools": ["Cut lines"], "useSketchPlaneDirection": true } }));
+    assert_eq!(faces["feature_status"]["status"], "Ok", "{faces}");
+    let e = try_call(&mut ctx, "feature_add", json!({ "type": "splitPart", "params": { "targets": ["Part 1"], "tool": ["Nope"] } })).unwrap_err();
+    assert!(e.message.contains("`Sketch 1`"), "{e:?}");
+}
+
 /// A block 80 x 40 x 20 with a Ø10 through hole at its center.
 fn block_with_hole(ctx: &mut Ctx, file: &str) {
     let sk = new_sketch(ctx, file, "plane:top");
@@ -13331,6 +13356,67 @@ fn a_rib_stops_at_every_selected_part() {
 }
 
 // skasm: sketch P0s (user 12-07). New skasm tests go in this section, away from others' latest tests.
+
+/// User 12-08 (their agent, v0.4.91): an imported DXF took a Fix per end point (~3450) to hold, as Fix on a line holds
+/// the line, its ends free along it (live2 11-17; lead: live's Fix stays). `"all"` fixes the whole sketch in one call,
+/// `with_ends` the lines given and their ends.
+#[test]
+fn fix_takes_a_whole_sketch_or_lines_with_their_ends_in_one_call() {
+    for (file, entities, with_ends) in [("fix-all", json!("all"), false), ("fix-ends", Value::Null, true)] {
+        let mut ctx = Ctx::new();
+        let sk = new_sketch(&mut ctx, &format!("{file}.noshape"), "plane:top");
+        let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[2, 1], [30, 3], [28, 20], [5, 25]] }));
+        let lines: Vec<Value> = created(&d, "line").iter().map(|l| l["id"].clone()).collect();
+        let mut args = json!({ "sketch": sk, "constraint": "fix", "entities": if entities.is_null() { json!(lines) } else { entities } });
+        if with_ends {
+            args["with_ends"] = json!(true);
+        }
+        call(&mut ctx, "sketch_constrain", args);
+        let st = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+        assert_eq!((st["status"].as_str(), st["dof"].as_u64()), (Some("fully defined"), Some(0)), "{file}: {st}");
+    }
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "fix-line.noshape", "plane:top");
+    let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[2, 1], [30, 10]] }));
+    call(&mut ctx, "sketch_constrain", json!({ "sketch": sk, "constraint": "fix", "entities": [created(&d, "line")[0]["id"]] }));
+    assert_eq!(call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["dof"], 2, "a line's own Fix leaves its ends free along it");
+    let e = try_call(&mut ctx, "sketch_constrain", json!({ "sketch": sk, "constraint": "fix", "entities": "everything" })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("entities"), "{e:?}");
+}
+
+/// User 12-08 (their agent, v0.4.91): adding a text added two constraints that left the sketch unsolvable. The box's
+/// far corner took what its second click was inferred to (Vertical with the Origin under the first), though the box is
+/// as wide as its text, not under the click: on a rectangle's corner, or a second text above a first.
+#[test]
+fn a_text_box_takes_no_alignment_its_corner_is_not_on() {
+    for (file, shapes, corners) in [("text-rect", vec![json!({ "tool": "corner_rectangle", "points": [[0, 0], [40, 5]] })], vec![[0, 5]]), ("text-two", vec![], vec![[0, 0], [0, 10]])] {
+        let mut ctx = Ctx::new();
+        let sk = new_sketch(&mut ctx, &format!("{file}.noshape"), "plane:top");
+        for mut shape in shapes {
+            shape["sketch"] = json!(sk);
+            call(&mut ctx, "sketch_draw", shape);
+        }
+        for c in corners {
+            call(&mut ctx, "sketch_text", json!({ "sketch": sk, "text": "AB", "corner": c, "height": "5 mm" }));
+        }
+        let st = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+        assert!(!st["status"].as_str().unwrap().starts_with("over"), "{file}: {}", st["status"]);
+        let at = |id: &Value| match id.as_str() {
+            Some("origin") => Some(json!([0.0, 0.0])),
+            _ => st["entities"].as_array().unwrap().iter().find(|e| e["id"] == *id).map(|e| e["at"].clone()),
+        };
+        for c in st["constraints"].as_array().unwrap() {
+            let axis = match c["type"].as_str() {
+                Some("Vertical") => 0,
+                Some("Horizontal") => 1,
+                _ => continue,
+            };
+            let [p, q] = c["entities"].as_array().unwrap().as_slice() else { continue };
+            let (Some(p), Some(q)) = (at(p), at(q)) else { continue };
+            assert!((num(&p[axis]) - num(&q[axis])).abs() < 1e-6, "{file}: {c} between {p} and {q}");
+        }
+    }
+}
 
 /// User 12-07 (their agent, via MCP): flip_horizontal turned the text upside down and flip_vertical mirrored it left to
 /// right. Live tx199-flip-h / -v: Flip horizontal reverses the letters left to right, Flip vertical turns them over.

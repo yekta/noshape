@@ -5276,14 +5276,28 @@ impl SketchEditor {
                     let folds = |q: EntityId| k > 0 && under_first.contains(&q);
                     // An alignment the corner was inferred to is kept too (live sketch-tools-1123 text.md: `VERTICAL
                     // (secondSnap0)`, the second corner vertical to a line's end).
-                    for a in c.inference.iter().flat_map(|i| &i.constraints) {
-                        let kind = match *a {
-                            AutoConstraint::CoincidentPoint(q) if q != pt => ConstraintKind::Coincident { a: pt, b: q },
-                            AutoConstraint::HorizontalWith(q) if q != pt && !folds(q) => ConstraintKind::Horizontal { a: pt, b: Some(q) },
-                            AutoConstraint::VerticalWith(q) if q != pt && !folds(q) => ConstraintKind::Vertical { a: pt, b: Some(q) },
-                            _ => continue,
-                        };
+                    let kinds: Vec<ConstraintKind> = c
+                        .inference
+                        .iter()
+                        .flat_map(|i| &i.constraints)
+                        .filter_map(|a| match *a {
+                            AutoConstraint::CoincidentPoint(q) if q != pt => Some(ConstraintKind::Coincident { a: pt, b: q }),
+                            AutoConstraint::HorizontalWith(q) if q != pt && !folds(q) => Some(ConstraintKind::Horizontal { a: pt, b: Some(q) }),
+                            AutoConstraint::VerticalWith(q) if q != pt && !folds(q) => Some(ConstraintKind::Vertical { a: pt, b: Some(q) }),
+                            _ => None,
+                        })
+                        .collect();
+                    // The far corner is the text's width from the second click, so what that click was inferred to
+                    // can leave the box nowhere to go (user 12-08, agent API: a text on a rectangle's corner, or above
+                    // another on the Origin, Vertical with the Origin): left out when the sketch then can't solve.
+                    let was = (k > 0 && !kinds.is_empty() && data.sketch.solve().is_solved()).then(|| data.sketch.clone());
+                    for kind in kinds {
                         let _ = data.sketch.add_constraint(kind);
+                    }
+                    if let Some(was) = was
+                        && !data.sketch.solve().is_solved()
+                    {
+                        data.sketch = was;
                     }
                 }
                 self.set_tool(Tool::Select);

@@ -234,14 +234,40 @@ pub fn to_id(r: &Reference) -> String {
 thread_local! {
     /// The parts of the Part Studio the running op works in, by name (`registry::run` sets them).
     static PART_NAMES: std::cell::RefCell<Vec<(String, BodyId)>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// Its planes, sketches and mate connectors, by name.
+    static OTHER_NAMES: std::cell::RefCell<Vec<(String, Reference)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// Runs `f` with `parts` as the names [`parse`] takes for a part's `body:` id.
-pub fn with_part_names<R>(parts: Vec<(String, BodyId)>, f: impl FnOnce() -> R) -> R {
+/// Runs `f` with `parts` as the names [`parse`] takes for a part's `body:` id, and `others` for planes, sketches and
+/// mate connectors.
+pub fn with_part_names<R>(parts: Vec<(String, BodyId)>, others: Vec<(String, Reference)>, f: impl FnOnce() -> R) -> R {
     let outer = PART_NAMES.with(|p| p.replace(parts));
+    let outer_others = OTHER_NAMES.with(|p| p.replace(others));
     let r = f();
     PART_NAMES.with(|p| *p.borrow_mut() = outer);
+    OTHER_NAMES.with(|p| *p.borrow_mut() = outer_others);
     r
+}
+
+/// The reference ids and names a reference parameter takes, for its errors.
+pub const REFERENCE_FORMS: &str = "an id from the query tools (`plane:top`, `face:…`, `sketch:…`, `region:…`), or a part, plane, sketch or mate connector by its name (`Part 1`, `Top`, `Plane 1`, `Sketch 1`)";
+
+/// A plane, sketch or mate connector by its name, when one has it (exactly, else ignoring case; "Top plane" for Top).
+fn by_other_name(s: &str) -> Option<Result<Reference, OpError>> {
+    let key = s.trim();
+    let key = key.strip_suffix(" plane").or_else(|| key.strip_suffix(" Plane")).filter(|k| ["top", "front", "right"].contains(&k.to_ascii_lowercase().as_str())).unwrap_or(key);
+    OTHER_NAMES.with(|o| {
+        let o = o.borrow();
+        let mut found: Vec<&(String, Reference)> = o.iter().filter(|(n, _)| n == key).collect();
+        if found.is_empty() {
+            found = o.iter().filter(|(n, _)| n.eq_ignore_ascii_case(key)).collect();
+        }
+        match found[..] {
+            [] => None,
+            [(_, r)] => Some(Ok(r.clone())),
+            _ => Some(Err(OpError::invalid(format!("{} are named `{key}`: {}; give its id", found.len(), found.iter().map(|(_, r)| to_id(r)).collect::<Vec<_>>().join(", "))))),
+        }
+    })
 }
 
 /// A part by its name, when one part has it (exactly, else ignoring case); two with it are refused, listing their ids.
@@ -277,7 +303,8 @@ pub fn parse(v: &Value) -> Result<Reference, OpError> {
     match v {
         Value::String(s) if parse_str(s).is_none() && let Some(problem) = short_id_problem(s) => Err(OpError::invalid(problem)),
         Value::String(s) if parse_str(s).is_none() && let Some(part) = by_part_name(s) => part,
-        Value::String(s) => parse_str(s).or_else(|| serde_json::from_value(v.clone()).ok()).ok_or_else(|| OpError::invalid(format!("not a valid reference id: `{s}` (ids come from the query tools, e.g. `plane:top`, `face:…`, `region:…`; a part also by its name)"))),
+        Value::String(s) if parse_str(s).is_none() && let Some(other) = by_other_name(s) => other,
+        Value::String(s) => parse_str(s).or_else(|| serde_json::from_value(v.clone()).ok()).ok_or_else(|| OpError::invalid(format!("not a valid reference: `{s}`; give {REFERENCE_FORMS}"))),
         Value::Object(_) => serde_json::from_value(v.clone()).map_err(|e| OpError::invalid(format!("not a valid reference object: {e}"))),
         _ => Err(OpError::invalid("a reference is an id string")),
     }

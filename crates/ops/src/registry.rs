@@ -308,10 +308,10 @@ pub fn run(ctx: &mut Ctx, op: &'static Op, args: &Value) -> Result<OpOutput, OpE
     }
     ctx.sync_external()?;
     learn_ids(ctx, args);
-    let parts = part_names(ctx, op, args).unwrap_or_default();
+    let (parts, others) = part_names(ctx, op, args).unwrap_or_default();
     // Window actions are the last call's (the app takes them after it).
     ctx.ui_requests.clear();
-    crate::refs::with_part_names(parts, || (op.run)(ctx, &Args { op, value: args }))
+    crate::refs::with_part_names(parts, others, || (op.run)(ctx, &Args { op, value: args }))
         .map(|mut out| {
             tidy_numbers(&mut out.value);
             out
@@ -320,11 +320,15 @@ pub fn run(ctx: &mut Ctx, op: &'static Op, args: &Value) -> Result<OpOutput, OpE
 }
 
 /// The groups whose ops take a Part Studio's parts.
-const PART_GROUPS: &[&str] = &["feature", "part", "query", "analysis", "sheetmetal", "material"];
+const PART_GROUPS: &[&str] = &["feature", "part", "query", "analysis", "sheetmetal", "material", "render", "view"];
 
 /// The parts of the Part Studio `args` work in, by name, when a string in them could be one (it is no reference id):
 /// those of the result and, editing a feature, those before it (a Boolean's tools are gone after it).
-fn part_names(ctx: &mut Ctx, op: &Op, args: &Value) -> Option<Vec<(String, BodyId)>> {
+/// Its planes, sketches and mate connectors by name too.
+/// Parts by name, and planes, sketches and mate connectors by name.
+type Names = (Vec<(String, BodyId)>, Vec<(String, Reference)>);
+
+fn part_names(ctx: &mut Ctx, op: &Op, args: &Value) -> Option<Names> {
     const NOT_PARTS: &[&str] = &["doc", "tab", "feature", "features", "sketch", "sketches", "after", "name", "type", "folder", "description"];
     fn candidate(v: &Value) -> bool {
         match v {
@@ -339,7 +343,12 @@ fn part_names(ctx: &mut Ctx, op: &Op, args: &Value) -> Option<Vec<(String, BodyI
     }
     let od = ctx.doc(args.get("doc").and_then(Value::as_str)).ok()?;
     let tab = od.tab_of_kind(args.get("tab").and_then(Value::as_str), "Part Studio", crate::doc::is_part_studio).ok()?;
-    let mut parts: Vec<(String, BodyId)> = od.regenerate(tab, None).ok()?.display.bodies.iter().map(|b| (b.name.clone(), b.id.clone())).collect();
+    let regen = od.regenerate(tab, None).ok()?;
+    let display = &regen.display;
+    let mut parts: Vec<(String, BodyId)> = display.bodies.iter().map(|b| (b.name.clone(), b.id.clone())).collect();
+    let mut others: Vec<(String, Reference)> = display.planes.iter().map(|p| (p.name.clone(), p.reference.clone())).collect();
+    others.extend(display.sketches.iter().map(|s| (s.name.clone(), Reference::Sketch(s.feature))));
+    others.extend(display.connectors.iter().map(|c| (c.name.clone(), c.reference.clone())));
     let ps = crate::doc::studio(od.doc(), tab).ok()?;
     let before = args.get("feature").and_then(Value::as_str).and_then(|f| crate::doc::find_feature(ps, f).ok()).and_then(|id| ps.features.iter().position(|f| f.id == id));
     if let Some(i) = before
@@ -351,7 +360,7 @@ fn part_names(ctx: &mut Ctx, op: &Op, args: &Value) -> Option<Vec<(String, BodyI
             }
         }
     }
-    Some(parts)
+    Some((parts, others))
 }
 
 /// Short face, edge and vertex ids another process handed out: learned from the document's stored references, its

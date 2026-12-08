@@ -42,7 +42,7 @@ pub fn ops() -> Vec<Op> {
             opt("tab", s(), "Part Studio, Assembly or Drawing tab, by name or id. Default: the window's tab."),
             req("action", json!({ "type": "string", "enum": ACTIONS }), "What to do."),
             opt("view", s(), "view: a standard view (isometric (default), front, back, left, right, top, bottom, dimetric, trimetric) or a saved named view (render_named_view; as the Named views dialog's pick)."),
-            opt("refs", json!({ "type": "array", "items": { "type": ["string", "object"] } }), "zoom_selection / normal_to / normal_to_sketch / align_vertical: entity ids (query_entities); in an assembly instance ids or names, and for normal_to {\"instance\", \"entity\": a planar face id}."),
+            opt("refs", json!({ "type": "array", "items": { "type": ["string", "object"] } }), "zoom_selection / normal_to / normal_to_sketch / align_vertical: entity ids (query_entities), planes, sketches and mate connectors also by name (`Top`, `Sketch 1`); in an assembly instance ids or names, and for normal_to {\"instance\", \"entity\": a planar face id}."),
             opt("box", json!({ "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "minItems": 2, "maxItems": 2 }), "zoom_window: [[x, y], [x, y]] corners in graphics-area pixels from the top left."),
             opt("on", json!({ "type": "boolean" }), "perspective: on or off."),
             opt("viewport", json!({ "type": "array", "items": { "type": "number", "minimum": 16 }, "minItems": 2, "maxItems": 2 }), "The graphics area's size [width, height] in pixels from now on (default 1280×800)."),
@@ -141,7 +141,7 @@ fn camera(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     let cam = vc.camera;
     let first_ref = |what: &str| -> Result<&Value, OpError> { a.opt_array("refs")?.and_then(|r| r.first()).ok_or_else(|| OpError::param("refs", what)) };
-    let studio_ref = |v: &Value, what: &str| -> Result<Reference, OpError> { v.as_str().and_then(crate::refs::parse_str).ok_or_else(|| OpError::param("refs", what)) };
+    let studio_ref = |v: &Value, what: &str| -> Result<Reference, OpError> { v.as_str().and_then(|s| crate::refs::parse(&Value::from(s)).ok()).ok_or_else(|| OpError::param("refs", &format!("{what}: {}", crate::refs::REFERENCE_FORMS))) };
     let mv = match action {
         "get" => None,
         "zoom_fit" | "zoom_sheet" => {

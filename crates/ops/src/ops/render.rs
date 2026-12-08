@@ -61,7 +61,7 @@ pub fn ops() -> Vec<Op> {
             opt("boundary_edges", json!({ "type": "boolean", "default": false }), "Part Studios: Highlight boundary edges."),
             opt("isolate", json!({ "type": "array", "items": { "type": "string" } }), "Make isolate: these parts (Part Studio ids or names) or instances (Assembly; one inside a subassembly instance by its path, \"Sub <1>/Part 1 <1>\"), the rest as ghosts."),
             opt("transparent", json!({ "type": "array", "items": { "type": "string" } }), "Make transparent: these parts or instances as ghosts."),
-            opt("normal_to", s(), "Part Studios: View normal to a planar face, plane, sketch or mate connector (replaces `view`)."),
+            opt("normal_to", s(), "Part Studios: View normal to a planar face, plane, sketch or mate connector (replaces `view`): its id (`plane:top`, `face:…`, `sketch:…`, `mc:…`) or its name (`Top`, `Plane 1`, `Sketch 1`)."),
             opt("high_quality", json!({ "type": "boolean", "default": false }), "View in high quality (finer tessellation)."),
             opt("zebra", json!({ "type": "object" }), "Zebra stripes: {\"stripes\": 35, \"flip\": false, \"show_edges\": true}."),
             opt("reflection", json!({ "type": "object" }), "Reflection analysis: {\"image\": an environment map name (\"Blue sky\", default the first) or an image file path, \"rotation\": degrees, \"opposite\": bool, \"blur\": bool, \"show_edges\": bool (default false)}."),
@@ -212,8 +212,9 @@ fn image_with(ctx: &mut Ctx, a: &Args, render: RenderFn) -> Result<OpOutput, OpE
     }
     let normal_to = match a.opt_str("normal_to")? {
         Some(id) => {
-            let rf = crate::refs::parse_str(id).ok_or_else(|| OpError::param("normal_to", "a planar face, plane, sketch or mate connector id"))?;
-            let f = crate::studio::frame_of_ref(&r.display, Some(&r.context), &rf).ok_or_else(|| OpError::param("normal_to", "Select a planar face, plane, sketch or mate connector"))?;
+            let rf = crate::refs::parse(&json!(id)).map_err(|e| e.with_param("normal_to"))?;
+            let f = crate::studio::frame_of_ref(&r.display, Some(&r.context), &rf)
+                .ok_or_else(|| OpError::param("normal_to", &format!("Select a planar face, plane, sketch or mate connector: {}", crate::refs::REFERENCE_FORMS)))?;
             Some(f)
         }
         None => None,
