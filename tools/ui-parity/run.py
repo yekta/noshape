@@ -419,6 +419,12 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     # The app's log goes to a file, never a pipe read at the end: a full pipe (16 KB at first on macOS) stops the app.
     log = open(Path(config, "stderr.log"), "w+", encoding="utf-8", errors="replace")
     proc = spawn_app([app], env=env, stdout=subprocess.DEVNULL, stderr=log)
+    # Past the scenario's own waits, as the app's watchdog.
+    try:
+        steps = [x for x in json.loads(Path(scenario).read_text()).get("steps", []) if isinstance(x, dict)]
+        timeout += sum(x.get("ms", 0) for x in steps) / 1000 + 2 * len(steps)
+    except (OSError, ValueError, AttributeError):
+        pass
     t = time.time()
     while proc.poll() is None and time.time() - t < timeout:
         # Focus it until its first frames are up (a window not mapped yet ignores it).

@@ -14,6 +14,14 @@ use std::time::{Duration, Instant};
 /// Whole run limit: past it the recording so far is written and the app exits with status 3.
 const WATCHDOG: Duration = Duration::from_secs(180);
 
+/// The watchdog past the scenario's own waits and 2 s a step (live's ue470 takes wait 132-155 s between ~300 steps,
+/// each ~0.8 s past its wait in a debug build).
+fn watchdog(scenario: &Value) -> Duration {
+    let steps = scenario["steps"].as_array().map_or(&[][..], |s| s.as_slice());
+    let waits: u64 = steps.iter().filter_map(|x| x["ms"].as_u64()).sum();
+    WATCHDOG + Duration::from_millis(waits + 2000 * steps.len() as u64)
+}
+
 pub fn enabled() -> bool {
     noshape_app_core::ui_script::active()
 }
@@ -757,9 +765,10 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
         return;
     }
     let scenario = read_json(&scenario_path()).unwrap_or_else(|e| fail(&e));
-    std::thread::spawn(|| {
-        std::thread::sleep(WATCHDOG);
-        eprintln!("UI-SCRIPT FAIL: not done after {}s", WATCHDOG.as_secs());
+    let watchdog = watchdog(&scenario);
+    std::thread::spawn(move || {
+        std::thread::sleep(watchdog);
+        eprintln!("UI-SCRIPT FAIL: not done after {}s", watchdog.as_secs());
         noshape_kernel::exit_now(3);
     });
     // Live's page (Chrome's viewport on its runner): the same toolbar groups and dialog places; a scenario's own width
@@ -1374,9 +1383,10 @@ fn apply_view(scenario: &Value) {
 /// starts on, then any window a step opened: a document, Preferences), whose registered reader gives the state.
 pub fn start_page(cx: &mut App) {
     let scenario = read_json(&scenario_path()).unwrap_or_else(|e| fail(&e));
-    std::thread::spawn(|| {
-        std::thread::sleep(WATCHDOG);
-        eprintln!("UI-SCRIPT FAIL: not done after {}s", WATCHDOG.as_secs());
+    let watchdog = watchdog(&scenario);
+    std::thread::spawn(move || {
+        std::thread::sleep(watchdog);
+        eprintln!("UI-SCRIPT FAIL: not done after {}s", watchdog.as_secs());
         noshape_kernel::exit_now(3);
     });
     cx.spawn(async move |cx| {
