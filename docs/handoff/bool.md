@@ -4,64 +4,56 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 09:13 UTC.
 
-## RESUME HERE (12-08 09:13 UTC)
-- SWEEP (lead 12-08, NOW). Generator: worktree bool-sweep (uncommitted): crates/ops/tests/bool_sweep.rs (T2 `sweep`,
-  NOSHAPE_SWEEP_SEEDS=a..b, NOSHAPE_SWEEP_OUT; per step status, volumes, centroids, part names, topology f/e/v,
-  `picks` (where each clicked entity is, sketch frames, regions), `decline`), all.rs merged, tools/bool/sweep-compare.py
-  (different picks = "diverged"). Picks are CLICKS (lead 06:2x): the face/edge/part nearest a random point in the
-  parts' box (query_entities `near`, limit 1); the region whose bounds hold the drawn shape's centre. Never by list order.
-  NOTE: our BLEND runs in both modes. TMP probe (never commit) in crates/kernel/tests/bool_replay.rs: corpus_case_probe
-  (NOSHAPE_BOOL_CASE=<dir>/<hash>; inputs' faces, ours + OCCT); Mac copy: bool-mt + ymini2 noshape-host/bool-keep.
-- RUNS: vibex8 only (rb-main.sh NOSHAPE_RB_HOST=vibex8; heavy runs in ~/bin/slot). Local unit bool-sweep-chain2
-  (/root/bool-scratch/sweep-chain.sh): 10 seeds (vibex8 agents/bool-keep/sweep-seeds.sh; out seeds-run.out,
-  vibex8 ~/tmp/bool/sweep/seeds-*.jsonl), then the full 0..3000 in two slot tickets (sweep-run.sh; out
-  sweep-full-{0,1500}.out; results vibex8 ~/tmp/bool/sweep/{ours,occt}.jsonl). Done marker sweep-chain.done.
-  Split-order keys vs every OCCT split: /root/bool-scratch/split-keys.py occt.jsonl.
-- FINDINGS 12-08: class (2) is NOT our Boolean: all 5 recorded cases (1429, 1461, 643, 2281, 391) give ours == OCCT on
-  the same inputs (Mac probes, /root/bool-scratch/probes-mac.out); the runs had picked differently (now clicks).
-  602 / 1874 are OCCT's extra seam faces (ours 4/3/0 and 3/2/0, cleaner). Class (4) = 33, 2276: OCCT gives Part 1 to
-  the smaller piece in both; pick the key from the full sweep's splits. Status flips: 2146 / 2252 ours says "no
-  geometry change" where volumes are equal (OCCT Ok); 689 ours leaves a 0.33 mm3 sliver part (real: record + probe);
-  1401 after a tolerance-level through-all length.
-- QUEUED 07bc8325 (08:2x): SEED 2276 fixed (eval.rs same_edges matched edges only in coordinate order; now either way
-  round; ops e2e remove_up_to_next_outward_from_a_face_misses_on_both_booleans). 689 CLOSED (old generator's index
-  picks; lead 08:4x). CLASS (4) RULED (lead 08:4x): keep our current split order (111/117 as OCCT; no geometric key:
-  best, volume desc, 97/117); switch both paths to live's rule when REQUESTS 9199 (+ core's 8875) answer; don't chase
-  the equal-volume mirrored pieces (276, 609, 1626, 2186). Test the first-face hypothesis meanwhile (low priority).
-- NOW: SEED 552 = OCCT CHECK BUG, patch 0041 APPROVED (lead 09:1x, DECISIONS 1f464f8aff). Our fuse and the merge
-  equal OCCT's point for point; BRepCheck_Face::Intersect (and IntersectWires' boxes) cap an edge's pcurve range at a
-  periodic curve's LastParameter (2 pi): the hole mouth's arc 5.52..7.04 is cut at 2 pi, its domain no longer meets
-  its end points, and the coincident arcs of the same circle "overlap" -> IntersectingWires, only for some orders of
-  the face's wires (OCCT's own result fails in 2 of 6 orders). Probe tool: vibex8 ~/tmp/bool/usd/usd.cpp (plain USD on
-  a BREP, per-wire-pair checks, a copy of OCCT's Intersect capped/uncapped). Branch bool-p41 (worktree, on origin/main
-  09:0x): patches/occt/0041-brepcheck-periodic-edge-range.patch + ops e2e
-  rectangle_added_through_a_hole_keeps_the_part_valid_on_both_booleans (uncommitted until the stock T1 result).
-  LEAD'S CONDITIONS: (1) gate full corpus + parity56 at 0 differences + kernel crate tests with patched libs; LIST any
-  corpus check verdict that changes (invalid -> valid); (2) libs built as CI (gcc-15 -march=x86-64, vibex8 unit
-  bool-occt41-x8 -> install ~/agents/bool-keep/occt0041, staged ~/tmp/bool/p41/libTKTopAlgo.a), g++-13 on vibex9
-  (unit bool-occt41-x9, same paths there), arm64 Mac (unit bool-occt41-mac, from bool-mt: noshape-host/bool-keep/
-  occt0041 + p41/libTKTopAlgo.a); NOT installed anywhere; (3) send lead the staged paths; lead installs on vibe2,
-  vibex8, vibex9, Mac (backups) when my land is next; CI's cache key hashes patches/occt/** (checked); (4) ONE land:
-  patch + test, the user-visible effect in the body. Gate copy: bool-p41/tools/bool/gate-p41.sh (UNTRACKED, never
-  commit; branch side OCCT_ROOT=~/agents/bool-keep/occt0041). Stock T1: unit bool-p41-t1 (/root/bool-scratch/
-  p41-t1-stock.out): expect rust=true invalid; waiters were harness tasks (lost at compaction): check the units
-  (systemctl is-active bool-occt41-x8 bool-occt41-x9 bool-occt41-mac bool-p41-t1) and their .out files in
-  /root/bool-scratch. THEN: commit patch + test in bool-p41 (body: user-visible effect = what the stock T1 shows),
-  gate by sha with GATE_REF=<sha> bash tools/bool/gate-p41.sh (from bool-p41; check its first line), kernel crate
-  tests with OCCT_ROOT patched (gate runs them), Mac brep+kernel tests with the Mac's occt0041, send lead the 3 staged
-  paths + sha256s + corpus verdict changes; land.sh only when the lead says installed.
-- RERUN DONE (on 2276's fix): 54 of 71 differ; classes in ~/tmp/bool/rerun/compare.txt. Boolean status flips are all
-  no-ops (volume + topology equal): 2804 step 3 / 462 step 2 the OCCT path calls a no-op changed (fallback only);
-  1984 step 7 OURS says Ok on a Remove through all that changed nothing (OCCT Info): NEXT after 552. Its recorded
-  cut vibex8 ~/tmp/bool/sweep/rec-1984-ours/862883ea5eb5bfe1 (input = common 2d654c53e5b4dae8's result: 3 faces /
-  3 edges / 2 vertices, 1142.828 mm3) came back from OUR path as 5 faces / 9 edges / 6 vertices at the same volume:
-  ours SPLITS the cylinder's faces where the tool misses (or only touches) -> unchanged() says changed. Probe it with
-  corpus_case_probe (Mac bool-mt after its OCCT build; scp -3 the case dir to ymini2 noshape-host/bool-keep/rec-1984). Recordings on
-  vibex8 ~/tmp/bool/sweep/rec-<seed>-{ours,occt}, calls calls-<seed>-*.txt (ops-sweep there = the rerun's binary).
-  Rest: fillet/chamfer volumes + status (class 1), topology 12/824/2119, mirror 1591/2124/2827/1002, 1473 volume.
-- GENERATOR COMMITTED 2214002072 in bool-sweep (on 5d6a4b2346 on 07bc8325): Shell, fillet/chamfer on a cut's edges,
-  pattern/mirror of a cut (spacing 0.05-0.3 of the part), Split by a sketch face. Mac trial 20 seeds: 2 differ
-  (fillet volume 18, a pick tie 15). Next full sweep on vibex8 when the gate is done.
+## RESUME HERE (12-08 11:13 UTC; moved to the Ubeyd account, lead 11:1x)
+- RULES: never kill computed pids; no glob rm in shared dirs; Mac writes only in ~/noshape-host; scripts run via
+  rb.sh on the Mac live on the Mac (noshape-host/bool-keep); bool-mt = the one Mac tree (NOW detached 86d4edb1cf + TMP
+  probe edits in bool_replay.rs + TMP seed-195 test at the end of ops e2e.rs: never commit; its earlier TMP diffs in
+  /root/bool-scratch/mt-probe-1984.diff). Mac runs: systemd-run unit -> `NOSHAPE_RB_HOST=ymini2
+  /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/bool-keep/<script>` from bool-mt.
+- 0041 (lead-approved, DECISIONS 1f464f8aff): COMMITTED a326074ce6 in worktree bool-p41 (patch
+  patches/occt/0041-brepcheck-periodic-edge-range.patch + ops e2e rectangle_added_through_a_hole_keeps_the_part_valid_
+  on_both_booleans; body says the user-visible effect: feature Ok, part check invalid on our path). Stock T1 confirmed
+  rust=true invalid (valid false). LIBS STAGED (not installed), all RC 0:
+    vibex8 ~/tmp/bool/p41/libTKTopAlgo.a sha256 671034199049b63fffabce11201b03db9d07150f4339f8368dc1e44d0e75b5c2
+    vibex9 ~/tmp/bool/p41/libTKTopAlgo.a sha256 629126f36c522b0092f11207ade2ac77d1ca1e5d84d80472793c01be17c0bf89
+    Mac ~/noshape-host/bool-keep/p41/libTKTopAlgo.a sha256 520520518470a18842cceb3f241953892e146a0b15021929a175a7d7f4f5a77e
+  (full installs ~/agents/bool-keep/occt0041 on vibex8/vibex9, noshape-host/bool-keep/occt0041 on the Mac; host ~/tmp
+  is pruned after 6-12 h: re-copy lib/libTKTopAlgo.a from those installs if gone). Mac with occt0041 (bool-mt at
+  a326074ce6): brep 73 ok, kernel 674 ok, the 552 test ok (/root/bool-scratch/p41-tests-mac.out).
+  GATE RUNNING: unit bool-gate-p41 (/root/bool-scratch/gate-p41-run.sh, GATE_REF=a326074ce6, copy of
+  bool-p41/tools/bool/gate-p41.sh = gate.sh + branch side OCCT_ROOT=occt0041; UNTRACKED, never commit). Out
+  /root/bool-scratch/gate-p41.out (started 09:51, built 10:43, both sides cache miss). NEXT: read its VERDICT; list
+  model-suite "changed/better" lines where an "invalid solid" disappears (= check verdicts invalid -> valid, the
+  lead's condition 1); send the lead the 3 staged paths + sha256s + gate verdict + that list; land.sh from bool-p41
+  ONLY when the lead says the libs are installed.
+- SEED 1984 FIXED, COMMITTED a3322c9cff in worktree bool-1984 (eval.rs unchanged(): the box test allows the shapes'
+  max edge tolerance: our Boolean returned a missed part at 1e-7 tolerance where it had 7.8e-7, its box 0.7 um smaller
+  read as changed -> Remove said Ok, live/OCCT Info). Test ops e2e remove_beside_an_intersected_cylinder_misses_on_
+  both_booleans (a replica of the seed's chamfer + fillets + Intersect; fails on our path before the fix). Mac:
+  test ok, model-core --lib 154 ok, model 790 ok. NEXT: gate by sha on vibex8 after 0041's gate (one at a time:
+  copy gate.sh like gate-chk.sh, GATE_REF=a3322c9cff), then land.sh from bool-1984.
+- GENERATOR: 5d6a4b2346 + 2214002072 had NOT landed; rebased onto main and QUEUED 86d4edb1 (11:0x, bool-sweep; its
+  TMP replay diff saved /root/bool-scratch/sweep-tmp-replay.diff). Mac trial seeds 0..300 (new generator): 8 differ
+  (~/tmp/bool/s300/compare.txt): fillet volume 18/79, chamfer 30, fillet status 215 (ours Ok, OCCT Error), diverged
+  picks 15/196, SHELL 117 (volume 4153.3 ours vs 4168.5, ours 61 faces vs 41; ours decline "a piece's point near its
+  face's boundary") and SHELL 195. Full sweep on vibex8 when the gates are done (gentrial-mac.sh shape, or the old
+  sweep-run.sh with the new binary).
+- SEED 195 (NOW, ours): Hollow Shell (0.119 in) of a moved copy of a rounded disc + block: ours 33 faces / 73 edges
+  (edge tolerance 0.01 mm) vs OCCT 20 / 33, same volume 27601.014. Shell = shell.cpp slab path: quick_boolean fuse of
+  19 slabs (direct_rust_slab_union), common with the solid (direct_rust), then ShapeUpgrade_UnifySameDomain(1e-7 lin,
+  1e-10 rad) at shell.cpp ~11640: on our pieces it leaves splits. Repro: TMP test hollow_shell_of_a_copied_rounded_
+  disc_merges_its_faces_on_both_booleans at the end of bool-mt's ops e2e.rs (Mac script t195-mac.sh; unit
+  bool-t195b-mac printed each face as "TMPF <rust> {json}" into /root/bool-scratch/t195-mac.out: compare which faces
+  stay split on rust=true). Recordings Mac noshape-host/bool-keep/rec-195-{ours,occt} (common b43bf82b vs a08de574;
+  the probe's replay of b43bf82b gave 40457 mm3, not the recorded 27601: check the probe before trusting it).
+  Likely fix: our pieces of one surface carry tolerances/surfaces USD's 1e-7 refuses; try the kernel's own unify
+  there, or our Boolean's same-surface pieces sharing one surface. Then a test (move the TMP one to a bool-195 branch).
+- RERUN CLASSES (on 2276's fix, ~/tmp/bool/rerun/compare.txt): 1473 + 824: the Up-to-next TOOL differs by path
+  (extrude.rs next_parts = compound of all parts incl. a pattern's overlapping instances; op_prism_until splits a long
+  prism by them, results depend on the parts' face order): 1473 asked live (REQUESTS "bool 12-08 10:5x"); wait for it.
+  2119: same tool both paths, ours unifies two pieces of one cylinder (r 11.21) that OCCT's result leaves apart: ours
+  looks right (7 faces vs 8): an OCCT-path unify miss, low priority. 2804/462: OCCT path calls a no-op changed
+  (fallback only). Rest: fillet/chamfer class 1, mirror 1591/2124/2827/1002, 12 topology.
 - ORDER (lead): real Boolean differences first (a test each, Mac brep+kernel tests before land.sh, gate by sha);
   then status flips; then attribute (1) fillet/chamfer topology.
 - (4) RULING (lead 12-08, DECISIONS e8c30ed07f): split pieces named by ONE kernel-independent rule, live's. Capture
