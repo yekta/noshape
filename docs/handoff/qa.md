@@ -7,22 +7,28 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-08 00:14)
+## RESUME HERE (12-08 06:3x)
 
-- Cut: GO posted 00:13 on 65464b4f vs 0.4.89 (psui's hidden-param fix 4d124e99f7 in; hat15/15b SAME; 13 ticket rows Ok -> "N missing
-  selections" pass the lead's rule: every missing pick is on geometry of a deleted feature; check with bin/mpick.py on vibex9:
-  `ALONE=1 python3 ~/tmp/qa/mpick.py ~/qa-speed/bin/noshape-compat-cli ~/qa/tickets/<doc>.noshape "<feature>"...`, results
-  compat/mpick-65464b4f.txt). Timers qa-cut-0345/0450 re-check the newest green for 05:00; if those 13 rows show, they are accepted
-  (lead 12-07 17:0x) unless their counts change. Compat loop on 0.4.89 (compat-loop3.sh).
-- Units (wait4.sh list: qa-depq qa-redo-tm446 qa-redo-hole452 qa-v-tv2): qa-depq depth loop; qa-v-tv2 = to-verify rerun part 3 (59 takes,
-  tv-part-02; map with `python3 bin/tvmap.py suites/uipv-tv2-1207/uip.log tv-part-02 > tv2-map.txt`, apply in qa-suite with
-  `python3 bin/tvapply.py tv2-map.txt <green8> uipv-tv2-1207 <hh:mm>`); parts 1-2 applied (f7350fe54d, bd8b30fb41, fe573a5b0c).
-  qa-redo-hole452 / qa-redo-tm446 / qa-redo-gd457 requeue live's retakes (6a7318cc, 4d03ecbb, bb51e13a) once green.
-- Owners not yet told (over 200k at 00:1x): skasm (run-2234 SKETCH-FILLET-ARROW-458, DEPTH-2234-SKETCH; tv1 SWEEP-210, SWEEP-FAILS-IN-LIVE);
-  live (TAKES-459-FILLET-REMEMBERED: fe459 x5 + ma459 open Fillet at 2 mm); core (tv1 reopened: REVOLVE-OP-ADD-ON-ERROR,
-  OFFSET-CURVE-CURVED-EDGES-FAIL, OFFSET-CURVE-LOOP-ONE-CURVE, PROJECTED-CURVE-TO-FACE-MISS). Ids only from roster.md (core/psui moved to Hello).
-- Open from 12-07: FEATURE-ERRORS ax227 (core 2ee50fd54a: 0/4), DRW454-BALLOON, drw431-dim-frame-edge s10 (skasm), DEPTH-2021-* rows.
-- Backlog after tv2: the 87 to-verify rows with no take (tv-notakes.txt): verify by CLI or owner's test.
+- Cut v0.4.90: GO posted 06:18 on 4c486a54 (delta check vs f9e12dd8 GO 04:48: identical; hat15/15b SAME, same 13 accepted ticket rows,
+  NETSTORE 7/7); lead branched release/v0.4.90. Timers qa-cut-0345/0450 RE-CREATED 06:2x (stopping a transient timer deletes it: never
+  stop them, they next fire 12-09; 1545/1650 untouched). Compat loop qa-compat-loop on 0.4.89 running (restart cmd: systemd-run --unit
+  qa-compat-loop -E HOME=/root -E PATH=$PATH /usr/bin/bash -c "cd /root/qa-scratch && exec bash bin/compat-loop3.sh 0.4.89 >
+  compat/loop3-0489.out 2>&1"). compat-check.sh takes COMPAT_BUILD_HOST and COMPAT_NOSLOT=1 (cut check outside the slot, timing advisory).
+- Hosts (lead 12-08): assembly/model parity on vibex8 via slot (qa-suites.sh defaults), depth parts on vibex8 (uipparts.sh QA_HOST
+  default vibex8); qa-suites.sh waits while green > 90 min old and vibex9 load >= 12. The vibex8 nightly window (x8-hold.sh) was
+  released 03:2x for the cut; nightly.sh retakes it next night.
+- 06:25 apt upgrade restarted every transient unit: qa-depq re-runs the 65 takes on 4c486a54 (run-0625; run-0548 aborted), suite run
+  restarted as 1208-0625-4c486a54 (1208-0427 aborted). Orphan Xvfb :471-473 on vibex9 killed.
+- Reruns waiting on green (wait4.sh list: qa-depq qa-redo-gd457 qa-redo-fe459 qa-suites qa-v-e176 qa-redo-bo463 qa-v-sk468 qa-v-sk8e2
+  qa-v-aa55): qa-v-e176 core e17615ec (23 takes: th122, tg216-form-mc, oc125 x6, pc61-ctf-miss, fl221 x12); qa-v-aa55 core aa5c1555
+  (ms463 x2, ut460 x3, th122-cone-mid, mc232 x2, mf109 x3: then TELL core which face mf109-sp-spline-r1's click [50.586,15,19.414]
+  took); qa-v-sk468 skasm f9e12dd806 (cp465 x2, dr454 x4, dr463-balloon-second-pick, sk28/sk36 split); qa-v-sk8e2 skasm bb29959d35
+  (us201-mirror-the-used, us172-line-snap); qa-redo-bo463 psui's keepTools seed (4 bo463 look takes back in the depth queue).
+  Results: suites/<label>/uip.log; file by owner in TICKETS, tell owners (agent_status first, ids from roster.md).
+- To tell: psui DEPTH-0404-FILLET-FOCUS (3c3ce4a17a; psui was compacting). Filed today: to-verify part 3 a30b69c36a, run-0157
+  131cb93eee, run-0252 92327a8533, run-0404 3c3ce4a17a. cd463 fillet-arc-end stays open (skasm).
+- Suite run 0134dbe3 (12-08 04:25): LOADED, 2024 takes not run: not comparable; models 153/189.
+- Backlog: the 87 to-verify rows with no take (tv-notakes.txt); FEATURE-ERRORS ax227 rest via aa55; DEPTH-2021-* rows.
 
 ## Done 12-03 (reported)
 - 11:3x UI-DUMP-SKETCH-MEASURE-PANEL to psui (3dabb3f07b); full suites dead since 12-02 15:12 found and fixed (lead told).
