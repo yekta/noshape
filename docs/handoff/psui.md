@@ -32,21 +32,44 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## P0 user MCP bugs: QUEUED 2ef63d51 (21:5x, 3 commits, worktree psui-mcp), reported to the lead
-- ada1ed5df0 MCP stale copy: registry::run calls Ctx::sync_external before every op (skips held commits/history views);
-  Session::rebase merges document-level blobs field by field (merge_fields). Tests e2e::an_open_document_picks_up_
-  another_processs_edits_and_never_writes_over_them + session::tests::a_stale_writer_keeps_the_other_writers_settings.
-- cecd3d53a7 render_image appearances (Part Studio) + 2ef63d5137 assemblies (app + render_image): colouring in
-  model-core display.rs (ops re-exports); PartOccurrence.face_colors (FaceColors alias, per mesh ptr); asm_scene
-  coloured upload per (mesh, hash). Test e2e::render_image_draws_face_and_feature_appearances (failed before).
-- On a land failure: fix forward in psui-mcp. Once landed: rm vibex9 ~/agents/psui-mcp/target (13 GB) + the worktree.
-- rb.sh drops env prefixes: every rb.sh command exports CARGO_PROFILE_DEV_DEBUG=line-tables-only itself (lead 21:5x).
+## RESUME HERE: P0 data loss (lead 12-08 00:0x): concurrent MCP processes, killed mid-batch, corrupt file
+Ask: repro with 2-3 MCP/CLI processes + concurrent edits + SIGKILL/SIGTERM mid-write; never a corrupt file; writers
+serialize; MCP exits on stdin close; e2e/stress tests (kill mid-write, open, verify); land, report shas.
+State (00:28): worktree psui-mcp, top commit 59d0123a0f "WIP psui: commits land only on the head..." (untested build
+of store tests; cli builds). Stacked on the stale-copy stack (requeued as 4d615061 at 23:5x on core-mcx c8afd801's 2
+commits; if it fails, fix forward in psui-mcp).
+- Repro: /root/psui-scratch/p0db/stress.py (on vibex9 ~/tmp/psui/stress.py; run `python3 -u stress.py
+  ~/agents/psui-mcp/target/debug/noshape-cli ~/tmp/psui/stress 16`): 3 `noshape-cli mcp` servers x 40 tab_create in
+  flight; even rounds kill one / TERM one / close stdin of one, odd rounds SIGKILL all; checks noshape open, integrity,
+  tab count never drops, every tab a server confirmed is in the file. BEFORE (origin code): round 0 LOST 7 confirmed
+  tabs (lost update), no SQLite corruption in 12+16 rounds. AFTER the fix: rounds 0-4 no loss (later runs stalled only
+  by a harness bug, fixed: communicate() drains stdout; rerun the 16 rounds to confirm).
+- Cause 1 (fixed in WIP): Session::write merged (rebase) against head H1, then another process committed H2, then the
+  IMMEDIATE commit applied our H1-based blobs over H2. Fix: store Document::expect_head(Some(h)) + StoreError::HeadMoved
+  checked inside commit's tx; Session::write loops (rebase returns the head it merged with; retry ≤50 on HeadMoved).
+- Cause 2 (hardened, not reproduced): Document::stale_side_files moved a LIVE -wal/-shm aside (= lost commits, and a
+  checkpoint from the moved log = corruption) whenever a read-only probe failed for any reason. Now only on corrupt-
+  class errors (NotADocument/Corrupt/MissingBlob/UnknownBranch/UnknownMicroversion/SQLITE_CORRUPT/NOTADB). SQLite 3.46
+  reads through a killed writer's WAL read-only fine (ro.py), so a plain kill doesn't trigger it here; mention to lead.
+- MCP stdin: serve() already returns when stdin closes; the "still running" in stress was the harness's full pipe.
+- NEXT: run store tests (`-p noshape-store --lib tests::`: foreign_side_files_are_moved_aside_on_open must still pass)
+  + session tests + rerun stress 16 rounds; add a T1 test in crates/cli/tests (CARGO_BIN_EXE_noshape-cli; a short
+  stress: 3 mcp procs x 15 tab_create, one SIGKILLed, then open + every confirmed tab present + integrity) via
+  merge-tests.py if a new file; add a session test for HeadMoved retry; commit (subject "psui: ..."), land.sh from
+  psui-mcp, report shas + causes to the lead. Also tell the lead: iCloud/Dropbox-synced folders can corrupt WAL files.
+- Uncommitted elsewhere: worktree psui has WIP 699c779649 (ut460-face: a failed Up to extrude blames no face; test
+  a_failed_up_to_face_extrude_blames_no_face in crates/model/tests/features_a.rs, untested) on top of QUEUED 7579e144
+  (ut460b takes click "Opposite direction"). vibex9 psui-mcp target ~13 GB.
 
-## Queue after the P0s (rank by how far ours is off, check each first): B459, B460, B463, B464, B465
-B465 (live a67ada31, everyday editing): editing a feature rolls later ones back, the part a grey preview, no ghost of
-the old result; ✗ restores in ~0.7 s, Esc ~1 s, no undo step; editing a sketch hides later features; double-clicks
-in 3D open nothing; fields show the value, store the text; # autocomplete: Tab/Enter take the first match (Enter
-doesn't ✓); a bad value turns field, title and row red and ✓ does nothing; an unknown #name opens Create variable.
+## Queue after the P0s: r120 ranking (resp/r120.log, 23:43): b459 11/29, b463 13/23, b465 18/24
+- B459/B460: fe459/fe460/ma459/tm460-dialog-open were live's remembered 2 mm (retaken by live, QUEUED cb62f2e3);
+  tm460-regen-spinner = take defect (live's ✓ click not a step: tell live); tm460-sketch-edit: a sketch ✓ with no
+  change must add an undo step (behaviours 34347; finish_sketch in part_studio/sketch.rs:2851); tm460-list-highlight
+  s31 measure readout ours vs null; ut460-vertex s33 items 2 vs 1; ut460-face/part = the WIP above.
+- Then B463, B465 (r120-b463/-b465 dirs on vibex9), B467 (live cb62f2e3: export hidden parts, colours, properties),
+  qa rows: DEPTH-2021-PSUI (sec456-arrow-head-then-base s13 plane Bottom vs Top, sec456-arrow-base-click s9 base click
+  flips ours, gd457-extrude-drag s11 focus field vs none), CFG-PIN-NOT-CONFIGURED-TWICE (cfg46-pin-* configuration[1]
+  .shown), DERIVED-EDIT-SOURCE-FIELD (der46-derived-edit-source s10 tabs 2 vs 0).
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
 
