@@ -1,10 +1,21 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-08 17:2x UTC). LANDED today: 3d9f817a2d (spf), eb752053e7 (Fillet 3 step 2), 35c14fbf4c +
-   bc7813657f (watchdog, ue470 Hole seed). QUEUED: eca06720 (core-mac branch core-mac-f3c: Fillet 3 corner cells told
-   apart by some_inside(), a line across a face's inner point; Mac release median 1076 -> 984 ms; 4-doc blend parity
-   same); core-spf branch core-upto (f86530f715: UPTO-NEXT-NO-DIVISION-PARTIAL, next_meets_all in extrude.rs + T1
-   features_c::up_to_next_with_part_of_the_profile_meeting_no_part_refuses; 16 Up-to-next parity docs same).
-   Failed land: fix forward from the same worktree, land.sh again.
+RESUME HERE (12-08 18:25 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, Mac 1076 -> 984), 3d9f817a2d (spf),
+   eb752053e7, 35c14fbf4c + bc7813657f. QUEUED: 4947124b (core-mac branch core-f3d, 54086ac3df: shapes_touch mesh
+   cache: kernel touch_mesh + touching_meshed, FaceMesh OnceLock per body face in closed_run_on; parity 117/148 same;
+   Mac release A/B 6/6 pairs faster, pair median -30 ms, means 1177 -> 1130) and core-spf core-upto f86530f715 (Up to
+   next partial, 2763d313). Failed land: fix forward from the same worktree, land.sh again.
+ LEAD ORDER 12-08 18:2x: (a) B472 with a T1 (IN FLIGHT), then (b) qa's TICKETS 3176e7fe6c (3d9f817a2d scored 2/6 on
+   f1c68b69: ms463 s44 tooltip lacks '1 missing selection', the no-reapply tooltip text, ut460-vertex adds Part 1, mf109
+   spline title stays red), then Fillet 3: bool_named_with, corner split reuse, ball_tools.
+ B472 (core-spf branch core-b472, UNCOMMITTED): live (live/core/b472-too-big-1208): block 40x30x10, top rim (2 top
+   edges + top face) at 12 mm: Fillet OK 8352.0178 mm3 6 faces (4 cyl r12 axes z -2, ridges, box 0.1678..39.8322 x
+   0.1678..29.8322 x 0..10), Chamfer OK 4493.3333 6 planes box 2..38 x 2..28; with back/left face live ERRORs (ours
+   too). Ours errored on both. Fix: blend_section::face_rim_overflow_blend (whole planar face rim of straight convex
+   edges, each consuming its side, setback within the face; per-edge prism tool (minus cylinder for rounds) cut
+   together + unify), hooked in fillet_in after crossing_rounds_overlap (allowEdgeOverflow on) and chamfer_in after
+   round_overrun. T1 features_c::a_top_rim_blend_past_the_sides_runs_on_and_meets_in_ridges. Test run: core-spf
+   .b472.sh on vibex9 (T1 + model tests "fillet", "chamfer", "oversize"; log core-scratch/b472.out). Then commit +
+   land alone. Mac prof of Fillet 3 with t4: core-scratch/prof-t4.out (for bool_named_with).
  SEED 18 NOTE (tell lead/bool): live2's REST build extruded qSketchRegion(sketch) = ALL regions (whole circle; Through
    all box x to 23.91), the sweep picks the smallest region at the centre (ours 186.25 mm2, clipped by the face's
    edges) -> ours still Ok 2625.60 on that pick. With the whole circle the fix refuses like live. Live not asked about
