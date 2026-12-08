@@ -7166,16 +7166,11 @@ impl PartStudioView {
     /// uip sketch-entity-copy-paste: a click on it keeps the tool and the pick).
     fn paste_sketch_entities(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) else { return };
-        // Live cp465-paste-constraints s60: with the pointer over the feature list (left of the graphics, beside them)
-        // the copy goes where the pointer's way there left the graphics: from its last place over them, at their edge.
+        // Live cp465-paste-constraints s60: with the pointer off the graphics (over the feature list) the copy goes where
+        // it last was over them.
         let vp = self.viewport.read(cx);
-        let (origin, mouse) = (vp.origin(), window.mouse_position());
-        if !vp.pointer_inside() && mouse.x < origin.x && mouse.y >= origin.y {
-            let to = DVec2::new(f64::from(f32::from(mouse.x - origin.x)), f64::from(f32::from(mouse.y - origin.y)));
-            let (from, size) = (vp.pointer_last_inside(), vp.size());
-            let leave = |a: f64, b: f64, max: f64| if b < 0.0 { a / (a - b) } else if b > max { (max - a) / (b - a) } else { 1.0 };
-            let t = leave(from.x, to.x, size.x).min(leave(from.y, to.y, size.y)).clamp(0.0, 1.0);
-            let (o, d) = vp.ray(pointer_pixel_point(from + (to - from) * t));
+        if !vp.pointer_inside() {
+            let (o, d) = vp.ray(pointer_pixel_point(vp.pointer_last_inside()));
             if let Some(ed) = &mut self.sketch
                 && let Some(q) = ed.plane_point(o, d)
             {

@@ -933,6 +933,14 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             found = cx.update(|_, cx| locate(&target, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string()));
                         }
                     }
+                    // A hover on a row goes where live's rested when that is on our row: the way there crosses the
+                    // graphics as live's did (cp465-paste-constraints s59: its last move over them places the paste).
+                    if what == "hover"
+                        && let (Ok(at), Some(l)) = (found.as_mut(), live_at())
+                        && target["feature"].as_str().and_then(|f| noshape_app_core::ui_script::bounds_of(&format!("feature:{f}"))).is_some_and(|b| b.contains(&l))
+                    {
+                        *at = l;
+                    }
                 }
                 found
             } else {

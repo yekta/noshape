@@ -835,9 +835,9 @@ fn a_plane_picked_into_the_shown_sketch_plane_field_lets_it_go(cx: &mut TestAppC
 }
 
 /// Live cp465-paste-constraints s60: Ctrl+V with the pointer over the feature list pastes the copy centred where the
-/// pointer's way there left the graphics: at their left edge, not where the pointer last was over them.
+/// pointer last was over the graphics (its runner's second of three moves there), not where it projects on the plane.
 #[gpui::test]
-fn a_paste_with_the_pointer_over_the_feature_list_lands_at_the_graphics_edge(cx: &mut TestAppContext) {
+fn a_paste_with_the_pointer_over_the_feature_list_lands_where_it_last_was_over_the_graphics(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "sk-paste-list", Tool::Circle);
     click(cx, window, &view, (600., 400.));
     click(cx, window, &view, (640., 400.));
@@ -853,24 +853,24 @@ fn a_paste_with_the_pointer_over_the_feature_list_lands_at_the_graphics_edge(cx:
     let list = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature-list").expect("the feature list");
     let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
     let (from, to) = (gpui_kit::point(origin.x + px(640.), origin.y + px(300.)), gpui_kit::point(list.origin.x + px(40.), list.center().y));
-    for p in [from, to] {
+    let last = from + (to - from) * (2. / 3.);
+    assert!(last.x > origin.x, "the second move is over the graphics");
+    for p in [from, last, to] {
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(p, None, Modifiers::default());
     }
     draw(cx, window);
     keys(cx, window, &["secondary-v"]);
     let (pasted, at) = newest(cx).expect("the pasted circle");
     assert_ne!(pasted, id, "a copy pasted");
-    // Where the way from inside the graphics to the list crosses their left edge, on the plane.
-    let (edge, px_mm) = cx.update(|cx| {
+    // The second move's place, on the plane.
+    let (last, px_mm) = cx.update(|cx| {
         let vp = view.read(cx).viewport.read(cx);
-        let rel = |q: Point<gpui_kit::Pixels>| DVec2::new(f64::from(f32::from(q.x - vp.origin().x)), f64::from(f32::from(q.y - vp.origin().y)));
-        let (a, b) = (rel(from), rel(to));
-        let cross = a + (b - a) * (a.x / (a.x - b.x));
+        let q = DVec2::new(f64::from(f32::from(last.x - vp.origin().x)), f64::from(f32::from(last.y - vp.origin().y)));
         let ed = view.read(cx).sketch.as_ref().unwrap();
         let on = |q: DVec2| { let (o, d) = vp.ray(q); ed.plane_point(o, d).unwrap() };
-        (on(cross), (on(cross + DVec2::X) - on(cross)).length())
+        (on(q), (on(q + DVec2::X) - on(q)).length())
     });
-    assert!((at - edge).length() <= 2.0 * px_mm && (at - centre).length() > 1e-6, "at the graphics' edge {edge:?}: {at:?}");
+    assert!((at - last).length() <= 2.0 * px_mm && (at - centre).length() > 1e-6, "where the pointer last was over the graphics {last:?}: {at:?}");
 }
 
 /// Live 1853: a sketch started with no plane, Top then picked: picking the
