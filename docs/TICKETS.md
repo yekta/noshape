@@ -158,6 +158,21 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   e2e `free_camera_view_direction`. Landed b48e1e2825; render_image's core `view` brief names both.
   name the forms. e2e views_and_split_take_planes_and_sketches_by_name. A whole sketch as Split (Face)'s tool is
   its edges ("Edges of Cut lines", live REQUESTS 22:39), so "Use sketch plane direction" is ticked from the start.
+## lead 12-08 22:41: user P0 batch 2, agent-API use of 0.4.91 ((2) (7) (8) (9)); owner core
+- [x] P0 **API-SCOPE-TURNS-MERGE-ALL-OFF (core)**: an extrude into a chosen body needed `defaultScope: false` as well
+  as `booleanScope`: an edit giving the scope to an extrude that merged with all kept merging with all. A merge scope
+  given now turns "Merge with all" off unless `defaultScope` is given too (feature_add and feature_edit), as picking
+  a part in the dialog's Merge scope does. e2e a_merge_scope_given_turns_merge_with_all_off.
+- [x] P0 **API-PATTERN-REAPPLY-HINT (core)**: a Feature pattern / mirror whose copies fail without "Reapply features"
+  fails in live's words ("Try selecting "Reapply features" option.", faulty_params fullFeaturePattern; live keeps
+  Reapply off by default, no inference); the reply's `hint` now names `params.fullFeaturePattern` when the preview
+  with it on succeeds. e2e a_feature_pattern_needing_reapply_names_full_feature_pattern.
+- [x] P0 **API-FEATURE-PICKS-BY-NAME (core)**: `instanceFunction` (any feature selection) refused a feature's name or
+  bare id ("not a valid reference id"); it now takes them as the feature list's pick, `feature:<id>` stored; an
+  unknown name names `params.instanceFunction[i]` and lists the features. Same e2e.
+- [x] P0 **API-VARIABLE-DEG-KIND (core)**: "variable_create with deg makes LENGTH" is API-VARIABLE-KIND-OF-VALUE
+  below (a6174d40).
+
 ## lead 12-08 20:59: user bugs, agent-API use of 0.4.91 (core's (1) (3) (4) (5) (9)); owner core
 - [x] P0 **API-REMOVE-DIRECTION-HINT (core)**: a Blind Remove "from the face it cuts" failed until made Symmetric. Not
   reproduced from a face on green; it misses when edited New -> Remove (keeps its arrow, live 1957) or sketched on the

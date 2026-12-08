@@ -14394,6 +14394,65 @@ fn a_remove_that_misses_by_its_direction_names_opposite_direction() {
     assert_eq!(e["feature_status"]["status"], "Ok", "{e}");
 }
 
+/// A merge scope given picks the parts merged with: "Merge with all" (`defaultScope`) goes off with it unless given too,
+/// on a new extrude and on an edit of one that merged with all (user, 0.4.91: "extrudes into a chosen body need
+/// defaultScope:false set explicitly").
+#[test]
+fn a_merge_scope_given_turns_merge_with_all_off() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "scope-picks-parts.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [20, 20]] }));
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[30, 0], [50, 20]] }));
+    let regions: Vec<Value> = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().iter().map(|r| r["id"].clone()).collect();
+    for r in regions {
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "10 mm", "operationType": "NEW" } }));
+    }
+    let first = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+    let s2 = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "corner_rectangle", "points": [[10, 5], [40, 15]] }));
+    let bridge: Vec<Value> = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }))["regions"].as_array().unwrap().iter().map(|r| r["id"].clone()).collect();
+    let parts = |ctx: &mut Ctx| call(ctx, "query_parts", json!({}))["parts"].as_array().unwrap().len();
+    let f = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": bridge, "depth": "20 mm", "operationType": "ADD", "defaultScope": true } }));
+    assert_eq!((f["feature_status"]["status"].as_str(), parts(&mut ctx)), (Some("Ok"), 1), "{f}");
+    let e = call(&mut ctx, "feature_edit", json!({ "feature": f["feature"], "params": { "booleanScope": [first] } }));
+    let p = &call(&mut ctx, "feature_get", json!({ "feature": f["feature"] }))["params"];
+    assert_eq!((e["feature_status"]["status"].as_str(), p["defaultScope"].as_bool(), parts(&mut ctx)), (Some("Ok"), Some(false), 2), "{e}");
+    call(&mut ctx, "feature_delete", json!({ "features": [f["feature"]] }));
+    let f = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": bridge, "depth": "20 mm", "operationType": "ADD", "booleanScope": [first] } }));
+    let p = &call(&mut ctx, "feature_get", json!({ "feature": f["feature"] }))["params"];
+    assert_eq!((p["defaultScope"].as_bool(), parts(&mut ctx)), (Some(false), 2), "{f}");
+}
+
+/// A Feature pattern whose copies fail without "Reapply features" (live "lp wall over": a wall overhanging the block,
+/// 2 mm x 2) fails in live's words and the reply's `hint` names `fullFeaturePattern`; its features are given by name
+/// or bare id as well as `feature:` reference (user, 0.4.91: "Mirror and pattern need fullFeaturePattern", "the
+/// instance function needs a feature: argument").
+#[test]
+fn a_feature_pattern_needing_reapply_names_full_feature_pattern() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "pattern-reapply-hint.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, -10], [100, 10]] }));
+    let r = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "10 mm" } }));
+    let s2 = call(&mut ctx, "sketch_create", json!({ "plane": "plane:right" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "corner_rectangle", "points": [[-11, 0], [11, 11]] }));
+    let r = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }))["regions"][0]["id"].clone();
+    let wall = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "0.5 mm", "operationType": "ADD", "defaultScope": true } }));
+    let wall_name = wall["name"].as_str().unwrap().to_string();
+    let pattern = |by: Value| json!({ "type": "linearPattern", "params": { "patternType": "FEATURE", "instanceFunction": [by], "directionOne": ["plane:right"], "distance": "2 mm", "instanceCount": 2 } });
+    let f = call(&mut ctx, "feature_add", pattern(json!(wall_name)));
+    assert_eq!(f["feature_status"]["message"], "Could not create all instances as entered. Try selecting \"Reapply features\" option.", "{f}");
+    assert_eq!(f["hint"]["param"], "params.fullFeaturePattern", "{f}");
+    let e = call(&mut ctx, "feature_edit", json!({ "feature": f["feature"], "params": { "fullFeaturePattern": true } }));
+    assert_eq!((e["feature_status"]["status"].as_str(), e.get("hint")), (Some("Ok"), None), "{e}");
+    let p = &call(&mut ctx, "feature_get", json!({ "feature": f["feature"] }))["params"];
+    assert_eq!(p["instanceFunction"], json!([format!("feature:{}", wall["feature"].as_str().unwrap())]));
+    let m = call(&mut ctx, "feature_add", json!({ "type": "mirror", "params": { "patternType": "FEATURE", "instanceFunction": [wall["feature"]], "mirrorPlane": ["plane:front"] } }));
+    assert!(m["feature"].is_string(), "{m}");
+    let bad = try_call(&mut ctx, "feature_add", pattern(json!("Extrude 9"))).unwrap_err();
+    assert_eq!(bad.param.as_deref(), Some("params.instanceFunction[0]"), "{bad:?}");
+}
+
 /// A Revolve's own operation, as std's autoSelectionForBooleanStep in live's dialog: a collar touching the one shaft
 /// is added into it (merge scope that part), given New it stays a part of its own, and one clear of the shaft is New
 /// (user, 0.4.91: "a collar Revolve merged into the body by itself").

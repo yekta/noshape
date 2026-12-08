@@ -341,6 +341,9 @@ pub fn spec_schema(s: &ParamSpec, units: &UnitPrefs, all: &[ParamSpec], defaults
         ParamKind::Text { default } => json!({ "type": "string", "default": default }),
         ParamKind::Query { filter, max_picks } => {
             desc = format!("{desc}. Selection of reference ids; accepts: {}", filter_names(*filter).join(", "));
+            if *filter == QueryFilter::FEATURE {
+                desc.push_str(" (`feature:<id>`, or the feature's name or id)");
+            }
             let mut v = json!({ "type": "array", "items": { "type": "string" } });
             if let Some(m) = max_picks {
                 v["maxItems"] = json!(m);

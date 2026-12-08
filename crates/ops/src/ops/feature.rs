@@ -641,6 +641,35 @@ fn derived_source(doc: &noshape_model::Document, type_id: &str, mut params: serd
 /// Pattern type does; with `patternType` given they fill that type's own
 /// selection (`faces` / `instanceFunction`), and that selection given alone
 /// picks its type.
+/// A merge scope given picks the parts merged with, so "Merge with all" (`defaultScope`) goes off unless given too, as
+/// picking a part in the dialog's Merge scope does.
+fn scope_picks_parts(ty: &noshape_model::features::FeatureType, params: &mut serde_json::Map<String, Value>) {
+    let picked = params.get("booleanScope").is_some_and(|v| v.as_array().map_or(!v.is_null(), |l| !l.is_empty()));
+    if picked && !params.contains_key("defaultScope") && ty.params.iter().any(|p| p.id == "defaultScope") {
+        params.insert("defaultScope".into(), json!(false));
+    }
+}
+
+/// A feature selection (a Feature pattern's `instanceFunction`) given by the feature's name or bare id: its `feature:`
+/// reference, as picking it in the feature list does.
+fn feature_picks(ps: &noshape_model::partstudio::PartStudio, ty: &noshape_model::features::FeatureType, params: &mut serde_json::Map<String, Value>) -> Result<(), OpError> {
+    use noshape_model::params::{ParamKind, QueryFilter};
+    for s in ty.params.iter().filter(|s| matches!(s.kind, ParamKind::Query { filter, .. } if filter == QueryFilter::FEATURE)) {
+        let Some(v) = params.get_mut(s.id) else { continue };
+        let items: Vec<&mut Value> = match v {
+            Value::Array(l) => l.iter_mut().collect(),
+            Value::String(_) => vec![v],
+            _ => continue,
+        };
+        for (i, x) in items.into_iter().enumerate() {
+            let Some(key) = x.as_str().filter(|k| !k.starts_with("feature:")) else { continue };
+            let id = doc::find_feature(ps, key).map_err(|e| e.with_param(format!("params.{}[{i}]", s.id)))?;
+            *x = json!(format!("feature:{id}"));
+        }
+    }
+    Ok(())
+}
+
 fn pattern_kind(ty: &noshape_model::features::FeatureType, mut params: serde_json::Map<String, Value>) -> serde_json::Map<String, Value> {
     let has = |id: &str| ty.params.iter().any(|p| p.id == id);
     if !has("patternType") || !has("instanceFunction") {
@@ -697,10 +726,12 @@ fn add(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     let ty = feature_type(ctx, a, &type_id)?;
     let params = resolve_queries(ctx, a)?.unwrap_or_default();
-    let params = pattern_kind(ty, params);
+    let mut params = pattern_kind(ty, params);
+    scope_picks_parts(ty, &mut params);
     let (od, tab) = studio_target(ctx, a)?;
     let units = od.doc().settings.units;
     let ps = doc::studio(od.doc(), tab)?;
+    feature_picks(ps, ty, &mut params)?;
     let mut feature = ps.new_feature(ty.id, &units).ok_or_else(|| OpError::param("type", "unknown feature type"))?;
     let mut params = derived_source(od.doc(), ty.id, params)?;
     in_feature_connectors(&mut feature, &mut params, &units, od.doc())?;
@@ -737,7 +768,7 @@ fn add(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     edit_studio(od, tab, &studio::insert_description(&name), |ps| Ok(studio::insert_feature(ps, feature, index)))?;
     let report = super::regen_report_with(od, tab, &[id])?;
     let st = this_feature_status(&report, &id.to_string());
-    let hint = direction_hint(od, tab, id, &st)?;
+    let hint = fix_hint(od, tab, id, &st)?;
     let mut out = json!({ "feature": id.to_string(), "name": name, "feature_status": st, "regeneration": report });
     if !ignored.is_empty() {
         out["ignored"] = json!(ignored);
@@ -748,28 +779,36 @@ fn add(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     Ok(out.into())
 }
 
-/// A Remove / Intersect Extrude that misses the parts ("Selected tools and targets do not intersect.") but would cut them
-/// the other way: the reply names `oppositeDirection` (std flips a new Remove whatever lies behind the profile, and an
-/// edit to Remove keeps its arrow, live 1957).
-fn direction_hint(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, id: noshape_model::reference::FeatureId, st: &Value) -> Result<Option<Value>, OpError> {
-    if st["message"].as_str() != Some(noshape_model::regen::eval::TOOLS_MISS_TARGETS) {
-        return Ok(None);
-    }
+/// What the reply's `hint` names when the feature fails in a way one of its own parameters fixes, tried on a preview: a
+/// Remove / Intersect extrude pointing away from the parts (`oppositeDirection`: std flips a new Remove whatever lies
+/// behind the profile, an edit to Remove keeps its arrow, live 1957), a feature pattern whose copies fail
+/// without "Reapply features" (`fullFeaturePattern`).
+fn fix_hint(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, id: noshape_model::reference::FeatureId, st: &Value) -> Result<Option<Value>, OpError> {
     let ps = doc::studio(od.doc(), tab)?;
     let Some(index) = ps.index_of(id) else { return Ok(None) };
     let f = &ps.features[index];
-    if f.type_id != "extrude" || !matches!(f.params.enum_("operationType"), "REMOVE" | "INTERSECT") || f.params.bool("symmetric") || f.params.bool("hasSecondDirection") {
+    let reapply = st["faulty_params"].as_array().is_some_and(|l| l.iter().any(|p| p == "fullFeaturePattern")) && !f.params.bool("fullFeaturePattern");
+    let direction = st["message"].as_str() == Some(noshape_model::regen::eval::TOOLS_MISS_TARGETS)
+        && f.type_id == "extrude"
+        && matches!(f.params.enum_("operationType"), "REMOVE" | "INTERSECT")
+        && !f.params.bool("symmetric")
+        && !f.params.bool("hasSecondDirection");
+    let (param, value, message) = if reapply {
+        ("fullFeaturePattern", true, "\"Reapply features\" is `fullFeaturePattern`: set it to true to run the features again at each instance, which makes every instance here.".to_string())
+    } else if direction {
+        let flipped = !f.params.bool("oppositeDirection");
+        let cut = if f.params.is("operationType", "REMOVE") { "cut" } else { "intersect" };
+        ("oppositeDirection", flipped, format!("The extrude points away from the parts it should {cut}: set `oppositeDirection` to {flipped} to {cut} them."))
+    } else {
         return Ok(None);
-    }
-    let flipped = !f.params.bool("oppositeDirection");
-    let cut = if f.params.is("operationType", "REMOVE") { "cut" } else { "intersect" };
+    };
     let mut trial = ps.clone();
-    trial.features[index].params.set("oppositeDirection", ParamValue::Bool(flipped));
+    trial.features[index].params.set(param, ParamValue::Bool(value));
     let r = od.preview(tab, &trial, Some(id))?;
     if !r.display.feature_state(id).is_some_and(|s| s.status == noshape_model::display::FeatureStatus::Ok) {
         return Ok(None);
     }
-    Ok(Some(json!({ "param": "params.oppositeDirection", "message": format!("The extrude points away from the parts it should {cut}: set `oppositeDirection` to {flipped} to {cut} them.") })))
+    Ok(Some(json!({ "param": format!("params.{param}"), "message": message })))
 }
 
 /// The feature to edit: of features sharing its name, the one whose type has every parameter given (a sketch and the
@@ -809,7 +848,10 @@ fn edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         if feature.type_id == "sketch" && params.contains_key("sketch") {
             return Err(OpError::param("params.sketch", "edit sketch geometry with the sketch tools"));
         }
-        let mut params = derived_source(od.doc(), ty.id, params.clone())?;
+        let mut params = params.clone();
+        scope_picks_parts(ty, &mut params);
+        feature_picks(doc::studio(od.doc(), tab)?, ty, &mut params)?;
+        let mut params = derived_source(od.doc(), ty.id, params)?;
         in_feature_connectors(&mut feature, &mut params, &units, od.doc())?;
         let before = feature.params.clone();
         values::apply(&ty.params, &mut feature.params, &params, &units, od.doc()).map_err(|e| e.under("params"))?;
@@ -836,7 +878,7 @@ fn edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     })?;
     let report = super::regen_report_with(od, tab, &[id])?;
     let st = this_feature_status(&report, &id.to_string());
-    let hint = direction_hint(od, tab, id, &st)?;
+    let hint = fix_hint(od, tab, id, &st)?;
     let mut out = json!({ "feature": id.to_string(), "name": name, "feature_status": st, "regeneration": report });
     if !ignored.is_empty() {
         out["ignored"] = json!(ignored);
