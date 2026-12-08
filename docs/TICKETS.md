@@ -41,6 +41,22 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-08 03:4x: depth run-0252 (qa-depq, 62 takes on green 151722fca: batches 466-467; suites/uipdepq-1204/run-0252): 33/62 scenarios, 1906/2189 states
+
+Take, first differing step, live / ours.
+
+- [ ] P2 **DEPTH-0252-OUTPUT (psui; export/appearance/properties, dx parked)**: ap467-feature-colour s6, -feature-edit s5,
+  -feature-then-fillet s5, -face-then-feature s18 focus live "field" / ours "none"; ap467-part-rows, -part-face-feature s7, ex467-3mf-colours,
+  -step-colours s6 undo live false / ours true; ex467-all-hidden-tab s26 no message (live "Translation failed. No visible parts to export");
+  ex467-rename-html s6 no message (live "Name cannot contain HTML."); ex467-renamed-slash s7 part name live "Part 2" / ours "Plate/v2: x";
+  ex467-hidden-tab-individual s20, -two-rows-individual s18 export field 0 live false / ours true; pp467-close-unsaved, -enter-saves,
+  -escape-unsaved, -where-shows s3 and -material-where s17 Properties field 15 label live "Mass" / ours "Mass Override".
+- [ ] P2 **DEPTH-0252-SKETCH (skasm)**: sp466-point-add s26, -point-delete s26, -point-delete-4 s28 spline derivative live 60.18 / ours 95.96
+  (30.09, 26.71 vs 45.13); sp466-handle-shorten s34 message live "Some of the geometry intersects itself or is degenerate." / ours "Sketch could
+  not be solved."; el466-axis-drag s29, -major-turn s27, -rim-drag s29 ellipse major x live 23.26 / ours 22.19; ar466-3pt-inference s49
+  constraints live 3 / ours 2; ta466-line-dragback s17 tool live "Line" / ours "Tangent arc"; tx466-font-width s22 font live "Roboto" / ours
+  "Open Sans"; tx466-rightclick-edit s26 menu row 11 live "Align view with vertical axis" / ours "Delete sketch entity".
+
 ## qa 12-08 02:3x: depth run-0157 (qa-depq, 71 takes on green 814cab9e2: batches 460-465, the hole452/tm446 retakes; suites/uipdepq-1204/run-0157): 39/71 scenarios, 1532/1933 states
 
 Take, first differing step, live / ours. fe460-repick-further, -repick-list-x, -repick-two-edges and tm460-dialog-open (s2/s12 Radius "2 mm" / "5 mm")
