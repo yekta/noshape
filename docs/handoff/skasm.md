@@ -1,32 +1,39 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-08 10:28 UTC. Read docs/DECISIONS.md
+Updated 2026-12-08 14:00 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 13:10 RESUME HERE (newest; replaces the 12:35 block).
-  LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES (qa VERIFIED LINE-RCLICK and ARC s18); 00761a3ac5.
-  QUEUED 135c5c5f from skasm-b454 (folds 0c665272), 2 commits: own-face pick / Offset reads face / plane edge-on no
-  measure / spline handle degenerate / fillet arrow grab / paste edge rule; + Mirror mirrors a circle centred on its
-  line (mirror-about-point-refused s14), slot on a clockwise arc stores its sides clockwise (ARC-CENTRE-ORIGIN s38),
-  tests: dr463 pin callout item (drawing-ui, passes), ta466 held drag with real events (psui GPU, passes). Mac: sketch
-  232+52, scene 395, model sketch 56/slot 2, psui slot/mirror, drawing-ui callout ok. qa told 13:08. Fails: fix forward.
-  dr463 "----" and ta466 tangent arc do NOT reproduce in GPUI tests: only in the Linux app replay (old b0908 build);
-  both re-run in b1200 (names appended: dr463-balloon-second-pick, sl468-arc-center-2). If still there: probe the app.
-  RUNNING vibex8: b1040 run.py (pid 3552738, 11/17 done 12:58: tx466 fonts/row11, hover-over-a s54 as before;
-  sl468-arc-3pt now matches). Its local rb.sh died; waiter bd2ljnw91 waits for the pid, runs --compare-only into
-  b1040.log and writes UIPRDONE -> chain b3hmypnoa runs b1200 then ue470 (6 B470 takes). If the waiters died: same by
-  hand (uipr3.sh, run_in_background, timeout 7200000; names in /root/tmp/skasm/b1200-names.txt; ue470 names:
-  reorder-sketch2-above-extrude1, depth-8, depth-25, depth-flip, point-on-front, reorder-hole1-above-sketch2).
-  B470 rows: live s259 dialog keeps the plane pick ("Face of Extrude 1", field ok, title error); tooltip "(Hidden) is
-  not fully defined" already ours (mod.rs ~7121); Hole above Sketch 2 fails; depth 8/25/flip follow the face.
-  OPEN: cp465 s60 (capture asked), sf468 s43/s44, dr454 hole-table + hover-over-a s54 (captures asked), sp466 tip
-  derivatives, tx466 font/menu row 11, el466, ASM-453 revolute 0.55 deg.
-  Mac tests: skasm-mac worktree, copy changed files, NOSHAPE_RB_HOST=ymini2 rb.sh; grep only test lines (kernel warnings
-  flood head). Scripts /root/skasm-scratch/bin (uipr3.sh), /root/tmp/skasm/mac-*.sh. Read narrow.
+- 12-08 14:00 RESUME HERE (newest; replaces the 13:10 block).
+  LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES (qa VERIFIED); 00761a3ac5.
+  QUEUED bbbc4849 from skasm-b454 (folds 135c5c5f/0c665272), 4 commits: own-face pick, Offset reads face, plane
+  edge-on no measure, spline handle degenerate (sp466-handle-shorten s34), fillet arrow grab, paste edge rule; Mirror of
+  a circle centred on its line (mirror-about-point-refused s14); slot on a clockwise arc (ARC-CENTRE-ORIGIN s38);
+  NEW fb38f99fae: a spline keeps its end derivatives when a through point is added/deleted (DEPTH-0252 sp466-point-add
+  s26, -point-delete s26, -delete-4 s28; sketch onshape_ux + scene test) + psui tests: a double click on a fillet arc
+  leaves nothing selected (plain and real events; SKETCH-FILLET-DIMS s43 does NOT reproduce in them);
+  NEW b0fdc9ec20: a text right-clicked on a straight letter stroke has Align view with vertical axis (tx466 row 11).
+  Mac: sketch 233+52, scene 396, psui text 33 / menu 45 / fillet-dbl 2 ok. Fails: fix forward from skasm-b454.
+  NOT OURS / ASKED: tx466-font-width s22 = scenario defect (live's runner switched the font with no step: only waits
+  between s21 and s22); SKETCH-FILLET-DIMS s44 retake asked (REQUESTS 13:50: first Dimension after a fillet placed
+  nothing in a slow live session); el466 ellipse drags: live is path-dependent (major-turn x1.90 vs our rim-through-
+  pointer x1.74, rim-drag matches within 0.7%): needs live per-move states; ar466-3pt-inference already fixed (b466 old).
+  B470: the takes are ~300 steps with 150 s of live waits: the app's 180 s UI-script watchdog kills them (core's fix in
+  core-uip, not landed). My copies in vibex8 ~/tmp/skasm/ue470 have waits capped at 400 ms (~64 s). Our Sketch 2
+  chip already reads "Face of Extrude 1" (only a deleted creator reads Missing Entity), field ok, title error; the Hole
+  rename "M5x0.80 ↧ 12 mm" is core's.
+  RUNNING vibex8 (slot queue, in order): b1200 (bu0ekpdwi, then ue470 in the same task), sf468 (bb8o2a825:
+  label-dblclick, fillet-then-dims, fillet-status), b1040b (buu4y6bcg: cd458 x3, dd458 x2, asm453 x2: the 7 takes the
+  hung b1040 never ran; its Xvfb died with its wrapper, run.py stopped 13:55). Logs /root/tmp/skasm/<name>.log end in
+  UIPRDONE; states vibex8 ~/tmp/skasm/uip-<name>/. b1040 scored: 5/10 (rest above / fixed in bbbc4849).
+  OPEN: cp465 s60 (capture asked), sf468 s44 (retake asked), dr454 hole-table + hover-over-a s54 (captures asked),
+  el466 (needs live data), ASM-453 revolute 0.55 deg (b1040b), ta466/dr463 (b1200 on a fresh build; if they fail,
+  probe the app), B470 rows (ue470).
+  Mac tests: skasm-mac worktree, copy changed files, NOSHAPE_RB_HOST=ymini2 rb.sh; grep -v noshape-kernel@ first (kernel
+  warnings flood). Scripts /root/skasm-scratch/bin (uipr3.sh), /root/tmp/skasm/mac-*.sh. Read narrow.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
