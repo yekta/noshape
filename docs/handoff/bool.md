@@ -29,6 +29,12 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 18:43 UT
 - SEED 18: live answered (live/bool/seed18-1208/region-1730/): default direction refused live, flipped 2625.5978;
   added to core's TICKETS UPTO-NEXT-NO-DIVISION-PARTIAL (096c897c1c). OURS TODO: fillet 1/8 in of the arc + x 20.735
   edge on the flipped state: live 2529.4044 (= OCCT 2529.42), ours 2524.196 (same picked edges): after 345.
+- LEAD ORDER 12-08 18:5x: 897 + 1009 gates first, then SPLIT NAMES, then 345. Split names: implement the
+  earliest-original-vertex rule now (pieces ordered by the earliest vertex of the ORIGINAL body each keeps; the input
+  body's order is the same on both Boolean paths), check it gives live's 7 cases, then file a REQUESTS ask for ~4 new
+  splits off the block (a cylinder split by a plane, an L-extrude split through its corner, a part split by a sketch
+  face, a split of a part that itself came from a split) with OUR rule's predicted Part order written next to each
+  BEFORE live answers; land only if all match, else report the misses.
 - SPLIT NAMES (live 12-08 18:31, live/bool/split-names-1208/index.md): Part 1 = piece holding the block's (100,0)
   corner in every case (+x piece for x cuts, -y for the y cut, normal side for Split by plane), then the origin's,
   then the middle; no piece keeps the old id. Hypothesis: order by the original body's earliest kept vertex. Not
