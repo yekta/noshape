@@ -14411,18 +14411,32 @@ fn a_text_right_clicked_on_a_letters_outline_has_curve_analysis(cx: &mut TestApp
         draw(cx, window);
         cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default()).into_iter().filter(|l| l != "———").collect()
     };
-    let (outline, glyph) = cx.update(|cx| {
+    // A curved outline's middle (the O's), and a straight one's (the N's stroke).
+    let pick = |cx: &mut TestAppContext, straight: bool| cx.update(|cx| {
         let v = view.read(cx);
         let ed = v.sketch.as_ref().unwrap();
-        let c = v.display.sketches.iter().find(|s| s.feature == ed.feature).unwrap().curves.iter().find(|c| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(c.entity)).is_some()).expect("a glyph outline shown");
-        (ed.frame.to_local(glam::DVec3::new(c.points[0][0] as f64, c.points[0][1] as f64, c.points[0][2] as f64)), c.entity)
+        let local = |q: &[f32; 3]| ed.frame.to_local(glam::DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64));
+        let c = v.display.sketches.iter().find(|s| s.feature == ed.feature).unwrap().curves.iter()
+            .filter(|c| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(c.entity)).is_some())
+            .find(|c| {
+                let (a, b) = (local(&c.points[0]), local(c.points.last().unwrap()));
+                let bent = c.points.iter().any(|q| (local(q) - a).perp_dot((b - a).normalize()).abs() > 1e-5);
+                (b - a).length() > 1e-3 && bent != straight
+            })
+            .expect("a glyph outline shown");
+        (local(&c.points[c.points.len() / 2]), c.entity)
     });
+    let (outline, glyph) = pick(cx, false);
     let live = [
         "Confirm Sketch 1", "Edit text", "Extrude…", "Revolve…", "Curve/surface analysis…", "Clear selection", "Select", "Select other…", "Add comment",
         "Zoom to fit", "Zoom to selection", "View normal to sketch plane", "Delete sketch entity",
     ];
     // (Add comment is collaboration, cloud.)
     assert_eq!(menu(cx, outline + DVec2::new(0.0002, 0.0), glyph), live.iter().filter(|l| **l != "Add comment").map(|l| l.to_string()).collect::<Vec<_>>());
+    // A straight stroke: a line's Align view with vertical axis too (live tx466-rightclick-edit s26, the A's stroke).
+    let (stroke, glyph2) = pick(cx, true);
+    let got = menu(cx, stroke + DVec2::new(0.0, 0.0001), glyph2);
+    assert_eq!(got.iter().rev().nth(1).map(String::as_str), Some("Align view with vertical axis"), "{got:?}");
     // Far from every outline (below the text, inside its box's reach of nothing): its plane's items.
     let far = menu(cx, DVec2::new(0.02, 0.003), glyph);
     assert!(far.iter().any(|l| l == "Section view…") && far.iter().any(|l| l == "View normal to") && !far.iter().any(|l| l == "Curve/surface analysis…"), "{far:?}");

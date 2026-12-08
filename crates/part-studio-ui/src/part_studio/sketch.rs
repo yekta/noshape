@@ -1316,6 +1316,27 @@ impl PartStudioView {
         })
     }
 
+    /// The letter outline of `text` nearest the cursor, within its reach, when it is straight: its direction in the
+    /// world (live tx466-rightclick-edit s26: a right-click on the A's stroke has Align view with vertical axis).
+    fn text_outline_line_near(&self, text: u32) -> Option<DVec3> {
+        let ed = self.sketch.as_ref()?;
+        let (p, shown) = (ed.cursor?, self.display.sketches.iter().find(|s| s.feature == ed.feature)?);
+        let ours = noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(noshape_sketch::text::glyph_id_base(text)));
+        let local = |q: &[f32; 3]| ed.frame.to_local(DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64));
+        let reach = ed.world_per_px * 6.0;
+        let off = |pts: &[[f32; 3]]| {
+            pts.windows(2).map(|w| {
+                let (a, b) = (local(&w[0]), local(&w[1]));
+                let t = ((p - a).dot(b - a) / (b - a).length_squared().max(f64::MIN_POSITIVE)).clamp(0.0, 1.0);
+                (a + (b - a) * t).distance(p)
+            }).fold(f64::INFINITY, f64::min)
+        };
+        let c = shown.curves.iter().filter(|c| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(c.entity)) == ours).filter(|c| off(&c.points) <= reach).min_by(|a, b| off(&a.points).total_cmp(&off(&b.points)))?;
+        let (a, b) = (local(c.points.first()?), local(c.points.last()?));
+        let straight = (b - a).length() > 0.0 && c.points.iter().all(|q| (local(q) - a).perp_dot((b - a).normalize()).abs() < ed.world_per_px * 0.01);
+        straight.then(|| ed.frame.to_world(b) - ed.frame.to_world(a))
+    }
+
     fn sketch_region_pick_at(&self, p: DVec2) -> Option<u32> {
         let ed = self.sketch.as_ref()?;
         let shown = self.display.sketches.iter().find(|s| s.feature == ed.feature)?;
@@ -7334,6 +7355,7 @@ impl PartStudioView {
         // Right-clicked on a letter's outline (live tx186-edit-bold s45): Curve/surface analysis… in their place.
         let is_text = text_menu.is_some();
         let text_face = text_menu.is_some_and(|t| !self.text_outline_near(t));
+        let text_line = text_menu.filter(|_| !text_face).and_then(|t| self.text_outline_line_near(t));
         let text_plane = self.edit.as_ref().filter(|_| text_face).and_then(|e| e.dialog.read(cx).feature.params.query("sketchPlane").first().cloned());
         let view = cx.entity();
         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, window, cx| {
@@ -7698,7 +7720,7 @@ impl PartStudioView {
                 m = m.item(item("View normal to", normal()));
             }
             m = m.item(item("View normal to sketch plane", normal()));
-            if let Some(d) = single_line.filter(|_| !is_text) {
+            if let Some(d) = single_line.filter(|_| !is_text).or(text_line) {
                 m = m.item(item("Align view with vertical axis", Box::new(move |this, _, cx| {
                     let cam = this.viewport.read(cx).camera;
                     let fwd = cam.forward();
