@@ -32,21 +32,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## P0 NEXT (lead 12-08 22:0x, user, agent API): free camera for render_image + view_camera
-
-render_image and view_camera (ops/CLI/MCP) can't set a free camera angle (no iso view from below). Add a free camera to
-both: view direction + up (or Onshape's view matrix as its API takes), matching the app's view rotation; named views
-stay. skasm owns crates/cli core_tools.rs / mcp_instructions.md in the same batch: agree the schema line with skasm
-(roster.md id, agent_status first). e2e (crates/ops/tests/e2e.rs), TICKETS row, land; send the QUEUED sha to the lead.
-
-## LANDING at 22:0x (check land.sh --status once)
-- bbf89c2a98 (worktree psui): empty box keeps the focus; plane-less new sketch dropped when a feature starts; a closed
-  sketch's selected curves open Extrude as a surface; Number cell lists every unit (live 20:16 question answered in
-  REQUESTS 21:21, live/psui/value-units-1208/index.md: Number = every unit of every type + functions; Length only
-  lengths, Angle only angles; no 10-row cap; prefix matches first, then inner word starts (kN, GPa); row 0
-  highlighted; "4 mm" drops the bare m, not modelled). Mac tests green (mac-t4.log); land.sh was running in task
-  bmn4kn06s, which then `git apply`s /root/psui-scratch/asm418-wip.patch (the asm418 edits) back: if the worktree
-  lacks them, apply that patch.
+## QUEUED 12-08 22:5x (land.sh --status once; fix forward from the SAME worktree)
+- 914a4351 (worktree psui-cam): free camera P0 done: render_image + view_camera (action "view") take `view_direction`
+  [x,y,z] + `up` (default world Z; along Z the Top/Bottom view's up) through Camera::look_rotation, zoomed to fit;
+  core_tools.rs render_image line carries them (agreed with skasm, which owns the rest of that file and
+  mcp_instructions.md). e2e free_camera_view_direction, TICKETS API-FREE-CAMERA (tick on land). Remove worktree
+  psui-cam once landed.
+- f6b5b69e (worktree psui; folds 8cc06ca7 = old bbf89c2a): empty box keeps the focus; plane-less new sketch dropped;
+  closed sketch's curves open Extrude as a surface; Number cell lists every unit (live value-units-1208); asm418 mate row
+  flyout again after a click + group row as instance row (test fails without the fix); Draft's angle head at 70 px
+  screen radius (DRAFT_ARC_MIN_PX, Move face's ring style), face middle not a handle, no hover look (live
+  draft-arc-1208: dr483/dr487). Mac tests green (mac-t6/t7.log).
+- Next: dg393 (dialog header/body press -> focus none), then the b459x remainder; rerun p4 (asm418) after the land.
 
 ## RESUME HERE (12-08 21:55, Yekta thread): QUEUED 612d1529 + 25a01d59 + 5ad4063a; replays p3/p4 on vibex9
 
