@@ -21,8 +21,18 @@
    Corrected profile: no 500 ms outside rolling_balls (old per-regen split was wrong: the 15 s sample caught only part
    of the 8 regens). Fillet 3 1434 ms cold on the Mac; fillet_in = section_blend 92% + cliff_end_round 7.5%;
    closed_run_on 58% of rolling_balls (its splits, touches threads, inner(), booleans, boxes).
-   IN FLIGHT: core-mac has an UNCOMMITTED NOSHAPE_F3_DEBUG eprintln (cut_by timing, met/ties per run, closed after n):
-   Mac build "dbg" to count splits per run-on (remove before commit).
+   MEASURED (Mac release, NOSHAPE_F3_DEBUG timers, UNCOMMITTED in core-mac: strip every "F3_DEBUG" line before any
+   commit): rolling_balls 1121-1184 ms = ball_tools 47 + closed_run_on 669-688 + bool_named_with 167-194 + rest.
+   closed_run_on: per tool ~170-200 ms (middle 5, met boxes 37 once, touches ~28 per run-on x4 = 110, splits: 6 in
+   all ~145 ms: run-on 1 of each tool = CORNER (face 30/31 doesn't cut across, 13 ms), run-on 2 = ties face 4 (15 ms)
+   + face 9 (40 ms), closed after 1); CORNERS PHASE 291 ms for 2 corners = the biggest block; naming 4 ms.
+   => the planned "one split per run-on" saves only ~0-28 ms (each run-on already ~1 useful split). Next: the corner
+   phase's breakdown (walls extend_face_part_over / split by walls / inner() per cell / boolean cut): Mac run
+   bol7rq5kv was building it (core-mac "dbg"; rerun: NOSHAPE_RB_HOST=ymini2 rb.sh bash .f3mac.sh build dbg, then
+   ssh ymini2 'cd ~/noshape-host/tmp/core && rm -f p1.noshape* && cp abc1.noshape p1.noshape && NOSHAPE_F3_DEBUG=1
+   ./f3-dbg batch p1.batch 2>&1 >/dev/null | grep ^F3'). Then cut what dominates there (e.g. reuse the run-on-1 cut
+   result / skip inner() line crossings), then touches (cache meshes: kernel API), then bool_named_with. Tell the
+   lead the corrected numbers (rebuild-as-planned not worth it; corners + touches are) with the breakdown.
    REBUILD plan: one k::split of the piece by every met face's wall; per cell a side per wall (signed distance of
    the cell's farthest vertex to the wall's surface; the seed's side from the seed point); emulate the sequential
    loop on the cell set (a wall cuts if cells lie on both sides; stop when the kept cells' max reach < tip; n == 0 and
