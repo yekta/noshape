@@ -32,21 +32,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 17:41, Yekta thread): worktree psui; QUEUED 67bfcc64; b2b1aa33 LANDED (7fe0ff1cfc, 3148bb6df1)
+## RESUME HERE (12-08 17:58, Yekta thread): worktree psui; QUEUED 67bfcc64; local 9ba4678927 + WIP
 
-- 67bfcc64 = a05b35d6ab (B472 box drag over Front plane: test only, ours matched) + f5086a8c6f (fe459-click-again s10:
-  the 2nd click hit the Fillet arrow's SHAFT; a plain click there now goes through to the model via
-  `Viewport::manipulator_shaft_at` / `click_through`, a drag still grabs: ma459) + a196f0fcf6 (qa B472
-  mistake-fillet-too-big s18: Tab parks focus on Radius's ± button "tol:radius"; live counts it as focused, no hover
-  tooltip: 10/10 live field hovers). If it fails: fix forward from worktree psui.
-- Running: r120 v469@main b459x@main on vibex8 (started 17:3x, main WITHOUT 67bfcc64: fe459 s10 still differs there)
-  -> vibex8 ~/tmp/psui/r120-{v469,b459x}/score.log; local log /root/psui-scratch/r120-v469.log. If v469 matches
-  batches 5-7, tick the DEPTH-0625-VARIABLE-* TICKETS rows (P1).
-- Running: r120 p1@main on vibex9 (waiting behind qa's slot) -> vibex9 ~/tmp/psui/r120-p1/score.log. Then the P1
-  rows one at a time: ASM-MEASURE-436 (msa436-*), DRAG-FOCUS-224-232.
-- r120.sh + lists in ~/agents/psui-keep on vibex8 and vibex9 (local copy /root/psui-scratch/keep). Run:
-  rb.sh bash /home/ngyekta/agents/psui-keep/r120.sh <list>@main. Lists: cf469, v469 (31), b459x (57), p1 (24).
-- Live record steps: `steps[i]["do"]["do"]`, `steps[i]["state"]`; score-log "step N" = live index N-1.
+- 67bfcc64 (queued 17:3x) = a05b35d6ab (B472 box-drag test) + f5086a8c6f (fe459-click-again s10: a plain click on the
+  Fillet arrow's SHAFT goes through to the model, `Viewport::manipulator_shaft_at`/`click_through`; a drag still grabs,
+  ma459) + a196f0fcf6 (qa B472 mistake-fillet-too-big s18: Tab parks focus on Radius's ± "tol:radius" button = field
+  focused, no hover tooltip). If it fails: fix forward.
+- Local, committed, NOT queued: 9ba4678927 assembly Measure panel keeps measure_shapes' Max/Min order (zero last)
+  = ASM-MEASURE-436's cyl-cyl, circle-edges, edge-edge-parallel, face-face-facing; assembly-ui 280 tests pass (Mac).
+  Queue it with the DRAG-FOCUS fix (or alone) via land.sh from worktree psui.
+- ASM-MEASURE-436 rest: msa436-instance-row s4 only differs in selection ITEM ORDER (live pick order: INSTANCE then
+  FACE; ours entity_sel before `selected`, assembly_ui_state.rs ~390-440); needs a cross-kind pick sequence; deferred
+  (state-only). Others in the row now match (qa suite vibex9 ~/qa-uip/1208-0625-4c486a54, today's green: use its
+  <take>.json and grep its *.log instead of replaying).
+- DRAG-FOCUS-224-232 (WIP, uncommitted): in every failing take (ch224-reedit-drag, -two-distances-drag, cp227-drag-*,
+  lp226-reedit-drag/-type-then-drag, mc232-drag-origin) live's drag changes NO value and keeps the focus (even
+  lp226's Instance count input) through the release; ours keeps it while held and goes "none" AT THE RELEASE.
+  Suspect: mod.rs ~2572 `press` includes BoxSelect -> window.focus(dialog) + keyboard_left before dispatch (restored
+  only if selection+params unchanged); or a long press (700 ms hold, viewport `long_pressed`). Repro test in feel_tests
+  `a_mate_connectors_origin_dragged_keeps_its_field_focused` (passes without the hold; now with a 700 ms hold +
+  DBG eprintln in mod.rs before `let press` and in the test: REMOVE before committing) ran on the Mac (task output
+  lost at compaction: rerun `NOSHAPE_RB_HOST=ymini2 rb.sh cargo test -p noshape-part-studio-ui --lib --
+  a_mate_connectors_origin_dragged --nocapture | grep -E "^test |result|DBG|left|right"`). Fix: a box/drag that
+  changes nothing leaves focus as it was (don't move window focus for it).
+- Running: r120 v469@main b459x@main on vibex8 (built 17:48, waiting for the slot) -> vibex8
+  ~/tmp/psui/r120-{v469,b459x}/score.log; local log /root/psui-scratch/r120-v469.log. If v469 matches batches 5-7,
+  tick the DEPTH-0625-VARIABLE-* TICKETS rows (P1). p1 replay STOPPED (qa's suite has those takes).
+- r120.sh + lists in ~/agents/psui-keep on vibex8 and vibex9 (local copy /root/psui-scratch/keep).
+  Live record steps: `steps[i]["do"]["do"]`, `steps[i]["state"]`; score-log "step N" = live index N-1.
 - vibex8 target ~18-20 GB; trim debug/incremental if over 20.
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
