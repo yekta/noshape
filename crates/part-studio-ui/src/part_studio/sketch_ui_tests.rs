@@ -8483,6 +8483,11 @@ fn a_plane_behind_the_sketch_gets_its_menu(cx: &mut TestAppContext) {
     assert_eq!(labels_over(cx, DatumPlane::Front), want);
     let own = labels_over(cx, DatumPlane::Top);
     assert_eq!(own[2], "Hide Top plane", "{own:?}");
+    // With Dimension on the own plane has no Hide row (live hd468-line-rclick: Escape dimension, Confirm Sketch 1,
+    // Hide other planes, ...).
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.set_tool(Tool::Dimension, cx))).unwrap();
+    let own = labels_over(cx, DatumPlane::Top);
+    assert!(own.iter().any(|l| l == "Hide other planes") && !own.iter().any(|l| l == "Hide Top plane"), "{own:?}");
 }
 
 /// Live sketch-used-select-submenu-arc s83 (live/skasm/used-arc-select-1203: its "used arc" is the arc's midpoint used

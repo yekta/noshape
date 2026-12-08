@@ -2158,9 +2158,9 @@ impl SketchEditor {
         }
         // A centre point arc's end takes no point or curve, only alignments: it sets the sweep alone (live
         // cparc-end-1121: a point or a line's end, on its circle or off, gives VERTICAL to the centre, no COINCIDENT,
-        // the radius kept).
+        // the radius kept). The Origin is the exception (live sl468-arc-center-2: the end on it is COINCIDENT).
         if self.tool == Tool::CenterArc && self.clicks.len() == 2 {
-            all.retain(|i| !matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant | InferenceKind::OnCurve));
+            all.retain(|i| on_origin(i) || !matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant | InferenceKind::OnCurve));
         }
         if self.no_point_snap {
             all.retain(|i| i.kind != InferenceKind::Endpoint);
@@ -13564,6 +13564,26 @@ mod tests {
             let vertical = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. }));
             assert_eq!((on_line, vertical, (radius - 0.02).abs() < 1e-9), (false, false, true), "off {off}: radius {radius}");
         }
+    }
+
+    /// Live sl468-arc-center-2: the end clicked on the Origin (on the circle) is COINCIDENT with it, unlike a sketch
+    /// point's (above).
+    #[test]
+    fn a_centre_point_arc_end_on_the_origin_is_coincident() {
+        let (mut ed, mut d) = editor(Tool::CenterArc);
+        click(&mut ed, &mut d, v(0.01, 0.0));
+        click(&mut ed, &mut d, v(0.02, 0.0));
+        for a in [0.6f64, 1.5, 2.6] {
+            ed.pointer_move(&mut d, v(0.01, 0.0) + DVec2::from_angle(a) * 0.01, false, false);
+        }
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).map(|e| e.id).unwrap();
+        let (a, b) = d.sketch.endpoints(arc).unwrap();
+        let origin = d.sketch.entities().find(|e| e.external).map(|e| e.id).expect("the Origin stand-in");
+        let on_origin = |q: EntityId| d.sketch.constraints().any(|c| c.kind == ConstraintKind::Coincident { a: q, b: origin } || c.kind == ConstraintKind::Coincident { a: origin, b: q });
+        assert!(on_origin(a) || on_origin(b), "{:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+        let Some(Curve2::Arc { radius, .. }) = d.sketch.curve(arc) else { panic!() };
+        assert!((radius - 0.01).abs() < 1e-9, "radius {radius}");
     }
 
     #[test]

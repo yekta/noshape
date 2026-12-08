@@ -7220,6 +7220,7 @@ impl PartStudioView {
         let drawing = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
         let picked = || self.ui.sketch_gpu_hover.filter(|_| drawing).and_then(|(_, id)| self.built.as_ref()?.picks.get(id?).map(|t| t.reference.clone()));
         let plane_ref = self.hover.clone().or_else(picked).or_else(|| own_plane.clone()).filter(|r| hovered.is_none() && dim.is_none() && matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }));
+        let own_plane_unhidable = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Dimension) && plane_ref.as_ref().is_some_and(|r| self.is_own_sketch_plane(r, cx));
         let plane_name = plane_ref.as_ref().map(|r| self.labeler(cx)(r)).unwrap_or_default();
         let lit_plane = own_plane.filter(|r| plane_ref.as_ref() == Some(r));
         let sketch_name = self.edit.as_ref().map(|e| e.dialog.read(cx).feature.name.clone()).unwrap_or_else(|| "sketch".into());
@@ -7467,11 +7468,16 @@ impl PartStudioView {
                 if has_clip {
                     m = m.item(item("Paste sketch entities", Box::new(|this, w, cx| this.paste_sketch_entities(w, cx))));
                 }
-                m = m
-                    .item(item(&format!("Hide {plane_name}"), Box::new(move |this, _, cx| {
+                // With Dimension on, the sketch's own plane has no Hide row of its own (live hd468-line-rclick: a
+                // right-click on Top in a sketch on Top gives "Hide other planes" first; the Line tool keeps it,
+                // ctx-menus-1117 sk-tool-line-active).
+                if !own_plane_unhidable {
+                    m = m.item(item(&format!("Hide {plane_name}"), Box::new(move |this, _, cx| {
                         this.set_visibility(std::slice::from_ref(&rh), true, cx);
                         this.hover = None;
-                    })).icon_name("eye-off"))
+                    })).icon_name("eye-off"));
+                }
+                m = m
                     .item(item("Hide other planes", Box::new(move |this, _, cx| this.hide_planes(Some(&ro), cx))))
                     .item(item("Hide all planes", Box::new(|this, _, cx| this.hide_planes(None, cx))))
                     .item(item("Section view…", Box::new(move |this, w, cx| this.section_through(rs.clone(), w, cx))).icon_name("menu-section-view"))
