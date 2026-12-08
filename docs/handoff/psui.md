@@ -32,20 +32,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 15:4x, Yekta thread): worktree psui; QUEUED b2b1aa33 (folds 651fe7fe + a0864fd993)
+## RESUME HERE (12-08 17:1x, Yekta thread): worktree psui; QUEUED b2b1aa33 (batch 7 + a0864fd993 fillet re-pick)
 
-- b2b1aa33 = batch 7 0cac4dc7a1 (Variable cell typed shortcut keys via keystroke interceptor `pvar_cell_key`,
-  VARIABLE_NOT_FOUND recorded tip, vt469-type-select focus, Update all references Tab stop) + a0864fd993: held edges
-  of the model before the feature are picked again under its preview (mod.rs `before_edge_under` no longer skips
-  held refs; fe459-click-again s10; test feel `a_fillet_edge_clicked_again_under_its_preview_leaves_the_field`).
-  If it fails: fix forward in psui.
-- Lead order done: cf469-configure-from-dialog already matched 38/38 in r121; cf469-table-edit s54 (gutter click,
-  `config_cell:Medium:`) fixed by batch 5 (landed after r121). Ranking reported 15:39: psui residue fe459-click-again
-  (queued) + tm460 s32 (batch 6); others core/skasm/drawing/asm.
-- Running: rb.sh r120.sh cf469@main on vibex8 (list-cf469 = cf469 + fe459/fe460 takes) -> ~/tmp/psui/r120-cf469.
-- Next: once landed, rerun replays v469 + b459x: rb.sh bash /home/ngyekta/tmp/psui/r120.sh v469@main b459x@main
-  (absolute path; background timeout 7200000, slot waits behind qa). core 1c888ffc + skasm 51eae221 touch
-  crates/app/src/ui_script.rs (not in my stack).
+- b2b1aa33 = batch 7 0cac4dc7a1 + a0864fd993 (mod.rs `before_edge_under` no longer skips held refs). If it fails: fix
+  forward. Local, unqueued: a05b35d6ab test-only (B472 feel-box-drag-over-front-plane: ours already matches) and an
+  uncommitted rewrite of feel `a_fillet_edge_clicked_again_under_its_preview_leaves_the_field` (GPU clicks on the
+  block-fillet start, edge (20,30,10) mm) running on the Mac (output: rerun `NOSHAPE_RB_HOST=ymini2 rb.sh cargo test
+  -p noshape-part-studio-ui --lib -- a_fillet_edge_clicked_again --nocapture`).
+- Replay r120-cf469 (16:47, with a0864fd993): cf469-configure-from-dialog + cf469-table-edit MATCH; fe459/fe460 match
+  except fe459-click-again s10 STILL "ok" (2nd click at the old edge's pixel doesn't remove it in the real app; the
+  pick-None test passed, so the real click's GPU target goes elsewhere). If the GPU test fails: find what
+  `on_viewport_event` Click's target is there (mod.rs ~3225 chain: own/hidden -> before_*_under) and fix.
+- r120.sh + lists now in ~/agents/psui-keep on vibex8 and vibex9 (vibex8 ~/tmp/psui was pruned 15:5x; local copy
+  /root/psui-scratch/keep). Run: rb.sh bash /home/ngyekta/agents/psui-keep/r120.sh <list>@main; output still
+  ~/tmp/psui/r120-<list>/score.log. Lists: cf469, v469 (31), b459x (57), p1 (24: msa436-* + DRAG-FOCUS samples).
+- Running: r120 p1@main on vibex9 (built 16:26, waiting behind qa's slot) -> vibex9 ~/tmp/psui/r120-p1/score.log.
+  Its results decide the next TICKETS rows: P1 ASM-MEASURE-436 (msa436-*), P1 DRAG-FOCUS-224-232. DEPTH-0625-VARIABLE-*
+  rows (P1) are batches 5-7: verify with the v469 replay, then tick them. UIS-ASM-CONFIG-ROW-MARK already fixed.
+- Next after b2b1aa33 lands: rb.sh bash /home/ngyekta/agents/psui-keep/r120.sh v469@main b459x@main (vibex8,
+  background timeout 7200000). core 1c888ffc + skasm 51eae221 touch crates/app/src/ui_script.rs (not in my stack).
 - vibex8 target ~18-20 GB; trim debug/incremental if over 20.
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
