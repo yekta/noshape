@@ -1,5 +1,21 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-08 19:45 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, Mac 1076 -> 984), 3d9f817a2d (spf),
+RESUME HERE (12-08 20:59 UTC). LEAD P0 (user, agent-API use of v0.4.91), BEFORE Fillet 3; each with an e2e/T1 + a
+ TICKETS row, live via REQUESTS where unsure: (1) Blind extrude Remove starting on the face it cuts fails (user used
+ Symmetric) -- START HERE; (3) Circular pattern of FACES fails (feature pattern works); (4) editing a feature by name
+ confused when a sketch has the same name (needed the id): resolve or refuse listing the choices; (5) a collar Revolve
+ merged into the body by itself: check Revolve's default operation / merge scope via ops vs live; (9) variable_create
+ "15 deg" makes a broken length variable, not an angle. (bool has (2), skasm (6)(7)(8).)
+ FILLET 3 PARKED: core-mac branch core-f3e aedbfac1ae (on origin/main after 737afd9970 landed): corner's behind-walls
+ region from ONE box split by the walls (cut each round by it; old per-round split = fallback) + body faces' tight boxes
+ shared (closed_run_on takes (&faces, &tight_faces); kept_along uses them). Mac prof t7 852 ms. Gate running/ran:
+ core-scratch/f3gate.sh aedbfac1ae t8 -> par-base.out / par-t8.out (features match), mac-ab.out (base vs t8). If equal:
+ model-core fillet/blend T1s on vibex9, land.sh from core-mac, report Mac numbers. Then (lead order) brep edge_in_face
+ speedup (cached polyline per pcurve / NurbsCurve::at only near a hit) under bool's gate.sh <sha>, diff to bool for a
+ read before land; leave OCCT sections alone (DECISIONS bc28aca0a2). Ball Cut replay: core-scratch/f3-site-replay.patch
+ (crash_inputs f3_ball_replay + SITE track_caller timers; .f3mac.sh dump/rbuild/replay/rsample/variants): 143 ms/Cut.
+ UE470 replays on green ff8300649 running: core-scratch/uip/b470g.sh -> uip/outg, ue470g-g*.log (rows.py reads uip/out:
+ point it at outg). Send real diffs to owners.
+EARLIER (12-08 19:45 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, Mac 1076 -> 984), 3d9f817a2d (spf),
    eb752053e7, 35c14fbf4c + bc7813657f, dc28c045ef (Up to next partial). QUEUED: 4947124b (core-mac core-f3d:
    shapes_touch mesh cache; Mac means 1177 -> 1130), 6e409ca5 (core-spf core-b472 b8384ab1be: B472 rim blend; reported),
    f2491922 (core-hd core-qa1208 472794b0bb: qa 3176e7fe6c rows). Failed land: fix forward from the same worktree.
