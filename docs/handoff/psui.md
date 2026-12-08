@@ -32,36 +32,35 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 08:55, Yekta thread): worktree psui, branch psui-wip = 38dda438 (QUEUED, batch 3)
+## RESUME HERE (12-08 10:58, Yekta thread): worktree psui, batch 4 uncommitted on c753e76cc7's parent (batch 3 LANDED c753e76cc7)
 
-- Batch 2 landed (8f61f32e3b). QUEUED 38dda438 = batch 3 (full part-studio-ui lib green on vibex8, 1044 ok): Variable
-  table cell model (ui.pvar_cell (key, editing); pvar_cell() wrapper "pvar-cell:<input key>"; Tab = the input's
-  IndentInline action, caught by capture_action), var_cell / var_header marks, ✓ press applies typed text first ONLY for
-  number fields (a typed Description closes, vd469), checkbox:Update all references, "(Configured)" tip, "Variable not
-  found…" tip, empty-box guard. A failure = fix forward from worktree psui.
-- 09:3x (lead: take both now, no replay needed), UNCOMMITTED in worktree psui on top of batch 3; test run
-  ~/psui-scratch-t8.log (vibex8): a_planeless_sketch a_drag_across_a_face an_empty_box.
-  - tm460 s32: live's runner clicked the SKETCH toolbar's Extrude (130,58; ours sk-extrude). Fix in sketch.rs
-    action_btn: no dispatch while `disabled` (no plane yet); sk-extrude/sk-revolve got debug_selectors. Test
-    dialogs_feel_tests a_planeless_sketch_ignores_esc_and_its_extrude_button (also asserts live's Esc-does-nothing:
-    if that part fails, ours closes the planeless sketch on Esc -> fix too).
-  - DEPTH-0404-FILLET-FOCUS: test fields_feel_tests a_drag_across_a_face_keeps_the_fillet_field (GPU pointer, real
-    mouse press on the top face, 15 moves, release). If it fails, the cause is on the real-mouse path (press on a
-    picked face), not in before_box (its synthetic-BoxSelect test passes).
-- der46 s11 (parked, NOT in batch 3): test text in /root/psui-scratch/der46-preview-test.rs (put it back in
-  dialogs_feel_tests). Fails: after the Select Part Studio pick, params.partStudio = the source, but the preview error is
-  importing.rs's empty-partStudio "Select entities from another Part Studio." -> the preview regen never sees the pick
-  (set_value emits Changed; find where the Part Studio's preview drops / stales it).
-- DEPTH-0625-CONFIG-TIPS rest: cf469-table-edit s54 config_cell "Medium:" = header-less gutter column: wait for live's
-  cf469-gutter-probe numbers (~10:30, live sends them).
-- Replay v469 (30 takes, now WITH batch 3): ~/psui-scratch-r5.log -> vibex8 ~/tmp/psui/r120-v469. Use it for
-  DEPTH-0404-FILLET-FOCUS (live keeps the field after the gd457-fillet-drag drag; a box drag sends no ToolDown, so the
-  press-before-box guess is unlikely) and tm460 s32 (live: a planeless new Sketch 2 has focus none; Escape and the
-  Extrude toolbar click do nothing, Shift+E opens Extrude 2).
-- b459x replay (B459 + B463 + asm371): ~/psui-scratch-r4.log -> vibex8 ~/tmp/psui/r120-b459x.
-- q157 result (pre-batch-3): 5/8; der46 s11, gd457-extrude-drag s11 ok, dr463 s20 (skasm Callout) open.
-- Open: asm371-chip-x-repick s8, ut460-vertex (live capture), DEPTH-0157-BOOLEAN-KEEP (seeded), us201 (skasm).
-
+- Batch 3 landed (c753e76cc7). Batch 4 is UNCOMMITTED in worktree psui; full part-studio-ui lib + app-core viewport
+  run t12 on vibex8 -> ~/psui-scratch-t12.log (read with grep -nE "test result|panicked|FAILED"). If green: commit
+  ("psui: v469 replay gaps: ..."), land.sh from worktree psui (it rebases onto main). Batch 4 holds:
+  - tm460 s32: sketch.rs action_btn ignores clicks while the sketch is planeless (Shift+E still works); test
+    dialogs_feel `a_planeless_sketch_ignores_esc_and_its_extrude_button` (passes).
+  - DEPTH-0404-FILLET-FOCUS: GPU test fields_feel `a_drag_across_a_face_keeps_the_fillet_field` (real mouse events;
+    needs RENDERING.set(true); passes, no code change needed).
+  - ap467 x5 (.undo.undo): a feature row clicked with a face appearance open goes into "Faces or features"
+    (appearance_picks = selected faces + selection features + selected_features; mod.rs list click calls
+    appearance_takes_picks); model-core display.rs face_appearances_of: a Faces target's Reference::Feature covers
+    that feature's faces. Test: the_pins_row_clicked_keeps_the_appearance_faces_field (target + Undo on).
+  - vt469 related rows: behaviors.rs variable_users also lights the selected pvar_cell's variable + its users (key
+    ends "-{fid}"); header press (debug "pvar-head-{c}") clears pvar_cell, focus self.focus; toggle_panel clears it;
+    the add-row commit selects the new variable's name cell; a Variable type cell press selects "pvar-kind-{fid}"
+    (focus other, vt469-type-select s13). Test extended: a_variable_cell_selects_then_types_and_tab_commits.
+  - vd469-rename-used-noupdate s19: Update all references click refocuses Name (debug "var-update-refs"); test
+    renaming_a_variable_updates_its_references_unless_unticked clicks it for real.
+  - ma459-fillet-esc-held s10: Fillet arrow grabbable along its shaft from the edge point (viewport
+    manipulator_shaft per handle, set for small arrows); test fillet_arrow_as_std asserts the grab.
+- v469 replay (r120-v469 on vibex8, release @ main before batch 3): 11/30, 809/960. Left after batch 4:
+  cf469-configure-from-dialog s31 (live writes a configured Depth typed in the open dialog into the config table on
+  Enter; ours only on ✓: overlay the dialog's pending value in the panel + ui_state, or write on Enter with Esc
+  revert), cf469-table-edit s54 (config_cell "Medium:" gutter; wait for live's cf469-gutter-probe), der46 s11
+  (derived source picked: preview errors "Select entities from another Part Studio." though params.partStudio is
+  set; parked test /root/psui-scratch/der46-preview-test.rs). vd469 tooltips / VARIABLE_NOT_FOUND are batch 3.
+- Next: rerun r120 v469 after batch 4 lands (vibex8 ~/tmp/psui/r120.sh v469@main via ~/bin/slot); B459/B463
+  ranking (b459x replay); keep vibex8 target <= 20 GB.
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
 
 1. Esc with the mouse button still held on Extrude's/Fillet's arrow cancels the whole dialog at once.
