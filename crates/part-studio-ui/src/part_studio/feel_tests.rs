@@ -851,6 +851,42 @@ fn a_box_drag_lights_nothing_and_selects_at_release(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live feel-box-drag-over-front-plane (B472): a box dragged from empty space (lower right) to over the Front plane, held,
+/// lights and selects nothing; released, it still selects nothing.
+#[gpui::test]
+fn a_box_drag_ending_over_a_plane_selects_nothing(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = part_studio(cx, "box-drag-plane");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.planes.is_empty());
+    let (start, end) = cx.update(|cx| {
+        let v = view.read(cx);
+        let vp = v.viewport.read(cx);
+        let front = v.display.planes.iter().find(|p| p.reference == Reference::Plane(DatumPlane::Front)).expect("the Front plane");
+        (vp.size() * 0.95, vp.project(front.corner(-0.7, 0.7)).expect("on screen"))
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).hover.clone());
+    pointer.move_to(cx, &view, end);
+    assert_eq!(lit(cx), Some(Reference::Plane(DatumPlane::Front)), "the Front plane lights at rest there");
+    pointer.move_to(cx, &view, start);
+    assert_eq!(lit(cx), None, "nothing under the start");
+    let at = pointer.window_point(cx, start);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: at, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    for i in 1..=12 {
+        let win = pointer.window_point(cx, start + (end - start) * (i as f64 / 12.0));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, Some(gpui_kit::MouseButton::Left), Modifiers::default());
+        pointer.frames(cx, &view);
+    }
+    let state = |cx: &mut TestAppContext| cx.update(|cx| (view.read(cx).hover.clone(), view.read(cx).selection.len()));
+    assert_eq!(state(cx), (None, 0), "(lit, selected) held over the Front plane");
+    let win = pointer.window_point(cx, end);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: win, modifiers: Modifiers::default(), click_count: 1 });
+    pointer.frames(cx, &view);
+    assert_eq!(cx.update(|cx| view.read(cx).selection.len()), 0, "selected after the release");
+}
+
 /// Live2 hover-p0 (11-17 12:35): a plane lights over its whole inside and up to 6 px out past its edge (8 px out,
 /// nothing: ours reaches further across a slanted edge, printed). Checked on an outer edge of each default plane in
 /// the iso view, where no other plane is near, coming in from outside.
