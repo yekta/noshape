@@ -32,38 +32,23 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 07:24, thread moved to Yekta): worktree psui, branch psui-wip = 9be1fca8 (CHECKING, batch 2) + uncommitted batch 3
+## RESUME HERE (12-08 08:55, Yekta thread): worktree psui, branch psui-wip = 38dda438 (QUEUED, batch 3)
 
-- QUEUED/CHECKING 9be1fca8 = batch 2. A failure = fix forward from worktree psui.
-- 07:2x STATE (before compaction): batch 3 grew, all UNCOMPILED (not built yet): Variable table cell model in
-  config_panel.rs (ui.pvar_cell (key, editing) in behaviors.rs; pvar_cell() wrapper with debug_selector
-  "pvar-cell:<input key>", start_pvar_edit, pvar_cell_key on right-panel-body's on_key_down; the value cell's result
-  overlay moved inside the wrapper; cell_input's Enter/Blur leave the cell selected on panel_row_focus); tests:
-  sketch_ui_tests a_variable_cell_selects_then_types_and_tab_commits (new), double_click_at helper, two older tests now
-  double-click to edit. NEXT: once ~/psui-scratch-r5.log says BUILT (release build for the v469 replay; don't resync
-  src before), run on vibex8: cargo test -p noshape-part-studio-ui --lib -- a_derived_source a_pins_row
-  the_pins_row a_typed_variable a_variable_cell a_variable_expression an_edited_value variable_table a_variable_row
-  (fix compile errors first). ~/psui-scratch-t5.log = the older 2-test run (derived/appearance) still queued on vibex8.
-  Then land batch 3 with land.sh from worktree psui (after batch 2 lands), then read r120-v469 diffs.
-- Batch 3 (uncommitted in worktree psui), tests in flight ~/psui-scratch-t5.log (vibex8):
-  - der46 s11: new Derived in an EMPTY Part Studio never previews after the source pick. Test dialogs_feel_tests
-    a_derived_source_picked_in_the_panel_previews_before_the_check (prints field, source, sources).
-  - ap467 x5: sketch_ui_tests the_pins_row_clicked_keeps_the_appearance_faces_field (doc-pin-block, Extrude 2).
-  - DEPTH-0625-VARIABLE-TABLE-CELLS: Part Studio Variable table cells marked in place var_cell:<var>:<col>, add row
-    var_cell:Name, headers also cp_header:<col> (live's recorder; README). NEXT: live's cell model (vt469-value-commit-keys:
-    click = cell selected, focus other text null; typing replaces; Esc KEEPS the text and the input; Tab commits and
-    selects the next cell; click away commits). The VS model (variable_studio.rs start_cell_edit / revert_cell_edit)
-    reverts on Esc: check VS against live too.
-  - DEPTH-0625-VARIABLE-DIALOG-OK: checkbox:Update all references marked; Depth's tip "Variable not found, is
-    suppressed, or has not been set." for a stored #name whose variable is gone (unfocused); test dialogs_feel_tests
-    a_typed_variable_closes_on_one_check (✓ after typed Name/Value/Description).
-  - DEPTH-0625-CONFIG-TIPS: "Depth: 10 mm (Configured)". cf469-table-edit s54 config_cell "Medium:" = the
-    header-less gutter column: wait for live's cf469-gutter-probe numbers (~10:30, live sends them).
-  - pp467: live says ours must report "Override" (recorder bug in pp467, normalized in B470): nothing to do.
-- Replay v469 (30 takes: vd469/vt469/ap467 + cf469 x2, gd457-fillet-drag, ma459-fillet-esc-held, tm460-dialog-open,
-  der46, gd457-extrude-drag): ~/psui-scratch-r5.log -> vibex8 ~/tmp/psui/r120-v469. Use it for DEPTH-0404-FILLET-FOCUS
-  (live keeps the field after a drag in the graphics) and tm460 s32 (live: Extrude's toolbar click with a planeless
-  new Sketch 2 open does nothing; Shift+E does open Extrude 2).
+- Batch 2 landed (8f61f32e3b). QUEUED 38dda438 = batch 3 (full part-studio-ui lib green on vibex8, 1044 ok): Variable
+  table cell model (ui.pvar_cell (key, editing); pvar_cell() wrapper "pvar-cell:<input key>"; Tab = the input's
+  IndentInline action, caught by capture_action), var_cell / var_header marks, ✓ press applies typed text first ONLY for
+  number fields (a typed Description closes, vd469), checkbox:Update all references, "(Configured)" tip, "Variable not
+  found…" tip, empty-box guard. A failure = fix forward from worktree psui.
+- der46 s11 (parked, NOT in batch 3): test text in /root/psui-scratch/der46-preview-test.rs (put it back in
+  dialogs_feel_tests). Fails: after the Select Part Studio pick, params.partStudio = the source, but the preview error is
+  importing.rs's empty-partStudio "Select entities from another Part Studio." -> the preview regen never sees the pick
+  (set_value emits Changed; find where the Part Studio's preview drops / stales it).
+- DEPTH-0625-CONFIG-TIPS rest: cf469-table-edit s54 config_cell "Medium:" = header-less gutter column: wait for live's
+  cf469-gutter-probe numbers (~10:30, live sends them).
+- Replay v469 (30 takes, now WITH batch 3): ~/psui-scratch-r5.log -> vibex8 ~/tmp/psui/r120-v469. Use it for
+  DEPTH-0404-FILLET-FOCUS (live keeps the field after the gd457-fillet-drag drag; a box drag sends no ToolDown, so the
+  press-before-box guess is unlikely) and tm460 s32 (live: a planeless new Sketch 2 has focus none; Escape and the
+  Extrude toolbar click do nothing, Shift+E opens Extrude 2).
 - b459x replay (B459 + B463 + asm371): ~/psui-scratch-r4.log -> vibex8 ~/tmp/psui/r120-b459x.
 - q157 result (pre-batch-3): 5/8; der46 s11, gd457-extrude-drag s11 ok, dr463 s20 (skasm Callout) open.
 - Open: asm371-chip-x-repick s8, ut460-vertex (live capture), DEPTH-0157-BOOLEAN-KEEP (seeded), us201 (skasm).
