@@ -1863,6 +1863,23 @@ fn an_instance_changed_to_a_configuration_without_its_part_is_in_error() {
     assert_eq!(error(&mut ctx), Value::Null);
 }
 
+/// Live cfg46-pin-switch s24: a sketch hidden because an extrude uses it shows in a configuration that suppresses the
+/// extrude, and hides again in one that doesn't; its stored state stays as the document has it.
+#[test]
+fn a_used_sketch_shows_where_a_configuration_suppresses_its_extrude() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "cfg-sketch-shown.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [10, 10]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "5 mm" } }));
+    let c = call(&mut ctx, "config_add_input", json!({ "kind": "checkbox", "name": "Pin", "default": true }));
+    let cb = c["input"].as_str().unwrap().to_string();
+    call(&mut ctx, "config_configure", json!({ "feature": "Extrude 1", "param": "suppressed", "input": cb }));
+    call(&mut ctx, "config_set_value", json!({ "feature": "Extrude 1", "param": "suppressed", "configuration": false, "value": true }));
+    let hidden = |ctx: &mut Ctx, pin: bool| call(ctx, "query_datums", json!({ "configuration": { "Pin": pin } }))["sketches"][0]["hidden"].clone();
+    assert_eq!((hidden(&mut ctx, true), hidden(&mut ctx, false), hidden(&mut ctx, true)), (json!(true), json!(false), json!(true)), "Pin on, off, on again");
+}
+
 /// Variable Studio tables in a Part Studio's Variable table: create, insert,
 /// reorder (the later table's variable wins), remove, settings.
 #[test]

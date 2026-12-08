@@ -886,6 +886,9 @@ fn picking_the_sketch_plane_is_an_undo_step(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).sketch.is_none()), "the plane is un-picked");
     // The emptied plane field has the keyboard (live ud365-undo-in-sketch-after-ok-feature s30).
     assert_eq!(focus(cx), (Some("q:sketchPlane".to_string()), Some("Sketch plane".to_string())), "(keyboard, focus label)");
+    // The sketch's model was reached: its state lists an empty sketch, not the unreached one's nulls (live s30).
+    let sketch = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["sketch"].clone();
+    assert_eq!(sketch["entities"], serde_json::json!([]), "{sketch}");
 }
 
 /// Live 1853 (c): a plane selected before Sketch isn't an undo step.
@@ -4400,6 +4403,7 @@ fn section_rotate_handles_and_their_dead_centre(cx: &mut TestAppContext) {
 
 /// qa FEEL-SECTION-ARROW-FOOT (live manip 10-28, side-on): the Section view's arrow is longer than Extrude's: its
 /// shaft runs from the base ring to the head's base 66 px from the plane, the apex ~98 px out, the rings past it.
+/// Its base, under the shaft, is a handle of its own.
 #[gpui::test]
 fn the_section_arrow_reaches_about_100_px_from_its_plane(cx: &mut TestAppContext) {
     use super::super::section_manip::SectionHandle;
@@ -4424,6 +4428,8 @@ fn the_section_arrow_reaches_about_100_px_from_its_plane(cx: &mut TestAppContext
         for px in [30.0, 60.0, 90.0] {
             assert_eq!(v.section_handle_at(&s, at(px), cx), Some(SectionHandle::Arrow), "{px} px up the arrow");
         }
+        // Live sec456-arrow-base-click: a click at the base, under the arrow's foot, doesn't flip the plane.
+        assert_eq!(v.section_handle_at(&s, at(0.0), cx), Some(SectionHandle::Base), "the base's centre");
         let rings = (s.ring_center(wpp) - tip).length() / wpp;
         assert!((100.0..=112.0).contains(&rings), "the rings' centre {rings:.1} px from the plane (live ~109)");
     });
@@ -6541,7 +6547,7 @@ fn undo_in_the_appearance_dialog_follows_its_own_change(cx: &mut TestAppContext)
 }
 
 /// Live fa113-mixer s8 and fa113-face-toggled s8: the Appearance dialog's "Faces or features" field has the keyboard
-/// till a click on the Mixer tab (the tab has it) or a press in the graphics (nothing has it).
+/// (also after a feature row click) till a click on the Mixer tab (the tab has it) or a press in the graphics (nothing has it).
 #[gpui::test]
 fn the_appearance_faces_field_gives_the_keyboard_to_a_tab_or_the_graphics(cx: &mut TestAppContext) {
     let (window, view, top, _) = block_part(cx, "appearance-faces-focus");
@@ -6555,6 +6561,11 @@ fn the_appearance_faces_field_gives_the_keyboard_to_a_tab_or_the_graphics(cx: &m
     };
     open(cx);
     assert_eq!(focus(cx), ("field".into(), Some("Faces or features".into())), "opened");
+    // Live ap467-feature-colour s6: a feature row clicked (the list takes the press) leaves the field the keyboard.
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature:Extrude 1").expect("Extrude 1's row").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(row, Modifiers::default());
+    draw(cx, window);
+    assert_eq!(focus(cx), ("field".into(), Some("Faces or features".into())), "Extrude 1's row clicked");
     let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("ap-tab-mixer").expect("the Mixer tab").center();
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
     draw(cx, window);

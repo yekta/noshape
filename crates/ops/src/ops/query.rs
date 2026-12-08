@@ -55,8 +55,8 @@ pub fn ops() -> Vec<Op> {
             group: "query",
             verb: "datums",
             summary: "Planes, the origin, sketches and mate connectors of a Part Studio",
-            description: "Default planes (`plane:top`, `plane:front`, `plane:right`), Plane features (`fplane:…`), sketches (`sketch:…`) with their plane frames, and mate connectors (`mc:…`).",
-            fields: vec![doc_field(), tab_field()],
+            description: "Default planes (`plane:top`, `plane:front`, `plane:right`), Plane features (`fplane:…`), sketches (`sketch:…`) with their plane frames and whether they're hidden, and mate connectors (`mc:…`).",
+            fields: vec![doc_field(), tab_field(), opt("configuration", json!({ "type": "object" }), "In this configuration: {input: option or value} by id or name (config_list); the other inputs as shown.")],
             mutates: false,
             destructive: false,
             run: datums,
@@ -724,7 +724,7 @@ fn datums(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
     let units = od.doc().settings.units;
     let k = len_scale(&units);
-    let r = od.regenerate(tab, None)?;
+    let r = regenerate_configured(od, tab, a)?;
     let planes: Vec<Value> = r.display.planes.iter().map(|p| json!({ "id": refs::to_id(&p.reference), "name": p.name, "frame": frame_json(&p.frame, k), "hidden": p.hidden })).collect();
     let sketches: Vec<Value> = r.display.sketches.iter().map(|s| json!({ "id": refs::to_id(&Reference::Sketch(s.feature)), "feature": s.feature.to_string(), "name": s.name, "frame": frame_json(&s.frame, k), "regions": s.regions.len(), "hidden": s.hidden })).collect();
     let connectors: Vec<Value> = r.display.connectors.iter().map(|c| json!({ "id": refs::to_id(&c.reference), "name": c.name, "origin": pt(c.origin, k), "x": dir(c.x), "z": dir(c.z) })).collect();

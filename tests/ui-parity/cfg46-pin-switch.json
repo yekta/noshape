@@ -158,5 +158,19 @@
    "do": "shot",
    "name": "pin-on"
   }
+ ],
+ "live_defects": [
+  {
+   "steps": [
+    [
+     19,
+     21
+    ]
+   ],
+   "keys": [
+    "variables.configuration.1.shown"
+   ],
+   "why": "Live's reader takes a checkbox input's shown value from the first highlighted table row. A click on the false row's cell highlights that row next to the current true row (panel rows both active), so it reads false, but Pin stays on (Extrude 2 unchanged; the highlight clears at the next click elsewhere and shown reads true again)."
+  }
  ]
 }

@@ -720,6 +720,32 @@ pub fn source_sketch(features: &[Feature], f: &Feature) -> Option<FeatureId> {
     used_sketches(features, f).into_iter().next()
 }
 
+/// The sketches a feature consumes: those it uses, but none of a Tag's (live tg110, tg65: a Frame Tag's Sketch profile and a
+/// Form's sketch stay shown).
+pub fn consumed_sketches(features: &[Feature], f: &Feature) -> Vec<FeatureId> {
+    if f.type_id == "tag" {
+        return Vec::new();
+    }
+    used_sketches(features, f)
+}
+
+/// Whether each of `ps.auto_hidden`'s sketches is hidden (live "psb (10-25 l)" sketch visibility): while it isn't
+/// suppressed and at least one unsuppressed feature after it and above the rollback bar consumes it with picks that
+/// still exist. `suppressed` is each feature's (by index) state: its own, or as the shown configuration has it (live
+/// cfg46-pin-switch s24: Extrude 2 suppressed only in Pin's false shows Sketch 2).
+pub fn auto_hidden_sketches(ps: &PartStudio, suppressed: impl Fn(usize) -> bool) -> Vec<(FeatureId, bool)> {
+    let end = ps.rollback_index();
+    ps.auto_hidden
+        .iter()
+        .filter_map(|&sid| {
+            let at = ps.index_of(sid)?;
+            let consumed = !suppressed(at)
+                && (at + 1..end.max(at + 1)).any(|i| !suppressed(i) && consumed_sketches(&ps.features, &ps.features[i]).contains(&sid) && sketch_picks_exist(&ps.features, &ps.features[i], sid));
+            Some((sid, consumed))
+        })
+        .collect()
+}
+
 /// Every sketch a feature's selections reference, in order (a loft's
 /// profiles; live hides them all when the feature is made).
 pub fn used_sketches(features: &[Feature], f: &Feature) -> Vec<FeatureId> {

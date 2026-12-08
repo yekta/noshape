@@ -280,6 +280,9 @@ struct EditSession {
     /// An edited Tag's Part to add as opened, till it changes: only then does that part light its creator
     /// (live tg166-tag-reedit).
     tag_part_at_open: Option<ParamValue>,
+    /// The sketch's model was reached (its plane picked) in this session: the plane's pick undone, the state still
+    /// lists an empty sketch (live ud365-undo-in-sketch-after-ok-feature s30).
+    sketch_reached: bool,
 }
 
 /// Snapshots of the draft feature while its dialog is open.
@@ -2569,6 +2572,11 @@ impl PartStudioView {
         if matches!(ev, ViewportEvent::ToolDown { .. }) {
             self.draft_checkpoint(cx);
         }
+        // A box that picks nothing leaves the field its keyboard (live gd457-extrude-drag s11): decided after it.
+        let before_box = matches!(ev, ViewportEvent::BoxSelect { .. }).then(|| {
+            let d = self.edit.as_ref().map(|e| e.dialog.read(cx));
+            (self.selection.clone(), d.map(|d| (d.feature.params.clone(), d.keyboard_left, d.tabbed_out)))
+        });
         if press && let Some(e) = &self.edit {
             e.dialog.update(cx, |d, _| {
                 d.keyboard_left = true;
@@ -2589,6 +2597,13 @@ impl PartStudioView {
             e.history.dragging = true;
         }
         self.dispatch_viewport_event(vp, ev, window, cx);
+        if let Some((sel, Some((params, left, tabbed)))) = before_box
+            && let Some(e) = &self.edit
+            && sel == self.selection
+            && params == e.dialog.read(cx).feature.params
+        {
+            e.dialog.update(cx, |d, _| (d.keyboard_left, d.tabbed_out) = (left, tabbed));
+        }
         // Parts picked in the graphics leave "Parts to measure" without the keyboard; only a list click gives it
         // (live mp410-pick-graphics s7, mass-properties-add-part s4).
         if self.show_mass && matches!(ev, ViewportEvent::Click { .. } | ViewportEvent::BoxSelect { .. }) {
@@ -2827,6 +2842,12 @@ impl PartStudioView {
         let Some(e) = &mut self.edit else { return };
         if e.tag_part_at_open.is_some() && e.dialog.read(cx).feature.params.0.get(TAG_PART) != e.tag_part_at_open.as_ref() {
             e.tag_part_at_open = None;
+        }
+        // A part kept through another purpose is as one the Tag opened with (live tg219-switch-purpose s14: back on Form,
+        // Part 1 lights Extrude 1 too).
+        let f = &e.dialog.read(cx).feature;
+        if f.type_id == "tag" && !f.params.is("tagPurpose", "FORM") {
+            e.tag_part_at_open = f.params.0.get(TAG_PART).cloned();
         }
         if e.history.dragging {
             return;
@@ -3786,7 +3807,7 @@ impl PartStudioView {
         self.ui.std_logic_first = (is_new && noshape_model::custom::std_feature::has_editing_logic(&dialog.read(cx).feature.type_id)).then_some(false);
         let doc_undo_at_open = self.doc.read(cx).session.undo_tops().0;
         let tag_part_at_open = (!is_new).then(|| dialog.read(cx).feature.params.0.get(TAG_PART).cloned()).flatten();
-        self.edit = Some(EditSession { dialog, index, is_new, _sub: sub, history, doc_undo_at_open, tag_part_at_open });
+        self.edit = Some(EditSession { dialog, index, is_new, _sub: sub, history, doc_undo_at_open, tag_part_at_open, sketch_reached: false });
         // Live ("Panels vs feature dialogs"): opening a feature dialog closes
         // the tool panels (Mass and section properties, Named views) for good;
         // Isolate stays, under the dialog.
@@ -5625,7 +5646,7 @@ impl PartStudioView {
         if f.type_id == "sketch" {
             format!("{:?}", self.sketch_swatch(id, cx)).hash(&mut h);
         }
-        (f.name.as_str(), f.type_id.as_str(), f.suppressed, f.hidden, f.suppression_expr.is_some(), self.shown_feature_name(f, cx)).hash(&mut h);
+        (f.name.as_str(), f.type_id.as_str(), f.suppressed, self.feature_hidden(f), f.suppression_expr.is_some(), self.shown_feature_name(f, cx)).hash(&mut h);
         if s.configuration.configured.iter().any(|c| c.feature == id) {
             format!("{:?}", self.current_config(s)).hash(&mut h);
         }
@@ -7001,6 +7022,12 @@ impl PartStudioView {
         if noshape_model::interaction::feature_dependencies(&ps.features, at).into_iter().any(suppressed) { 0 } else { missing }
     }
 
+    /// Whether a feature reads hidden: a sketch that follows its consumers as the shown configuration has them (live
+    /// cfg46-pin-switch s24), else its own state.
+    pub(super) fn feature_hidden(&self, f: &Feature) -> bool {
+        self.display.configured_sketch_hidden.iter().find(|(s, _)| *s == f.id).map_or(f.hidden, |(_, h)| *h)
+    }
+
     fn render_feature_row(&self, i: usize, f: &Feature, rolled_back: bool, editing: bool, slot: (usize, f32), cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let related = self.row_ctx.related.contains(&f.id);
@@ -7032,7 +7059,7 @@ impl PartStudioView {
         let color = if rolled_back {
             pal.text_rolled_back
         // Live (ui-parity 11-03): while a feature is edited, the hidden sketch its active field picked reads black.
-        } else if suppressed || (f.hidden && !failing && !(editing || self.edit_uses(f.id, cx) || self.rolled_to(f.id, cx))) {
+        } else if suppressed || (self.feature_hidden(f) && !failing && !(editing || self.edit_uses(f.id, cx) || self.rolled_to(f.id, cx))) {
             pal.text_faint
         } else {
             // Live L27: a warning's row is red like an error's, unless it only lost selections.
@@ -7060,7 +7087,7 @@ impl PartStudioView {
             // overdefined-downstream-1125), its name alone "<name> (Hidden)".
             // A sketch that lost its plane isn't (live ce438-two-level-cascade s35).
             let lost_plane = f.type_id == "sketch" && state.is_some_and(|s| s.status == FeatureStatus::Error && s.missing > 0);
-            let hidden = if f.hidden && !lost_plane { " (Hidden)" } else { "" };
+            let hidden = if self.feature_hidden(f) && !lost_plane { " (Hidden)" } else { "" };
             let named = typed(&name, f.feature_type().map(|t| t.name).unwrap_or(""));
             let head = format!("{named}{hidden}");
             // While its dialog is open, the dialog's error (live errors-1123 count 0: the message, not the bare name, one
@@ -7135,7 +7162,7 @@ impl PartStudioView {
             }
         };
         let manually_suppressed = f.suppressed;
-        let hidden = f.hidden;
+        let hidden = self.feature_hidden(f);
         // Sketches, planes and mate connectors can be hidden from the list.
         let rc = &self.row_ctx;
         // So is a FeatureScript feature that left planes (live 11-02: an eye on its row).
@@ -7458,12 +7485,11 @@ impl PartStudioView {
                 if this.sketch.is_some() {
                     return;
                 }
-                // The Appearance dialog's "Faces or features" field keeps the keyboard (live ap467-feature-colour s5).
-                let faces_field = this.ui.appearance_edit.as_ref().is_some_and(|e| e.faces_left.is_none()) && this.focus.is_focused(window);
+                // The Appearance dialog's "Faces or features" field keeps the keyboard (live ap467-feature-colour s5; the
+                // list took it at the press).
+                let faces_field = this.ui.appearance_edit.as_ref().is_some_and(|e| e.faces_left.is_none());
                 this.click_feature(id, ev.modifiers().shift, cx);
-                if !faces_field {
-                    window.focus(&this.ui.list_focus, cx);
-                }
+                window.focus(if faces_field { &this.focus } else { &this.ui.list_focus }, cx);
             }))
             // Live (feel/featurelist.json): the bar drops before a row from its top half, after it from its bottom half.
             // The row under it lights as hovered, its geometry too (live cov-1120 R8, m1-bar-drag.png; gpui's hover

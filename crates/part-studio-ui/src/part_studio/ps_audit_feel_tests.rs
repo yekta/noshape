@@ -724,6 +724,10 @@ fn a_tag_back_on_form_has_part_to_add_active(cx: &mut TestAppContext) {
     purpose(cx, "FORM");
     let on_form = cx.update(|cx| d.read(cx).active_field().map(str::to_owned));
     assert_eq!((on_frame, on_form), (Some("sketch".to_owned()), Some("positivePart".to_owned())), "(active on Frame, back on Form)");
+    // Part 1 kept through Frame lights Extrude 1 as well as the Tag (live s14), as a part the Tag opened with.
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let extrude = cx.update(|cx| view.read(cx).display.bodies[0].id.feature);
+    assert!(cx.update(|cx| view.read(cx).related_features(cx).contains(&extrude)), "Extrude 1 lit back on Form");
 }
 
 /// Live tg110-form-add s10 (qa TAG-EDITED-ROW-RELATED): a Form Tag whose part lies away from the origin warns "Form
@@ -814,6 +818,39 @@ fn a_reopened_form_tag_relates_its_parts_creator_till_the_part_is_repicked(cx: &
         got.push(lit(cx));
     }
     assert_eq!(got, vec![(true, true), (false, false), (false, true)], "(Extrude 1, Tag 1) related: on open, Part 1 taken out, picked again");
+}
+
+/// Live tg166-tag-reedit s42: in the reopened Tag, Part 1 clicked off in the graphics then on again moves the focus on
+/// to Part to remove (rule 6's held advance is for fields the dialog opened empty).
+#[gpui::test]
+fn a_reopened_tags_part_clicked_off_and_on_advances(cx: &mut TestAppContext) {
+    let (window, view) = part_studio_from(cx, "audit-tag-repick", Some(serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] })));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let part = cx.update(|cx| Reference::Body(view.read(cx).display.bodies[0].id.clone()));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let tag = cx.update(|cx| d.read(cx).feature.id);
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("tagPurpose", noshape_model::ParamValue::Enum("FORM".into()), cx)));
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("positivePart", noshape_model::ParamValue::Query(vec![part.clone()]), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(tag, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let mut active = Vec::new();
+    for _ in 0..2 {
+        cx.update(|cx| d.update(cx, |d, cx| {
+            d.keyboard_left = true;
+            d.add_picks([part.clone()], cx);
+        }));
+        active.push(cx.update(|cx| d.read(cx).active_query.clone()));
+    }
+    assert_eq!(active, vec![Some("positivePart".to_string()), Some("negativePart".to_string())], "active field after Part 1 off, on");
 }
 
 /// Live tg110-frame-face / tg110-align-point (qa TAG-FRAME-PROFILE-FACE): with Tag's Sketch profile active, a sketch's

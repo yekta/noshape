@@ -229,13 +229,14 @@ impl PartStudioView {
         if vp.project(s.ring_center(wpp)).is_some_and(|c| c.distance(p) < RING_DEAD_PX) {
             return None;
         }
-        let mut best: Vec<(SectionHandle, f64)> = vec![(SectionHandle::Arrow, seg(tip, tip + s.arrow.dir * ARROW_PX * wpp).unwrap_or(f64::INFINITY))];
+        let mut best: Vec<(SectionHandle, f64)> = vec![(SectionHandle::Arrow, seg(tip + s.arrow.dir * BASE_PX * wpp, tip + s.arrow.dir * ARROW_PX * wpp).unwrap_or(f64::INFINITY))];
         for k in 0..2 {
             let (pts, axis) = s.ring(k, wpp);
             best.push((SectionHandle::Ring(k), near(&pts).min(seg(axis[0], axis[1]).unwrap_or(f64::INFINITY))));
         }
-        let bw = self.section_wpp(s.arrow.base, cx).unwrap_or(wpp);
-        best.push((SectionHandle::Base, near(&s.base_circle(bw, self.viewport.read(cx).camera.forward()))));
+        // The arrow is drawn from the base disc up; a click at the disc's centre is a base press, not the arrow's flip
+        // (live sec456-arrow-base-click).
+        best.push((SectionHandle::Base, vp.project(s.arrow.base).map_or(f64::INFINITY, |c| (c.distance(p) - BASE_PX).max(0.0))));
         best.into_iter().filter(|(_, d)| *d < 8.0).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(h, _)| h)
     }
 

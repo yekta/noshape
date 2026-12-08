@@ -670,6 +670,10 @@ impl FeatureState {
 pub struct StudioDisplay {
     pub bodies: Vec<BodyDisplay>,
     pub sketches: Vec<SketchDisplay>,
+    /// Sketches whose visibility follows their consumers, shown or hidden otherwise in the shown configuration than
+    /// their stored state says (a consumer suppressed only in it): (sketch, hidden).
+    #[serde(default)]
+    pub configured_sketch_hidden: Vec<(FeatureId, bool)>,
     /// Sketches Derived features brought in: (the Derived feature, the
     /// sketch's feature id); the feature list shows them under the Derived row.
     pub derived_sketches: Vec<(FeatureId, FeatureId)>,

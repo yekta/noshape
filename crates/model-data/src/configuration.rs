@@ -451,6 +451,16 @@ impl Configuration {
         changed
     }
 
+    /// Whether `feature` is suppressed in the configuration `values` (its own state unless configured).
+    pub fn suppressed(&self, feature: &Feature, values: &ConfigValues) -> bool {
+        self.configured
+            .iter()
+            .rev()
+            .filter(|c| c.feature == feature.id && c.param == SUPPRESSED_PARAM)
+            .find_map(|c| c.values.get(&self.value_of(values, &c.input)?))
+            .map_or(feature.suppressed, |v| matches!(v, ParamValue::Bool(true)))
+    }
+
     /// Apply configured parameters to a feature, returning effective params
     /// and suppression.
     pub fn apply(&self, feature: &Feature, values: &ConfigValues) -> (ParamValues, bool) {

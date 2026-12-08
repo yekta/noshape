@@ -475,6 +475,7 @@ impl Regenerator {
             self.kept = Some((k, ctx.clone(), states.clone()));
             let (mut display, needs_refine) = display::build(&ctx, studio, opts, &mut self.meshes, &mut self.mesh_owners, &mut self.sketch_displays, run);
             apply_configured_names(&mut display, studio, config);
+            apply_configured_sketch_visibility(&mut display, studio, config);
             display.features = states;
             display.variables = ctx.variables.clone();
             display.regen_ms = t0.elapsed().as_secs_f32() * 1000.0;
@@ -849,6 +850,7 @@ impl Regenerator {
             return cancelled();
         }
         apply_configured_names(&mut display, studio, config);
+        apply_configured_sketch_visibility(&mut display, studio, config);
         // The shown Assembly context: its bodies, translucent and pickable.
         if let Some(active) = studio.active_context
             && let Some(c) = studio.contexts.iter().find(|c| c.id == active)
@@ -922,6 +924,25 @@ pub fn missing_text(n: usize) -> String {
 /// Regeneration: a configured Name renames the part in the Parts list and
 /// a configured Appearance colors it, for configurations that have a row
 /// (live 644, 647).
+/// A sketch whose consumer is suppressed only in the shown configuration shows, and hides again where it isn't (live
+/// cfg46-pin-switch s24): its stored state follows the stored suppression (ops `sync_sketch_visibility`).
+fn apply_configured_sketch_visibility(display: &mut crate::display::StudioDisplay, ps: &PartStudio, active: &ConfigValues) {
+    let configured = ps.configuration.configured.iter().any(|c| c.param == crate::configuration::SUPPRESSED_PARAM);
+    if !configured || ps.auto_hidden.is_empty() {
+        return;
+    }
+    let rolled_to = ps.rolled_to_sketch();
+    display.configured_sketch_hidden = crate::interaction::auto_hidden_sketches(ps, |i| ps.configuration.suppressed(&ps.features[i], active))
+        .into_iter()
+        .filter(|(sid, hidden)| ps.feature(*sid).is_some_and(|f| f.hidden != *hidden) && rolled_to != Some(*sid))
+        .collect();
+    for sd in &mut display.sketches {
+        if let Some((_, hidden)) = display.configured_sketch_hidden.iter().find(|(sid, _)| *sid == sd.feature) {
+            sd.hidden = *hidden;
+        }
+    }
+}
+
 fn apply_configured_names(display: &mut crate::display::StudioDisplay, ps: &PartStudio, active: &ConfigValues) {
     for b in &mut display.bodies {
         if let Some(n) = configured_value(ps, &b.id, "Name", active).filter(|n| !n.trim().is_empty()) {

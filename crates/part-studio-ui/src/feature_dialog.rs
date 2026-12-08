@@ -163,6 +163,9 @@ pub struct FeatureDialog {
     /// it keeps the focus until the user leaves it and clicks back in (live behaviours "psui (2026-10-31,
     /// PRIORITY) selection-field auto-advance", rule 6).
     pub advance_disarmed: Option<String>,
+    /// Selection fields that held picks when the dialog opened (a reopened feature's): one toggled off in the graphics
+    /// and refilled advances (live tg166-tag-reedit s42, bs208-reedit-swap s23).
+    filled_at_open: std::collections::HashSet<String>,
     /// The title as an edit box (Shift+N in a sketch, live shortcuts-sk-1118): Enter or leaving it names the feature.
     title_edit: Option<(Entity<InputState>, Subscription)>,
     /// The field the open Create selection dialog fills (white with a blue
@@ -475,6 +478,7 @@ impl FeatureDialog {
         let ty = feature.feature_type().expect("registered feature type");
         let mut feature = feature;
         fill_defaults(&ty.params, &mut feature.params, &units);
+        let filled_at_open = ty.params.iter().filter(|s| matches!(s.kind, ParamKind::Query { .. }) && !feature.params.query(s.id).is_empty()).map(|s| s.id.to_string()).collect();
         // Live (dialogs/fillet-01): a group that is on by default starts folded
         // ("› ☑ Allow edge overflow"); checking a group unfolds it.
         let collapsed_groups = ty
@@ -513,6 +517,7 @@ impl FeatureDialog {
             active_query: None,
             idle_query: None,
             advance_disarmed: None,
+            filled_at_open,
             title_edit: None,
             cs_target: None,
             cs_buttons: Default::default(),
@@ -1176,7 +1181,7 @@ impl FeatureDialog {
         }
         let full = max.is_some_and(|n| q.len() >= n);
         let filled = was_empty && !q.is_empty();
-        if removed {
+        if removed && !(self.keyboard_left && self.filled_at_open.contains(&path)) {
             self.advance_disarmed = Some(path.clone());
         }
         // An empty field blamed by the last regeneration isn't red once it has a pick: live clears it at the pick, before

@@ -466,6 +466,9 @@ impl PartStudioView {
                     self.doc.update(cx, |d, _| d.sketch_fillet_radius = Some(r));
                 }
                 self.sketch = Some(SketchEditor::new(id, frame));
+                if let Some(e) = self.edit.as_mut() {
+                    e.sketch_reached = true;
+                }
                 // A spline from before handle arms gets them, so its handles can be picked and constrained: the
                 // draft's starting state (not an undo step), regenerated so the scene has them.
                 if let Some(dialog) = self.edit.as_ref().map(|e| e.dialog.clone()) {
@@ -666,6 +669,9 @@ impl PartStudioView {
             })
         });
         self.sketch = Some(editor);
+        if let Some(e) = self.edit.as_mut() {
+            e.sketch_reached = true;
+        }
         r
     }
 

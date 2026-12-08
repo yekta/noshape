@@ -35,20 +35,11 @@ pub fn insert_feature(ps: &mut PartStudio, feature: Feature, index: usize) -> us
 /// showed by hand stays shown). Live (qa LOFT-SKETCH-HIDE): every sketch a
 /// committed feature uses is hidden, also one picked in a later edit.
 fn hide_used_sketches(ps: &mut PartStudio, feature: &Feature, before: &[FeatureId]) {
-    for sid in consumed_sketches(&ps.features, feature) {
+    for sid in noshape_model::interaction::consumed_sketches(&ps.features, feature) {
         if !before.contains(&sid) && !ps.auto_hidden.contains(&sid) {
             ps.auto_hidden.push(sid);
         }
     }
-}
-
-/// The sketches a feature consumes: those it uses, but none of a Tag's (live tg110, tg65: a Frame Tag's Sketch profile and a
-/// Form's sketch stay shown).
-fn consumed_sketches(features: &[Feature], f: &Feature) -> Vec<FeatureId> {
-    if f.type_id == "tag" {
-        return Vec::new();
-    }
-    noshape_model::interaction::used_sketches(features, f)
 }
 
 /// Live ("psb (10-25 l)" sketch visibility): a consumed sketch is hidden
@@ -60,13 +51,8 @@ fn consumed_sketches(features: &[Feature], f: &Feature) -> Vec<FeatureId> {
 /// its region of it (live b33-dim-boss-zero-width; other failures keep it hidden); a
 /// sketch shown or hidden by hand keeps that state.
 pub fn sync_sketch_visibility(ps: &mut PartStudio) {
-    use noshape_model::interaction::sketch_picks_exist;
     ps.auto_hidden.retain(|id| ps.features.iter().any(|f| f.id == *id));
-    let end = ps.rollback_index();
-    for sid in ps.auto_hidden.clone() {
-        let Some(at) = ps.index_of(sid) else { continue };
-        let consumed = !ps.features[at].suppressed
-            && ps.features[at + 1..end.max(at + 1)].iter().any(|f| !f.suppressed && consumed_sketches(&ps.features, f).contains(&sid) && sketch_picks_exist(&ps.features, f, sid));
+    for (sid, consumed) in noshape_model::interaction::auto_hidden_sketches(ps, |i| ps.features[i].suppressed) {
         if let Some(sk) = ps.feature_mut(sid) {
             sk.hidden = consumed;
         }
@@ -76,7 +62,7 @@ pub fn sync_sketch_visibility(ps: &mut PartStudio) {
 /// Accept an edited feature's dialog: configured parameters go to the active
 /// configuration's row, the rest to the feature.
 pub fn edit_feature(ps: &mut PartStudio, index: usize, feature: Feature, config: &ConfigValues) {
-    let before = ps.features.get(index).map(|f| consumed_sketches(&ps.features, f)).unwrap_or_default();
+    let before = ps.features.get(index).map(|f| noshape_model::interaction::consumed_sketches(&ps.features, f)).unwrap_or_default();
     hide_used_sketches(ps, &feature, &before);
     let PartStudio { features, configuration, .. } = ps;
     if let Some(slot) = features.get_mut(index) {

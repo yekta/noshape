@@ -7134,7 +7134,7 @@ Examples:
 
 Planes, the origin, sketches and mate connectors of a Part Studio.
 
-Default planes (`plane:top`, `plane:front`, `plane:right`), Plane features (`fplane:…`), sketches (`sketch:…`) with their plane frames, and mate connectors (`mc:…`).
+Default planes (`plane:top`, `plane:front`, `plane:right`), Plane features (`fplane:…`), sketches (`sketch:…`) with their plane frames and whether they're hidden, and mate connectors (`mc:…`).
 
 Examples:
 
@@ -7146,6 +7146,7 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
+| `configuration` | object |  | In this configuration: {input: option or value} by id or name (config_list); the other inputs as shown. |
 
 #### query_measure
 

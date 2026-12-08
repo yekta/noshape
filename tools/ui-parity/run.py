@@ -2839,7 +2839,7 @@ def main():
                             *path, last = key.split(".")
                             node = s["state"]
                             for k in path:
-                                node = node.get(k) if isinstance(node, dict) else None
+                                node = node[int(k)] if isinstance(node, list) and k.isdigit() and int(k) < len(node) else node.get(k) if isinstance(node, dict) else None
                             if isinstance(node, dict):
                                 node.pop(last, None)
         m, n, first = compare(live_rec, ours, whole)

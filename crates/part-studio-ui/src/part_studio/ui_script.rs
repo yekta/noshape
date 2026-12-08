@@ -248,7 +248,7 @@ impl PartStudioView {
                                 }
                             };
                             let name = self.script_feature_name(f, cx);
-                            rows.push(json!({ "name": name, "state": state, "selected": self.selected_features.contains(&f.id) || editing == Some(f.id) || picked_rows.contains(&f.id), "editing": editing == Some(f.id), "related": related.contains(&f.id), "hidden": f.hidden && state != "rolled-back" && !(f.type_id == "sketch" && state == "error") && !(editing == Some(f.id) || self.edit_uses(f.id, cx) || self.rolled_to(f.id, cx)) }));
+                            rows.push(json!({ "name": name, "state": state, "selected": self.selected_features.contains(&f.id) || editing == Some(f.id) || picked_rows.contains(&f.id), "editing": editing == Some(f.id), "related": related.contains(&f.id), "hidden": self.feature_hidden(f) && state != "rolled-back" && !(f.type_id == "sketch" && state == "error") && !(editing == Some(f.id) || self.edit_uses(f.id, cx) || self.rolled_to(f.id, cx)) }));
                         }
                         // A new feature's row while its dialog is open (red while it fails, as drawn).
                         super::ListItem::Placeholder => {
@@ -323,7 +323,9 @@ impl PartStudioView {
         // The parts list's heading, as drawn (render_parts_list).
         let parts_heading = format!("Parts ({})", self.display.bodies.iter().filter(|b| super::part_section(b) == "parts").count());
         // The sketch Text dialog over the Sketch dialog reads as itself (live's recorder since 2026-11-14.11).
-        let dialog_state = self.sketch_text_ui_state(cx).or_else(|| self.image_picker_open(cx).then(crate::ui_script::open_dialog).flatten()).or_else(|| dialog.map(|d| d.ui_state(window, cx))).or_else(|| self.section_dialog_state()).or_else(|| self.appearance_dialog_state(cx)).or_else(|| self.isolate_panel_state()).or_else(|| self.datum_panel_state(cx)).or_else(|| self.insert_go_state(cx)).or_else(|| self.show_mass.then(|| self.ui.mass_state.clone()).flatten()).or_else(|| self.ui.measure_panel_state.as_ref().map(|s| s.0.clone())).or_else(|| self.panel_ui_state(cx)).or_else(crate::ui_script::open_dialog);
+        // Derived's Select Part Studio panel reads as the dialog while open (live der46-derived-edit-source s10: untitled, its tabs).
+        let ref_panel = || dialog.filter(|d| d.ref_picker.is_some()).and_then(|_| crate::ui_script::open_dialog()).filter(|o| o["tabs"].as_array().is_some_and(|t| !t.is_empty()));
+        let dialog_state = self.sketch_text_ui_state(cx).or_else(|| self.image_picker_open(cx).then(crate::ui_script::open_dialog).flatten()).or_else(ref_panel).or_else(|| dialog.map(|d| d.ui_state(window, cx))).or_else(|| self.section_dialog_state()).or_else(|| self.appearance_dialog_state(cx)).or_else(|| self.isolate_panel_state()).or_else(|| self.datum_panel_state(cx)).or_else(|| self.insert_go_state(cx)).or_else(|| self.show_mass.then(|| self.ui.mass_state.clone()).flatten()).or_else(|| self.ui.measure_panel_state.as_ref().map(|s| s.0.clone())).or_else(|| self.panel_ui_state(cx)).or_else(crate::ui_script::open_dialog);
         // The dialog the focused field is in (live `focus.dialog`; the Create variable popup stands for its dialog).
         let mut focus = focus;
         // Mass properties' Face tab: its faces field has the keyboard (live ui-parity mass-properties-face-tab).
@@ -684,7 +686,12 @@ impl PartStudioView {
         use noshape_sketch::{ConstraintKind as K, EntityKind};
         let Some(data) = self.sketch_data(cx) else { return Value::Null };
         // The Sketch dialog before its plane is picked: no sketch model yet.
-        let Some(ed) = self.sketch.as_ref() else { return json!({ "tool": null, "entities": null, "constraints": null, "dimensions": null }) };
+        let Some(ed) = self.sketch.as_ref() else {
+            if self.edit.as_ref().is_some_and(|e| e.sketch_reached) {
+                return json!({ "tool": null, "entities": [], "constraints": [], "dimensions": [], "geometry": [] });
+            }
+            return json!({ "tool": null, "entities": null, "constraints": null, "dimensions": null });
+        };
         // A held geometry drag: the sketch as the press found it (live drag16-*: it changes on release).
         let data = match &self.ui.sketch_press_data {
             Some(pressed) if ed.geometry_dragging() => pressed.clone(),
@@ -965,6 +972,10 @@ impl PartStudioView {
 
     fn visible_plane_point(&self, p: &noshape_model::display::PlaneDisplay, cx: &App) -> Option<DVec3> {
         let vp = self.viewport.read(cx);
+        // Edge-on, no point of it highlights it alone (live's runner then takes its list row, cp465-paste-other-sketch s51).
+        if vp.camera.forward().dot(p.frame.normal).abs() < 0.02 {
+            return None;
+        }
         let mut grid: Vec<(f64, f64)> = (-6..=6).flat_map(|i| (-6..=6).map(move |j| (i as f64 * 0.15, j as f64 * 0.15))).collect();
         grid.sort_by(|a, b| ((a.0 + 0.8).hypot(a.1 - 0.8)).total_cmp(&(b.0 + 0.8).hypot(b.1 - 0.8)));
         grid.into_iter().map(|(u, v)| p.corner(u, v)).find(|w| {
@@ -1059,7 +1070,11 @@ impl PartStudioView {
         }
         let world = if let Some(name) = t.get("plane").and_then(Value::as_str) {
             let p = self.display.planes.iter().find(|p| p.name == name && !p.hidden).ok_or_else(|| format!("no shown plane {name}"))?;
-            self.visible_plane_point(p, cx).ok_or_else(|| format!("plane {name} is covered everywhere"))?
+            match self.visible_plane_point(p, cx) {
+                Some(w) => w,
+                // Live's runner clicks the list row of a plane no graphics point highlights.
+                None => return crate::ui_script::bounds_of(&format!("feature:{name}")).map(|b| b.center()).ok_or_else(|| format!("plane {name} is covered everywhere")),
+            }
         } else if t.get("origin").is_some() {
             DVec3::ZERO
         } else if let Some(p) = t.get("sketch_point") {
