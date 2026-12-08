@@ -5057,6 +5057,167 @@ pub fn ring_blend(ev: &mut EvalCtx, bi: usize, rims: &Rims, edges: &[usize], siz
     Ok(())
 }
 
+/// A planar face's whole rim of straight edges between planes, rounded or chamfered past every side face along it
+/// (each side narrower than its blend's setback there): each edge's blend that of its two planes, run on past the side
+/// and along the edge, the blends cut together so they meet in ridges, as live's (B472: a 40 x 30 x 10 block's four top
+/// edges at R12 or 12 mm, four cylinders or planes, the sides gone). `Ok(false)` (nothing done) unless the edges are
+/// all of one planar face's, each consumes its side, its setback on the face is within the face's width, and the sides'
+/// other edges are convex edges to planes (not a boss's foot on a plate).
+pub fn face_rim_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f64], kind: RimBlend) -> FResult<bool> {
+    use super::sheetmetal_util::{body_named, bool_named};
+    if edges.is_empty() || !matches!(kind, RimBlend::Round | RimBlend::Chamfer) {
+        return Ok(false);
+    }
+    let body = ev.ctx.bodies[bi].clone();
+    let shape = &body.shape;
+    let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
+    let tol = scale * 1e-9;
+    let faces = shape.faces();
+    let ef = shape.edge_faces()?;
+    let all = shape.edges();
+    let plane = |f: u32| matches!(faces.get(f as usize).map(|f| f.face_surface()), Some(Ok(k::Surface::Plane(_))));
+    let pair = |e: usize| ef.get(e).filter(|f| f.len() == 2 && f[0] != f[1]);
+    let Some(top) = pair(edges[0]).and_then(|fs| fs.iter().copied().find(|&f| plane(f) && edges.iter().all(|&e| pair(e).is_some_and(|x| x.contains(&f))))) else { return Ok(false) };
+    let rim: Vec<usize> = (0..ef.len()).filter(|&e| ef[e].contains(&top)).collect();
+    let mut picked = edges.to_vec();
+    picked.sort_unstable();
+    picked.dedup();
+    if rim != picked {
+        return Ok(false);
+    }
+    // A straight edge between two planes: its ends, direction, and each face's outward normal, the way into it square
+    // to the edge and how far it reaches that way; None unless convex.
+    struct Wedge {
+        a: DVec3,
+        len: f64,
+        d: DVec3,
+        n: [DVec3; 2],
+        w: [DVec3; 2],
+        across: [f64; 2],
+    }
+    let wedge = |e: usize, first: u32| -> Option<Wedge> {
+        let fs = pair(e)?;
+        let second = if fs[0] == first { fs[1] } else { fs[0] };
+        if !plane(first) || !plane(second) {
+            return None;
+        }
+        let info = all.get(e)?.edge_info().ok()?;
+        if !matches!(info.curve, k::Curve::Line { .. }) {
+            return None;
+        }
+        let (a, b) = (info.start, info.end);
+        let d = (b - a).normalize_or_zero();
+        let mid = (a + b) * 0.5;
+        let mut out = Wedge { a, len: (b - a).length(), d, n: [DVec3::ZERO; 2], w: [DVec3::ZERO; 2], across: [0.0; 2] };
+        for (k, f) in [first, second].into_iter().enumerate() {
+            let f = &faces[f as usize];
+            let n = f.normal_at_point(mid).ok()?.normalize();
+            let w = n.cross(d).normalize_or_zero();
+            let reach = |w: DVec3| f.vertices().iter().filter_map(|v| v.vertex_point().ok()).map(|p| (p - a).dot(w)).fold(0.0, f64::max);
+            (out.n[k], out.w[k], out.across[k]) = if reach(w) >= reach(-w) { (n, w, reach(w)) } else { (n, -w, reach(-w)) };
+        }
+        (out.w[0].dot(out.n[1]) < -1e-9 && out.w[1].dot(out.n[0]) < -1e-9).then_some(out)
+    };
+    let mut cuts = Vec::with_capacity(edges.len());
+    for (i, &e) in edges.iter().enumerate() {
+        let size = sizes.get(i).or(sizes.first()).copied().unwrap_or(0.0);
+        let Some(wg) = wedge(e, top) else { return Ok(false) };
+        let t = match kind {
+            RimBlend::Round => size * (0.5 * wg.n[0].dot(wg.n[1]).clamp(-1.0, 1.0).acos()).tan(),
+            _ => size,
+        };
+        if t > wg.across[0] + tol || t <= wg.across[1] + tol {
+            return Ok(false);
+        }
+        cuts.push((e, size, t, wg));
+    }
+    // The blends' edges on the face, each `t` in from its edge, must leave it a face between them: where two meeting
+    // edges' lines cross is on the face side of every other (live: a 40 x 20 top's four edges at R12 fail, 12 + 12 past
+    // its 20; a 40 x 30 top's at R20 likewise; at R12 they run on).
+    let slack = scale * 1e-7;
+    for (i, (_, _, ti, wi)) in cuts.iter().enumerate() {
+        for (_, _, tj, wj) in &cuts[i + 1..] {
+            let ends = |w: &Wedge| [w.a, w.a + w.d * w.len];
+            if !ends(wi).iter().any(|p| ends(wj).iter().any(|q| p.distance(*q) <= slack)) {
+                continue;
+            }
+            let m = glam::DMat3::from_cols(wi.w[0], wj.w[0], wi.n[0]).transpose();
+            if m.determinant().abs() < 1e-12 {
+                continue;
+            }
+            let corner = m.inverse() * DVec3::new(wi.a.dot(wi.w[0]) + ti, wj.a.dot(wj.w[0]) + tj, wi.a.dot(wi.n[0]));
+            if cuts.iter().any(|(_, _, tk, wk)| (corner - wk.a).dot(wk.w[0]) < tk - slack) {
+                return Ok(false);
+            }
+        }
+    }
+    let feature = ev.feature;
+    let far = 2.0 * scale;
+    let mut sides: Vec<u32> = Vec::new();
+    let mut tools = Vec::new();
+    for (e, size, t, Wedge { a, len, d, n, w, .. }) in cuts {
+        if let Some(fs) = pair(e) {
+            sides.extend(fs.iter().filter(|&&f| f != top));
+        }
+        let (t1, t2) = (a + w[0] * t, a + w[1] * t);
+        let m = 2.0 * t.max(size);
+        // Its section, out past both planes, from `far` before the edge to `far` past it.
+        let section: Vec<DVec3> = match kind {
+            RimBlend::Round => vec![t1 - n[0] * size, t1 + n[0] * m, a + (n[0] + n[1]) * m, t2 + n[1] * m],
+            _ => {
+                let u = (t1 - t2).normalize_or_zero();
+                vec![t1 + u * m, a + (n[0] + n[1]) * (2.0 * m), t2 - u * m]
+            }
+        };
+        let long = len + 2.0 * far;
+        let wire = k::make_polyline(&section.iter().map(|q| *q - d * far).collect::<Vec<_>>(), true)?;
+        let prism = k::extrude(&k::make_face_from_wire(&wire, true)?, d * long)?.shape;
+        let tool = match kind {
+            RimBlend::Round => k::cut(&prism, &k::make_cylinder(&k::Plane::from_normal(t1 - n[0] * size - d * far, d), size, long, std::f64::consts::TAU)?)?.shape,
+            _ => prism,
+        };
+        if !tool.is_valid() || tool.count(ShapeType::Solid) != 1 {
+            return Ok(false);
+        }
+        let ename = body.edges[e].clone();
+        let blend = Arc::new(TopoName::face(feature, Role::Blend(ename.clone())));
+        let generated = Arc::new(TopoName::face(feature, Role::Generated(ename)));
+        let on_blend = (t1 + t2) * 0.5 + d * (0.5 * len);
+        let names: Vec<Name> = tool
+            .faces()
+            .iter()
+            .map(|f| {
+                let is_blend = match kind {
+                    RimBlend::Round => matches!(f.face_surface(), Ok(k::Surface::Cylinder { .. })),
+                    _ => f.contains_point(on_blend, scale * 1e-7).unwrap_or(false),
+                };
+                if is_blend { blend.clone() } else { generated.clone() }
+            })
+            .collect();
+        tools.push(NamedShape::new(tool, names));
+    }
+    // The sides' other edges: convex, to planes.
+    for &side in &sides {
+        for e in (0..ef.len()).filter(|&e| ef[e].contains(&side) && !rim.contains(&e)) {
+            if !pair(e).is_some_and(|fs| fs.iter().all(|f| sides.contains(f) || plane(*f))) || wedge(e, side).is_none() {
+                return Ok(false);
+            }
+        }
+    }
+    let (cut, names) = bool_named(ev, k::BooleanOp::Cut, &body_named(&body), &tools)?;
+    if !cut.is_valid() || cut.count(ShapeType::Solid) != 1 {
+        return Ok(false);
+    }
+    let cut = NamedShape::new(cut, names);
+    let un = k::unify_same_domain(&cut.shape)?;
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
+        return Ok(false);
+    }
+    let names = ev.name_result(&[&cut.names], &un.history, &un.shape, &BTreeMap::new(), None);
+    ev.replace_body(bi, un.shape, names);
+    Ok(true)
+}
+
 /// Rounds of concave arcs where a plane meets a cylinder square to it, whose ends run on tangentially into convex edges
 /// left out (the tangent chain stops where the convexity changes): as live's (asm-isaac-ball's Fillet 2, a tab's
 /// underside rounded into the cylinder below it, the tab's corner rounds' bottom edges convex), the round runs along the

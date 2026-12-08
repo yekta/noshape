@@ -1069,6 +1069,11 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
         if crossing_rounds_overlap(&body.shape, &edges, &radius_of) {
             return err("Overlapping fillets.");
         }
+        // A face's whole rim whose rounds run on past every side, overflow on: the rounds meeting in ridges, as live's.
+        let sizes: Vec<f64> = (0..edges.len()).map(radius_of).collect();
+        if ev.bool("allowEdgeOverflow") && super::blend_section::face_rim_overflow_blend(ev, bi, &edges, &sizes, super::blend_section::RimBlend::Round).unwrap_or(false) {
+            continue;
+        }
         // Boss rims whose wall is shorter than the round, overflow off: the ball rolls over the wall's far edge.
         if !ev.bool("allowEdgeOverflow") && super::blend_section::cliff_rim_blend(ev, bi, &edges, &radii)? {
             continue;
@@ -1862,6 +1867,12 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
                 Some(Overrun::PastUnselected) => return err("Failed to chamfer selections."),
                 None => {}
             }
+        }
+        // A face's whole rim whose chamfers run on past every side: they meet in ridges, as live's.
+        if let k::ChamferSpec::Equal(d) = spec
+            && super::blend_section::face_rim_overflow_blend(ev, bi, &edges, &[d], super::blend_section::RimBlend::Chamfer).unwrap_or(false)
+        {
+            continue;
         }
         // Arcs of slanted rims whose chamfers run off their plane: each chamfer as if alone, trimmed by what it meets; tilted
         // rims' chamfers, the chord of one rolling ball (live 2441).

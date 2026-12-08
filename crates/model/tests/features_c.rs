@@ -7557,3 +7557,53 @@ fn offset_curve_curved_edges() {
     let (status, msg, wires, _) = offset(&mut s, edges, "3 mm", true);
     assert!(status == FeatureStatus::Ok && wires.len() == 2 && wires.iter().all(|&w| near(w, 43.9823, 0.01)), "{status:?} {msg} {wires:?}");
 }
+
+/// Live B472 (live/core/b472-too-big-1208): on a 40 x 30 x 10 block, a 12 mm Fillet or Chamfer of the top face's rim
+/// (two of its edges and the face) is no error, though the sides are 10 tall: each edge's round (axis 12 under the top)
+/// or chamfer runs on past the bottom, the four meeting in ridges, the sides gone. With the back face picked too, the
+/// feature fails and the block stays.
+#[test]
+fn a_top_rim_blend_past_the_sides_runs_on_and_meets_in_ridges() {
+    let block = || {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr("10 mm"));
+        });
+        let r = s.ok();
+        let mut picks: Vec<Reference> = [(20.0, 0.0), (40.0, 15.0)].iter().map(|&(x, y)| edge_near(&r, 0, DVec3::new(mm(x), mm(y), mm(10.0)))).collect();
+        picks.push(face_at(&r, 0, DVec3::new(mm(20.0), mm(15.0), mm(10.0))));
+        (s, picks, face_at(&r, 0, DVec3::new(mm(20.0), mm(30.0), mm(5.0))))
+    };
+    // (Live's volume, faces, cylinders and box: the cylinders' axes 2 mm under the bottom, at z 0 0.1678 mm in. The
+    // rounds' exact volume is 8351.858 mm³, live's 0.16 over it: its band.)
+    for (kind, field, want, band, cylinders, inset) in [("fillet", "radius", 8352.0178, 0.2, 4, 12.0 - (144.0f64 - 4.0).sqrt()), ("chamfer", "width", 4493.3333, 1e-3, 0, 2.0)] {
+        let (mut s, picks, _) = block();
+        s.add(kind, move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set(field, expr("12 mm"));
+        });
+        let r = s.ok();
+        let b = &r.context.bodies[0].shape;
+        assert!(near(volume(&r, 0) * 1e9, want, band), "{kind}: {} mm³, live {want}", volume(&r, 0) * 1e9);
+        assert_eq!(b.faces().len(), 6, "{kind}");
+        assert_eq!(cylinder_radii(&r, 0).iter().filter(|&&x| near(x, mm(12.0), 1e-9)).count(), cylinders, "{kind}");
+        let bb = b.bounding_box(true).unwrap();
+        let want_box = (DVec3::new(mm(inset), mm(inset), 0.0), DVec3::new(mm(40.0 - inset), mm(30.0 - inset), mm(10.0)));
+        assert!((bb.min - want_box.0).abs().max_element() < 1e-7 && (bb.max - want_box.1).abs().max_element() < 1e-7, "{kind}: {bb:?}");
+    }
+    for (kind, field) in [("fillet", "radius"), ("chamfer", "width")] {
+        let (mut s, mut picks, back) = block();
+        picks.push(back);
+        s.add(kind, move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set(field, expr("12 mm"));
+        });
+        assert_eq!(s.last_status().0, FeatureStatus::Error, "{kind} with the back face");
+        assert!(near(volume(&s.regen(), 0) * 1e9, 12000.0, 1e-6), "{kind} with the back face: the block stays");
+    }
+}
