@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-07 11:32 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-08 07:24 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,34 +32,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 06:57): worktree psui, branch psui-wip = 9be1fca8 (QUEUED, batch 2) + uncommitted batch 3
+## RESUME HERE (12-08 07:24, thread moved to Yekta): worktree psui, branch psui-wip = 9be1fca8 (CHECKING, batch 2) + uncommitted batch 3
 
-- LANDED 06e69c43 (WIP), d0f0b694 (psui-mcp; worktree + vibex9 copy removed). QUEUED 9be1fca8 = batch 2 (configured
-  sketch visibility + e2e, sec456, cp465, der46 panel, gd457, ap467 try, cfg46 marks; display field no serde skip:
-  the display cache is bincode). A failure = fix forward from worktree psui.
-- Batch 3 (uncommitted in worktree psui):
-  - der46 s11: a new Derived in an EMPTY new Part Studio never previews after the source pick (row red till ✓).
-    Test dialogs_feel_tests a_derived_source_picked_in_the_panel_previews_before_the_check reproduces it (status
-    "Select entities…" stale). Suspect: ui.std_logic_first holds every schedule_regen until std's editing logic first
-    runs (behaviors.rs std_edit_logic needs ui.before_context). The test prints (busy, logic first, before, tasks).
-  - ap467 x5 (b467 replay): a real row click still leaves focus "none" (the unit test with Extrude 1 passes). Test
-    sketch_ui_tests the_pins_row_clicked_keeps_the_appearance_faces_field (doc-pin-block, Extrude 2) checks it.
-  - DEPTH-0625-VARIABLE-TABLE-CELLS: config_panel.rs Part Studio Variable table cells now marked var_cell:<var>:<col>
-    and var_cell:Name (add row). Next: live's cell model (click selects, typing edits, Esc keeps, Tab/Enter/click
-    commits): the Variable Studio table has it (variable_studio.rs cell_selected / cell_editing); port it.
-  - Test run in flight: ~/psui-scratch-t3.log (vibex8).
-- qa rows open (TICKETS 10fd721835): DEPTH-0625-VARIABLE-DIALOG-OK (✓ keeps the Variable dialog open; Update all
-  references checkbox; "Variable not found, is suppressed, or has not been set." tip), -VARIABLE-TABLE-CELLS,
-  -CONFIG-TIPS ("Depth: 10 mm (Configured)"; config_cell "Medium:" after Esc), DEPTH-0404-FILLET-FOCUS (gd457 /
-  ma459 fillet focus). pp467 x5: live's 12-07 records list Category at field 1 (ours Description, as live said
-  PROPS-RECORDER-1203): ask live which is right. gd457-extrude-drag s11 ok enabled vs disabled; dr463 (skasm Callout).
-- vibex8: target cleared to 16 GB (lead 07:0x, cap 20). r120-q469 output vanished (rerun q469 if needed);
-  b459x replay (B459 + B463 + asm371) ~/psui-scratch-r4.log -> ~/tmp/psui/r120-b459x on vibex8.
-- Replays (r120.sh, vibex8 copy; lists ~/tmp/psui/list-*.txt there): q157 (cfg46, der46, sec456 x2, gd457, dr463,
-  cp465), q469 (22 vd/vt/cf469 + hole452 x6 + 9 Properties + tm460-regen-spinner; files in ~/tmp/psui/uip469, now on
-  main: use @main). Last b467: 20/30 (pp467 used pre-B469 live records; ap467 x5 focus = fixed in batch 2).
-- dr463-balloon-second-pick s20: annotation text live "1" / ours "----" (skasm's Callout; check after a rebuild).
-- Open: asm371-chip-x-repick s8, ut460-vertex (live capture), DEPTH-0157-BOOLEAN-KEEP (seeded in WIP), us201 (skasm).
+- QUEUED/CHECKING 9be1fca8 = batch 2. A failure = fix forward from worktree psui.
+- Batch 3 (uncommitted in worktree psui), tests in flight ~/psui-scratch-t5.log (vibex8):
+  - der46 s11: new Derived in an EMPTY Part Studio never previews after the source pick. Test dialogs_feel_tests
+    a_derived_source_picked_in_the_panel_previews_before_the_check (prints field, source, sources).
+  - ap467 x5: sketch_ui_tests the_pins_row_clicked_keeps_the_appearance_faces_field (doc-pin-block, Extrude 2).
+  - DEPTH-0625-VARIABLE-TABLE-CELLS: Part Studio Variable table cells marked in place var_cell:<var>:<col>, add row
+    var_cell:Name, headers also cp_header:<col> (live's recorder; README). NEXT: live's cell model (vt469-value-commit-keys:
+    click = cell selected, focus other text null; typing replaces; Esc KEEPS the text and the input; Tab commits and
+    selects the next cell; click away commits). The VS model (variable_studio.rs start_cell_edit / revert_cell_edit)
+    reverts on Esc: check VS against live too.
+  - DEPTH-0625-VARIABLE-DIALOG-OK: checkbox:Update all references marked; Depth's tip "Variable not found, is
+    suppressed, or has not been set." for a stored #name whose variable is gone (unfocused); test dialogs_feel_tests
+    a_typed_variable_closes_on_one_check (✓ after typed Name/Value/Description).
+  - DEPTH-0625-CONFIG-TIPS: "Depth: 10 mm (Configured)". cf469-table-edit s54 config_cell "Medium:" = the
+    header-less gutter column: wait for live's cf469-gutter-probe numbers (~10:30, live sends them).
+  - pp467: live says ours must report "Override" (recorder bug in pp467, normalized in B470): nothing to do.
+- Replay v469 (30 takes: vd469/vt469/ap467 + cf469 x2, gd457-fillet-drag, ma459-fillet-esc-held, tm460-dialog-open,
+  der46, gd457-extrude-drag): ~/psui-scratch-r5.log -> vibex8 ~/tmp/psui/r120-v469. Use it for DEPTH-0404-FILLET-FOCUS
+  (live keeps the field after a drag in the graphics) and tm460 s32 (live: Extrude's toolbar click with a planeless
+  new Sketch 2 open does nothing; Shift+E does open Extrude 2).
+- b459x replay (B459 + B463 + asm371): ~/psui-scratch-r4.log -> vibex8 ~/tmp/psui/r120-b459x.
+- q157 result (pre-batch-3): 5/8; der46 s11, gd457-extrude-drag s11 ok, dr463 s20 (skasm Callout) open.
+- Open: asm371-chip-x-repick s8, ut460-vertex (live capture), DEPTH-0157-BOOLEAN-KEEP (seeded), us201 (skasm).
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
 
