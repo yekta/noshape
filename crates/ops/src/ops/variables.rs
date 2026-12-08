@@ -93,11 +93,22 @@ fn vs_list(od: &OpenDoc, tab: TabId) -> Result<Value, OpError> {
     Ok(json!({ "variable_studio": od.doc().tab(tab).map(|t| t.name.clone()), "variables": rows }))
 }
 
+/// A new variable's kind when none is given: its value's (`15 deg` an Angle, `2 mm^2` Any); a plain number or one
+/// naming variables a Length, the dialog's default.
+fn kind_of_value(value: &str) -> &'static str {
+    match noshape_units::evaluate(value, &noshape_units::EmptyScope).map(|q| q.dim) {
+        Ok(d) if d == noshape_units::Dim::ANGLE => "ANGLE",
+        Ok(d) if d == noshape_units::Dim::LENGTH || d == noshape_units::Dim::new(0, 0) => "LENGTH",
+        Ok(_) => "ANY",
+        Err(_) => "LENGTH",
+    }
+}
+
 /// Set the given fields of row `i`, one table edit each, in the order the
 /// cells are typed: type, value, description.
-fn vs_set_fields(od: &mut OpenDoc, tab: TabId, i: usize, a: &Args) -> Result<(), OpError> {
+fn vs_set_fields(od: &mut OpenDoc, tab: TabId, i: usize, a: &Args, kind: Option<&str>) -> Result<(), OpError> {
     let units = od.doc().settings.units;
-    if let Some(k) = a.opt_str("kind")? {
+    if let Some(k) = kind {
         let k = kind_of(k)?;
         vs_edit(od, tab, "Change variable type", |s| vs::set_kind(s, i, k, &units))?;
     }
@@ -135,7 +146,7 @@ pub fn ops() -> Vec<Op> {
                 var_tab(),
                 req("name", s(), "Identifier: a letter or underscore, then letters, digits or underscores."),
                 req("value", json!({ "type": ["string", "number"] }), "Expression (\"20 mm\", \"#a * 2\"); a bare number takes the workspace unit."),
-                opt("kind", kind.clone(), "LENGTH (default), ANGLE, NUMBER or ANY."),
+                opt("kind", kind.clone(), "LENGTH, ANGLE, NUMBER or ANY; by default the value's own (`15 deg` ANGLE, `2 mm^2` ANY), else LENGTH."),
                 opt("description", s(), "Description."),
             ],
             mutates: true,
@@ -635,7 +646,9 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             }
             vs_edit(od, tab, "Add variable", |s| vs::add_variable(s, &name, &units))?;
             let i = vs_studio(od, tab)?.variables.len() - 1;
-            vs_set_fields(od, tab, i, a)?;
+            // (A new row is a Length: another kind its value has is picked as the type cell would be.)
+            let kind = a.opt_str("kind")?.or(Some(kind_of_value(&value)).filter(|k| *k != "LENGTH"));
+            vs_set_fields(od, tab, i, a, kind)?;
             let mut out = only(vs_list(od, tab)?, |v| v["index"] == i);
             if name != given {
                 out["message"] = json!(vs::RENAMED_MESSAGE);
@@ -647,11 +660,11 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     };
     let units = od.doc().settings.units;
     let name = a.str("name")?.to_string();
-    let kind = a.opt_str("kind")?.unwrap_or("LENGTH").to_string();
+    let value = value_text(a.get("value").expect("required"))?;
+    let kind = a.opt_str("kind")?.unwrap_or(kind_of_value(&value)).to_string();
     if !KINDS.contains(&kind.as_str()) {
         return Err(OpError::param("kind", "LENGTH, ANGLE, NUMBER or ANY"));
     }
-    let value = value_text(a.get("value").expect("required"))?;
     let description = a.opt_str("description")?.unwrap_or("").to_string();
     // A name an earlier Variable feature uses: a later `#w = …` redefining
     // it from there on, as the Variable dialog allows (API-VAR-REDEFINE).
@@ -688,7 +701,7 @@ fn set(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             if let Some(k) = a.opt_str("kind")? {
                 kind_of(k)?;
             }
-            vs_set_fields(od, tab, i, a)?;
+            vs_set_fields(od, tab, i, a, a.opt_str("kind")?)?;
             let mut message = None;
             if let Some(n) = rename {
                 // As the table's Name cell: every tab that sees the studio follows; a taken name becomes `<name>_0`.

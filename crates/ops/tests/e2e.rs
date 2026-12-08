@@ -880,7 +880,8 @@ fn short_entity_ids_round_trip() {
 }
 
 /// Live lets features share a name (a sketch and its extrude both "Pad"): the name alone is refused, listing them, and
-/// `type:name` or the id picks one; a `sketch` parameter looks among sketches only.
+/// `type:name` or the id picks one; a `sketch` parameter looks among sketches only, an edit's parameters among the
+/// features whose type has them.
 #[test]
 fn duplicate_feature_names_are_never_guessed() {
     let mut ctx = Ctx::new();
@@ -889,7 +890,7 @@ fn duplicate_feature_names_are_never_guessed() {
     let ext = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [rect["regions"][0]["id"]], "depth": "10 mm" } }))["feature"].as_str().unwrap().to_string();
     call(&mut ctx, "feature_rename", json!({ "feature": s, "name": "Pad 45° (-X)" }));
     call(&mut ctx, "feature_rename", json!({ "feature": ext, "name": "Pad 45° (-X)" }));
-    let e = try_call(&mut ctx, "feature_edit", json!({ "feature": "Pad 45° (-X)", "params": { "depth": "20 mm" } })).expect_err("two features have the name");
+    let e = try_call(&mut ctx, "feature_get", json!({ "feature": "Pad 45° (-X)" })).expect_err("two features have the name");
     assert_eq!(e.param.as_deref(), Some("feature"), "{}", e.to_json());
     assert!(e.message.contains(&format!("{s} (sketch)")) && e.message.contains(&format!("{ext} (extrude)")) && e.message.contains("`extrude:Pad 45° (-X)`"), "{}", e.message);
     let e = try_call(&mut ctx, "feature_delete", json!({ "features": ["pad 45° (-x)"] })).expect_err("two features have the name");
@@ -898,6 +899,10 @@ fn duplicate_feature_names_are_never_guessed() {
     call(&mut ctx, "feature_edit", json!({ "feature": "extrude:Pad 45° (-X)", "params": { "depth": "20 mm" } }));
     let b = &call(&mut ctx, "query_parts", json!({}))["parts"][0]["bounding_box"];
     assert!((b["max"][2].as_f64().unwrap() - 20.0).abs() < 1e-6, "{b}");
+    // Only the extrude has a depth.
+    call(&mut ctx, "feature_edit", json!({ "feature": "Pad 45° (-X)", "params": { "depth": "15 mm" } }));
+    let b = &call(&mut ctx, "query_parts", json!({}))["parts"][0]["bounding_box"];
+    assert!((b["max"][2].as_f64().unwrap() - 15.0).abs() < 1e-6, "{b}");
     assert_eq!(call(&mut ctx, "feature_get", json!({ "feature": "Sketch:Pad 45° (-X)" }))["type"], "sketch");
     assert_eq!(call(&mut ctx, "feature_get", json!({ "feature": ext }))["type"], "extrude");
     // Where only a sketch fits, the name is enough.
@@ -14293,4 +14298,148 @@ fn rod_mirrored_onto_itself_is_one_face_on_both_booleans() {
     assert_eq!(got[0].0, 20.0, "faces, ours then OCCT: {got:?}");
     assert_eq!(got[1].0, 20.0, "faces, ours then OCCT: {got:?}");
     assert!((got[0].1 - got[1].1).abs() < 1e-3, "volumes, ours then OCCT: {got:?}");
+}
+
+/// A circular Face pattern however an agent names it: the faces in `entities` with `patternType` FACE fill the Faces
+/// box, and `faces` alone picks the Face type, as picking them in the dialog does (user, 0.4.91: "Select faces to
+/// pattern." though the pattern of the feature worked).
+#[test]
+fn a_circular_face_pattern_takes_its_faces_from_entities_or_faces() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "circular-face-pattern.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0, 0], [30, 0]] }));
+    let r = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "10 mm" } }));
+    let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "at": [[0, 15, 10]] }))["faces"][0]["id"].clone();
+    let s2 = call(&mut ctx, "sketch_create", json!({ "plane": top }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "circle", "points": [[20, 0], [23, 0]] }));
+    let regions = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }))["regions"].as_array().unwrap().clone();
+    let r = regions.iter().min_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap()["id"].clone();
+    let hole = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "operationType": "REMOVE", "depth": "4 mm" } }));
+    assert_eq!(hole["feature_status"]["status"], "Ok", "{hole}");
+    let faces: Vec<Value> = call(&mut ctx, "query_entities", json!({ "kind": "faces", "created_by": hole["name"] }))["faces"].as_array().unwrap().iter().map(|f| f["id"].clone()).collect();
+    assert_eq!(faces.len(), 2, "the hole's wall and floor");
+    let axis = call(&mut ctx, "query_entities", json!({ "kind": "edges", "curve": "circle", "at": [[30, 0, 10]] }))["edges"][0]["id"].clone();
+    let count = |ctx: &mut Ctx| call(ctx, "query_entities", json!({ "kind": "faces" }))["count"].as_u64().unwrap();
+    let before = count(&mut ctx);
+    for params in [json!({ "patternType": "FACE", "entities": faces }), json!({ "faces": faces }), json!({ "entities": faces })] {
+        let mut p = params.clone();
+        p["axis"] = json!([axis]);
+        p["instanceCount"] = json!(4);
+        let f = call(&mut ctx, "feature_add", json!({ "type": "circularPattern", "params": p }));
+        assert_eq!((f["feature_status"]["status"].as_str(), f.get("ignored")), (Some("Ok"), None), "{params}: {f}");
+        assert_eq!(count(&mut ctx), before + 6, "{params}: three more holes");
+        call(&mut ctx, "feature_delete", json!({ "features": [f["feature"]] }));
+    }
+}
+
+/// A sketch and the feature made from it sharing a name (user, 0.4.91: an edit by the name "got confused"): an edit's
+/// parameters pick the one feature whose type has them; with none or several, the name is refused listing both.
+#[test]
+fn an_edit_by_a_name_a_sketch_shares_takes_the_feature_its_parameters_fit() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "shared-name-edit.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 30]] }));
+    let r = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_rename", json!({ "feature": sk, "name": "Collar" }));
+    let ex = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "20 mm" }, "name": "Collar" }));
+    assert_eq!(ex["name"], "Collar", "{ex}");
+    let e = call(&mut ctx, "feature_edit", json!({ "feature": "Collar", "params": { "depth": "10 mm" } }));
+    assert_eq!((e["feature"].as_str(), e["feature_status"]["status"].as_str()), (ex["feature"].as_str(), Some("Ok")), "{e}");
+    let e = try_call(&mut ctx, "feature_edit", json!({ "feature": "Collar", "name": "Collar 2" })).expect_err("no parameters to tell them apart");
+    assert_eq!(e.param.as_deref(), Some("feature"), "{}", e.to_json());
+    assert!(e.message.contains(&sk) && e.message.contains(ex["feature"].as_str().unwrap()) && e.message.contains("extrude:Collar"), "{}", e.message);
+    let e = try_call(&mut ctx, "feature_get", json!({ "feature": "Collar" })).expect_err("two features are Collar");
+    assert!(e.message.contains("2 features are named `Collar`"), "{}", e.message);
+}
+
+/// A Blind Remove that misses because of its direction says which parameter turns it into the part (user, 0.4.91: a
+/// cut from the face it starts on failed until made Symmetric): an Extrude edited from New to Remove keeps its arrow
+/// (live 1957), and a new Remove from the plane the part stands on flips away from it; both fail live's "Selected
+/// tools and targets do not intersect." with a `hint` naming `oppositeDirection`, and following it cuts.
+#[test]
+fn a_remove_that_misses_by_its_direction_names_opposite_direction() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "remove-direction-hint.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 30]] }));
+    let r = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "20 mm" } }));
+    let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "at": [[20, 15, 20]] }))["faces"][0]["id"].clone();
+    let s2 = call(&mut ctx, "sketch_create", json!({ "plane": top }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "circle", "points": [[20, 15], [25, 15]] }));
+    let disc = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }))["regions"].as_array().unwrap().iter().min_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap()["id"].clone();
+    let volume = |ctx: &mut Ctx| num(&call(ctx, "query_parts", json!({}))["parts"][0]["volume"]);
+    let full = volume(&mut ctx);
+    let assert_hint = |f: &Value, flip: bool| {
+        assert_eq!(f["feature_status"]["message"], "Selected tools and targets do not intersect.", "{f}");
+        assert_eq!((f["hint"]["param"].as_str(), f["hint"]["message"].as_str().is_some_and(|m| m.contains(&format!("`oppositeDirection` to {flip}")))), (Some("params.oppositeDirection"), true), "{f}");
+    };
+    // New, then edited to Remove.
+    let f = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [disc], "depth": "5 mm", "operationType": "NEW" } }));
+    assert!(f.get("hint").is_none(), "{f}");
+    let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+    let e = call(&mut ctx, "feature_edit", json!({ "feature": f["feature"], "params": { "operationType": "REMOVE", "booleanScope": [part] } }));
+    assert_hint(&e, true);
+    let e = call(&mut ctx, "feature_edit", json!({ "feature": f["feature"], "params": { "oppositeDirection": true } }));
+    assert_eq!((e["feature_status"]["status"].as_str(), e.get("hint")), (Some("Ok"), None), "{e}");
+    assert!((full - volume(&mut ctx) - 25.0 * std::f64::consts::PI * 5.0).abs() < 0.5, "a 5 mm deep cut");
+    call(&mut ctx, "feature_delete", json!({ "features": [f["feature"]] }));
+    // A new Remove sketched on the Top plane, the part above it.
+    let s3 = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": s3, "tool": "circle", "points": [[20, 15], [25, 15]] }));
+    let disc = call(&mut ctx, "sketch_get", json!({ "sketch": s3 }))["regions"][0]["id"].clone();
+    let f = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [disc], "depth": "5 mm", "operationType": "REMOVE" } }));
+    assert_hint(&f, false);
+    let e = call(&mut ctx, "feature_edit", json!({ "feature": f["feature"], "params": { "oppositeDirection": false } }));
+    assert_eq!(e["feature_status"]["status"], "Ok", "{e}");
+}
+
+/// A Revolve's own operation, as std's autoSelectionForBooleanStep in live's dialog: a collar touching the one shaft
+/// is added into it (merge scope that part), given New it stays a part of its own, and one clear of the shaft is New
+/// (user, 0.4.91: "a collar Revolve merged into the body by itself").
+#[test]
+fn a_revolved_collar_touching_the_shaft_is_added_unless_new_is_given() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "revolve-collar.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0, 0], [10, 0]] }));
+    let r = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "40 mm" } }));
+    let shaft = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+    for (inner, given, op, parts) in [(10, None, "ADD", 1), (10, Some("NEW"), "NEW", 2), (11, None, "NEW", 2)] {
+        let s = call(&mut ctx, "sketch_create", json!({ "plane": "plane:front" }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": s, "tool": "corner_rectangle", "points": [[inner, 15], [16, 20]] }));
+        call(&mut ctx, "sketch_draw", json!({ "sketch": s, "tool": "line", "points": [[0, 0], [0, 40]] }));
+        let g = call(&mut ctx, "sketch_get", json!({ "sketch": s }));
+        let line = g["entities"].as_array().unwrap().iter().rfind(|e| e["type"] == "line").unwrap()["id"].clone();
+        let mut params = json!({ "entities": [g["regions"][0]["id"]], "axis": [line] });
+        if let Some(o) = given {
+            params["operationType"] = json!(o);
+        }
+        let f = call(&mut ctx, "feature_add", json!({ "type": "revolve", "params": params }));
+        assert_eq!(f["feature_status"]["status"], "Ok", "{f}");
+        let p = &call(&mut ctx, "feature_get", json!({ "feature": f["feature"] }))["params"];
+        let scope = if op == "ADD" { json!([shaft]) } else { json!([]) };
+        assert_eq!((p["operationType"].as_str(), &p["booleanScope"]), (Some(op), &scope), "inner radius {inner}, given {given:?}: {p}");
+        assert_eq!(call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().len(), parts, "inner radius {inner}, given {given:?}");
+        call(&mut ctx, "feature_delete", json!({ "features": [f["feature"], s] }));
+    }
+}
+
+/// A variable created with no `kind` takes its value's (user, 0.4.91: `15 deg` made a Length variable failing "Cannot
+/// use 15 deg (angle) as length."): an angle an Angle, an area Any, a length or a plain number a Length; a given kind
+/// still wins (and fails as the dialog does).
+#[test]
+fn a_variable_without_a_kind_takes_its_values() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("variable-kind-of-value.noshape").to_str().unwrap() }));
+    for (name, value, kind) in [("a", "15 deg", "ANGLE"), ("r", "0.5 rad", "ANGLE"), ("w", "40 mm", "LENGTH"), ("n", "3", "LENGTH"), ("s", "2 mm * 3 mm", "ANY"), ("h", "#w / 2", "LENGTH")] {
+        let r = call(&mut ctx, "variable_create", json!({ "name": name, "value": value }));
+        assert_eq!(r["variable"]["kind"].as_str(), Some(kind), "{value}: {r}");
+        assert_eq!(r["regeneration"]["failed"], json!([]), "{value}: {r}");
+    }
+    let r = call(&mut ctx, "variable_create", json!({ "name": "l", "value": "15 deg", "kind": "LENGTH" }));
+    assert_eq!(r["variable"]["kind"], "LENGTH", "{r}");
+    call(&mut ctx, "variable_create_studio", json!({}));
+    let r = call(&mut ctx, "variable_create", json!({ "tab": "Variable Studio 1", "name": "tilt", "value": "15 deg" }));
+    assert_eq!(r["variable"]["type"], "Angle", "{r}");
 }

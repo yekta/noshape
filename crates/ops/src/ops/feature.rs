@@ -638,24 +638,47 @@ fn derived_source(doc: &noshape_model::Document, type_id: &str, mut params: serd
 
 /// A pattern's `entities` that are all features (`feature:…`) or all faces
 /// make it a Feature or Face pattern, as picking them in the dialog's
-/// Pattern type does (unless `patternType` is given).
+/// Pattern type does; with `patternType` given they fill that type's own
+/// selection (`faces` / `instanceFunction`), and that selection given alone
+/// picks its type.
 fn pattern_kind(ty: &noshape_model::features::FeatureType, mut params: serde_json::Map<String, Value>) -> serde_json::Map<String, Value> {
     let has = |id: &str| ty.params.iter().any(|p| p.id == id);
-    if !has("patternType") || !has("instanceFunction") || params.contains_key("patternType") {
+    if !has("patternType") || !has("instanceFunction") {
+        return params;
+    }
+    let field_of = |kind: &str| match kind {
+        "FEATURE" => Some("instanceFunction"),
+        "FACE" => Some("faces"),
+        _ => None,
+    };
+    if let Some(kind) = params.get("patternType").and_then(Value::as_str) {
+        if let Some(field) = field_of(kind)
+            && !params.contains_key(field)
+            && let Some(list) = params.remove("entities")
+        {
+            params.insert(field.into(), list);
+        }
+        return params;
+    }
+    if !params.contains_key("entities") {
+        let given = ["FEATURE", "FACE"].into_iter().filter(|k| field_of(k).is_some_and(|f| params.contains_key(f))).collect::<Vec<_>>();
+        if let [kind] = given[..] {
+            params.insert("patternType".into(), json!(kind));
+        }
         return params;
     }
     let Some(list) = params.get("entities").and_then(Value::as_array).cloned() else { return params };
     let all = |prefix: &str| !list.is_empty() && list.iter().all(|x| x.as_str().is_some_and(|s| s.starts_with(prefix)));
-    let (kind, field) = if all("feature:") {
-        ("FEATURE", "instanceFunction")
+    let kind = if all("feature:") {
+        "FEATURE"
     } else if all("face:") {
-        ("FACE", "faces")
+        "FACE"
     } else {
         return params;
     };
     params.remove("entities");
     params.insert("patternType".into(), json!(kind));
-    params.insert(field.into(), Value::Array(list));
+    params.insert(field_of(kind).expect("a selection").into(), Value::Array(list));
     params
 }
 
@@ -714,11 +737,58 @@ fn add(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     edit_studio(od, tab, &studio::insert_description(&name), |ps| Ok(studio::insert_feature(ps, feature, index)))?;
     let report = super::regen_report_with(od, tab, &[id])?;
     let st = this_feature_status(&report, &id.to_string());
+    let hint = direction_hint(od, tab, id, &st)?;
     let mut out = json!({ "feature": id.to_string(), "name": name, "feature_status": st, "regeneration": report });
     if !ignored.is_empty() {
         out["ignored"] = json!(ignored);
     }
+    if let Some(h) = hint {
+        out["hint"] = h;
+    }
     Ok(out.into())
+}
+
+/// A Remove / Intersect Extrude that misses the parts ("Selected tools and targets do not intersect.") but would cut them
+/// the other way: the reply names `oppositeDirection` (std flips a new Remove whatever lies behind the profile, and an
+/// edit to Remove keeps its arrow, live 1957).
+fn direction_hint(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, id: noshape_model::reference::FeatureId, st: &Value) -> Result<Option<Value>, OpError> {
+    if st["message"].as_str() != Some(noshape_model::regen::eval::TOOLS_MISS_TARGETS) {
+        return Ok(None);
+    }
+    let ps = doc::studio(od.doc(), tab)?;
+    let Some(index) = ps.index_of(id) else { return Ok(None) };
+    let f = &ps.features[index];
+    if f.type_id != "extrude" || !matches!(f.params.enum_("operationType"), "REMOVE" | "INTERSECT") || f.params.bool("symmetric") || f.params.bool("hasSecondDirection") {
+        return Ok(None);
+    }
+    let flipped = !f.params.bool("oppositeDirection");
+    let cut = if f.params.is("operationType", "REMOVE") { "cut" } else { "intersect" };
+    let mut trial = ps.clone();
+    trial.features[index].params.set("oppositeDirection", ParamValue::Bool(flipped));
+    let r = od.preview(tab, &trial, Some(id))?;
+    if !r.display.feature_state(id).is_some_and(|s| s.status == noshape_model::display::FeatureStatus::Ok) {
+        return Ok(None);
+    }
+    Ok(Some(json!({ "param": "params.oppositeDirection", "message": format!("The extrude points away from the parts it should {cut}: set `oppositeDirection` to {flipped} to {cut} them.") })))
+}
+
+/// The feature to edit: of features sharing its name, the one whose type has every parameter given (a sketch and the
+/// Revolve named after it, `depth` given: the Revolve has no `depth`, an Extrude would); else refused with the choices.
+fn edit_target(ps: &noshape_model::partstudio::PartStudio, a: &Args, params: Option<&serde_json::Map<String, Value>>) -> Result<noshape_model::reference::FeatureId, OpError> {
+    let found = feature_arg(ps, a, "feature");
+    let (Err(_), Some(params)) = (&found, params) else { return found };
+    let key = a.str("feature")?.trim();
+    let exact = ps.features.iter().any(|f| f.name == key);
+    let fits: Vec<&noshape_model::Feature> = ps
+        .features
+        .iter()
+        .filter(|f| if exact { f.name == key } else { f.name.eq_ignore_ascii_case(key) })
+        .filter(|f| !params.is_empty() && f.feature_type().is_some_and(|t| params.keys().all(|k| t.param(k).is_some())))
+        .collect();
+    match fits[..] {
+        [f] => Ok(f.id),
+        _ => found,
+    }
 }
 
 fn edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
@@ -726,7 +796,7 @@ fn edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
     let units = od.doc().settings.units;
     let ps = doc::studio(od.doc(), tab)?;
-    let id = feature_arg(ps, a, "feature")?;
+    let id = edit_target(ps, a, resolved.as_ref())?;
     let index = ps.index_of(id).expect("found");
     // The dialog edits the active configuration's values.
     let config = od.current_config(tab)?;
@@ -766,9 +836,13 @@ fn edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     })?;
     let report = super::regen_report_with(od, tab, &[id])?;
     let st = this_feature_status(&report, &id.to_string());
+    let hint = direction_hint(od, tab, id, &st)?;
     let mut out = json!({ "feature": id.to_string(), "name": name, "feature_status": st, "regeneration": report });
     if !ignored.is_empty() {
         out["ignored"] = json!(ignored);
+    }
+    if let Some(h) = hint {
+        out["hint"] = h;
     }
     Ok(out.into())
 }

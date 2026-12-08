@@ -158,6 +158,24 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   e2e `free_camera_view_direction`. Landed b48e1e2825; render_image's core `view` brief names both.
   name the forms. e2e views_and_split_take_planes_and_sketches_by_name. A whole sketch as Split (Face)'s tool is
   its edges ("Edges of Cut lines", live REQUESTS 22:39), so "Use sketch plane direction" is ticked from the start.
+## lead 12-08 20:59: user bugs, agent-API use of 0.4.91 (core's (1) (3) (4) (5) (9)); owner core
+- [x] P0 **API-REMOVE-DIRECTION-HINT (core)**: a Blind Remove "from the face it cuts" failed until made Symmetric. Not
+  reproduced from a face on green; it misses when edited New -> Remove (keeps its arrow, live 1957) or sketched on the
+  plane the part stands on (std flips every new Remove: bool's (2) fixes that geometry). The reply of feature_add /
+  feature_edit now gives `hint` {param: params.oppositeDirection} when the flipped Extrude cuts. e2e
+  a_remove_that_misses_by_its_direction_names_opposite_direction.
+- [x] P0 **API-FACE-PATTERN-ENTITIES (core)**: `patternType` FACE with the faces in `entities` dropped them ("Select
+  faces to pattern."), and `faces` alone stayed a Part pattern; both now fill the Faces box. e2e
+  a_circular_face_pattern_takes_its_faces_from_entities_or_faces.
+- [x] P0 **API-EDIT-SHARED-NAME (core)**: a sketch and a feature sharing a name were already refused with both ids and
+  `type:name` (0.4.91); feature_edit now takes the one whose type has every parameter given. e2e
+  an_edit_by_a_name_a_sketch_shares_takes_the_feature_its_parameters_fit.
+- [x] P0 **API-REVOLVE-AUTO-ADD (core)**: no change: a Revolve touching one part is Add into it, as live's std
+  autoSelectionForBooleanStep; `operationType` NEW keeps it apart. e2e
+  a_revolved_collar_touching_the_shaft_is_added_unless_new_is_given.
+- [x] P0 **API-VARIABLE-KIND-OF-VALUE (core)**: variable_create "15 deg" made a Length variable failing "Cannot use 15
+  deg (angle) as length."; with no `kind` the value's own is taken (Angle, Any for other units, else Length). e2e
+  a_variable_without_a_kind_takes_its_values.
 
 ## bool 12-08 15:4x: Up to next past a part's side (sweep seed 18; live REQUESTS "bool 12-08 13:00", live/bool/seed18-1208); owner core
 - [ ] P2 **UPTO-NEXT-NO-DIVISION-PARTIAL (core)**: Front plane, corner rectangle (-23.91,-26.38)-(23.91,26.38), Extrude

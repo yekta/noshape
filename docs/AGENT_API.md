@@ -2217,7 +2217,7 @@ Examples:
 | `tab` | string |  | Part Studio or Variable Studio tab, by name or id. Default: the first Part Studio. |
 | `name` | string | required | Identifier: a letter or underscore, then letters, digits or underscores. |
 | `value` | string or number | required | Expression ("20 mm", "#a * 2"); a bare number takes the workspace unit. |
-| `kind` | one of `LENGTH`, `ANGLE`, `NUMBER`, `ANY` |  | LENGTH (default), ANGLE, NUMBER or ANY. |
+| `kind` | one of `LENGTH`, `ANGLE`, `NUMBER`, `ANY` |  | LENGTH, ANGLE, NUMBER or ANY; by default the value's own (`15 deg` ANGLE, `2 mm^2` ANY), else LENGTH. |
 | `description` | string |  | Description. |
 
 #### variable_set
