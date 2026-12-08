@@ -97,11 +97,9 @@ fn rows() -> Vec<Row> {
             cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = line.into_iter().collect()));
             keys(cx, window, &["secondary-c"]);
             let at = glam::DVec2::new(650., 420.);
-            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
-                let vp = v.viewport.clone();
-                v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
-            }))
-            .unwrap();
+            let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(origin.x + px(at.x as f32), origin.y + px(at.y as f32)), None, Modifiers::default());
+            draw(cx, window);
             keys(cx, window, &["secondary-v"]);
             let (n, mid, selected) = cx.update(|cx| {
                 let v = view.read(cx);
