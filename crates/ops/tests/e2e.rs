@@ -14453,6 +14453,43 @@ fn a_feature_pattern_needing_reapply_names_full_feature_pattern() {
     assert_eq!(bad.param.as_deref(), Some("params.instanceFunction[0]"), "{bad:?}");
 }
 
+/// Mirror and the Linear and Circular patterns with the Feature type, as live (live/core/feature-pattern-1208): the
+/// Part type's defaults with Reapply features off, "Select features to mirror." / "…to pattern." while no feature is
+/// picked, then "Select a mirror plane." / "Select a pattern direction." / "Select a pattern axis.".
+#[test]
+fn a_feature_type_mirror_or_pattern_names_what_is_missing_in_lives_words() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "feature-type-errors.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [60, 40]] }));
+    let r = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "10 mm" } }));
+    let s2 = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "circle", "points": [[15, 20], [20, 20]] }));
+    let r = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }))["regions"][0]["id"].clone();
+    let boss = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "20 mm", "operationType": "ADD", "defaultScope": true } }))["feature"].clone();
+    for (ty, verb, missing, message) in [
+        ("mirror", "mirror", "mirrorPlane", "Select a mirror plane."),
+        ("linearPattern", "pattern", "directionOne", "Select a pattern direction."),
+        ("circularPattern", "pattern", "axis", "Select a pattern axis."),
+    ] {
+        let f = call(&mut ctx, "feature_add", json!({ "type": ty, "params": { "patternType": "FEATURE" } }));
+        let st = &f["feature_status"];
+        assert_eq!((st["status"].as_str(), st["message"].as_str()), (Some("Error"), Some(format!("Select features to {verb}.").as_str())), "{ty}: {f}");
+        let p = &call(&mut ctx, "feature_get", json!({ "feature": f["feature"] }))["params"];
+        assert_eq!(p["fullFeaturePattern"], false, "{ty}: {p}");
+        match ty {
+            "linearPattern" => assert_eq!((p["distance"].as_str(), p["instanceCount"].as_str()), (Some("25 mm"), Some("2")), "{p}"),
+            "circularPattern" => assert_eq!((p["angle"].as_str(), p["instanceCount"].as_str(), p["equalSpace"].as_bool()), (Some("360°"), Some("4"), Some(true)), "{p}"),
+            _ => {}
+        }
+        let e = call(&mut ctx, "feature_edit", json!({ "feature": f["feature"], "params": { "instanceFunction": [boss] } }));
+        let st = &e["feature_status"];
+        assert_eq!((st["status"].as_str(), st["message"].as_str()), (Some("Error"), Some(message)), "{ty}: {e}");
+        assert!(e.to_string().contains(missing), "{ty}: the error names {missing}: {e}");
+        call(&mut ctx, "feature_delete", json!({ "features": [f["feature"]] }));
+    }
+}
+
 /// A Revolve's own operation, as std's autoSelectionForBooleanStep in live's dialog: a collar touching the one shaft
 /// is added into it (merge scope that part), given New it stays a part of its own, and one clear of the shaft is New
 /// (user, 0.4.91: "a collar Revolve merged into the body by itself").
