@@ -1,23 +1,23 @@
 {
  "scenario": "rename-then-properties",
- "recorded": "2026-11-27T21:24:59.747Z",
+ "recorded": "2026-12-08T02:59:36.546Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   992
+   1079
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-27.4"
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-08.4"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "0ffa0f98dfb8965729b76397",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "0649b446f4c5d94cb3cfccd3",
   "start": "block",
-  "startElement": "d0643b8ab31b96fd21acb45e",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -87,9 +87,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 355.772,
+   "width_mm": 419.494,
    "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "mmPerPixel": 0.250744,
    "orthographic": true
   },
   "measure": null,
@@ -118,13 +118,17 @@
     }
    },
    "ok": true,
-   "ti": 25315,
-   "tmove": 25684,
+   "ti": 26617,
+   "tmove": 26969,
    "moves": 1,
-   "tdown": 26017,
+   "tdown": 27275,
    "at": [
-    493,
-    690
+    112,
+    747
+   ],
+   "atExact": [
+    112,
+    747
    ],
    "state": {
     "focus": {
@@ -216,9 +220,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -237,8 +241,8 @@
      }
     ]
    },
-   "t": 28646,
-   "te": 28646
+   "t": 29919,
+   "te": 29920
   },
   {
    "step": 2,
@@ -249,13 +253,17 @@
     }
    },
    "ok": true,
-   "ti": 28646,
-   "tmove": 28699,
+   "ti": 29920,
+   "tmove": 30003,
    "moves": 2,
-   "tdown": 29796,
+   "tdown": 31075,
    "at": [
-    595,
-    336
+    214,
+    393
+   ],
+   "atExact": [
+    214,
+    393
    ],
    "state": {
     "focus": {
@@ -333,9 +341,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -354,8 +362,8 @@
      }
     ]
    },
-   "t": 32370,
-   "te": 32370
+   "t": 33677,
+   "te": 33677
   },
   {
    "step": 3,
@@ -364,8 +372,8 @@
     "text": "Bracket"
    },
    "ok": true,
-   "ti": 32370,
-   "tdown": 32370,
+   "ti": 33677,
+   "tdown": 33677,
    "state": {
     "focus": {
      "kind": "field",
@@ -442,9 +450,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -463,8 +471,8 @@
      }
     ]
    },
-   "t": 35467,
-   "te": 35467
+   "t": 36833,
+   "te": 36833
   },
   {
    "step": 4,
@@ -473,16 +481,16 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 35467,
+   "ti": 36833,
    "pointer": {
     "at": [
-     595,
-     336
+     214,
+     393
     ],
     "hover": [],
-    "element": "div.ns-list-item-rollbackbar"
+    "element": "div"
    },
-   "tdown": 35473,
+   "tdown": 36839,
    "state": {
     "focus": {
      "kind": "none"
@@ -551,9 +559,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -572,8 +580,8 @@
      }
     ]
    },
-   "t": 38044,
-   "te": 38044
+   "t": 39310,
+   "te": 39310
   },
   {
    "step": 5,
@@ -582,7 +590,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 38044,
+   "ti": 39310,
    "state": {
     "focus": {
      "kind": "none"
@@ -651,9 +659,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -672,8 +680,8 @@
      }
     ]
    },
-   "t": 42925,
-   "te": 42925
+   "t": 44255,
+   "te": 44255
   },
   {
    "step": 6,
@@ -684,13 +692,17 @@
     }
    },
    "ok": true,
-   "ti": 42925,
-   "tmove": 43257,
+   "ti": 44255,
+   "tmove": 44594,
    "moves": 1,
-   "tdown": 43557,
+   "tdown": 44883,
    "at": [
-    493,
-    690
+    112,
+    747
+   ],
+   "atExact": [
+    112,
+    747
    ],
    "state": {
     "focus": {
@@ -782,9 +794,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -803,8 +815,8 @@
      }
     ]
    },
-   "t": 46437,
-   "te": 46437
+   "t": 47557,
+   "te": 47557
   },
   {
    "step": 7,
@@ -815,13 +827,17 @@
     }
    },
    "ok": true,
-   "ti": 46437,
-   "tmove": 46482,
+   "ti": 47557,
+   "tmove": 47598,
    "moves": 2,
-   "tdown": 47541,
+   "tdown": 48672,
    "at": [
-    600,
-    358
+    219,
+    415
+   ],
+   "atExact": [
+    219,
+    415
    ],
    "state": {
     "focus": {
@@ -833,19 +849,14 @@
      "title": "Properties",
      "fields": [
       {
-       "label": "Override",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "Override",
-       "kind": "input",
-       "value": ""
-      },
-      {
        "label": "Name *",
        "kind": "input",
        "value": "Bracket"
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": ""
       },
       {
        "label": "Category",
@@ -916,6 +927,16 @@
        "label": "Unit of measure",
        "kind": "select",
        "value": "Each"
+      },
+      {
+       "label": "Override",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Mass",
+       "kind": "input",
+       "value": ""
       }
      ],
      "buttons": [
@@ -991,9 +1012,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -1012,8 +1033,8 @@
      }
     ]
    },
-   "t": 50228,
-   "te": 50228
+   "t": 51598,
+   "te": 51598
   },
   {
    "step": 8,
@@ -1023,7 +1044,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 50228,
+   "ti": 51598,
    "state": {
     "focus": {
      "kind": "other",
@@ -1034,19 +1055,14 @@
      "title": "Properties",
      "fields": [
       {
-       "label": "Override",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "Override",
-       "kind": "input",
-       "value": ""
-      },
-      {
        "label": "Name *",
        "kind": "input",
        "value": "Bracket"
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": ""
       },
       {
        "label": "Category",
@@ -1117,6 +1133,16 @@
        "label": "Unit of measure",
        "kind": "select",
        "value": "Each"
+      },
+      {
+       "label": "Override",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Mass",
+       "kind": "input",
+       "value": ""
       }
      ],
      "buttons": [
@@ -1192,9 +1218,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -1213,8 +1239,8 @@
      }
     ]
    },
-   "t": 54130,
-   "te": 54130
+   "t": 55703,
+   "te": 55703
   },
   {
    "step": 9,
@@ -1225,13 +1251,17 @@
     }
    },
    "ok": true,
-   "ti": 54130,
-   "tmove": 54165,
+   "ti": 55703,
+   "tmove": 55772,
    "moves": 1,
-   "tdown": 54454,
+   "tdown": 56080,
    "at": [
     1503,
     670
+   ],
+   "atExact": [
+    1502.5625,
+    669.75
    ],
    "state": {
     "focus": {
@@ -1301,9 +1331,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -1322,8 +1352,8 @@
      }
     ]
    },
-   "t": 57046,
-   "te": 57046
+   "t": 58958,
+   "te": 58958
   },
   {
    "step": 10,
@@ -1333,7 +1363,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 57046,
+   "ti": 58958,
    "state": {
     "focus": {
      "kind": "none"
@@ -1402,9 +1432,9 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null,
@@ -1423,9 +1453,9 @@
      }
     ]
    },
-   "t": 60213,
-   "te": 60213
+   "t": 62222,
+   "te": 62222
   }
  ],
- "t0_epoch_ms": 1795814680859
+ "t0_epoch_ms": 1796698750633
 }

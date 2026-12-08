@@ -1,0 +1,64 @@
+{
+ "name": "cf469-add-menu",
+ "about": "block (40 x 30 x 10): the Configuration panel; Add configuration input \u25be (its menu); Escape; the main button: the List input made (table look, selector above the feature list). Live: The Configuration panel's Add configuration input caret opens List | Checkbox | Configuration variable. Escape closes the menu; a click on the button itself (not the caret) adds a List: a 'Configuration' list input with one row 'Default' (shown and default 'Default'); the panel says 'No features are configured Right click sketch dimensions, features, or feature parameters to configure them.' and a 'Configuration' selector (Default) appears above the feature list.",
+ "area": "part-studio",
+ "source": "live batch 469 (lead 12-08: variables and configurations for individual users)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "panel"
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "list"
+  }
+ ],
+ "config_data": true
+}

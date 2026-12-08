@@ -1,6 +1,6 @@
 {
  "scenario": "hole452-gap-through-all-ok",
- "recorded": "2026-12-07T18:23:38.934Z",
+ "recorded": "2026-12-08T02:59:57.009Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -9,15 +9,15 @@
    1919,
    1079
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-08.4"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "75a63601ac7312bdf42dd4d7",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "4c7c2fa5c731f55771cd9696",
   "start": "hole-gap-plates",
-  "startElement": "c1f4063071353ee8704b9b02",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "966116d162792e0040303f17",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -132,10 +132,10 @@
     }
    },
    "ok": true,
-   "ti": 25519,
-   "tmove": 25592,
+   "ti": 24775,
+   "tmove": 24828,
    "moves": 1,
-   "tdown": 25924,
+   "tdown": 25133,
    "at": [
     617,
     58
@@ -149,10 +149,10 @@
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "\u00d8 6.35 mm \u21a7 12 mm"
+     "dialog": "\u00d8 6.35 mm \u21a7 7 mm"
     },
     "dialog": {
-     "title": "\u00d8 6.35 mm \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 7 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -234,7 +234,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "12 mm",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
@@ -250,7 +250,7 @@
     },
     "dialogs": [
      {
-      "title": "\u00d8 6.35 mm \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 7 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -332,7 +332,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "12 mm",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
@@ -401,7 +401,7 @@
        "cls": ""
       },
       {
-       "name": "\u00d8 6.35 mm \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 7 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -410,7 +410,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 7 mm"
     },
     "parts": [
      "Part 1",
@@ -453,8 +453,8 @@
     },
     "measure": null
    },
-   "t": 29473,
-   "te": 29473
+   "t": 28483,
+   "te": 28484
   },
   {
    "step": 2,
@@ -463,16 +463,16 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 29473,
+   "ti": 28484,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "\u00d8 6.35 mm \u21a7 12 mm"
+     "dialog": "\u00d8 6.35 mm \u21a7 7 mm"
     },
     "dialog": {
-     "title": "\u00d8 6.35 mm \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 7 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -554,7 +554,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "12 mm",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
@@ -570,7 +570,7 @@
     },
     "dialogs": [
      {
-      "title": "\u00d8 6.35 mm \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 7 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -652,7 +652,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "12 mm",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
@@ -721,7 +721,7 @@
        "cls": ""
       },
       {
-       "name": "\u00d8 6.35 mm \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 7 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -730,7 +730,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 7 mm"
     },
     "parts": [
      "Part 1",
@@ -773,8 +773,8 @@
     },
     "measure": null
    },
-   "t": 33861,
-   "te": 33861
+   "t": 33129,
+   "te": 33129
   },
   {
    "step": 3,
@@ -784,16 +784,16 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 33861,
+   "ti": 33129,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "\u00d8 6.35 mm \u21a7 12 mm"
+     "dialog": "\u00d8 6.35 mm \u21a7 7 mm"
     },
     "dialog": {
-     "title": "\u00d8 6.35 mm \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 7 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -875,7 +875,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "12 mm",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
@@ -891,7 +891,7 @@
     },
     "dialogs": [
      {
-      "title": "\u00d8 6.35 mm \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 7 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -973,7 +973,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "12 mm",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1042,7 +1042,7 @@
        "cls": ""
       },
       {
-       "name": "\u00d8 6.35 mm \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 7 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -1051,7 +1051,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 7 mm"
     },
     "parts": [
      "Part 1",
@@ -1094,8 +1094,8 @@
     },
     "measure": null
    },
-   "t": 36485,
-   "te": 36485
+   "t": 35868,
+   "te": 35868
   },
   {
    "step": 4,
@@ -1110,13 +1110,13 @@
     }
    },
    "ok": true,
-   "ti": 36485,
-   "tmove": 36538,
+   "ti": 35868,
+   "tmove": 35952,
    "moves": 1,
    "hover": [
     "IL"
    ],
-   "tdown": 38010,
+   "tdown": 37487,
    "at": [
     1122,
     608
@@ -1130,7 +1130,7 @@
      "kind": "none"
     },
     "dialog": {
-     "title": "\u00d8 6.35 mm \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 7 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
@@ -1216,7 +1216,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "12 mm",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1232,7 +1232,7 @@
     },
     "dialogs": [
      {
-      "title": "\u00d8 6.35 mm \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 7 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
@@ -1318,7 +1318,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "12 mm",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1393,7 +1393,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "\u00d8 6.35 mm \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 7 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -1402,7 +1402,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 7 mm"
     },
     "parts": [
      "Part 1",
@@ -1445,8 +1445,8 @@
     },
     "measure": null
    },
-   "t": 40488,
-   "te": 40488
+   "t": 39960,
+   "te": 39960
   },
   {
    "step": 5,
@@ -1455,13 +1455,13 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 40488,
+   "ti": 39960,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "\u00d8 6.35 mm \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 7 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
@@ -1547,7 +1547,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "12 mm",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1563,7 +1563,7 @@
     },
     "dialogs": [
      {
-      "title": "\u00d8 6.35 mm \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 7 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
@@ -1649,7 +1649,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "12 mm",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1724,7 +1724,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "\u00d8 6.35 mm \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 7 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -1733,7 +1733,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 7 mm"
     },
     "parts": [
      "Part 1",
@@ -1776,8 +1776,8 @@
     },
     "measure": null
    },
-   "t": 44840,
-   "te": 44840
+   "t": 44403,
+   "te": 44403
   },
   {
    "step": 6,
@@ -1787,13 +1787,13 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 44840,
+   "ti": 44403,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "\u00d8 6.35 mm \u21a7 12 mm",
+     "title": "\u00d8 6.35 mm \u21a7 7 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
@@ -1879,7 +1879,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "12 mm",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1895,7 +1895,7 @@
     },
     "dialogs": [
      {
-      "title": "\u00d8 6.35 mm \u21a7 12 mm",
+      "title": "\u00d8 6.35 mm \u21a7 7 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
@@ -1981,7 +1981,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "12 mm",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2056,7 +2056,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "\u00d8 6.35 mm \u21a7 12 mm",
+       "name": "\u00d8 6.35 mm \u21a7 7 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -2065,7 +2065,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "\u00d8 6.35 mm \u21a7 12 mm"
+     "rollbackAfter": "\u00d8 6.35 mm \u21a7 7 mm"
     },
     "parts": [
      "Part 1",
@@ -2108,27 +2108,1944 @@
     },
     "measure": null
    },
-   "t": 47623,
-   "te": 47623,
-   "liveRead": [
-    {
-     "read": "chain-core",
-     "result": null
-    },
-    {
-     "read": "t-thru",
-     "result": "Blind -> Through all"
-    }
-   ]
+   "t": 47196,
+   "te": 47196
   },
   {
    "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Blind",
+     "pick": "Through all"
+    },
+    "optional": true
+   },
+   "ok": true,
+   "ti": 47196,
+   "tmove": 47274,
+   "moves": 2,
+   "tdown": 47711,
+   "at": [
+    380,
+    380
+   ],
+   "atExact": [
+    380.0078125,
+    379.90625
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Termination",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "\u00d8 6.35 mm THRU"
+    },
+    "dialog": {
+     "title": "\u00d8 6.35 mm THRU",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": true
+      },
+      {
+       "label": "Metric",
+       "selected": false
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [
+        "Vertex of Sketch 3"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "1/4 (0.25)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "6.35 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Through all",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "\u00d8 6.35 mm THRU",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": true
+       },
+       {
+        "label": "Metric",
+        "selected": false
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [
+         "Vertex of Sketch 3"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "1/4 (0.25)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "6.35 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Through all",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": "Sketch 3",
+       "id": "IL"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "\u00d8 6.35 mm THRU",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "\u00d8 6.35 mm THRU"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 51416,
+   "te": 51416
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Up to next",
+     "pick": "Through all"
+    },
+    "optional": true
+   },
+   "ok": false,
+   "ti": 51416,
+   "error": "target not found: {\"dropdown\":\"Up to next\",\"pick\":\"Through all\"}",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Termination",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "\u00d8 6.35 mm THRU"
+    },
+    "dialog": {
+     "title": "\u00d8 6.35 mm THRU",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": true
+      },
+      {
+       "label": "Metric",
+       "selected": false
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [
+        "Vertex of Sketch 3"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "1/4 (0.25)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "6.35 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Through all",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "\u00d8 6.35 mm THRU",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": true
+       },
+       {
+        "label": "Metric",
+        "selected": false
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [
+         "Vertex of Sketch 3"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "1/4 (0.25)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "6.35 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Through all",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": "Sketch 3",
+       "id": "IL"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "\u00d8 6.35 mm THRU",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "\u00d8 6.35 mm THRU"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 53329,
+   "te": 53329
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Up to entity",
+     "pick": "Through all"
+    },
+    "optional": true
+   },
+   "ok": false,
+   "ti": 53329,
+   "error": "target not found: {\"dropdown\":\"Up to entity\",\"pick\":\"Through all\"}",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Termination",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "\u00d8 6.35 mm THRU"
+    },
+    "dialog": {
+     "title": "\u00d8 6.35 mm THRU",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": true
+      },
+      {
+       "label": "Metric",
+       "selected": false
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [
+        "Vertex of Sketch 3"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "1/4 (0.25)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "6.35 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Through all",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "\u00d8 6.35 mm THRU",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": true
+       },
+       {
+        "label": "Metric",
+        "selected": false
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [
+         "Vertex of Sketch 3"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "1/4 (0.25)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "6.35 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Through all",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": "Sketch 3",
+       "id": "IL"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "\u00d8 6.35 mm THRU",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "\u00d8 6.35 mm THRU"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 55267,
+   "te": 55267
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "click",
+    "on": {
+     "dropdown": "Up to body",
+     "pick": "Through all"
+    },
+    "optional": true
+   },
+   "ok": false,
+   "ti": 55267,
+   "error": "target not found: {\"dropdown\":\"Up to body\",\"pick\":\"Through all\"}",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Termination",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "\u00d8 6.35 mm THRU"
+    },
+    "dialog": {
+     "title": "\u00d8 6.35 mm THRU",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": true
+      },
+      {
+       "label": "Metric",
+       "selected": false
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [
+        "Vertex of Sketch 3"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "1/4 (0.25)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "6.35 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Through all",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "\u00d8 6.35 mm THRU",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": true
+       },
+       {
+        "label": "Metric",
+        "selected": false
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [
+         "Vertex of Sketch 3"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "1/4 (0.25)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "6.35 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Through all",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": "Sketch 3",
+       "id": "IL"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "\u00d8 6.35 mm THRU",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "\u00d8 6.35 mm THRU"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 57210,
+   "te": 57210
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 57211,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Termination",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "\u00d8 6.35 mm THRU"
+    },
+    "dialog": {
+     "title": "\u00d8 6.35 mm THRU",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": true
+      },
+      {
+       "label": "Metric",
+       "selected": false
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [
+        "Vertex of Sketch 3"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "1/4 (0.25)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "6.35 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Through all",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "\u00d8 6.35 mm THRU",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": true
+       },
+       {
+        "label": "Metric",
+        "selected": false
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [
+         "Vertex of Sketch 3"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "1/4 (0.25)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "6.35 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Through all",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": "Sketch 3",
+       "id": "IL"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "\u00d8 6.35 mm THRU",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "\u00d8 6.35 mm THRU"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 61699,
+   "te": 61699
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 61699,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Termination",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false,
+     "dialog": "\u00d8 6.35 mm THRU"
+    },
+    "dialog": {
+     "title": "\u00d8 6.35 mm THRU",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": true
+      },
+      {
+       "label": "Metric",
+       "selected": false
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [
+        "Vertex of Sketch 3"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "1/4 (0.25)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "6.35 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Through all",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "\u00d8 6.35 mm THRU",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": true
+       },
+       {
+        "label": "Metric",
+        "selected": false
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [
+         "Vertex of Sketch 3"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "1/4 (0.25)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "6.35 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Through all",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": "Sketch 3",
+       "id": "IL"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "\u00d8 6.35 mm THRU",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "\u00d8 6.35 mm THRU"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 65094,
+   "te": 65094
+  },
+  {
+   "step": 13,
    "do": {
     "do": "shot",
     "name": "through"
    },
    "ok": true,
-   "ti": 53748,
+   "ti": 65094,
    "shot": "/root/live-scratch/uipshots/hole452-gap-through-all-ok-through.png",
    "state": {
     "focus": {
@@ -2435,11 +4352,11 @@
     },
     "measure": null
    },
-   "t": 55872,
-   "te": 55872
+   "t": 67185,
+   "te": 67185
   },
   {
-   "step": 8,
+   "step": 14,
    "do": {
     "do": "click",
     "on": {
@@ -2447,10 +4364,10 @@
     }
    },
    "ok": true,
-   "ti": 55872,
-   "tmove": 55928,
+   "ti": 67185,
+   "tmove": 67227,
    "moves": 1,
-   "tdown": 56354,
+   "tdown": 67658,
    "at": [
     424,
     93
@@ -2571,17 +4488,17 @@
     },
     "measure": null
    },
-   "t": 58460,
-   "te": 58460
+   "t": 69671,
+   "te": 69671
   },
   {
-   "step": 9,
+   "step": 15,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 58460,
+   "ti": 69671,
    "state": {
     "focus": {
      "kind": "none"
@@ -2694,18 +4611,18 @@
     },
     "measure": null
    },
-   "t": 62808,
-   "te": 62808
+   "t": 74166,
+   "te": 74166
   },
   {
-   "step": 10,
+   "step": 16,
    "do": {
     "do": "wait",
     "until": "ms",
-    "ms": 900
+    "ms": 2000
    },
    "ok": true,
-   "ti": 62808,
+   "ti": 74166,
    "state": {
     "focus": {
      "kind": "none"
@@ -2818,17 +4735,17 @@
     },
     "measure": null
    },
-   "t": 65535,
-   "te": 65535
+   "t": 78015,
+   "te": 78015
   },
   {
-   "step": 11,
+   "step": 17,
    "do": {
     "do": "shot",
     "name": "after"
    },
    "ok": true,
-   "ti": 65536,
+   "ti": 78015,
    "shot": "/root/live-scratch/uipshots/hole452-gap-through-all-ok-after.png",
    "state": {
     "focus": {
@@ -2942,9 +4859,9 @@
     },
     "measure": null
    },
-   "t": 67562,
-   "te": 67562
+   "t": 80116,
+   "te": 80116
   }
  ],
- "t0_epoch_ms": 1796667793554
+ "t0_epoch_ms": 1796698772335
 }

@@ -1,0 +1,120 @@
+{
+ "name": "cf469-add-variable",
+ "about": "block (40 x 30 x 10): Add configuration input \u25be \u203a Configuration variable: the dialog (look, type tabs); Name len, \u2713; the panel; the value box above the feature list: click, type 25, Enter. Live: Add configuration input \u25be \u203a Configuration variable opens a 'Variable input' dialog: type tabs Length | Angle | Integer | Real | Text (Length selected), Name (empty, focused), Default 1 mm, Minimum 0 mm, Maximum 100000 mm; the title is in the error state and OK disabled until a name is typed ('len': OK enabled). OK adds the input; a 'len' value box (1 mm) appears above the feature list. Clicking it and typing 25 shows '25' while focused; Enter makes it '25 mm' (text stays selected).",
+ "area": "part-studio",
+ "source": "live batch 469 (lead 12-08: variables and configurations for individual users)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configuration variable"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "type",
+   "text": "len"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "named"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "made"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "len"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "25"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "typing"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "entered"
+  }
+ ],
+ "config_data": true
+}

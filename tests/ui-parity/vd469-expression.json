@@ -1,0 +1,116 @@
+{
+ "name": "vd469-expression",
+ "about": "vars (#wall_thickness = 2 mm, #width = 30 mm before the block): Variable: Name half; Value '#w' typed (the autocomplete list), then '#width / 2 + 1 mm' (title while typing), Enter, \u2713. Live: Typing '#w' in Value opens a completion list: #wall_thickness, #width, New variable\u2026. With '#width / 2 + 1 mm' typed, the list offers mm, max(, min(. The title updates only on Enter: '#half = 16 mm' (the focused field keeps showing the expression). \u2713 adds the variable.",
+ "area": "part-studio",
+ "source": "live batch 469 (lead 12-08: variables and configurations for individual users)",
+ "start": "vars",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Variable"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Name"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "half"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Value"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "#w"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hash-w"
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "#width / 2 + 1 mm"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "enter"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ],
+ "config_data": true
+}

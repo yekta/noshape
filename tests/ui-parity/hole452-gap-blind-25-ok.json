@@ -1,6 +1,6 @@
 {
  "name": "hole452-gap-blind-25-ok",
- "about": "Two plates with a 10 mm gap; Hole at (20,-15): Blind, depth 25 mm (past the gap into the lower plate), OK. Live: Blind, depth field (unlabelled, after Termination) set to 25 and Enter: the field reads 25 mm and the dialog stays open (the first Enter only commits the field, as in Extrude); title \u21a7 25 mm; Merge scope becomes Part 1, Part 2 as the depth crosses the gap.",
+ "about": "Two plates with a 10 mm gap; Hole at (20,-15): Blind, depth 25 mm (past the gap into the lower plate), OK. (retake 469: every pick, open and typed value is a runner step; each opened list read by the step's state, then Escape). Live: Retake 469 (typing as runner steps). The dialog opened on the account's remembered Inch Drilled 1/4 (0.25). Blind, the depth field (unlabelled, after the diameter) set to 25 and Enter: the field reads 25 mm and stays focused with its text selected; the dialog stays open (the first Enter only commits the field, as in Extrude); title \u00d8 6.35 mm \u21a7 25 mm. OK commits the row '\u00d8 6.35 mm \u21a7 25 mm'; both plates remain.",
  "area": "psui",
  "source": "live batch 452 (lead 12-07: the Hole feature for a typical user)",
  "start": "hole-gap-plates",
@@ -40,30 +40,96 @@
    "ms": 900
   },
   {
-   "do": "shot",
-   "name": "after-enter"
+   "do": "click",
+   "on": {
+    "dropdown": "Through all",
+    "pick": "Blind"
+   },
+   "optional": true
   },
   {
-   "do": "key",
-   "key": "Escape"
+   "do": "click",
+   "on": {
+    "dropdown": "Up to next",
+    "pick": "Blind"
+   },
+   "optional": true
   },
   {
-   "do": "wait",
-   "until": "ms",
-   "ms": 700
+   "do": "click",
+   "on": {
+    "dropdown": "Up to entity",
+    "pick": "Blind"
+   },
+   "optional": true
   },
   {
-   "do": "key",
-   "key": "Escape"
-  },
-  {
-   "do": "wait",
-   "until": "ms",
-   "ms": 700
+   "do": "click",
+   "on": {
+    "dropdown": "Up to body",
+    "pick": "Blind"
+   },
+   "optional": true
   },
   {
    "do": "wait",
    "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "",
+    "index": 1
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "25"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "after-enter"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "after"
   }
  ]
 }

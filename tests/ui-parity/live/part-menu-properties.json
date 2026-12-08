@@ -1,18 +1,23 @@
 {
  "scenario": "part-menu-properties",
- "recorded": "2026-11-06T10:38:26.778Z",
+ "recorded": "2026-12-08T02:54:07.902Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-06.1 backfilled"
+  "viewport": [
+   1919,
+   1079
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-08.4"
  },
  "live": {
-  "document": "372245a4cbbdaa48cb0bdfdb",
-  "workspace": "4c74b00690b3ab194f1c78a9",
-  "element": "146440073a6423f4c9850115",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "1ad2932bd3648bb48f8b36c7",
   "start": "block",
-  "startElement": "23614b0537e04a173a620e75"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -20,6 +25,7 @@
   },
   "dialog": null,
   "dialogs": [],
+  "panels": null,
   "list": null,
   "selection": {
    "count": 0,
@@ -59,7 +65,34 @@
   "message": null,
   "tooltip": null,
   "sketch": null,
-  "drawing": null
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 419.494,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.250744,
+   "orthographic": true
+  },
+  "measure": null
  },
  "steps": [
   {
@@ -71,9 +104,17 @@
     }
    },
    "ok": true,
+   "ti": 24308,
+   "tmove": 24660,
+   "moves": 1,
+   "tdown": 24965,
    "at": [
     112,
-    690
+    747
+   ],
+   "atExact": [
+    112,
+    747
    ],
    "state": {
     "focus": {
@@ -81,24 +122,26 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": {
      "kind": "context-menu",
      "rows": [
       "Rename",
-      "Properties…",
-      "Assign material…",
-      "Edit appearance…",
-      "Copy here…",
+      "Properties\u2026",
+      "Assign material\u2026",
+      "Edit appearance\u2026",
+      "Copy here\u2026",
       "Copy Part 1",
-      "Create Drawing of Part 1…",
-      "Export…",
-      "Release…",
+      "Create Drawing of Part 1\u2026",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
       "Hide",
-      "Isolate…",
-      "Make transparent…",
+      "Isolate\u2026",
+      "Make transparent\u2026",
       "Add comment",
       "Zoom to selection",
-      "Delete…"
+      "Delete\u2026"
      ],
      "highlighted": null,
      "disabled": []
@@ -141,22 +184,58 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 24169
+   "t": 26991,
+   "te": 26992
   },
   {
    "step": 2,
    "do": {
     "do": "click",
     "on": {
-     "menu": "Properties…"
+     "menu": "Properties\u2026"
     }
    },
    "ok": true,
+   "ti": 26992,
+   "tmove": 27042,
+   "moves": 2,
+   "tdown": 28094,
    "at": [
     214,
-    378
+    415
+   ],
+   "atExact": [
+    214,
+    415
    ],
    "state": {
     "focus": {
@@ -173,6 +252,11 @@
        "value": "Part 1"
       },
       {
+       "label": "Description",
+       "kind": "input",
+       "value": ""
+      },
+      {
        "label": "Category",
        "kind": "input",
        "value": ""
@@ -243,21 +327,28 @@
        "value": "Each"
       },
       {
-       "label": "Mass Override",
+       "label": "Override",
        "kind": "checkbox",
        "value": false
+      },
+      {
+       "label": "Mass",
+       "kind": "input",
+       "value": ""
       }
      ],
      "buttons": [
-      "",
-      "",
+      "Undo",
+      "Redo",
       "Reset all",
       "Apply",
       "Save",
       "Close"
-     ]
+     ],
+     "text": "Properties Part 1 Name * Description Category Onshape Part Part number Revision State * In progress Pending Released Obsolete Rejected Discarded Vendor Project Product line Material Title 1 Title 2 Title 3 Not revision managed Exclude from all BOMs Unit of measure Centimeter Foot Inch Meter Millimeter Yard Gram Kilogram Ounce Pound Liter Gallon Each Fluid ounce Milliliter Centiliter Package Mass Override Reset all Apply Save Close"
     },
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -297,9 +388,37 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 26347
+   "t": 30176,
+   "te": 30176
   },
   {
    "step": 3,
@@ -308,6 +427,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 30176,
+   "pointer": {
+    "at": [
+     214,
+     415
+    ],
+    "hover": [],
+    "element": "div.modal.metadata-dialog"
+   },
+   "tdown": 30183,
    "state": {
     "focus": {
      "kind": "other",
@@ -323,6 +452,11 @@
        "value": "Part 1"
       },
       {
+       "label": "Description",
+       "kind": "input",
+       "value": ""
+      },
+      {
        "label": "Category",
        "kind": "input",
        "value": ""
@@ -393,21 +527,28 @@
        "value": "Each"
       },
       {
-       "label": "Mass Override",
+       "label": "Override",
        "kind": "checkbox",
        "value": false
+      },
+      {
+       "label": "Mass",
+       "kind": "input",
+       "value": ""
       }
      ],
      "buttons": [
-      "",
-      "",
+      "Undo",
+      "Redo",
       "Reset all",
       "Apply",
       "Save",
       "Close"
-     ]
+     ],
+     "text": "Properties Part 1 Name * Description Category Onshape Part Part number Revision State * In progress Pending Released Obsolete Rejected Discarded Vendor Project Product line Material Title 1 Title 2 Title 3 Not revision managed Exclude from all BOMs Unit of measure Centimeter Foot Inch Meter Millimeter Yard Gram Kilogram Ounce Pound Liter Gallon Each Fluid ounce Milliliter Centiliter Package Mass Override Reset all Apply Save Close"
     },
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -447,9 +588,38 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 419.494,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.250744,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 29589
+   "t": 33559,
+   "te": 33559
   }
- ]
+ ],
+ "t0_epoch_ms": 1796698423674
 }

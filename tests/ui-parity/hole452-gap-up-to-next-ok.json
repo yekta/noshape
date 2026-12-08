@@ -1,6 +1,6 @@
 {
  "name": "hole452-gap-up-to-next-ok",
- "about": "Two plates with a 10 mm gap; Hole at the point (20,-15) on the upper plate's top: Termination Up to next (does it stop at the upper plate or reach the lower one?), OK. Live: Up to next from the upper plate's top: the hole stops at the bottom of the upper plate (title M5x0.80 \u21a7 5 mm); Merge scope fills with Part 1 only. OK commits.",
+ "about": "Two plates with a 10 mm gap; Hole at the point (20,-15) on the upper plate's top: Termination Up to next (does it stop at the upper plate or reach the lower one?), OK. (retake 469: every pick, open and typed value is a runner step; each opened list read by the step's state, then Escape). Live: Retake 469. The dialog opened on the account's remembered Inch Drilled 1/4 (0.25). Up to next from the upper plate's top: the hole stops at the bottom of the upper plate (title \u00d8 6.35 mm \u21a7 5 mm). OK commits the row '\u00d8 6.35 mm \u21a7 5 mm'.",
  "area": "psui",
  "source": "live batch 452 (lead 12-07: the Hole feature for a typical user)",
  "start": "hole-gap-plates",
@@ -40,6 +40,47 @@
    "ms": 900
   },
   {
+   "do": "click",
+   "on": {
+    "dropdown": "Blind",
+    "pick": "Up to next"
+   },
+   "optional": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Through all",
+    "pick": "Up to next"
+   },
+   "optional": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Up to entity",
+    "pick": "Up to next"
+   },
+   "optional": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Up to body",
+    "pick": "Up to next"
+   },
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
    "do": "shot",
    "name": "next"
   },
@@ -56,7 +97,7 @@
   {
    "do": "wait",
    "until": "ms",
-   "ms": 900
+   "ms": 2000
   },
   {
    "do": "shot",

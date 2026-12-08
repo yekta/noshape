@@ -1,0 +1,101 @@
+{
+ "name": "vd469-open-look",
+ "about": "block (40 x 30 x 10): Variable tool: the dialog's look (fields, type tabs, title); hover each type tab (tooltip); Escape. Live: The Variable dialog opens with two tab rows: Assigned | Measured | From import above Length | Angle | Number | Any (Assigned and Length selected), then Name (focused, empty), Value '0 mm' and Description. The title reads '#? = 0 mm' in the error colour and \u2713 is disabled; the new feature row in the list shows the same title in error. Hovering the type tabs captured no tooltip. Escape closes it and adds nothing.",
+ "area": "part-studio",
+ "source": "live batch 469 (lead 12-08: variables and configurations for individual users)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Variable"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tab": "Length"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "tip-length"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tab": "Angle"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "tip-angle"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tab": "Number"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "tip-number"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tab": "Any"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "tip-any"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Description"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "description-focus"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ],
+ "config_data": true
+}

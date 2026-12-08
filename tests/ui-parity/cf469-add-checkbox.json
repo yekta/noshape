@@ -1,0 +1,75 @@
+{
+ "name": "cf469-add-checkbox",
+ "about": "block (40 x 30 x 10): Add configuration input \u25be \u203a Checkbox: the dialog (look), Name Pin, \u2713: the panel, the selector area above the feature list. Live: Checkbox opens a 'Checkbox input' dialog: Name (empty) and Default (ticked); its title is in the error state and OK is disabled until a name is typed ('Pin': OK enabled). OK adds a Pin checkbox input (default ticked); the panel says 'No features are configured' and a 'Pin' checkbox selector appears above the feature list.",
+ "area": "part-studio",
+ "source": "live batch 469 (lead 12-08: variables and configurations for individual users)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Checkbox"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "type",
+   "text": "Pin"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "named"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "made"
+  }
+ ],
+ "config_data": true
+}

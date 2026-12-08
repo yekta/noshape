@@ -1,19 +1,23 @@
 {
  "scenario": "part-properties-unit-of-measure-close",
- "recorded": "2026-11-14T07:53:08.078Z",
+ "recorded": "2026-12-08T02:55:37.346Z",
  "app": {
   "name": "live",
-  "version": "web runtime 303901ce5388bd1d8370",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-14.8"
+  "viewport": [
+   1919,
+   1079
+  ],
+  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-08.4"
  },
  "live": {
-  "document": "5337f675c06cff98a9e89387",
-  "workspace": "43a8565f5c2f4c8c1459dc4f",
-  "element": "efbb3265ee47738349967989",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "4729393b94ef3e3477bf76ab",
   "start": "block",
-  "startElement": "392bca590892e6ffb484a34b",
-  "runner": "live2 .nstate-uip-3.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -83,9 +87,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 460.686,
+   "width_mm": 419.494,
    "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "mmPerPixel": 0.250744,
    "orthographic": true
   },
   "measure": null
@@ -100,9 +104,17 @@
     }
    },
    "ok": true,
+   "ti": 25914,
+   "tmove": 26266,
+   "moves": 1,
+   "tdown": 26563,
    "at": [
     112,
-    690
+    747
+   ],
+   "atExact": [
+    112,
+    747
    ],
    "state": {
     "focus": {
@@ -115,21 +127,21 @@
      "kind": "context-menu",
      "rows": [
       "Rename",
-      "Properties…",
-      "Assign material…",
-      "Edit appearance…",
-      "Copy here…",
+      "Properties\u2026",
+      "Assign material\u2026",
+      "Edit appearance\u2026",
+      "Copy here\u2026",
       "Copy Part 1",
-      "Create Drawing of Part 1…",
-      "Export…",
-      "Where used…",
-      "Create task…",
+      "Create Drawing of Part 1\u2026",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
       "Hide",
-      "Isolate…",
-      "Make transparent…",
+      "Isolate\u2026",
+      "Make transparent\u2026",
       "Add comment",
       "Zoom to selection",
-      "Delete…"
+      "Delete\u2026"
      ],
      "highlighted": null,
      "disabled": []
@@ -194,27 +206,36 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 38485
+   "t": 28577,
+   "te": 28577
   },
   {
    "step": 2,
    "do": {
     "do": "click",
     "on": {
-     "menu": "Properties…"
+     "menu": "Properties\u2026"
     }
    },
    "ok": true,
+   "ti": 28577,
+   "tmove": 28624,
+   "moves": 2,
+   "tdown": 29694,
    "at": [
     214,
-    358
+    415
+   ],
+   "atExact": [
+    214,
+    415
    ],
    "state": {
     "focus": {
@@ -226,19 +247,14 @@
      "title": "Properties",
      "fields": [
       {
-       "label": "Override",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "Override",
-       "kind": "input",
-       "value": ""
-      },
-      {
        "label": "Name *",
        "kind": "input",
        "value": "Part 1"
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": ""
       },
       {
        "label": "Category",
@@ -309,6 +325,16 @@
        "label": "Unit of measure",
        "kind": "select",
        "value": "Each"
+      },
+      {
+       "label": "Override",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Mass",
+       "kind": "input",
+       "value": ""
       }
      ],
      "buttons": [
@@ -384,14 +410,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 42371
+   "t": 31752,
+   "te": 31752
   },
   {
    "step": 3,
@@ -401,6 +428,7 @@
     "ms": 1500
    },
    "ok": true,
+   "ti": 31752,
    "state": {
     "focus": {
      "kind": "other",
@@ -411,19 +439,14 @@
      "title": "Properties",
      "fields": [
       {
-       "label": "Override",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "Override",
-       "kind": "input",
-       "value": ""
-      },
-      {
        "label": "Name *",
        "kind": "input",
        "value": "Part 1"
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": ""
       },
       {
        "label": "Category",
@@ -494,6 +517,16 @@
        "label": "Unit of measure",
        "kind": "select",
        "value": "Each"
+      },
+      {
+       "label": "Override",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Mass",
+       "kind": "input",
+       "value": ""
       }
      ],
      "buttons": [
@@ -569,14 +602,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 46109
+   "t": 35070,
+   "te": 35070
   },
   {
    "step": 4,
@@ -588,7 +622,14 @@
     }
    },
    "ok": true,
+   "ti": 35070,
+   "tmove": 35259,
+   "moves": 1,
    "at": [
+    952,
+    1225
+   ],
+   "atExact": [
     952,
     1225
    ],
@@ -603,19 +644,14 @@
      "title": "Properties",
      "fields": [
       {
-       "label": "Override",
-       "kind": "checkbox",
-       "value": false
-      },
-      {
-       "label": "Override",
-       "kind": "input",
-       "value": ""
-      },
-      {
        "label": "Name *",
        "kind": "input",
        "value": "Part 1"
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": ""
       },
       {
        "label": "Category",
@@ -686,6 +722,16 @@
        "label": "Unit of measure",
        "kind": "select",
        "value": "Kilogram"
+      },
+      {
+       "label": "Override",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Mass",
+       "kind": "input",
+       "value": ""
       }
      ],
      "buttons": [
@@ -761,14 +807,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 48628
+   "t": 37161,
+   "te": 37162
   },
   {
    "step": 5,
@@ -779,9 +826,17 @@
     }
    },
    "ok": true,
+   "ti": 37162,
+   "tmove": 37199,
+   "moves": 1,
+   "tdown": 37489,
    "at": [
     1503,
     670
+   ],
+   "atExact": [
+    1502.5625,
+    669.75
    ],
    "state": {
     "focus": {
@@ -851,14 +906,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 51170
+   "t": 39536,
+   "te": 39536
   },
   {
    "step": 6,
@@ -868,6 +924,7 @@
     "ms": 800
    },
    "ok": true,
+   "ti": 39536,
    "state": {
     "focus": {
      "kind": "none"
@@ -936,14 +993,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
+     "width_mm": 419.494,
      "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "mmPerPixel": 0.250744,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 54191
+   "t": 42161,
+   "te": 42161
   }
- ]
+ ],
+ "t0_epoch_ms": 1796698511520
 }

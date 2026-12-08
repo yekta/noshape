@@ -1,0 +1,161 @@
+{
+ "name": "vt469-open-close-sort",
+ "about": "vars (#wall_thickness = 2 mm, #width = 30 mm before the block): the Variable table: open, add row alpha (5 mm); click the Name header, again, then Value and Variable type headers: does any sort; click the strip button again (closed) and reopen. Live: The Variable table button opens the table panel listing wall_thickness 2 mm and width 30 mm (Length) with an empty add row at the bottom. Typing 'alpha' + Enter in the add row adds alpha (Length); its Value typed 5 mm + Enter. Clicking the Name header (twice), the Value header and the Variable type header never reorders the rows (wall_thickness, width, alpha: list order, no sorting). The strip button closes the panel and reopens it with the same rows.",
+ "area": "part-studio",
+ "source": "live batch 469 (lead 12-08: variables and configurations for individual users)",
+ "start": "vars",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Variable table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "Name"
+   }
+  },
+  {
+   "do": "type",
+   "text": "alpha"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "alpha:Value"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5 mm"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "added"
+  },
+  {
+   "do": "click",
+   "on": {
+    "cp_header": "Name"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "h-name"
+  },
+  {
+   "do": "click",
+   "on": {
+    "cp_header": "Name"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "h-name2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "cp_header": "Value"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "h-value"
+  },
+  {
+   "do": "click",
+   "on": {
+    "cp_header": "Variable type"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "h-type"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Variable table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Variable table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reopened"
+  }
+ ],
+ "config_data": true
+}

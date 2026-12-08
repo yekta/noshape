@@ -1,6 +1,6 @@
 {
  "name": "hole452-chain-inch",
- "about": "Hole at the sketch point (20,15), Inch tab: Hole type Drilled, Clearance, Tapped in turn; at each, every dropdown opened and its options listed (the standard/size/type chain), Escape. Live: The account opened the dialog on Metric Tapped M5 (the remembered pick drifts with earlier OKs). Inch tab. Drilled: Hole type (Drilled, Clearance, Tapped, PEM\u00ae), Size 171 entries #80 (0.0135) ... 1 (1.0) (number, letter and fraction drills, value in inches), Start plane (Start from part, Start from sketch plane, Start from selected plane), Termination (Blind, Up to next, Up to entity, Through all), tip angle (118 deg, 135 deg, Flat, Custom). Clearance: Size 68 entries #0 ... 6 (screw sizes), Fit (Close, Free, Close (ASME), Normal (ASME), Loose (ASME)); title \u00d8 6.528 mm. Tapped: Tap type (Straight tap, Tapered pipe tap), Size (the same 68), Pitch for 1/4 (20 tpi (UNC), 24, 27, 28 tpi (UNF), 32 tpi (UNEF), 36, 40, 48, 56 tpi), Fit (None, then the Clearance five); title 1/4-20. Each type change rebuilt the dropdown rows in place.",
+ "about": "Hole at the sketch point (20,15), Inch tab: Hole type Drilled, Clearance, Tapped in turn; at each, every dropdown opened and its options listed (the standard/size/type chain), Escape. (retake 469: every pick, open and typed value is a runner step; each opened list read by the step's state, then Escape). Live: Retake 469 (each pick and open a runner step; Termination first set back to Blind, as the account remembers it; lists read from the open dropdown, whose empty search input has the focus, then Escape). The dialog kept the remembered Inch Drilled 1/4 (0.25) and depth 25 mm. Inch tab. Drilled (title \u00d8 6.35 mm \u21a7 25 mm): Size 170 entries #80 (0.0135) ... 1 (1.0) (number, letter and fraction drills, value in inches); Start plane Start from part, Start from sketch plane, Start from selected plane; Termination Blind, Up to next, Up to entity, Through all; tip angle 118 deg, 135 deg, Flat, Custom. Clearance (title \u00d8 6.528 mm \u21a7 25 mm): Size 67 entries #0 ... 6 (screw sizes); Fastener fit Close, Free, Close (ASME), Normal (ASME), Loose (ASME). Tapped (title 1/4-20 \u21a7 25 mm): Tap type Straight tap, Tapered pipe tap; Size the same 67; Pitch for 1/4: 9 entries 20 tpi (UNC) ... 56 tpi; Fastener fit None, then the Clearance five.",
  "area": "psui",
  "source": "live batch 452 (lead 12-07: the Hole feature for a typical user)",
  "start": "hole-sketch",
@@ -47,16 +47,93 @@
   },
   {
    "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Through all",
+    "pick": "Blind"
+   },
+   "optional": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Up to next",
+    "pick": "Blind"
+   },
+   "optional": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Up to entity",
+    "pick": "Blind"
+   },
+   "optional": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Up to body",
+    "pick": "Blind"
+   },
+   "optional": true
+  },
+  {
+   "do": "wait",
    "until": "regenerated"
   },
   {
    "do": "wait",
    "until": "ms",
-   "ms": 900
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Clearance",
+    "pick": "Drilled"
+   },
+   "optional": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Tapped",
+    "pick": "Drilled"
+   },
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
   },
   {
    "do": "shot",
-   "name": "end"
+   "name": "drilled"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "1/4 (0.25)"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "drilled-1_4"
   },
   {
    "do": "key",
@@ -68,6 +145,21 @@
    "ms": 700
   },
   {
+   "do": "click",
+   "on": {
+    "dropdown": "Start from part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "drilled-Start"
+  },
+  {
    "do": "key",
    "key": "Escape"
   },
@@ -75,10 +167,274 @@
    "do": "wait",
    "until": "ms",
    "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Blind"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "drilled-Blind"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "118 deg"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "drilled-118"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Drilled",
+    "pick": "Clearance"
+   },
+   "optional": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Tapped",
+    "pick": "Clearance"
+   },
+   "optional": true
   },
   {
    "do": "wait",
    "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "clearance"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "1/4"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "clearance-1_4"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Close"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "clearance-Close"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Drilled",
+    "pick": "Tapped"
+   },
+   "optional": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Clearance",
+    "pick": "Tapped"
+   },
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "tapped"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Straight tap"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "tapped-Straight"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "1/4"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "tapped-1_4"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "20 tpi (UNC)"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "tapped-20"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Close"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "tapped-Close"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
   }
  ]
 }
