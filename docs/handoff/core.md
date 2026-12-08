@@ -1,15 +1,24 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-08 22:46 UTC). QUEUED: 0afb95d3 (core-p0: P0 batch 1 a6174d40 + batch 2; reported to the lead),
+RESUME HERE (12-08 23:13 UTC). QUEUED: 0afb95d3 (core-p0: P0 batch 1 a6174d40 + batch 2; reported to the lead),
  cfb8e559 (core-mac f61ea0dcc0, Fillet 3 tight-box cache; reported). P0 BATCH 2 DONE (TICKETS "lead 12-08 22:41"):
  (7) a given booleanScope turns defaultScope off on add + edit (feature.rs scope_picks_parts); (8) no live inference
  of Reapply: the reply's `hint` names params.fullFeaturePattern when reapply fixes it (fix_hint, shared with the
  oppositeDirection hint); (9) FEATURE-filter selections take a feature's name / bare id (feature_picks); (2) = batch 1.
- UE470: uip/outg replays were of the old takes (inch seeds): everything filed by qa; qa's uipv-ue470c rescore pending.
- IN FLIGHT: brep edge_in_face speedup 9ab0414874 (core-mac, on cfb8e559): beyond_face / past_face / the past count use
- the face's bound_spans (kept sample points + boxes) instead of the uncached inside2/distance2 (bit-identical by
- construction). bool's gate: tools/bool/gate.sh 9ab0414874 -> core-scratch/gate-eif.out; Mac A/B: f3gate.sh
- 9ab0414874 t11 -> core-scratch/mac-ab.out / par-t11.out. PASS + faster: diff to bool for a read, then land.sh from
- core-mac, report the Mac numbers.
+ IN FLIGHT (1): brep edge_in_face speedup 9ab0414874 (core-mac, on cfb8e559): beyond_face / past_face / the past
+ count use the face's bound_spans (kept sample points + boxes) instead of the uncached inside2/distance2
+ (bit-identical by construction). Restarted after the session end: bool's gate `tools/bool/gate.sh 9ab0414874`
+ (from core-p0; queued behind bool-345's gate on vibex8) -> core-scratch/gate-eif.out; Mac A/B second half
+ core-scratch/f3gate-new.sh 9ab0414874 t11 (base done: mac-base/par-base) -> mac-ab.out / par-t11.out: DONE 23:1x, parity = base (117/148);
+ Mac means in mac-ab.out (lead gets them with the gate verdict).
+ PASS + faster: diff to bool for a read, then land.sh from core-mac, report the Mac numbers. Check the host first
+ (rb.sh runs outlive a stopped local task); never run two gates.
+ IN FLIGHT (2), UNCOMMITTED in core-p0: FILLET-DRAG-221 fl221-two-edges-drag s20 (live 2 entities / ours 3): live's
+ arrow sits on the LAST picked edge, so the drag from (20,0,10) is a crossing box in both apps; ours added a Face.
+ behaviors.rs box_field_picks: a field taking edges takes no faces from a box (was: only when the box met an edge);
+ unit test box_take_tests extended. `cargo test -p noshape-part-studio-ui --lib box` was running (bg task, log
+ lost at compaction: rerun). Green -> TICKETS row (P2 FILLET-DRAG-221 two-edges-drag), commit, land, report.
+ UE470: my uip/outg replays were of the old takes (inch seeds); every first difference is already filed by qa
+ (skasm s25 plane pick; Hole seed now METRIC). Nothing to send; qa's uipv-ue470c rescore pending.
  THEN: qa P2 UE470-HOLE-DEPTH-FROM-VERTEX after qa's rescore (s121 vertex (0,5,15): live "15 mm", ours 12; may follow
  skasm's s25 plane pick); fl221 box-in-Fillet-dialog; the Fillet speed list below. Ball Cut replay:
  core-scratch/f3-site-replay.patch. Repro driver for ops via MCP: core-scratch/p0/mcp.py (M()(tool, **args) on
