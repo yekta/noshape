@@ -43,6 +43,15 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 20:38 UT
   past it") gives 3077.17 on OCCT = 2 x 163.74 removals. Per-instance eval (instance_body) is NOT used here. Next:
   TMP eprint in apply_tools/overhang_growth (tool volume + centroid per path; probes diff has tmp1703b with
   set_rust_boolean loop; Mac script bool-keep/t1703t-mac.sh sets TMP1703=1).
+  21:00 ROOT CAUSE: a feature pattern of a Remove (no Reapply) cuts with copies of the seed's faces via apply_tools
+  -> boolean_into_with Cut, Glue::InsideChecked (glue 4). OCCT's glued cut by a copy that POKES OUT of the part (the
+  seed's wall patch moved 3.5 mm outward: its corners 12.9 mm from the axis, r 10.38) removes the copy's whole volume
+  (163.74) and so PASSES cut_volumes_add_up (boolean.cpp ~7198; check at ~12026, whose comment wrongly says tools
+  reaching out fail it). FIX PLAN: in the glue == 4 recheck at ~12026 also require every tool vertex IN/ON an arg
+  (BRepClass3d_SolidClassifier, Perform(p, max(vertex tol, Confusion)); helper next to cut_volumes_add_up), else the
+  plain cut runs. Watch speed (face patterns x1000 / knurls: classifier per vertex); the gate's speed lines tell.
+  Test: e2e from tmp1703b (pattern after Extrude 3 unflipped, both paths = 3129.5589 / 13 faces, live's value).
+  Then re-run sseed 2100 714 2464 (and 1952 2441 have no trace) on both paths.
 - DONE, no action: 2304 (face order); 2274/2991 (OCCT path keeps the chunk; ours right); 1473 (live = ours).
 - SEED 18: OURS TODO: fillet 1/8 in of the arc + x 20.735 edge on the flipped state: live 2529.4044 (= OCCT 2529.42),
   ours 2524.196 (same picked edges).
