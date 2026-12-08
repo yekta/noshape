@@ -22,9 +22,11 @@ RESUME HERE (12-08 17:2x UTC). LANDED today: 3d9f817a2d (spf), eb752053e7 (Fille
    Kernel profile (.f3mac.sh prof): op_split 229, shapes_touch 178 (17 calls), bounding_box 160 (200 calls, tight),
    classify_point 80, min_distance 79, face_project_point_near 77 (4080 calls), reface_on 50.
    shapes_touch timers (core-scratch/f3-touch-timers.patch): the slow calls are MESHING (10-18 ms, then 0 exact);
-   caching body-face meshes saves <= ~70 ms over 4 run-ons. Cut list sent to lead 12-08 17:0x: touches, then
+   caching body-face meshes saves <= ~70 ms over 4 run-ons. LEAD 12-08 17:3x ORDER: mesh cache for shapes_touch NOW,
+   then bool_named_with, corner split reuse, ball_tools; each lands alone with Mac release numbers. Seed 18 single-
+   region take: lead passed to bool (not ours). Cut list sent to lead 12-08 17:0x: touches, then
    bool_named_with, corner split+cut reuse, ball_tools; reface after. Untracked helpers .f3mac.sh/.par.sh: never commit.
- mf109 MODIFY-FILLET-SPLINE-RADIUS (correctness, queued after Fillet 3 steps): OCCT Defeaturing fails for the round
+ mf109 MODIFY-FILLET-SPLINE-RADIUS (PARKED, lead 12-08 17:3x): OCCT Defeaturing fails for the round
    between cap plane and spline extrusion side; patch core-scratch/mf109-wip.patch; needs a kernel removal path.
  ec116-reedit-swap s22: likely psui (told lead). fl221-two-edges-drag s20: waiting on live (REQUESTS core 12-08 08:01).
  HOSTS: vibex8 builds; Mac (ymini2) release CLI A/Bs via rb.sh from core-mac.
