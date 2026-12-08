@@ -14659,3 +14659,36 @@ fn a_variable_without_a_kind_takes_its_values() {
     let r = call(&mut ctx, "variable_create", json!({ "tab": "Variable Studio 1", "name": "tilt", "value": "15 deg" }));
     assert_eq!(r["variable"]["type"], "Angle", "{r}");
 }
+
+/// User P0 12-08: a Through all Remove sketched on Front, the part extruded from Front behind it. The dialog's
+/// direction for a new Remove points away from it (std's flip, as live frontcut-1208 G), so the cut misses; the reply
+/// gives a `hint` naming `oppositeDirection`, which cuts it. A part on both sides is cut and gets no hint.
+#[test]
+fn a_remove_from_a_plane_missing_the_part_names_the_direction_that_cuts_it() {
+    let rect = |ctx: &mut Ctx, a: [f64; 2], b: [f64; 2]| -> Value {
+        let sk = call(ctx, "sketch_create", json!({ "plane": "plane:front" }))["sketch"].as_str().unwrap().to_string();
+        call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [a, b] }));
+        call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone()
+    };
+    for symmetric in [false, true] {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": scratch(&format!("front-remove-{symmetric}.noshape")).to_str().unwrap() }));
+        let r = rect(&mut ctx, [-10.0, 0.0], [10.0, 20.0]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "20 mm", "symmetric": symmetric } }));
+        let r = rect(&mut ctx, [-2.0, 5.0], [2.0, 15.0]);
+        let x = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "operationType": "REMOVE", "endBound": "THROUGH_ALL" } }));
+        let volume = |ctx: &mut Ctx| num(&call(ctx, "query_parts", json!({}))["parts"][0]["volume"]);
+        if symmetric {
+            assert_eq!(x["feature_status"]["status"], "Ok", "{x}");
+            assert!(x.get("hint").is_none(), "{x}");
+            assert!((volume(&mut ctx) - 7600.0).abs() < 1e-6);
+            continue;
+        }
+        assert_eq!(x["feature_status"]["message"], "Selected tools and targets do not intersect.", "{x}");
+        assert_eq!(x["hint"]["param"], "params.oppositeDirection", "{x}");
+        assert!(x["hint"]["message"].as_str().is_some_and(|m| m.contains("`oppositeDirection` to false")), "{x}");
+        let e = call(&mut ctx, "feature_edit", json!({ "feature": x["feature"], "params": { "oppositeDirection": false } }));
+        assert_eq!(e["feature_status"]["status"], "Ok", "{e}");
+        assert!((volume(&mut ctx) - 7200.0).abs() < 1e-6);
+    }
+}

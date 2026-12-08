@@ -200,6 +200,17 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [x] P0 **API-VARIABLE-KIND-OF-VALUE (core)**: variable_create "15 deg" made a Length variable failing "Cannot use 15
   deg (angle) as length."; with no `kind` the value's own is taken (Angle, Any for other units, else Length). e2e
   a_variable_without_a_kind_takes_its_values.
+## bool 12-08 21:4x: Remove from a plane through the agent API (user P0 on v0.4.91; live frontcut-1208); owner bool
+- [x] fixed (bool, queued; e2e a_remove_from_a_plane_missing_the_part_names_the_direction_that_cuts_it) P0
+  **FRONT-THROUGH-ALL-REMOVE-MISSES (bool)**: a Through all Remove sketched on Front with no direction said "Selected
+  tools and targets do not intersect." on a part extruded from Front. Live does the same (std extrudeEditLogic flips
+  every new Remove: from Front the cut goes +y, live G); the reply's `hint` (core's API-REMOVE-DIRECTION-HINT) names
+  `oppositeDirection`, which cuts. Geometry unchanged (both Booleans alike).
+- [ ] P2 **REMOVE-GIVEN-DIRECTION-SCOPE (bool)** (live frontcut-1208 J): a part at y 0..20, a Remove from Front given
+  `oppositeDirection` so that it misses: live opens the dialog as Add with Merge scope Part 1 (the region touches the
+  part's face), Remove keeps that scope: INFO "Selected tools and targets do not intersect." Ours (feature_add runs
+  std's edit logic once on the final parameters): merge scope empty, ERROR "No merge scope selected.". Fix: feature_add
+  runs the dialog's steps in order (region with defaults, then the operation, then the rest).
 
 ## bool 12-08 15:4x: Up to next past a part's side (sweep seed 18; live REQUESTS "bool 12-08 13:00", live/bool/seed18-1208); owner core
 - [x] P2 **UPTO-NEXT-NO-DIVISION-PARTIAL (core)** FIXED by dc28c045ef (12-08 19:05; the in-face region in the default direction refuses, flipped stops at the far face: test 13111f52ea, queued 5a591b3e): Front plane, corner rectangle (-23.91,-26.38)-(23.91,26.38), Extrude
