@@ -6086,7 +6086,9 @@ impl AssemblyView {
             let tooltip = Some(if err { format!("{} has error: {SAME_GROUP}{tail}", g.name) } else { format!("{}{tail}", g.name) });
             let row = self.feature_row(FeatureRow { id: g.id, icon: icon_path("group"), name: g.name.clone(), ok: !err, inactive: g.suppressed, suppressed: g.suppressed, message: err.then(|| SAME_GROUP.to_string()), has_limits: false, hidden: Some(hidden), tooltip, flyout: None, implicit: vec![] }, cx);
             let row = if editing { div().bg(pal.accent_soft).font_weight(FontWeight::BOLD).child(row).into_any_element() } else { row };
-            items.push((g.id, crate::ui_script::wrap(row, || format!("mate:{}", g.name))));
+            // Live's runner finds a group's row as an instance list row too (asm418-group-row-menu s14).
+            let row = crate::ui_script::wrap(row, || format!("mate:{}", g.name));
+            items.push((g.id, crate::ui_script::wrap(row, || format!("instance:{}", g.name))));
         }
         items.sort_by_key(|(id, _)| id.0);
         let (mut mate_ids, mut mate_rows): (Vec<MateId>, Vec<AnyElement>) = items.into_iter().unzip();

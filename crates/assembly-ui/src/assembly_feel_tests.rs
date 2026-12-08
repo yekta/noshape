@@ -721,6 +721,29 @@ fn a_mate_rows_double_click_edits_the_mate(cx: &mut TestAppContext) {
     cx.update(|cx| assert_eq!(view.read(cx).mate.as_ref().and_then(|m| m.editing), Some(id), "a double-click opens Fastened 1's dialog"));
 }
 
+/// Live asm418-two-rows-menu s9: a clicked mate row shows its flyout again by the still pointer.
+#[gpui::test]
+fn a_clicked_mate_row_shows_its_flyout_again(cx: &mut TestAppContext) {
+    let (window, view) = mated_blocks(cx, "mate-flyout-after-click");
+    draw(cx, window);
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("mate-row Fastened 1").expect("Fastened 1's row").center();
+    let wait = |cx: &mut TestAppContext| {
+        for _ in 0..40 {
+            cx.executor().advance_clock(std::time::Duration::from_millis(50));
+            draw(cx, window);
+        }
+        crate::ui_script::shown_tooltip()
+    };
+    crate::ui_script::clear_tooltip();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+    let tip = wait(cx);
+    assert!(tip.is_some(), "the row's flyout by the pointer");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    crate::ui_script::clear_tooltip();
+    assert_eq!(wait(cx), tip, "again after the click");
+    cx.update(|cx| assert!(view.read(cx).selected_mate.is_some(), "the click selected the mate"));
+}
+
 /// qa FEEL-GEAR-DIALOG-MATES-LOOK (live wf25 step 28): a relation dialog's mates show as a shown mate's: their parts lit
 /// and their connector triads; nothing once the field is emptied.
 #[gpui::test]

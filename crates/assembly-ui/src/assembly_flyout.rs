@@ -109,4 +109,6 @@ pub fn with_mate_flyout(row: Stateful<Div>, head: String, rows: Vec<FlyRow>, not
             cx.new(|_| MateFlyout { head, rows, anchor, note }).into()
         })
         .tooltip_show_delay(SHOW_DELAY)
+        // A clicked row shows its tooltip again by the still pointer (live asm418-two-rows-menu s9: "Part 2 <1>").
+        .tooltip_after_press()
 }
