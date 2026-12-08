@@ -20,7 +20,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   b1040b done 4/7: cd458-rect-corner-origin, -line-end-onto-end, dd458 x2 match; cd458-fillet-arc-end-drag s37 point x
   live 25.0892 / ours 20.0595; asm453-hud-commit-then-drag s13 transform[0] live 0.4486 / ours 1.0 (not turned);
   asm453-revolute-drag-after-ok s13 live 0.4486 / ours 0.4399 (the 0.55 deg). States vibex8 ~/tmp/skasm/uip-b1040b/.
-  Still queued on vibex8: ue470 (in bu0ekpdwi after b1200), sf468b.
+  Still queued on vibex8: ue470 (in bu0ekpdwi after b1200), sf468b. Core's watchdog fix 1c888ffc queued (180 s +
+  waits + 2 s/step): once it lands, re-replay ue470 from main's takes WITHOUT the 400 ms wait cap (lead 12-08).
 - 12-08 14:00 RESUME HERE (newest; replaces the 13:10 block).
   LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES (qa VERIFIED); 00761a3ac5.
   QUEUED bbbc4849 from skasm-b454 (folds 135c5c5f/0c665272), 4 commits: own-face pick, Offset reads face, plane
