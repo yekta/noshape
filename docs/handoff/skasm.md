@@ -7,32 +7,26 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 12:35 RESUME HERE (newest; replaces the 10:45 block).
-  LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES; 00761a3ac5 scorer test (qa told 11:55).
-  QUEUED 0c665272 (= ee6c8f58bd from skasm-b454; Mac psui 1052 ok, scene 395 ok, model sketch 56 ok): own-face pick,
-  Offset on it reads as the face, plane edge-on no measure, spline handle degenerate, fillet arrow grab, paste edge rule.
-  qa told the subject 12:25 (SKETCH-MIRROR-ABOUT-POINT, OFFSET-FACE-PICK rows, sp466, fl458). If it fails: fix forward.
-  dr463 balloon: body = a.refs slot 0's body (build.rs balloon_text ~1745); "----" = that body in no BOM row: check which
-  body the pin's top-edge pick stores (instance id vs BOM row bodies) with a drawing test.
-  RUNNING (vibex8, slot behind bool's gate since 11:03): b1040 replay (b1040.log) -> b1200 (of468 x6, ta466, cp465;
-  b1200.log) -> ue470 (6 B470 takes from /home/ngyekta/tmp/skasm/ue470 on vibex8, local copy /root/skasm-scratch/ue470;
-  ue470.log). If dead, rerun with uipr3.sh (run_in_background, timeout 7200000).
-  WAITERS (local bg tasks, die at compaction?): b1040 rb.sh run; chain "until UIPRDONE in b1040.log -> b1200 -> ue470".
-  After compaction: if b1040.log still shows "slot: waiting" check `ssh vibex8 pgrep -af skasm-b454`; if the remote is
-  gone or b1200.log/ue470.log never start, re-arm the chain (names in b1040-names.txt / b1200-names.txt; ue470 names:
+- 12-08 13:10 RESUME HERE (newest; replaces the 12:35 block).
+  LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES (qa VERIFIED LINE-RCLICK and ARC s18); 00761a3ac5.
+  QUEUED 135c5c5f from skasm-b454 (folds 0c665272), 2 commits: own-face pick / Offset reads face / plane edge-on no
+  measure / spline handle degenerate / fillet arrow grab / paste edge rule; + Mirror mirrors a circle centred on its
+  line (mirror-about-point-refused s14), slot on a clockwise arc stores its sides clockwise (ARC-CENTRE-ORIGIN s38),
+  tests: dr463 pin callout item (drawing-ui, passes), ta466 held drag with real events (psui GPU, passes). Mac: sketch
+  232+52, scene 395, model sketch 56/slot 2, psui slot/mirror, drawing-ui callout ok. qa told 13:08. Fails: fix forward.
+  dr463 "----" and ta466 tangent arc do NOT reproduce in GPUI tests: only in the Linux app replay (old b0908 build);
+  both re-run in b1200 (names appended: dr463-balloon-second-pick, sl468-arc-center-2). If still there: probe the app.
+  RUNNING vibex8: b1040 run.py (pid 3552738, 11/17 done 12:58: tx466 fonts/row11, hover-over-a s54 as before;
+  sl468-arc-3pt now matches). Its local rb.sh died; waiter bd2ljnw91 waits for the pid, runs --compare-only into
+  b1040.log and writes UIPRDONE -> chain b3hmypnoa runs b1200 then ue470 (6 B470 takes). If the waiters died: same by
+  hand (uipr3.sh, run_in_background, timeout 7200000; names in /root/tmp/skasm/b1200-names.txt; ue470 names:
   reorder-sketch2-above-extrude1, depth-8, depth-25, depth-flip, point-on-front, reorder-hole1-above-sketch2).
-  B470 (live 12-08, queued c155f265, behaviours.md "Upstream edits (batch 470)"): Sketch 2 dragged above Extrude 1:
-  "Sketch 2 did not regenerate properly: Select a sketch plane. 1 missing selection", title error, plane field NOT red;
-  Extrude 1 depth 8/25/flip: Sketch 2 follows the top face; point on Front changes nothing; hidden under-defined sketch
-  tooltip "Sketch 2 (Hidden) is not fully defined"; Hole above Sketch 2 fails. A second batch follows (Split etc.).
-  OPEN: ta466-line-dragback s25 (ours tangent arc on the click after a held drag from the chain end; scene + psui tests
-  draw a line, so it's the real viewport's event order: probe the app). cp465 s60: live pastes 34 mm short of our edge
-  rule, not on the straight path (capture asked REQUESTS 11:10). sf468-label-dblclick s43 / -fillet-then-dims s44 (live
-  adds no dimension on the bottom line, unexplained). dr463 balloon "----" (body not in a BOM row, build.rs callout_text).
-  dr454 hole-table auto-close and hover-over-a s54: captures asked. B466 left: sp466 tip derivatives, tx466 font/menu row
-  11, el466, sl468-arc-3pt s38. ASM-453: revolute drag 0.55 deg (over the 0.2 band).
-  Scripts /root/skasm-scratch/bin: uipr3.sh (rb.sh bash -c "$(cat uipr3.sh)" _ <out> <scenarios dir> <names>). Never the
-  full psui lib on vibex8 (GPU-lock hangs): Mac. touch -c changed files. Read narrow.
+  B470 rows: live s259 dialog keeps the plane pick ("Face of Extrude 1", field ok, title error); tooltip "(Hidden) is
+  not fully defined" already ours (mod.rs ~7121); Hole above Sketch 2 fails; depth 8/25/flip follow the face.
+  OPEN: cp465 s60 (capture asked), sf468 s43/s44, dr454 hole-table + hover-over-a s54 (captures asked), sp466 tip
+  derivatives, tx466 font/menu row 11, el466, ASM-453 revolute 0.55 deg.
+  Mac tests: skasm-mac worktree, copy changed files, NOSHAPE_RB_HOST=ymini2 rb.sh; grep only test lines (kernel warnings
+  flood head). Scripts /root/skasm-scratch/bin (uipr3.sh), /root/tmp/skasm/mac-*.sh. Read narrow.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
