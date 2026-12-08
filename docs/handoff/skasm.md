@@ -17,7 +17,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   b1200 (fresh-ish build): of468-offset-face/-typed/-drag s14 live shows measure Area 1200 mm2 for the picked face, ours
   null; of468-preselect-face-offset s16 selection live 0 / ours 1; ta466 still arc and dr463 still "----" (both pass in
   GPUI tests: suspect the runner's event batching like the dblclick; probe the app next); cp465 s60 as before.
-  Still queued on vibex8: ue470 (in bu0ekpdwi after b1200), b1040b (buu4y6bcg), sf468b.
+  b1040b done 4/7: cd458-rect-corner-origin, -line-end-onto-end, dd458 x2 match; cd458-fillet-arc-end-drag s37 point x
+  live 25.0892 / ours 20.0595; asm453-hud-commit-then-drag s13 transform[0] live 0.4486 / ours 1.0 (not turned);
+  asm453-revolute-drag-after-ok s13 live 0.4486 / ours 0.4399 (the 0.55 deg). States vibex8 ~/tmp/skasm/uip-b1040b/.
+  Still queued on vibex8: ue470 (in bu0ekpdwi after b1200), sf468b.
 - 12-08 14:00 RESUME HERE (newest; replaces the 13:10 block).
   LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES (qa VERIFIED); 00761a3ac5.
   QUEUED bbbc4849 from skasm-b454 (folds 135c5c5f/0c665272), 4 commits: own-face pick, Offset reads face, plane
