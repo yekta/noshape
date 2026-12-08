@@ -1,13 +1,28 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-08 15:21 UTC. Read docs/DECISIONS.md
+Updated 2026-12-08 17:45 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 16:57 RESUME HERE (newest; then the 15:21 block).
+- 12-08 17:45 RESUME HERE (newest; then the 16:57 block).
+  QUEUED e59a692a (asm drag keeps the mate dialog's field focus, Mac assembly-ui 280 ok) and 1a514020 from skasm-b454:
+  aef9782b centre point arc centred on the Origin: end plumb/level with it is VERTICAL/HORIZONTAL (qa SKT-CPARC-END-
+  VERTICAL; old test a_centre_point_arc_end_takes_no_point corrected to cparc-end-1121's VERTICAL; scene 398 ok);
+  6cfaf76f other_sketch_point_at skips hidden sketches (ue470 s81 replay now picks the Origin; its GPUI test passes
+  with and without the fix: guards only). Fails: fix forward from skasm-b454.
+  UNCOMMITTED in skasm-b454: (1) scene pick.rs snap_or_edge_point: an edge-on circle (face_on false) keeps the click
+  (dr463 cause: DBG showed the anchor pushed a radius, 5 mm, off the pin to (-2.8, 29.1)); feel.rs test hovers first
+  (passes with and without the fix). Verify by replaying dr463-balloon-second-pick, then land. (2) run.py drag_end
+  (ta466): 159 takes (/root/tmp/skasm/ta466-affected.txt) replaying on vibex8 in 3 tickets (log ta466-3.log, out
+  ~/tmp/skasm/uip-ta466p{0,1,2}); rerun failures with /root/tmp/skasm/run_old.py to compare, then land.
+  NEXT (qa ffca3a8dde, green f1c68b69): of468-offset-face/-drag/-typed s13 picked face shows no Measure Area 1200 mm2;
+  preselect-face-offset s15: o must clear the preselected face; sp466-handle-shorten s34 message; cp465-paste-
+  constraints s60 x -199.59 vs live -165.99. Also: live retook 8 ue470 takes (2e0e1dc0): re-replay ue470 from main.
+  Mac script note: BSD sed needs `sed -i ''`; Mac scratch only inside the worktree (~/noshape-host).
+- 12-08 16:57 RESUME HERE (older).
   QUEUED ab49ba12 (skasm-b454: 75fee672 runner dblclick, 51eae221 offset readout/region, a006f8b0 asm drag with a mate
   dialog open: viewport `click_at` pub, capture when mate open + hover on part, a non-drag press = viewport click, no
   Move edit inside the dialog so Esc rolls back). Replay hud453 confirms: pin turns, Esc restores (s19).
