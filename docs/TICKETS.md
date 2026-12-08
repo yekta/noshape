@@ -93,7 +93,7 @@ are TAKES-459-FILLET-REMEMBERED: live's retake cb62f2e3ce is not in this green y
   union/apart takes match).
 - [ ] P2 **DEPTH-0157-CORE (core)**: ms463-extrude-remove-scope s33 and -scope-part-gone s18 merge scope item live "Part 1" / ours "Part 2";
   ut460-face s28 and ut460-part s31 field 0 state live "ok" / ours "error"; ut460-vertex s33 fields[10] items live 1 / ours 2.
-- [ ] P2 **DEPTH-0157-SKETCH-DRAWING (skasm)**: cd463-fillet-arc-end-probe s41 point x live 25.09 / ours 20.06 (as cd458); cd463-fillet-arc-end-select-drag
+- [ ] P2 **DEPTH-0157-SKETCH-DRAWING (skasm)** STILL FAILS 12-08 09:0x on green 94cf228f (uipv-sk468-1208, skasm f9e12dd806 + 0cbaa373b1/a2c941ce37/27707da07d): cp465-paste-constraints s60 point x live -165.99 / ours -225.54 (was -156.97; 60/69 states); cp465-paste-other-sketch s51 plane live "Front plane" / ours "Top plane"; dr463-balloon-second-pick s20 balloon text live "1" / ours "----" (20/29). sk28-split-point-drag and sk36-split-rect-bottom-then-drag match.: cd463-fillet-arc-end-probe s41 point x live 25.09 / ours 20.06 (as cd458); cd463-fillet-arc-end-select-drag
   s32 selection live 0 / ours 1; cp465-paste-constraints s60 point x live -165.99 / ours -156.97; cp465-paste-other-sketch s51 sketch plane live
   "Front plane" / ours "Top plane"; dr463-balloon-second-pick s20 balloon text live "1" / ours "----" (as DRW454-BALLOON).
 
@@ -116,7 +116,7 @@ Take, first differing step, live / ours.
   committed, reopened at 5 mm); live now opens at Radius 5 mm, the rest unchanged (box while held, nothing added).
 - [ ] P2 **DEPTH-2021-PSUI (psui)**: sec456-arrow-head-then-base s13 plane live "Section plane 1 (Bottom)" / ours "(Top)", sec456-arrow-base-click s9
   live "(Top)" / ours "(Bottom)" (the base click flips ours); gd457-extrude-drag s11 focus live "field" / ours "none" after the drag.
-- [ ] P2 **DEPTH-2021-SKETCH-DRAWING (skasm)**: te455-extend-drag s30 selection live 0 / ours 1; dm455-pt-line-below s38 focus live "none" / ours
+- [ ] P2 **DEPTH-2021-SKETCH-DRAWING (skasm)** dr454 STILL FAILS 12-08 09:0x on green 94cf228f (uipv-sk468-1208, skasm f9e12dd806 + 0cbaa373b1/a2c941ce37/27707da07d): dr454-hole-table s6 and dr454-hole-table-types s8: live has no panel open, ours the Hole table panel ("Hole table", Show location data, Views Top, Origin ...).: te455-extend-drag s30 selection live 0 / ours 1; dm455-pt-line-below s38 focus live "none" / ours
   "other"; dr454-hole-table s6 live has no panel open, ours the Hole table panel; dr454-hole-table-types s6 drawing selection 1/0.
 
 ## qa 12-07 19:5x: depth run-1832 (qa-depq, 27 takes on green e38ced1ad: requeued fixes + dr454; suites/uipdepq-1204/run-1832): 25/27 scenarios, 814/842 states
@@ -124,7 +124,7 @@ Take, first differing step, live / ours.
 The 7 move-step takes, hole452-extrude-enter-depth, tt444-short-hover-away3s/-6s (live's a482c87606 retake) and the 10 rem391 takes (er387/er391/msr391,
 TAKES-391-STALE-REMEMBERED) all match.
 
-- [ ] P2 **DRW454-BALLOON (skasm)**: dr454-balloon-after-bom s11 and dr454-balloon-no-bom s2: dialog text length live 1 / ours 19 (ours shows a
+- [x] P2 **DRW454-BALLOON (skasm)** VERIFIED 12-08 09:0x on green 94cf228f: dr454-balloon-after-bom, -no-bom match (uipv-sk468-1208, skasm f9e12dd806 + 0cbaa373b1/a2c941ce37/27707da07d).: dr454-balloon-after-bom s11 and dr454-balloon-no-bom s2: dialog text length live 1 / ours 19 (ours shows a
   full dialog where live's balloon tool shows one line). The 4 dr454 hole callouts and dr454-bom-table-place match.
 
 ## qa 12-07 17:59: depth run-1429 (qa-depq, 75 takes on green 5eb37e694 + 3 on ae1fe88b7: batches 442-455; suites/uipdepq-1204/run-1429): 43/78 scenarios, 1906/2159 states
