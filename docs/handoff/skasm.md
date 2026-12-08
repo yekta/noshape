@@ -7,41 +7,40 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 06:58 RESUME HERE (newest; replaces the 05:15 block).
-  LANDED: 0cbaa373b1, a2c941ce37, 27707da07d, f9e12dd806 (P0 stack), bb29959d35 (used line span rule, us201/us172;
-  8e2ccca8). Lead + qa told. QUEUED 0c3463e3 (skasm-si): 3 point arc started on a point ends level with it (B466
-  ar466-3pt-inference); old arcs_take_no_alignment test updated (free start: none). Tell qa when it lands.
-  Mac snaps rerun at main: PASSES (lead told).
-  IN skasm-b454 (branch agent/skasm-probe at origin/main), UNCOMMITTED, UNTESTED: DEPTH-0625-LINE-RCLICK-PLANES (hd468):
-  psui sketch.rs menu drops "Hide <own plane>" while a tool is active; test a_plane_behind_the_sketch_gets_its_menu
-  extended (set_tool Dimension). Next: run psui --lib a_plane_behind_the_sketch (Mac slot free after compaction:
-  NOSHAPE_RB_HOST=ymini2 from skasm-mac, or vibex8), commit, land.sh from skasm-b454.
-  REPLAYS: B466 rest (27 takes, names /root/tmp/skasm/sc466-rest.txt) out vibex8 ~/tmp/skasm/uip-b466b (waits for the
-  vibex8 slot; first 5 in uip-b466: ar466-3pt-inference fixed above, el466-axis-drag s29 major live 23.26 / ours 22.19:
-  live scales x1.546 on a drag of the major end (35,15)->(38.1,21.1), ours x1.475 (= ellipse through the drop); compare
-  with the other el466 takes before changing). of468 face picks (6 takes, /root/tmp/skasm/of468-names.txt) out vibex9
-  ~/tmp/skasm/uip-of468 (task bteag7zvn). If a local wrapper dies, the remote runner can orphan without its Xvfb:
-  check ps for run.py, stop it by its exact pid.
-  qa DEPTH-0625 rows: OFFSET-FACE-PICK (P1, of468: Offset/Use open, a click on the block's top face in a sketch on it
-  selects nothing in ours; psui sketch.rs ~2009 "Offset on a model face" needs hover = Face: suspect the imprinted
-  region or sketch hover takes the click; reproduce with the of468 replay); SKETCH-FILLET-DIMS (P1, sf468: a double
-  click at the fillet arc's top end selects nothing in live = the R label, as cd463; Dimension clicks (15,0),(15,-8)
-  after a fillet: live no field opens); ARC-CENTRE-ORIGIN (P2, sl468-arc-center-2 s18: click on the Origin gives
-  COINCIDENT first in live, ours HORIZONTAL); LINE-RCLICK-PLANES (above). qa DEPTH-0252 = B466 takes; DEPTH-0157 rows:
-  cp465/dr463 should be fixed by a2c941ce37/dbae77bd86 (rerun replay of the 5 takes from skasm-si), cd463 = R label.
-  After the B466 replay: delete vibex8 ~/agents/skasm-b454 only if no run uses it (lead asked).
-  NEXT (lead 23:2x ranking): B466 sketch tools in depth (bb51e13a, 32 takes; start once it is on main): spline tip
-  handles = end + derivative/6 (drag sets direction+length, level drop adds HORIZONTAL); Delete on a through point
-  keeps the spline; ellipse drags scale uniformly; conic done on the apex click (rho 0.5); Line never makes a tangent
-  arc; 3pt arc third point snaps to nothing; typed digits = polygon sides; q per tool for current + next entities;
-  Text: no live preview, Edit text on right-click. Then B455/B458 leftovers, ASM-453.
-  Hosts: Mac (ymini2) unreachable since ~22:25: crate tests on vibex8 (NOSHAPE_RB_HOST=vibex8 rb.sh), replays via slot.
-  Scripts: /root/tmp/skasm/x8-*.sh (filter with grep -av noshape-kernel, else kernel warnings fill head).
-  PARKED: fl458-arrow-drag-in/-mid (live s = ours + 0.345 mm along the bisector); cd458-fillet-arc-end-drag (R label
-  position unknown); ASM-453 revolute row (63.34 vs 63.9 deg) and hud-commit-then-drag s13 (drag rotation 0.449 vs 1.0).
-  Parked older: pg164, om204-mirror-across, conic/ellipse offsets, us201.
+- 12-08 08:58 RESUME HERE (newest; replaces the 06:58 block).
+  QUEUED 98115089 (from worktree skasm-mac, branch agent/skasm-arc-menu, commit b28c32f91f): a centre point arc's end
+  on the Origin is COINCIDENT (sl468-arc-center-2 s18; DEPTH-0625-ARC-CENTRE-ORIGIN); with Dimension on, the sketch's
+  own plane has no "Hide <plane>" row (hd468-line-rclick; DEPTH-0625-LINE-RCLICK-PLANES; the Line tool keeps it,
+  hover_matrix the_sketchs_own_plane_right_clicked_gives_its_menu). Mac: psui lib 1040 ok + those 2 ok, scene lib 391 ok.
+  0c3463e3 (3pt arc level end, B466) was checking at 07:15: the lead reports. Tell qa when both land.
+  IN skasm-b454 (branch agent/skasm-probe; HEAD = the queued commit's pre-rebase copy), UNCOMMITTED:
+  DEPTH-0625-OFFSET-FACE-PICK fix. Live picks the face of a sketch on it as the Sketch's FACE (its imprinted piece,
+  Area 1200); ours left imprinted pieces out of picking while editing (scene builder.rs bd7aba691e). Now: builder.rs
+  picks them (pick-only mesh, not filled); sketch.rs imprinted_face() maps a picked/selected imprinted piece to the
+  sketchPlane face for Use (used_source, use_preselection) and the Offset click. New test
+  a_click_inside_the_own_face_selects_it_and_use_takes_its_edges. Tests running on vibex8 (log
+  /root/tmp/skasm/ownface.log, script /root/tmp/skasm/x8-ownface.sh: psui own_face/use_inside + scene lib). Next:
+  if green, commit (after rebasing skasm-b454 on main: its HEAD commit is already queued from skasm-mac, drop it),
+  replay of468 x6 (uipr3.sh, names /root/tmp/skasm/of468-names.txt), full psui lib on the Mac (skasm-mac,
+  NOSHAPE_RB_HOST=ymini2, script /root/tmp/skasm/mac-psui-res.sh), land. of468-preselect-face-offset (select, then o)
+  may need Offset's preselection to take imprinted_selection_face too.
+  qa DEPTH-0625 rows: ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES queued (above); OFFSET-FACE-PICK in progress (above);
+  SKETCH-FILLET-DIMS open: ours keeps 1 selected after a double-click at (25,20) / (28.63,18.6) next to the fillet's
+  R5 label (live: 0, nothing picked there: the label blocks picks, sf468-second-radius-3); suspect our first click
+  takes the R label or the arc and the second (click_count 2) doesn't toggle (sketch.rs ~1725 label press, ~1904).
+  sf468-fillet-then-dims s44 (live added no bottom-line dimension) looks like a live miss: retake requested.
+  REPLAY all0745 (vibex8 ~/tmp/skasm/uip-all0745, 24 takes): 7/24. hd468-line-rclick match; sl468 next diff s38
+  (slot geometry[1] points); B466 diffs left: sp466 spline tip derivatives (point-add/delete/delete-4: tip handles =
+  end + derivative/6, the B466 NEXT item), sp466-handle-shorten message ("Some of the geometry intersects itself or is
+  degenerate." vs ours "Sketch could not be solved."), ta466-line-dragback s17 (live back to Line, ours Tangent arc),
+  tx466-font-width (live default font Roboto, ours Open Sans), tx466-rightclick-edit (menu row 11), el466 major-end
+  drags (live fits a^2 = x^2 + ~6 y^2, rim/minor = ellipse through the drop; capture requested).
+  LIVE REQUESTS filed 07:22 (REQUESTS.md "skasm 12-08 07:22"): cparc end on the Origin off the circle, ellipse
+  major-end drags, sf468-fillet-then-dims retake.
+  Hung replay note: an orphaned run.py (ppid 1, defunct noshape child) hangs forever: kill by its exact pid.
+  NEXT after the rows: B466 diffs above, then B455/B458 leftovers, ASM-453.
   Scripts /root/skasm-scratch/bin: uipr3.sh replay (rb.sh bash -c "$(cat uipr3.sh)" _ <out> <scenarios dir> <names>),
-  touch -c the diff files first (rb.sh keeps mtimes). sc455 = B455/B458 takes (/home/ngyekta/tmp/skasm/sc455).
+  give rb.sh runs run_in_background with timeout 7200000 (the 30 min default kills slot waits). touch -c changed files.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
