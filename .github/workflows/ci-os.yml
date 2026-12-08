@@ -178,7 +178,7 @@ jobs:
         run: |
           dir="$HOME/Library/Logs/DiagnosticReports"
           # Only this checkout's binaries (a report holds the process's path), not the runner's own daemons.
-          reports=$(find "$dir" -maxdepth 1 -name '*.ips' -newer "$GITHUB_WORKSPACE/Cargo.toml" -print0 2>/dev/null | xargs -0 grep -lF "$GITHUB_WORKSPACE" 2>/dev/null | xargs ls -t 2>/dev/null | head -5)
+          reports=$(find "$dir" -maxdepth 1 -name '*.ips' -newer "$GITHUB_WORKSPACE/Cargo.toml" -print0 2>/dev/null | xargs -0 grep -lF "$GITHUB_WORKSPACE" 2>/dev/null | xargs ls -t 2>/dev/null | head -5) || true
           if [ -z "$reports" ]; then
             echo "No crash reports from this checkout's binaries in $dir."
             exit 0
