@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 ~03:40): worktree psui, branch psui-wip (WIP 1d77c4461f+fl464) on cb2281bd
+## RESUME HERE (12-08 03:13): worktree psui, branch psui-wip (WIP 1d77c4461f+fl464) on cb2281bd
 
 - QUEUED: a3b49faf (data-loss P0, kill-mid-write stress test), cb2281bd (ut460-face requeued: 65962a83 failed on
   features_c::failed_extrude_reads_onshape_text, now expects no red region for Up to; model all 786 ok). Lead reports
