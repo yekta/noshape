@@ -220,3 +220,12 @@ _st = lambda tab: {"drawing": {"tab": tab}, "dialog": {"fields": [{"label": "Fil
 _l = {"steps": [{"step": 1, "do": {"do": "wait"}, "state": _st("Part 1 Drawing 1 (2)")}]}
 assert run.compare(_l, {"steps": [{"step": 1, "state": _st("Part 1 Drawing 1")}]})[2] is None
 assert run.compare(_l, {"steps": [{"step": 1, "state": _st("Part 1 Drawing 2")}]})[2] is not None
+
+# Assembly instances match by name, whatever order live's recorder lists them in (asm-import-step-fastened-top-to-
+# spline-face-ok: Part 2, 3, 1 at the start, then Blend block, 3, 2, 1); two of one name keep their order between them.
+_i = lambda name, x: {"name": name, "fixed": False, "transform": [1, 0, 0, x, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]}
+_l = {"steps": [{"step": 1, "do": {"do": "wait"}, "state": {"assembly": {"instances": [_i("Blend block <1>", 50.0), _i("Part 3 <1>", 0), _i("Part 1 <1>", 0), _i("Part 1 <2>", 10.0), _i("Part 1 <2>", 20.0)]}}}]}
+_o = lambda blend, dup: {"steps": [{"step": 1, "state": {"assembly": {"instances": [_i("Part 1 <1>", 0), _i("Part 1 <2>", dup[0]), _i("Part 3 <1>", 0), _i("Part 1 <2>", dup[1]), _i("Blend block <1>", blend)]}}}]}
+assert run.compare(_l, _o(50.0, (10.0, 20.0)))[2] is None, run.compare(_l, _o(50.0, (10.0, 20.0)))[2]
+assert run.compare(_l, _o(60.0, (10.0, 20.0)))[2] is not None
+assert run.compare(_l, _o(50.0, (20.0, 10.0)))[2] is not None
