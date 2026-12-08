@@ -1,0 +1,125 @@
+{
+ "name": "mf492-escape",
+ "about": "block: the top face, Distance 7, then Escape: no feature, part unchanged (12000 mm^3).. Live: Escape after Distance 7 adds no feature: Part 1 unchanged (12000 mm\u00b3), no error rows",
+ "area": "features",
+ "source": "live batch 492 (thin row: Move face)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Move face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "7"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b88/topo.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b67/fep.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b84/ferr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
+   "do": "shot",
+   "name": "after-esc"
+  }
+ ]
+}

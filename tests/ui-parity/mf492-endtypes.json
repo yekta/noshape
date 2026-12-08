@@ -1,0 +1,101 @@
+{
+ "name": "mf492-endtypes",
+ "about": "block: the top face, then the End type dropdown opened: its rows (Blind, Up to entity, ...). Escape twice.. Live: End type lists two rows: Blind (active) and Up to entity",
+ "area": "features",
+ "source": "live batch 492 (thin row: Move face)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Move face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Blind"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b91/ddlist.js"
+  },
+  {
+   "do": "shot",
+   "name": "endtypes"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

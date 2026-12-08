@@ -1,0 +1,132 @@
+{
+ "name": "mf492-delete-key",
+ "about": "block: Move face 1 (top, 5 mm) made, then the row selected and Delete: the part back to 12000 mm^3, no dialog.. Live: Move face 1 made (18000 mm\u00b3); the row selected and Delete removes it with no dialog: Part 1 back to 12000 mm\u00b3",
+ "area": "features",
+ "source": "live batch 492 (thin row: Move face)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Move face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b88/topo.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b67/fep.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b84/ferr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
+   "do": "shot",
+   "name": "made"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Move face 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Delete"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b88/topo.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b67/fep.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b84/ferr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  }
+ ]
+}

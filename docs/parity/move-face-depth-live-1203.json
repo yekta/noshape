@@ -1,5 +1,5 @@
 {
- "source": "live Onshape 12-03 16:51-17:02 UTC, depth batch 132 (standing approval), starts block (40 x 30 x 10), boss-block (block centred on the origin with an R4 boss at (10, 0) z 10..20), two-blocks, overlap and pin-block-holes, lanes 2 and 4; volumes from the topology read",
+ "source": "live Onshape 12-03 16:51-17:02 UTC, depth batch 132 (standing approval), starts block (40 x 30 x 10), boss-block (block centred on the origin with an R4 boss at (10, 0) z 10..20), two-blocks, overlap and pin-block-holes, lanes 2 and 4; volumes from the topology read; depth batch 492 live 2026-12-08 23:17-23:36 UTC (mf492-*: block top/right faces Offset, flip, past the bottom, two faces, pick twice, preselect, Escape, re-edit, End type and move type rows, Translate along a vertical edge, Rotate ±10 deg; maker-plate fillet face and right face with Reapply fillet on/off; the Delete key)",
  "takes": {
   "mf132-peek1": "Move face as it opens on block: Offset, End type Blind, Distance 5 mm, Reapply fillet ticked (the remembered-settings peek).",
   "mf132-boss-offset": "boss-block: the boss's cylindrical face, Offset 2, ✓: OK, the boss becomes R6: Part 1 13130.9734 mm^3, 8 faces.",
@@ -12,6 +12,23 @@
   "mf132-rotate-100": "block: the right face, Rotate about the top right edge, Rotation angle 100 deg: no field error; ✓ commits with an error, DIRECT_EDIT_MOVE_FACE_FAILED, 'Move face 1 did not regenerate properly: Could not transform selected faces as requested.'",
   "mf132-two-parts": "overlap: Part 1's top face and Part 2's top face, Offset 2: OK, both parts move their own face: Part 1 14400 mm^3 (z 0..12), Part 2 3400 mm^3 (z 0..17); still two parts.",
   "mf132-hole-wall": "pin-block-holes: the first hole's wall, Offset 1: OK, that hole shrinks to diameter 8 (offset along the face normal, into the hole): Part 1 59853.0977 mm^3 (64000 - 2 pi 25 20 - pi 16 20), 9 faces.",
-  "mf132-peek2": "Move face after the batch opens the same as mf132-peek1 (Offset, Blind, 5 mm, Reapply fillet ticked): Move face remembers nothing."
+  "mf132-peek2": "Move face after the batch opens the same as mf132-peek1 (Offset, Blind, 5 mm, Reapply fillet ticked): Move face remembers nothing.",
+  "mf492-top-default": "the dialog reads Faces to move 'Face of Extrude 1', Offset, End type Blind, Distance, Reapply fillet; ✓ at the defaults: OK, the top moves up 5 mm: Part 1 40 x 30 x 15, 6 faces, 18000 mm³; row tooltip just 'Move face 1'",
+  "mf492-top-flip": "Distance 3 with Opposite direction moves the top down: OK, Part 1 z 0..7, 6 faces, 8400 mm³",
+  "mf492-top-flip-through": "Distance 12 flipped (past the bottom) turns the dialog title red before ✓ (no field error); ✓ commits Move face 1 with ERROR DIRECT_EDIT_OFFSET_FACE_FAILED, row tooltip 'Move face 1 did not regenerate properly: Could not offset selected faces as requested.'; Part 1 unchanged (12000 mm³)",
+  "mf492-two-faces": "two chips 'Face of Extrude 1'; Distance 2, ✓: OK, both faces offset: Part 1 42 x 30 x 12, 6 faces, 15120 mm³",
+  "mf492-pick-twice": "the second click on the same face takes it out: Faces to move empty with the field in error and the title red; Escape leaves Part 1 unchanged (12000 mm³) with no feature",
+  "mf492-presel": "the preselected top face fills Faces to move ('Face of Extrude 1'); Distance 4, ✓: OK, Part 1 z 0..14, 16800 mm³",
+  "mf492-escape": "Escape after Distance 7 adds no feature: Part 1 unchanged (12000 mm³), no error rows",
+  "mf492-reedit": "✓ gives 18000 mm³ (z 15); the double-click reopens Move face 1 with the face and Offset/Blind; Distance 2, ✓: Part 1 z 0..12, 14400 mm³",
+  "mf492-endtypes": "End type lists two rows: Blind (active) and Up to entity",
+  "mf492-movetypes": "the move type dropdown lists Offset (active), Translate and Rotate",
+  "mf492-translate-up": "Translate shows Direction (the edge chip 'Edge of Extrude 1'), End type Blind, Distance; with the vertical edge (40,0,5) and Distance 4 the top moves DOWN 4 mm (the edge's own sense): OK, Part 1 z 0..6, 7200 mm³",
+  "mf492-rotate-10": "Rotate shows Axis ('Edge of Extrude 1') and Rotation angle (no End type); 10 deg about the top right edge tilts the right face inward at the bottom: OK, Part 1 bbox x 0..40, 6 faces, 11735.5095 mm³",
+  "mf492-rotate-neg": "-10 deg tilts the right face outward at the bottom: OK, Part 1 bbox x 0..41.7633, 6 faces, 12264.4905 mm³",
+  "mf492-fillet-face": "the front right fillet face gives 'Face of Fillet 1'; Distance 2 (Reapply fillet ticked), ✓: OK, Part 1 12 faces (4 cylinders, 8 planes), bbox x 0..62, y -2..40, 23733.3626 mm³ (was 10 faces, 23450.6193)",
+  "mf492-side-reapply": "the right face, Reapply fillet ticked, Distance 3: OK, the plate is 63 x 40 with its r8 fillets reapplied: 10 faces, 24650.6193 mm³",
+  "mf492-side-noreapply": "the right face, Reapply fillet unticked, Distance 3: OK, Part 1 63 x 40 but 12 faces (the old fillets stay and two planar steps appear), 24170.6193 mm³",
+  "mf492-delete-key": "Move face 1 made (18000 mm³); the row selected and Delete removes it with no dialog: Part 1 back to 12000 mm³"
  }
 }
