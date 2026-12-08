@@ -14425,6 +14425,58 @@ fn block_added_to_a_mirrored_shelled_disc_unifies_on_both_booleans() {
     assert!((got[0].1 - got[1].1).abs() < 1e-3, "volumes, ours then OCCT: {got:?}");
 }
 
+// Seed 1703: a feature pattern of an Up to next cut whose copy pokes out of the pinned part's side. OCCT's glued cut
+// took the copy's whole volume (3132.80 mm³, 14 faces) and its volume check passed. Live through its dialogs (the Remove
+// saved opposite): the cut 3268.7283 mm³ / 8 faces, the pattern 3185.1870 / 13, a mirror about Front 3132.7988 / 13.
+#[test]
+fn a_feature_pattern_of_a_cut_poking_out_of_the_part_cuts_only_the_part() {
+    let face = |ctx: &mut Ctx, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": "faces", "surface": "plane", "near": near, "limit": 1 }))["faces"][0]["id"].as_str().unwrap().to_string();
+    let sketch = |ctx: &mut Ctx, plane: &str| call(ctx, "sketch_create", json!({ "plane": plane }))["sketch"].as_str().unwrap().to_string();
+    let region_of = |ctx: &mut Ctx, sk: &str, area: f64| -> Value {
+        let regions = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().clone();
+        regions.iter().min_by(|a, b| (num(&a["area"]) - area).abs().total_cmp(&(num(&b["area"]) - area).abs())).unwrap()["id"].clone()
+    };
+    let mut got = Vec::new();
+    for (rust, mirror) in [(true, false), (true, true), (false, false), (false, true)] {
+        noshape_kernel::set_rust_boolean(Some(rust));
+        let mut ctx = Ctx::new();
+        let path = scratch(&format!("pattern-cut-poking-out-{rust}-{mirror}.noshape"));
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = sketch(&mut ctx, "plane:right");
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0.0, 0.0], [10.38, 0.0]] }));
+        let r = region_of(&mut ctx, &sk, 338.49);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "(0.1 + 0.2) * 1.32 in" } }));
+        let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+        let far = face(&mut ctx, [10.0584, 0.0, 5.0]);
+        let start = face(&mut ctx, [0.0, 0.0, 5.0]);
+        let sk = sketch(&mut ctx, &far);
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0.0, 0.0], [4.01, 0.0]] }));
+        let r = region_of(&mut ctx, &sk, 50.52);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "operationType": "NEW", "endBound": "UP_TO_SURFACE", "endBoundEntityFace": [start] } }));
+        call(&mut ctx, "feature_add", json!({ "type": "cPlane", "params": { "entities": ["plane:top"], "cplaneType": "OFFSET", "offset": "25.4 / 3 * 0.1 mm", "oppositeDirection": true } }));
+        let sk = sketch(&mut ctx, "Plane 1");
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[5.16, -6.56], [9.88, -3.08]] }));
+        let r = region_of(&mut ctx, &sk, 16.43);
+        let cut = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "operationType": "REMOVE", "endBound": "UP_TO_NEXT", "booleanScope": [part], "oppositeDirection": true } }))["feature"].clone();
+        let cut_alone = call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().iter().map(|p| (num(&p["volume"]), num(&p["faces"]))).max_by(|a, b| a.0.total_cmp(&b.0)).unwrap();
+        assert!((cut_alone.0 - 3268.7283).abs() < 0.05 && cut_alone.1 == 8.0, "rust {rust}: {cut_alone:?}");
+        let instance = [format!("feature:{}", cut.as_str().unwrap())];
+        let x = match mirror {
+            false => call(&mut ctx, "feature_add", json!({ "type": "linearPattern", "params": { "patternType": "FEATURE", "instanceFunction": instance, "directionOne": ["plane:front"], "distance": "(0.1 + 0.2) * 0.46 in", "instanceCount": 2 } })),
+            true => call(&mut ctx, "feature_add", json!({ "type": "mirror", "params": { "patternType": "FEATURE", "instanceFunction": instance, "mirrorPlane": ["plane:front"] } })),
+        };
+        assert_eq!(x["feature_status"]["status"], "Ok", "rust {rust}: {}", x["feature_status"]);
+        let parts = call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().clone();
+        let p = parts.iter().max_by(|a, b| num(&a["volume"]).total_cmp(&num(&b["volume"]))).unwrap();
+        got.push((mirror, num(&p["volume"]), num(&p["faces"])));
+    }
+    noshape_kernel::set_rust_boolean(None);
+    for &(mirror, v, f) in &got {
+        let want = if mirror { 3132.7988 } else { 3185.1870 };
+        assert!((v - want).abs() < 0.05, "volumes, ours then OCCT: {got:?}");
+        assert_eq!(f, 13.0, "faces, ours then OCCT: {got:?}");
+    }
+}
 
 /// A circular Face pattern however an agent names it: the faces in `entities` with `patternType` FACE fill the Faces
 /// box, and `faces` alone picks the Face type, as picking them in the dialog does (user, 0.4.91: "Select faces to
