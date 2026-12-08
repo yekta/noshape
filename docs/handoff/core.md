@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-08 22:45 UTC). P0s (1)(3)(4)(5)(9) DONE: QUEUED a6174d40 (core-p0 3f6df835fe; ops e2e x5 + TICKETS
+RESUME HERE (12-08 21:54 UTC). P0s (1)(3)(4)(5)(9) DONE: QUEUED a6174d40 (core-p0 3f6df835fe; ops e2e x5 + TICKETS
  section "lead 12-08 20:59"; full ops binary green): Remove-misses `hint` {param params.oppositeDirection} (bool's
  3e95eb8c37 `warning` will reuse `hint`, lead), Face pattern from entities/faces (pattern_kind), feature_edit resolves a
  shared name by its params (edit_target; duplicate_feature_names test updated), Revolve auto-Add = live std (no change),
