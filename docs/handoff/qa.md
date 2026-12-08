@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-07 07:4x)
+# QA handoff (agent qa; current state only, updated 2026-12-08 00:1x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,40 +7,22 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-07 16:4x)
-**STATE 12-07 16:4x** (pinned account; scratch log /root/qa-scratch/state.md). Waiter: `bash /root/qa-scratch/bin/wait4.sh`
-(run_in_background, timeout 7200000; re-arm after EVERY fire or session restart). Diff lines: 1 SPD30REL, 2 cut-auto "compat", 3 "qa cut"
-in qa-alerts, 4-7 units qa-depq / qa-v-ax227 / qa-cut-p0 / qa-v-ce438 (ce438 done), 8 suites/loop.log, 9 UIPDEPQ-RUN count (score the
-run), 10 NETSTORE lines (a compat check ended: compat/<sha>.txt, grep ": DIFF"). Swap finished units out of wait4.sh (.new + mv).
+## RESUME HERE (12-08 00:14)
 
-CUT (top priority): the lead ruled NO-GO on 5eb37e69 (16:4x): compat vs 0.4.89 turned user docs hat15/hat15b "SSD pad 45° feet (±X)"
-Ok -> Warning '1 missing selection' (+8 ticket docs); cause psui's B438 work evaluating a hidden param (endBoundEntityFace with
-endBound BLIND). psui has it as a P0. Unit qa-cut-p0 (bin/cut-p0.sh) waits for the first green with a psui commit since 16:40 whose
-subject has "hidden"/"endBound", then compat-check 0.4.89 with corpus (pauses qa-compat-loop if it holds the host, restarts it after)
-and cut-verdict -> GO/HOLD in qa-alerts; send the lead that verdict. Not green by 20:00: it posts "no cut today" (next 05:00 timers).
-If psui's subject has neither word, re-point it to the sha the lead names.
-
-Compat: baseline v0.4.89 since 09:40 (rel-baseline.sh; qa-compat-loop = compat-loop3.sh 0.4.89, log compat/loop3-0489.out).
-159057f3: only improvements; 5eb37e69: the NO-GO above. manualblend corpus copy re-saved 09:50 (old in ~/qa/corpus-old-1207):
-MANUALBLEND-BOUNDARY1 verified (a971234e52). core's core-mb fit-spline change will move free-form intersections ~0.05 mm: small
-compat diffs expected. core 92b01d6e (guided Loft) queued: expect c2-surf-workshop-pipe DIFF (core says 11/33 match).
-
-Depth loop qa-depq: run-0750 89/165 filed 66d5153338 (psui/core/skasm/lead told; ASM-MATE-DRAG-433 put on core, lead may reroute).
-Queued for the next pass: batch 445 fl221/bo229 retakes (12, requeued 12:40). qa-redo-rem391 (bin/redo-take.sh) requeues
-er387/er391/msr391 (10) once qa's take-data commit dropping their stale "remembered" seeds is in a green (queued 14:2x).
-
-Verifies (uip-verify-d.sh, vibex8 :478, flock): qa-v-ax227 waits for core ddfaf8cb ("an axis edge clicked again...": mc232-face-twice,
--face-then-vertex, cp227/rv223-axis-twice) -> update FEATURE-ERRORS-223-232. Done today: bs208/ex220 verified (9bf4934b04);
-FEATURE-ERRORS 7 verified, pl230 x2 + sh225 x2 unchanged (767cabd4f0); CASCADE-438 6 verified, 2 core + 2 psui left (aedef0d801).
-es233-loft3-click-3 still open (core). HELIX-439: core replays after its Loft item.
-
-Not yet told (over 200k at 16:4x): psui of run-0750 sections was told at 14:2x; psui's CASCADE-438 leftovers and the NO-GO are only
-in TICKETS / via the lead. core was at 225k when told CASCADE-438 (check status first next time).
-
-Open with owners: SKETCH-399-415 + THIN-SWEEP-405-TABS (skasm, told 11:2x); SKETCH-POLYLINE-CORNER-HORIZONTAL-397 (skasm);
-TOAST/TRANSLUCENT-395 (psui); sp209-split-twice (psui runner owner-skip); SURFACE-PATTERN-TOPOLOGY-640B (bool; switch-off verified).
-Backlog: WRAP-POSITION-FIELDS (wr83), SKETCH-TEXT-STYLE-MEMORY (tx186/187), then the ~280 "to verify" rows.
-Mac alias is ymini2. Agent ids changed 12-07 (Motile/Bbedward limits): always roster.md.
+- Cut: GO posted 00:13 on 65464b4f vs 0.4.89 (psui's hidden-param fix 4d124e99f7 in; hat15/15b SAME; 13 ticket rows Ok -> "N missing
+  selections" pass the lead's rule: every missing pick is on geometry of a deleted feature; check with bin/mpick.py on vibex9:
+  `ALONE=1 python3 ~/tmp/qa/mpick.py ~/qa-speed/bin/noshape-compat-cli ~/qa/tickets/<doc>.noshape "<feature>"...`, results
+  compat/mpick-65464b4f.txt). Timers qa-cut-0345/0450 re-check the newest green for 05:00; if those 13 rows show, they are accepted
+  (lead 12-07 17:0x) unless their counts change. Compat loop on 0.4.89 (compat-loop3.sh).
+- Units (wait4.sh list: qa-depq qa-redo-tm446 qa-redo-hole452 qa-v-tv2): qa-depq depth loop; qa-v-tv2 = to-verify rerun part 3 (59 takes,
+  tv-part-02; map with `python3 bin/tvmap.py suites/uipv-tv2-1207/uip.log tv-part-02 > tv2-map.txt`, apply in qa-suite with
+  `python3 bin/tvapply.py tv2-map.txt <green8> uipv-tv2-1207 <hh:mm>`); parts 1-2 applied (f7350fe54d, bd8b30fb41, fe573a5b0c).
+  qa-redo-hole452 / qa-redo-tm446 / qa-redo-gd457 requeue live's retakes (6a7318cc, 4d03ecbb, bb51e13a) once green.
+- Owners not yet told (over 200k at 00:1x): skasm (run-2234 SKETCH-FILLET-ARROW-458, DEPTH-2234-SKETCH; tv1 SWEEP-210, SWEEP-FAILS-IN-LIVE);
+  live (TAKES-459-FILLET-REMEMBERED: fe459 x5 + ma459 open Fillet at 2 mm); core (tv1 reopened: REVOLVE-OP-ADD-ON-ERROR,
+  OFFSET-CURVE-CURVED-EDGES-FAIL, OFFSET-CURVE-LOOP-ONE-CURVE, PROJECTED-CURVE-TO-FACE-MISS). Ids only from roster.md (core/psui moved to Hello).
+- Open from 12-07: FEATURE-ERRORS ax227 (core 2ee50fd54a: 0/4), DRW454-BALLOON, drw431-dim-frame-edge s10 (skasm), DEPTH-2021-* rows.
+- Backlog after tv2: the 87 to-verify rows with no take (tv-notakes.txt): verify by CLI or owner's test.
 
 ## Done 12-03 (reported)
 - 11:3x UI-DUMP-SKETCH-MEASURE-PANEL to psui (3dabb3f07b); full suites dead since 12-02 15:12 found and fixed (lead told).
