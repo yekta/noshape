@@ -506,9 +506,13 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if excluded(sk, ctx, w) || t.x.abs() <= 1.0 - 1e-12 || !direction_held(sk, w) {
                         return false;
                     }
-                    // A used (projected) line: Vertical (live us172-line-snap, from its midpoint).
+                    // A used (projected) line: Vertical when started within its span (live us172-line-snap from its
+                    // midpoint, us172-trim-top across it), Perpendicular from past its end, however far (live
+                    // us201-mirror-the-used: 10 mm past it, 15 mm below).
                     if sk.entity(w).is_some_and(|e| e.external) {
-                        return false;
+                        let along = (a - la).dot(t);
+                        let slack = 1e-9 * (1.0 + a.length());
+                        return along < -slack || along > (lb - la).length() + slack;
                     }
                     if ctx.opened_below.is_some_and(|n| w.0 < n) && !ctx.woken.contains(&w) && !starts_on(w) {
                         return false;
@@ -757,6 +761,22 @@ mod tests {
         assert_eq!(infer(&sk, v(1.01, 1.0), &unwoken)[0].kind, InferenceKind::Vertical);
         let mid = InferenceContext { anchor: Some(v(2.0, -1.0)), ..across };
         assert_eq!(infer(&sk, v(2.01, 1.0), &mid)[0].constraints, vec![AutoConstraint::VerticalLine]);
+    }
+
+    /// A used (projected) line: a line square to it started on its midpoint or across its span is Vertical (live
+    /// us172-line-snap, us172-trim-top); started past its end, Perpendicular to it (live us201-mirror-the-used).
+    #[test]
+    fn square_to_a_used_line_is_perpendicular_only_from_past_its_end() {
+        let mut sk = Sketch::new();
+        let used = sk.add_line(v(-1.0, -0.5), v(3.0, -0.5));
+        sk.entity_mut(used).unwrap().external = true;
+        let up = |x: f64, y: f64| {
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(x, y)), snap_radius: 0.05, ..Default::default() };
+            infer(&sk, v(x + 0.01, y + 3.0), &ctx).into_iter().next().unwrap().constraints
+        };
+        assert_eq!(up(1.0, -0.5), vec![AutoConstraint::VerticalLine]);
+        assert_eq!(up(0.0, -1.5), vec![AutoConstraint::VerticalLine]);
+        assert_eq!(up(4.0, -2.0), vec![AutoConstraint::PerpendicularTo(used)]);
     }
 
     /// Live hist25-chain-in-sketch: a chain's second line, started at the first one's end 15 px over a held edge and
