@@ -5408,6 +5408,12 @@ impl Render for FeatureDialog {
                             // Drag the title to move the dialog (Onshape; its
                             // drag area shows `grab`, docs/parity/cursors.md).
                             .cursor(CursorStyle::OpenHand)
+                            // A press on it takes the keyboard from the dialog (live dg393-collapse, -drag-header: focus none).
+                            .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                                if this.title_edit.is_none() {
+                                    this.press_drops_keyboard(window, cx);
+                                }
+                            }))
                             .on_drag(DialogMove(self.drag_grab.clone()), |d, offset, _, cx| {
                                 *d.0.lock() = offset;
                                 cx.new(|_| DialogMoveGhost)
@@ -5651,6 +5657,14 @@ impl FeatureDialog {
 
     /// Left = the model before the feature, right = after it; grey and still while Final is on (live walk8 9c: track
     /// and knob rim #d7d7d7).
+    /// A press on the dialog off its controls (title, preview slider): no control keeps the keyboard and the active
+    /// selection field doesn't read focused (a page press in live).
+    fn press_drops_keyboard(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.keyboard_left = true;
+        window.focus(&self.focus, cx);
+        cx.notify();
+    }
+
     fn render_preview_slider(&self, cx: &mut Context<Self>) -> AnyElement {
         const W: f32 = 112.;
         const HANDLE: f32 = 11.;
@@ -5691,8 +5705,10 @@ impl FeatureDialog {
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., if off { 0.1 } else { 0.6 }), offset: point(px(0.), px(0.)), blur_radius: px(1.5), spread_radius: px(0.), inset: false }]),
             )
             .child(canvas(move |b, _, _| track.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-            .on_mouse_down(MouseButton::Left, cx.listener(move |this, e: &MouseDownEvent, _, cx| {
+            .on_mouse_down(MouseButton::Left, cx.listener(move |this, e: &MouseDownEvent, window, cx| {
                 cx.stop_propagation();
+                // Live dg393-preview-slider s15: the press blurs the field it left (focus none).
+                this.press_drops_keyboard(window, cx);
                 if !this.show_final {
                     set(this, e.position.x, cx);
                 }

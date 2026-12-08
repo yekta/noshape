@@ -3403,6 +3403,28 @@ fn move_faces_rotate_ring_keeps_60_px_from_its_axis(cx: &mut TestAppContext) {
     assert!((mm_in - 15.0).abs() < 1e-6 && px_in > 60.0, "zoomed in: std's 15 mm ({mm_in} mm, {px_in} px)");
 }
 
+/// Live dg393-collapse / -drag-header s7, -preview-slider s15: after an edge pick in the graphics (focus none), a press
+/// on the dialog's title leaves no focus (ours gave it to the selection field); a press on the preview slider takes
+/// it from the Radius field.
+#[gpui::test]
+fn a_press_on_the_title_or_preview_slider_leaves_no_focus(cx: &mut TestAppContext) {
+    let (window, _view, dialog, _) = fillet_on_an_edge(cx, "dlg-title-press-focus").expect("Fillet on an edge");
+    let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| dialog.read(cx).ui_focus(w, cx).map(|f| f["label"].clone())).unwrap();
+    assert_eq!(focus(cx), None, "after the pick in the graphics");
+    let press = |cx: &mut TestAppContext, selector: &'static str| {
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect(selector).center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+        draw(cx, window);
+    };
+    press(cx, "dialog-title");
+    assert_eq!(focus(cx), None, "a press on the title");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("radius", w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(focus(cx), Some("Radius".into()), "the Radius field focused");
+    press(cx, "dlg-preview");
+    assert_eq!(focus(cx), None, "a press on the preview slider");
+}
+
 /// Live draft-arc-1208 (dr359-drag-face, dr483, dr487; Isometric): Draft's angle arm runs from the pivot on the top
 /// edge through the front face's middle to a head about 75 px out. A press-drag from the face middle leaves 6°, one
 /// from the head turns it (live 60° for 40 px left), and hovering the head lights nothing.

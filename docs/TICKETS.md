@@ -206,7 +206,8 @@ Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already 
   sh419-edit-plane-front s4, -edit-plane-top-face s6 focus field/none; sh419-construction-region s27 "Sketch curves to extrude"/"Faces and
   sketch regions to extrude"; hs437-multi-sel-fillet s3 selection 1/0.
   psui 12-08 21:4x (d120 p2, tree 25a01d59): dg393 x3 still differ (a press on the dialog's header or empty body: live drops the
-  focus, ours gives the active query field it; next). sh419-construction-region: a closed sketch's selected curve opens Extrude on
+  focus, ours gives the active query field it). psui 12-08 23:1x: a press on the title or the preview slider leaves no
+  focus (dg393 x3); a press on the empty body is untested in live, left as is. sh419-construction-region: a closed sketch's selected curve opens Extrude on
   Surface, fixed in this commit (live then shows the construction curve as "Missing Edge of Sketch 1"; replay to see the rest).
 - [ ] P2 **VARIABLES-418 (psui)**: vs418-angle-in-length-field s22 "#ang 30 deg"/"#ang 30°"; -length-given-number s6 value "(#count * 10) mm"/
   "#count * 10"; -number-given-length s5 completion "mm"/"max("; -value-mixed-expression s6 "65.4 mm"/"2.575 in".
