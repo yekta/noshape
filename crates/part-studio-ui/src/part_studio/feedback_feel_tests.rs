@@ -589,6 +589,28 @@ fn a_failed_fillets_dialog_reds_the_edge_that_fails_alone(cx: &mut TestAppContex
     assert!(field["redItems"].as_array().map(Vec::len) == Some(1) && blamed == Some(1), "one entry red: {field}; blamed {blamed:?}");
 }
 
+/// Live fv51-partial-offset s30: a partial Fillet's Start offset past its edge's end reds Start offset only; the edge,
+/// which fails alone too, stays black (no blame rerun for an error naming another field).
+#[gpui::test]
+fn a_partial_fillets_offset_past_the_end_reds_only_its_field(cx: &mut TestAppContext) {
+    let features = serde_json::json!([
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "fillet", "name": "Fillet 1", "params": { "entities": ["edge through [20, 0, 10]"], "radius": "3 mm", "isPartial": true, "startPartialType": "OFFSET", "startPartialOffset": "50 mm" } },
+    ]);
+    let (window, view) = start(cx, "partial-past-end", serde_json::json!({ "units": "mm", "features": features }));
+    let id = feature_id(cx, &view, "Fillet 1");
+    let faulty = cx.update(|cx| view.read(cx).display.feature_state(id).map(|s| (s.status, s.faulty.clone())));
+    assert_eq!(faulty, Some((noshape_model::display::FeatureStatus::Error, vec!["startPartialOffset".to_string()])));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let field = st["dialog"]["fields"].as_array().into_iter().flatten().find(|f| f["kind"] == "query").cloned().unwrap_or_default();
+    let pending = cx.update(|cx| view.read(cx).blend_blame_task.is_some());
+    assert!(field["state"] == "ok" && field["redItems"].as_array().is_some_and(Vec::is_empty) && !pending, "edge black: {field}; blame pending {pending}");
+}
+
 /// Live mistakes-1125 batch 2: the failing Fillet (12 edges R12) fixed in its dialog (Radius 2 mm, Enter: the dialog stays
 /// open, its title black; ✓) is OK; Ctrl+Z brings the error back with the dialog closed, Ctrl+Y the fix, Ctrl+Z the error.
 #[gpui::test]

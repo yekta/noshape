@@ -1097,8 +1097,11 @@ impl PartStudioView {
     fn blend_blame(&mut self, id: FeatureId, cx: &mut Context<Self>) -> Vec<Reference> {
         const CAP: Duration = Duration::from_secs(10);
         // (An error with no message is an input still missing, no pick's fault: live fv51-variable-point-on-edge s17, a point
-        // added with no Edge, Entities to fillet stays black.)
-        let failed_blend = self.display.feature_state(id).is_some_and(|s| s.status == FeatureStatus::Error && s.message.as_deref().is_some_and(|m| !m.is_empty()));
+        // added with no Edge, Entities to fillet stays black; nor one naming another field: fv51-partial-offset s30, a Start
+        // offset past the edge's end reds only Start offset.)
+        let failed_blend = self.display.feature_state(id).is_some_and(|s| {
+            s.status == FeatureStatus::Error && s.message.as_deref().is_some_and(|m| !m.is_empty()) && (s.faulty.is_empty() || s.faulty.iter().any(|f| f == "entities"))
+        });
         if !failed_blend {
             return Vec::new();
         }
