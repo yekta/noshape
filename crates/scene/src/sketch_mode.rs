@@ -2116,7 +2116,13 @@ impl SketchEditor {
             Some(AutoConstraint::CoincidentPoint(p)) => Some(*p),
             _ => None,
         };
-        let own_start = if self.tangent_mode || !matches!(self.tool, Tool::Line | Tool::MidpointLine | Tool::Polygon | Tool::TangentArc) { self.chain_end.or_else(first_snap) } else { None };
+        // Started on an existing point, the 3 point arc's end does align with it (live B466 ar466-3pt-inference: the
+        // start on a line's end, the end HORIZONTAL with it).
+        let own_start = if self.tangent_mode || !matches!(self.tool, Tool::Line | Tool::MidpointLine | Tool::Polygon | Tool::TangentArc) {
+            self.chain_end.or_else(|| first_snap().filter(|_| self.tool != Tool::Arc3))
+        } else {
+            None
+        };
         let ctx = InferenceContext {
             // The Inscribed polygon's second click aligns with its centre (live sk39-polygon-default-after s18: Horizontal).
             tool: if self.tangent_mode {
@@ -12490,6 +12496,19 @@ mod tests {
         assert_eq!(ed.message.as_deref(), Some(MIRROR_ENTITIES_PROMPT));
     }
 
+    /// Live B466 ar466-3pt-inference: a 3 point arc started on a line's end, its end clicked 2 px above that level, is
+    /// level with its start: HORIZONTAL with the line's end.
+    #[test]
+    fn a_three_point_arc_started_on_a_lines_end_ends_level_with_it() {
+        let (mut ed, mut d) = editor(Tool::Arc3);
+        let l0 = d.sketch.add_line(v(-0.03, 0.01), v(0.0, 0.01));
+        let (_, end) = d.sketch.endpoints(l0).unwrap();
+        click(&mut ed, &mut d, v(0.0, 0.01));
+        click(&mut ed, &mut d, v(0.02, 0.01 + 2.0 * PX));
+        click(&mut ed, &mut d, v(0.01, 0.02));
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Horizontal { a, b: Some(b) } if a == end || b == end)), "{:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+    }
+
     /// Live sketch-tools-1123 arcs.md (SKT-INFER-STORED): a 3 point arc from a line's end, its bend where the arc is
     /// tangent to the line: the line lights and the arc is made TANGENT to it.
     #[test]
@@ -16650,8 +16669,8 @@ mod tests {
     /// Live sketch-linear-pattern-click-commit: a circle's linear pattern adds no Equal; a construction line runs
     /// from the seed's centre to the first instance's (both ends Coincident), horizontal, its length the spacing.
     /// Live (behaviours "every other tool step", 11-13): only Line, Midpoint line and Inscribed polygon align with their
-    /// own first click. A 3 point arc started on a line's end and ended level with it takes no HORIZONTAL (ours
-    /// levelled the end with the start); a tangent arc does (live sk35-tangent-arc-drag-* s23: VERTICAL).
+    /// own first click: a 3 point arc from a free click ended level with it takes no HORIZONTAL. Started on a line's end
+    /// it does, with that point (live B466 ar466-3pt-inference), as a tangent arc does (live sk35-tangent-arc-drag-* s23).
     #[test]
     fn arcs_take_no_alignment_with_their_own_start() {
         for tool in [Tool::Arc3, Tool::TangentArc] {
@@ -16665,8 +16684,14 @@ mod tests {
             }
             assert_eq!(count(&d, EntityKind::Arc), 1, "{tool:?}");
             let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
-            assert_eq!(kinds.contains(&"Horizontal"), tool == Tool::TangentArc, "{tool:?}: {kinds:?}");
+            assert!(kinds.contains(&"Horizontal"), "{tool:?}: {kinds:?}");
         }
+        let (mut ed, mut d) = editor(Tool::Arc3);
+        click(&mut ed, &mut d, v(0.0, 0.02));
+        click(&mut ed, &mut d, v(-0.02, 0.02));
+        click(&mut ed, &mut d, v(-0.01, 0.03));
+        assert_eq!(count(&d, EntityKind::Arc), 1);
+        assert!(!d.sketch.constraints().any(|c| c.kind.name() == "Horizontal"));
         // Line still levels its end with its start.
         let (mut ed, mut d) = editor(Tool::Line);
         click(&mut ed, &mut d, v(0.0, 0.02));
