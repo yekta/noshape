@@ -1,50 +1,32 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 15:2x UTC). QUEUED: 5b31052d (core-spf, fix-forward of failed 52a237f3: ms463 part-gone, a corner
-   gives no part ONLY on the Origin (ut460-vertex; hs363 Transform: a corner elsewhere gives the part), FEATURE-
-   PATTERN-BOSS-NOREAPPLY); ee3da1db (core-mac, Fillet 3 step 2, Mac 1298 -> 1231 ms); 91191707 (core-uip: UI-script
-   watchdog + run.py timeout = 180 s + steps' waits + 2 s/step, folds 1c888ffc; + ue470 scenarios seed the Hole type
-   Tapped M5). A failed land: fix forward from the same worktree, land.sh again.
- B470 (17 ue470-* takes; live/psui/upstream-1208/summary.txt): replays record now (core-scratch/uip/b470.sh: build
-   core-uip app + 3 groups on :133-135 via run5.sh; logs uip/ue470-g{0,1,2}.log; docs kept in /tmp/noshape-uip-<pid>/
-   empty.noshape; rows.py <name> diffs row states). All 0/17, from the BUILD-UP, not the edits:
-   - s132 Extrude 2's click takes the whole top face "Face of Extrude 1" (live too). Re-applied Extrude 2 in Linear
-     pattern 1 / Mirror 1 (Reapply, Sketch 2 + Extrude 2) can't resolve that face (consumed by Extrude 2): "Select face
-     or sketch region to extrude" -> "Could not pattern selected features." Live: both ok. Asked live (REQUESTS core
-     12-08 14:59) what live's Extrude 2 / instance remove; fix reapply_as_tools' reference rule after the answer.
-     core-uip has an UNCOMMITTED trace line (pattern.rs: "every instance failed: <first>" under NOSHAPE_PATTERN_TRACE).
-   - skasm's (told lead): s26 Dimension place clicks leave 2 selected (live 0); s81 'u' selection SKETCH_ENTITY vs
-     VERTEX, PERPENDICULAR vs HORIZONTAL.
-   Then our rows: error texts exist (pattern direction, fillet/chamfer, sketch plane, could-not-pattern, reapply);
-   Hole name tracks holeDepthComputedV3 (interaction.rs ~616); check the "1 missing selection" plain-row tooltip.
- FILLET 3 SPEED (lead 12-08: keep 200 ms; order: closed_run_on rebuild, then profile, then bool_named_with / ball_tools
-   / reface list; each lands alone, gate = impeller parity + fillet corpus same, release Mac numbers in the report).
-   Corrected profile: no 500 ms outside rolling_balls (old per-regen split was wrong: the 15 s sample caught only part
-   of the 8 regens). Fillet 3 1434 ms cold on the Mac; fillet_in = section_blend 92% + cliff_end_round 7.5%;
-   closed_run_on 58% of rolling_balls (its splits, touches threads, inner(), booleans, boxes).
-   MEASURED (Mac release, NOSHAPE_F3_DEBUG timers, UNCOMMITTED in core-mac: strip every "F3_DEBUG" line before any
-   commit): rolling_balls 1121-1184 ms = ball_tools 47 + closed_run_on 669-688 + bool_named_with 167-194 + rest.
-   closed_run_on: per tool ~170-200 ms (middle 5, met boxes 37 once, touches ~28 per run-on x4 = 110, splits: 6 in
-   all ~145 ms: run-on 1 of each tool = CORNER (face 30/31 doesn't cut across, 13 ms), run-on 2 = ties face 4 (15 ms)
-   + face 9 (40 ms), closed after 1); CORNERS PHASE 291 ms for 2 corners = the biggest block; naming 4 ms.
-   => the planned "one split per run-on" saves only ~0-28 ms (each run-on already ~1 useful split). Next: the corner
-   phase's breakdown (walls extend_face_part_over / split by walls / inner() per cell / boolean cut): Mac run
-   bol7rq5kv was building it (core-mac "dbg"; rerun: NOSHAPE_RB_HOST=ymini2 rb.sh bash .f3mac.sh build dbg, then
-   ssh ymini2 'cd ~/noshape-host/tmp/core && rm -f p1.noshape* && cp abc1.noshape p1.noshape && NOSHAPE_F3_DEBUG=1
-   ./f3-dbg batch p1.batch 2>&1 >/dev/null | grep ^F3'). Then cut what dominates there (e.g. reuse the run-on-1 cut
-   result / skip inner() line crossings), then touches (cache meshes: kernel API), then bool_named_with. Tell the
-   lead the corrected numbers (rebuild-as-planned not worth it; corners + touches are) with the breakdown.
-   REBUILD plan: one k::split of the piece by every met face's wall; per cell a side per wall (signed distance of
-   the cell's farthest vertex to the wall's surface; the seed's side from the seed point); emulate the sequential
-   loop on the cell set (a wall cuts if cells lie on both sides; stop when the kept cells' max reach < tip; n == 0 and
-   no cut -> corner); final piece = the one kept cell, else a second split by the walls up to the closing one + seed
-   classify. Keep ties, corner ends, free-form reface. Contact: shapes_touch meshes copies per call (geom.cpp 2374);
-   caching = a kernel API taking pre-meshed faces. Gate: core-mac/.par.sh base|tag (vibex8; 4 blend docs; diff the
-   features-match lines) + Mac A/B (.f3mac.sh build|ab; doc ymini2 ~/noshape-host/core-keep/impsave). Land alone.
- mf109 MODIFY-FILLET-SPLINE-RADIUS (after the rebuild; correctness): OCCT Defeaturing UnableToRemoveTheFeature for the
-   round between the cap plane and the spline extrusion side; defeature_by_region fails too, body comes back unchanged.
-   Patch core-scratch/mf109-wip.patch (T1 + image() hoisted). Needs a kernel removal path.
+RESUME HERE (12-08 17:2x UTC). LANDED today: 3d9f817a2d (spf), eb752053e7 (Fillet 3 step 2), 35c14fbf4c +
+   bc7813657f (watchdog, ue470 Hole seed). QUEUED: eca06720 (core-mac branch core-mac-f3c: Fillet 3 corner cells told
+   apart by some_inside(), a line across a face's inner point; Mac release median 1076 -> 984 ms; 4-doc blend parity
+   same); core-spf branch core-upto (f86530f715: UPTO-NEXT-NO-DIVISION-PARTIAL, next_meets_all in extrude.rs + T1
+   features_c::up_to_next_with_part_of_the_profile_meeting_no_part_refuses; 16 Up-to-next parity docs same).
+   Failed land: fix forward from the same worktree, land.sh again.
+ SEED 18 NOTE (tell lead/bool): live2's REST build extruded qSketchRegion(sketch) = ALL regions (whole circle; Through
+   all box x to 23.91), the sweep picks the smallest region at the centre (ours 186.25 mm2, clipped by the face's
+   edges) -> ours still Ok 2625.60 on that pick. With the whole circle the fix refuses like live. Live not asked about
+   the single in-face region.
+ B470 (17 ue470-* takes): all 0/17 from the BUILD-UP: s132 Extrude 2 takes the whole top face; reapplied Extrude 2 in
+   Linear pattern 1 / Mirror 1 can't resolve that consumed face (live ok). Asked live (REQUESTS core 12-08 14:59): NOT
+   answered yet (the 15:25 answer under it is skasm's). Fix reapply_as_tools' reference rule after the answer.
+   core-uip has an UNCOMMITTED trace line (pattern.rs "every instance failed" under NOSHAPE_PATTERN_TRACE).
+   live 12-08: 8 takes retaken with Sketch 1 dims (2e0e1dc0); 8 mm all plain, 25 mm Linear pattern 1 red ('Select a
+   pattern direction. 1 missing selection'); passed to skasm. Replay: core-scratch/uip/b470.sh, rows.py.
+ FILLET 3 SPEED (lead: 200 ms target, no re-scope; each step lands alone; gate core-mac/.par.sh base|tag on vibex8
+   (4 blend docs, diff features-match lines) + Mac A/B (.f3mac.sh build|ab|prof; one script: core-scratch/f3gate.sh).
+   After eca06720 (Mac release): rolling_balls ~1007 ms: closed_run_on ~548 (corners 182: per corner split 34 +
+   classify 12 + cut 25; touches ~28 per run-on x4; splits ~145), bool_named_with ~180, ball_tools 47.
+   Kernel profile (.f3mac.sh prof): op_split 229, shapes_touch 178 (17 calls), bounding_box 160 (200 calls, tight),
+   classify_point 80, min_distance 79, face_project_point_near 77 (4080 calls), reface_on 50.
+   shapes_touch timers (core-scratch/f3-touch-timers.patch): the slow calls are MESHING (10-18 ms, then 0 exact);
+   caching body-face meshes saves <= ~70 ms over 4 run-ons. Cut list sent to lead 12-08 17:0x: touches, then
+   bool_named_with, corner split+cut reuse, ball_tools; reface after. Untracked helpers .f3mac.sh/.par.sh: never commit.
+ mf109 MODIFY-FILLET-SPLINE-RADIUS (correctness, queued after Fillet 3 steps): OCCT Defeaturing fails for the round
+   between cap plane and spline extrusion side; patch core-scratch/mf109-wip.patch; needs a kernel removal path.
  ec116-reedit-swap s22: likely psui (told lead). fl221-two-edges-drag s20: waiting on live (REQUESTS core 12-08 08:01).
- Untracked never-commit helpers: core-mac/.f3mac.sh, core-mac/.par.sh.
  HOSTS: vibex8 builds; Mac (ymini2) release CLI A/Bs via rb.sh from core-mac.
  #29 (parked): third-face bound = current code; ACUT=tool+NOCUT 47 faces with only A's 0.9267 run-on cap; B wedge
    past the ball (BEND -0.1/-0.2) exposes B's cap (53/55); RUN 0+BEND 0 split fails.
