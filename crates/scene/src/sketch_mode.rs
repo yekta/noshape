@@ -808,6 +808,8 @@ pub struct SketchEditor {
     pub refusal: Option<String>,
     /// Curves of the offset being set up (preview, arrow and distance box).
     pub offset_pending: Option<Vec<EntityId>>,
+    /// The model face whose loop the pending offset took (set by the host): live's selection is the face (of468-offset-face s14).
+    pub offset_face: Option<noshape_model::reference::Reference>,
     /// The pointer is on the offset's distance label (set by the host): its arrowheads aren't drawn (live offset-look-1121).
     pub offset_label_hovered: bool,
     pub conic_rho: f64,
@@ -870,6 +872,9 @@ pub struct SketchEditor {
     /// Where the press that made the pending fillet / chamfer was: dragged from there, the radius / distances follow
     /// the pointer, and the release makes it (live sketch-tools-1123 fillet.md, chamfer.md).
     corner_pressed: Option<DVec2>,
+    /// The fillet arrow's grab: from the pointer to the arc's middle at the press. The middle then moves with the
+    /// pointer, the grab kept (live fl458-arrow-drag-in: 4 px in from R5, R 1.68995); a corner press has none.
+    fillet_grab: DVec2,
     /// The last chamfer's two distance dimensions: typed values become the next chamfer's (live: sticky 4 / 6).
     chamfer_session: Option<(ConstraintId, ConstraintId)>,
     /// A corner whose fillet at the current radius is invalid: previewed red
@@ -1744,6 +1749,7 @@ impl SketchEditor {
             trimmed_pieces: Vec::new(),
             refusal: None,
             offset_pending: None,
+            offset_face: None,
             offset_label_hovered: false,
             conic_rho: 0.5,
             text_string: "Default text".into(),
@@ -1784,6 +1790,7 @@ impl SketchEditor {
             pending_corner_pid: None,
             pending_corners: Vec::new(),
             corner_pressed: None,
+            fillet_grab: DVec2::ZERO,
             chamfer_session: None,
             invalid_corner: None,
             pending_slot: None,
@@ -3214,6 +3221,7 @@ impl SketchEditor {
             Tool::Fillet if self.fillet_arrow(&data.sketch).is_some_and(|(a, b)| dist_to_segment(p, a, b) <= self.world_per_px * 10.0) => {
                 // An arrow press isn't a corner press: its release keeps the preview (live fl458-arrow-drag-out).
                 self.corner_pressed = None;
+                self.fillet_grab = self.fillet_arrow(&data.sketch).map_or(DVec2::ZERO, |(m, _)| m - p);
                 if self.invalid_corner.is_some() {
                     self.drag = Some(DragState::FilletInvalid);
                 } else if let Some((arc, _)) = self.fillet_handle() {
@@ -3875,6 +3883,7 @@ impl SketchEditor {
         self.offset_flip = false;
         self.offset_out = offset_goes_in(sk, &ids);
         self.offset_pending = Some(ids);
+        self.offset_face = None;
     }
 
     /// A click away from the curves places a pending circle's offset at the click, either side (live
@@ -5060,6 +5069,10 @@ impl SketchEditor {
                     let w = self.frame.to_world(p);
                     return one("Point", format!("X {}  Y {}  Z {}", len(w.x), len(w.y), len(w.z)));
                 }
+                // A plane seen edge-on is unbounded: no measure (live sketch-mirror-about-point-refused s13: Front).
+                if matches!(data.external_refs.get(&e.0), Some(noshape_model::reference::Reference::Plane(_) | noshape_model::reference::Reference::FeaturePlane(_) | noshape_model::reference::Reference::ConstructionPlane { .. })) {
+                    return Vec::new();
+                }
                 match sk.curve(*e) {
                     Some(Curve2::Line { a, b }) => one("Length", len((b - a).length())),
                     Some(Curve2::Circle { radius, .. }) => one("Diameter", len(radius * 2.0)),
@@ -5666,6 +5679,7 @@ impl SketchEditor {
                 EditOutcome::redraw()
             }
             Some(DragState::FilletRadius { arc }) => {
+                let p = p + self.fillet_grab;
                 let pending = self.pending_corner.is_some();
                 // One clicked corner pending: its fillet is made again from the sketch at the radius under the pointer
                 // (re-dimensioning the preview let the solver move the legs, and the corner with them).
@@ -5739,6 +5753,7 @@ impl SketchEditor {
                 if pending { EditOutcome::redraw() } else { EditOutcome::changed() }
             }
             Some(DragState::FilletInvalid) => {
+                let p = p + self.fillet_grab;
                 let Some(pid) = self.invalid_corner else { return EditOutcome::none() };
                 let Some(a) = corner_arc(&data.sketch, pid, self.fillet_radius) else { return EditOutcome::none() };
                 // The arc's middle follows the pointer along the bisector:
@@ -6032,6 +6047,7 @@ impl SketchEditor {
 
     fn tool_up_inner(&mut self, data: &mut SketchData, p: DVec2) -> EditOutcome {
         let inferred = std::mem::take(&mut self.release_inferred);
+        self.fillet_grab = DVec2::ZERO;
         // A fillet / chamfer press dragged from its corner and released makes it at the dragged size (a click only
         // previews); released red, nothing is made (live sketch-tools-1123).
         if let Some(start) = self.corner_pressed.take()
@@ -13542,6 +13558,18 @@ mod tests {
         assert_eq!((ed.toast.as_deref(), ed.picks.len()), (Some(DIMENSION_FAILED), 0));
     }
 
+    /// Live sketch-mirror-about-point-refused s13: the Front plane picked edge-on in a Top sketch reads no measure.
+    #[test]
+    fn a_plane_picked_edge_on_reads_no_measure() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let r = d.sketch.use_external(&noshape_sketch::Curve2::Line { a: v(-0.05, 0.0), b: v(0.05, 0.0) }).unwrap();
+        let plane = *r.created.last().unwrap();
+        ed.selection = vec![plane];
+        assert_eq!(ed.selection_readout(&d, &UnitPrefs::default()), vec![("Length".to_string(), "100.000 mm".to_string())], "a used line");
+        d.external_refs.insert(plane.0, noshape_model::reference::Reference::Plane(noshape_model::reference::DatumPlane::Front));
+        assert!(ed.selection_readout(&d, &UnitPrefs::default()).is_empty());
+    }
+
     /// Live sk2-1121 dim-circle-centres: a circle's centre picked by Dimension shows Construction active; a line's end
     /// (dim-hv-two-points) doesn't.
     /// Live cparc-end-1121: a centre point arc's end clicked on a line's end, on its circle or a few pixels off, makes no
@@ -14537,6 +14565,33 @@ mod tests {
         assert!(!ed.tangent_mode);
     }
 
+    /// Live ta466-line-dragback: with a Line chain live, a press on its end dragged away and released places
+    /// nothing, and the next click draws a straight line (no tangent arc).
+    #[test]
+    fn a_drag_from_the_live_chain_end_keeps_drawing_lines() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, v(0.011, 0.013));
+        let end = v(0.031, 0.013);
+        click(&mut ed, &mut d, end);
+        ed.pointer_move(&mut d, end, false, false);
+        let hovered = ed.chain_end;
+        ed.tool_down(&mut d, end, hovered, false, false);
+        let to = v(0.041, 0.023);
+        for i in 1..=20 {
+            let q = end + (to - end) * (f64::from(i) / 20.0);
+            ed.pointer_move(&mut d, q, false, false);
+            ed.tool_drag(&mut d, q);
+        }
+        ed.tool_up(&mut d, to);
+        assert_eq!((count(&d, EntityKind::Line), count(&d, EntityKind::Arc)), (1, 0), "the release places nothing");
+        let next = v(0.051, 0.023);
+        for i in 1..=5 {
+            ed.pointer_move(&mut d, to + (next - to) * (f64::from(i) / 5.0), false, false);
+        }
+        click(&mut ed, &mut d, next);
+        assert_eq!((count(&d, EntityKind::Line), count(&d, EntityKind::Arc)), (2, 0), "a straight line");
+    }
+
     #[test]
     fn spline_closes_on_its_first_point_and_confirm_spline() {
         let (mut ed, mut d) = editor(Tool::Spline);
@@ -15496,6 +15551,29 @@ mod tests {
         // Escape ends the tool and the red corner doesn't stay selected (s37).
         assert!(ed.cancel());
         assert!(ed.selection.is_empty(), "{:?}", ed.selection);
+    }
+
+    /// Live fl458-arrow-drag-in: the R5 preview's arrow pressed and dragged 4 px each way toward the corner: the arc's
+    /// middle moves with the pointer, the grab kept (R 1.68995), not under it (ours was R 0.856).
+    #[test]
+    fn the_fillet_arrow_drags_the_arcs_middle_by_the_pointers_move() {
+        let (mut ed, mut d) = editor(Tool::Fillet);
+        ed.world_per_px = 0.000250744;
+        let r = d.sketch.corner_rectangle(v(0.0, 0.0), v(0.0300892, 0.0200595));
+        let corner = d.sketch.point(r.points[2]).unwrap();
+        click(&mut ed, &mut d, corner);
+        let (from, step) = (v(0.0286, 0.0186), v(4.0, 4.0) * ed.world_per_px);
+        ed.pointer_move(&mut d, from, false, false);
+        let h = d.sketch.pick(from, ed.world_per_px * 4.0);
+        ed.hover = h;
+        ed.tool_down(&mut d, from, h, false, false);
+        for k in 1..=20 {
+            ed.tool_drag(&mut d, from + step * (k as f64 / 20.0));
+        }
+        ed.tool_up(&mut d, from + step);
+        // The middle 4·√2 px nearer the corner: d = 5 (√2 − 1) − 1.418 mm, R = d / (√2 − 1).
+        let want = 0.005 - step.length() / (2f64.sqrt() - 1.0);
+        assert!((ed.fillet_radius - want).abs() < 1e-6 && (ed.fillet_radius - 0.00168995).abs() < 0.00025, "R {}", ed.fillet_radius);
     }
 
     /// Live (c): a fillet using a whole leg types smaller; the leg grows back.

@@ -226,6 +226,22 @@ fn line_value_box_takes_the_first_key(cx: &mut TestAppContext) {
     assert!(near(&dimensions(cx, &view), &[0.05]), "{:?}", dimensions(cx, &view));
 }
 
+/// Live ta466-line-dragback: a press on the live Line chain's end dragged away and released places nothing; the next
+/// click draws a straight line, no tangent arc.
+#[gpui::test]
+fn a_drag_from_the_live_chain_end_then_a_click_draws_a_line(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "line-dragback", Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (580., 400.));
+    drag(cx, window, &view, (580., 400.), (620., 360.), 20);
+    click(cx, window, &view, (660., 360.));
+    let kinds = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        [noshape_sketch::EntityKind::Line, noshape_sketch::EntityKind::Arc].map(|k| d.sketch.entities().filter(|e| e.kind() == k && !e.construction).count())
+    });
+    assert_eq!(kinds, [2, 0], "lines, arcs");
+}
+
 /// Live2 11-17 value-box: mid-chain a digit opens the value box on the last finished segment (never the rubber band);
 /// Enter dimensions it and the chain goes on from its moved end; a digit after that, or Tab with no box, opens
 /// nothing; Esc in the box closes it with no dimension, the tool on; a canvas click drops the value and places the next
@@ -782,10 +798,10 @@ fn a_plane_picked_into_the_shown_sketch_plane_field_lets_it_go(cx: &mut TestAppC
     assert_eq!(field(cx), (serde_json::json!(["Front plane"]), serde_json::json!(false)), "once the sketch is on Front");
 }
 
-/// Live B465: Ctrl+V with the pointer over the feature list pastes the copy centred on the pointer's place projected
-/// on the sketch plane, off the graphics to the left, not where the pointer last was over them.
+/// Live cp465-paste-constraints s60: Ctrl+V with the pointer over the feature list pastes the copy centred where the
+/// pointer's way there left the graphics: at their left edge, not where the pointer last was over them.
 #[gpui::test]
-fn a_paste_with_the_pointer_over_the_feature_list_lands_left_of_the_graphics(cx: &mut TestAppContext) {
+fn a_paste_with_the_pointer_over_the_feature_list_lands_at_the_graphics_edge(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "sk-paste-list", Tool::Circle);
     click(cx, window, &view, (600., 400.));
     click(cx, window, &view, (640., 400.));
@@ -799,20 +815,26 @@ fn a_paste_with_the_pointer_over_the_feature_list_lands_left_of_the_graphics(cx:
     cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![id]));
     keys(cx, window, &["secondary-c"]);
     let list = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature-list").expect("the feature list");
-    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(list.origin.x + px(40.), list.center().y), None, Modifiers::default());
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    let (from, to) = (gpui_kit::point(origin.x + px(640.), origin.y + px(300.)), gpui_kit::point(list.origin.x + px(40.), list.center().y));
+    for p in [from, to] {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(p, None, Modifiers::default());
+    }
     draw(cx, window);
     keys(cx, window, &["secondary-v"]);
     let (pasted, at) = newest(cx).expect("the pasted circle");
     assert_ne!(pasted, id, "a copy pasted");
-    // The graphics' left edge on the plane, at the pointer's height.
-    let left = cx.update(|cx| {
+    // Where the way from inside the graphics to the list crosses their left edge, on the plane.
+    let (edge, px_mm) = cx.update(|cx| {
         let vp = view.read(cx).viewport.read(cx);
-        let y = f64::from(f32::from(list.center().y - vp.origin().y));
-        let (o, d) = vp.ray(DVec2::new(0.0, y));
-        view.read(cx).sketch.as_ref().and_then(|ed| ed.plane_point(o, d))
+        let rel = |q: Point<gpui_kit::Pixels>| DVec2::new(f64::from(f32::from(q.x - vp.origin().x)), f64::from(f32::from(q.y - vp.origin().y)));
+        let (a, b) = (rel(from), rel(to));
+        let cross = a + (b - a) * (a.x / (a.x - b.x));
+        let ed = view.read(cx).sketch.as_ref().unwrap();
+        let on = |q: DVec2| { let (o, d) = vp.ray(q); ed.plane_point(o, d).unwrap() };
+        (on(cross), (on(cross + DVec2::X) - on(cross)).length())
     });
-    let left = left.expect("the left edge on Top");
-    assert!(at.x < left.x - 1e-6 && (at.x - centre.x).abs() > 1e-6, "left of the graphics' edge {left:?}: {at:?}");
+    assert!((at - edge).length() <= 2.0 * px_mm && (at - centre).length() > 1e-6, "at the graphics' edge {edge:?}: {at:?}");
 }
 
 /// Live 1853: a sketch started with no plane, Top then picked: picking the
@@ -9787,6 +9809,73 @@ fn use_inside_the_sketchs_own_face_uses_its_outline(cx: &mut TestAppContext) {
         (lines, v.sketch.as_ref().unwrap().message.clone())
     });
     assert_eq!((lines, message), (4, None), "{hovered}");
+}
+
+/// Live of468-use-face: in a sketch on the block's top, a click inside the face selects it (the sketch's face, its
+/// imprinted piece: "FACE" of the Sketch); Use (u) then takes its 4 edges.
+#[gpui::test]
+fn a_click_inside_the_own_face_selects_it_and_use_takes_its_edges(cx: &mut TestAppContext) {
+    let (window, view, _, _, _, _) = sketch_on_top_face(cx, "select-own-face", Tool::Select);
+    let c = block_centre(cx, &view);
+    let p = on_screen(cx, &view, c);
+    let piece = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let shown = v.display.sketches.iter().find(|s| s.feature == ed.feature).expect("the sketch shown");
+        let r = shown.regions.iter().find(|r| r.imprinted).expect("the face's imprinted piece");
+        v.built.as_ref().unwrap().picks.ids_for(&Reference::SketchRegion { sketch: ed.feature, key: r.key.clone() }).first().copied().expect("the piece is pickable")
+    });
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(p));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: p, modifiers: Modifiers::default() }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(Some(piece)), w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: p, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: p, modifiers: Modifiers::default() }, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let picked = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selected_regions.len());
+    assert_eq!(picked, 1, "the face selected");
+    let items = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["items"].clone()).unwrap();
+    assert_eq!((items[0]["kind"].as_str(), items[0]["owner"].as_str().map(|o| o.starts_with("Sketch"))), (Some("FACE"), Some(true)), "{items}");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Use, w, cx))).unwrap();
+    let lines = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line && e.external).count());
+    assert_eq!(lines, 4, "Use takes the face's edges");
+}
+
+/// Live of468-offset-face s14: Offset clicked inside the sketch's own face offsets its loop, and the selection is the
+/// face (one FACE of the part), not its edges.
+#[gpui::test]
+fn offset_inside_the_own_face_reads_as_the_face(cx: &mut TestAppContext) {
+    let (window, view, _, _, _, _) = sketch_on_top_face(cx, "offset-own-face", Tool::Offset);
+    let c = block_centre(cx, &view);
+    let p = on_screen(cx, &view, c);
+    let piece = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let shown = v.display.sketches.iter().find(|s| s.feature == ed.feature).expect("the sketch shown");
+        let r = shown.regions.iter().find(|r| r.imprinted).expect("the face's imprinted piece");
+        v.built.as_ref().unwrap().picks.ids_for(&Reference::SketchRegion { sketch: ed.feature, key: r.key.clone() }).first().copied().expect("the piece is pickable")
+    });
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(p));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: p, modifiers: Modifiers::default() }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(Some(piece)), w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: p, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: p, modifiers: Modifiers::default() }, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let pending = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().offset_pending.as_ref().map_or(0, |v| v.len()));
+    assert_eq!(pending, 4, "the face's loop is offset");
+    let items = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["items"].clone()).unwrap();
+    assert_eq!(items.as_array().map(|a| a.iter().map(|i| i["kind"].as_str().unwrap_or("")).collect::<Vec<_>>()), Some(vec!["FACE"]), "{items}");
 }
 
 /// ui-parity maker-use-face-outline: a quick Use click inside the sketch's own face, before the GPU hover arrives,

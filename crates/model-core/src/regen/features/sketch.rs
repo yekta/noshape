@@ -311,15 +311,17 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
     if unsolved {
         ev.warnings.push("Sketch could not be solved.".into());
     }
-    // Live (spline-image-1125 (4)): a spline whose end lies on its own start without being closed is degenerate.
-    let closes_on_itself = sk.entities().any(|e| match &e.geometry {
-        noshape_sketch::Geometry::FitSpline { points, handles: Some(_) } => match (points.first(), points.last()) {
-            (Some(a), Some(b)) if a != b => sk.point(*a).zip(sk.point(*b)).is_some_and(|(p, q)| (p - q).length() < 1e-9),
+    // Live (spline-image-1125 (4)): a spline whose end lies on its own start without being closed is degenerate; so
+    // is one whose end handle has no length (sp466-handle-shorten s33: the start handle's tip dropped on the start).
+    let same = |a: &noshape_sketch::EntityId, b: &noshape_sketch::EntityId| sk.point(*a).zip(sk.point(*b)).is_some_and(|(p, q)| (p - q).length() < 1e-9);
+    let degenerate = sk.entities().any(|e| match &e.geometry {
+        noshape_sketch::Geometry::FitSpline { points, handles: Some((h0, h1)) } => match (points.first(), points.last()) {
+            (Some(a), Some(b)) => (a != b && same(a, b)) || same(a, h0) || same(b, h1),
             _ => false,
         },
         _ => false,
     });
-    if closes_on_itself {
+    if degenerate {
         problems.push("Some of the geometry intersects itself or is degenerate.".into());
     }
     if !problems.is_empty() {

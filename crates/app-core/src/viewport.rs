@@ -490,6 +490,8 @@ pub struct Viewport {
     /// The press's summed move path (CSS px) and where it last was: the right-click menu's travel (live sums it).
     press_path: (f64, DVec2),
     last_pos: DVec2,
+    /// The pointer's last place inside the bounds on a move (`last_pos` also follows moves past them).
+    last_inside: DVec2,
     /// The hover was cleared by a fast move before a pick said what is under the pointer.
     hover_unconfirmed: bool,
     /// The scene's geometry changed since `hover` was picked: its id is said again even when the pick repeats it.
@@ -882,6 +884,7 @@ impl Viewport {
             press_empty: None,
             press_path: (0.0, DVec2::ZERO),
             last_pos: DVec2::ZERO,
+            last_inside: DVec2::ZERO,
             hover_unconfirmed: false,
             hover_id_stale: false,
             selection_count: 0,
@@ -1057,6 +1060,11 @@ impl Viewport {
     /// The pointer's last position over the viewport (logical px).
     pub fn pointer_position(&self) -> DVec2 {
         self.last_pos
+    }
+
+    /// Where the pointer last moved inside the viewport (logical px).
+    pub fn pointer_last_inside(&self) -> DVec2 {
+        self.last_inside
     }
 
     /// Whether a left drag draws a selection box now.
@@ -2950,6 +2958,9 @@ impl Viewport {
         self.pointer_inside = self.bounds.contains(&e.position);
         let delta = p - self.last_pos;
         self.last_pos = p;
+        if self.pointer_inside {
+            self.last_inside = p;
+        }
         if self.selection_count > 0 {
             cx.notify();
         }

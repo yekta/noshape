@@ -394,6 +394,15 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
     {
         return Ok(visible_center(b, noshape_app_core::ui_script::clip_of(&format!("feature:{p}"))));
     }
+    // Under a dialog too when live's click lies on the plane's row (live cp465-paste-other-sketch s51: Front's row in a
+    // Top view, where Front is edge-on).
+    if let (Some(p), Some(at)) = (t.get("plane").and_then(Value::as_str), live_at())
+        && studio.is_some()
+        && let Some(b) = noshape_app_core::ui_script::bounds_of(&format!("feature:{p}"))
+        && b.contains(&at)
+    {
+        return Ok(at);
+    }
     // A dialog's k-th flip (`"index"`): live's runner takes the k-th visible flip icon (mt64-flip2); without one the
     // first element titled so, the first flip where ours has no such button (mc95-flip s12).
     if t["button"] == "Opposite direction"
@@ -948,8 +957,9 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         }
                         let from = start.or(pointer).unwrap_or(at);
                         // A hover where the pointer already rests (an earlier click there, which hid its tooltip)
-                        // comes from just outside, so the target sees the pointer arrive (vs-value-decimals).
-                        let from = if what == "hover" && from == at { at - point(px(0.), px(40.)) } else { from };
+                        // comes from just outside, so the target sees the pointer arrive (vs-value-decimals); a sketch
+                        // point stays put, as live's one move there (ta466-line-dragback s17: the Line chain's end not left).
+                        let from = if what == "hover" && from == at && target.get("sketch_point").is_none() { at - point(px(0.), px(40.)) } else { from };
                         // A menu row live's recorder jumped to (a timed step) is reached in one move: the moves on the
                         // way would cross the main menu's rows and close the submenu (sel27-select-menu-face-chain s5).
                         let moves = if target.get("menu").is_some() && live_jump() { 1 } else { 3 };
@@ -1499,8 +1509,9 @@ pub fn start_page(cx: &mut App) {
                     Ok(at) => {
                         let from = pointer.unwrap_or(at);
                         // A hover where the pointer already rests (an earlier click there, which hid its tooltip)
-                        // comes from just outside, so the target sees the pointer arrive (vs-value-decimals).
-                        let from = if what == "hover" && from == at { at - point(px(0.), px(40.)) } else { from };
+                        // comes from just outside, so the target sees the pointer arrive (vs-value-decimals); a sketch
+                        // point stays put, as live's one move there (ta466-line-dragback s17: the Line chain's end not left).
+                        let from = if what == "hover" && from == at && target.get("sketch_point").is_none() { at - point(px(0.), px(40.)) } else { from };
                         for k in 1..=3 {
                             let p = from + (at - from) * (k as f32 / 3.0);
                             let _ = w.update(cx, |_, window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: None, modifiers: Modifiers::default() }), cx));

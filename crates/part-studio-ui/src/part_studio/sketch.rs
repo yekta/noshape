@@ -1328,7 +1328,6 @@ impl PartStudioView {
         let region = shown
             .regions
             .iter()
-            .filter(|r| !r.imprinted)
             .filter(|r| r.indices.as_chunks::<3>().0.iter().any(|t| inside(local(&r.positions[t[0] as usize]), local(&r.positions[t[1] as usize]), local(&r.positions[t[2] as usize]))))
             .min_by(|a, b| a.area.total_cmp(&b.area))?;
         self.built.as_ref()?.picks.ids_for(&Reference::SketchRegion { sketch: ed.feature, key: region.key.clone() }).first().copied()
@@ -2015,14 +2014,21 @@ impl PartStudioView {
                 // Offset on a model face (live q-off): its outer loop, offset as one chain.
                 if hovered.is_none()
                     && tool_now == Some(Tool::Offset)
-                    && let Some(face) = self.hover.clone().filter(|r| matches!(r, Reference::Face(_)))
+                    && let Some(face) = self.hover.clone().and_then(|r| if matches!(r, Reference::Face(_)) { Some(r) } else { self.imprinted_face(&r, cx) })
                 {
                     let edges = match (self.context.clone(), self.sketch.as_ref().map(|s| s.frame)) {
                         (Some(ctx), Some(frame)) => noshape_ops::sketch_use::Model { context: &ctx, display: &self.display, frame: &frame }.outer_edge_refs(&face),
                         _ => Vec::new(),
                     };
                     let ids: Vec<noshape_sketch::EntityId> = edges.iter().filter_map(|e| self.external_entity(e, false, true, cx)).collect();
-                    if let Some(out) = self.with_sketch(cx, |ed, data| ed.offset_loop(&data.sketch, ids)) {
+                    if let Some(out) = self.with_sketch(cx, |ed, data| {
+                        let fresh = ed.offset_pending.is_none();
+                        let out = ed.offset_loop(&data.sketch, ids);
+                        if fresh && ed.offset_pending.is_some() {
+                            ed.offset_face = Some(face.clone());
+                        }
+                        out
+                    }) {
                         self.apply_outcome(out, window, cx);
                     }
                     cx.notify();
@@ -2477,8 +2483,13 @@ impl PartStudioView {
     /// preselected edges / face projects at once"; SKETCH-USE-PRESELECT).
     /// False when nothing was preselected.
     fn use_preselection(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        let Some(ed) = self.sketch.as_mut().filter(|ed| !ed.model_selection.is_empty()) else { return false };
-        let refs = std::mem::take(&mut ed.model_selection);
+        let face = self.imprinted_selection_face(cx);
+        let Some(ed) = self.sketch.as_mut().filter(|ed| !ed.model_selection.is_empty() || face.is_some()) else { return false };
+        let mut refs = std::mem::take(&mut ed.model_selection);
+        if face.is_some() {
+            ed.selected_regions.clear();
+        }
+        refs.extend(face);
         let (frame, wpp, cursor) = (ed.frame, ed.world_per_px, ed.cursor.unwrap_or_default());
         let refs: Vec<Reference> = refs.into_iter().map(|r| self.used_source(r, cx)).collect();
         let Some(ctx) = self.context.clone() else { return true };
@@ -2512,8 +2523,26 @@ impl PartStudioView {
     fn used_source(&self, r: Reference, cx: &App) -> Reference {
         match &r {
             Reference::SketchEntity { sketch, entity } if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch) => self.sketch_data(cx).and_then(|d| d.external_refs.get(entity).cloned()).unwrap_or(r),
-            _ => r,
+            _ => self.imprinted_face(&r, cx).unwrap_or(r),
         }
+    }
+
+    /// The part's face an imprinted piece of the open sketch stands for: live of468-use-face picks the face of a sketch
+    /// on it as the sketch's own face ("FACE" of the Sketch, its area), and Use / Offset take the face's edges.
+    fn imprinted_face(&self, r: &Reference, cx: &App) -> Option<Reference> {
+        let ed = self.sketch.as_ref()?;
+        let Reference::SketchRegion { sketch, key } = r else { return None };
+        let shown = self.display.sketches.iter().find(|s| s.feature == ed.feature).filter(|_| *sketch == ed.feature)?;
+        if !shown.regions.iter().any(|q| q.imprinted && &q.key == key) {
+            return None;
+        }
+        self.edit.as_ref()?.dialog.read(cx).feature.params.query("sketchPlane").first().cloned().filter(|f| matches!(f, Reference::Face(_)))
+    }
+
+    /// The face behind the open sketch's selected imprinted pieces, if any is selected.
+    fn imprinted_selection_face(&self, cx: &App) -> Option<Reference> {
+        let ed = self.sketch.as_ref()?;
+        ed.selected_regions.iter().find_map(|k| self.imprinted_face(&Reference::SketchRegion { sketch: ed.feature, key: k.clone() }, cx))
     }
 
     /// Use on `r` (the Use tool's click, or the right-clicked edge's menu row).
@@ -7114,14 +7143,16 @@ impl PartStudioView {
     /// uip sketch-entity-copy-paste: a click on it keeps the tool and the pick).
     fn paste_sketch_entities(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) else { return };
-        // Live B465: with the pointer over the feature list the copy goes to the pointer's place projected on the
-        // sketch plane (far off to the left), not where it last was over the graphics.
+        // Live cp465-paste-constraints s60: with the pointer over the feature list (left of the graphics, beside them)
+        // the copy goes where the pointer's way there left the graphics: from its last place over them, at their edge.
         let vp = self.viewport.read(cx);
         let (origin, mouse) = (vp.origin(), window.mouse_position());
-        // (Left of the graphics, beside them: the feature list.)
         if !vp.pointer_inside() && mouse.x < origin.x && mouse.y >= origin.y {
-            let rel = DVec2::new(f64::from(f32::from(mouse.x - origin.x)), f64::from(f32::from(mouse.y - origin.y)));
-            let (o, d) = vp.ray(pointer_pixel_point(rel));
+            let to = DVec2::new(f64::from(f32::from(mouse.x - origin.x)), f64::from(f32::from(mouse.y - origin.y)));
+            let (from, size) = (vp.pointer_last_inside(), vp.size());
+            let leave = |a: f64, b: f64, max: f64| if b < 0.0 { a / (a - b) } else if b > max { (max - a) / (b - a) } else { 1.0 };
+            let t = leave(from.x, to.x, size.x).min(leave(from.y, to.y, size.y)).clamp(0.0, 1.0);
+            let (o, d) = vp.ray(pointer_pixel_point(from + (to - from) * t));
             if let Some(ed) = &mut self.sketch
                 && let Some(q) = ed.plane_point(o, d)
             {

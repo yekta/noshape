@@ -1284,14 +1284,20 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             // pick id), so a sketch with hundreds of regions is one draw call.
             let n: [f32; 3] = sk.frame.normal.as_vec3().into();
             let mut mesh = MeshData::default();
-            // (While editing, not the face's imprinted pieces: only the sketch's own loops are filled.)
-            for r in sk.regions.iter().filter(|r| !(editing && r.imprinted)) {
+            // While editing, the face's imprinted pieces are picked but not filled (live of468-use-face: a click inside
+            // the face picks it; only the sketch's own loops are filled).
+            let mut imprinted = MeshData::default();
+            for r in &sk.regions {
                 let id = picks.push(PickTarget { reference: Reference::SketchRegion { sketch: sk.feature, key: r.key.clone() }, kind: PickKind::SketchRegion, anchor: None });
-                let base = mesh.positions.len() as u32;
-                mesh.positions.extend_from_slice(&r.positions);
-                mesh.normals.extend(std::iter::repeat_n(n, r.positions.len()));
-                mesh.pick_ids.extend(std::iter::repeat_n(id, r.positions.len()));
-                mesh.indices.extend(r.indices.iter().map(|i| i + base));
+                let m = if editing && r.imprinted { &mut imprinted } else { &mut mesh };
+                let base = m.positions.len() as u32;
+                m.positions.extend_from_slice(&r.positions);
+                m.normals.extend(std::iter::repeat_n(n, r.positions.len()));
+                m.pick_ids.extend(std::iter::repeat_n(id, r.positions.len()));
+                m.indices.extend(r.indices.iter().map(|i| i + base));
+            }
+            if !imprinted.indices.is_empty() {
+                scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&imprinted))).with_color([0.0, 0.0, 0.0, 0.0]).pick_only().ignore_clip().layer(9));
             }
             if !mesh.indices.is_empty() {
                 // The sketch being edited shows its closed regions filled

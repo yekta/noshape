@@ -169,6 +169,10 @@ impl PartStudioView {
             let mut texts = std::collections::HashSet::new();
             let first_of_text = |e: &&noshape_sketch::EntityId| data.as_ref().and_then(|d| d.text_of_entity(**e)).filter(|t| whole.contains(t)).is_none_or(|t| texts.insert(t));
             let boxed = self.pattern_box_open();
+            // A face's loop being offset reads as the face (live of468-offset-face s14).
+            if let Some(face) = ed.offset_face.clone().filter(|_| ed.offset_pending.as_ref() == Some(&ed.selection)) {
+                return vec![face];
+            }
             ed.selection.iter().filter(|_| !boxed).chain(&picks).filter(first_of_text).map(|e| linked(e).unwrap_or(Reference::SketchEntity { sketch: f, entity: e.0 })).chain(ed.selected_regions.iter().map(|k| Reference::SketchRegion { sketch: f, key: k.clone() })).chain(ed.model_selection.iter().cloned()).collect::<Vec<_>>()
         });
         // An open Create selection panel: its picks are the selection (live mirror-face-create-selection).
@@ -191,7 +195,9 @@ impl PartStudioView {
                 // Live gives a new sketch's own entities no owner; a sketch edited again owns them (live
                 // var-sketch-dimension-expression s4: "Sketch 1").
                 let new_sketch = self.edit.as_ref().is_some_and(|e| e.is_new);
-                let own = new_sketch && matches!(r, Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch));
+                // (Not the face a sketch on it imprints: live of468-use-face, FACE of "Sketch".)
+                let imprinted = matches!(r, Reference::SketchRegion { sketch, key } if self.imprinted_region(*sketch, key));
+                let own = new_sketch && !imprinted && matches!(r, Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch));
                 // An inferred point (an edge's midpoint) reads as a POINT of its entity (live's reader since 11-04 00:34).
                 match r {
                     Reference::Implicit { .. } => json!({ "kind": "POINT", "owner": owner, "of": kind }),
@@ -891,6 +897,11 @@ impl PartStudioView {
     }
 
     /// A selected entity's kind and owner as the parity state names them (an inferred point: its entity's).
+    /// A piece of the face a sketch on it imprints (not one of the sketch's own loops).
+    fn imprinted_region(&self, sketch: FeatureId, key: &[u32]) -> bool {
+        self.display.sketches.iter().any(|s| s.feature == sketch && s.regions.iter().any(|q| q.imprinted && q.key == key))
+    }
+
     fn selection_kind_owner(&self, r: &Reference, cx: &App) -> (&'static str, String) {
         let feature_name = |id: FeatureId| self.studio(cx).and_then(|s| s.feature(id).map(|f| f.name.clone())).or_else(|| self.ui.feature_names.get(&id).cloned()).unwrap_or_default();
         // A dialog picks from the model before the edited feature: its part owns the pick, also when the preview
@@ -931,6 +942,11 @@ impl PartStudioView {
             Reference::Plane(p) => ("PLANE", format!("{p:?}")),
             Reference::Origin => ("VERTEX", "Origin".to_string()),
             Reference::SketchEntity { sketch, .. } => ("SKETCH_ENTITY", feature_name(*sketch)),
+            // (A new sketch isn't in the list yet: its dialog's name.)
+            Reference::SketchRegion { sketch, key } if self.imprinted_region(*sketch, key) => {
+                let edited = self.edit.as_ref().filter(|_| self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch)).map(|e| e.dialog.read(cx).feature.name.clone());
+                ("FACE", Some(feature_name(*sketch)).filter(|n| !n.is_empty()).or(edited).unwrap_or_default())
+            }
             // A letter of a text is the text's entity in live's selection (text23-emboss: 8 SKETCH_ENTITY).
             Reference::SketchRegion { sketch, key } if super::sketch::text_letter_glyph(key).is_some() => ("SKETCH_ENTITY", feature_name(*sketch)),
             Reference::SketchRegion { sketch, .. } => ("FACE", feature_name(*sketch)),

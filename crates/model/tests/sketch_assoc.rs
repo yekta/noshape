@@ -466,10 +466,18 @@ fn a_spline_ending_on_its_own_start_warns_as_live() {
         r.display.features.iter().find(|f| f.id == id).map(|f| (f.status, f.message.clone()))
     };
     assert_eq!(message(&ps), Some((FeatureStatus::Ok, None)));
+    let fresh = data.clone();
     let end = data.sketch.entity(s).unwrap().point_refs()[3];
     data.sketch.set_point(end, DVec2::ZERO).unwrap();
     ps.features[0].params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
-    assert_eq!(message(&ps), Some((FeatureStatus::Warning, Some("Some of the geometry intersects itself or is degenerate.".to_string()))));
+    let degenerate = Some((FeatureStatus::Warning, Some("Some of the geometry intersects itself or is degenerate.".to_string())));
+    assert_eq!(message(&ps), degenerate);
+    // Live sp466-handle-shorten s33: the start handle's tip dropped on the start.
+    let mut data = fresh;
+    let Some(noshape_sketch::Geometry::FitSpline { handles: Some((h0, _)), .. }) = data.sketch.entity(s).map(|e| e.geometry.clone()) else { panic!("handles") };
+    data.sketch.set_point(h0, DVec2::ZERO).unwrap();
+    ps.features[0].params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+    assert_eq!(message(&ps), degenerate);
 }
 
 /// A face's closed curved edge is imprinted too (asm-isaac-ball a04711's Sketch 1 on an in-context face with a full
