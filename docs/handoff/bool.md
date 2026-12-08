@@ -2,27 +2,26 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-07 23:05 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 02:35 UTC.
 
-## RESUME HERE (12-07 23:05 UTC)
-- P0 extrude-on-face (lead 12-07): FIXED, QUEUED 0a9a73d0 (worktree bool-p0add), reported to the lead 21:28. Cause:
-  ops feature_add given operationType REMOVE + booleanScope ran std's editing logic with the scope "specified", so
-  canSetBooleanFlip skipped the flip (Remove pointed away: "Selected tools and targets do not intersect.", both
-  Booleans). Fix: ops feature.rs dialog_logic leaves booleanScope out of `specified` when operationType is given too
-  (the dialog picks the operation first). e2e feature_add_on_a_face_with_its_merge_scope; ops suite 540 ok (Mac).
-  Scratch matrix (offset planes by arithmetic, Boolean/pattern/mirror/Move parts, Blind/Through all/Up to next) clean
-  after the fix; the scratch tests were removed from bool-gns. If 0a9a73d0 fails: fix forward in bool-p0add.
-- QUEUED 16202685 (12-07 23:05): C++ check change f3af9f1bb3 (worktree bool-gns): the result check skips the
-  inputs' faces kept as they were (kind 0 Same = the input's own TopoDS_Face); made_valid(any=true) checks made faces
-  + shells_valid(out). Lead ruling 911878e603. Gate rc 3 (knurls not run): replay 4886 -> 4886, differing 85 -> 85,
-  suites 153 -> 153, shells 8 -> 8. Mac A/B (140 models, interleaved, sv-a2 vs sv-b, copies in ~/tmp/bool/svab):
-  own Boolean 23.5 -> 22.8 s; build 4.0 -> 3.1 s, of it check 2.8 -> 1.9 s (impeller 445 -> 198 ms); no feature moves
-  under 2x live. Reported to the lead 23:05. If it fails: fix forward in bool-gns. Mac A/B binaries deleted.
-- NEXT: OCCT sections ahead (survey 4.75 s; impeller 1.0 s, parting-line 0.8 s, genesis 0.5 s, britatap/knifehandle
-  0.37 s): pairs reach OCCT after free::apart (free.rs:1263; bez_apart budget 20k); empty pairs are 15-44 % of ahead
-  time. Lead ask (12-07 20:0x): speed of build + check and sections ahead; survey total + features under 2x live;
-  clean gate; not op_fillet. Survey driver: svp-ab.sh <a> <b> (Mac bool-mt; ymini2 svp-ab-mac.sh; Mac unreachable
-  since 12-07 22:25: use vibex8, relative timing in one run). perf on vibex8: self time only; perfchk.sh in bool-keep.
+## RESUME HERE (12-08 02:35 UTC)
+- IN FLIGHT (12-08 02:33): bc28aca0a2 (worktree bool-gns, branch bool-chk; was 19d1887fb4): occt_ahead skips
+  free-form pairs on one surface (nurbs_pair never sections them; same_surface computed with apart on all threads,
+  cached in Ctx::same). Impeller replay A/B (vibex8, 3 alternating rounds): sections_ahead 2.83 -> 2.75 s, own Boolean
+  9.91 -> 9.60 s. Gate: unit bool-gate-same2 -> /root/bool-scratch/gate-same2.out; then land.sh from bool-gns, report.
+- LANDED 12-08: 5fe347281c (check skips kept input faces; survey own Boolean 23.5 -> 22.8 s, check 2.8 -> 1.9 s, no
+  feature under 2x live) and b8c5abe7fc (P0 extrude Remove + merge scope; e2e feature_add_on_a_face_with_its_merge_scope).
+  5fe347281c's first gate had tested a stale branch (gate.sh resolves its arg as a ref: ALWAYS GATE_REF=<sha> with
+  /root/bool-scratch/gate-chk.sh, check the first line); its real gate (bool-gate-chk2, 02:31) was clean: replay
+  4886 -> 4886, differing 85 -> 85, suites equal.
+- Sections ahead findings (probes: /root/bool-scratch/ahead-probe2.diff = TMPAHEAD/TMPSTAGE/TMPPAIR; ahead-cpp.diff):
+  all job time is IntTools_FaceFace::Perform; empty sections 27 % of it (1.6 s found nothing, 1.1 s only along shared
+  edges); sharing an edge predicts nothing (134 such pairs non-empty, 134 empty); the rest is spread over ~10 pair
+  kinds, none > 160 ms. Converting offset faces to B-splines (ShapeCustom) hangs: dropped. No feature over 2x live
+  gets under it from the ahead alone (their excess is mostly the fillet's own work, core's). Impeller Boolean
+  Flansch+Gehaeuse (200 vs live 96) is one OCCT section, offset vs extrusion, 230 ms on vibex8.
+- A/B on vibex8: agents/bool-keep/kab-build.sh <tag> (via rb-main.sh from the worktree) and kab-run.sh <rounds>.
+  Mac ymini2 unreachable since 12-07 22:25. Survey driver (Mac): svp-ab.sh <a> <b>; gaps: survey-gaps.py.
 - QUEUED c1c2aa3d (c6fd18e667: free::apart's Bézier hulls made once; bit-identical). Gate clean (rc 3 knurls; replay
   4886 -> 4886, differing 85 -> 85). Mac A/B boolean.rust: Halter 473/430 -> 368/350 ms, Fillet 3 296/254 -> 244/232,
   Fillet 4 140/146 -> 129/125, Chamfer 85/77 -> 61/60.
