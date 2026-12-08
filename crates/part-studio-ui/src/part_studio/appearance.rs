@@ -1229,7 +1229,14 @@ impl PartStudioView {
             };
             let suppressed = a.suppressed;
             let faces = match &a.target {
-                AppearanceTarget::Faces(f) => f.clone(),
+                // A feature picked with faces counts as the faces it made (live ap467-feature-colour: "3 selections").
+                AppearanceTarget::Faces(f) => f
+                    .iter()
+                    .flat_map(|r| match r {
+                        Reference::Feature(id) => self.feature_geometry(*id).into_iter().filter(|r| matches!(r, Reference::Face(_))).collect(),
+                        r => vec![r.clone()],
+                    })
+                    .collect(),
                 AppearanceTarget::Feature(f) if !is_sketch => self.feature_geometry(*f).into_iter().filter(|r| matches!(r, Reference::Face(_))).collect(),
                 AppearanceTarget::Feature(_) => Vec::new(),
             };

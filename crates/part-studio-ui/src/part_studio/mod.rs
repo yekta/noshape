@@ -7097,7 +7097,12 @@ impl PartStudioView {
             // A sketch that lost its plane isn't (live ce438-two-level-cascade s35).
             let lost_plane = f.type_id == "sketch" && state.is_some_and(|s| s.status == FeatureStatus::Error && s.missing > 0);
             let hidden = if self.feature_hidden(f) && !lost_plane { " (Hidden)" } else { "" };
-            let named = typed(&name, f.feature_type().map(|t| t.name).unwrap_or(""));
+            // A Variable's description follows its name (live vd469-description: "#d = 5 mm depth of pocket [Variable]").
+            let described = match f.params.text("description").trim() {
+                d if f.type_id == "assignVariable" && !d.is_empty() => format!("{name} {d}"),
+                _ => name.to_string(),
+            };
+            let named = typed(&described, f.feature_type().map(|t| t.name).unwrap_or(""));
             let head = format!("{named}{hidden}");
             // While its dialog is open, the dialog's error (live errors-1123 count 0: the message, not the bare name, one
             // space after "properly:" where the title's has two).

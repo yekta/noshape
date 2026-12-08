@@ -430,6 +430,14 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
         {
             name = format!("button:{rest}");
         }
+        // Live's runner takes a field by its shown text too: "Distance" is Fillet's Control dropdown showing it
+        // (ap467-feature-then-fillet s23).
+        if noshape_app_core::ui_script::bounds_of(&name).is_none()
+            && let Some(rest) = name.strip_prefix("field:")
+            && noshape_app_core::ui_script::bounds_of(&format!("dropdown:{rest}")).is_some()
+        {
+            name = format!("dropdown:{rest}");
+        }
         // Live's runner finds a menu row by its text's start ("Configure suppression" is the row "Configure suppression
         // with Thick", config-checkbox-suppression): the one row that starts so.
         if name.starts_with("menu:")
