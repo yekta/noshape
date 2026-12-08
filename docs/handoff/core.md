@@ -1,45 +1,36 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 ~02:05 UTC). 36708fb1 LANDED as 5560263b78 (agent-API P0s); main green 814cab9e2.
- QA FIXES, core-mcx, UNCOMMITTED on top of 5560263b78's parent (land.sh rebases). ALL TESTS BELOW PASS on vibex9:
-   psui fillet_arrow_as_std, box_select::, box_select_takes_what_live_takes, a_projected_curve_missing_its_targets_
-   says_so, related_/appearance/blame/ui_script/tag filters (22+28 ok); model offset (46 ok), fill + oracle_p1 fill,
-   thicken (8 ok); ops ui_parity::tests::a_thickened_sphere_merges_into_its_part.
-   NEXT: read the fill parity run (vibex9 ~/tmp/core/pf.out, local log core-scratch/pf.log; started ~02:00 via slot:
-   pf.sh = parity_models on the 12 docs with Fill features): any Fill feature mismatch -> check it is not from
-   tangency_breaks_at_a_corner (surfaces.rs). Then clippy, ONE commit "core: qa rows: ..." (body lists rows),
-   land.sh, tell qa the sha (qa: "Tell me the commit when one lands").
-   - FILLET-DRAG-221 conic: manipulators.rs Arrow length from `radius` for nonCircularRadius; focuses_its_field.
-   - FILLET-DRAG-221 two-edges: box_select.rs crossing box hits a line within LINE_PICK_HALF_PX 1.5.
-   - OFFSET-CURVE-CURVED-EDGES-FAIL: fold error and the extruded side's past-the-end error (offset_parallels
-     Extrusion branch) -> FeatureError::new, no faulty field (oc125-ell-flip-7, -flip-2 s6).
-   - OFFSET-CURVE-LOOP-ONE-CURVE: prismatic_offset takes arcs (Piece); offset_edges makes a loop's picks all take
-     the first edge's side of the common face (an edge's own orientation picked the top face for the round's arc).
-     T1 features_c::offset_curve_of_a_rounded_loop_runs_past_the_rim.
-   - PROJECTED-CURVE-TO-FACE-MISS: ERROR_BUBBLES += "No projections found with current selections." (T1 waits for
-     std's first editing-logic run: projectCurvesEditLogic sets dropTools = preselection on the first run).
-     NOTE live pc61-ctf-miss after OK is WARNING CURVE_PROJECTION_NO_RESULT (row drawn as error); ours Error.
-   - FILL-ADJACENT-FACE-ERROR: surfaces.rs tangency_breaks_at_a_corner -> FILL_TANGENCY warning.
-   - EDIT-CURVE-CLOSED-INPUT-ERROR (makes_faces skips wires), TRIM-CURVE-ERRORS (related wire edge_refs),
-     ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS (blame needs a message), REVOLVE-OP-ADD-ON-ERROR (rv131-peek3 seeded).
-   - THICKEN-NEW-PART-NO-MERGE, sphere part (th122-sphere, -sphere-t2): the slab held the picked face's own TShape,
-     OCCT fuse kept 2 solids; solid_a.rs thicken copies such a slab (tightened). STILL OPEN th122-cone-mid: the
-     Mid plane slab of the cone face has 3 faces (no closure at the apex), fuse gives 2 solids (3796 vs live
-     3820.07 mm3, 4 faces 3 edges); fix the cone slab at its apex (k::thicken).
-   - tg216-form-mc s16: ui_script.rs selection kind of a mate connector is FEATURE (live never reports
-     MATE_CONNECTOR in any recording).
-   Then one app build (rb.sh --get noshape cargo build -p noshape, CARGO_TARGET_DIR local) + replays
-   (core-scratch/uip/run1.sh, cd it to core-mcx): fl221 x2, oc125-*, pc61-ctf-miss, ec116, cv50-trim-curve-planes,
-   fv51, rv131-peek3, tg216-form-mc, th122-sphere*, mf109-sp-spline-r1 + ax227 debug.
- STILL OPEN qa rows (after the land, before FILLET 3):
-   - MODIFY-FILLET-SPLINE-RADIUS (mf109-sp-spline-r1 s7: ours 5 mm red, live 2 mm ok): ops e2e modify_fillet_takes_a_
-     spline_fillets_radius passes (std editing logic, ev_fillet_radius rolled_radius); app path differs: check in the
-     replay whether the click picks Fillet 2's face (chip "Face of Fillet 2") and whether std_edit_logic runs.
-   - DEPTH-0157-CORE (TICKETS 131cb93eee): ms463-extrude-remove-scope s33 / -scope-part-gone s18 merge scope item
-     live "Part 1" ours "Part 2"; ut460-face s28 / ut460-part s31 field 0 state live ok ours error; ut460-vertex s33
-     fields[10] items live 1 ours 2.
-   - ax227 (cp227/rv223-axis-twice, mc232-face-twice/-face-then-vertex): unit test passes, app keeps the axis.
-     Click path mod.rs ~3160-3195. Needs an app debug replay.
-   - th122-cone-mid (above).
+ RESUME HERE (12-08 03:13 UTC). QUEUED e17615ec (qa rows; qa told, will rerun): FILLET-DRAG-221 (conic arrow,
+   box select), OFFSET-CURVE-CURVED-EDGES-FAIL, OFFSET-CURVE-LOOP-ONE-CURVE, PROJECTED-CURVE-TO-FACE-MISS,
+   FILL-ADJACENT-FACE-ERROR (fill parity: no new Fill warnings), EDIT-CURVE-CLOSED-INPUT-ERROR, TRIM-CURVE-ERRORS,
+   ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS, REVOLVE-OP-ADD-ON-ERROR, THICKEN-NEW-PART-NO-MERGE sphere, tg216-form-mc s16.
+   If it fails: fix forward in core-mcx (same worktree), land.sh again.
+ IN core-mcx, UNCOMMITTED on top of e17615ec, NOT YET TESTED (run in flight: vibex9 ~/tmp/core/cb.sh via rb.sh,
+   log core-scratch/cb.log: model engine::up_to+thicken, ops a_thickened_sphere_and_cone, psui 3 new tests, then
+   the FULL psui lib because the pick change touches every click under a preview):
+   - ms463 s33/-part-gone s18 (DEPTH-0157-CORE): mod.rs preview_hides: a face hidden behind a nearer face of the
+     model before the preview counts as hidden (click then takes the before model's face -> Part 2). before_face_hit
+     removed. T1 psui a_merge_scope_click_takes_the_part_the_model_before_shows (helpers remove_scoped_to_part_2,
+     part_face, merge_scope, click_pick in sketch_ui_tests.rs).
+   - ut460-vertex s33: mod.rs click path: in a dialog a part Vertex at (0,0,0) is the shown Origin (live cs105-front-
+     face s9 "Vertex of Origin"); Merge scope takes nothing. T1 a_part_corner_at_the_origin_clicked_into_merge_scope_
+     is_the_origins.
+   - ut460-face s28/-part s31: extrude.rs eval: kernel failure with an UP_TO_SURFACE/UP_TO_BODY end -> faulty
+     booleanScope (Merge scope red, not the faces). T1 model engine::up_to_a_face_or_part_out_of_reach_faults_merge_scope.
+   - th122-cone-mid: solid_a.rs cone_slab: a whole cone face reaching its apex -> slab = revolved (r,h) quad, each
+     offset cone to its own apex. ops T1 renamed a_thickened_sphere_and_cone_merge_into_their_parts (live 3820.0738
+     mm3, 4 faces, 3 edges).
+   - MODIFY-FILLET-SPLINE-RADIUS: only a repro T1 so far, psui modify_fillet_takes_a_spline_fillets_radius_in_the_
+     dialog (expects 2 mm). If it fails: suspect std_edit_logic's before_context (preview-mode regen) vs ops; fix.
+   When green: touch -c, clippy, commit "core: qa rows: ms463 merge scope click, ut460 ..., th122 cone", land, tell qa.
+ HOSTS: vibex9 overloaded (load ~30); vibex8 held for qa timing (no builds; my copy there removed).
+ STILL OPEN after that, before FILLET 3:
+   - ax227 rest = mc232-face-twice/-face-then-vertex: live: emptied Select owner entity -> error
+     MATECONNECTOR_OWNER_PART_NOT_RESOLVED ("Cannot determine owner of mate connector.", std verifyNonemptyQuery).
+     Ours infers the owner (refgeom.rs ~380). Fix = std rule + scope_rule bump to set legacyNoOwner on saved
+     connectors without owner (partstudio.rs ~657); check ~33 test sites (features_b 11, features_c 7, ops parity.rs
+     hand-made connectors, assembly standard/mod.rs:347 new_feature) still give owners. cp227/rv223 part landed earlier.
+   - One app build + replays: fl221 x2, oc125-*, pc61-ctf-miss, ec116, cv50-trim-curve-planes, fv51, rv131-peek3,
+     tg216-form-mc, th122-*, mf109-sp-spline-r1, ms463-*, ut460-*.
    - Parked low-yield (Parasolid fit digits): COMPOSITE-CURVE-MAX-DEVIATION, CONSTRAINED-SURFACE-DEVIATION,
      EDIT-CURVE-APPROXIMATE. psui-side parts: ENCLOSE-ERRORS-AND-EDIT s29 selection, BSURF-ONE-U-ONE-V presel s3.
  ORDER: land the fixes, the open qa rows above, then FILLET 3 (impeller).
