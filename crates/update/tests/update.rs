@@ -5,7 +5,7 @@
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as B64;
-use noshape_update::{Asset, FeedCache, Fetched, Kind, Os, RELEASE_SIGNER, Release, SUMS_BUNDLE, fetch, is_newer, kind_of, prepare, signed_checksum, signer, sigstore};
+use noshape_update::{Asset, FeedCache, Fetched, Kind, Os, RELEASE_SIGNER, Release, SUMS_BUNDLE, fetch, fetch_latest, github_pages, is_newer, kind_of, prepare, signed_checksum, signer, sigstore};
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
@@ -239,6 +239,43 @@ fn the_feed_asks_with_its_etag_and_backs_off_when_limited() {
     // Limited: wait as long as GitHub says.
     let mut other = FeedCache::default();
     assert_eq!(fetch(&format!("{}/limited", s.base), &mut other).unwrap(), Fetched::RateLimited(std::time::Duration::from_secs(120)));
+}
+
+/// The newest tag comes from the release page's redirect, which GitHub's 60-an-hour API limit doesn't count (release
+/// run 48111220794: v0.4.90's check, limited on a runner's shared address, backed off for an hour): the cached
+/// release's tag asks the API nothing; a new tag with the API limited is the release from its tag alone; no redirect
+/// falls back to the API and its backoff.
+#[test]
+fn the_latest_tag_comes_from_the_release_pages_redirect_not_the_limited_api() {
+    let s = serve(vec![
+        ("/o/r/releases/latest", 302, vec![("location", "https://github.com/o/r/releases/tag/v0.0.3".into())], Vec::new()),
+        ("/gone/releases/latest", 404, Vec::new(), Vec::new()),
+        ("/api/limited", 403, vec![("x-ratelimit-remaining", "0".into()), ("retry-after", "120".into())], b"{}".to_vec()),
+        ("/api/latest", 200, vec![("etag", "\"e3\"".into())], github_release("http://x", "v0.0.3", &[TAR])),
+    ]);
+    let page = format!("{}/o/r/releases/latest", s.base);
+    let downloads = "https://github.com/o/r/releases/download";
+    let (limited, api) = (format!("{}/api/limited", s.base), format!("{}/api/latest", s.base));
+    let Fetched::Release(r) = fetch_latest(&limited, &page, downloads, &mut FeedCache::default()).unwrap() else { panic!("limited: no release") };
+    assert_eq!(r.tag, "v0.0.3");
+    assert_eq!(r.page, format!("{}/o/r/releases/tag/v0.0.3", s.base));
+    let url = |n: &str| r.asset(n).map(|a| a.url.clone());
+    assert_eq!(url("noshape-0.0.3-linux-x86_64.tar.gz").as_deref(), Some("https://github.com/o/r/releases/download/v0.0.3/noshape-0.0.3-linux-x86_64.tar.gz"));
+    assert!(url("noshape-0.0.3-macos-arm64.app.zip").is_some() && url("SHA256SUMS").is_some() && url(SUMS_BUNDLE).is_some());
+    // The API answering: its release, with its notes; the same tag again is the cached release, no API request.
+    let mut cache = FeedCache::default();
+    let first = fetch_latest(&api, &page, downloads, &mut cache).unwrap();
+    assert!(matches!(&first, Fetched::Release(r) if r.tag == "v0.0.3" && r.notes.starts_with("What's new")), "{first:?}");
+    let asked = |s: &Server| s.seen.lock().unwrap().iter().filter(|(p, _)| p == "/api/latest").count();
+    let before = asked(&s);
+    assert_eq!(fetch_latest(&api, &page, downloads, &mut cache).unwrap(), first);
+    assert_eq!(asked(&s), before, "the cached tag: no API request");
+    // No redirect: the API, its limit and backoff kept.
+    let gone = format!("{}/gone/releases/latest", s.base);
+    assert_eq!(fetch_latest(&limited, &gone, downloads, &mut FeedCache::default()).unwrap(), Fetched::RateLimited(std::time::Duration::from_secs(120)));
+    // Only GitHub's own latest-release API feed goes through its page.
+    assert_eq!(github_pages(noshape_update::LATEST), Some(("https://github.com/yekta/noshape/releases/latest".into(), "https://github.com/yekta/noshape/releases/download".into())));
+    assert_eq!(github_pages(&api), None);
 }
 
 fn release_server(tar_bytes: Option<Vec<u8>>) -> (Server, Release) {

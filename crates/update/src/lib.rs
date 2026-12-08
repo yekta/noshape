@@ -72,6 +72,24 @@ impl Release {
         Ok(Release { tag, notes: v["body"].as_str().unwrap_or("").into(), page: v["html_url"].as_str().unwrap_or("").into(), assets })
     }
 
+    /// A release known by its tag alone (the API limited): every install's asset and the signed checksums at
+    /// GitHub's download URLs (`<downloads>/<tag>/<name>`; their sizes come with the download), its page by the
+    /// latest `page`'s sibling `…/releases/tag/<tag>`, no notes.
+    pub fn from_tag(tag: &str, page: &str, downloads: &str) -> Release {
+        let version = tag.trim_start_matches('v');
+        let installs = [
+            Kind::MacBundle { bundle: PathBuf::new() },
+            Kind::WindowsInstalled { exe: PathBuf::new() },
+            Kind::WindowsPortable { exe: PathBuf::new() },
+            Kind::LinuxTar { bin: PathBuf::new() },
+            Kind::LinuxDeb { bin: PathBuf::new() },
+        ];
+        let names = installs.iter().filter_map(|k| k.asset_name(version)).chain(["SHA256SUMS".to_string(), SUMS_BUNDLE.to_string()]);
+        let assets = names.map(|name| Asset { url: format!("{downloads}/{tag}/{name}"), name, size: 0 }).collect();
+        let page = format!("{}/tag/{tag}", page.trim_end_matches("/latest"));
+        Release { tag: tag.into(), notes: String::new(), page, assets }
+    }
+
     /// "0.4.21" for tag "v0.4.21".
     pub fn version(&self) -> &str {
         self.tag.trim_start_matches('v')
@@ -112,8 +130,13 @@ pub enum Fetched {
 }
 
 fn agent(read_timeout: Duration) -> ureq::Agent {
+    agent_with(read_timeout, 10)
+}
+
+fn agent_with(read_timeout: Duration, max_redirects: u32) -> ureq::Agent {
     ureq::Agent::config_builder()
         .http_status_as_error(false)
+        .max_redirects(max_redirects)
         .timeout_connect(Some(Duration::from_secs(20)))
         .timeout_recv_response(Some(Duration::from_secs(30)))
         .timeout_per_read(Some(read_timeout))
@@ -122,9 +145,55 @@ fn agent(read_timeout: Duration) -> ureq::Agent {
         .into()
 }
 
-/// Ask the feed `url` for its release, with the ETag of the last answer: unchanged ("304 Not Modified", which
-/// GitHub doesn't count against the limit) gives the cached release.
+/// Ask the feed `url` for its release. GitHub's `releases/latest` API feed is asked through the release page's
+/// redirect first ([`fetch_latest`]): the API allows 60 requests an hour per address, which a shared address (an
+/// office, a CI runner) spends for everyone behind it.
 pub fn fetch(url: &str, cache: &mut FeedCache) -> Result<Fetched, String> {
+    match github_pages(url) {
+        Some((page, downloads)) => fetch_latest(url, &page, &downloads, cache),
+        None => fetch_api(url, cache),
+    }
+}
+
+/// For the API feed `https://api.github.com/repos/<owner>/<repo>/releases/latest`: its release page
+/// `https://github.com/<owner>/<repo>/releases/latest` and the assets' download root
+/// `https://github.com/<owner>/<repo>/releases/download`.
+pub fn github_pages(url: &str) -> Option<(String, String)> {
+    let repo = url.strip_prefix("https://api.github.com/repos/")?.strip_suffix("/releases/latest")?;
+    (repo.split('/').count() == 2).then(|| (format!("https://github.com/{repo}/releases/latest"), format!("https://github.com/{repo}/releases/download")))
+}
+
+/// The newest release by the tag the release `page` redirects to (`…/releases/tag/<tag>`), which isn't held to the
+/// API's limit. The same tag as the cached release: that release, no API request. A new tag: the API `url` for its
+/// notes and assets; limited or failing, the release from its tag alone ([`Release::from_tag`]), its assets under
+/// `downloads`. No tag from the page: the API as before.
+pub fn fetch_latest(url: &str, page: &str, downloads: &str, cache: &mut FeedCache) -> Result<Fetched, String> {
+    let Ok(tag) = latest_tag(page) else { return fetch_api(url, cache) };
+    if cache.url == url
+        && let Some(r) = cache.release.as_ref().filter(|r| r.tag == tag)
+    {
+        return Ok(Fetched::Release(r.clone()));
+    }
+    match fetch_api(url, cache) {
+        Ok(Fetched::Release(r)) if r.tag == tag => Ok(Fetched::Release(r)),
+        _ => Ok(Fetched::Release(Release::from_tag(&tag, page, downloads))),
+    }
+}
+
+/// The tag a `releases/latest` page redirects to.
+fn latest_tag(page: &str) -> Result<String, String> {
+    let resp = agent_with(Duration::from_secs(30), 0).head(page).call().map_err(|e| format!("{page}: {e}"))?;
+    let location = resp.headers().get("location").and_then(|v| v.to_str().ok()).ok_or_else(|| format!("{page}: HTTP {} without a redirect", resp.status().as_u16()))?;
+    let tag = location.split_once("/releases/tag/").map(|(_, t)| t.trim_end_matches('/')).unwrap_or("");
+    if tag.is_empty() || tag.contains('/') {
+        return Err(format!("{page}: redirected to {location}"));
+    }
+    Ok(tag.to_string())
+}
+
+/// Ask the API feed `url` for its release, with the ETag of the last answer: unchanged ("304 Not Modified", which
+/// GitHub doesn't count against the limit) gives the cached release.
+fn fetch_api(url: &str, cache: &mut FeedCache) -> Result<Fetched, String> {
     if cache.url != url {
         *cache = FeedCache { url: url.into(), ..Default::default() };
     }

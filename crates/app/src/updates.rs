@@ -1,5 +1,6 @@
 //! In-app updates (crates/update; docs/handoff/cliapp.md "In-app updates"): the release feed is checked at launch and
-//! every 5 minutes (with its ETag: an unchanged answer costs nothing against GitHub's limit), this install's update is
+//! every 5 minutes (the newest tag by the release page's redirect, outside GitHub's API limit; the API only for a new
+//! release's notes, with its ETag: an unchanged answer costs nothing against the limit), this install's update is
 //! downloaded and verified in the background, and a card floating at the bottom centre of every window (above the
 //! content, clear of the navbar and the tab bar; app-core `os_menu::set_floating`) says so: "Update available: v…"
 //! with the download's progress, then "Updated — restart to finish" with Restart (the open documents reopen in the
