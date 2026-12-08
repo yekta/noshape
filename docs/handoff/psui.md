@@ -32,24 +32,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 15:0x, Yekta thread): worktree psui; batch 7 QUEUED 651fe7fe (with batch 6 9bba80fb8a)
+## RESUME HERE (12-08 15:4x, Yekta thread): worktree psui; QUEUED b2b1aa33 (folds 651fe7fe + a0864fd993)
 
-- Queued 651fe7fe: batch 6 9bba80fb8a (tm460 s32 sketch toolbar `tool:` marks, ap467 feature-wide appearance faces,
-  runner field:X -> dropdown:X, Variable row tooltip with description) + batch 7 0cac4dc7a1:
-  - A selected (not editing) Variable table cell takes a typed character before any shortcut: `pvar_cell_key` runs
-    from a keystroke interceptor (mod.rs `_subs`), since GPUI dispatches a matched binding (`#` = Shift+3 View left,
-    digits, w) before key listeners. Fixes vt469-value-expression/rename-used/open-close-sort/value-commit-keys.
-  - VARIABLE_NOT_FOUND tip is a recorded page tooltip (`with_dialog_field_tooltip`; other input tips stay unrecorded
-    as live's native titles). vt469-type-select s14 focus; Update all references = Tab stop `cb:name`.
-  If it fails: fix forward in psui. t22 full lib green except the one test fixed after (t23 Variable tests 31/31).
-- Lead 15:0x order: (1) cf469-configure-from-dialog (Enter in a configured dialog field writes the configured value;
-  check its score line in vibex8 ~/tmp/psui/r120-v469 or rerun cf469 alone), (2) the B459/B463 gap ranking, (3) v469 +
-  b459x replay after 651fe7fe lands. core's 1c888ffc touches crates/app/src/ui_script.rs watchdog(): rebase over it.
+- b2b1aa33 = batch 7 0cac4dc7a1 (Variable cell typed shortcut keys via keystroke interceptor `pvar_cell_key`,
+  VARIABLE_NOT_FOUND recorded tip, vt469-type-select focus, Update all references Tab stop) + a0864fd993: held edges
+  of the model before the feature are picked again under its preview (mod.rs `before_edge_under` no longer skips
+  held refs; fe459-click-again s10; test feel `a_fillet_edge_clicked_again_under_its_preview_leaves_the_field`).
+  If it fails: fix forward in psui.
+- Lead order done: cf469-configure-from-dialog already matched 38/38 in r121; cf469-table-edit s54 (gutter click,
+  `config_cell:Medium:`) fixed by batch 5 (landed after r121). Ranking reported 15:39: psui residue fe459-click-again
+  (queued) + tm460 s32 (batch 6); others core/skasm/drawing/asm.
+- Running: rb.sh r120.sh cf469@main on vibex8 (list-cf469 = cf469 + fe459/fe460 takes) -> ~/tmp/psui/r120-cf469.
 - Next: once landed, rerun replays v469 + b459x: rb.sh bash /home/ngyekta/tmp/psui/r120.sh v469@main b459x@main
-  (absolute path; results vibex8 ~/tmp/psui/r120-<list>/score.log). core's 1c888ffc (ui_script watchdog, run.py 180 s)
-  lifts the long-take cap once on main.
-- Ranking sent context: psui's B459/B463 residue = tm460 only; ut460/ms463 core, cd458/cd463 skasm, dr463 drawing,
-  asm371 asm.
+  (absolute path; background timeout 7200000, slot waits behind qa). core 1c888ffc + skasm 51eae221 touch
+  crates/app/src/ui_script.rs (not in my stack).
 - vibex8 target ~18-20 GB; trim debug/incremental if over 20.
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
