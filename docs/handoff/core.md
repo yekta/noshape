@@ -20,6 +20,13 @@
    the answer.
  MODIFY-FILLET-SPLINE-RADIUS: waiting on qa's replay of mf109-sp-spline-r1.
  B470 (live, due ~10:30): its regeneration and reference rows come FIRST.
+ QA df55253ef2 (aa55 rerun on c5783b6d: 8/11; lead: after B470, before the Fillet 3 profile): ms463-...-part-gone s36
+   item reads "Part" (live "Part of Extrude 1"); ut460-vertex s33 items 1/2; mf109-sp-spline-r1 s7-s18 the click takes
+   "Face of Fillet 2" and radius fills 2 mm but the title stays "error" (live "ok").
+ FILLET 3 SPEED (lead 12-08: biggest speed item): live 98-103 ms (live.jsonl fresh-copy median, regenTimes); ours
+   release 5.9-6.1 s vibex8 (load 12-15), 1.33 s Mac. Next after QA rows: Mac `sample` release profile + vibex8 perf
+   (explain the 4.5x host gap), then a 5-line plan to the lead.
+ fv51 psui tests RUNNING on vibex8 (core-mac, --lib fillet) at 10:0x: rerun if lost, then commit + land.sh.
  FILLET 3 (impeller: vibex8 release ~6.1 s, live 100). Tried 09:00: touches = k::touching only (drop the vertex
    pre-check): no gain (imp F3 6135 vs 6160 ms; knife Fillet 2 362 -> 441 ms worse), dropped (core-scratch/fil/
    touch-only-noGain.patch). Costs left: tight boxes (~256 ms Mac), op_split (211-330 ms). Probe core-scratch/fil/f3t.sh;
