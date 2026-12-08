@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-08 07:24 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-08 21:20 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,33 +32,37 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 19:43, Yekta thread): QUEUED eadc2860 + 5ad4063a + 67bfcc64; replays on vibex9
+## RESUME HERE (12-08 21:20, Yekta thread): QUEUED 612d1529 + 25a01d59 + 5ad4063a; 5 replays on vibex9
 
-- Queued (fix forward if one fails, from the SAME worktree):
-  - 67bfcc64 (worktree psui): B472 box-drag test; fe459-click-again s10 (a click on the Fillet arrow's shaft goes
-    through, `Viewport::manipulator_shaft_at`/`click_through`); qa B472 s18 (Tab to Radius's ± = no hover tooltip).
-  - eadc2860 (worktree psui-asm): ASM-MEASURE-436 Max/Min dist in measure_shapes' order (cyl-cyl, circle-edges,
-    edge-edge-parallel, face-face-facing). msa436-instance-row (selection ITEM ORDER only) deferred.
-  - 5ad4063a (worktree psui-var, 2 commits): an edited Variable table cell reads as typed in the table (vt469-value-
-    commit-keys, -rename-used, -value-expression, -open-close-sort); the type cell's list = `OsMenu::onshape_select`
-    ("dropdown", current highlighted) and keeps the keyboard after a pick (vt469-type-select s13/s16); GPU test
-    `n_in_a_sketch_already_viewed_normal_turns_to_its_other_side` (ue470 s78).
-- v469 replay (18:31, pre-5ad4063a): 24/31; vd469 (VARIABLE-DIALOG-OK) all match -> tick that row after 5ad4063a
-  lands; VARIABLE-TABLE-CELLS left = the vt469 takes above (+ ap467-feature-edit s23 row selected, ap467-feature-then-
-  fillet s26 focus.text "3"/"": DEPTH-0252-OUTPUT).
-- ue470 n P1 (lead): DONE, no gap: replay ue470-delete-front-redraw on today's tree flips at s78 to (0,0,1) as live;
-  first diff s81 = skasm 416cd82bdf (on main). Reported to the lead 19:4x.
-- DRAG-FOCUS-224-232: qa's failing states were from suite 1208-0625-4c486a54 (a 06:25 build, before 04f1aae3).
-  mc232-drag-origin MATCHES 20/20 on today's tree. Running: d120 dragf (34 takes of the row + DEPTH-0404-FILLET-FOCUS
-  + the "other way" takes) on vibex9, then d120 b459x (57). Results vibex9 ~/tmp/psui/d120-{dragf,b459x}/score.log
-  (local logs /root/psui-scratch/d120-*.log). Fix what still differs; tick what matches.
-- WIP in worktree psui (uncommitted, DEBUG ONLY): DBG eprintln lines in part_studio/mod.rs (2, near `let press` and
-  after the BoxSelect restore) and feel_tests `a_mate_connectors_origin_dragged_keeps_its_field_focused` (with DBG):
-  `git checkout crates/part-studio-ui/src/part_studio/mod.rs`; drop or clean the test (it passes).
-- vt469-type-select: Variable Studio's own type list uses the same `type_cell` (onshape_select too).
-- d120.sh = r120.sh with a DEBUG build (release LTO OOMs on a loaded vibex9); both in ~/agents/psui-keep (vibex9).
-  Live record steps: `steps[i]["do"]["do"]`, `steps[i]["state"]`; score-log "step N" = live index N-1.
-- Worktrees psui-asm, psui-var: remove by exact name once landed.
+- Landed: eadc2860 (bf213e70e2, ASM-MEASURE-436 except msa436-instance-row), 67bfcc64 (cd1e970062).
+- Queued (fix forward from the SAME worktree if one fails):
+  - 612d1529 (worktree psui-upd, lead P1, lands alone): noshape-update `fetch` resolves GitHub's latest tag from
+    github.com/<repo>/releases/latest's 302 (HEAD, max_redirects 0) before the API; cached tag = no API call; new
+    tag + API limited = `Release::from_tag` (assets at releases/download/<tag>/<name>, size 0, no notes); no
+    redirect = API + backoff. Test `the_latest_tag_comes_from_the_release_pages_redirect_not_the_limited_api`.
+    Remove worktree psui-upd once landed.
+  - 25a01d59 (worktree psui, branch psui-tips): # list shows an angle variable "30 deg" (vs418-angle s22).
+  - 5ad4063a (worktree psui-var): Variable table cells (see TICKETS VARIABLE-TABLE-CELLS); tick
+    DEPTH-0625-VARIABLE-DIALOG-OK after it lands (v469: vd469 all match).
+- UNCOMMITTED in worktree psui (on top of 25a01d59), untested: assembly_flyout.rs `with_mate_flyout`
+  `.tooltip_after_press()` (asm418-two-rows-menu s9: a clicked instance row shows its tooltip again by the still
+  pointer) and assembly_view.rs group rows also named `instance:<name>` (asm418-group-row-menu s14). Write a GPUI test
+  (pattern: history_feel_tests.rs:110 shown_tooltip + advance_clock; rows' selector "inst-row <name>"), check with
+  the p4 replay, then land.
+- Replays on vibex9 (d120.sh, debug build; results ~/tmp/psui/d120-<list>/score.log, local logs
+  /root/psui-scratch/d120-<list>.log; lists ~/agents/psui-keep/list-<list>.txt), all waiting behind qa's slot at 21:20:
+  dragf (34: DRAG-FOCUS-224-232 + DEPTH-0404-FILLET-FOCUS), b459x (57: B459 ranking), p2 (27: CONFIG-TIPS,
+  DEPTH-0157-HOLE/-PSUI, DEPTH-2021-PSUI, FOCUS-393-419, VARIABLES-418), p3 (27: ARROW-DRAG-401-404, MENUS-399-416,
+  UNITS-414-DOC-MENU), p4 (14: ASM-INSERT-AND-ROWS-418, VIEW-PREFS-434). Fix what differs, tick what matches.
+- Likely already fixed after qa's runs (verify in p2): CONFIG-TIPS s27 (c753e76cc7) and s54 config_cell "Medium:"
+  (e1add69f27); DEPTH-2021 sec456 base click (8f61f32e3b).
+- Findings: asm418 insert placement: live puts the parts' bbox centre on the view ray in the plane through the
+  origin facing the view (= ours `cursor_world_point` + `place_anchor`); ours' x 60/10 must come from elsewhere (see
+  p4). vs418-number-given-length: live lists every unit in a Number cell; asked live2 (REQUESTS 12-08 20:16).
+  vs418-length-given-number ("(#count * 10) mm") and -value-mixed-expression ("65.4 mm") open: need p2 output.
+- ue470 n P1 DONE (no gap; reported). Debug WIP from mc232 dropped (patch in /root/psui-scratch/mc232-test.patch).
+- d120.sh = r120.sh with a DEBUG build (release LTO OOMs on a loaded vibex9); `~/bin/slot --list` WAITS for a slot
+  (don't use it to look). Live record steps: `steps[i]["do"]["do"]`, `steps[i]["state"]`; score "step N" = steps[N-1].
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
 
