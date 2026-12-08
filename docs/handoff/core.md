@@ -1,21 +1,31 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-08 18:25 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, Mac 1076 -> 984), 3d9f817a2d (spf),
-   eb752053e7, 35c14fbf4c + bc7813657f. QUEUED: 4947124b (core-mac branch core-f3d, 54086ac3df: shapes_touch mesh
-   cache: kernel touch_mesh + touching_meshed, FaceMesh OnceLock per body face in closed_run_on; parity 117/148 same;
-   Mac release A/B 6/6 pairs faster, pair median -30 ms, means 1177 -> 1130) and core-spf core-upto f86530f715 (Up to
-   next partial, 2763d313). Failed land: fix forward from the same worktree, land.sh again.
- LEAD ORDER 12-08 18:2x: (a) B472 with a T1 (IN FLIGHT), then (b) qa's TICKETS 3176e7fe6c (3d9f817a2d scored 2/6 on
-   f1c68b69: ms463 s44 tooltip lacks '1 missing selection', the no-reapply tooltip text, ut460-vertex adds Part 1, mf109
-   spline title stays red), then Fillet 3: bool_named_with, corner split reuse, ball_tools.
- B472 (core-spf branch core-b472, UNCOMMITTED): live (live/core/b472-too-big-1208): block 40x30x10, top rim (2 top
-   edges + top face) at 12 mm: Fillet OK 8352.0178 mm3 6 faces (4 cyl r12 axes z -2, ridges, box 0.1678..39.8322 x
-   0.1678..29.8322 x 0..10), Chamfer OK 4493.3333 6 planes box 2..38 x 2..28; with back/left face live ERRORs (ours
-   too). Ours errored on both. Fix: blend_section::face_rim_overflow_blend (whole planar face rim of straight convex
-   edges, each consuming its side, setback within the face; per-edge prism tool (minus cylinder for rounds) cut
-   together + unify), hooked in fillet_in after crossing_rounds_overlap (allowEdgeOverflow on) and chamfer_in after
-   round_overrun. T1 features_c::a_top_rim_blend_past_the_sides_runs_on_and_meets_in_ridges. Test run: core-spf
-   .b472.sh on vibex9 (T1 + model tests "fillet", "chamfer", "oversize"; log core-scratch/b472.out). Then commit +
-   land alone. Mac prof of Fillet 3 with t4: core-scratch/prof-t4.out (for bool_named_with).
+RESUME HERE (12-08 18:43 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, Mac 1076 -> 984), 3d9f817a2d (spf),
+   eb752053e7, 35c14fbf4c + bc7813657f. QUEUED: 4947124b (core-mac core-f3d: shapes_touch mesh cache; parity 117/148
+   same; Mac A/B 6/6 faster, means 1177 -> 1130), 2763d313 (core-spf core-upto: Up to next partial), 6e409ca5 (core-spf
+   core-b472 b8384ab1be: B472 rim blend). Failed land: fix forward from the same worktree, land.sh again.
+ LEAD RULE 12-08 18:4x: grep -n + sed <= 60 lines only; never whole files, diffs or logs.
+ B472 DONE (b8384ab1be): blend_section::face_rim_overflow_blend + inset-corner check (opposite blends overlapping ->
+   fail, keeps oversize_fillets_like_onshape 40x20 R12 and fail_as_live R20 erroring). Exact fillet volume 8351.858
+   (ours 8351.867, live 8352.018: band 0.2). T1 + model fillet/chamfer/oversize green on vibex9. NOT YET REPORTED to
+   the lead: report it (<=5 lines).
+ NEXT: qa TICKETS 3176e7fe6c, worktree core-hd branch core-qa1208 (from a596130735), UNCOMMITTED:
+   (1) ms463 s44: part_studio/mod.rs row tooltip: dialog_msg path appends "\n1 missing selection" from state.missing;
+       feedback_feel_tests row "error / the row's tooltip, its dialog open" (block-broken, edit Fillet 1).
+   (2) no-reapply: pattern.rs manifold_kept non-Reapply pinched -> err(SWITCH_TO_PER_INSTANCE) (live s14 text);
+       kernel_robustness feature_pattern_of_a_boss_touching... expects it when !reapply.
+   (3) ut460-vertex: vertex at origin is under the glyph's pick cover (ORIGIN_COVER_PX), so the pick gives an EDGE ->
+       Part 1. behaviors.rs origin_under(t, position): Vertex at origin, or Edge/Face within ORIGIN_COVER_PX of the
+       projected origin, its part has a corner at origin, no face in front (ray depth) -> Origin; used in mod.rs click
+       handler (replaced the vertex-only match). sketch_ui_tests a_part_corner_at_the_origin... extended (edge click).
+   (4) mf109: our Modify fillet ERRORs on Fillet 2's B-spline face even at 2 mm (live OK at 2 and 1 mm). Probe: ops
+       e2e modify_fillet_takes_a_spline_fillets_radius now asserts status Ok at 2 mm and after feature_edit 1 mm.
+       detail_a.rs modify_fillet: as_asked only knows cyl/sphere/torus (use rolled_radius-like curvature for BSpline);
+       find which step fails (delete_faces or fillet_checked) from the e2e message.
+   Tests: core-hd/.qa.sh on vibex8 (log core-scratch/qa1208.out; q1 model, q2 psui feedback). Its appended lines
+   (corner UI test q3, ops e2e q4) did NOT run in that pass: rerun .qa.sh after. Then commit, land alone.
+ THEN Fillet 3: bool_named_with, corner split reuse, ball_tools. Mac prof t4 (core-scratch/prof-t4.out): op_split 226
+   ms/12, op_boolean 226/3, bounding_box 217 ms/200 calls (box.tighten 52/45: worth a look), shapes_touch_meshed 89/17,
+   face_project_point_near 86/4080, min_distance 77/46, classify_point 73/98, touch_mesh 45/9.
  SEED 18 NOTE (tell lead/bool): live2's REST build extruded qSketchRegion(sketch) = ALL regions (whole circle; Through
    all box x to 23.91), the sweep picks the smallest region at the centre (ours 186.25 mm2, clipped by the face's
    edges) -> ours still Ok 2625.60 on that pick. With the whole circle the fix refuses like live. Live not asked about
