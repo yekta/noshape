@@ -24,7 +24,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
      (8) refs::parse takes parts, planes, sketches, mate connectors by name (registry part_names gathers the display's
      planes/sketches/connectors; PART_GROUPS + render, view); render/camera normal_to use it; errors use
      refs::REFERENCE_FORMS. e2e views_and_split_take_planes_and_sketches_by_name (Split part by "Right", faces by a
-     sketch name). Not run yet on the first pass: cargo took one filter only; rerun is per filter.
+     sketch name). 21:3x Mac rerun (/root/tmp/skasm/mac-p0b.log): all green (scene text 17/17, coverage 12/12,
+     AGENT_API fetched) EXCEPT e2e views_and_split_take_planes_and_sketches_by_name panics at e2e.rs:1618 (read
+     its message in the log; fix, rerun that one, then land).
   2. P0 SIGTRAP (TICKETS DRAWING-HLR-SIGTRAP, open): ymini2 reproduces 2/291 loops of drawing_ui_tests::a_box_* +
      a_bom_border + a_cached_sheet at 3 threads (/root/tmp/skasm/mac-trap3.sh on skasm-mac, a596130735). Both crashes are an
      xzone malloc trap (heap corrupted earlier) in Standard::Allocate under HLRBRep_InternalAlgo::Update of a rayon
