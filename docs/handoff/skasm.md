@@ -1,29 +1,35 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-08 05:15 UTC. Read docs/DECISIONS.md
+Updated 2026-12-08 06:58 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 05:15 RESUME HERE (newest; replaces the 02:12 block).
-  LANDED: 0cbaa373b1 Use-edges, a2c941ce37 B465 paste, 27707da07d hole table, f9e12dd806 user sketch P0s (B468,
-  offset DOF). Lead + qa told. QUEUED 8e2ccca8 (skasm-si): used line Vertical within its span, Perpendicular past its
-  end (us201-mirror-the-used + us172-line-snap; lead's us201/us172 item, done).
-  IN skasm-si, UNCOMMITTED on top of 8e2ccca8: 3 point arc started on a point aligns its end with it (sketch_mode.rs
-  own_start skips first_snap for Arc3; live B466 ar466-3pt-inference); test a_three_point_arc_started_on_a_lines_end_ends_level_with_it;
-  arcs_take_no_alignment_with_their_own_start updated (free start: none). vibex8 run bw62vmeg2 (scene + psui snap_matrix
-  sketchtools_feel bracket arc): if green, commit + land.sh from skasm-si.
-  MAC (lead): rerun psui sketch::ui_tests::snaps:: at main on ymini2 from skasm-mac (detached at origin/main; its WIP
-  si451 commits kept on branch skasm-wip-si451). Pass -> one line to lead; fail -> P0.
-  B466 replay running on vibex8 from skasm-b454 (out ~/tmp/skasm/uip-b466/run.log; compare: python3 tools/ui-parity/run.py
-  --compare-only --scenarios tests/ui-parity --out ~/tmp/skasm/uip-b466 <names>). So far: el466-axis-drag s29 major
-  23.26 live / 22.19 ours. qa DEPTH-0252 rows = B466 takes (sp466, el466, ar466, ta466-line-dragback, tx466-font-width,
-  tx466-rightclick-edit). After it: delete vibex8 ~/agents/skasm-b454 (lead), rerun DEPTH-0157 replay (5 takes, from
-  skasm-si; the first was killed waiting for the slot).
-  cd463-fillet-arc-end-probe/-select-drag: live's press at the fillet arc's top end grabs the R label (geometry unchanged
-  s30 = s41; drag moves the label); ours drags the point. Needs live's R label position (parked as cd458).
+- 12-08 06:58 RESUME HERE (newest; replaces the 05:15 block).
+  LANDED: 0cbaa373b1, a2c941ce37, 27707da07d, f9e12dd806 (P0 stack), bb29959d35 (used line span rule, us201/us172;
+  8e2ccca8). Lead + qa told. QUEUED 0c3463e3 (skasm-si): 3 point arc started on a point ends level with it (B466
+  ar466-3pt-inference); old arcs_take_no_alignment test updated (free start: none). Tell qa when it lands.
+  Mac snaps rerun at main: PASSES (lead told).
+  IN skasm-b454 (branch agent/skasm-probe at origin/main), UNCOMMITTED, UNTESTED: DEPTH-0625-LINE-RCLICK-PLANES (hd468):
+  psui sketch.rs menu drops "Hide <own plane>" while a tool is active; test a_plane_behind_the_sketch_gets_its_menu
+  extended (set_tool Dimension). Next: run psui --lib a_plane_behind_the_sketch (Mac slot free after compaction:
+  NOSHAPE_RB_HOST=ymini2 from skasm-mac, or vibex8), commit, land.sh from skasm-b454.
+  REPLAYS: B466 rest (27 takes, names /root/tmp/skasm/sc466-rest.txt) out vibex8 ~/tmp/skasm/uip-b466b (waits for the
+  vibex8 slot; first 5 in uip-b466: ar466-3pt-inference fixed above, el466-axis-drag s29 major live 23.26 / ours 22.19:
+  live scales x1.546 on a drag of the major end (35,15)->(38.1,21.1), ours x1.475 (= ellipse through the drop); compare
+  with the other el466 takes before changing). of468 face picks (6 takes, /root/tmp/skasm/of468-names.txt) out vibex9
+  ~/tmp/skasm/uip-of468 (task bteag7zvn). If a local wrapper dies, the remote runner can orphan without its Xvfb:
+  check ps for run.py, stop it by its exact pid.
+  qa DEPTH-0625 rows: OFFSET-FACE-PICK (P1, of468: Offset/Use open, a click on the block's top face in a sketch on it
+  selects nothing in ours; psui sketch.rs ~2009 "Offset on a model face" needs hover = Face: suspect the imprinted
+  region or sketch hover takes the click; reproduce with the of468 replay); SKETCH-FILLET-DIMS (P1, sf468: a double
+  click at the fillet arc's top end selects nothing in live = the R label, as cd463; Dimension clicks (15,0),(15,-8)
+  after a fillet: live no field opens); ARC-CENTRE-ORIGIN (P2, sl468-arc-center-2 s18: click on the Origin gives
+  COINCIDENT first in live, ours HORIZONTAL); LINE-RCLICK-PLANES (above). qa DEPTH-0252 = B466 takes; DEPTH-0157 rows:
+  cp465/dr463 should be fixed by a2c941ce37/dbae77bd86 (rerun replay of the 5 takes from skasm-si), cd463 = R label.
+  After the B466 replay: delete vibex8 ~/agents/skasm-b454 only if no run uses it (lead asked).
   NEXT (lead 23:2x ranking): B466 sketch tools in depth (bb51e13a, 32 takes; start once it is on main): spline tip
   handles = end + derivative/6 (drag sets direction+length, level drop adds HORIZONTAL); Delete on a through point
   keeps the spline; ellipse drags scale uniformly; conic done on the apex click (rho 0.5); Line never makes a tangent
