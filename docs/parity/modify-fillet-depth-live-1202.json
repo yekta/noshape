@@ -1,5 +1,5 @@
 {
- "source": "live batch 109 (standing approval: Modify fillet)",
+ "source": "live batch 109 (standing approval: Modify fillet); depth batch 493 live 2026-12-08 23:36-23:52 UTC (mdf493-*: maker-plate r8 corner fillets to r4/r15/r25/r12/0, four corners, Remove fillet one and two, the type rows, the top face refused, preselect, Escape, re-edit; block-fillet R2 to R4 with Reapply fillet off, Ctrl+Z, Suppress, the Delete key)",
  "start": "three starts. block-fillet: block 40 x 30 x 10, Fillet 1 R2 on the top front edge (Part 1 11965.6637 mm³, 7 faces); its face picked at (20, 0.586, 9.414). curves-fillet: block 40 x 30 x 20 with its four top edges R5 in Fillet 1 (Part 1 23297.6052 mm³, 10 faces) and Surface 1, a Front spline surface; the front fillet face picked at (20, 1.464, 18.536), the right one at (38.536, 15, 18.536). spline-fillet-asm: Part 1 a 0..40 x 0..30 outline with a fit spline through (40,0) (52,15) (40,30), extruded 20, Fillet 1 R4 on the vertical edges at x 0, Fillet 2 R2 on the spline's top edge (Part 1 28328.6279 mm³, 9 faces); the R4 face picked at (1.172, 1.172, 10), the R2 spline fillet at (50.586, 15, 19.414). Part 1 from the parts list.",
  "note": "three starts. block-fillet: block 40 x 30 x 10, Fillet 1 R2 on the top front edge (Part 1 11965.6637 mm³, 7 faces); its face picked at (20, 0.586, 9.414). curves-fillet: block 40 x 30 x 20 with its four top edges R5 in Fillet 1 (Part 1 23297.6052 mm³, 10 faces) and Surface 1, a Front spline surface; the front fillet face picked at (20, 1.464, 18.536), the right one at (38.536, 15, 18.536). spline-fillet-asm: Part 1 a 0..40 x 0..30 outline with a fit spline through (40,0) (52,15) (40,30), extruded 20, Fillet 1 R4 on the vertical edges at x 0, Fillet 2 R2 on the spline's top edge (Part 1 28328.6279 mm³, 9 faces); the R4 face picked at (1.172, 1.172, 10), the R2 spline fillet at (50.586, 15, 19.414). Part 1 from the parts list. Modify fillet remembers nothing: every take opened with Change radius, Fillet radius 5 mm and Reapply fillet ticked, also after ✓s with Remove fillet and other radii, and a closing peek opened the same. Picking a fillet face sets Fillet radius to that face's radius (R4 -> 4 mm, R2 -> 2 mm; with two faces, the first's), and removing the pick keeps it.",
  "takes": {
@@ -4415,6 +4415,54 @@
      "errors": {}
     }
    ]
+  },
+  "mdf493-mp-r4": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): the front right fillet face, Fillet radius 4, ✓: volume, faces; row tooltip.. Live: the dialog reads Fillet faces to modify 'Face of Fillet 1', Change radius, Fillet radius, Reapply fillet; Fillet radius 4, ✓: OK, Part 1 10 faces, 23553.6282 mm³ (r8 was 23450.6193); row tooltip just 'Modify fillet 1'"
+  },
+  "mdf493-mp-r15": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): the front right fillet face, Fillet radius 15 (wider than r8, under half the 40 mm side): OK? volume.. Live: Fillet radius 15, ✓: OK, no error: Part 1 10 faces, 23105.1103 mm³"
+  },
+  "mdf493-mp-r25": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): the front right fillet face, Fillet radius 25 (past half the 40 mm side): error text? status after ✓.. Live: Fillet radius 25 (past half the 40 mm side) is accepted with no field error: ✓ OK, Part 1 10 faces, 22246.703 mm³"
+  },
+  "mdf493-mp-four-r3": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): all four corner fillet faces, Fillet radius 3, ✓: chips, volume.. Live: the fourth click (back left, hidden behind the part in this view) adds no chip: three 'Face of Fillet 1' chips; Fillet radius 3, ✓: OK, three corners r3 and the back left r8: Part 1 10 faces, 23804.7123 mm³"
+  },
+  "mdf493-mp-remove": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): the front right fillet face, Remove fillet (the type dropdown), ✓: a sharp corner; volume, faces.. Live: Remove fillet hides Fillet radius and Reapply fillet; ✓: OK, a sharp corner: Part 1 9 faces, 23587.9645 mm³"
+  },
+  "mdf493-mp-remove-two": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): the two front fillet faces, Remove fillet, ✓: volume, faces.. Live: two chips, Remove fillet, ✓: OK, two sharp corners: Part 1 8 faces, 23725.3096 mm³"
+  },
+  "mdf493-mp-types": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): the fillet face, then the type dropdown (Change radius) opened: its rows. Escape twice.. Live: the type dropdown lists Change radius (active) and Remove fillet"
+  },
+  "mdf493-mp-top-face": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): the plate's top face (not a fillet) clicked: taken or filtered? field state.. Live: the plate's top face is not taken: Fillet faces to modify stays empty with the field in error and the title red"
+  },
+  "mdf493-mp-presel": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): the front right fillet face selected before Modify fillet: Fillet faces filled? Fillet radius 5, ✓.. Live: the preselected fillet face fills Fillet faces to modify ('Face of Fillet 1'); Fillet radius 5, ✓: OK, 23534.314 mm³"
+  },
+  "mdf493-mp-escape": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): the fillet face, Fillet radius 4, Escape: no feature, part unchanged.. Live: Escape after Fillet radius 4 adds no feature: Part 1 unchanged (10 faces, 23450.6193 mm³)"
+  },
+  "mdf493-mp-reedit": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): the fillet face r4 ✓; double-click the row, Fillet radius 12, ✓: volume follows.. Live: r4 gives 23553.6282 mm³; the double-click reopens with the face and Change radius; Fillet radius 12, ✓: OK, 23278.9378 mm³"
+  },
+  "mdf493-mp-zero": {
+   "about": "maker-plate (60 x 40 x 10, r8 vertical corner fillets): the fillet face, Fillet radius 0: field error? status after ✓.. Live: Fillet radius 0 puts the title and the field in error; ✓ commits Modify fillet 1, row tooltip 'Modify fillet 1 did not regenerate properly: A parameter value is not valid.'; Part 1 unchanged (23450.6193 mm³)"
+  },
+  "mdf493-bf-noreapply": {
+   "about": "block-fillet (R2 on the front top edge): the fillet face, Fillet radius 4, Reapply fillet unticked, ✓: volume; then the tick restored.. Live: the R2 face, Reapply fillet unticked, Fillet radius 4, ✓: OK, Part 1 7 faces, 11862.6548 mm³ (R2 was 11965.6637)"
+  },
+  "mdf493-bf-undo": {
+   "about": "block-fillet: the fillet face, Fillet radius 4, ✓; Ctrl+Z: the feature gone, R2 back? volume.. Live: R4 gives 11862.6548 mm³; Ctrl+Z (after Escape) takes Modify fillet 1 back out: 11965.6637 mm³, R2 again"
+  },
+  "mdf493-bf-suppress": {
+   "about": "block-fillet: the fillet face, Fillet radius 4, ✓; the row's Suppress (right-click menu): R2 back; volume.. Live: R4 gives 11862.6548 mm³; the row menu's Suppress brings back R2: 11965.6637 mm³"
+  },
+  "mdf493-bf-delete-key": {
+   "about": "block-fillet: Modify fillet 1 made (r4), then the row selected and Delete: R2 back, no dialog.. Live: R4 gives 11862.6548 mm³; the row selected and Delete removes Modify fillet 1 with no dialog: 11965.6637 mm³"
   }
  }
 }
