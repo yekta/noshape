@@ -1591,6 +1591,9 @@ TopoDS_Shape rotate_round_wires(const TopoDS_Shape& s, int k, HHist& h)
       for (const TopoDS_Shape& e : es)
         bb.Add(nw, e);
       nw.Closed(w.Value().Closed());
+      // The edges are in the old wire's frame: without its location a mirrored part's edges lost their pcurves and
+      // USD crashed (sweep seed 897).
+      nw.Location(w.Value().Location());
       rs->Replace(w.Value().Oriented(TopAbs_FORWARD), nw);
       any = true;
     }

@@ -13995,3 +13995,69 @@ fn hollow_shell_of_a_copied_rounded_disc_merges_its_faces_on_both_booleans() {
     assert_eq!(got[1].0, got[0].0, "faces, OCCT then ours: {got:?}");
     assert!((got[0].1 - got[1].1).abs() < 1e-3, "volumes, OCCT then ours: {got:?}");
 }
+
+/// Sweep seed 897: a disc with a block added on its face and a hole through, shelled, mirrored onto itself, a rim
+/// filleted, then a small block added on the mirrored side: added on both Boolean paths (ours failed: the unify's
+/// copies with wires started elsewhere dropped the mirrored faces' wire locations, and OCCT's unify crashed on them).
+#[test]
+fn block_added_to_a_mirrored_shelled_disc_unifies_on_both_booleans() {
+    let face = |ctx: &mut Ctx, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": "faces", "surface": "plane", "near": near, "limit": 1 }))["faces"][0]["id"].as_str().unwrap().to_string();
+    let sketch = |ctx: &mut Ctx, plane: &str| call(ctx, "sketch_create", json!({ "plane": plane }))["sketch"].as_str().unwrap().to_string();
+    // The sweep's region: the one of that area (mm²).
+    let region_of = |ctx: &mut Ctx, sk: &str, area: f64| -> String {
+        let regions = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().clone();
+        let g = regions.iter().min_by(|a, b| (num(&a["area"]) - area).abs().total_cmp(&(num(&b["area"]) - area).abs())).unwrap();
+        g["id"].as_str().unwrap().to_string()
+    };
+    let mut got = vec![];
+    // Ours first: after OCCT's run the same steps didn't crash.
+    for rust in [true, false] {
+        noshape_kernel::set_rust_boolean(Some(rust));
+        let mut ctx = Ctx::new();
+        let path = scratch(&format!("mirrored-shell-block-{rust}.noshape"));
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = sketch(&mut ctx, "plane:front");
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0.0, 0.0], [24.33, 0.0]] }));
+        let region = region_of(&mut ctx, &sk, 1859.66);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "17/8 in" } }));
+        let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+        // (The sweep's Up to next Add that changes nothing and its Shell that fails stay in.)
+        call(&mut ctx, "feature_add", json!({ "type": "cPlane", "params": { "entities": ["plane:top"], "cplaneType": "OFFSET", "offset": "1/8 in" } }));
+        let sk = sketch(&mut ctx, "Plane 1");
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[16.8, -6.25], [27.02, -6.25]] }));
+        let region = region_of(&mut ctx, &sk, 328.13);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "ADD", "endBound": "UP_TO_NEXT", "defaultScope": true } }));
+        let f = face(&mut ctx, [-21.555, 19.277, -19.853]);
+        let sk = sketch(&mut ctx, &f);
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-30.59, -17.18], [2.68, 3.22]] }));
+        let region = region_of(&mut ctx, &sk, 512.82);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "ADD", "depth": "(0.1 + 0.2) * 5.72 in", "defaultScope": true } }));
+        let f = face(&mut ctx, [1.266, -5.298, -49.991]);
+        let sk = sketch(&mut ctx, &f);
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[3.8, 2.49], [12.13, 2.49]] }));
+        let region = region_of(&mut ctx, &sk, 167.54);
+        let hole = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "REMOVE", "endBound": "THROUGH_ALL", "symmetric": true, "booleanScope": [part] } }))["feature"].clone();
+        let pick = |ctx: &mut Ctx, kind: &str, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": kind, "part": part, "created_by": hole, "near": near, "limit": 1 }))[kind][0]["id"].clone();
+        let open = pick(&mut ctx, "faces", [19.469, 8.481, -40.940]);
+        call(&mut ctx, "feature_add", json!({ "type": "shell", "params": { "thickness": "2.5 mm", "entities": [open], "oppositeDirection": true } }));
+        let plane = face(&mut ctx, [14.659, -11.446, 15.574]);
+        call(&mut ctx, "feature_add", json!({ "type": "mirror", "params": { "patternType": "PART", "entities": [part], "mirrorPlane": [plane] } }));
+        let walls: Vec<Value> = [[-40.285, 14.697, -9.334], [-4.163, 33.534, -22.343]].iter().map(|near| call(&mut ctx, "query_entities", json!({ "kind": "faces", "part": part, "near": near, "limit": 1 }))["faces"][0]["id"].clone()).collect();
+        call(&mut ctx, "feature_add", json!({ "type": "shell", "params": { "thickness": "0.083 in", "entities": walls } }));
+        let rim = pick(&mut ctx, "edges", [25.499, -3.956, 11.354]);
+        call(&mut ctx, "feature_add", json!({ "type": "fillet", "params": { "entities": [rim], "radius": "(0.1 + 0.2) * 0.88 in" } }));
+        let f = face(&mut ctx, [41.128, -20.505, 3.641]);
+        let sk = sketch(&mut ctx, &f);
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-6.89, -6.85], [-1.67, 4.76]] }));
+        let region = region_of(&mut ctx, &sk, 35.76);
+        let r = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "ADD", "depth": "16.6 mm", "oppositeDirection": true, "booleanScope": [part] } }));
+        noshape_kernel::set_rust_boolean(None);
+        assert_eq!(r["feature_status"]["status"], "Ok", "rust {rust}: {r}");
+        let added = call(&mut ctx, "query_parts", json!({ "check": true }))["parts"][0].clone();
+        assert_eq!(added["valid"], true, "rust {rust}: {added}");
+        got.push((num(&added["faces"]), num(&added["volume"])));
+    }
+    assert!((got[1].1 - 79537.46).abs() < 0.1, "volumes, ours then OCCT: {got:?}");
+    assert_eq!(got[0].0, got[1].0, "faces, ours then OCCT: {got:?}");
+    assert!((got[0].1 - got[1].1).abs() < 1e-3, "volumes, ours then OCCT: {got:?}");
+}
