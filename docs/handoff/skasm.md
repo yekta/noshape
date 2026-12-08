@@ -7,7 +7,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 12:30 RESUME HERE (newest; replaces the 10:45 block).
+- 12-08 12:35 RESUME HERE (newest; replaces the 10:45 block).
   LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES; 00761a3ac5 scorer test (qa told 11:55).
   QUEUED 0c665272 (= ee6c8f58bd from skasm-b454; Mac psui 1052 ok, scene 395 ok, model sketch 56 ok): own-face pick,
   Offset on it reads as the face, plane edge-on no measure, spline handle degenerate, fillet arrow grab, paste edge rule.
@@ -17,6 +17,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   RUNNING (vibex8, slot behind bool's gate since 11:03): b1040 replay (b1040.log) -> b1200 (of468 x6, ta466, cp465;
   b1200.log) -> ue470 (6 B470 takes from /home/ngyekta/tmp/skasm/ue470 on vibex8, local copy /root/skasm-scratch/ue470;
   ue470.log). If dead, rerun with uipr3.sh (run_in_background, timeout 7200000).
+  WAITERS (local bg tasks, die at compaction?): b1040 rb.sh run; chain "until UIPRDONE in b1040.log -> b1200 -> ue470".
+  After compaction: if b1040.log still shows "slot: waiting" check `ssh vibex8 pgrep -af skasm-b454`; if the remote is
+  gone or b1200.log/ue470.log never start, re-arm the chain (names in b1040-names.txt / b1200-names.txt; ue470 names:
+  reorder-sketch2-above-extrude1, depth-8, depth-25, depth-flip, point-on-front, reorder-hole1-above-sketch2).
   B470 (live 12-08, queued c155f265, behaviours.md "Upstream edits (batch 470)"): Sketch 2 dragged above Extrude 1:
   "Sketch 2 did not regenerate properly: Select a sketch plane. 1 missing selection", title error, plane field NOT red;
   Extrude 1 depth 8/25/flip: Sketch 2 follows the top face; point on Front changes nothing; hidden under-defined sketch
