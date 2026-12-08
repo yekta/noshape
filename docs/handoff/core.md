@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 08:2x UTC). LANDED 1a7597f866 (was aa5c1555: ms463 merge scope click, ut460, th122-cone-mid,
+ RESUME HERE (12-08 07:50 UTC). LANDED 1a7597f866 (was aa5c1555: ms463 merge scope click, ut460, th122-cone-mid,
    mc232 owner; Mac 1746 ok); its vibex8/vibex9 copies removed.
  QUEUED 3ef9cb25 (core-pl, branch core-pl-1208 on main): Fillet 3 run-on contact via k::touching (meshes first) and
    run-on vertices only inside the face's box. Release A/B same base 0bf858fd0f, vibex8: 6703 -> 5925 ms mean, live 100.
