@@ -8,10 +8,12 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 13:05 UT
 - QUEUED (all gated clean, rc 3 knurls only; reported): seed 195 9cfd57e1, seed 1984 2a0e0799 (requeued after a test
   conflict: its e2e test now sits before 552's), seed 117 5072e538 (test before 2276's). Remove worktrees bool-195,
   bool-1984, bool-117 once landed. 0041 LANDED 773f13d8ad (bool-p41 removed).
-- RUNNING: unit bool-sweep1208 (/root/bool-scratch/sweep-chain2.sh, from worktree bool-sweep at main f42ba8df5f, generator
-  landed as d2fce7c03b + 0fe7c9d86b): seeds 0..1500 then 1500..3000 on vibex8 via slot, 4 procs per path; results
-  vibex8 ~/agents/bool-keep/sweep1208/{ours,occt}-{0,1500}.jsonl, logs /root/bool-scratch/sweep1208-*.out, done
-  marker sweep1208.done. Then compare (ours vs OCCT per seed), file each real difference; face-order class = noise.
+- SWEEP 12-08 DONE (main da59df9a; vibex8 ~/agents/bool-keep/sweep1208/, local ~/tmp/bool/sw1208/compare.txt via
+  /root/bool-scratch/swcmp.py ours.jsonl occt.jsonl): 157/3000 differ. Boolean-step order of work: 897 (IN HAND: our
+  result crashes OCCT USD UnionPCurves in usd_kept_volume; repro NOSHAPE_REPLAY=<Mac bool-keep/s897/dump/unify-13>
+  crash_inputs::replay_one; Mac scripts bool-keep/s897*-mac.sh, r897-mac.sh, sseed-mac.sh <seeds>; bool-mt has a
+  TMP897 eprintln in extrude.rs, never commit), 1009, 2304/2100/1703, 714/2464/345, 2274/2991, 1952/2441; then shell
+  (44), fillet/chamfer large ones (942, 1073, 853, 575). Reported to the lead.
 - SEED 18 (live 12-08 14:43): live refuses Extrude 2 (Intersect Up to next, EXTRUDE_UPTO_NEXT_NO_DIVISION); ours
   accepts it on both paths (2625.60 mm³): not the Boolean, filed for core TICKETS UPTO-NEXT-NO-DIVISION-PARTIAL.
 - SEED 195 FIXED 3c758699e6 (bool-195; shell.cpp by_slabs reruns fuse + common + unify with OCCT's Boolean when the
