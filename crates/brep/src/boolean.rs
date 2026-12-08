@@ -2643,10 +2643,10 @@ impl Ctx<'_> {
 
     /// Whether no point of `ps` (on face `f`'s surface) is inside the face past `gap` from its boundary.
     fn beyond_face(&self, f: usize, ps: &[DVec3], gap: f64) -> R<bool> {
-        let bound = self.bound(f)?;
+        let (bound, spans) = (self.bound(f)?, self.bound_spans(f)?);
         Ok(ps.iter().all(|&p| {
             let q = self.faces[f].to2(p);
-            !inside2(q, bound) || distance2(q, bound) <= gap
+            !inside_with(q, bound, spans) || distance_with(q, bound, spans) <= gap
         }))
     }
 
@@ -2860,14 +2860,14 @@ impl Ctx<'_> {
             let on: Vec<DVec3> = (0..=16).map(|k| point(t0 + (t1 - t0) * k as f64 / 16.0)).filter(|&p| free::surface_distance(&self.faces[f], p) <= gap).collect();
             // (Unless all on the surface, fewer than two of them past the face's edge by more than the gap: an edge along
             // the face's own edge is in it (a blend ring's edge on the boss).)
-            let past = self.bound(f).map(|bd| {
-                on.iter()
-                    .filter(|&&p| {
-                        let q = self.faces[f].to2(p);
-                        !inside2(q, bd) && distance2(q, bd) > gap
-                    })
-                    .count()
-            })?;
+            let (bd, spans) = (self.bound(f)?, self.bound_spans(f)?);
+            let past = on
+                .iter()
+                .filter(|&&p| {
+                    let q = self.faces[f].to2(p);
+                    !inside_with(q, bd, spans) && distance_with(q, bd, spans) > gap
+                })
+                .count();
             if on.len() >= 2 && (past >= 2 || on.len() < 17) && self.beyond_face(f, &on, gap)? {
                 return Ok(());
             }
@@ -3312,9 +3312,9 @@ impl Ctx<'_> {
         matches!(self.faces[f].s, Surf::Nurbs { .. })
             && free::surface_distance(&self.faces[f], p) > gap
             && free::whole_surface_distance(&self.faces[f], p) > gap
-            && self.bound(f).is_ok_and(|b| {
+            && self.bound(f).and_then(|b| Ok((b, self.bound_spans(f)?))).is_ok_and(|(b, spans)| {
                 let q = self.faces[f].to2(p);
-                !inside2(q, b) || distance2(q, b) <= gap
+                !inside_with(q, b, spans) || distance_with(q, b, spans) <= gap
             })
     }
 
