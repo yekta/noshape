@@ -1,27 +1,36 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 11:30 UTC). LANDED 57acdcea fv51. B470 (live): not on main at 11:00; its rows FIRST when they land.
- QA ROWS core-spf (uncommitted on c7e5db67; model tests ok on vibex8; psui --lib running on vibex8, then touch -c +
-   land.sh from core-spf): a. ms463 part-gone s36 labeler "Part of <feature>" (psui mod.rs); b. ut460-vertex s33
-   part_for_field: a part's vertex gives no part (behaviors.rs); c. FEATURE-PATTERN-BOSS-NOREAPPLY (pattern.rs:
-   instanceFunction red only with Reapply; identity copy fails). T1s in dialogs_feel_tests + kernel_robustness.
- FILLET 3 SPEED (lead 11:2x: steps 1-4, each landed only if the Mac release A/B shows a gain; then REBUILD closed_run_on
-   = the item that reaches 200 ms; then mf109). Target 200 ms on the Mac (live ~100).
-   Mac sample (core-scratch/fil/f3-base.sample; f3mac.sh build|prof|sample|ab, copied as core-mac/.f3mac.sh, never
-   commit; doc ymini2 ~/noshape-host/core-keep/impsave): per regen rolling_balls 728 ms = closed_run_on 421 (wall
-   splits 127 + extend 25, touches threads 79, inner() tight box + line crossings 70, booleans 37, boxes 22) +
-   bool_named_with 110 + ball_tools 58 + reface_on 30 + merges 27. Kernel profile base 1106 ms (boxes 256, op_split
-   209, op_boolean 206, shapes_touch 153).
-   Step 1 (touch-only, no vertex distances): NO gain (Mac 6 pairs 1291 vs 1291) - dropped.
-   Step 2 (core-mac, uncommitted): kept_along tight boxes only where loose meets, edges once (~50 ms of sample);
-     A/B 10 pairs running. Then step 3 cliff_end_round nearest by box, step 4 batch op_split per body.
-   REBUILD: trim each run-on once against all candidate walls (one split + one classify), contact on cached face
-     meshes. Gate: impeller parity + fillet corpus regenerate the same; land alone.
- mf109 MODIFY-FILLET-SPLINE-RADIUS (parked after the rebuild; correctness): OCCT Defeaturing reports
-   UnableToRemoveTheFeature for the round between the cap plane and the spline extrusion side; defeature_by_region
-   fails too, so the body comes back unchanged and no healed edge exists. Patch core-scratch/mf109-wip.patch (T1
-   features_a::modify_fillet_keeps_a_spline_edges_round + image() hoisted). Needs a kernel removal path.
- ec116-reedit-swap s22: on re-edit of a committed Edit curve no click picks anything; likely psui (told lead).
- fl221-two-edges-drag s20: waiting on live (REQUESTS "core 12-08 08:01").
+ RESUME HERE (12-08 13:0x UTC). QUEUED 52a237f3 (core-spf: qa ms463 part-gone, ut460-vertex, FEATURE-PATTERN-BOSS-
+   NOREAPPLY) and ee3da1db (core-mac: Fillet 3 step 2 kept_along boxes, Mac 1298 -> 1231 ms, 4 blend parity docs same).
+   If either fails: fix forward from the same worktree, land.sh again.
+ B470 (live c155f265 on main: 17 ue470-* takes; behaviours "Upstream edits (batch 470)"; live/psui/upstream-1208/
+   summary.txt has live's rows/tips/dialogs per take). FIRST.
+   Replays against green c7e5db67 (core-p0, run3.sh = run2.sh from core-p0): 0/17 "no recording": the app's UI-script
+   WATCHDOG (180 s, crates/app/src/ui_script.rs) kills them at ~step 122 of ~300 (live's scripted waits alone 132-149 s).
+   FIX in worktree core-uip (uncommitted, on origin/main): watchdog(scenario) = 180 s + the steps' "ms" sum (both start
+   and start_page); run.py run_one timeout + the same sum. App build on vibex8 running (rb.sh --get noshape into
+   core-uip/target/debug/noshape). NEXT: replay the 17 with NOSHAPE_UIP_LOGS=1 run3.sh <core-uip app> ...; land the
+   runner fix (psui owns ui_script.rs: tell lead/psui in the land report), then fix our rows (error texts, Hole row
+   name "M5x0.80 ↧ <depth>" tracking Up-to-next depth (failed Hole ↧ 12 mm), plain row + tooltip "Mirror 1 1 missing
+   selection" when a feature loses a selection but regenerates). Width/height/delete/split edits: live's 2nd commit.
+ FILLET 3 SPEED (lead: target 200 ms on the Mac; live ~100). Steps done: 1 touch-only NO gain (dropped); 2 queued
+   ee3da1db; 3 cliff_end_round distances ~10 ms/regen (skipped, unmeasurable); 4 = part of the rebuild.
+   NEXT (lead-approved, not parked): REBUILD closed_run_on: trim each run-on ONCE against all its candidate walls (one
+   k::split of the piece by every met face's wall, one classify of the seed cell) instead of the per-face cut_by +
+   classify loop; keep the semantics: faces met only past the first that closes it must not cut (union back cells
+   split only by walls past the closing one, or order walls by reach and drop those beyond the first full cut), ties
+   at the end face, corner ends, free-form reface (refaced walls). Contact (touches) on face meshes cached once per
+   feature. Gate: impeller parity + fillet corpus regenerate the same (core-mac/.par.sh base|tag on vibex8: 4 blend
+   docs, diff the features-match lines), Mac A/B (core-mac/.f3mac.sh build|ab|prof|sample; doc
+   ymini2 ~/noshape-host/core-keep/impsave). Land alone.
+   Mac sample per regen (core-scratch/fil/f3-base.sample): rolling_balls 728 ms = closed_run_on 421 (cut_by splits
+   127 + extend 25, touches threads 79, inner() tight box + line crossings 70, booleans 37, boxes 22) +
+   bool_named_with 110 + ball_tools 58 + reface_on 30 + merges 27. Sampling recipe: batch of 8 document_open copies
+   each + feature_rollback after "Fillet 3" (rollbacks alone are cached), sample after 1 s for 15 s.
+ mf109 MODIFY-FILLET-SPLINE-RADIUS (after the rebuild; correctness): OCCT Defeaturing UnableToRemoveTheFeature for the
+   round between the cap plane and the spline extrusion side; defeature_by_region fails too, body comes back unchanged.
+   Patch core-scratch/mf109-wip.patch (T1 + image() hoisted). Needs a kernel removal path.
+ ec116-reedit-swap s22: likely psui (told lead). fl221-two-edges-drag s20: waiting on live (REQUESTS core 12-08 08:01).
+ Untracked never-commit helpers: core-mac/.f3mac.sh, core-mac/.par.sh.
  HOSTS: vibex8 builds; Mac (ymini2) release CLI A/Bs via rb.sh from core-mac.
  #29 (parked): third-face bound = current code; ACUT=tool+NOCUT 47 faces with only A's 0.9267 run-on cap; B wedge
    past the ball (BEND -0.1/-0.2) exposes B's cap (53/55); RUN 0+BEND 0 split fails.
