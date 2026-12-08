@@ -1,0 +1,67 @@
+{
+ "name": "hd468-menus",
+ "about": "Sketch on Top, n: every toolbar dropdown's items (the caret right of Dimension, Offset, Line, 3 point arc, Sketch fillet, ...). Live: The Part Studio sketch toolbar has no horizontal or vertical dimension tool: Dimension (d) has no dropdown. Its dropdowns are Offset: Offset, Slot. Line: Line, Midpoint line. 3 point arc: 3 point arc, Tangent arc, Center point arc, Elliptical arc, Conic. Sketch fillet: Sketch fillet, Sketch chamfer. Corner rectangle: Corner, Center point, Aligned rectangle. Center point circle: Center point circle, 3 point circle, Ellipse. Trim: Trim, Extend, Split. Linear pattern: Linear pattern, Circular pattern, Transform. Inscribed polygon: Inscribed, Circumscribed polygon. Spline: Spline, Bezier, Spline control point. Use, Mirror and Point have none.",
+ "area": "sketch",
+ "source": "live: sketch P0 support, batch 468, 2026-12-08",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menus"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ]
+}
