@@ -1,5 +1,16 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-08 21:54 UTC). P0s (1)(3)(4)(5)(9) DONE: QUEUED a6174d40 (core-p0 3f6df835fe; ops e2e x5 + TICKETS
+RESUME HERE (12-08 22:19 UTC). QUEUED: a6174d40 (core-p0, P0 batch 1), cfb8e559 (core-mac f61ea0dcc0, Fillet 3
+ tight-box cache; T1s green; lead has the Mac numbers). LEAD P0 BATCH 2 (user, agent API 0.4.91), BEFORE edge_in_face;
+ e2e each, TICKETS rows, land, QUEUED shas to the lead; skasm owns crates/cli core_tools.rs / mcp_instructions.md
+ (arg names, tool exposure): coordinate there.
+ (2) "variable_create with deg makes LENGTH" = batch-1 (9) in a6174d40; nothing more unless it isn't.
+ (7) extrude into a chosen body needed defaultScope:false set by hand: a given booleanScope implies defaultScope false
+     (as picking a part in the dialog's Merge scope). ops feature.rs dialog_logic / values apply; e2e.
+ (8) Mirror and pattern needed fullFeaturePattern: find the param the user had to set, make the op default/infer it as
+     the dialog does (or the error names it in live's words).
+ (9) "the instance function needs a feature: argument": find it (pattern/mirror instanceFunction ids `feature:…`, or a
+     configured instance), make it work as the dialog does or error naming the param.
+ (Batch 1, for reference:) P0s (1)(3)(4)(5)(9) DONE: QUEUED a6174d40 (core-p0 3f6df835fe; ops e2e x5 + TICKETS
  section "lead 12-08 20:59"; full ops binary green): Remove-misses `hint` {param params.oppositeDirection} (bool's
  3e95eb8c37 `warning` will reuse `hint`, lead), Face pattern from entities/faces (pattern_kind), feature_edit resolves a
  shared name by its params (edit_target; duplicate_feature_names test updated), Revolve auto-Add = live std (no change),
