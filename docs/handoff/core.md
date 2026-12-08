@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 06:00 UTC). LANDED c52ccf69 (was e17615ec: FILLET-DRAG-221, offset curves, projected curve,
+ RESUME HERE (12-08 06:28 UTC). LANDED c52ccf69 (was e17615ec: FILLET-DRAG-221, offset curves, projected curve,
    Fill tangency warning, sphere Thicken, tg216 s16, error rows).
  QUEUED aa5c1555 (core-mcx; qa told, asked to replay mf109-sp-spline-r1): ms463 merge scope click under a Remove's
    preview (behaviors.rs part_for_field falls back to preview_before; mod.rs preview_hides), ut460-vertex (origin
@@ -21,8 +21,9 @@
  FILLET 3 (impeller 1330 ms vs live 100), IN PROGRESS in core-pl (probes stripped 12-08; old diff incl. #29 V-corner
    switches saved core-scratch/fil/core-pl-1208.patch). Doc: vibex8 ~/agents/core-keep/impsave. Trace (vibex8 f3t.sh,
    core-scratch/fil/f3t.log): face-vs-run-on distances in closed_run_on 17 calls 1716 ms summed (threads), run-on
-   vertex distances in touches 46 / 538 ms, tight boxes ~600 ms. Probe running (RUNON lines: boxed/touching/used per
-   run-on) to see if evaluating `touching` lazily in reach order saves most distances. Strip the RUNON eprintln and the
+   vertex distances in touches 46 / 538 ms, tight boxes ~600 ms. Probe restarted 06:26 on vibex8 (rb.sh f3t.sh from core-pl;
+   local log core-scratch/fil/f3t2.log, raw vibex8 "~/tmp/core/f3t-Fillet 3.txt"; RUNON lines: boxed/touching/used per
+   run-on; the 05:5x attempt died with the session, check the log's time first) to see if evaluating `touching` lazily in reach order saves most distances. Strip the RUNON eprintln and the
    props.rs/geom.rs DIST/BBOX trace before committing.
  #29 (parked): third-face bound = current code; ACUT=tool+NOCUT 47 faces with only A's 0.9267 run-on cap; B wedge
    past the ball (BEND -0.1/-0.2) exposes B's cap (53/55); RUN 0+BEND 0 split fails.
