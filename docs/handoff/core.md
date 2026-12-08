@@ -1,45 +1,29 @@
 # Core modelling (agent "core"): current state
- RESUME HERE (12-08 03:13 UTC). QUEUED e17615ec (qa rows; qa told, will rerun): FILLET-DRAG-221 (conic arrow,
-   box select), OFFSET-CURVE-CURVED-EDGES-FAIL, OFFSET-CURVE-LOOP-ONE-CURVE, PROJECTED-CURVE-TO-FACE-MISS,
-   FILL-ADJACENT-FACE-ERROR (fill parity: no new Fill warnings), EDIT-CURVE-CLOSED-INPUT-ERROR, TRIM-CURVE-ERRORS,
-   ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS, REVOLVE-OP-ADD-ON-ERROR, THICKEN-NEW-PART-NO-MERGE sphere, tg216-form-mc s16.
-   If it fails: fix forward in core-mcx (same worktree), land.sh again.
- IN core-mcx, UNCOMMITTED on top of e17615ec, NOT YET TESTED (run in flight: vibex9 ~/tmp/core/cb.sh via rb.sh,
-   log core-scratch/cb.log: model engine::up_to+thicken, ops a_thickened_sphere_and_cone, psui 3 new tests, then
-   the FULL psui lib because the pick change touches every click under a preview):
-   - ms463 s33/-part-gone s18 (DEPTH-0157-CORE): mod.rs preview_hides: a face hidden behind a nearer face of the
-     model before the preview counts as hidden (click then takes the before model's face -> Part 2). before_face_hit
-     removed. T1 psui a_merge_scope_click_takes_the_part_the_model_before_shows (helpers remove_scoped_to_part_2,
-     part_face, merge_scope, click_pick in sketch_ui_tests.rs).
-   - ut460-vertex s33: mod.rs click path: in a dialog a part Vertex at (0,0,0) is the shown Origin (live cs105-front-
-     face s9 "Vertex of Origin"); Merge scope takes nothing. T1 a_part_corner_at_the_origin_clicked_into_merge_scope_
-     is_the_origins.
-   - ut460-face s28/-part s31: extrude.rs eval: kernel failure with an UP_TO_SURFACE/UP_TO_BODY end -> faulty
-     booleanScope (Merge scope red, not the faces). T1 model engine::up_to_a_face_or_part_out_of_reach_faults_merge_scope.
-   - th122-cone-mid: solid_a.rs cone_slab: a whole cone face reaching its apex -> slab = revolved (r,h) quad, each
-     offset cone to its own apex. ops T1 renamed a_thickened_sphere_and_cone_merge_into_their_parts (live 3820.0738
-     mm3, 4 faces, 3 edges).
-   - MODIFY-FILLET-SPLINE-RADIUS: only a repro T1 so far, psui modify_fillet_takes_a_spline_fillets_radius_in_the_
-     dialog (expects 2 mm). If it fails: suspect std_edit_logic's before_context (preview-mode regen) vs ops; fix.
-   When green: touch -c, clippy, commit "core: qa rows: ms463 merge scope click, ut460 ..., th122 cone", land, tell qa.
- HOSTS: vibex9 overloaded (load ~30); vibex8 held for qa timing (no builds; my copy there removed).
- STILL OPEN after that, before FILLET 3:
-   - ax227 rest = mc232-face-twice/-face-then-vertex: live: emptied Select owner entity -> error
-     MATECONNECTOR_OWNER_PART_NOT_RESOLVED ("Cannot determine owner of mate connector.", std verifyNonemptyQuery).
-     Ours infers the owner (refgeom.rs ~380). Fix = std rule + scope_rule bump to set legacyNoOwner on saved
-     connectors without owner (partstudio.rs ~657); check ~33 test sites (features_b 11, features_c 7, ops parity.rs
-     hand-made connectors, assembly standard/mod.rs:347 new_feature) still give owners. cp227/rv223 part landed earlier.
-   - One app build + replays: fl221 x2, oc125-*, pc61-ctf-miss, ec116, cv50-trim-curve-planes, fv51, rv131-peek3,
-     tg216-form-mc, th122-*, mf109-sp-spline-r1, ms463-*, ut460-*.
-   - Parked low-yield (Parasolid fit digits): COMPOSITE-CURVE-MAX-DEVIATION, CONSTRAINED-SURFACE-DEVIATION,
-     EDIT-CURVE-APPROXIMATE. psui-side parts: ENCLOSE-ERRORS-AND-EDIT s29 selection, BSURF-ONE-U-ONE-V presel s3.
- ORDER: land the fixes, the open qa rows above, then FILLET 3 (impeller).
- FILLET 3 (parked), core-pl UNCOMMITTED: blend_section `touches` made one fn with a box prefilter
-   (vertex distances 116 -> 46) -- but the cost is the 17 face-vs-run-on distances in closed_run_on (tens of ms
-   each, B-spline faces vs lofted run-on) + bounding_box x192 + op_split x12. Probes also applied there (strip before
-   commit): #29 V-corner env switches (patch core-scratch/fil/probe-acut.patch), DIST/BBOX timed trace
-   (props.rs trace_call, geom.rs bounding_box). core-scratch/fil/f3t.sh: per-caller ms (fix: "~/tmp/core/f3t-$f.txt"
-   redirect needs $HOME). Idea: evaluate `touching` lazily in reach order (loop breaks early).
+ RESUME HERE (12-08 06:00 UTC). LANDED c52ccf69 (was e17615ec: FILLET-DRAG-221, offset curves, projected curve,
+   Fill tangency warning, sphere Thicken, tg216 s16, error rows).
+ QUEUED aa5c1555 (core-mcx; qa told, asked to replay mf109-sp-spline-r1): ms463 merge scope click under a Remove's
+   preview (behaviors.rs part_for_field falls back to preview_before; mod.rs preview_hides), ut460-vertex (origin
+   corner in a dialog = Origin), ut460-face/-part (extrude.rs: ADD/REMOVE/INTERSECT up to a missed face/part faults
+   booleanScope; NEW keeps its region red, errors-1123), th122-cone-mid (solid_a.rs cone_slab), mc232 (refgeom.rs:
+   empty ownerPart errors unless legacyNoOwner; ScopeRule 21 migrates saved connectors; ops dialog_logic + test
+   builders fill the owner via refgeom::connector_owner; standard content owner = Reference::Feature(PART_FEATURE)).
+   psui tests: feature_dialog click_query (cfg(test)) focuses a field as a click does. If it fails: fix forward in
+   core-mcx, land.sh again.
+ MODIFY-FILLET-SPLINE-RADIUS: the dialog fills 2 mm given Fillet 2's face (T1 passes); live's click point is 0.47 mm
+   off that face in ours, so the replay likely clicks another face. Waiting on qa's replay of mf109-sp-spline-r1.
+ HOSTS: vibex9 overloaded, lead 03:27: build on vibex8 (NOSHAPE_RB_HOST=vibex8); its queue can be 40+ min deep too.
+ OPEN: one app build + replays (fl221 x2, oc125-*, pc61-ctf-miss, ec116, cv50-trim-curve-planes, fv51, rv131-peek3,
+   tg216-form-mc, th122-*, mf109-sp-spline-r1, ms463-*, ut460-*, mc232-*). Parked low-yield (Parasolid fit digits):
+   COMPOSITE-CURVE-MAX-DEVIATION, CONSTRAINED-SURFACE-DEVIATION, EDIT-CURVE-APPROXIMATE. psui-side: ENCLOSE-ERRORS-
+   AND-EDIT s29 selection, BSURF-ONE-U-ONE-V presel s3.
+ B470 (live, upstream edits under fillets/holes/patterns/sketches on faces): its regeneration and reference rows come
+   FIRST when they arrive (lead 05:xx).
+ FILLET 3 (impeller 1330 ms vs live 100), IN PROGRESS in core-pl (probes stripped 12-08; old diff incl. #29 V-corner
+   switches saved core-scratch/fil/core-pl-1208.patch). Doc: vibex8 ~/agents/core-keep/impsave. Trace (vibex8 f3t.sh,
+   core-scratch/fil/f3t.log): face-vs-run-on distances in closed_run_on 17 calls 1716 ms summed (threads), run-on
+   vertex distances in touches 46 / 538 ms, tight boxes ~600 ms. Probe running (RUNON lines: boxed/touching/used per
+   run-on) to see if evaluating `touching` lazily in reach order saves most distances. Strip the RUNON eprintln and the
+   props.rs/geom.rs DIST/BBOX trace before committing.
  #29 (parked): third-face bound = current code; ACUT=tool+NOCUT 47 faces with only A's 0.9267 run-on cap; B wedge
    past the ball (BEND -0.1/-0.2) exposes B's cap (53/55); RUN 0+BEND 0 split fails.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
