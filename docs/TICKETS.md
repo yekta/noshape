@@ -86,6 +86,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   from below). Both now take `view_direction` [x, y, z] and `up` (default world Z; along Z the Top / Bottom view's),
   zoomed to fit through the app's look rotation (`Camera::look_rotation`, as the standard views'), named views kept;
   e2e `free_camera_view_direction`. Tick with the land.
+  name the forms. e2e views_and_split_take_planes_and_sketches_by_name. A whole sketch as Split (Face)'s tool is
+  its edges ("Edges of Cut lines", live REQUESTS 22:39), so "Use sketch plane direction" is ticked from the start.
 
 ## bool 12-08 15:4x: Up to next past a part's side (sweep seed 18; live REQUESTS "bool 12-08 13:00", live/bool/seed18-1208); owner core
 - [ ] P2 **UPTO-NEXT-NO-DIVISION-PARTIAL (core)**: Front plane, corner rectangle (-23.91,-26.38)-(23.91,26.38), Extrude

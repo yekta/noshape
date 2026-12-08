@@ -187,6 +187,9 @@ impl QueryFilter {
     pub const MESH_ONLY: Self = Self(1 << 20);
     /// Its vertices are never an edge's midpoint (std's `AllowEdgePoint.NO`: Frame's Selections, Loft's connections).
     pub const NO_EDGE_POINT: Self = Self(1 << 21);
+    /// Its bodies are never a sketch's (std's `BodyType.WIRE && SketchObject.NO`: Split's tools): a whole sketch picked
+    /// is its curves, not its wire body.
+    pub const NO_SKETCH_BODY: Self = Self(1 << 22);
     /// Any axis-like entity: linear edges, sketch lines, cylinder/cone axes, mate connector Z.
     pub const AXIS: Self = Self(Self::LINEAR_EDGE.0 | Self::CYLINDRICAL_FACE.0 | Self::MATE_CONNECTOR.0 | Self::SKETCH_EDGE.0);
     /// Any direction-defining entity: axes plus planar faces and planes (normal).

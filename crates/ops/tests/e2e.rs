@@ -1668,8 +1668,11 @@ fn views_and_split_take_planes_and_sketches_by_name() {
     let split = call(&mut ctx, "feature_add", json!({ "type": "splitPart", "params": { "targets": ["Part 1"], "tool": ["Right"] } }));
     assert_eq!(split["feature_status"]["status"], "Ok", "{split}");
     let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, 0, 1], "near": [30, 10, 20], "limit": 1 }))["faces"][0]["id"].clone();
-    let faces = call(&mut ctx, "feature_add", json!({ "type": "splitPart", "params": { "splitType": "FACE", "faceTargets": [top], "faceTools": ["Cut lines"], "useSketchPlaneDirection": true } }));
+    let faces = call(&mut ctx, "feature_add", json!({ "type": "splitPart", "params": { "splitType": "FACE", "faceTargets": [top], "faceTools": ["Cut lines"] } }));
     assert_eq!(faces["feature_status"]["status"], "Ok", "{faces}");
+    // The whole sketch is its edges ("Edges of Cut lines"), so "Use sketch plane direction" is ticked, as live.
+    let f = faces["feature"].as_str().unwrap().to_string();
+    assert_eq!(call(&mut ctx, "feature_get", json!({ "feature": f }))["params"]["useSketchPlaneDirection"], json!(true));
     let e = try_call(&mut ctx, "feature_add", json!({ "type": "splitPart", "params": { "targets": ["Part 1"], "tool": ["Nope"] } })).unwrap_err();
     assert!(e.message.contains("`Sketch 1`"), "{e:?}");
 }

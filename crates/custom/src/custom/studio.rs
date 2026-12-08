@@ -720,12 +720,19 @@ fn filter_of(f: Option<&Ann>) -> QueryFilter {
         // A condition we have no bit for (BodyType.COMPOSITE …) adds nothing.
         Ann::Or(a, b) if matches!(&**b, Ann::Enum(t, m) if enum_filter(t, m).is_none()) => filter_of(Some(a)),
         Ann::Or(a, b) if matches!(&**a, Ann::Enum(t, m) if enum_filter(t, m).is_none()) => filter_of(Some(b)),
-        Ann::Or(a, b) => QueryFilter(filter_of(Some(a)).0 | filter_of(Some(b)).0),
+        Ann::Or(a, b) => {
+            let (x, y) = (filter_of(Some(a)), filter_of(Some(b)));
+            // One side taking sketches' bodies too makes the whole field take them.
+            let bodies = QueryFilter(QueryFilter::BODY.0 | QueryFilter::WIRE_BODY.0);
+            let sketch_bodies = [x, y].iter().any(|f| f.intersects(bodies) && !f.intersects(QueryFilter::NO_SKETCH_BODY));
+            QueryFilter((x.0 | y.0) & if sketch_bodies { !QueryFilter::NO_SKETCH_BODY.0 } else { u32::MAX })
+        }
         // `… && SketchObject.NO`: the other side without its sketch entities
         // (fillet.fs, chamfer.fs: model edges only, qa5 SEL1).
         Ann::And(a, b) if [a, b].iter().any(|s| matches!(&***s, Ann::Enum(t, m) if t == "SketchObject" && m == "NO")) => {
             let other = if matches!(&**a, Ann::Enum(t, _) if t == "SketchObject") { b } else { a };
-            QueryFilter(filter_of(Some(other)).0 & !(QueryFilter::SKETCH_REGION.0 | QueryFilter::SKETCH_EDGE.0 | QueryFilter::SKETCH_POINT.0 | QueryFilter::SKETCH.0))
+            let f = QueryFilter(filter_of(Some(other)).0 & !(QueryFilter::SKETCH_REGION.0 | QueryFilter::SKETCH_EDGE.0 | QueryFilter::SKETCH_POINT.0 | QueryFilter::SKETCH.0));
+            if f.intersects(QueryFilter(QueryFilter::BODY.0 | QueryFilter::WIRE_BODY.0)) { f | QueryFilter::NO_SKETCH_BODY } else { f }
         }
         // `… && AllowEdgePoint.NO`: no edge midpoints (frame.fs's Selections).
         Ann::And(a, b) if [a, b].iter().any(|s| matches!(&***s, Ann::Enum(t, m) if t == "AllowEdgePoint" && m == "NO")) => {

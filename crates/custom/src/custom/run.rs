@@ -148,7 +148,8 @@ fn definition(cx: &Arc<FsContext>, decls: &[ParamDecl], values: &ParamValues, ev
                 };
                 // A whole sketch in a curve field ("Edges of Sketch 1"): its curves, as live's qCreatedBy(sketch, EDGE).
                 use crate::params::QueryFilter as F;
-                let curves_only = filter.intersects(F::SKETCH_EDGE) && !filter.intersects(F(F::SKETCH.0 | F::BODY.0 | F::WIRE_BODY.0));
+                let bodies = if filter.intersects(F::NO_SKETCH_BODY) { 0 } else { F::BODY.0 | F::WIRE_BODY.0 };
+                let curves_only = filter.intersects(F::SKETCH_EDGE) && !filter.intersects(F(F::SKETCH.0 | bodies));
                 if !curves_only || !refs.iter().any(|r| matches!(r, crate::reference::Reference::Sketch(_))) {
                     query_of_refs(cx, refs)
                 } else {
