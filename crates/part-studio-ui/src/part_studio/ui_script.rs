@@ -78,8 +78,9 @@ impl PartStudioView {
         } else if self.ui.add_features.as_ref().is_some_and(|a| a.panel.read(cx).has_keyboard(window)) {
             // Add custom features with the keyboard outside its search box (live: its clicked tab or row, a div).
             json!({ "kind": "field", "label": null })
-        } else if cfg_select {
-            // The Configurations box's list after a pick (live config-list-three-rows-pick: its empty focusser input).
+        } else if cfg_select || (self.ui.pvar_cell.as_ref().is_some_and(|(k, _)| k.starts_with("pvar-kind-")) && crate::os_menu::is_open(cx)) {
+            // The Configurations box's list after a pick (live config-list-three-rows-pick: its empty focusser input),
+            // a Variable table type cell's open list (live vt469-type-select s14).
             json!({ "kind": "other", "label": null, "text": "", "selection": [0, 0], "all": false })
         } else if self.panel_row_focus.is_focused(window) || self.context_select_focus.is_focused(window) {
             // A pressed panel row, the contexts selector (live: a focused div, "other").

@@ -2179,13 +2179,13 @@ fn renaming_a_variable_updates_its_references_unless_unticked(cx: &mut TestAppCo
         cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("name", noshape_model::ParamValue::Text(to.into()), cx)));
         draw(cx, window);
         if untick {
-            // Live vd469-rename-used-noupdate s18: the box clicked off, Name keeps the keyboard.
+            // Live vd469-rename-used-noupdate s19: the box clicked off takes the keyboard (read with Name's label, no text).
             cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("name", w, cx))).unwrap();
             let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("var-update-refs").expect("the box").center();
             gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
             draw(cx, window);
             let focus = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
-            assert_eq!((focus["kind"].as_str(), focus["label"].as_str()), (Some("field"), Some("Name")), "Name keeps the keyboard");
+            assert_eq!((focus["kind"].as_str(), focus["label"].as_str(), focus["text"].as_str()), (Some("field"), Some("Name"), None), "the box has the keyboard");
             assert_eq!(cx.update(|cx| dialog.read(cx).var_rename.clone()).map(|r| r.1), Some(false), "unticked");
         }
         // Live var-rename-used-variable s16: the parity state reads the box under Name.
@@ -14794,4 +14794,22 @@ fn zoom_window_prompt_stays_while_armed(cx: &mut TestAppContext) {
     v.update(cx, |v, cx| v.toggle_zoom_window(cx));
     draw(cx, w);
     assert_eq!(prompt(cx), None, "disarmed");
+}
+
+/// Live vt469-value-expression s16: a selected Variable table cell takes a typed `#name * 10` whole after Ctrl+A,
+/// its `#` and first letter included.
+#[gpui::test]
+fn a_selected_variable_cell_takes_a_typed_expression_whole(cx: &mut TestAppContext) {
+    let (window, view, ids) = rib_variables(cx, "vt-cell-expr");
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("pvar-cell:pvar-value-{}", ids[3]).leak()).expect("depth's value").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    keys(cx, window, &["secondary-a"]);
+    for ch in "#rib_count * 10".chars() {
+        let k = if ch == ' ' { "space".to_string() } else { ch.to_string() };
+        keys(cx, window, &[k.as_str()]);
+        draw(cx, window);
+    }
+    let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+    assert_eq!(f["text"].as_str(), Some("#rib_count * 10"), "focus {f}");
 }

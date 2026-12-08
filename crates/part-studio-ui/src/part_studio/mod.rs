@@ -749,6 +749,12 @@ impl PartStudioView {
         };
         // Graphics preferences apply live (camera and render options dialog).
         this._subs.push(cx.observe_global::<crate::graphics_prefs::GraphicsGlobal>(|this, cx| this.apply_graphics_prefs(cx)));
+        let weak = cx.weak_entity();
+        this._subs.push(cx.intercept_keystrokes(move |e, window, cx| {
+            if weak.upgrade().is_some_and(|v| v.update(cx, |this, cx| this.pvar_cell_key(&e.keystroke, window, cx))) {
+                cx.stop_propagation();
+            }
+        }));
         this.apply_graphics_prefs(cx);
         // The document thumbnail draws this view's display while it is open.
         let path = this.doc.read(cx).session.path.clone();

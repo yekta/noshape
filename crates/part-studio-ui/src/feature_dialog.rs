@@ -3197,7 +3197,7 @@ impl FeatureDialog {
                 (prev_query, prev_depth) = (is_query, depth);
                 rows.push((row, depth));
                 if prefix.is_none() && s.id == "name"
-                    && let Some(row) = self.render_update_references(cx)
+                    && let Some(row) = self.render_update_references(window, cx)
                 {
                     rows.push((row, depth));
                 }
@@ -3343,9 +3343,10 @@ impl FeatureDialog {
 
     /// The edited Variable's "Update all references" checkbox, under its Name once that changed (live skasm
     /// variables-1125 (1): ticked, the references follow; unticked they keep the old name).
-    fn render_update_references(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    fn render_update_references(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let on = self.update_references_shown()?;
-        let cb = crate::ui::os_checkbox_focused(SharedString::from("var-update-refs"), "", on, false)
+        let focus = self.tab_stop("cb:name", cx);
+        let cb = crate::ui::os_checkbox_focused(SharedString::from("var-update-refs"), "", on, focus.is_focused(window))
             .child(div().flex_1().min_w_0().ml(px(-4.)).mr(px(6.)).truncate().child("Update all references"))
             .rounded(px(2.))
             .debug_selector(|| "var-update-refs".into())
@@ -3353,14 +3354,15 @@ impl FeatureDialog {
                 if let Some((_, on)) = &mut this.var_rename {
                     *on = !*on;
                 }
-                // The Name keeps the keyboard (live vd469-rename-used-noupdate s18).
-                if let Some(st) = this.inputs.get("name").cloned() {
-                    st.update(cx, |s, cx| s.focus(window, cx));
+                // The box takes the keyboard from the Name (live vd469-rename-used-noupdate s19: the box's input, read
+                // with the Name's label).
+                if let Some(h) = this.tab_stops.get("cb:name").cloned() {
+                    window.focus(&h, cx);
                     this.keyboard_left = false;
                 }
                 cx.notify();
             }));
-        let cb = crate::ui_script::mark(cb, || "checkbox:Update all references".into());
+        let cb = crate::ui_script::mark(Self::tab_stop_element(cb, &focus, Focus::Box), || "checkbox:Update all references".into());
         Some(h_flex().w_full().ml(px(-2.)).pr(px(12.)).min_h(px(self.live_h(LIVE_CHECKBOX_ROW))).child(cb).into_any_element())
     }
 
@@ -5034,7 +5036,13 @@ impl FeatureDialog {
                         .when_some(unlabelled, |d, n| crate::ui_script::mark(d, || format!("field:#{n}")))
                         .border_b_1()
                         .border_color(if invalid { pal.error } else { pal.border })
-                        .map(|d| crate::quantity_field::invalid_field_tip(d, invalid, invalid_tip))
+                        // A gone `#name`'s tip is a page tooltip live's recorder reads (vd469-delete-used-feature s25), not
+                        // the input's native title.
+                        .map(|d| if invalid && invalid_tip == VARIABLE_NOT_FOUND {
+                            crate::ui::with_dialog_field_tooltip(crate::quantity_field::invalid_field_tip(d, true, String::new()), invalid_tip, px(-1.))
+                        } else {
+                            crate::quantity_field::invalid_field_tip(d, invalid, invalid_tip)
+                        })
                         // A text field: "Header:" while empty (live tg130-header-empty s14); a number as typed, "Depth: 25 mm" (tt409-dialog-field).
                         .when_some(text_tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
                         // (An invalid one stays 2 px red under the pointer: live errors-1123 count 0.)

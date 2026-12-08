@@ -1251,3 +1251,38 @@ fn deleting_the_variable_studio_fails_the_feature_using_it(cx: &mut TestAppConte
     })));
     assert_eq!(failed(cx), (true, 0), "(Extrude 1 failing, parts) once Variable Studio 1 is deleted");
 }
+
+/// Live vd469-delete-used-feature s25: an Extrude whose Depth names a deleted Variable (`#width`) opens with Depth red,
+/// and its hover says "Variable not found, is suppressed, or has not been set.".
+#[gpui::test]
+fn a_depth_naming_a_deleted_variable_says_so_on_hover(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-var-gone-tip");
+    let ext = cx.update(|cx| {
+        let v = view.read(cx);
+        let (doc, tab) = (v.doc.clone(), v.tab);
+        let id = v.studio(cx).unwrap().features.iter().find(|f| f.type_id == "extrude").unwrap().id;
+        doc.update(cx, |d, cx| {
+            d.edit_studio(tab, "Depth", cx, |ps| {
+                let f = ps.features.iter_mut().find(|f| f.id == id).unwrap();
+                f.params.set("depth", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("#width")));
+            });
+        });
+        id
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ext, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    for _ in 0..20 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        draw(cx, window);
+    }
+    let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("numf-depth").expect("the Depth field");
+    crate::ui_script::clear_tooltip();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::MouseMoveEvent { position: b.center(), pressed_button: None, modifiers: Modifiers::default() });
+    for _ in 0..150 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(10));
+        draw(cx, window);
+    }
+    let state = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).shown_text("depth", cx)));
+    assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Variable not found, is suppressed, or has not been set."), "Depth shows {state:?}");
+}

@@ -319,17 +319,17 @@ impl PartStudioView {
         cx.notify();
     }
 
-    /// A key on the selected Variable table cell: a character starts its edit with it.
-    pub(super) fn pvar_cell_key(&mut self, e: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((key, false)) = self.ui.pvar_cell.clone() else { return };
-        let m = &e.keystroke.modifiers;
+    /// A key on the selected Variable table cell: a character starts its edit with it, before any shortcut takes it
+    /// (`#` is Shift+3's View left: live vt469-value-expression s16). True when it did.
+    pub(super) fn pvar_cell_key(&mut self, ks: &gpui_kit::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some((key, false)) = self.ui.pvar_cell.clone() else { return false };
+        let m = &ks.modifiers;
         if !self.panel_row_focus.is_focused(window) || m.control || m.alt || m.platform {
-            return;
+            return false;
         }
-        if let Some(ch) = e.keystroke.key_char.clone().filter(|c| !c.chars().any(char::is_control)) {
-            cx.stop_propagation();
-            self.start_pvar_edit(&key, Some(ch), window, cx);
-        }
+        let Some(ch) = ks.key_char.clone().filter(|c| !c.chars().any(char::is_control)) else { return false };
+        self.start_pvar_edit(&key, Some(ch), window, cx);
+        true
     }
 
     /// Cell `key`'s autofill list under it while open: ↑ / ↓ move, Enter inserts and commits, Tab inserts, Esc closes.
@@ -554,7 +554,7 @@ impl PartStudioView {
                 )
                 // Its rows take the keyboard on a right press, as live's focusable rows (`panel_row_focus`, tracked off
                 // the rows: a left click in the panel takes no focus).
-                .child(v_flex().id("right-panel-body").flex_1().p(px(5.)).gap_2().overflow_y_scroll().restrict_scroll_to_axis().track_scroll(&self.ui.ct.panel_scroll).child(div().absolute().size_0().track_focus(&self.panel_row_focus)).on_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| this.pvar_cell_key(e, window, cx))).child(body))
+                .child(v_flex().id("right-panel-body").flex_1().p(px(5.)).gap_2().overflow_y_scroll().restrict_scroll_to_axis().track_scroll(&self.ui.ct.panel_scroll).child(div().absolute().size_0().track_focus(&self.panel_row_focus)).child(body))
                 .child(
                     h_flex()
                         .h(px(40.))
