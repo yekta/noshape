@@ -14245,3 +14245,49 @@ fn block_added_to_a_mirrored_shelled_disc_unifies_on_both_booleans() {
     assert_eq!(got[0].0, got[1].0, "faces, ours then OCCT: {got:?}");
     assert!((got[0].1 - got[1].1).abs() < 1e-3, "volumes, ours then OCCT: {got:?}");
 }
+
+/// Sweep seed 345: a part with a rod added through all, mirrored about its top face, so the rod and its mirror image
+/// overlap on one cylinder of opposite axes: one face on both Boolean paths (ours left two).
+#[test]
+fn rod_mirrored_onto_itself_is_one_face_on_both_booleans() {
+    let face = |ctx: &mut Ctx, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": "faces", "surface": "plane", "near": near, "limit": 1 }))["faces"][0]["id"].as_str().unwrap().to_string();
+    let sketch = |ctx: &mut Ctx, plane: &str| call(ctx, "sketch_create", json!({ "plane": plane }))["sketch"].as_str().unwrap().to_string();
+    let region_of = |ctx: &mut Ctx, sk: &str, area: f64| -> Value {
+        let regions = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().clone();
+        regions.iter().min_by(|a, b| (num(&a["area"]) - area).abs().total_cmp(&(num(&b["area"]) - area).abs())).unwrap()["id"].clone()
+    };
+    let mut got = vec![];
+    for rust in [true, false] {
+        noshape_kernel::set_rust_boolean(Some(rust));
+        let mut ctx = Ctx::new();
+        let path = scratch(&format!("rod-mirrored-onto-itself-{rust}.noshape"));
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = sketch(&mut ctx, "plane:top");
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-11.59, -20.04], [11.59, 20.04]] }));
+        let r = region_of(&mut ctx, &sk, 929.05);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "9/8 in" } }));
+        let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+        let f = face(&mut ctx, [0.606, 15.206, -12.698]);
+        let sk = sketch(&mut ctx, &f);
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-6.72, -4.2], [6.72, 4.2]] }));
+        let r = region_of(&mut ctx, &sk, 112.90);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "operationType": "REMOVE", "depth": "25.4 / 3 * 3 mm", "defaultScope": true } }));
+        call(&mut ctx, "feature_add", json!({ "type": "cPlane", "params": { "entities": ["plane:top"], "cplaneType": "OFFSET", "offset": "(0.1 + 0.2) * 0.35 in" } }));
+        let sk = sketch(&mut ctx, "Plane 1");
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[-14.19, -12.76], [-7.65, -12.76]] }));
+        let r = region_of(&mut ctx, &sk, 134.37);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "operationType": "ADD", "endBound": "THROUGH_ALL", "defaultScope": true } }));
+        let top = face(&mut ctx, [0.38, 0.49, 28.58]);
+        let r = call(&mut ctx, "feature_add", json!({ "type": "mirror", "params": { "patternType": "PART", "entities": [part], "mirrorPlane": [top] } }));
+        noshape_kernel::set_rust_boolean(None);
+        assert_eq!(r["feature_status"]["status"], "Ok", "rust {rust}: {r}");
+        let parts = call(&mut ctx, "query_parts", json!({ "check": true }))["parts"].as_array().unwrap().clone();
+        assert_eq!(parts.len(), 1, "rust {rust}: {parts:?}");
+        assert_eq!(parts[0]["valid"], true, "rust {rust}: {parts:?}");
+        got.push((num(&parts[0]["faces"]), num(&parts[0]["volume"])));
+    }
+    assert!((got[1].1 - 575932.978).abs() < 0.1, "volumes, ours then OCCT: {got:?}");
+    assert_eq!(got[0].0, 20.0, "faces, ours then OCCT: {got:?}");
+    assert_eq!(got[1].0, 20.0, "faces, ours then OCCT: {got:?}");
+    assert!((got[0].1 - got[1].1).abs() < 1e-3, "volumes, ours then OCCT: {got:?}");
+}
