@@ -3403,6 +3403,61 @@ fn move_faces_rotate_ring_keeps_60_px_from_its_axis(cx: &mut TestAppContext) {
     assert!((mm_in - 15.0).abs() < 1e-6 && px_in > 60.0, "zoomed in: std's 15 mm ({mm_in} mm, {px_in} px)");
 }
 
+/// Live draft-arc-1208 (dr359-drag-face, dr483, dr487; Isometric): Draft's angle arm runs from the pivot on the top
+/// edge through the front face's middle to a head about 75 px out. A press-drag from the face middle leaves 6°, one
+/// from the head turns it (live 60° for 40 px left), and hovering the head lights nothing.
+#[gpui::test]
+fn drafts_angle_head_is_grabbed_screen_sized_and_not_at_the_face_middle(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "draft", "name": "Draft 1", "params": { "draftFeatureType": "NEUTRAL_PLANE", "neutralPlane": ["face through [20, 15, 10]"], "draftFaces": ["face through [20, 0, 5]"], "angle": "6 deg" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-draft-arc-head", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Draft 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| {
+        let vp = view.read(cx).viewport.clone();
+        vp.update(cx, |vp, cx| {
+            vp.camera.set_view(noshape_render::StandardView::Isometric);
+            vp.request_frame(cx);
+        });
+        view.update(cx, |v, cx| v.sync_manipulator(cx));
+    });
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("Draft").dialog.clone());
+    let angle = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).feature.params.expr("angle").map(|x| x.text.clone())).unwrap_or_default();
+    let at = |cx: &mut TestAppContext, w: glam::DVec3| cx.update(|cx| view.read(cx).viewport.read(cx).project(w)).expect("on screen");
+    let event = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        let vp = cx.update(|cx| view.read(cx).viewport.clone());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.on_viewport_event(&vp, &ev, w, cx))).unwrap();
+        draw(cx, window);
+    };
+    let drag = |cx: &mut TestAppContext, from: glam::DVec2, by: glam::DVec2| {
+        event(cx, ViewportEvent::ToolDown { position: from, modifiers: Modifiers::default(), click_count: 1 });
+        event(cx, ViewportEvent::ToolDrag { position: from + by });
+        event(cx, ViewportEvent::ToolUp { position: from + by, modifiers: Modifiers::default() });
+    };
+    let (pivot, middle) = (at(cx, glam::DVec3::new(0.02, 0.0, 0.01)), at(cx, glam::DVec3::new(0.02, 0.0, 0.005)));
+    let (end, along) = cx.update(|cx| view.read(cx).viewport.read(cx).manipulators.first().map(|&(e, d, _)| (e, d))).expect("the arc");
+    let (head, tip) = (at(cx, end), at(cx, along));
+    let out = head.distance(pivot);
+    assert!((65.0..80.0).contains(&out), "the arm's end {out:.1} px from the pivot (live's head ~75)");
+    let grabs = |cx: &mut TestAppContext, p: glam::DVec2| cx.update(|cx| view.read(cx).viewport.read(cx).manipulator_at(p));
+    // A press off the handles isn't the tool's (the viewport boxes or orbits instead): the angle stays.
+    assert!(!grabs(cx, middle), "the face middle ({:.1} px from the pivot) is not the handle", middle.distance(pivot));
+    assert!(!cx.update(|cx| view.read(cx).viewport.read(cx).tool_captures_left), "no tool takes the press");
+    let on_head = head + (tip - head).normalize() * 10.0;
+    event(cx, ViewportEvent::PointerMove { position: on_head, modifiers: Modifiers::default() });
+    assert_eq!(cx.update(|cx| view.read(cx).ui.manip_hover), None, "no hover look on the head");
+    assert!(grabs(cx, on_head), "the head grabs");
+    drag(cx, on_head, glam::DVec2::new(-40.0, 0.0));
+    assert_ne!(angle(cx), "6 deg", "a drag from the head turns it");
+}
+
 /// Live manip-ring-1125 b1 (Move face › Rotate, the Axis field active after its edge pick): the picked top face keeps
 /// the part's light blue (#9bc2d9), only the axis edge is lit, as live's rule that a dialog highlights only its active
 /// field's picks (behaviours psui 10-26). Ours draws the face selected (amber tint, #ffa90a boundary) only while the

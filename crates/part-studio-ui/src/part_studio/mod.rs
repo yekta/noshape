@@ -3070,7 +3070,7 @@ impl PartStudioView {
                     self.refresh_scene(false, cx);
                 }
                 // Hovering a manipulator arrow outlines it (Onshape).
-                let on_manip = vp.read(cx).manipulator_index_at(*position);
+                let on_manip = vp.read(cx).manipulator_index_at(*position).filter(|_| !self.manip_hover_silent(cx));
                 if on_manip != self.ui.manip_hover {
                     self.ui.manip_hover = on_manip;
                     self.refresh_scene(false, cx);

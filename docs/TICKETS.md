@@ -187,7 +187,8 @@ Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already 
   Equal distance. qa dropped the seeds (queued 12-07 14:2x); the 10 takes go back in the depth queue once that is in a green.
 - [ ] P2 **ASM-INSERT-AND-ROWS-418 (psui)**: asm418-hide-two-then-show-all s7, -two-rows-menu s9 tooltip "Part 2 <1>"/none; -group-row-menu s14
   ours "instance:Group 1 is not shown"; -insert-part1-twice s14 selection 0/1; -insert-cancel-x s6, -insert-two-parts s6 the inserted instance's
-  x 47.07/60.0 and -2.93/10.0 (placement at the click).
+  x 47.07/60.0 and -2.93/10.0 (placement at the click). psui 12-08: the s9 tooltip again after the click and the group row
+  as an instance row (s14) fixed; insert placement left.
 - [ ] P1 **ASM-MEASURE-436 (psui)**: msa436-cyl-cyl, -edge-edge-parallel, -face-face-facing s7 "Max dist:"/"Min dist:"; -circle-edges s7 "Edge of
   Part 1 <1>"/"Face of Part 1 <1>"; -after-revolute s19 "40.000"/"-40.000"; -mate-connector-face, -mate-connector-vertex s10 selection 1/0;
   -vertex-vertex s3 selection 2/0; -instance-row s4 selection INSTANCE/FACE; -two-instance-rows s3 context menu first row "Hide"/"Properties…".
@@ -236,8 +237,8 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
   psui 12-08 21:4x, tree 25a01d59 debug replay (d120 dragf): 17/34. Match: ch224 x3, cp227-reedit, lp226-reedit, mc232-drag-z-no-move,
   pl230 x5, tf399-x-drag-10, -2, gd457-fillet-drag, ma459-fillet-esc-held, mp410-pick-graphics, -sketch-region. cp227 x6, lp226-type-then-drag,
   mc232-drag-x, -z (an empty box gave the focus to the dialog's query field): fixed in this commit. Left: ad401-3px-fast16 (live's
-  3 px takes disagree: fast16 focuses, steps/one don't), dr359-drag-face (ours grabs Draft's angle arc at the face middle; live
-  REQUESTS 12-08 21:37), lf360-tab-switch (live's Thin-tab focus varies by take), tf399-x-drag-4 text 4.957/4.13, mp410/mp412
+  3 px takes disagree: fast16 focuses, steps/one don't), dr359-drag-face (fixed 12-08: live draft-arc-1208, the head
+  screen-sized at ~70 px, the face middle not a handle, no hover look), lf360-tab-switch (live's Thin-tab focus varies by take), tf399-x-drag-4 text 4.957/4.13, mp410/mp412
   messages (a separate row).
 - [ ] P2 **TM460-PLANELESS-SKETCH (psui)**: tm460-dialog-open s37: Shift+E in a new sketch with no plane drops it (no note, no undo
   step); ours kept Sketch 2. Fixed in this commit (a_feature_started_from_a_planeless_new_sketch_drops_it); replay to tick.

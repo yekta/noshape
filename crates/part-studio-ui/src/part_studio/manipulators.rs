@@ -103,6 +103,9 @@ impl ArcHandle {
 /// Live manip-ring-1125: Move face's Rotate head sits at std's radius (the face's middle projected to the axis, never
 /// the click), pushed out to about 60 px on screen when that is shorter.
 const MOVE_FACE_RING_MIN_PX: f64 = 60.;
+/// Live draft-arc-1208 (dr483, dr487): Draft's arm runs from the pivot through the face middle to about 85 px, its head
+/// about 75 px out; a press at the face middle (about 15 px) is on the face, not the handle.
+const DRAFT_ARC_MIN_PX: f64 = 70.;
 /// Its glyph (live manip-ring-1125, isometric: 24.5 px of stem, a head 16.5 px long and 17 wide, the radius line 15.5 px
 /// past the stem as wide as it): stem, head length and width, the line past the stem, world px as the arrows'.
 const RING_STEM_PX: f64 = 30.;
@@ -290,7 +293,7 @@ impl PartStudioView {
         let units = self.doc.read(cx).session.doc.settings.units;
         let angle = p.expr("angle").and_then(|x| x.cached.map(|q| q.value).or_else(|| noshape_units::evaluate_as(&x.text, Dim::ANGLE, &units, &self.edit_scope(cx)).ok().map(|q| q.value)))?;
         let axis = if p.bool("pullDirection") { -axis } else { axis };
-        Some(ArcHandle { origin, axis, radial, angle, param: "angle", flip: Some("pullDirection"), secondary: false, max: 89.9f64.to_radians(), grey: false, min_px: 0.0 })
+        Some(ArcHandle { origin, axis, radial, angle, param: "angle", flip: Some("pullDirection"), secondary: false, max: 89.9f64.to_radians(), grey: false, min_px: DRAFT_ARC_MIN_PX })
     }
 
     /// Plane's Line angle (std cplane.fs addAngleManipulator): about the
@@ -671,6 +674,11 @@ impl PartStudioView {
             }
             _ => None,
         }
+    }
+
+    /// Live draft-arc-1208: Draft's angle head shows no hover look (nor cursor); only a press finds it.
+    pub(super) fn manip_hover_silent(&self, cx: &App) -> bool {
+        self.edit.as_ref().is_some_and(|e| e.dialog.read(cx).feature.type_id == "draft" && e.dialog.read(cx).feature.params.is("draftFeatureType", "NEUTRAL_PLANE"))
     }
 
     /// Whether a handle's hit area depends on the camera (an arc with a least on-screen radius).
