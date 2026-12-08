@@ -866,7 +866,7 @@ struct RunOnTool {
 /// whole tool). An end whose first face doesn't span the tool runs into a corner: the rounds there lose only what is
 /// behind every face of the corner (that face and its neighbours along the rounds' faces), for all the rounds at
 /// once (the impeller's near end: two rounds meeting in a ridge end on the collar's two chamfer faces and its x 5 face).
-fn closed_run_on(shape: &Shape, ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f64) -> FResult<(RunOn, bool)> {
+fn closed_run_on((body_faces, tight): (&[Shape], &[std::cell::OnceCell<Option<k::BoundingBox>>]), ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f64) -> FResult<(RunOn, bool)> {
     let tol = scale * 1e-7;
     let corner_reach = |b: k::BoundingBox, q: DVec3, out: DVec3, far: bool| -> f64 {
         let cs = (0..8).map(|i| DVec3::new(if i & 1 == 0 { b.min.x } else { b.max.x }, if i & 2 == 0 { b.min.y } else { b.max.y }, if i & 4 == 0 { b.min.z } else { b.max.z }));
@@ -874,10 +874,8 @@ fn closed_run_on(shape: &Shape, ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f
     };
     // (Tight boxes: a B-spline face's loose box follows its poles, past where a wall cut the piece.)
     let reach = |s: &Shape, q: DVec3, out: DVec3| s.bounding_box(true).map_or(0.0, |b| corner_reach(b, q, out, true));
-    let body_faces = shape.faces();
     // (Each body face's boxes once, not again for every run-on: c2-impeller-loft's Fillet 3 took 280 of them.)
     let loose: Vec<Option<k::BoundingBox>> = body_faces.iter().map(|f| f.bounding_box(false).ok()).collect();
-    let tight: Vec<std::cell::OnceCell<Option<k::BoundingBox>>> = body_faces.iter().map(|_| std::cell::OnceCell::new()).collect();
     let tight_of = |i: usize| *tight[i].get_or_init(|| body_faces[i].bounding_box(true).ok());
     let meshes: Vec<FaceMesh> = body_faces.iter().map(|_| FaceMesh::new()).collect();
     // (A point inside a solid without its area integral where its box's middle is one: B-spline and offset faces made
@@ -1348,6 +1346,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     let body = ev.ctx.bodies[bi].clone();
     let shape = &body.shape;
     let faces = shape.faces();
+    // (The faces' tight boxes once, for the run-ons and the edges kept along the rounds.)
+    let tight_faces: Vec<std::cell::OnceCell<Option<k::BoundingBox>>> = faces.iter().map(|_| std::cell::OnceCell::new()).collect();
     let ef = shape.edge_faces()?;
     let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
     let chain = chain_from(shape, edges, ball, spec.partial.and_then(|p| p.from_edge))?;
@@ -2172,7 +2172,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         }
         let n_running = running.len();
         if !running.is_empty() {
-            let ((kept, faces_on), on_free_form) = closed_run_on(shape, &ef, running, scale)?;
+            let ((kept, faces_on), on_free_form) = closed_run_on((&faces, &tight_faces), &ef, running, scale)?;
             if circular && kept.len() != n_running {
                 return Err(fail("a run-on round left in pieces"));
             }
@@ -2240,7 +2240,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         // tight box was 50 ms of c2-impeller-loft's Fillet 3.)
         let tight_meets = |s: &Shape| s.bounding_box(false).is_ok_and(meets) && s.bounding_box(true).is_ok_and(meets);
         let mut edges: Vec<Shape> = Vec::new();
-        for e in faces.iter().filter(|f| tight_meets(f)).flat_map(|f| f.edges()) {
+        let face_meets = |i: usize| faces[i].bounding_box(false).is_ok_and(meets) && tight_faces[i].get_or_init(|| faces[i].bounding_box(true).ok()).is_some_and(meets);
+        for e in (0..faces.len()).filter(|&i| face_meets(i)).flat_map(|i| faces[i].edges()) {
             if !edges.iter().any(|x| x.is_same(&e)) {
                 edges.push(e);
             }
