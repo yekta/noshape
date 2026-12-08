@@ -1,29 +1,29 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-08 02:12 UTC. Read docs/DECISIONS.md
+Updated 2026-12-08 05:15 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 02:12 RESUME HERE (newest; replaces the 00:20 and 23:30 blocks).
-  USER P0 STACK in skasm-si (branch agent/skasm-p0), rebased on 5560263b78, 4 commits, TO QUEUE with land.sh once the
-  vibex8 run (UPDATE_DOCS=1 coverage:: + the skasm e2e section + sketch crate) passes: scp
-  vibex8:agents/skasm-si/src/docs/AGENT_API.md back and amend first. Previous queue 6db8b749 FAILED twice on e2e.rs
-  conflicts: skasm's e2e tests now live in ONE section ("// skasm: sketch P0s", before
-  a_round_on_a_spline_edge_runs_on_along_its_tangents_as_live), never at the file's end (lead 12-08 00:5x).
-  1. Use-edges region P0 (same_sketch compares regions/imprinted/split). 2. B465 feature-list paste (+ the editing
-  matrix paste row keeps working: only left of the graphics). 3. dr454-hole-table origin edge selected.
-  4. User sketch P0s, corrected per live B468 (behaviours "Sketch P0 support (batch 468)"): text flips FIXED (map
-  swapped); offset of a filleted face FIXED (equations.rs offset_joints: line/arc joints of an offset chain held along
-  the tangent, dof 0; e2e an_offset_of_a_filleted_faces_edges_is_fully_defined incl. fillet R2 -> R8 edit); second
-  radius on a sketch fillet's arc REFUSED ("A dimension cannot be created between these items.", sketch_mode.rs
-  second_size, UI + ops); a redundant dim after a fillet goes in driven (already so). DROPPED (lead): closing-side H/V
-  inference (live never gives it) and one-line horizontal_distance (error says give two points); schema text says so.
-  Slot: schema text only (needs a curve, width stays 20).
-  After it lands: report shas to the lead, tell qa. DRW454-BALLOON tick landed (dbae77bd86).
-  OPEN from B468: sf468-dims-then-fillet: live turns earlier line dims into DISTANCEs to the visual sharp: check ours.
+- 12-08 05:15 RESUME HERE (newest; replaces the 02:12 block).
+  LANDED: 0cbaa373b1 Use-edges, a2c941ce37 B465 paste, 27707da07d hole table, f9e12dd806 user sketch P0s (B468,
+  offset DOF). Lead + qa told. QUEUED 8e2ccca8 (skasm-si): used line Vertical within its span, Perpendicular past its
+  end (us201-mirror-the-used + us172-line-snap; lead's us201/us172 item, done).
+  IN skasm-si, UNCOMMITTED on top of 8e2ccca8: 3 point arc started on a point aligns its end with it (sketch_mode.rs
+  own_start skips first_snap for Arc3; live B466 ar466-3pt-inference); test a_three_point_arc_started_on_a_lines_end_ends_level_with_it;
+  arcs_take_no_alignment_with_their_own_start updated (free start: none). vibex8 run bw62vmeg2 (scene + psui snap_matrix
+  sketchtools_feel bracket arc): if green, commit + land.sh from skasm-si.
+  MAC (lead): rerun psui sketch::ui_tests::snaps:: at main on ymini2 from skasm-mac (detached at origin/main; its WIP
+  si451 commits kept on branch skasm-wip-si451). Pass -> one line to lead; fail -> P0.
+  B466 replay running on vibex8 from skasm-b454 (out ~/tmp/skasm/uip-b466/run.log; compare: python3 tools/ui-parity/run.py
+  --compare-only --scenarios tests/ui-parity --out ~/tmp/skasm/uip-b466 <names>). So far: el466-axis-drag s29 major
+  23.26 live / 22.19 ours. qa DEPTH-0252 rows = B466 takes (sp466, el466, ar466, ta466-line-dragback, tx466-font-width,
+  tx466-rightclick-edit). After it: delete vibex8 ~/agents/skasm-b454 (lead), rerun DEPTH-0157 replay (5 takes, from
+  skasm-si; the first was killed waiting for the slot).
+  cd463-fillet-arc-end-probe/-select-drag: live's press at the fillet arc's top end grabs the R label (geometry unchanged
+  s30 = s41; drag moves the label); ours drags the point. Needs live's R label position (parked as cd458).
   NEXT (lead 23:2x ranking): B466 sketch tools in depth (bb51e13a, 32 takes; start once it is on main): spline tip
   handles = end + derivative/6 (drag sets direction+length, level drop adds HORIZONTAL); Delete on a through point
   keeps the spline; ellipse drags scale uniformly; conic done on the apex click (rho 0.5); Line never makes a tangent
