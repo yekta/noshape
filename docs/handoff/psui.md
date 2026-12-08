@@ -32,27 +32,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 13:2x, Yekta thread): worktree psui; batch 4 LANDED 04f1aae38e, batch 5 QUEUED 27159ed0, batch 6 uncommitted
+## RESUME HERE (12-08 13:5x, Yekta thread): worktree psui; batch 4 LANDED 04f1aae38e; batches 5+6 QUEUED 9bba80fb
 
-- Batch 5 (27159ed082, queued 27159ed0): cf469 table on Enter (`shown_configuration`, config_panel.rs), der46
-  (`set_picked_text` in feature_dialog.rs: a panel-picked reference sets the stale input's baseline), the row name
-  cell's mark `config_cell:<row>:` (cf469-table-edit s54; live probe: frozen name column, click selects the cell and
-  commits the Depth input). If it fails: fix forward in psui.
-- Batch 6 (uncommitted in psui): tm460 s32 (sketch toolbar's Extrude/Revolve carry `tool:Extrude`/`tool:Revolve`
-  marks; without them the runner fell back to tool search, which opened Extrude); ap467 "3 selections" + row order
-  (appearance.rs: a Faces target's Feature entries count as their faces); runner fallback field:X -> dropdown:X
-  (crates/app/src/ui_script.rs; ap467-feature-then-fillet s23); Variable row tooltip "<name> <description>
-  [Variable]" (mod.rs row tip; vd469-description). Full lib + app check t19 on vibex8 -> ~/psui-scratch-t19.log
-  (grep -nE "test result|panicked|FAILED|^error|^warning"). Green: commit "psui: v469 replay gaps 2: ..." and land.sh.
-- Open (v469 r121, 13/30): VARIABLE_NOT_FOUND field tooltip (vt469-delete-used s27, vd469-delete-used-feature s25):
-  feature_dialog.rs ~4908 has it, yet no tooltip in the replay; suspect the dialog's variables still hold the
-  deleted one (then tip = blamed text, maybe empty): write a test. vd469-rename-used-noupdate s19 focus.text
-  (live null / ours "wd"); vt469-open-close-sort s10 (value 5 mm vs 0 mm), vt469-rename-used s16 focus.text "wd"/"d",
-  vt469-type-select s14 focus other/none, vt469-value-commit-keys s19 (35/30 mm), vt469-value-expression s16
-  ("#wall_thickness * 10" vs "all_thickness * 10": first typed char lost?). Read each in
-  vibex8 ~/tmp/psui/r120-v469/<name>.json vs tests/ui-parity/live (python, narrow).
-- r121 b459x part still running (log ~/psui-scratch-r121.log; results vibex8 ~/tmp/psui/r120-b459x/score.log).
-  Replay runs: rb.sh bash /home/ngyekta/tmp/psui/r120.sh <list>@main (absolute path). Rerun v469 after batch 6.
+- Queued 9bba80fb (2 commits): batch 5 27159ed082 (cf469 table on Enter, der46 `set_picked_text`, config name-cell
+  mark) + batch 6 988581cdce (tm460 s32 sketch toolbar `tool:` marks, ap467 feature-wide appearance faces, runner
+  field:X -> dropdown:X fallback, Variable row tooltip with description). t19 full lib green (1053). If it fails: fix
+  forward in psui.
+- Batch 7 (uncommitted in psui; tests t20 on vibex8 -> ~/psui-scratch-t20.log):
+  - vt469-type-select s14: part_studio/ui_script.rs focus "other" input "" while a `pvar-kind-` cell's list is open.
+  - vd469-rename-used-noupdate s19: feature_dialog.rs `render_update_references` box is Tab stop `cb:name`; a click
+    focuses it (was: Name kept the keyboard); test renaming_a_variable_updates_its_references_unless_unticked updated.
+  - New tests: ps_audit a_depth_naming_a_deleted_variable_says_so_on_hover (VARIABLE_NOT_FOUND tip, missing in replay);
+    sketch_ui a_selected_variable_cell_takes_a_typed_expression_whole (click + mod+a + type loses the first chars:
+    vt469-value-expression, rename-used, open-close-sort, value-commit-keys). Debug from their failures.
+- b459x replay of main (before batch 6): tm460-dialog-open/regen-spinner s32 still differ (fix in batch 6).
+  Replay runs: rb.sh bash /home/ngyekta/tmp/psui/r120.sh <list>@main (absolute path). Rerun v469 + b459x once 9bba80fb lands.
 - Ranking sent context: psui's B459/B463 residue = tm460 only; ut460/ms463 core, cd458/cd463 skasm, dr463 drawing,
   asm371 asm.
 - vibex8 target ~18-20 GB; trim debug/incremental if over 20.
