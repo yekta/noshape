@@ -1265,6 +1265,10 @@ fn feature_pattern(ev: &mut EvalCtx, instances: &[Instance]) -> FResult<()> {
         return manifold_kept(ev, &feats, &before);
     }
     trace(ev, "geometry of the features (face / part patterns)");
+    // A copy on the seed (360° apart, Equal spacing off) is no pattern (live circular-pattern-feature-boss-reapply-ok s10).
+    if instances.iter().any(|i| i.t.matrix().abs_diff_eq(DMat4::IDENTITY, 1e-9)) {
+        return err("Could not pattern selected features.");
+    }
     let made = match geometric_feature_pattern(ev, &feats, instances) {
         Ok(()) => Ok(()),
         // Onshape's own failure (live G45): no re-apply.
@@ -1295,8 +1299,10 @@ fn manifold_kept(ev: &EvalCtx, feats: &[FeatureId], before: &crate::regen::conte
     let changed = ev.ctx.bodies.untracked().iter().filter(|b| b.kind == BodyKind::Solid && !before.bodies.untracked().iter().any(|x| Arc::ptr_eq(x, b)));
     for b in changed {
         let old: BTreeSet<&Name> = before.bodies.untracked().iter().find(|x| x.id == b.id).map(|x| x.faces.iter().collect()).unwrap_or_default();
+        // Reapply reds Features to pattern; the geometry's failure reds no field (live
+        // mistake-linear-pattern-feature-boss-no-reapply s10).
         if pinched(b, &old) {
-            return err_at(&["instanceFunction"], "Could not pattern selected features.");
+            return if ev.bool("fullFeaturePattern") { err_at(&["instanceFunction"], "Could not pattern selected features.") } else { err("Could not pattern selected features.") };
         }
     }
     Ok(())

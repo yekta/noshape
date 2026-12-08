@@ -3091,6 +3091,13 @@ fn circular_feature_pattern_of_a_boss_overlapping_it_as_live() {
             assert!((v - two).abs() < two * 1e-6, "×{count} reapply {reapply}: {v} mm³, want {two}");
         }
     }
+    // 360° apart, every copy on the seed: live fails, no field red (s10).
+    let mut u = t.fork();
+    let params = [("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(boss)])), ("axis", q(corner.clone())), ("equalSpace", ParamValue::Bool(false)), ("angle", e("360 deg")), ("instanceCount", e("4"))];
+    let p = u.add("circularPattern", &params);
+    let (st, msg, _) = status(&mut u, p);
+    let faulty = u.regen().display.features.iter().find(|s| s.id == p).map(|s| s.faulty.clone()).unwrap_or_default();
+    assert_eq!((st, msg.as_deref(), faulty.len()), (FeatureStatus::Error, Some("Could not pattern selected features."), 0));
 }
 
 /// psui FEATURE-PATTERN-BOSS-NOREAPPLY (2), as live (ps79, mistake-linear-pattern-feature-boss-reapply): the same boss
@@ -3112,6 +3119,9 @@ fn feature_pattern_of_a_boss_touching_it_along_a_line_fails_as_live() {
             let label = format!("{distance} reapply {reapply}");
             if fails {
                 assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("Could not pattern selected features.")), "{label}");
+                // Only Reapply reds Features to pattern (live -no-reapply s10, -reapply s12).
+                let faulty = u.regen().display.features.iter().find(|s| s.id == p).map(|s| s.faulty.clone()).unwrap_or_default();
+                assert_eq!(faulty.is_empty(), !reapply, "{label}: {faulty:?}");
                 assert!((v - (12000.0 + 160.0 * std::f64::consts::PI)).abs() < 1e-3, "{label}: the part as it was, {v} mm³");
             } else {
                 assert_eq!(st, FeatureStatus::Ok, "{label}: {msg:?}");

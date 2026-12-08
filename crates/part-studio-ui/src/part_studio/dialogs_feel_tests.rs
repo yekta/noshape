@@ -2551,6 +2551,40 @@ fn a_mirror_across_a_side_face_adds_into_its_seed(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count()), 1, "one part after ✓");
 }
 
+/// Live ms463-extrude-remove-scope-part-gone s36: a merge scope's part gone from the model (Extrude 1 suppressed) reads
+/// "Part of Extrude 1"; one still there reads its name.
+#[gpui::test]
+fn a_part_gone_from_the_model_reads_its_feature(cx: &mut TestAppContext) {
+    let (_window, view) = block(cx, "dlg-part-gone");
+    let (here, gone) = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        let gone = noshape_model::reference::BodyId { feature: b.id.feature, index: b.id.index + 1 };
+        (Reference::Body(b.id.clone()), Reference::Body(gone))
+    });
+    let labels = cx.update(|cx| {
+        let label = view.read(cx).labeler(cx);
+        (label(&here), label(&gone))
+    });
+    assert_eq!(labels, ("Part 1".to_string(), "Part of Extrude 1".to_string()));
+}
+
+/// Live ut460-vertex s33: the part's corner on the Origin clicked in Merge scope gives nothing (the Origin is hit
+/// there); hs363: a corner elsewhere gives Transform's parts field the part, as an edge does (live lp226).
+#[gpui::test]
+fn a_parts_vertex_on_the_origin_gives_no_part_in_a_parts_field(cx: &mut TestAppContext) {
+    let (_window, view) = block(cx, "dlg-vertex-part");
+    let got = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        let f = noshape_model::params::QueryFilter::BODY;
+        let part = Some(Reference::Body(b.id.clone()));
+        let at = |origin: bool| b.vertex_refs.iter().zip(&b.mesh.vertices).find(|(_, p)| (glam::Vec3::from(**p).length() < 1e-9) == origin).map(|(r, _)| r).expect("a corner");
+        (v.part_for_field(at(true), f).is_some(), v.part_for_field(at(false), f) == part, v.part_for_field(&b.edge_refs[0], f) == part)
+    });
+    assert_eq!(got, (false, true, true), "(the corner on the Origin gives a part, another corner gives it, an edge gives it)");
+}
+
 /// Live mi54-preselect s5: Part 1 and the defaults from Origin to Right selected, Mirror's Entities to mirror takes
 /// Part 1 alone (no Origin) and its Mirror plane stays empty.
 /// Live mi54-face-mirror s22: a click on Right plane through the open Mirror's own preview takes the plane (it unpicks

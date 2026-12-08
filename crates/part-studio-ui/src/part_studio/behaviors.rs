@@ -2042,7 +2042,13 @@ impl PartStudioView {
         // Only a body of a kind the field takes (Split's "Entity to split with": sheets, not a solid's edge). A face the
         // preview took away is the model before it's (live ms463-extrude-remove-scope s33: the Remove cuts Part 2 away).
         let b = self.body_of(r).or_else(|| noshape_ops::studio::body_of(self.ui.preview_before.as_deref()?, r))?;
-        let takes = match self.context.as_ref().and_then(|c| c.body(&b)).map(|b| b.kind) {
+        let kind = self.context.as_ref().and_then(|c| c.body(&b)).map(|b| b.kind);
+        // A part's vertex on the Origin gives no part: the Origin is hit there (live ut460-vertex s33: Part 1's corner at
+        // the Origin clicked in Merge scope adds nothing; hs363: a corner elsewhere gives Transform its part).
+        if matches!(r, Reference::Vertex(_)) && kind != Some(noshape_model::display::BodyKind::Wire) && self.vertex_position(r).is_some_and(|p| p.length() < 1e-9) {
+            return None;
+        }
+        let takes = match kind {
             Some(noshape_model::display::BodyKind::Solid) => filter.intersects(QueryFilter::SOLID_BODY),
             Some(noshape_model::display::BodyKind::Surface) => filter.intersects(QueryFilter::SHEET_BODY),
             _ => true,

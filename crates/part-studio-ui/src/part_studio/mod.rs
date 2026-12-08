@@ -2189,7 +2189,13 @@ impl PartStudioView {
                 // A curve's end reads its feature (live tc114-extend-100 s25: "Vertex of Composite curve 1").
                 Reference::Vertex(n @ TopoName::Wire { .. }) => owner(n.creator()).map(|id| format!("Vertex of {}", fname(id))).unwrap_or_else(|| "Vertex".into()),
                 Reference::Vertex(_) | Reference::MeshPoint { .. } => "Vertex".into(),
-                Reference::Body(b) => bodies.iter().find(|(i, _)| i == b).map(|(_, n)| n.clone()).unwrap_or_else(|| "Part".into()),
+                // One gone from the model reads its feature (live ms463-extrude-remove-scope-part-gone s36: Extrude 1
+                // suppressed, "Part of Extrude 1").
+                Reference::Body(b) => match bodies.iter().find(|(i, _)| i == b) {
+                    Some((_, n)) => n.clone(),
+                    None if names.iter().any(|(i, _)| *i == b.feature) => format!("Part of {}", fname(b.feature)),
+                    None => "Part".into(),
+                },
                 // Live (qa5 P1-12, behaviours 208 / 2693): a sketch curve is
                 // "Edge of Sketch N", a sketch point "Vertex of Sketch N".
                 Reference::SketchEntity { sketch, entity } => match entity_kinds.get(&(*sketch, *entity)).copied() {
