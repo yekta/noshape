@@ -2363,8 +2363,6 @@ impl PartStudioView {
         if !filter.intersects(Q(Q::EDGE.0 | Q::LINEAR_EDGE.0 | Q::CIRCULAR_EDGE.0)) {
             return None;
         }
-        // (An axis field's edge, held, clicked again comes out: live cp227-axis-twice, rv223-axis-twice.)
-        let held_out = filter.intersects(Q::EDGE);
         let before = self.ui.preview_before.as_ref()?;
         let vp = self.viewport.read(cx);
         // (Not one a face of that model hides: the nearest shown one, a hidden edge drawn on the same pixels passed over.)
@@ -2378,7 +2376,8 @@ impl PartStudioView {
         let mut nearest: Option<(f64, &Reference, glam::DVec3)> = None;
         for b in before.bodies.iter().filter(|b| !b.hidden) {
             for (r, pl) in b.edge_refs.iter().zip(&b.mesh.edges) {
-                if behaviors::made_by(r, dialog.feature.id) || (held_out && dialog.selected_refs().contains(r)) {
+                // (A held one too: clicked again it comes out, live cp227-axis-twice, fe459-click-again s10.)
+                if behaviors::made_by(r, dialog.feature.id) {
                     continue;
                 }
                 let pts: Vec<glam::DVec3> = pl.iter().map(|p| glam::DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]))).collect();

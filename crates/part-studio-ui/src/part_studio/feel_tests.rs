@@ -1133,6 +1133,34 @@ fn an_axis_edge_clicked_again_under_the_preview_leaves_its_field(cx: &mut TestAp
     assert_eq!(axis, vec![1, 0], "Axis of pattern after the first and second click");
 }
 
+/// Live fe459-click-again s10: Fillet's edge, picked and rounded away by the preview, clicked again at the same place
+/// leaves Entities to fillet (empty, the dialog in error).
+#[gpui::test]
+fn a_fillet_edge_clicked_again_under_its_preview_leaves_the_field(cx: &mut TestAppContext) {
+    let (window, view, _top, _) = block_part(cx, "fillet-twice");
+    let (edge, at) = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = &v.display.bodies[0];
+        let top = b.bounds.expect("bounds").1.z;
+        let (r, pl) = b.edge_refs.iter().zip(&b.mesh.edges).find(|(_, pl)| pl.iter().all(|p| (f64::from(p[2]) - top).abs() < 1e-6)).expect("a top edge");
+        let (a, c) = (pl[0], pl[pl.len() - 1]);
+        let mid = glam::DVec3::new(f64::from(a[0] + c[0]), f64::from(a[1] + c[1]), f64::from(a[2] + c[2])) * 0.5;
+        (r.clone(), v.viewport.read(cx).project(mid).expect("on screen"))
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone()).expect("the dialog"));
+    cx.update(|cx| dialog.update(cx, |d, cx| { d.add_pick(edge.clone(), cx); }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).ui.preview_before.is_some());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::Click { pick: None, position: at, modifiers: Modifiers::default() }, w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| dialog.read(cx).feature.params.query("entities").len()), 0, "Entities to fillet after the second click");
+}
+
 /// Live shortcuts-ps-1118: after a view key (Shift+1 Front) whatever comes under the resting pointer lights once the
 /// view has moved; the pointer doesn't need to move.
 #[gpui::test]
