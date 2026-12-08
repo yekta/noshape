@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 07:3x): worktree psui, branch psui-wip = 9be1fca8 (QUEUED, batch 2) + uncommitted batch 3
+## RESUME HERE (12-08 06:57): worktree psui, branch psui-wip = 9be1fca8 (QUEUED, batch 2) + uncommitted batch 3
 
 - LANDED 06e69c43 (WIP), d0f0b694 (psui-mcp; worktree + vibex9 copy removed). QUEUED 9be1fca8 = batch 2 (configured
   sketch visibility + e2e, sec456, cp465, der46 panel, gd457, ap467 try, cfg46 marks; display field no serde skip:
