@@ -1,0 +1,40 @@
+{
+ "name": "feel-box-drag-over-front-plane",
+ "about": "empty: Part Studio, iso; a left-button box drag from empty space (lower right) ending over the Front plane, held: a shot mid-drag (button down) and the hover state; release; the selection.. Live: the drag from empty space held over the Front plane, then released, selects nothing (selection count 0 held and after release). No dialog and no message.",
+ "area": "part-studio",
+ "source": "live batch 472 (qa REQUESTS 12-08 08:2x)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "empty": true
+   },
+   "to": {
+    "plane": "Front"
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "name": "mistake-chamfer-too-big-some-edges",
+ "about": "block: block 40 x 30 x 10; Chamfer the top front edge (20,0,10), the top right edge (40,15,10) and the back left vertical edge (0,30,5), Distance 12 (too big for the two top edges; fine for the vertical edge): the dialog's error, which edge chips are red, the message; \u2713; the row and its tooltip.. Live: as the fillet take: the (0,30,5) pick takes the back face (chips Edge, Edge, Face). Distance 12 mm is not an error in live: the title stays ok, nothing red, no message, and \u2713 gives a plain 'Chamfer 1' row (tooltip 'Chamfer 1'), Part 1 kept.",
+ "area": "part-studio",
+ "source": "live batch 472 (qa REQUESTS 12-08 08:2x)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Chamfer"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     30,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "12"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "big"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Distance"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Chamfer 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "row"
+  }
+ ]
+}

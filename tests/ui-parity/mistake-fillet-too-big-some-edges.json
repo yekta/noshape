@@ -1,0 +1,142 @@
+{
+ "name": "mistake-fillet-too-big-some-edges",
+ "about": "block: block 40 x 30 x 10; Fillet the top front edge (20,0,10), the top right edge (40,15,10) and the back left vertical edge (0,30,5), Radius 12 (too big for the two top edges, whose side faces are 10 tall; fine for the vertical edge): the dialog's error, which edge chips are red, the message; \u2713; the row and its tooltip.. Live: the pick at (0,30,5) takes the back face ('Face of Extrude 1'), not the vertical edge, so the chips are Edge, Edge, Face. Radius 12 mm on the two 10 mm-tall top edges and that face is not an error in live: the dialog title stays ok, no field or chip is red, no message, and \u2713 gives a plain 'Fillet 1' row (tooltip 'Fillet 1'), Part 1 kept.",
+ "area": "part-studio",
+ "source": "live batch 472 (qa REQUESTS 12-08 08:2x)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     30,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "12"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "big"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Radius"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "row"
+  }
+ ]
+}
