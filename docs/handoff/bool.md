@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 09:20 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 09:13 UTC.
 
-## RESUME HERE (12-08 09:20 UTC)
+## RESUME HERE (12-08 09:13 UTC)
 - SWEEP (lead 12-08, NOW). Generator: worktree bool-sweep (uncommitted): crates/ops/tests/bool_sweep.rs (T2 `sweep`,
   NOSHAPE_SWEEP_SEEDS=a..b, NOSHAPE_SWEEP_OUT; per step status, volumes, centroids, part names, topology f/e/v,
   `picks` (where each clicked entity is, sketch frames, regions), `decline`), all.rs merged, tools/bool/sweep-compare.py
@@ -44,10 +44,19 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 09:20 UT
   vibex8, vibex9, Mac (backups) when my land is next; CI's cache key hashes patches/occt/** (checked); (4) ONE land:
   patch + test, the user-visible effect in the body. Gate copy: bool-p41/tools/bool/gate-p41.sh (UNTRACKED, never
   commit; branch side OCCT_ROOT=~/agents/bool-keep/occt0041). Stock T1: unit bool-p41-t1 (/root/bool-scratch/
-  p41-t1-stock.out): expect rust=true invalid.
+  p41-t1-stock.out): expect rust=true invalid; waiters were harness tasks (lost at compaction): check the units
+  (systemctl is-active bool-occt41-x8 bool-occt41-x9 bool-occt41-mac bool-p41-t1) and their .out files in
+  /root/bool-scratch. THEN: commit patch + test in bool-p41 (body: user-visible effect = what the stock T1 shows),
+  gate by sha with GATE_REF=<sha> bash tools/bool/gate-p41.sh (from bool-p41; check its first line), kernel crate
+  tests with OCCT_ROOT patched (gate runs them), Mac brep+kernel tests with the Mac's occt0041, send lead the 3 staged
+  paths + sha256s + corpus verdict changes; land.sh only when the lead says installed.
 - RERUN DONE (on 2276's fix): 54 of 71 differ; classes in ~/tmp/bool/rerun/compare.txt. Boolean status flips are all
   no-ops (volume + topology equal): 2804 step 3 / 462 step 2 the OCCT path calls a no-op changed (fallback only);
-  1984 step 7 OURS says Ok on a Remove through all that changed nothing (OCCT Info): NEXT after 552. Recordings on
+  1984 step 7 OURS says Ok on a Remove through all that changed nothing (OCCT Info): NEXT after 552. Its recorded
+  cut vibex8 ~/tmp/bool/sweep/rec-1984-ours/862883ea5eb5bfe1 (input = common 2d654c53e5b4dae8's result: 3 faces /
+  3 edges / 2 vertices, 1142.828 mm3) came back from OUR path as 5 faces / 9 edges / 6 vertices at the same volume:
+  ours SPLITS the cylinder's faces where the tool misses (or only touches) -> unchanged() says changed. Probe it with
+  corpus_case_probe (Mac bool-mt after its OCCT build; scp -3 the case dir to ymini2 noshape-host/bool-keep/rec-1984). Recordings on
   vibex8 ~/tmp/bool/sweep/rec-<seed>-{ours,occt}, calls calls-<seed>-*.txt (ops-sweep there = the rerun's binary).
   Rest: fillet/chamfer volumes + status (class 1), topology 12/824/2119, mirror 1591/2124/2827/1002, 1473 volume.
 - GENERATOR COMMITTED 2214002072 in bool-sweep (on 5d6a4b2346 on 07bc8325): Shell, fillet/chamfer on a cut's edges,
