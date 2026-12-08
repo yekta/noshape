@@ -2,63 +2,45 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 20:38 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:10 UTC.
 
-## RESUME HERE (12-08 20:38 UTC)
-- LANDED: 195, 1984 (worktrees removed); 117 5072e538 still queued (remove bool-117 + bool-117-gate once landed).
-- SEED 897: QUEUED f005845f (20:15; gate clean). Reported.
-- SEED 1009 GATING: unit bool-gate-1009 started 20:13 (GATE_REF=87d45dba9e, out /root/bool-scratch/gate-1009.out).
-  When GATE DONE rc 3 + clean: land.sh from bool-1009, report.
-- SPLIT NAMES: COMMITTED 7fca4b9da6 on branch bool-split in bool-mt (Mac tree), NOT to land until live answers.
-  The vertex rule FAILED on our order (our block lists (0,0) first: origin piece came out Part 1; told lead 19:3x).
-  Rule implemented instead: split.rs first_kept_face_order + sides_round_the_profile: an Extrude's faces = first side,
-  start cap, end cap, other sides ROUND THE PROFILE LOOP CCW about the extrude direction from the first side (not the
-  sketch's entity order: our rectangle stores bottom, top, left, right); Part 1 = piece alone keeping the earliest.
-  Used in eval.rs boolean_into (pieces reordered before ids/names) and in split.rs's names. e2e
-  a_block_cut_apart_lists_its_pieces_as_live = live cases 1, 2, 3, 6, 7 on both paths: PASS (Mac).
-  REQUESTS "bool 12-08 19:23" filed with predictions (A cylinder split by Top+5: z 0-5 slice Part 1; B L drawn from
-  (0,60)->(0,0) slotted x 18-22: leg Part 1; C block drawn (100,40)->(0,0) split by a sketch face at x 60: x 0-60
-  Part 1; D split of a split: Part 1 x 64-100, Part 2 x 0-30, Part 3 x 34-60). Probe /root/bool-scratch/tsplitp.rs
-  (append, run, never commit): ours = A, B, C as predicted; D ours lists the new x 34-60 piece right after its parent
-  (Part 2 = x 34-60, Part 3 = x 0-30: renumber_default_names by list order; insert at ti + k): asked live which.
-  When answered: all match -> full gate (model-core change, piece order moves ids) then land; else report misses.
-  Note: Remove Through all from Top with neither direction flag said "do not intersect"? (only symmetric worked in
-  the test: check whether a one-direction Through all Remove from the block's bottom plane is a bug.)
-- SEED 345 FIXED: 3cec7831bd on branch bool-345 (worktree /root/projects/noshape-wt/bool-345, from origin/main; also
-  728535e604 on bool-mt over the split commit). merge_cylinder_groups: loops that don't go round the axis become the
-  merged face's holes; when the one seam pair crosses a hole and both ends are whole circles, both circles are made
-  again (remake lambda, swaps list) from the middle of the widest angle no hole reaches. e2e
-  rod_mirrored_onto_itself_is_one_face_on_both_booleans PASSES (Mac). GATE QUEUED: unit bool-gate-345 waits for
-  gate-1009.out's GATE DONE, then gates GATE_REF=3cec7831bd (out /root/bool-scratch/gate-345.out). Clean -> land.sh
-  from bool-345, report.
-- 1703 RESOLVED for ours: the sweep's feature_add runs std extrudeEditLogic, which FLIPS Extrude 3 (oppositeDirection
-  true, not in the call params); live2 built over REST (no edit logic). Unflipped, ours = live exactly (Extrude 3
-  3240.914; pattern 3129.558949, 13 faces). OCCT path wrong: 3077.17 / 14 faces (instance removes Extrude 3's whole
-  volume again; its up-to trim). Probes: /root/bool-scratch/t1703-probes.diff (tmp1703b: pin x opp x rust; tmp1703r
-  replay fails: ids random). NEXT: check 2100/714/2464/1952/2441 for the same edit-logic flip (sseed traces: an
-  extrude without oppositeDirection in params, on a plane, Remove/Intersect) before fixing; then OCCT path up-to.
-  20:55: 2100 / 714 / 2464 diverge the same way (feature pattern/mirror step; OCCT path removes more, +1 face).
-  OCCT PATH BUG LOCATED: drawn-over Up to next cut = 3129.56 on BOTH paths; only the pattern (no Reapply ->
-  geometric_feature_pattern -> faces_tool / apply_tools / overhang_growth, pattern.rs ~904-1232, ~1518 "reaching
-  past it") gives 3077.17 on OCCT = 2 x 163.74 removals. Per-instance eval (instance_body) is NOT used here. Next:
-  TMP eprint in apply_tools/overhang_growth (tool volume + centroid per path; probes diff has tmp1703b with
-  set_rust_boolean loop; Mac script bool-keep/t1703t-mac.sh sets TMP1703=1).
-  21:00 ROOT CAUSE: a feature pattern of a Remove (no Reapply) cuts with copies of the seed's faces via apply_tools
-  -> boolean_into_with Cut, Glue::InsideChecked (glue 4). OCCT's glued cut by a copy that POKES OUT of the part (the
-  seed's wall patch moved 3.5 mm outward: its corners 12.9 mm from the axis, r 10.38) removes the copy's whole volume
-  (163.74) and so PASSES cut_volumes_add_up (boolean.cpp ~7198; check at ~12026, whose comment wrongly says tools
-  reaching out fail it). FIX PLAN: in the glue == 4 recheck at ~12026 also require every tool vertex IN/ON an arg
-  (BRepClass3d_SolidClassifier, Perform(p, max(vertex tol, Confusion)); helper next to cut_volumes_add_up), else the
-  plain cut runs. Watch speed (face patterns x1000 / knurls: classifier per vertex); the gate's speed lines tell.
-  Test: e2e from tmp1703b (pattern after Extrude 3 unflipped, both paths = 3129.5589 / 13 faces, live's value).
-  Then re-run sseed 2100 714 2464 (and 1952 2441 have no trace) on both paths.
+## RESUME HERE (12-08 21:10 UTC)
+- P0 (lead 21:0x, user on v0.4.91 via agent API): Through all Remove sketched on Front says "do not intersect".
+  REPRODUCED (probe /root/bool-scratch/tfront.rs, append to e2e, never commit; out tfront.out): std extrudeEditLogic's
+  canSetBooleanFlip flips ANY new Remove (geometry blind) -> from Front (normal -y) the cut goes +y, misses a part on
+  the -y side (a part extruded from Front itself). Both sides / +y: Ok. A GIVEN direction that misses: Error "No merge
+  scope selected." (not Info). Both Booleans alike; 2a0e0799 (landed 17:54 as 6792409683) NOT in v0.4.91, not involved.
+  ASKED live REQUESTS "bool 12-08 21:03" (G-J: does the UI miss the same; J: Info or the scope error). NEXT on answer:
+  if live = ours, the agent API's result names oppositeDirection as the way out (no geometry change); else match
+  live. e2e + TICKETS row either way. Reported to lead 21:1x.
+- GATES (vibex8, one at a time, chained systemd units, outs /root/bool-scratch/gate-<n>.out):
+  1009 (87d45dba9e, running) -> 345 (3cec7831bd) -> 1703 (711ff50a29, worktree bool-1703) -> split (a898135f6e,
+  detached worktree bool-splitg). Each clean (GATE DONE rc 3 = knurls only): land.sh from its worktree
+  (bool-1009, bool-345, bool-1703; split: from bool-mt on branch bool-split2), report.
+- SEED 897: QUEUED f005845f (20:15). LANDED: 195, 1984; 117 5072e538 queued (rm bool-117 + bool-117-gate once landed).
+- SPLIT NAMES (lead: yes to live's id-order rule; land after gate): a898135f6e on branch bool-split2 (origin/main +
+  one commit). Live split-names-2 (D) + -3 (E, F): a part cut apart -> pieces listed after the untouched parts (eval.rs
+  boolean_into: apart pieces pushed to the end; piece 0 keeps its BodyId); a user name passes to every piece (ctx
+  name copied, part_properties via part_source (new id -> target, true)); a part cut but not apart keeps its place.
+  e2e a_part_cut_apart_follows_the_parts_left_alone_as_live (D, E, F) + a_block_cut_apart_lists_its_pieces_as_live:
+  PASS (Mac, both Booleans).
+- 1703 CLASS FIX: 711ff50a29 on bool-1703 (from origin/main): boolean.cpp tools_within_args (every tool vertex IN/ON
+  an arg, classifier per arg) added to the glue == 4 recheck: a pattern's glued cut by a copy poking out of the part
+  lost the copy's whole volume and passed cut_volumes_add_up. e2e
+  a_feature_pattern_of_a_cut_poking_out_of_the_part_cuts_only_the_part (3129.5589 / 13 faces both paths) PASS (Mac).
+  Seeds 2100 714 2464 re-running on the Mac (sseedf-mac.sh -> ~/noshape-host/bool-keep/sseedf/<seed>-{1,0}.jsonl;
+  old traces in .../sseed/): ours vs OCCT "end" volumes should now agree. Watch the gate's speed lines.
+- SEED 345: 3cec7831bd on bool-345 (merge_cylinder_groups: loops not round the axis = holes; seam pair moved to the
+  widest hole-free angle; e2e rod_mirrored_onto_itself_is_one_face_on_both_booleans PASS).
+- 1703 note: the sweep's feature_add runs std extrudeEditLogic, which FLIPS a Remove with no oppositeDirection (same
+  as the P0); live2's REST captures don't. Unflipped, ours = live.
 - DONE, no action: 2304 (face order); 2274/2991 (OCCT path keeps the chunk; ours right); 1473 (live = ours).
 - SEED 18: OURS TODO: fillet 1/8 in of the arc + x 20.735 edge on the flipped state: live 2529.4044 (= OCCT 2529.42),
   ours 2524.196 (same picked edges).
-- ORDER: 1009 land, 345 gate+land, (on live's answer) split names, 1703 class check (above), seed 18 fillet.
+- ORDER: P0 (Front Through all) on live's answer; lands as gates finish (1009, 345, 1703, split); then seed 18 fillet.
 - SWEEP order after these: shell (44 seeds), large fillet/chamfer (942, 1073, 853, 575). compare
   ~/tmp/bool/sw1208/compare.txt; traces ~/tmp/bool/sseed/<seed>-{1,0}.{jsonl,txt} (sseed-mac.sh <seeds> on the Mac).
-- Mac: bool-mt = branch bool-split (7fca4b9da6) + uncommitted 345 work; its target was pruned once mid-build (mac-prune), rerun.
+- Mac: bool-mt (the one Mac tree) switches branches: bool-1703-mt (711ff50a29), bool-split2 (a898135f6e); probes as diffs in /root/bool-scratch (mt-probe-tfront.diff).
 - TRIAL 0..300 REST (Mac trial-{ours,occt}.jsonl, copy ~/tmp/bool): fillet 18/79, chamfer 30, picks 196 = FACE ORDER
   only (same geometry/picks; OCCT's fillet ends a two-edge corner by face order: seed 18 standalone 2480 vs 2506 mm3,
   harness vibex8 ~/agents/bool-keep/usd/fil <brep> <r> <edges>; dumps ~/tmp/bool/s18). Live asked (REQUESTS bool
