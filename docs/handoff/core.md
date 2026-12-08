@@ -10,20 +10,38 @@
    display/render/export/appearance/query/drawing/context/analysis). e2e: short_entity_ids_round_trip,
    duplicate_feature_names_are_never_guessed, parts_by_name_wherever_a_part_is_taken. Full ops + clippy green.
    After it lands: rm vibex9 ~/agents/core-mcx and the worktree.
- STATE 12-07 22:46 UTC (after compaction):
- - 37d7699b had FAILED (as 12d887a4): model loft_guides LG1n area 4e-4 mm2 off (the few-pole fit's cylinder). Fix
-   2a62187069 (simplest_face: analytic face from the exact grid first, the few-pole fit only for B-splines); model
-   loft 5/5, kernel loft 56, workshop-loft 18/18 931 ms release. REQUEUED 0bf858fd (core-pl, 3 commits). After it
-   lands: remove core-pl + vibex9/vibex8 ~/agents/core-pl. Probe diff kept as core-scratch/fil/probe-acut.patch
-   (core-pl worktree has it applied, uncommitted).
- - #29 third-face bound: the code already does it (A = round of 79, u in vpair: cut by JfO's leaned tangent plane;
-   B = round of 78, t: trimmed at its third face x=5 + V wedge to centre-0.1r). New probe NOSHAPE_V_ACUT
-   (run|tool|rev: A minus B's run-on / B's final tool+wedge / B minus A): best ACUT=tool+NOCUT = 47 faces, only
-   A's 0.9267 mm2 run-on END CAP left (all crease planes gone); the cap moves with V_RUN (0.25: (5.41,1.29,-44.83),
-   1: z -45.85), inside live's B (JhC) bbox but outside our B (trimmed at the ball section). RUN 0 + BEND 0 (both
-   end at the three-face ball): OCCT split fails (BOPAlgo_AlertBuilderFailed). Not solved; parked for Fillet 3.
-   Idea left: B's wedge run past the three-face ball (not to centre-0.1r) so A's cap ends inside B, then ACUT=tool.
- NEXT: 3) impeller Fillet 3 (below), then the fillet speed list.
+ RESUME HERE (12-08 ~00:40 UTC). LANDED: 7363d245fb (user P0s: short ids, dup names, part names), 8110030049 +
+   8cc2da10e6 (fillet crash guard, Enclose 1 + loft LG1 fix). Remove core-pl's host copies only after Fillet 3 (it
+   holds the Fillet 3 probe work, see below).
+ API-MISMATCH P0s (lead 12-08, AHEAD of Fillet 3), core-mcx, UNCOMMITTED, all four coded:
+   1. variable_create / variable_set reply only {variable, count, regeneration|variable_studio, message, renamed}
+      (variables.rs `only` + `reply_one`; picks by name / feature / VS index). e2e vs tests updated (r["variable"]).
+   2. sketch_create + sketch paste: plane by name (sketch.rs `named_plane`): Top/"top plane", Plane feature name or id
+      (find_feature_of cPlane); default+feature or two Plane features -> invalid, param plane, both ids listed; none
+      -> not_found listing planes.
+   3. query_entities: `feature` alias of created_by (registry ALIASES table, applied before the unknown-arg check);
+      `direction` on faces = planar normal or turned face's axis, either way, 1 deg; on vertices -> error param
+      direction.
+   4. render_image: `output` alias of `file` (ALIASES). Unknown args already error with "`tool` takes: …" (checked).
+   e2e::agent_api_takes_the_names_agents_use PASSES (vibex9). IN FLIGHT at compaction: tmp/core/p0full.sh via rb.sh
+   (UPDATE_DOCS=1 coverage + full noshape-ops tests). NEXT: check it; scp vibex9 ~/agents/core-mcx/src/docs/
+   AGENT_API.md back (generated), clippy, commit "core: agent API takes the names agents use: …", land.sh, report
+   sha to lead.
+ QA ROWS (qa 12-07 late), after the P0s: FILLET-DRAG-221 (fl221-conic-drag s20 Radius live 0.024 mm / ours 5 mm;
+   fl221-two-edges-drag s20 entities live 2 / ours 3); ax227 fix 2ee50fd54a 0/4 (second click on the same edge/face:
+   live drops the pick, items 0 + "error"; ours keeps it); REOPENED on green 8d2134dd (f7350fe54d, failing step in
+   each row): BSURF-ONE-U-ONE-V, EDIT-CURVE-CLOSED-INPUT-ERROR, ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS,
+   COMPOSITE-CURVE-MAX-DEVIATION (1.915 vs 1.918 mm), CONSTRAINED-SURFACE-DEVIATION, TRIM-CURVE-ERRORS,
+   ENCLOSE-ERRORS-AND-EDIT, FILL-ADJACENT-FACE-ERROR (live error / ours ok), EDIT-CURVE-APPROXIMATE. Verified:
+   WRAP-POSITION-FIELDS + 6 core rows.
+ FILLET 3 (parked for the P0s), core-pl UNCOMMITTED: blend_section `touches` made one fn with a box prefilter
+   (vertex distances 116 -> 46) -- but the cost is the 17 face-vs-run-on distances in closed_run_on (tens of ms
+   each, B-spline faces vs lofted run-on) + bounding_box x192 + op_split x12. Probes also applied there (strip before
+   commit): #29 V-corner env switches (patch core-scratch/fil/probe-acut.patch), DIST/BBOX timed trace
+   (props.rs trace_call, geom.rs bounding_box). core-scratch/fil/f3t.sh: per-caller ms (fix: "~/tmp/core/f3t-$f.txt"
+   redirect needs $HOME, not ~ in quotes). Idea: evaluate `touching` lazily in reach order (loop breaks early).
+ #29 (parked): third-face bound = current code; ACUT=tool+NOCUT 47 faces with only A's 0.9267 run-on cap; B wedge
+   past the ball (BEND -0.1/-0.2) exposes B's cap (53/55); RUN 0+BEND 0 split fails.
  Older state: archive/core.md. Scratch state: core-scratch/ha/STATE.md (latest section wins).
  LANDED 12-07: e3cc30d0, 03acccf8, 95cd5180, 5d0457b4, c2c49f04, 4b8c8501a6, 7a44fa1555, 822da028, 2ee50fd54a,
    8cba081cca, 9a553ee295 (Mac redo test: Ctrl+Y), 5952b6eeda, 0d105fc9cf (pipe Loft), 5750f0a4d2 (workshop-loft).
