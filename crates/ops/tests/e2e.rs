@@ -13791,6 +13791,60 @@ fn remove_up_to_next_outward_from_a_face_misses_on_both_booleans() {
     }
 }
 
+/// Sweep seed 1984: a block with rounded edges, a cylinder through it kept by an Intersect, then a Remove through all
+/// from a circle on the cylinder's end overlapping its rim, of the piece outside it: the tool only touches the
+/// cylinder, so live's info "Selected tools and targets do not intersect." on both Boolean paths (our Boolean handed
+/// the cylinder back at 1e-7 tolerance where it had 7.8e-7, and its smaller box read as a changed part).
+#[test]
+fn remove_beside_an_intersected_cylinder_misses_on_both_booleans() {
+    let first_region = |ctx: &mut Ctx, sk: &str, at: [f64; 2]| -> String {
+        let regions = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().clone();
+        let holds = |g: &&Value| (0..2).all(|i| num(&g["bounds"]["min"][i]) <= at[i] && at[i] <= num(&g["bounds"]["max"][i]));
+        let g = regions.iter().filter(holds).min_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap();
+        g["id"].as_str().unwrap().to_string()
+    };
+    let face = |ctx: &mut Ctx, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": "faces", "surface": "plane", "near": near, "limit": 1 }))["faces"][0]["id"].clone();
+    let edge = |ctx: &mut Ctx, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": "edges", "near": near, "limit": 1 }))["edges"][0]["id"].clone();
+    for rust in [false, true] {
+        noshape_kernel::set_rust_boolean(Some(rust));
+        let mut ctx = Ctx::new();
+        let path = scratch(&format!("remove-beside-cylinder-{rust}.noshape"));
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:front" }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-12.82, -12.53], [12.82, 12.53]] }));
+        let region = first_region(&mut ctx, &sk, [0.0, 0.0]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "19 mm" } }));
+        let picks = |ctx: &mut Ctx, at: &[[f64; 3]]| -> Vec<Value> { at.iter().map(|&p| edge(ctx, p)).collect() };
+        let e = picks(&mut ctx, &[[-12.82, 0.0, 0.0], [12.82, -9.5, -12.53]]);
+        call(&mut ctx, "feature_add", json!({ "type": "chamfer", "params": { "entities": e, "width": "3.7 mm" } }));
+        let e = picks(&mut ctx, &[[1.85, 0.0, 12.53], [-12.82, -11.35, -12.53]]);
+        call(&mut ctx, "feature_add", json!({ "type": "fillet", "params": { "entities": e, "radius": "3 mm" } }));
+        let e = picks(&mut ctx, &[[12.82, -9.5, -8.83], [12.82, -19.0, 1.85], [-9.12, 0.0, -1.5], [12.82, -1.09, 11.44]]);
+        call(&mut ctx, "feature_add", json!({ "type": "fillet", "params": { "entities": e, "radius": "0.5 mm" } }));
+        let e = picks(&mut ctx, &[[1.7, 0.0, 9.53], [-11.73, -19.0, -11.44], [0.45, -3.0, 12.53]]);
+        call(&mut ctx, "feature_add", json!({ "type": "fillet", "params": { "entities": e, "radius": "1/8 in" } }));
+        let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+        let top = face(&mut ctx, [0.0, -9.5, 12.53]);
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": top }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[-0.16, -10.98], [3.65, -10.98]] }));
+        let region = first_region(&mut ctx, &sk, [-0.16, -10.98]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "INTERSECT", "endBound": "THROUGH_ALL", "oppositeDirection": true, "booleanScope": [part] } }));
+        let cylinder = call(&mut ctx, "query_parts", json!({}))["parts"][0].clone();
+        let end = face(&mut ctx, [-0.16, -10.98, -12.53]);
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": end }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[-3.38, 9.37], [-1.66, 9.37]] }));
+        let region = first_region(&mut ctx, &sk, [-4.18, 8.97]);
+        let r = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "REMOVE", "endBound": "THROUGH_ALL", "oppositeDirection": true, "defaultScope": true } }));
+        noshape_kernel::set_rust_boolean(None);
+        assert_eq!(r["feature_status"]["status"], "Info", "rust {rust}: {r}; the cylinder {cylinder}");
+        assert_eq!(r["feature_status"]["message"], "Selected tools and targets do not intersect.", "rust {rust}");
+        let parts = call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().clone();
+        assert_eq!(parts.len(), 1, "rust {rust}");
+        assert_eq!(parts[0]["faces"], 3, "rust {rust}: {}", parts[0]);
+        assert!((num(&parts[0]["volume"]) - num(&cylinder["volume"])).abs() < 1e-6 * num(&cylinder["volume"]), "rust {rust}: {} mm³, was {}", parts[0]["volume"], cylinder["volume"]);
+    }
+}
+
 /// Sweep seed 552: a filleted disc with a blind hole, then a rectangle on the hole's floor clipped by its wall added up
 /// to the disc's face: the hole's mouth left as four segments of its circle, the part valid on both Boolean paths
 /// (OCCT's face check capped the arc crossing the circle's origin at one turn and saw it overlap the other arcs, in

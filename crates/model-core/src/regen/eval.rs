@@ -2302,7 +2302,10 @@ pub fn unchanged(a: &Shape, b: &Shape) -> bool {
     }
     let (Ok(ba), Ok(bb)) = (a.bounding_box(false), b.bounding_box(false)) else { return false };
     let tol = 1e-6 * ba.diagonal().max(1e-12);
-    if (ba.min - bb.min).abs().max_element() > tol || (ba.max - bb.max).abs().max_element() > tol {
+    // (A box grows by its shape's tolerances: a cut that missed hands the part back from our Boolean at 1e-7 where it
+    // had 7.8e-7, sweep seed 1984; the edges below still tell.)
+    let off = (ba.min - bb.min).abs().max_element().max((ba.max - bb.max).abs().max_element());
+    if off > tol && off > tol + a.max_edge_tolerance().max(b.max_edge_tolerance()) {
         return false;
     }
     // The same edges (ends and lengths): what a Boolean that missed the part hands back, measured without the
