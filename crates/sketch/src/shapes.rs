@@ -500,7 +500,7 @@ impl Sketch {
     }
 
     /// Adds a defining point to a spline at `at` (Spline control point tool):
-    /// a fit point for fit splines, a control point on the control polygon
+    /// a fit point for fit splines (their end derivatives kept), a control point on the control polygon
     /// for Bezier curves (raising their degree, at most 15).
     pub fn insert_spline_point(&mut self, id: EntityId, at: DVec2) -> Result<EntityId> {
         let e = self.entity(id).ok_or(SketchError::UnknownEntity(id))?.clone();
@@ -513,7 +513,12 @@ impl Sketch {
                 let k = params.iter().position(|pt| *pt > t).unwrap_or(points.len() - 1).max(1);
                 let np = self.add_point(q);
                 points.insert(k, np);
+                // The end derivatives stay; the handles move for them (live sp466-point-add: the tips move in).
+                let ends = self.fit_spline_end_derivatives(id);
                 self.replace_geometry(id, crate::entities::Geometry::FitSpline { points, handles });
+                if let Some((a, b)) = ends {
+                    self.set_fit_spline_end_derivatives(id, a, b)?;
+                }
                 Ok(np)
             }
             crate::entities::Geometry::BSpline { mut control, weights: None, .. } => {

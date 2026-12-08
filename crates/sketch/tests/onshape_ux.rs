@@ -324,6 +324,18 @@ fn a_slot_on_an_arc_is_held_by_offsets_as_live() {
     assert!(area(&sk, 0.01) < 1e-8, "Ø10 makes the whole slot 10 mm wide");
 }
 
+/// Live sp466-point-add s26: a through point added keeps the end derivatives (60.18, 60.18 / 60.18, -60.18); the tips
+/// move in for them.
+#[test]
+fn a_through_point_added_keeps_the_end_derivatives() {
+    let mut sk = Sketch::new();
+    let s = sk.add_fit_spline_with_handles(&[v(0.0, 0.0), v(30.0892, 20.0595), v(60.1785, 0.0)]).unwrap();
+    sk.set_fit_spline_end_derivatives(s, v(60.1785, 60.1785), v(60.1785, -60.1785)).unwrap();
+    sk.insert_spline_point(s, v(15.0, 14.5)).unwrap();
+    let (a, b) = sk.fit_spline_end_derivatives(s).unwrap();
+    assert!(a.distance(v(60.1785, 60.1785)) < 1e-9 && b.distance(v(60.1785, -60.1785)) < 1e-9, "{a:?} {b:?}");
+}
+
 #[test]
 fn spline_control_points_can_be_inserted() {
     let mut sk = Sketch::new();

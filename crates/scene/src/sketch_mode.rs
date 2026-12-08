@@ -7643,9 +7643,14 @@ impl SketchEditor {
                 .filter(|e| matches!(&e.geometry, noshape_sketch::Geometry::FitSpline { points, .. } if points.iter().any(|q| ids.contains(q))))
                 .map(|e| e.id)
                 .collect();
+            // Its end derivatives stay, the handles moved for them (live sp466-point-delete: tips at a third of them).
             for sp in splines {
+                let ends = data.sketch.fit_spline_end_derivatives(sp);
                 if let Some(noshape_sketch::Geometry::FitSpline { points, .. }) = data.sketch.entity_mut(sp).map(|e| &mut e.geometry) {
                     points.retain(|q| !ids.contains(q));
+                }
+                if let Some((a, b)) = ends {
+                    let _ = data.sketch.set_fit_spline_end_derivatives(sp, a, b);
                 }
             }
             if !ids.is_empty() {
@@ -12316,6 +12321,20 @@ mod tests {
             g => panic!("{g:?}"),
         }
         assert!(d.sketch.entity(pts[1]).is_none());
+    }
+
+    /// Live sp466-point-delete s26: the middle through point deleted, the spline runs through its ends with its end
+    /// derivatives unchanged.
+    #[test]
+    fn deleting_a_splines_through_point_keeps_its_end_derivatives() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let sp = d.sketch.add_fit_spline_with_handles(&[v(0.0, 0.0), v(0.0300892, 0.0200595), v(0.0601785, 0.0)]).unwrap();
+        d.sketch.set_fit_spline_end_derivatives(sp, v(0.0601785, 0.0601785), v(0.0601785, -0.0601785)).unwrap();
+        let Some(noshape_sketch::Geometry::FitSpline { points, .. }) = d.sketch.entity(sp).map(|e| e.geometry.clone()) else { panic!() };
+        ed.selection = vec![points[1]];
+        assert!(ed.delete_selection(&mut d));
+        let (a, b) = d.sketch.fit_spline_end_derivatives(sp).unwrap();
+        assert!(a.distance(v(0.0601785, 0.0601785)) < 1e-9 && b.distance(v(0.0601785, -0.0601785)) < 1e-9, "{a:?} {b:?}");
     }
 
     /// Live dt186-line-zero: a second click on a line's first point ends it with no line; the next click starts anew.

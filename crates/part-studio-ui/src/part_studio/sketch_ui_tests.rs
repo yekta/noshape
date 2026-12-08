@@ -12782,6 +12782,74 @@ fn a_corner_after_a_fillets_box_closed_is_picked(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "and the box closes");
 }
 
+/// A square of lines with its top right corner filleted (Enter, Enter, Esc, Esc), Select on: the arc's middle (px).
+fn filleted_square(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, DVec2) {
+    let (window, view) = sketch_with(cx, name, Tool::Line);
+    for at in [(300., 300.), (500., 300.), (500., 450.), (300., 450.), (300., 300.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape", "escape"]);
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Fillet);
+    click(cx, window, &view, (500., 300.));
+    keys(cx, window, &["enter", "enter", "escape", "escape"]);
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Select);
+    let r_px = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let arc = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Arc).expect("the fillet");
+        let noshape_sketch::Geometry::Arc { center, start, .. } = arc.geometry else { unreachable!() };
+        d.sketch.point(center).unwrap().distance(d.sketch.point(start).unwrap()) / v.sketch.as_ref().unwrap().world_per_px
+    });
+    let k = 1.0 - std::f64::consts::FRAC_1_SQRT_2;
+    (window, view, DVec2::new(500.0 - r_px * k, 300.0 + r_px * k))
+}
+
+/// Live sf468-label-dblclick s43: a double click on a finished fillet's arc with no tool selects it, then the second
+/// click takes it out (nothing selected, no box).
+#[gpui::test]
+fn a_double_click_on_a_fillet_arc_leaves_nothing_selected(cx: &mut TestAppContext) {
+    let (window, view, at) = filleted_square(cx, "fillet-dbl");
+    let selected = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().map_or(0, |s| s.selection.len()));
+    click(cx, window, &view, (at.x, at.y));
+    assert_eq!(selected(cx), 1, "a click on the arc selects it");
+    click(cx, window, &view, (at.x, at.y));
+    assert_eq!(selected(cx), 0, "a second click takes it out");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            for n in 1..=2 {
+                v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: n }, w, cx);
+                v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() }, w, cx);
+            }
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    assert_eq!(selected(cx), 0, "a double click selects and takes it out");
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "no box");
+}
+
+/// The same with real window events, the pointer just come to the arc (the replay's double click: both clicks in one
+/// frame).
+#[gpui::test]
+fn a_double_click_on_a_fillet_arc_leaves_nothing_selected_with_real_events(cx: &mut TestAppContext) {
+    let Some(_gpu) = feel::gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, at) = filleted_square(cx, "fillet-dbl-real");
+    let pointer = feel::Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, at);
+    let w = pointer.window_point(cx, at);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    for n in 1..=2 {
+        vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: w, modifiers: Modifiers::default(), click_count: n, first_mouse: false });
+        vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: w, modifiers: Modifiers::default(), click_count: n });
+    }
+    pointer.settle(cx, &view);
+    let got = cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| (s.selection.len(), s.selected_constraints.len())));
+    assert_eq!(got, Some((0, 0)), "nothing selected (entities, constraints)");
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "no box");
+}
+
 /// Live sc183-chamfer-delete: with the tool ended and Show constraints off, a click at a chamfer's middle selects it.
 #[gpui::test]
 fn a_click_at_a_chamfers_middle_selects_it_in_the_app(cx: &mut TestAppContext) {
