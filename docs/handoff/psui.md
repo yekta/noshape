@@ -64,8 +64,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
     open), dg393 x3 = NEXT (a press on a feature dialog's header/empty body: live focus none, ours the active query
     field via capture_any_mouse_down keyboard_left=false in feature_dialog.rs ~5326; and an input keeps focus there),
     ed465-dblclick-graphics s12, tm446-tab-menu-empty-then-view s8, vf465 x2.
-  - p3 9/27 (notes in TICKETS ARROW-DRAG, MENUS, UNITS-414: un414 is a live recording artefact). p4 still waiting on
-    vibex9 (task b83ax8ss7; log /root/psui-scratch/d120-p4.log).
+  - p3 9/27 (notes in TICKETS ARROW-DRAG, MENUS, UNITS-414: un414 is a live recording artefact).
+  - p4 0/14, built 20:59 BEFORE the asm418 edits (so not a test of them): group-row-menu s14 "instance:Group 1 is
+    not shown", two-rows-menu / hide-two-then-show-all s7-9 tooltip null, insert x 60/47.07 (3 takes), pref434 x8
+    camera direction after a preference change/reload (VIEW-PREFS-434). Rerun p4 after the asm418 commit.
 - Left open: ad401-3px-fast16 (live's 3 px takes disagree), dr359-drag-face (live REQUESTS 12-08 21:37: Draft's angle
   arc), lf360-tab-switch (live's Thin-tab focus varies), tf399-x-drag-4.
 - d120.sh = debug-build replays; `~/bin/slot --list` WAITS for a slot. Records: `steps[i]["do"]`, `steps[i]["state"]`;
