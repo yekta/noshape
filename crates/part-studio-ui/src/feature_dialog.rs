@@ -149,6 +149,7 @@ pub struct DerivedSource {
 /// Live's title tooltip reason for a value of the wrong type ("#d = 0 mm
 /// [Variable] did not regenerate properly: A parameter value is not valid.").
 const VALUE_NOT_VALID: &str = "A parameter value is not valid.";
+const VARIABLE_NOT_FOUND: &str = "Variable not found, is suppressed, or has not been set.";
 
 pub struct FeatureDialog {
     pub feature: Feature,
@@ -3353,6 +3354,7 @@ impl FeatureDialog {
                 }
                 cx.notify();
             }));
+        let cb = crate::ui_script::mark(cb, || "checkbox:Update all references".into());
         Some(h_flex().w_full().ml(px(-2.)).pr(px(12.)).min_h(px(self.live_h(LIVE_CHECKBOX_ROW))).child(cb).into_any_element())
     }
 
@@ -4887,6 +4889,8 @@ impl FeatureDialog {
         let invalid = err.is_some() || eval_err.is_some() || (num.is_some() && self.out_of_range(path, &applied)) || blamed.is_some();
         // Live (ui (10-26 c)): the hover says why ("Cannot use angle as length.").
         let invalid_tip = match &eval_err {
+            // Live vd469-delete-used-feature s25: a stored `#name` whose variable is gone.
+            Some(noshape_units::ExprError::Eval(noshape_units::EvalError::UndefinedVariable(_))) if !focused => VARIABLE_NOT_FOUND.to_string(),
             Some(e) => crate::quantity_field::eval_message(e),
             None if num.is_some() && self.out_of_range(path, &applied) => self.range_message(path, &applied),
             None if err.is_none() && blamed.is_some() => blamed.clone().unwrap_or_default(),
@@ -4995,7 +4999,9 @@ impl FeatureDialog {
             this.on_text_changed(&p_esc, base, cx);
             cx.notify();
         }));
-        let text_tip = ((matches!(s.kind, ParamKind::Text { .. }) || (converted.is_none() && num.is_some())) && !invalid && !focused).then(|| format!("{}: {}", s.label, state.read(cx).value()).trim_end().to_string());
+        // A configured field says so (live cf469-configure-from-dialog s27: "Depth: 10 mm (Configured)").
+        let configured = if self.configured.contains(path) { " (Configured)" } else { "" };
+        let text_tip = ((matches!(s.kind, ParamKind::Text { .. }) || (converted.is_none() && num.is_some())) && !invalid && !focused).then(|| format!("{}: {}", s.label, state.read(cx).value()).trim_end().to_string() + configured);
         Some(
             field
                 .gap_0p5()
@@ -5293,9 +5299,12 @@ impl Render for FeatureDialog {
             .occlude()
             .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, window, cx| {
                 this.keyboard_left = false;
+                // A number field's typed text only (live vd469-description s17: a typed Description closes on ✓).
                 this.press_applies_typed = this.inputs.iter().any(|(p, st)| {
                     let st = st.read(cx);
-                    st.focus_handle(cx).is_focused(window) && this.baselines.get(p).is_some_and(|b| *b != st.value().as_ref())
+                    st.focus_handle(cx).is_focused(window)
+                        && matches!(this.spec_for_path(p).map(|s| &s.kind), Some(ParamKind::Num(_)))
+                        && this.baselines.get(p).is_some_and(|b| *b != st.value().as_ref())
                 });
             }))
             .key_context("FeatureDialog")

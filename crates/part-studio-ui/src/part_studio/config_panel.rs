@@ -207,6 +207,15 @@ impl PartStudioView {
                 // Enter hands the keyboard back to the Part Studio (its
                 // shortcuts work again), like Onshape; the Configurations box's field keeps it, its value selected
                 // (live config-variable-input-change).
+                // A Variable table cell: Enter leaves it selected (live vt469-value-commit-keys); a blur ends its edit.
+                if this.ui.pvar_cell.as_ref().is_some_and(|(c, editing)| *c == k && *editing) {
+                    this.ui.pvar_cell = Some((k.clone(), false));
+                    if matches!(ev, InputEvent::PressEnter { .. }) {
+                        window.focus(&this.panel_row_focus, cx);
+                    }
+                    cx.notify();
+                    return;
+                }
                 if matches!(ev, InputEvent::PressEnter { .. }) && !k.starts_with("cfgbox-val-") {
                     let fh = this.focus_handle(cx);
                     window.focus(&fh, cx);
@@ -233,6 +242,81 @@ impl PartStudioView {
             }
         }
         cx.notify();
+    }
+
+    /// A Variable table cell around its input: a press selects it (the keyboard on the panel's row focus, live "other"),
+    /// a double click edits it with its text selected; while edited Esc changes nothing and Tab commits it, selected
+    /// (live vt469-value-commit-keys s21-s27).
+    fn pvar_cell(&self, key: String, input: AnyElement, window: &Window, cx: &mut Context<Self>) -> Stateful<Div> {
+        let state = self.ui.pvar_cell.as_ref().filter(|(k, _)| *k == key).map(|(_, editing)| *editing);
+        let framed = state == Some(true) || (state == Some(false) && self.panel_row_focus.is_focused(window));
+        let (k1, k2, k3) = (key.clone(), key.clone(), key);
+        let selector = k1.clone();
+        div()
+            .id(SharedString::from(format!("pvar-cell-wrap-{selector}")))
+            .debug_selector(move || format!("pvar-cell:{selector}"))
+            .relative()
+            .child(input)
+            .when(framed, |d| d.child(div().absolute().inset_0().border_2().border_color(gpui_kit::rgb(0x1651b0))))
+            // After the input's own press (a row drag by its name still starts).
+            .on_mouse_down(MouseButton::Left, cx.listener(move |this, e: &MouseDownEvent, window, cx| {
+                if this.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == k1 && *editing) {
+                    return;
+                }
+                if e.click_count >= 2 {
+                    this.start_pvar_edit(&k1, None, window, cx);
+                    return;
+                }
+                this.ui.pvar_cell = Some((k1.clone(), false));
+                window.focus(&this.panel_row_focus, cx);
+                cx.notify();
+            }))
+            .capture_key_down(cx.listener(move |this, e: &KeyDownEvent, _, cx| {
+                if !this.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == k2 && *editing) || this.ui.cell_completion.as_ref().is_some_and(|c| c.key == k2) {
+                    return;
+                }
+                if e.keystroke.key == "escape" {
+                    cx.stop_propagation();
+                }
+            }))
+            // Tab reaches the input as its IndentInline action (no key listener sees it).
+            .capture_action(cx.listener(move |this, _: &gpui_kit::component::input::IndentInline, window, cx| {
+                if this.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == k3 && *editing) && !this.ui.cell_completion.as_ref().is_some_and(|c| c.key == k3) {
+                    cx.stop_propagation();
+                    window.focus(&this.panel_row_focus, cx);
+                }
+            }))
+    }
+
+    /// Edit Variable table cell `key`: with the typed key (type to edit), else its whole text selected.
+    fn start_pvar_edit(&mut self, key: &str, typed: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((st, _)) = self.panel_inputs.get(key).cloned() else { return };
+        self.ui.pvar_cell = Some((key.to_string(), true));
+        st.update(cx, |s, cx| {
+            s.focus(window, cx);
+            match typed {
+                Some(t) => {
+                    let n = t.len();
+                    s.set_value(t, window, cx);
+                    s.set_selected_range(n..n, cx);
+                }
+                None => s.select_all(window, cx),
+            }
+        });
+        cx.notify();
+    }
+
+    /// A key on the selected Variable table cell: a character starts its edit with it.
+    pub(super) fn pvar_cell_key(&mut self, e: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((key, false)) = self.ui.pvar_cell.clone() else { return };
+        let m = &e.keystroke.modifiers;
+        if !self.panel_row_focus.is_focused(window) || m.control || m.alt || m.platform {
+            return;
+        }
+        if let Some(ch) = e.keystroke.key_char.clone().filter(|c| !c.chars().any(char::is_control)) {
+            cx.stop_propagation();
+            self.start_pvar_edit(&key, Some(ch), window, cx);
+        }
     }
 
     /// Cell `key`'s autofill list under it while open: ↑ / ↓ move, Enter inserts and commits, Tab inserts, Esc closes.
@@ -457,7 +541,7 @@ impl PartStudioView {
                 )
                 // Its rows take the keyboard on a right press, as live's focusable rows (`panel_row_focus`, tracked off
                 // the rows: a left click in the panel takes no focus).
-                .child(v_flex().id("right-panel-body").flex_1().p(px(5.)).gap_2().overflow_y_scroll().restrict_scroll_to_axis().track_scroll(&self.ui.ct.panel_scroll).child(div().absolute().size_0().track_focus(&self.panel_row_focus)).child(body))
+                .child(v_flex().id("right-panel-body").flex_1().p(px(5.)).gap_2().overflow_y_scroll().restrict_scroll_to_axis().track_scroll(&self.ui.ct.panel_scroll).child(div().absolute().size_0().track_focus(&self.panel_row_focus)).on_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| this.pvar_cell_key(e, window, cx))).child(body))
                 .child(
                     h_flex()
                         .h(px(40.))
@@ -608,6 +692,8 @@ impl PartStudioView {
                 let dragging = self.ui.var_col_drag.is_some_and(|d| d.0 == c);
                 cell(h.into(), true, ws[c])
                     .map(|d| crate::ui_script::mark(d, move || format!("var_header:{h}")))
+                    // Live's recorder names these headers as the Configured table's (vt469-open-close-sort).
+                    .map(|d| crate::ui_script::mark(d, move || format!("cp_header:{h}")))
                     .text_size(px(14.))
                     .bg(if active == Some(c) { pal.table_header_focus } else { pal.table_header })
                     .relative()
@@ -751,7 +837,7 @@ impl PartStudioView {
                 })
             })
             .w(px(ws[1]));
-            let (n1, name, n2) = (r.name.clone(), r.name.clone(), r.name.clone());
+            let (n1, name) = (r.name.clone(), r.name.clone());
             let view = cx.entity();
             // Measured / From import: the evaluated value, or "Not set", and
             // a ✎ that opens the feature (live 559).
@@ -788,9 +874,8 @@ impl PartStudioView {
                 let result = value_now.clone().filter(|v| !focused && *v != text);
                 let badge = focused.then(|| value_now.unwrap_or_else(|| r.value.clone())).filter(|v| !v.is_empty());
                 let fill = if failed { gpui_kit::rgb(0xf9ebec) } else { crate::theme::p().bg_senary };
-                let st = value_st.clone();
-                let cell = div()
-                    .id(SharedString::from(format!("pvar-value-cell-{fid}")))
+                // The result over the input, both inside the cell's press handling (a click selects, a double click edits).
+                let shown = div()
                     .relative()
                     .child(input_cell_filled(&value_st, 14., fill, ws[2]))
                     .when_some(result, |d, v| {
@@ -811,15 +896,13 @@ impl PartStudioView {
                                 .text_color(pal.text)
                                 .truncate()
                                 .child(v)
-                                .tooltip(crate::ui::tooltip(text.clone()))
-                                .on_mouse_down(MouseButton::Left, move |_, window, cx| {
-                                    st.update(cx, |s, cx| {
-                                        s.focus(window, cx);
-                                        s.select_all(window, cx);
-                                    });
-                                }),
+                                .tooltip(crate::ui::tooltip(text.clone())),
                         )
-                    })
+                    });
+                let cell = div()
+                    .id(SharedString::from(format!("pvar-value-cell-{fid}")))
+                    .relative()
+                    .child(self.pvar_cell(key.clone(), shown.into_any_element(), window, cx))
                     // While edited: its value in a chip over the row above (or the header), as a Variable Studio's.
                     .when_some(badge, |d, v| {
                         d.child(div().debug_selector(|| "pvar-old-value".into()).absolute().top(px(-30.)).right(px(45.)).h(px(26.)).px(px(5.)).flex().items_center().bg(pal.tooltip).text_color(pal.text).text_size(px(11.)).font_weight(FontWeight::BOLD).whitespace_nowrap().child(v))
@@ -832,7 +915,7 @@ impl PartStudioView {
             let name_el = div()
                 .id(SharedString::from(format!("pvar-name-drag-{fid}")))
                 .debug_selector(|| format!("pvar-name-drag-{k}"))
-                .child(name_cell(&name_st, cx))
+                .child(self.pvar_cell(format!("pvar-name-{fid}"), name_cell(&name_st, cx).into_any_element(), window, cx))
                 .on_drag(VarRowDrag { feature: fid, name: r.name.clone().into(), offset: Point::default() }, {
                     // The press that started the drag focused the name (all of it selected): not while dragging.
                     let st = name_st.clone();
@@ -882,6 +965,11 @@ impl PartStudioView {
                     // menu also over the cells' inputs (qa4 Fixed 11).
                     .child({
                         let target = format!("panel_row:{}", r.name);
+                        // Each cell by its variable and column (README var_cell).
+                        let (n1, n2, n3) = (r.name.clone(), r.name.clone(), r.name.clone());
+                        let name_el = crate::ui_script::mark(name_el, move || format!("var_cell:{n1}:Name"));
+                        let kind_select = crate::ui_script::mark(kind_select, { let n = n2.clone(); move || format!("var_cell:{n}:Variable type") });
+                        let value_cell = crate::ui_script::mark(div().relative().child(value_cell), move || format!("var_cell:{n3}:Value"));
                         crate::ui_script::mark(h_flex().child(name_el).child(kind_select).child(value_cell), move || target)
                             .os_context_menu_over_inputs(move |menu, window, cx| {
                                 // The pressed row takes the keyboard before its menu opens (live variable-table-row-filter: "other"),
@@ -903,9 +991,11 @@ impl PartStudioView {
                     .child({
                         let (view, text, expr) = (cx.entity(), r.description.clone(), r.description_expr);
                         let tip = if desc_error { Some("Error regenerating.".to_string()) } else { r.description_expr.then(|| r.description.clone()).filter(|d| !d.is_empty()) };
+                        let mark_name = r.name.clone();
                         div()
                             .id(SharedString::from(format!("pvar-desc-cell-{fid}")))
-                            .child(input_cell(&desc_st, ws[3]))
+                            .map(|d| crate::ui_script::mark(d, move || format!("var_cell:{mark_name}:Description")))
+                            .child(self.pvar_cell(format!("pvar-desc-{fid}"), input_cell(&desc_st, ws[3]).into_any_element(), window, cx))
                             .when_some(tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
                             .os_context_menu_over_inputs(move |menu, _, _| {
                                 let (text, v) = (text.clone(), view.clone());
@@ -954,6 +1044,7 @@ impl PartStudioView {
         let new_row = h_flex().border_l_1().border_color(grid).child(
             div()
                 .relative()
+                .map(|d| crate::ui_script::mark(d, || "var_cell:Name".into()))
                 .child(name_cell(&new_st, cx))
                 // Esc clears the add row (live 555).
                 .on_key_down({
@@ -3614,14 +3705,12 @@ impl PartStudioView {
     }
 }
 
-/// The Variable table's name check (FeatureScript identifier; empty is
-/// allowed, it commits nothing).
-/// A List / Checkbox table's cell for the runner (README config_cell): `config_cell:<row>:<column>`, the first table's,
-/// and `config_cell:<input>|<row>:<column>`.
 /// The Configuration panel's note under an input nothing configures yet, and live's reading of a List's (heading and hint).
 pub(super) const NO_FEATURES_CONFIGURED: &str = "No features are configured";
 pub(super) const NO_FEATURES_CONFIGURED_HINT: &str = "No features are configured Right click sketch dimensions, features, or feature parameters to configure them.";
 
+/// A List / Checkbox table's cell for the runner (README config_cell): `config_cell:<row>:<column>`, the first table's,
+/// and `config_cell:<input>|<row>:<column>`.
 fn config_cell_mark(d: Div, input: &str, row: &str, column: &str) -> Div {
     let d = crate::ui_script::mark_first(d, || format!("config_cell:{row}:{column}"));
     crate::ui_script::mark(d, || format!("config_cell:{input}|{row}:{column}"))

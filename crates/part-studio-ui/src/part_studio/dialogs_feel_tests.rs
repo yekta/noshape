@@ -3693,3 +3693,31 @@ fn helix_takes_a_circular_edges_cylinder_face(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).face_fits(&got[0], QueryFilter::CYLINDRICAL_FACE)), "the side face: {got:?}");
     assert!(faces.iter().filter(|f| !cx.update(|cx| view.read(cx).face_fits(f, QueryFilter::CYLINDRICAL_FACE))).count() == 2, "the pin's two flat ends");
 }
+
+/// Live vd469-description s16-s17: a new Variable with its Name, Value and Description typed (each field clicked, then
+/// typed), one ✓ click closes the dialog and the variable is in the list.
+#[gpui::test]
+fn a_typed_variable_closes_on_one_check(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-var-typed-ok");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("assignVariable", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    for (field, text) in [("numf-name", "d"), ("numf-lengthValue", "5"), ("numf-description", "depth of pocket")] {
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(field).unwrap_or_else(|| panic!("{field}")).center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+        draw(cx, window);
+        keys(cx, window, &["secondary-a"]);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_input(text);
+        draw(cx, window);
+    }
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let ok = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("dialog-ok").expect("✓").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(ok, Modifiers::default());
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).edit.is_none() && !view.read(cx).ui_busy());
+    let state = cx.update(|cx| {
+        let v = view.read(cx);
+        let var = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "assignVariable")).map(|f| (f.params.text("name").to_string(), f.params.text("description").to_string()));
+        (v.edit.as_ref().map(|e| format!("{:?} {:?}", e.dialog.read(cx).title_status(), e.dialog.read(cx).feature.params.0.keys().collect::<Vec<_>>())), var)
+    });
+    assert_eq!(state, (None, Some(("d".to_string(), "depth of pocket".to_string()))), "(the dialog still open: status, params; the variable)");
+}

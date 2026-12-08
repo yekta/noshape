@@ -872,6 +872,9 @@ pub struct UiState {
     pub cfg_editing_focus: bool,
     /// The configured value cell framed by a click (live `os-table-cell-selected`): typing edits it in place.
     pub cfg_framed: Option<(String, FocusHandle)>,
+    /// The Variable table's selected cell (its input's key) and whether it is being edited (live vt469: a click selects
+    /// the cell, typing or a double click edits it).
+    pub pvar_cell: Option<(String, bool)>,
     /// A configured value cell's cell below (Enter after editing frames it: live2 config.json tableKeys).
     pub cfg_enter_next: std::collections::HashMap<String, String>,
     /// What typing on the framed cell put in (replacing its value), for the input it opens.
@@ -1240,6 +1243,7 @@ impl UiState {
             cfg_editing: None,
             cfg_editing_focus: false,
             cfg_framed: None,
+            pvar_cell: None,
             cfg_enter_next: Default::default(),
             cfg_edit_initial: None,
             cfg_frame_pending: None,
@@ -2129,9 +2133,12 @@ impl PartStudioView {
                 let fitting: Vec<PickTarget> = targets.iter().filter(|t| self.face_fits(&t.reference, filter) && !made_by(&t.reference, own)).cloned().collect();
                 // One edit: the field fills (its limit's newest picks), then the focus moves on once.
                 let picks: Vec<Reference> = box_field_picks(&fitting, filter).into_iter().filter(|r| current.contains(r) == deselect).cloned().collect();
-                dialog.update(cx, |d, cx| {
-                    d.add_picks(picks, cx);
-                });
+                // An empty box edits nothing: ✓ stays as it was (live gd457-extrude-drag s11).
+                if !picks.is_empty() {
+                    dialog.update(cx, |d, cx| {
+                        d.add_picks(picks, cx);
+                    });
+                }
             }
         } else {
             for t in targets.iter().filter(|t| !matches!(t.kind, PickKind::Vertex | PickKind::SketchRegion)) {

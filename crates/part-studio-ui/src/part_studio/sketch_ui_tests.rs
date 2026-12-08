@@ -4065,6 +4065,19 @@ fn box_select_with_a_dialog_open(cx: &mut TestAppContext) {
     draw(cx, window);
 }
 
+/// Live gd457-extrude-drag s11: a box that takes nothing leaves a new Extrude's ✓ disabled.
+#[gpui::test]
+fn an_empty_box_leaves_the_check_disabled(cx: &mut TestAppContext) {
+    let (window, view) = part_studio(cx, "box-empty-ok");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    assert!(!cx.update(|cx| dialog.read(cx).can_submit()), "a new Extrude opens with ✓ disabled");
+    view.update(cx, |v, cx| v.box_select(&[], false, cx));
+    draw(cx, window);
+    assert!(!cx.update(|cx| dialog.read(cx).can_submit()), "the empty box edits nothing");
+}
+
 /// A number an editing logic sets shows in its field (std's Tab logic set
 /// Subtraction offset 0.02 mm and the field still read "0 mm").
 #[gpui::test]
@@ -5702,7 +5715,44 @@ fn a_variable_expression_shows_its_result_until_edited(cx: &mut TestAppContext) 
     vcx.simulate_click(b.center(), Modifiers::default());
     draw(cx, window);
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    assert!(vcx.debug_bounds("pvar-result-3").is_some(), "selected: still the result (live vt469-value-expression s19)");
+    double_click_at(cx, window, b.center());
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     assert!(vcx.debug_bounds("pvar-result-3").is_none(), "editing: the expression");
+}
+
+fn double_click_at(cx: &mut TestAppContext, window: AnyWindowHandle, at: Point<gpui_kit::Pixels>) {
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    for n in 1..=2 {
+        vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: at, modifiers: Modifiers::default(), click_count: n, first_mouse: false });
+        vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: at, modifiers: Modifiers::default(), click_count: n });
+    }
+    draw(cx, window);
+}
+
+/// Live vt469-value-commit-keys: a click selects a Variable table cell (the keyboard on a div: "other", no text);
+/// typing edits it from the typed key; Esc changes nothing; Tab commits it and leaves it selected.
+#[gpui::test]
+fn a_variable_cell_selects_then_types_and_tab_commits(cx: &mut TestAppContext) {
+    let (window, view, ids) = rib_variables(cx, "vt-cell-model");
+    let focus = |cx: &mut TestAppContext| {
+        let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+        (f["kind"].as_str().unwrap_or_default().to_string(), f["text"].as_str().map(str::to_string))
+    };
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("pvar-cell:pvar-value-{}", ids[0]).leak()).expect("rib_diameter's value").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    assert_eq!(focus(cx), ("other".to_string(), None), "a click selects the cell");
+    keys(cx, window, &["2"]);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input(" mm");
+    draw(cx, window);
+    assert_eq!(focus(cx), ("other".to_string(), Some("2 mm".to_string())), "typing edits from the typed key");
+    keys(cx, window, &["escape"]);
+    assert_eq!(focus(cx), ("other".to_string(), Some("2 mm".to_string())), "Esc keeps the edit");
+    assert!(cx.update(|cx| view.read(cx).right_panel.is_some()), "the table stays open");
+    keys(cx, window, &["tab"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!((focus(cx), var_values(cx, &view)[0].1.clone()), (("other".to_string(), None), "2 mm".to_string()), "Tab commits, the cell selected");
 }
 
 /// Live fv-1121 dark: an edited Value cell greys its column's header (#d7d7d7 light, #333333 dark) and shows its
@@ -5715,8 +5765,7 @@ fn an_edited_value_greys_its_header_and_shows_its_value_above(cx: &mut TestAppCo
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     assert!(vcx.debug_bounds("pvar-old-value").is_none(), "no chip at rest");
     let cell = vcx.debug_bounds("pvar-result-3").expect("depth's result over its cell");
-    vcx.simulate_click(cell.center(), Modifiers::default());
-    draw(cx, window);
+    double_click_at(cx, window, cell.center());
     assert_eq!(column(cx), Some(2), "the Value column");
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     let chip = vcx.debug_bounds("pvar-old-value").expect("the value's chip");
@@ -6574,6 +6623,32 @@ fn the_appearance_faces_field_gives_the_keyboard_to_a_tab_or_the_graphics(cx: &m
     open(cx);
     click(cx, window, &view, (575., 350.));
     assert_eq!(focus(cx), ("none".into(), None), "a face clicked");
+}
+
+/// Live ap467-feature-colour s5 (doc-pin-block): the block's top face › Add appearance to face…, then the pin's Extrude 2
+/// row clicked: the Faces or features field keeps the keyboard.
+#[gpui::test]
+fn the_pins_row_clicked_keeps_the_appearance_faces_field(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "appearance-pin-row", Some(starts["doc-pin-block"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let top = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).and_then(|b| b.face_refs.first().cloned())).expect("a face of the block");
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, _| v.selection = vec![top.clone()])).unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_appearance(super::super::appearance::EditTarget::Faces(vec![top.clone()], None), w, cx))).unwrap();
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| {
+        let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+        (f["kind"].as_str().unwrap_or_default().to_string(), f["label"].as_str().map(str::to_string))
+    };
+    assert_eq!(focus(cx), ("field".into(), Some("Faces or features".into())), "opened");
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature:Extrude 2").expect("Extrude 2's row").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(row, None, Modifiers::default());
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(row, Modifiers::default());
+    draw(cx, window);
+    let faces_left = cx.update(|cx| view.read(cx).ui.appearance_edit.as_ref().map(|e| format!("{:?}", e.faces_left)));
+    assert_eq!(focus(cx), ("field".into(), Some("Faces or features".into())), "Extrude 2's row clicked (faces_left {faces_left:?})");
 }
 
 /// Live fa113-face-toggled, -two-faces s8: with the face Appearance dialog open a face clicked in the graphics goes in or
