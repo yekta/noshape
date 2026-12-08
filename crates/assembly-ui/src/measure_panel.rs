@@ -83,16 +83,12 @@ pub fn rows(results: &[(String, Measurement)], settings: &MeasureSettings, doc_u
     let f = |q: Quantity| format(q, &units);
     let l = |x: f64| f(Quantity::new(x, Dim::LENGTH));
     let mut out = Vec::new();
-    // Live (part-studio/495): Min dist is listed before Max dist; a zero distance last, with no X / Y / Z (live2
-    // asm-dialogs-1119 mpz: two touching faces read Max dist with its components, then "Min dist: 0.000 mm").
+    // The measure's own order, as the Part Studio's (live msa436-cyl-cyl s7: Max dist before Min dist for two
+    // cylinders, Min first for parallel faces); a zero distance last, with no X / Y / Z (live2 asm-dialogs-1119 mpz:
+    // two touching faces read Max dist with its components, then "Min dist: 0.000 mm").
     let zero = |m: &Measurement| matches!(m, Measurement::Distance { distance, .. } if *distance == 0.0);
-    let rank = |l: &str, m: &Measurement| match l {
-        _ if zero(m) => 2,
-        "Max dist" => 1,
-        _ => 0,
-    };
     let mut ordered: Vec<&(String, Measurement)> = results.iter().collect();
-    ordered.sort_by_key(|(l, m)| rank(l, m));
+    ordered.sort_by_key(|(_, m)| zero(m));
     for (label, m) in ordered {
         if let Some(t) = settings.kind
             && noshape_model::regen::measure::row_type(label) != Some(t)
@@ -340,7 +336,7 @@ mod tests {
         assert!(mm[0].value.ends_with("mm"), "{:?}", mm[0]);
         let both = vec![("Max dist".to_string(), Measurement::Distance { distance: 0.02, dx: 0.0, dy: 0.0, dz: 0.02, a: Default::default(), b: Default::default() }), results[0].clone()];
         let r = rows(&both, &MeasureSettings::default(), &doc);
-        assert_eq!((r[0].label.as_str(), r[4].label.as_str()), ("Min dist", "Max dist"));
+        assert_eq!((r[0].label.as_str(), r[4].label.as_str()), ("Max dist", "Min dist"), "the measure's order");
         // Touching (live2 asm-dialogs-1119 mpz): Max dist with its X / Y / Z, then Min dist 0 alone.
         let touching = vec![("Min dist".to_string(), Measurement::Distance { distance: 0.0, dx: 0.0, dy: 0.0, dz: 0.0, a: Default::default(), b: Default::default() }), both[0].clone()];
         let r = rows(&touching, &MeasureSettings::default(), &doc);
