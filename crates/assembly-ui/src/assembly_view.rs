@@ -3929,7 +3929,11 @@ impl AssemblyView {
             }
             ViewportEvent::ToolDown { position, .. } => {
                 self.manip_click = Some((*position, self.manipulator(cx)));
+                // A drag leaves the mate dialog's field focused; its click takes the focus (live asm453-hud-commit-then-drag
+                // s13 vs s4).
+                let field = self.ui.mate_field_focus;
                 self.focus_from_viewport(window, cx);
+                self.ui.mate_field_focus = field && self.mate.is_some();
                 self.ui.ctx_menu = None;
                 self.ui.mini_toolbar = None;
                 // A press on a hovered mate glyph or connector is its click, never the face behind it (the viewport

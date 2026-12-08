@@ -4060,6 +4060,7 @@ fn drag_the_pin(cx: &mut TestAppContext, dialog: bool) -> (f64, f64) {
     let released = w_of(cx);
     if dialog {
         assert!(cx.update(|cx| view.read(cx).mate.is_some()), "the dialog stays open");
+        assert!(cx.update(|cx| view.read(cx).ui.mate_field_focus), "its field keeps the focus (live s13)");
         // Esc: the dialog closes and the pin is back where it was (live s19).
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_mate(w, cx))).unwrap();
         cx.executor().advance_clock(std::time::Duration::from_millis(1500));
