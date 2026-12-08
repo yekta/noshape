@@ -32,19 +32,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 06:27): worktree psui, branch psui-wip = 9be1fca8 (queued)
+## RESUME HERE (12-08 07:3x): worktree psui, branch psui-wip = 9be1fca8 (QUEUED, batch 2) + uncommitted batch 3
 
-- LANDED 06e69c43 (B467/B460/B465 WIP; DEPTH-0252-OUTPUT, DEPTH-0157-PSUI). Next: rm vibex9 ~/agents/psui-mcp/target
-  + worktree psui-mcp once a3b49faf is on main.
-- QUEUED 9be1fca8 (batch 2): configured sketch visibility (model-core interaction::auto_hidden_sketches shared with ops
-  sync_sketch_visibility, Configuration::suppressed, regen -> display.configured_sketch_hidden (no serde skip: the
-  display cache is bincode), list rows via feature_hidden; query_datums `configuration`; e2e
-  a_used_sketch_shows_where_a_configuration_suppresses_its_extrude); sec456 arrow base handle; cp465 edge-on plane ->
-  list row; der46 panel as dialog; gd457 empty box keeps the field; ap467 row click keeps Faces; cfg46 live_defects
-  (pin-suppression from s24 = live lost click, lead 12-08); tg166/tg219/ud365 patches; chain-metric remembered.
-  Green: part-studio-ui 1040, coverage, e2e, ops studio::. A failure = fix forward from worktree psui.
-- Replay IN FLIGHT on vibex8 (~/psui-scratch-r3.log, batch 2 binary): q157, q469, b467; then (~/psui-scratch-r4.log)
-  b459x = B459 + B463 takes + asm371-chip-x-repick, to rank the B459/B460/B463 queue below.
+- LANDED 06e69c43 (WIP), d0f0b694 (psui-mcp; worktree + vibex9 copy removed). QUEUED 9be1fca8 = batch 2 (configured
+  sketch visibility + e2e, sec456, cp465, der46 panel, gd457, ap467 try, cfg46 marks; display field no serde skip:
+  the display cache is bincode). A failure = fix forward from worktree psui.
+- Batch 3 (uncommitted in worktree psui):
+  - der46 s11: a new Derived in an EMPTY new Part Studio never previews after the source pick (row red till ✓).
+    Test dialogs_feel_tests a_derived_source_picked_in_the_panel_previews_before_the_check reproduces it (status
+    "Select entities…" stale). Suspect: ui.std_logic_first holds every schedule_regen until std's editing logic first
+    runs (behaviors.rs std_edit_logic needs ui.before_context). The test prints (busy, logic first, before, tasks).
+  - ap467 x5 (b467 replay): a real row click still leaves focus "none" (the unit test with Extrude 1 passes). Test
+    sketch_ui_tests the_pins_row_clicked_keeps_the_appearance_faces_field (doc-pin-block, Extrude 2) checks it.
+  - DEPTH-0625-VARIABLE-TABLE-CELLS: config_panel.rs Part Studio Variable table cells now marked var_cell:<var>:<col>
+    and var_cell:Name (add row). Next: live's cell model (click selects, typing edits, Esc keeps, Tab/Enter/click
+    commits): the Variable Studio table has it (variable_studio.rs cell_selected / cell_editing); port it.
+  - Test run in flight: ~/psui-scratch-t3.log (vibex8).
+- qa rows open (TICKETS 10fd721835): DEPTH-0625-VARIABLE-DIALOG-OK (✓ keeps the Variable dialog open; Update all
+  references checkbox; "Variable not found, is suppressed, or has not been set." tip), -VARIABLE-TABLE-CELLS,
+  -CONFIG-TIPS ("Depth: 10 mm (Configured)"; config_cell "Medium:" after Esc), DEPTH-0404-FILLET-FOCUS (gd457 /
+  ma459 fillet focus). pp467 x5: live's 12-07 records list Category at field 1 (ours Description, as live said
+  PROPS-RECORDER-1203): ask live which is right. gd457-extrude-drag s11 ok enabled vs disabled; dr463 (skasm Callout).
+- vibex8: target cleared to 16 GB (lead 07:0x, cap 20). r120-q469 output vanished (rerun q469 if needed);
+  b459x replay (B459 + B463 + asm371) ~/psui-scratch-r4.log -> ~/tmp/psui/r120-b459x on vibex8.
 - Replays (r120.sh, vibex8 copy; lists ~/tmp/psui/list-*.txt there): q157 (cfg46, der46, sec456 x2, gd457, dr463,
   cp465), q469 (22 vd/vt/cf469 + hole452 x6 + 9 Properties + tm460-regen-spinner; files in ~/tmp/psui/uip469, now on
   main: use @main). Last b467: 20/30 (pp467 used pre-B469 live records; ap467 x5 focus = fixed in batch 2).
