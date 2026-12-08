@@ -213,6 +213,9 @@ pub fn by_command(group: &str, verb: &str) -> Option<&'static Op> {
     all().iter().find(|o| o.group == group && o.verb == verb)
 }
 
+/// (tool, the name agents give, the field it is.)
+const ALIASES: [(&str, &str, &str); 2] = [("query_entities", "feature", "created_by"), ("render_image", "output", "file")];
+
 /// Validate the arguments against the schema's field list and run.
 pub fn run(ctx: &mut Ctx, op: &'static Op, args: &Value) -> Result<OpOutput, OpError> {
     let empty = json!({});
@@ -224,11 +227,21 @@ pub fn run(ctx: &mut Ctx, op: &'static Op, args: &Value) -> Result<OpOutput, OpE
         let f = op.fields.iter().find(|f| f.name.strip_suffix('s') == Some(k) && f.schema.get("type").and_then(Value::as_str) == Some("array"))?;
         (!op.fields.iter().any(|g| g.name == k)).then_some(f.name)
     };
+    // Another name agents give a field (`feature` for query_entities' `created_by`), when the field itself isn't given.
+    let alias = |k: &str| -> Option<&'static str> {
+        let tool = op.tool_name();
+        let &(_, _, to) = ALIASES.iter().find(|(t, from, _)| *t == tool && *from == k)?;
+        (!obj.contains_key(to)).then_some(to)
+    };
     let widened;
-    let (args, obj) = if obj.keys().any(|k| plural(k).is_some_and(|p| !obj.contains_key(p))) {
+    let (args, obj) = if obj.keys().any(|k| alias(k).is_some() || plural(k).is_some_and(|p| !obj.contains_key(p))) {
         let mut o = obj.clone();
         for k in obj.keys() {
-            if let Some(p) = plural(k).filter(|p| !obj.contains_key(*p))
+            if let Some(to) = alias(k)
+                && let Some(v) = o.remove(k)
+            {
+                o.insert(to.to_string(), v);
+            } else if let Some(p) = plural(k).filter(|p| !obj.contains_key(*p))
                 && let Some(v) = o.remove(k)
             {
                 o.insert(p.to_string(), Value::Array(vec![v]));

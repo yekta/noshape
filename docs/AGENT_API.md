@@ -1519,7 +1519,7 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
-| `plane` | string or object | required | Plane: `plane:top`, `plane:front`, `plane:right`, a Plane feature (`fplane:…`), a planar face id, a mate connector or `{"mate_connector": {its parameters}}` (one made in the field, feature_schema mateConnector); or `{"query": {query_entities arguments}}` matching one planar face (e.g. the top face: {"query": {"kind": "faces", "normal": [0, 0, 1], "near": [0, 0, 1000], "limit": 1}}). |
+| `plane` | string or object | required | Plane: `plane:top`, `plane:front`, `plane:right`, a Plane feature (`fplane:…`, or its name), a default plane's name (`Top`), a planar face id, a mate connector or `{"mate_connector": {its parameters}}` (one made in the field, feature_schema mateConnector); or `{"query": {query_entities arguments}}` matching one planar face (e.g. the top face: {"query": {"kind": "faces", "normal": [0, 0, 1], "near": [0, 0, 1000], "limit": 1}}). |
 | `name` | string |  | Name (default "Sketch N"). |
 | `disable_imprinting` | boolean |  | The dialog's Disable imprinting (default off). |
 
@@ -1762,7 +1762,7 @@ Examples:
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
 | `sketch` | string |  | Sketch feature id or name to copy. |
 | `sketches` | array of string |  | Several sketches copied together (ids or names), pasted in one edit. |
-| `plane` | string | required | Plane to paste onto: `plane:top`, a Plane feature, a planar face id or a mate connector. |
+| `plane` | string | required | Plane to paste onto: `plane:top` (or `Top`), a Plane feature (`fplane:…` or its name), a planar face id or a mate connector. |
 | `to_tab` | string |  | Part Studio to paste into (default: the same one). |
 
 #### sketch_export
@@ -7099,7 +7099,7 @@ Examples:
 
 Faces, edges or vertices with stable ids and their geometry, to select for features.
 
-Lists the faces / edges / vertices of the parts (or of `part`) with an id to pass to selection parameters, the feature that made them, and geometry: faces: surface type, area, centroid, normal (planar), axis and radius (cylinders, cones...); edges: curve type, length, endpoints, midpoint, center/radius (circles); vertices: position. Filters narrow the list: `surface`/`curve` type, `normal` (planar faces whose outward normal is within 1° of it), `direction` (line edges along it, either way, or circles around it), `created_by` (feature id or name), `of` (next to every one of these entities: `{"kind": "edges", "of": ["face:…"]}` is a face's edges, two faces give their common edge), `near` (closest first: by the distance to the entity, then to its centroid; max `limit`). `at` picks several entities in one call: for each point, the closest entity that passes the filters (in the points' order). With `context: true`, the shown Assembly context's geometry instead (Modeling in context: assembly_edit_in_context); `part` is then an instance name.
+Lists the faces / edges / vertices of the parts (or of `part`) with an id to pass to selection parameters, the feature that made them, and geometry: faces: surface type, area, centroid, normal (planar), axis and radius (cylinders, cones...); edges: curve type, length, endpoints, midpoint, center/radius (circles); vertices: position. Filters narrow the list: `surface`/`curve` type, `normal` (planar faces whose outward normal is within 1° of it), `direction` (line edges along it, either way, or circles around it; planar faces facing along it either way, turned faces around it), `created_by` (feature id or name; also `feature`), `of` (next to every one of these entities: `{"kind": "edges", "of": ["face:…"]}` is a face's edges, two faces give their common edge), `near` (closest first: by the distance to the entity, then to its centroid; max `limit`). `at` picks several entities in one call: for each point, the closest entity that passes the filters (in the points' order). With `context: true`, the shown Assembly context's geometry instead (Modeling in context: assembly_edit_in_context); `part` is then an instance name.
 
 Examples:
 
@@ -7121,8 +7121,8 @@ Examples:
 | `surface` | one of `plane`, `cylinder`, `cone`, `sphere`, `torus`, `bspline`, `extruded`, `revolved`, `other` |  | Faces: only this surface type. |
 | `curve` | one of `line`, `circle`, `ellipse`, `bspline`, `other` |  | Edges: only this curve type. |
 | `normal` | array of number |  | Faces: outward normal direction, e.g. [0,0,1] for faces facing +Z. |
-| `created_by` | string |  | Only entities made by this feature (id or name). |
-| `direction` | array of number |  | Edges: lines parallel to this direction (either way) or circles whose axis it is, within 1°; e.g. [0,0,1] for vertical edges. |
+| `created_by` | string |  | Only entities made by this feature (id or name; `feature` is taken for it too). |
+| `direction` | array of number |  | Edges: lines parallel to this direction (either way) or circles whose axis it is; faces: planar faces whose normal is along it (either way) or cylinders, cones... whose axis it is; within 1°. E.g. [0,0,1] for vertical edges, or for horizontal faces and vertical holes. Not for vertices. |
 | `of` | array of string |  | Only those next to every one of these faces / edges / vertices (ids): a face's edges, vertices or neighbouring faces, an edge's two faces or its vertices, a vertex's edges or faces; two faces: their common edges. |
 | `near` | array of number or string |  | Sort by distance from this point (workspace units). |
 | `at` | array of array of number or string |  | Points (workspace units): the closest entity to each, in order (replaces `near` / `limit`). |
@@ -7783,7 +7783,7 @@ Examples:
 | `reflection` | object |  | Reflection analysis: {"image": an environment map name ("Blue sky", default the first) or an image file path, "rotation": degrees, "opposite": bool, "blur": bool, "show_edges": bool (default false)}. |
 | `exploded_view` | string |  | Assemblies: draw this exploded view (its name) exploded. |
 | `explode_progress` | integer |  | Assemblies: with `exploded_view`, only its first steps (its rollback bar); default all. |
-| `file` | string |  | Also write the PNG here. |
+| `file` | string |  | Also write the PNG here (`output` is taken for it too). |
 
 #### render_print
 

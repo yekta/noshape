@@ -508,6 +508,27 @@ fn edit_table<R>(od: &mut OpenDoc, tab: TabId, desc: &str, f: impl FnOnce(&mut P
     })
 }
 
+/// A table reply cut to the one variable `pick` finds (the last such row) and the table's `count` (variable_create and
+/// variable_set: the whole table in every reply was noise to agents).
+fn only(mut v: Value, pick: impl Fn(&Value) -> bool) -> Value {
+    let rows = v["variables"].as_array().cloned().unwrap_or_default();
+    let mut out = json!({ "variable": rows.iter().rfind(|r| pick(r)).cloned().unwrap_or(Value::Null), "count": rows.len() });
+    if let Some(name) = v.get_mut("variable_studio").map(Value::take) {
+        out["variable_studio"] = name;
+    }
+    out
+}
+
+/// As `reply`, with only the variable `pick` finds.
+fn reply_one(od: &mut OpenDoc, tab: TabId, repaired: Vec<String>, pick: impl Fn(&Value) -> bool) -> Result<OpOutput, OpError> {
+    let mut v = only(list_value(od, tab)?, pick);
+    v["regeneration"] = regen_report(od, tab)?;
+    if !repaired.is_empty() {
+        v["info"] = json!(format!("Visibility conditions for {} were updated", repaired.join(", ")));
+    }
+    Ok(v.into())
+}
+
 fn reply(od: &mut OpenDoc, tab: TabId, repaired: Vec<String>) -> Result<OpOutput, OpError> {
     let mut v = list_value(od, tab)?;
     v["regeneration"] = regen_report(od, tab)?;
@@ -615,7 +636,7 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             vs_edit(od, tab, "Add variable", |s| vs::add_variable(s, &name, &units))?;
             let i = vs_studio(od, tab)?.variables.len() - 1;
             vs_set_fields(od, tab, i, a)?;
-            let mut out = vs_list(od, tab)?;
+            let mut out = only(vs_list(od, tab)?, |v| v["index"] == i);
             if name != given {
                 out["message"] = json!(vs::RENAMED_MESSAGE);
                 out["renamed"] = json!(name);
@@ -639,7 +660,8 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         r => r,
     }
     .map_err(|e| name_error(e, &name)))?;
-    reply(od, tab, repaired)
+    let key = format!("#{name}");
+    reply_one(od, tab, repaired, |v| v["name"] == key.as_str())
 }
 
 /// variable_set's variable and new name: `variable` + `new_name` (or
@@ -677,7 +699,7 @@ fn set(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                     message = Some(if taken { vs::RENAMED_TAKEN_MESSAGE.to_string() } else { vs::renamed_message(&old, &new, tabs.len()) });
                 }
             }
-            let mut out = vs_list(od, tab)?;
+            let mut out = only(vs_list(od, tab)?, |v| v["index"] == i);
             if let Some(m) = message {
                 out["message"] = json!(m);
             }
@@ -717,7 +739,8 @@ fn set(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         let n = n.to_string();
         all.extend(edit_table(od, tab, "Rename variable", |ps| vt::rename(ps, id, &n).map_err(|e| name_error(e, &n)))?.1);
     }
-    reply(od, tab, all)
+    let feature = id.to_string();
+    reply_one(od, tab, all, |v| v["feature"] == feature.as_str())
 }
 
 fn delete(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {

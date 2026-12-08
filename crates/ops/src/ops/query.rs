@@ -29,7 +29,7 @@ pub fn ops() -> Vec<Op> {
             group: "query",
             verb: "entities",
             summary: "Faces, edges or vertices with stable ids and their geometry, to select for features",
-            description: "Lists the faces / edges / vertices of the parts (or of `part`) with an id to pass to selection parameters, the feature that made them, and geometry: faces: surface type, area, centroid, normal (planar), axis and radius (cylinders, cones...); edges: curve type, length, endpoints, midpoint, center/radius (circles); vertices: position. Filters narrow the list: `surface`/`curve` type, `normal` (planar faces whose outward normal is within 1° of it), `direction` (line edges along it, either way, or circles around it), `created_by` (feature id or name), `of` (next to every one of these entities: `{\"kind\": \"edges\", \"of\": [\"face:…\"]}` is a face's edges, two faces give their common edge), `near` (closest first: by the distance to the entity, then to its centroid; max `limit`). `at` picks several entities in one call: for each point, the closest entity that passes the filters (in the points' order). With `context: true`, the shown Assembly context's geometry instead (Modeling in context: assembly_edit_in_context); `part` is then an instance name.",
+            description: "Lists the faces / edges / vertices of the parts (or of `part`) with an id to pass to selection parameters, the feature that made them, and geometry: faces: surface type, area, centroid, normal (planar), axis and radius (cylinders, cones...); edges: curve type, length, endpoints, midpoint, center/radius (circles); vertices: position. Filters narrow the list: `surface`/`curve` type, `normal` (planar faces whose outward normal is within 1° of it), `direction` (line edges along it, either way, or circles around it; planar faces facing along it either way, turned faces around it), `created_by` (feature id or name; also `feature`), `of` (next to every one of these entities: `{\"kind\": \"edges\", \"of\": [\"face:…\"]}` is a face's edges, two faces give their common edge), `near` (closest first: by the distance to the entity, then to its centroid; max `limit`). `at` picks several entities in one call: for each point, the closest entity that passes the filters (in the points' order). With `context: true`, the shown Assembly context's geometry instead (Modeling in context: assembly_edit_in_context); `part` is then an instance name.",
             fields: vec![
                 doc_field(),
                 tab_field(),
@@ -38,8 +38,8 @@ pub fn ops() -> Vec<Op> {
                 opt("surface", json!({ "type": "string", "enum": ["plane", "cylinder", "cone", "sphere", "torus", "bspline", "extruded", "revolved", "other"] }), "Faces: only this surface type."),
                 opt("curve", json!({ "type": "string", "enum": ["line", "circle", "ellipse", "bspline", "other"] }), "Edges: only this curve type."),
                 opt("normal", json!({ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }), "Faces: outward normal direction, e.g. [0,0,1] for faces facing +Z."),
-                opt("created_by", s(), "Only entities made by this feature (id or name)."),
-                opt("direction", json!({ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }), "Edges: lines parallel to this direction (either way) or circles whose axis it is, within 1°; e.g. [0,0,1] for vertical edges."),
+                opt("created_by", s(), "Only entities made by this feature (id or name; `feature` is taken for it too)."),
+                opt("direction", json!({ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }), "Edges: lines parallel to this direction (either way) or circles whose axis it is; faces: planar faces whose normal is along it (either way) or cylinders, cones... whose axis it is; within 1°. E.g. [0,0,1] for vertical edges, or for horizontal faces and vertical holes. Not for vertices."),
                 opt("of", strings(), "Only those next to every one of these faces / edges / vertices (ids): a face's edges, vertices or neighbouring faces, an edge's two faces or its vertices, a vertex's edges or faces; two faces: their common edges."),
                 opt("near", json!({ "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3 }), "Sort by distance from this point (workspace units)."),
                 opt("at", json!({ "type": "array", "items": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3 }, "minItems": 1 }), "Points (workspace units): the closest entity to each, in order (replaces `near` / `limit`)."),
@@ -484,6 +484,11 @@ pub(crate) fn entities(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
         None => None,
     };
+    if direction.is_some() && kind == "vertices" {
+        return Err(OpError::param("direction", "filters edges (lines along it, circles around it) and faces (planar faces facing along it, cylinders and cones around it), not vertices"));
+    }
+    let along = |x: &Value| x.as_array().filter(|c| c.len() == 3).map(|c| DVec3::new(c[0].as_f64().unwrap_or(0.0), c[1].as_f64().unwrap_or(0.0), c[2].as_f64().unwrap_or(0.0)));
+    let parallel = |d: DVec3, want: DVec3| d.length() > 0.0 && d.angle_between(want).min(d.angle_between(-want)) < 1f64.to_radians();
     let at: Option<Vec<DVec3>> = match a.opt_array("at")? {
         Some(points) => Some(
             points
@@ -550,6 +555,12 @@ pub(crate) fn entities(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                     {
                         continue;
                     }
+                    // (A planar face's normal or a turned face's axis along `direction`, either way.)
+                    if let Some(want) = direction
+                        && !n.or_else(|| along(&v["axis"]["direction"])).is_some_and(|d| parallel(d, want))
+                    {
+                        continue;
+                    }
                     out.push((near.map(|p| p.distance(c)).unwrap_or(0.0), c, v, shape_of(b, ShapeType::Face, i)));
                 }
             }
@@ -569,12 +580,10 @@ pub(crate) fn entities(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                     if curve.is_some_and(|c| c != ck) {
                         continue;
                     }
-                    if let Some(want) = direction {
-                        let along = |x: &Value| x.as_array().map(|c| DVec3::new(c[0].as_f64().unwrap_or(0.0), c[1].as_f64().unwrap_or(0.0), c[2].as_f64().unwrap_or(0.0)));
-                        let d = along(&v["direction"]).or_else(|| along(&v["axis"]));
-                        if !d.is_some_and(|d| d.length() > 0.0 && d.angle_between(want).min(d.angle_between(-want)) < 1f64.to_radians()) {
-                            continue;
-                        }
+                    if let Some(want) = direction
+                        && !along(&v["direction"]).or_else(|| along(&v["axis"])).is_some_and(|d| parallel(d, want))
+                    {
+                        continue;
                     }
                     out.push((near.map(|p| p.distance(m)).unwrap_or(0.0), m, v, shape_of(b, ShapeType::Edge, i)));
                 }

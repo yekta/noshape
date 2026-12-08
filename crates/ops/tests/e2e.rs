@@ -866,6 +866,65 @@ fn duplicate_feature_names_are_never_guessed() {
     assert!(g.get("error").is_none(), "{g}");
 }
 
+/// The names agents reach for: variable_create / variable_set reply with the one variable (and the table's count), a
+/// sketch plane by a default plane's or a Plane feature's name (never a guess between two), query_entities' `feature`
+/// for `created_by` and its `direction` on faces, render_image's `output` for `file`; an unknown argument lists the
+/// accepted ones.
+#[test]
+fn agent_api_takes_the_names_agents_use() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("agent-names.noshape").to_str().unwrap() }));
+    call(&mut ctx, "variable_create", json!({ "name": "w", "value": "40 mm" }));
+    let r = call(&mut ctx, "variable_create", json!({ "name": "h", "value": "#w / 2", "description": "Height" }));
+    assert!(r.get("variables").is_none() && r.get("visible_at_end").is_none(), "{r}");
+    assert_eq!((r["variable"]["name"].as_str(), r["variable"]["value"].as_str(), r["count"].as_u64()), (Some("#h"), Some("20 mm"), Some(2)), "{r}");
+    let r = call(&mut ctx, "variable_set", json!({ "variable": "w", "value": "60 mm" }));
+    assert!(r.get("variables").is_none(), "{r}");
+    assert_eq!((r["variable"]["name"].as_str(), r["variable"]["value"].as_str(), r["count"].as_u64()), (Some("#w"), Some("60 mm"), Some(2)), "{r}");
+
+    // Planes by name.
+    let normal = |ctx: &mut Ctx, plane: &str| -> Vec<f64> { call(ctx, "sketch_create", json!({ "plane": plane }))["frame"]["normal"].as_array().unwrap().iter().map(|x| x.as_f64().unwrap() + 0.0).collect() };
+    assert_eq!(normal(&mut ctx, "Top"), [0.0, 0.0, 1.0]);
+    assert_eq!(normal(&mut ctx, "front plane"), [0.0, -1.0, 0.0]);
+    let pf = call(&mut ctx, "feature_add", json!({ "type": "cPlane", "params": { "entities": ["plane:top"], "cplaneType": "OFFSET", "offset": "25 mm" } }))["feature"].as_str().unwrap().to_string();
+    let s = call(&mut ctx, "sketch_create", json!({ "plane": "Plane 1" }));
+    assert_eq!(s["frame"]["origin"][2].as_f64(), Some(25.0), "{s}");
+    let rect = call(&mut ctx, "sketch_draw", json!({ "sketch": s["sketch"], "tool": "corner_rectangle", "points": [[0, 0], [60, 30]] }));
+    let ext = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [rect["regions"][0]["id"]], "depth": "10 mm" } }))["feature"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_rename", json!({ "feature": pf, "name": "Top" }));
+    let e = try_call(&mut ctx, "sketch_create", json!({ "plane": "Top" })).expect_err("the default plane and the Plane feature are both Top");
+    assert_eq!(e.param.as_deref(), Some("plane"), "{}", e.to_json());
+    assert!(e.message.contains("plane:top") && e.message.contains(&format!("fplane:{pf}")), "{}", e.message);
+    call(&mut ctx, "feature_rename", json!({ "feature": pf, "name": "Datum" }));
+    call(&mut ctx, "feature_add", json!({ "type": "cPlane", "params": { "entities": ["plane:top"], "cplaneType": "OFFSET", "offset": "5 mm" }, "name": "Datum" }));
+    let e = try_call(&mut ctx, "sketch_create", json!({ "plane": "Datum" })).expect_err("two Plane features are Datum");
+    assert_eq!(e.param.as_deref(), Some("plane"), "{}", e.to_json());
+    assert!(e.message.contains("2 Plane features are named `Datum`"), "{}", e.message);
+    let e = try_call(&mut ctx, "sketch_create", json!({ "plane": "Bottom" })).expect_err("no such plane");
+    assert_eq!((e.code, e.param.as_deref()), ("not_found", Some("plane")), "{}", e.to_json());
+    assert!(e.message.contains("Top (plane:top)") && e.message.contains(&format!("Datum (fplane:{pf})")), "{}", e.message);
+
+    // query_entities: `feature` as `created_by`; `direction` on faces (normal or axis), refused on vertices.
+    let by = call(&mut ctx, "query_entities", json!({ "kind": "faces", "created_by": ext }));
+    assert_eq!(call(&mut ctx, "query_entities", json!({ "kind": "faces", "feature": ext })), by);
+    let flat = call(&mut ctx, "query_entities", json!({ "kind": "faces", "direction": [0, 0, -1] }))["faces"].as_array().unwrap().clone();
+    let zs: Vec<f64> = flat.iter().map(|f| f["centroid"][2].as_f64().unwrap()).collect();
+    assert!(zs.len() == 2 && zs.iter().any(|z| (z - 25.0).abs() < 1e-6) && zs.iter().any(|z| (z - 35.0).abs() < 1e-6), "{flat:?}");
+    let e = try_call(&mut ctx, "query_entities", json!({ "kind": "vertices", "direction": [0, 0, 1] })).expect_err("vertices have no direction");
+    assert_eq!(e.param.as_deref(), Some("direction"), "{}", e.to_json());
+    let e = try_call(&mut ctx, "query_entities", json!({ "kind": "faces", "made_by": ext })).expect_err("unknown argument");
+    assert_eq!(e.param.as_deref(), Some("made_by"), "{}", e.to_json());
+    assert!(e.message.contains("query_entities` takes:") && e.message.contains("created_by"), "{}", e.message);
+
+    // render_image's `output` (skipped without any GPU adapter).
+    let png = scratch("agent-names.png");
+    match try_call(&mut ctx, "render_image", json!({ "width": 64, "height": 48, "output": png.to_str().unwrap() })) {
+        Ok(_) => assert_eq!(&std::fs::read(&png).unwrap()[1..4], b"PNG"),
+        Err(e) if e.code == "render_failed" => eprintln!("render skipped: {}", e.message),
+        Err(e) => panic!("render: {}", e.to_json()),
+    }
+}
+
 /// A part's name goes wherever a part is taken (a Boolean's tools, a merge scope), as its `body:` id does; a name two
 /// parts share is refused, listing their ids. Editing a Boolean, its tools' names are those before it.
 #[test]
@@ -1787,7 +1846,7 @@ fn variable_studio_tables_in_part_studios() {
     assert!((vol(&mut ctx) - 3000.0).abs() < 1e-6, "the extrude's #w is #width now");
     call(&mut ctx, "variable_create", json!({ "tab": "Variable Studio 1", "name": "w", "value": "1 mm" }));
     let r = call(&mut ctx, "variable_set", json!({ "tab": "Variable Studio 1", "variable": "width", "new_name": "w" }));
-    assert_eq!((r["message"].as_str(), r["variables"][0]["name"].as_str()), (Some("Changed some variable names to avoid name conflicts."), Some("#w_0")), "{r}");
+    assert_eq!((r["message"].as_str(), r["variable"]["name"].as_str()), (Some("Changed some variable names to avoid name conflicts."), Some("#w_0")), "{r}");
     call(&mut ctx, "variable_delete", json!({ "tab": "Variable Studio 1", "variable": "w" }));
     call(&mut ctx, "variable_set", json!({ "tab": "Variable Studio 1", "variable": "w_0", "new_name": "w" }));
     assert!((vol(&mut ctx) - 3000.0).abs() < 1e-6);
@@ -4963,7 +5022,8 @@ fn variable_studio_table() {
     let n0 = call(&mut ctx, "history_list", json!({}))["history"].as_array().unwrap().len();
     // Add: the table's last row, then its cells (one edit each).
     let r = call(&mut ctx, "variable_create", json!({ "tab": "vs all", "name": "width", "value": 40, "description": "Plate width" }));
-    let w = r["variables"][0].clone();
+    let w = r["variable"].clone();
+    assert_eq!(r["count"], 1, "{r}");
     assert_eq!((w["name"].as_str(), w["type"].as_str(), w["expression"].as_str(), w["description"].as_str()), (Some("#width"), Some("Length"), Some("40 mm"), Some("Plate width")), "{r}");
     let hist = call(&mut ctx, "history_list", json!({}))["history"].as_array().unwrap().clone();
     assert_eq!(hist.len(), n0 + 3, "Add variable, Edit variable, Edit variable description");
@@ -4981,7 +5041,7 @@ fn variable_studio_table() {
     call(&mut ctx, "variable_set", json!({ "tab": "vs all", "variable": "count", "name": "n" }));
     // `name` alone names the variable to change; `new_name` renames.
     let r = call(&mut ctx, "variable_set", json!({ "tab": "vs all", "name": "#n", "value": 4 }));
-    assert!(r["variables"].as_array().unwrap().iter().any(|v| v["name"] == "#n" && v["expression"] == "4"), "{r}");
+    assert!(r["variable"]["name"] == "#n" && r["variable"]["expression"] == "4" && r["count"] == 3, "{r}");
     call(&mut ctx, "variable_set", json!({ "tab": "vs all", "variable": "n", "new_name": "m" }));
     call(&mut ctx, "variable_set", json!({ "tab": "vs all", "variable": "m", "new_name": "n" }));
     let e = try_call(&mut ctx, "variable_set", json!({ "tab": "vs all", "value": 1 })).unwrap_err();

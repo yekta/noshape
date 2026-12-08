@@ -11,6 +11,7 @@ use glam::DVec2;
 use noshape_model::display::PlaneFrame;
 use noshape_model::document::TabId;
 use noshape_model::params::ParamValue;
+use noshape_model::partstudio::PartStudio;
 use noshape_model::reference::{FeatureId, Reference};
 use noshape_model::regen::RegenResult;
 use noshape_model::sketch_feature::SketchData;
@@ -77,7 +78,7 @@ pub fn ops() -> Vec<Op> {
             verb: "create",
             summary: "Create a sketch on a plane or planar face",
             description: "Inserts a Sketch feature (\"Insert feature : Sketch 1\") at the rollback bar. Returns its id and plane frame: sketch coordinates (x, y) map to world = origin + x*xdir + y*ydir. On `plane:top` x = world X, y = world Y; on `plane:front` x = X, y = Z; on `plane:right` x = Y, y = Z.",
-            fields: vec![doc_field(), tab_field(), req("plane", json!({ "type": ["string", "object"] }), "Plane: `plane:top`, `plane:front`, `plane:right`, a Plane feature (`fplane:…`), a planar face id, a mate connector or `{\"mate_connector\": {its parameters}}` (one made in the field, feature_schema mateConnector); or `{\"query\": {query_entities arguments}}` matching one planar face (e.g. the top face: {\"query\": {\"kind\": \"faces\", \"normal\": [0, 0, 1], \"near\": [0, 0, 1000], \"limit\": 1}})."), opt("name", s(), "Name (default \"Sketch N\")."), opt("disable_imprinting", json!({ "type": "boolean" }), "The dialog's Disable imprinting (default off).")],
+            fields: vec![doc_field(), tab_field(), req("plane", json!({ "type": ["string", "object"] }), "Plane: `plane:top`, `plane:front`, `plane:right`, a Plane feature (`fplane:…`, or its name), a default plane's name (`Top`), a planar face id, a mate connector or `{\"mate_connector\": {its parameters}}` (one made in the field, feature_schema mateConnector); or `{\"query\": {query_entities arguments}}` matching one planar face (e.g. the top face: {\"query\": {\"kind\": \"faces\", \"normal\": [0, 0, 1], \"near\": [0, 0, 1000], \"limit\": 1}})."), opt("name", s(), "Name (default \"Sketch N\")."), opt("disable_imprinting", json!({ "type": "boolean" }), "The dialog's Disable imprinting (default off).")],
             mutates: true,
             destructive: false,
             run: create,
@@ -230,7 +231,7 @@ pub fn ops() -> Vec<Op> {
             verb: "paste",
             summary: "Copy a sketch onto another plane (Copy sketch / Paste sketch)",
             description: "The context menus' Copy sketch then Paste sketch on a plane or planar face: a copy of `sketch` (its entities, constraints and dimensions; or of each of `sketches`, copied together) on `plane`, at the rollback bar of `to_tab` (default: the sketch's own Part Studio). One edit (\"Paste sketch\"). Returns the (first) new sketch, and with `sketches` the new sketches' `names`.",
-            fields: vec![doc_field(), tab_field(), opt("sketch", s(), "Sketch feature id or name to copy."), opt("sketches", strings(), "Several sketches copied together (ids or names), pasted in one edit."), req("plane", s(), "Plane to paste onto: `plane:top`, a Plane feature, a planar face id or a mate connector."), opt("to_tab", s(), "Part Studio to paste into (default: the same one).")],
+            fields: vec![doc_field(), tab_field(), opt("sketch", s(), "Sketch feature id or name to copy."), opt("sketches", strings(), "Several sketches copied together (ids or names), pasted in one edit."), req("plane", s(), "Plane to paste onto: `plane:top` (or `Top`), a Plane feature (`fplane:…` or its name), a planar face id or a mate connector."), opt("to_tab", s(), "Part Studio to paste into (default: the same one).")],
             mutates: true,
             destructive: false,
             run: paste,
@@ -674,6 +675,29 @@ pub(super) fn sketch_state(od: &mut OpenDoc, tab: TabId, id: FeatureId, before: 
 
 // ------------------------------------------------------------ handlers
 
+/// A plane given by name, as `plane:…` or `fplane:…`: a default plane's ("Top", "top plane") or a Plane feature's
+/// name or id. A name both have, or two Plane features have, is refused with the matches listed.
+fn named_plane(ps: &PartStudio, v: Value) -> Result<Value, OpError> {
+    let Value::String(key) = &v else { return Ok(v) };
+    if refs::parse_str(key).is_some() || refs::parse(&v).is_ok() {
+        return Ok(v);
+    }
+    let k = key.trim().to_ascii_lowercase();
+    let datum = ["top", "front", "right"].into_iter().find(|d| k == *d || k == format!("{d} plane"));
+    let feature = doc::find_feature_of(ps, key, Some("cPlane"));
+    let ambiguous = |list: String| Err(OpError::invalid(format!("`{key}` names {list}; give its id")).with_param("plane"));
+    match (datum, feature) {
+        (Some(d), Ok(f)) => ambiguous(format!("the default plane `plane:{d}` and a Plane feature `fplane:{f}`")),
+        (Some(d), Err(e)) if e.code == "not_found" => Ok(json!(format!("plane:{d}"))),
+        (None, Ok(f)) => Ok(json!(format!("fplane:{f}"))),
+        (_, Err(e)) if e.code != "not_found" => Err(OpError { message: e.message.replace("features are named", "Plane features are named"), ..e }.with_param("plane")),
+        _ => {
+            let planes = ps.features.iter().filter(|f| f.type_id == "cPlane").map(|f| format!(", {} (fplane:{})", f.name, f.id)).collect::<String>();
+            Err(OpError::not_found(format!("no plane `{key}`; planes: Top (plane:top), Front (plane:front), Right (plane:right){planes}; or a planar face id, a mate connector id or {{\"query\": …}}")).with_param("plane"))
+        }
+    }
+}
+
 fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let mut plane = a.get("plane").expect("required").clone();
     if let Some(q) = plane.get("query").filter(|_| plane.as_object().is_some_and(|o| o.len() == 1)) {
@@ -686,6 +710,7 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = studio_target(ctx, a)?;
     let units = od.doc().settings.units;
     let ps = doc::studio(od.doc(), tab)?;
+    let mut plane = named_plane(ps, plane)?;
     let mut f = ps.new_feature("sketch", &units).expect("sketch type");
     // A mate connector made in the Sketch plane field (Onshape's in-feature one): the sketch's sub-feature.
     if plane.get("mate_connector").is_some() {
@@ -1378,12 +1403,12 @@ fn paste(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
         copied.push(f.clone());
     }
-    let plane = refs::parse(a.get("plane").expect("required")).map_err(|e| e.with_param("plane"))?;
     let dest = match a.opt_str("to_tab")? {
         Some(t) => doc::find_tab(od.doc(), t).map_err(|e| e.with_param("to_tab"))?,
         None => tab,
     };
-    doc::studio(od.doc(), dest).map_err(|e| e.with_param("to_tab"))?;
+    let plane = named_plane(doc::studio(od.doc(), dest).map_err(|e| e.with_param("to_tab"))?, a.get("plane").expect("required").clone())?;
+    let plane = refs::parse(&plane).map_err(|e| e.with_param("plane"))?;
     let new = edit_studio(od, dest, "Paste sketch", |ps| Ok(crate::studio::paste_sketches_onto(ps, &copied, plane)))?;
     let Some(new_id) = new.first().copied() else { return Err(OpError::new("internal", "nothing pasted")) };
     let mut v = sketch_state(od, dest, new_id, None)?;

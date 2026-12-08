@@ -67,7 +67,7 @@ pub fn ops() -> Vec<Op> {
             opt("reflection", json!({ "type": "object" }), "Reflection analysis: {\"image\": an environment map name (\"Blue sky\", default the first) or an image file path, \"rotation\": degrees, \"opposite\": bool, \"blur\": bool, \"show_edges\": bool (default false)}."),
             opt("exploded_view", s(), "Assemblies: draw this exploded view (its name) exploded."),
             opt("explode_progress", json!({ "type": "integer", "minimum": 0 }), "Assemblies: with `exploded_view`, only its first steps (its rollback bar); default all."),
-            opt("file", s(), "Also write the PNG here."),
+            opt("file", s(), "Also write the PNG here (`output` is taken for it too)."),
         ],
         mutates: false,
         destructive: false,
