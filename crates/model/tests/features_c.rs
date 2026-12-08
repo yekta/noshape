@@ -7317,6 +7317,38 @@ fn offset_curve_joins_offsets_crossing_past_the_rim() {
     assert!(wires.len() == 1 && wires[0].len() == 2 && (total - 60.0).abs() < 1e-6, "{wires:?}");
 }
 
+/// measure-matrix's Part 1 (a 40 x 30 x 20 block with a vertical R 10 round) offset 25 mm from its whole top loop: down
+/// the 20 mm sides and 5 mm in across the bottom, the round's arc an R 5 one there (live oc125-p1-loop-flip s24: OK).
+#[test]
+fn offset_curve_of_a_rounded_loop_runs_past_the_rim() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(10.0, -30.0), (50.0, -30.0), (50.0, 0.0), (10.0, 0.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("20 mm"));
+    });
+    let e = edge_near(&s.ok(), 0, DVec3::new(mm(10.0), mm(-30.0), mm(10.0)));
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(vec![e]));
+        p.set("radius", expr("10 mm"));
+    });
+    let r = s.ok();
+    let edges: Vec<Reference> = [(28.0, -30.0), (50.0, -15.0), (30.0, 0.0), (10.0, -10.0), (12.928932, -27.071068)].iter().map(|&(x, y)| edge_near(&r, 0, DVec3::new(mm(x), mm(y), mm(20.0)))).collect();
+    s.add("offsetCurveOnFace", move |p| {
+        p.set("edges", ParamValue::Query(edges));
+        p.set("distance", expr("25 mm"));
+    });
+    let r = s.ok();
+    let wires: Vec<&noshape_kernel::Shape> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).map(|b| &b.shape).collect();
+    let total: f64 = wires.iter().flat_map(|w| w.edges()).map(|e| e.length().unwrap() * 1e3).sum();
+    let top = wires.iter().filter_map(|w| w.bounding_box(true).ok()).map(|b| b.max.z).fold(f64::MIN, f64::max);
+    // 25 + 20 + 30 + 15 mm of lines and the R 5 quarter.
+    assert!(!wires.is_empty() && (total - (90.0 + 2.5 * std::f64::consts::PI)).abs() < 0.01 && top.abs() < 1e-7, "{} wires, {total} mm, top z {top}", wires.len());
+}
+
 /// A conic round (R 3.5, rho 0.35) of an L step's three edges at a mixed corner (the step's inside edge concave, the
 /// tread's and riser's top edges convex) and on round the riser's back edge, as live rounds c2-genesis-trunk-hanger's six
 /// such corners in "3.7" (live conic-fillet-corners-1201): the concave round runs out to the side, and the convex rounds
@@ -7380,7 +7412,8 @@ fn offset_curve_curved_edges() {
         let (status, msg) = s.last_status();
         let r = s.regen();
         let wires: Vec<f64> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).map(|b| b.shape.edges().iter().map(|e| e.length().unwrap() / mm(1.0)).sum()).collect();
-        (status, msg, wires)
+        let faulty = r.display.features.last().map(|f| f.faulty.clone()).unwrap_or_default();
+        (status, msg, wires, faulty)
     };
     let cylinder = |d: &'static str, flip: bool| {
         let mut s = Studio::new();
@@ -7388,9 +7421,9 @@ fn offset_curve_curved_edges() {
         let e = edge_near(&s.ok(), 0, DVec3::new(0.0, mm(10.0), mm(20.0)));
         offset(&mut s, vec![e], d, flip)
     };
-    let (status, msg, wires) = cylinder("25 mm", false);
+    let (status, msg, wires, _) = cylinder("25 mm", false);
     assert!(status == FeatureStatus::Ok && wires.len() == 1 && near(wires[0], 31.4146, 0.01), "{status:?} {msg} {wires:?}");
-    let (status, msg, wires) = cylinder("3 mm", true);
+    let (status, msg, wires, _) = cylinder("3 mm", true);
     assert!(status == FeatureStatus::Ok && wires.len() == 1 && near(wires[0], 43.9807, 0.01), "{status:?} {msg} {wires:?}");
 
     let ellipse = |d: &'static str, flip: bool| {
@@ -7399,19 +7432,23 @@ fn offset_curve_curved_edges() {
         let e = edge_near(&s.ok(), 0, DVec3::new(0.0, mm(6.0), mm(10.0)));
         offset(&mut s, vec![e], d, flip)
     };
-    let (status, msg, wires) = ellipse("2 mm", true);
+    let (status, msg, wires, _) = ellipse("2 mm", true);
     assert!(status == FeatureStatus::Ok && wires.len() == 1 && near(wires[0], 45.5659, 0.01), "{status:?} {msg} {wires:?}");
     // Down the side: the edge itself 2 mm lower.
-    let (status, msg, wires) = ellipse("2 mm", false);
+    let (status, msg, wires, _) = ellipse("2 mm", false);
     assert!(status == FeatureStatus::Ok && wires.len() == 1 && near(wires[0], 58.1307, 0.01), "{status:?} {msg} {wires:?}");
-    let (status, msg, wires) = ellipse("7 mm", true);
-    assert!(status == FeatureStatus::Error && msg == "Could not compute offset with given parameters." && wires.is_empty(), "{status:?} {msg} {wires:?}");
+    // The op fails, no field at fault (live oc125-ell-flip-7: the title red, Edges not); at the 25 mm default too, down
+    // the 10 mm side and past the bottom's fold (live oc125-ell-flip-2 s6).
+    for (d, flip) in [("7 mm", true), ("25 mm", false)] {
+        let (status, msg, wires, faulty) = ellipse(d, flip);
+        assert!(status == FeatureStatus::Error && msg == "Could not compute offset with given parameters." && wires.is_empty() && faulty.is_empty(), "{d}: {status:?} {msg} {wires:?} {faulty:?}");
+    }
 
     let mut s = Studio::new();
     extrude(&mut s, DVec2::ZERO, false, "20 mm");
     extrude(&mut s, DVec2::new(mm(40.0), 0.0), false, "20 mm");
     let r = s.ok();
     let edges = vec![edge_near(&r, 0, DVec3::new(0.0, mm(10.0), mm(20.0))), edge_near(&r, 1, DVec3::new(mm(40.0), mm(10.0), mm(20.0)))];
-    let (status, msg, wires) = offset(&mut s, edges, "3 mm", true);
+    let (status, msg, wires, _) = offset(&mut s, edges, "3 mm", true);
     assert!(status == FeatureStatus::Ok && wires.len() == 2 && wires.iter().all(|&w| near(w, 43.9823, 0.01)), "{status:?} {msg} {wires:?}");
 }

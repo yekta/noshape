@@ -1954,7 +1954,10 @@ pub fn thicken(ev: &mut EvalCtx) -> FResult<()> {
             ev.error_refs = blamed;
             return err("Failed to thicken all selections.");
         }
-        let shape = res.shape;
+        // A slab holding the picked face itself (one side 0): its own copy, else OCCT's fuse with the part keeps both
+        // solids at the face they share (live th122-sphere: the r 10 sphere 5 mm out is one r 15 sphere).
+        let shared = res.shape.faces().iter().any(|f| inp.shape.faces().iter().any(|g| g.is_same(f)));
+        let shape = if shared { res.shape.tightened(res.shape.max_edge_tolerance().max(1e-7))? } else { res.shape };
         let names = thicken_names(ev, inp, &shape, t1.max(t2));
         let slab = NamedShape::new(shape, names);
         match inp.group.and_then(|g| grouped.get(&g).copied()) {

@@ -5511,7 +5511,8 @@ fn an_extrude_depth_from_a_variable_studio_keeps_its_arrow(cx: &mut TestAppConte
 
 /// Fillet's drag arrow as std edgeBlendCommon.fs addFilletControlManipulator: on a block's top edge (a 90° convex edge)
 /// its tip where the round crosses the faces' bisector (offset radius × (1/cos 45° − 1)), into the material; Width
-/// drives the width (offset × |n₀ − n₁| = √2 per width), a conic section its own radius; none for a variable radius.
+/// drives the width (offset × |n₀ − n₁| = √2 per width), a conic section its own radius from Radius's place; none for a
+/// variable radius.
 #[gpui::test]
 fn fillet_arrow_as_std(cx: &mut TestAppContext) {
     let (window, view, _, _) = block_part(cx, "fillet-arrow");
@@ -5530,14 +5531,50 @@ fn fillet_arrow_as_std(cx: &mut TestAppContext) {
     let ratio = std::f64::consts::SQRT_2 - 1.0;
     let a = arrow(cx).expect("the radius arrow");
     assert!(a.0 == "radius" && (a.1 - ratio).abs() < 1e-9 && a.2.z < -0.5, "{a:?}");
+    set(cx, "radius", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("2 mm")));
+    set(cx, "nonCircularRadius", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("5 mm")));
     set(cx, "crossSection", noshape_model::ParamValue::Enum("CONIC".into()));
-    assert!(arrow(cx).is_some_and(|a| a.0 == "nonCircularRadius" && (a.1 - ratio).abs() < 1e-9), "conic: {:?}", arrow(cx));
+    // Placed by Radius still (std's offset is radius × ratio), though the drag sets the conic's own radius (live
+    // fl221-conic-drag: Radius 2 mm, the conic's 5 mm; the drag from the edge grabs it).
+    let radius = 0.002;
+    assert!(arrow(cx).is_some_and(|a| a.0 == "nonCircularRadius" && (a.1 - ratio).abs() < 1e-9 && (a.3 - radius * ratio).abs() < 1e-9), "conic: {:?}", arrow(cx));
     set(cx, "crossSection", noshape_model::ParamValue::Enum("CIRCULAR".into()));
     set(cx, "blendControlType", noshape_model::ParamValue::Enum("WIDTH".into()));
     assert!(arrow(cx).is_some_and(|a| a.0 == "width" && (a.1 - ratio / std::f64::consts::SQRT_2).abs() < 1e-9), "width: {:?}", arrow(cx));
     set(cx, "blendControlType", noshape_model::ParamValue::Enum("RADIUS".into()));
     set(cx, "isVariable", noshape_model::ParamValue::Bool(true));
     assert!(arrow(cx).is_none(), "a variable radius: no arrow");
+}
+
+/// Live pc61-ctf-miss s15: Curve to face that misses its targets says so in a bubble while the dialog is open ("No
+/// projections found with current selections."): here a top edge along Y projected along X onto the bottom face.
+#[gpui::test]
+fn a_projected_curve_missing_its_targets_says_so(cx: &mut TestAppContext) {
+    let (window, view, _, bottom) = block_part(cx, "proj-miss");
+    let edge = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = &v.context.as_ref().expect("the part").bodies[0];
+        let top = b.shape.bounding_box(false).map(|bb| bb.max.z).unwrap_or(0.0);
+        let i = b.shape.edges().iter().position(|e| e.edge_info().is_ok_and(|i| (i.start.z - top).abs() < 1e-7 && (i.end.z - top).abs() < 1e-7 && (i.start.x - i.end.x).abs() < 1e-9)).expect("a top edge along Y");
+        Reference::Edge((*b.edges[i]).clone())
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("projectCurves", w, cx))).unwrap();
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    // Each pick once std's editing logic has answered the one before (its first run fills Edges from the preselection).
+    wait_until(cx, window, |cx| view.read(cx).ui.std_edit_old.is_some() && view.read(cx).ui.std_edit_task.is_none());
+    let set = |cx: &mut TestAppContext, k: &str, v: noshape_model::ParamValue| {
+        cx.update(|cx| d.update(cx, |d, cx| d.set_value(k, v, cx)));
+        wait_until(cx, window, |cx| view.read(cx).ui.std_edit_task.is_none());
+    };
+    set(cx, "curveProjectionType", noshape_model::ParamValue::Enum("CURVE_TO_FACE".into()));
+    set(cx, "dropTools", noshape_model::ParamValue::Query(vec![edge]));
+    set(cx, "projectionType", noshape_model::ParamValue::Enum("DIRECTION".into()));
+    set(cx, "directionQuery", noshape_model::ParamValue::Query(vec![P[2].clone()]));
+    set(cx, "targets", noshape_model::ParamValue::Query(vec![bottom]));
+    const MISS: &str = "No projections found with current selections.";
+    wait_until(cx, window, |cx| view.read(cx).message.as_ref().is_some_and(|(_, m)| m == MISS));
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(state["message"].as_str(), Some(MISS), "{}", state["dialog"]);
 }
 
 /// Projected curve's direction flip (audit-part-studio M11; projectCurves.fs addDropCurveManipulator): Curve to face

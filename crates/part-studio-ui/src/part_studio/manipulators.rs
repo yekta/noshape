@@ -664,7 +664,10 @@ impl PartStudioView {
                     _ if circular => ("radius", ratio),
                     _ => ("nonCircularRadius", ratio),
                 };
-                Some(Arrow { base, dir, length: value(param)? * scale, param, flip: None, secondary: false, small: true, tangential: false, scale })
+                // std places a conic or curvature section's arrow by Radius too, though the drag sets its own radius
+                // (live fl221-conic-drag: the drag from the edge grabs it).
+                let at = if param == "nonCircularRadius" { "radius" } else { param };
+                Some(Arrow { base, dir, length: value(at)? * scale, param, flip: None, secondary: false, small: true, tangential: false, scale })
             }
             _ => None,
         }
@@ -916,7 +919,9 @@ impl PartStudioView {
                         dlg.set_expr_text(a.param, &text, window, cx);
                         // Live: the field shows the value selected while dragging, Fillet's too (manip-feel-1122 F1:
                         // the Radius input focused, its whole text selected, from the drag's start and after).
-                        dlg.focus_field_selected(a.param, window, cx);
+                        if focuses_its_field(a.param) {
+                            dlg.focus_field_selected(a.param, window, cx);
+                        }
                     });
                 }
                 self.ui.manip_last_text = Some(text);
@@ -954,11 +959,19 @@ impl PartStudioView {
     }
 }
 
+/// Whether a drag focuses the field it sets: std's manipulator names Radius as a conic or curvature fillet's field,
+/// hidden then, so live leaves the focus where it was (fl221-conic-drag).
+fn focuses_its_field(param: &str) -> bool {
+    param != "nonCircularRadius"
+}
+
 impl PartStudioView {
     /// End of a manipulator drag: Onshape leaves the value selected in its field.
     fn end_manip_drag(&mut self, param: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(d) = self.manip_drag.take() else { return false };
-        if let Some(e) = &self.edit {
+        if let Some(e) = &self.edit
+            && focuses_its_field(param)
+        {
             e.dialog.update(cx, |dlg, cx| dlg.focus_field_selected(param, window, cx));
         }
         // Released with the pointer on it (the drag kept its grab): the handle's hover look at once, not the dragged

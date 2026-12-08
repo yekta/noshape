@@ -1670,6 +1670,11 @@ impl PartStudioView {
                     out.insert(b.feature);
                     if let Some(bd) = display.body(b) {
                         out.extend(bd.face_refs.iter().filter_map(|f| f.depends_on()));
+                        // A curve's edges name what changed it too (live cv50-trim-curve-planes s30: the trimmed
+                        // composite curve lights Composite curve 1 and Trim curve 1).
+                        if bd.kind == noshape_model::display::BodyKind::Wire {
+                            out.extend(bd.edge_refs.iter().filter_map(|e| e.depends_on()));
+                        }
                     }
                 }
                 Reference::Edge(n) | Reference::Vertex(n) => {

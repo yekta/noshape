@@ -549,6 +549,26 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
+    /// live th122-sphere: a sphere thickened 5 mm out merges into its part (9 parts, no info), an r 15 sphere.
+    #[test]
+    fn a_thickened_sphere_merges_into_its_part() {
+        let starts: Value = serde_json::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/ui-parity/starts.json")).unwrap()).unwrap();
+        let dir = std::env::temp_dir().join(format!("noshape-uip-thicken-sphere-{}", std::process::id()));
+        let mut ctx = Ctx::new();
+        build_start(&mut ctx, &dir.join("sphere.noshape"), &starts["measure-matrix"]).unwrap();
+        let parts = |ctx: &mut Ctx| call(ctx, "query_parts", json!({})).unwrap()["parts"].as_array().map_or(0, Vec::len);
+        let before = parts(&mut ctx);
+        let query = entity(&mut ctx, "face through [194.33, -7.5, 15]").unwrap();
+        let face = call(&mut ctx, "query_entities", query["query"].clone()).unwrap()["faces"][0]["id"].clone();
+        let r = call(&mut ctx, "feature_add", json!({ "type": "thicken", "params": { "entities": [face] } })).unwrap();
+        assert_eq!(parts(&mut ctx), before, "{r}");
+        assert_eq!(r["feature_status"]["status"], "Ok", "{r}");
+        let v = call(&mut ctx, "query_mass_properties", json!({ "parts": ["Part 6"] })).unwrap()["volume"].as_f64().unwrap();
+        let live = 14137.1669;
+        assert!((v - live).abs() < 1e-3, "{v} mm³, live {live}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     /// A start's `releases`: released from inside V1 (live2's ver-vrow-releases), recorded at V1, no new version.
     #[test]
     fn a_start_release_is_recorded_at_its_version() {

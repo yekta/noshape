@@ -429,6 +429,9 @@ pub fn fill(ev: &mut EvalCtx) -> FResult<()> {
             return surface_result(ev, NamedShape::new(face, names));
         }
     }
+    if tangency_breaks_at_a_corner(&boundary)? && !ev.warnings.iter().any(|w| w == FILL_TANGENCY) {
+        ev.warnings.push(FILL_TANGENCY.into());
+    }
     // Onshape's FILL_SURFACE_FAIL text, not the kernel's (qa5 SF5). Tangency the corners can't all meet (live 1739
     // FI2: G1 to a box's four walls) builds tangent as far as they allow, with live's warning.
     let fail = || FeatureError::new(crate::regen::custom_features::error_text("FILL_SURFACE_FAIL"));
@@ -454,6 +457,35 @@ pub fn fill(ev: &mut EvalCtx) -> FResult<()> {
     };
     let names = new_face_names(ev, &res.shape);
     surface_result(ev, NamedShape::new(res.shape, names))
+}
+
+/// Whether a tangent or curvature edge meets a boundary edge leaving its face's tangent plane: the fill's tangent plane
+/// there holds both edges, so it can't be the face's (live fl91-tangent-front: a box's top loop, the front edge tangent
+/// to the front wall, FILL_SURFACE_G1_FAIL).
+fn tangency_breaks_at_a_corner(boundary: &[k::FillEdge]) -> FResult<bool> {
+    const ENDS: usize = 256;
+    let mut ends: Vec<[(DVec3, DVec3); 2]> = Vec::with_capacity(boundary.len());
+    for b in boundary {
+        let s = super::bshared::sample_edge(&b.edge, ENDS)?;
+        let m = s.len();
+        if m < 2 {
+            return Ok(false);
+        }
+        ends.push([(s[0], (s[1] - s[0]).normalize_or_zero()), (s[m - 1], (s[m - 2] - s[m - 1]).normalize_or_zero())]);
+    }
+    let tol = 1f64.to_radians().sin();
+    for (i, b) in boundary.iter().enumerate() {
+        let Some(face) = b.support.as_ref().filter(|_| b.continuity != k::Continuity::Position) else { continue };
+        for &(v, _) in &ends[i] {
+            let n = face.normal_at_point(v)?;
+            for (j, e) in ends.iter().enumerate() {
+                if j != i && e.iter().any(|&(w, t)| w.distance(v) < 1e-7 && t.dot(n).abs() > tol) {
+                    return Ok(true);
+                }
+            }
+        }
+    }
+    Ok(false)
 }
 
 // ------------------------------------------------------------------ move boundary

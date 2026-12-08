@@ -243,6 +243,34 @@ fn a_fill_rows_adjacent_faces_missing_its_edges_fails_as_live() {
     }
 }
 
+/// Live fl91-tangent-front / -curvature-front (qa FILL-ADJACENT-FACE-ERROR): a block's top loop, a row per edge, the front
+/// edge's Tangency (or Curvature) to the front wall: at its corners the side edges lie flat, so the fill can't be tangent
+/// there: live builds it with FILL_SURFACE_G1_FAIL, rising from the front edge.
+#[test]
+fn a_fill_tangent_to_a_wall_its_neighbours_leave_warns_as_live() {
+    for continuity in ["G1", "G2"] {
+        let mut s = Studio::block();
+        let r = s.regen();
+        s.add("fill", |p| {
+            let row = |at: DVec3, c: &str, adj: Option<DVec3>| {
+                let mut row = ParamValues::default();
+                row.set("entities", edges(&r, &[at]));
+                row.set("continuity", en(c));
+                if let Some(f) = adj {
+                    row.set("adjacentFaces", ParamValue::Query(vec![face_at(&r, f)]));
+                }
+                row
+            };
+            let rows = vec![row(FRONT_TOP, continuity, Some(SIDES[0])), row(RIGHT_TOP, "G0", None), row(BACK_TOP, "G0", None), row(LEFT_TOP, "G0", None)];
+            p.set("edges", ParamValue::Array(rows));
+        });
+        let r = s.regen();
+        let st = r.display.features.last().unwrap();
+        assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Warning, Some("Could not meet tangency constraints at highlighted points.")), "{continuity}");
+        assert!(r.context.bodies.iter().any(|b| b.kind == BodyKind::Surface), "{continuity}: the fill is made");
+    }
+}
+
 /// Live 1796 (audit FL7): Width control fillets one unbranched chain of edges per part, open or closed, else "Edges
 /// must form single chain per part." (a corner of three edges, two separate edges, all 12); Radius control has no such
 /// rule.

@@ -64,6 +64,9 @@ impl Rect {
     }
 }
 
+/// Half a line's width in the pick buffer, px.
+const LINE_PICK_HALF_PX: f64 = 1.5;
+
 /// How an entity covers the box: crossing takes it when any of its pieces
 /// is drawn in the box, window when all of its points are inside.
 struct Shape {
@@ -80,7 +83,10 @@ impl Shape {
         if !crossing {
             return self.points.iter().all(|p| r.contains(*p));
         }
-        self.points.iter().any(|p| r.contains(*p)) || self.segments.iter().any(|(a, b)| r.hits_segment(*a, *b)) || self.triangles.iter().any(|t| r.hits_triangle(*t))
+        // A line is picked at its drawn width, so a crossing box reaches it from that close (live fl221-two-edges-drag:
+        // a 5 px box dragged from an edge takes that edge, not the face beside it).
+        let wide = Rect { lo: r.lo - DVec2::splat(LINE_PICK_HALF_PX), hi: r.hi + DVec2::splat(LINE_PICK_HALF_PX) };
+        self.points.iter().any(|p| r.contains(*p)) || self.segments.iter().any(|(a, b)| wide.hits_segment(*a, *b)) || self.triangles.iter().any(|t| r.hits_triangle(*t))
     }
 }
 
@@ -183,5 +189,15 @@ mod tests {
         assert!(inside.taken(&r, false) && inside.taken(&r, true));
         assert!(!across.taken(&r, false) && across.taken(&r, true));
         assert!(!over.taken(&r, false) && over.taken(&r, true));
+    }
+
+    #[::core::prelude::v1::test]
+    fn a_crossing_box_reaches_a_line_at_its_drawn_width() {
+        let r = rect(0.0, 0.0, 5.0, 4.0);
+        let v = |x: f64, y: f64| DVec2::new(x, y);
+        let line = |y: f64| Shape { points: vec![v(-20.0, y), v(20.0, y)], segments: vec![(v(-20.0, y), v(20.0, y))], triangles: Vec::new() };
+        assert!(line(4.7).taken(&r, true));
+        assert!(!line(6.0).taken(&r, true));
+        assert!(!line(4.7).taken(&r, false));
     }
 }

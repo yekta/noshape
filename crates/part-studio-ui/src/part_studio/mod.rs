@@ -1093,7 +1093,9 @@ impl PartStudioView {
     /// 10 s; none until then. Regeneration itself never pays for it (P0 11-26: c2-impeller-loft 52 s).
     fn blend_blame(&mut self, id: FeatureId, cx: &mut Context<Self>) -> Vec<Reference> {
         const CAP: Duration = Duration::from_secs(10);
-        let failed_blend = self.display.feature_state(id).is_some_and(|s| s.status == FeatureStatus::Error);
+        // (An error with no message is an input still missing, no pick's fault: live fv51-variable-point-on-edge s17, a point
+        // added with no Edge, Entities to fillet stays black.)
+        let failed_blend = self.display.feature_state(id).is_some_and(|s| s.status == FeatureStatus::Error && s.message.as_deref().is_some_and(|m| !m.is_empty()));
         if !failed_blend {
             return Vec::new();
         }
@@ -4932,8 +4934,9 @@ impl PartStudioView {
             related: self.related_features(cx),
             picked: self.picked_features(cx),
             // A Derived's bodies keep their source's face names: it makes the
-            // bodies it creates (live qa5 DER14: "Add appearance to feature…").
-            makes_faces: d.bodies.iter().flat_map(|b| b.face_refs.iter().filter_map(|r| r.depends_on()).chain([b.id.feature])).collect(),
+            // bodies it creates (live qa5 DER14: "Add appearance to feature…"); a curve's wire none (live ec116-suppress,
+            // tc114-suppress: no appearance row).
+            makes_faces: d.bodies.iter().flat_map(|b| b.face_refs.iter().filter_map(|r| r.depends_on()).chain((b.kind != noshape_model::display::BodyKind::Wire).then_some(b.id.feature))).collect(),
             sketches: d.sketches.iter().map(|s| s.feature).collect(),
             planes: d.planes.iter().filter_map(|p| match p.reference {
                 Reference::FeaturePlane(id) | Reference::ConstructionPlane { feature: id, .. } => Some(id),
@@ -8190,8 +8193,10 @@ type CachedView = Entity<crate::cached_slice::Slice<PartStudioView>>;
 const NO_SKETCH_PLANE_BUBBLE: &str = "Select a sketch plane";
 
 /// The feature errors live also shows in the message bar while the dialog is open.
-const ERROR_BUBBLES: [&str; 4] = [
+const ERROR_BUBBLES: [&str; 5] = [
     "No intersections found with current selections.",
+    // Live pc61-ctf-miss s15: Curve to face missing its targets.
+    "No projections found with current selections.",
     // Live iso72-point s10: a Select point with nothing picked, no other curve.
     "Select point to create isoparametric curve.",
     "The given faces do not have isoclines for the given direction and angle.",
