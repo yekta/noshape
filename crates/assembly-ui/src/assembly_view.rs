@@ -3462,7 +3462,10 @@ impl AssemblyView {
         // Live ("nav2 selection" (7)): with something selected a left-drag
         // from empty space moves the selection (no box).
         let selection_drag = free && !self.explode_edit && self.hover.is_none() && self.manip_hover.is_none() && self.hover_overlay.is_none() && !self.selected.is_empty();
-        let capture = snapping || selection_drag || matches!(self.hover_overlay, Some(OverlayPick::Section(_))) || (free && (self.manip_hover.is_some() || (self.hover.is_some() && !self.explode_edit)));
+        // A mate dialog's press on a part drags it too; one that doesn't drag is the dialog's pick (live
+        // asm453-hud-commit-then-drag: the pin turns with Revolute 2 open).
+        let mate_drag = self.mate.is_some() && self.anim.is_none() && self.placing.is_none() && self.snap.is_none() && self.hover.is_some() && self.hover_overlay.is_none() && !self.explode_edit;
+        let capture = snapping || selection_drag || mate_drag || matches!(self.hover_overlay, Some(OverlayPick::Section(_))) || (free && (self.manip_hover.is_some() || (self.hover.is_some() && !self.explode_edit)));
         // A press on a part drags it before its hover arrived too (asm-drag-free-part).
         let below = (free && !self.explode_edit && self.snap.is_none()).then(|| self.built.as_ref().map(assembly_scene::overlay_base)).flatten();
         let probe = below.map(|_| self.capture_probe());
@@ -4223,6 +4226,11 @@ impl AssemblyView {
                 }
                 if d.started {
                     self.finish_drag(d, window, cx);
+                } else if d.handle.is_none() && self.mate.is_some() {
+                    // (Through the viewport's click: its pick may not be back yet.)
+                    let (at, m) = (d.press, *modifiers);
+                    self.viewport.update(cx, |vp, cx| vp.click_at(at, m, 1, cx));
+                    return;
                 } else if d.handle.is_none() {
                     // A press on geometry that didn't drag: a click.
                     let t = self.hover.clone();
@@ -4620,6 +4628,11 @@ impl AssemblyView {
             self.ui.fixed_drag = None;
             self.ui.ground = None;
             cx.notify();
+            return;
+        }
+        // A drag with a mate dialog open is the dialog's: its ✓ keeps it, Esc puts the part back (live
+        // asm453-hud-commit-then-drag s19).
+        if self.mate.is_some() {
             return;
         }
         self.edit(&format!("Move : {name}"), cx, |_| {});

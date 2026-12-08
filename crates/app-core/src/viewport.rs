@@ -3155,9 +3155,10 @@ impl Viewport {
         cx.notify();
     }
 
-    /// A click (left button, or a one-finger tap) at a viewport point.
+    /// A click (left button, or a one-finger tap) at a viewport point; also a tool's press that didn't drag, handed back
+    /// as the click it was.
     /// `click_count`: the OS's (2 for a double-click), handed with the click's event however late its pick comes back.
-    fn click_at(&mut self, p: DVec2, modifiers: Modifiers, click_count: usize, cx: &mut Context<Self>) {
+    pub fn click_at(&mut self, p: DVec2, modifiers: Modifiers, click_count: usize, cx: &mut Context<Self>) {
         let order = self.click_orders.0;
         self.click_orders.0 += 1;
         if self.frame_behind() {

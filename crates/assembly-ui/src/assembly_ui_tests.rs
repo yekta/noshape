@@ -4002,6 +4002,73 @@ fn a_new_tangent_fighting_a_revolute_is_red_while_created(cx: &mut TestAppContex
     });
 }
 
+/// Live asm453-hud-commit-then-drag s13: with a new mate's dialog open and nothing picked, a drag on the pinned part
+/// turns it about its Revolute (live: by 63° for 150 px), as with no dialog open.
+#[gpui::test]
+fn a_drag_with_a_new_mates_dialog_open_turns_the_pinned_part(cx: &mut TestAppContext) {
+    let plain = drag_the_pin(cx, false);
+    let in_dialog = drag_the_pin(cx, true);
+    assert!(plain.0 < 0.99 && plain.1 < 0.99, "with no dialog the pin turns: {plain:?}");
+    assert!(in_dialog.0 < 0.99 && in_dialog.1 < 0.99, "with the dialog open too (held, released): {in_dialog:?}");
+}
+
+/// The pin block's pin dragged 150 px right from its side: the rotation's w while held and after the release.
+fn drag_the_pin(cx: &mut TestAppContext, dialog: bool) -> (f64, f64) {
+    use crate::viewport::ViewportEvent;
+    use gpui_kit::Modifiers;
+    let path = pin_block_document(cx, if dialog { "drag-in-mate-dialog" } else { "drag-no-dialog" });
+    let (window, view) = open_assembly(cx, &path);
+    draw(cx, window);
+    if dialog {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(MateType::Revolute, w, cx))).unwrap();
+        cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+        cx.run_until_parked();
+        draw(cx, window);
+    }
+    let w_of = |cx: &mut TestAppContext| cx.update(|cx| { let v = view.read(cx); v.result.solved.placement(instance(v, "Part 2 <1>", cx)).unwrap().rotation[3].abs() });
+    let to = cx
+        .update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let p = v.result.solved.placement(instance(v, "Part 2 <1>", cx)).unwrap();
+                let t = glam::DVec3::from(p.translation) * 1000.0;
+                let at = v.viewport.read(cx).project((glam::DVec3::new(63.54, -3.54, 28.0) + t) * 0.001).unwrap();
+                let vp = v.viewport.clone();
+                vp.update(cx, |vp, _| vp.place_pointer(at));
+                v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+                v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+                v.update_capture(cx);
+                assert!(vp.read(cx).tool_captures_left, "a press on the pin is the view's (dialog open: {dialog})");
+                std::thread::sleep(std::time::Duration::from_millis(60));
+                let to = at + glam::DVec2::new(150.0, 0.0);
+                v.on_viewport_event(&vp, &ViewportEvent::ToolDrag { position: to }, w, cx);
+                to
+            })
+        })
+        .unwrap();
+    cx.executor().advance_clock(std::time::Duration::from_millis(600));
+    cx.run_until_parked();
+    let held = w_of(cx);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: to, modifiers: Modifiers::default() }, w, cx);
+        })
+    })
+    .unwrap();
+    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.run_until_parked();
+    let released = w_of(cx);
+    if dialog {
+        assert!(cx.update(|cx| view.read(cx).mate.is_some()), "the dialog stays open");
+        // Esc: the dialog closes and the pin is back where it was (live s19).
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_mate(w, cx))).unwrap();
+        cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+        cx.run_until_parked();
+        assert!(w_of(cx) > 0.9999, "Esc puts the pin back: {}", w_of(cx));
+    }
+    (held, released)
+}
+
 /// Live errors-1123 (Tangent planes): a new Tangent on tops already flush, the same way up, under a Revolute on them:
 /// both mates red while it is created, though the Revolute holds (ours blamed the Tangent alone).
 #[gpui::test]
