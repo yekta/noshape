@@ -1204,19 +1204,27 @@ fn offset_edges(ev: &mut EvalCtx, found: &[(usize, usize)], edges: &[Shape], tar
     let closed = |pts: &[DVec3]| pts.len() > 2 && (pts[0] - pts[pts.len() - 1]).length() < 1e-9;
     let offset_pts = |pts: &[DVec3], dist: f64| -> Vec<DVec3> {
         let m = pts.len();
-        let (prev, next) = if closed(pts) { (pts[m - 2], pts[1]) } else { (pts[0], pts[m - 1]) };
+        let wraps = closed(pts);
+        // (An open curve's ends take a second-order tangent: a one-sided one moved a round's 3 mm offset 0.1 mm along
+        // at each end, 11.19 mm for live's 10.9951 (oc125-p1-arc-flip).)
         (0..m).map(|i| {
-            let a = if i == 0 { prev } else { pts[i - 1] };
-            let b = if i + 1 == m { next } else { pts[i + 1] };
-            pts[i] + n.cross((b - a).normalize_or(DVec3::X)) * dist
+            let t = match (i, wraps) {
+                (0, false) if m > 2 => pts[1] * 4.0 - pts[0] * 3.0 - pts[2],
+                (_, false) if m > 2 && i + 1 == m => pts[i] * 3.0 - pts[i - 1] * 4.0 + pts[i - 2],
+                (0, false) => pts[1] - pts[0],
+                (_, false) if i + 1 == m => pts[i] - pts[i - 1],
+                (0, true) => pts[1] - pts[m - 2],
+                (_, true) if i + 1 == m => pts[1] - pts[m - 2],
+                _ => pts[i + 1] - pts[i - 1],
+            };
+            pts[i] + n.cross(t.normalize_or(DVec3::X)) * dist
         }).collect()
     };
-    // Side: the offset of the first edge's middle must lie on the face.
+    // Side: the offset of the first edge's middle must lie on the face (a curve's middle sample, not its chord's: both
+    // chords of a round's arc 3 mm either way lie on the top face, live oc125-p1-arc-flip).
     let on_face = |dist: f64| -> f64 {
-        let (b, _) = &bases[0];
-        let mid = (b[0] + b[b.len() - 1]) * 0.5;
-        let o = offset_pts(b, dist);
-        let q = (o[0] + o[o.len() - 1]) * 0.5 + (mid - (b[0] + b[b.len() - 1]) * 0.5);
+        let o = offset_pts(&bases[0].0, dist);
+        let q = if o.len() > 2 { o[o.len() / 2] } else { (o[0] + o[1]) * 0.5 };
         k::make_vertex(q).and_then(|v| k::distance(&face, &v)).map(|x| x.distance).unwrap_or(f64::INFINITY)
     };
     let inward = if on_face(d) <= on_face(-d) { d } else { -d };
@@ -1285,12 +1293,34 @@ fn offset_edges(ev: &mut EvalCtx, found: &[(usize, usize)], edges: &[Shape], tar
     finish_offset(ev, &face, new_edges, extend, split)
 }
 
+/// Whether curved `edge` runs against both its neighbours in plane `f`'s loop: OCCT runs a round's arc against the
+/// face it cuts back, live with it (oc125-p1-arc-flip s8: the arc alone goes down the round unflipped, as the lines).
+fn against_its_loop(f: &Shape, edge: &Shape) -> FResult<bool> {
+    if matches!(edge.edge_curve()?, k::Curve::Line { .. }) || f.face_plane()?.is_none() {
+        return Ok(false);
+    }
+    let o = f.edge_orientation_in(edge)?;
+    let (a, b) = edge.endpoints()?;
+    let mut others = Vec::new();
+    for e in f.edges() {
+        let (c, d) = e.endpoints()?;
+        if !e.is_same(edge) && [a, b].into_iter().any(|p| (p - c).length() < 1e-7 || (p - d).length() < 1e-7) {
+            others.push(f.edge_orientation_in(&e)?);
+        }
+    }
+    Ok(matches!(others.as_slice(), [x, y] if x == y && *x != o))
+}
+
 /// The face an edge's offset runs onto without targets: the one it borders reversed (Flip: forward), as live, off the
 /// face the edges bound (1813's front wall, the pin's side, cv50's fillets round a top face).
 fn offset_face(body: &Shape, ei: usize, edge: &Shape, flip: bool) -> FResult<Option<Shape>> {
-    let want = if flip { k::Orientation::Forward } else { k::Orientation::Reversed };
     let adj = body.edge_faces()?.get(ei).cloned().unwrap_or_default();
     let faces = adj.iter().map(|&fi| body.sub_shape(ShapeType::Face, fi as usize)).collect::<Result<Vec<_>, _>>()?;
+    let mut against = false;
+    for f in &faces {
+        against |= against_its_loop(f, edge)?;
+    }
+    let want = if flip != against { k::Orientation::Forward } else { k::Orientation::Reversed };
     let mut pick = None;
     for f in &faces {
         if f.edge_orientation_in(edge)? == want {

@@ -7390,6 +7390,43 @@ fn offset_curve_of_a_rounded_loop_fills_its_corner_gaps_round() {
     assert!((linear - (120.0 + 5.0 * std::f64::consts::PI)).abs() < 0.01 && (round - linear).abs() < 1e-6, "linear {linear} mm, round {round} mm");
 }
 
+/// The R 10 round's top arc alone, as live oc125-p1-arc-flip: unflipped it runs down the round (25 mm, the default, is
+/// ✓ green there: 20 mm down and 5 mm onto the bottom, an r 5 quarter at z 0 as the r 10 cylinder's top circle ends an
+/// r 5 circle (live oc125-cyl-top-25)); 3 mm flipped, the r 7 quarter on the top face (live 10.9951 mm).
+#[test]
+fn offset_curve_of_a_round_arc_runs_down_the_round_or_flipped_across_the_top() {
+    let wire = |dist: &'static str, flip: bool| {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &[(10.0, -30.0), (50.0, -30.0), (50.0, 0.0), (10.0, 0.0)], true);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr("20 mm"));
+        });
+        let e = edge_near(&s.ok(), 0, DVec3::new(mm(10.0), mm(-30.0), mm(10.0)));
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(vec![e]));
+            p.set("radius", expr("10 mm"));
+        });
+        let arc = edge_near(&s.ok(), 0, DVec3::new(mm(12.928932), mm(-27.071068), mm(20.0)));
+        s.add("offsetCurveOnFace", move |p| {
+            p.set("edges", ParamValue::Query(vec![arc]));
+            p.set("distance", expr(dist));
+            p.set("oppositeDirection", ParamValue::Bool(flip));
+        });
+        let r = s.ok();
+        let es: Vec<_> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).flat_map(|b| b.shape.edges()).collect();
+        assert_eq!(es.len(), 1, "{dist} flip {flip}");
+        let b = es[0].bounding_box(false).unwrap();
+        (es[0].length().unwrap() * 1e3, b.min.z * 1e3, b.max.z * 1e3)
+    };
+    let (down, across) = (wire("25 mm", false), wire("3 mm", true));
+    assert!((down.0 - 2.5 * std::f64::consts::PI).abs() < 0.01 && down.1.abs() < 0.01 && down.2.abs() < 0.01, "{down:?}");
+    assert!((across.0 - 10.9951).abs() < 0.01 && (across.1 - 20.0).abs() < 0.01 && (across.2 - 20.0).abs() < 0.01, "{across:?}");
+}
+
 /// A conic round (R 3.5, rho 0.35) of an L step's three edges at a mixed corner (the step's inside edge concave, the
 /// tread's and riser's top edges convex) and on round the riser's back edge, as live rounds c2-genesis-trunk-hanger's six
 /// such corners in "3.7" (live conic-fillet-corners-1201): the concave round runs out to the side, and the convex rounds
