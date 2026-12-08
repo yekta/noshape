@@ -1,0 +1,145 @@
+{
+ "name": "sp490-split-sketch-c",
+ "about": "Block 80x40x20 on Top (REST), sketch \"Cut lines\" on Front with the line x = 20 (z -10..40). Split, Face, Faces to split = the top face; Entities to split with: click the sketch line itself in the graphics at (20,0,32), above the block. The field, 'Use sketch plane direction', the bubble, \u2713, status and faces. skasm 12-08 22:15.",
+ "area": "features",
+ "source": "live batch 490 (skasm 12-08 22:15)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b490/js/build.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "built"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Split"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Entities to split with"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     0,
+     32
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b46/js/geom.js"
+  },
+  {
+   "do": "shot",
+   "name": "after-ok"
+  }
+ ]
+}
