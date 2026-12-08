@@ -7,42 +7,29 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 10:45 RESUME HERE (newest; replaces the 10:28 block).
-  LANDED (main): e572558331 ar466; bb29959d35 us201; 3e2eefe2c6 fl458 arrow press. qa verified ASM-FASTEN-SPLINE-FACE-
-  ORIENTATION (s15-18) and SKETCH-FIXED-LINE-DIMENSION-MIDPOINT s18-19; ASM-DRAG-REVOLUTE / ASM-MC-FRAME closed (0.2 deg band).
-  CHECKING 98115089 (skasm-mac, commit b28c32f91f): ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES. Tell qa when it lands.
-  QUEUED 3dbca39a3d (worktree skasm-scorer): test_compare test, instances compared by name (run.py placed_alike already
-  sorts by name, stable: the lead's scorer item is just this test). Tell qa when it lands. Mac slot free.
-  IN skasm-b454 (HEAD b28c32f91f = queued commit, DROP when rebasing), UNCOMMITTED:
-  1. OFFSET-FACE-PICK (P1): builder.rs own-face pick mesh; sketch_region_pick_at keeps imprinted regions;
-     imprinted_face()/imprinted_selection_face() for Use/Offset. Own-face tests passed earlier on vibex8.
-  2. cp465 s60 paste: viewport.rs last_inside/pointer_last_inside(); paste clips the last-inside -> pointer segment at
-     the viewport edge. Test a_paste_with_the_pointer_over_the_feature_list_lands_at_the_graphics_edge (stray brace fixed).
-  3. ui_script.rs: plane target under a dialog clicks its list row at live's at (cp465-paste-other-sketch s51); a hover
-     on the sketch point the pointer rests on stays put (ta466 s17).
-  4. sketch_mode.rs selection_readout: a plane picked edge-on (external_refs Plane) reads nothing (SKETCH-MIRROR-ABOUT-
-     POINT s13); test a_plane_picked_edge_on_reads_no_measure. Send qa the commit subject when queued.
-  5. model-core sketch.rs: a spline whose end handle sits on its end point warns "Some of the geometry intersects itself
-     or is degenerate." (sp466-handle-shorten s33); model test sketch_assoc::a_spline_ending_on_its_own_start_warns_as_live.
-  6. sketch_mode.rs fillet_grab: the fillet arrow drag keeps the press's grab (arc middle moves with the pointer;
-     fl458-arrow-drag-in R 1.69); test the_fillet_arrow_drags_the_arcs_middle_by_the_pointers_move.
-  RUNNING (bg chain, vibex8, waiting for the slot behind a bool gate): replay b0908 (/root/tmp/skasm/b0908.log, ends
-  UIPRDONE; names b0908-names.txt) -> x8-t2.sh tests (/root/tmp/skasm/t2.log, ends DONE: scene readout + fillet, psui
-  paste/own_face, model sketch_assoc) -> replay b1040 (/root/tmp/skasm/b1040.log; names b1040-names.txt: sp466, tx466 x3,
-  sl468-arc-3pt, mirror-about-point, hover-over-a, fl458 x3, cd458 x3, dd458 x2, asm453 x2). If dead, rerun the same way.
-  NEXT: read results; fix; rebase on main, one skasm commit; psui lib on the Mac (skasm-mac, NOSHAPE_RB_HOST=ymini2,
-  mac-psui-res.sh; never the full psui lib on vibex8: GPU-lock tests hang); land.
-  OPEN: dr463-balloon-second-pick s20 live "1" / ours "----" (b0908 states; "----" = body not in a BOM row, build.rs
-  callout_text). SKETCH-FILLET-DIMS (P1) sf468-label-dblclick s43: live selection 0, ours 1 (b0908 states).
-  of468-preselect-face-offset: live clears the preselected face on o, makes nothing. dr454 hole-table panel
-  auto-close: capture asked (REQUESTS 09:44). sketch-hover-over-a s54 (small circle centre picked 12 px off in iso):
-  capture asked (REQUESTS 10:34). sh455-origin-vertical s11 redo: live artefact (redo turns on at a shot step).
-  B466 left: sp466 tip derivatives (end + derivative/6), tx466 font (Roboto VF) / rightclick menu row 11 (shots in b1040),
-  el466 (capture asked 07:22), sl468-arc-3pt s38 geometry[1]. ASM-453: the Commit-and-new-mate button exists now
-  (verify in b1040); revolute drag 0.55 deg off (over the 0.2 band).
-  Hung replay note: an orphaned run.py (ppid 1, defunct noshape child) hangs forever: kill by its exact pid.
-  Scripts /root/skasm-scratch/bin: uipr3.sh replay (rb.sh bash -c "$(cat uipr3.sh)" _ <out> <scenarios dir> <names>),
-  run_in_background with timeout 7200000. touch -c changed files. Read narrow: cut TICKETS lines to 200 chars.
+- 12-08 12:00 RESUME HERE (newest; replaces the 10:45 block).
+  LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES; 00761a3ac5 scorer test (qa told 11:55).
+  COMMIT ee6c8f58bd in skasm-b454 (rebased on main, one commit; also checked out detached in skasm-mac): own-face pick
+  (FACE of the sketch; new sketch: its dialog name), Offset on that face reads as the face (ed.offset_face), plane
+  edge-on no measure, spline handle on its end degenerate, fillet arrow grab, paste edge rule, ui_script plane-row /
+  hover fixes, + tests (scene a_drag_from_the_live_chain_end_keeps_drawing_lines, psui ..._then_a_click_draws_a_line).
+  CHECKING: Mac full psui lib (/root/tmp/skasm/mac-psui-ee6c.out), vibex8 scene lib + model sketch (x8-full-ee6c.out).
+  Both green -> land.sh from skasm-b454; then send qa the subject (SKETCH-MIRROR-ABOUT-POINT, of468 rows).
+  RUNNING (vibex8, slot behind bool's gate since 11:03): b1040 replay (b1040.log) -> b1200 (of468 x6, ta466, cp465;
+  b1200.log) -> ue470 (6 B470 takes from /home/ngyekta/tmp/skasm/ue470 on vibex8, local copy /root/skasm-scratch/ue470;
+  ue470.log). If dead, rerun with uipr3.sh (run_in_background, timeout 7200000).
+  B470 (live 12-08, queued c155f265, behaviours.md "Upstream edits (batch 470)"): Sketch 2 dragged above Extrude 1:
+  "Sketch 2 did not regenerate properly: Select a sketch plane. 1 missing selection", title error, plane field NOT red;
+  Extrude 1 depth 8/25/flip: Sketch 2 follows the top face; point on Front changes nothing; hidden under-defined sketch
+  tooltip "Sketch 2 (Hidden) is not fully defined"; Hole above Sketch 2 fails. A second batch follows (Split etc.).
+  OPEN: ta466-line-dragback s25 (ours tangent arc on the click after a held drag from the chain end; scene + psui tests
+  draw a line, so it's the real viewport's event order: probe the app). cp465 s60: live pastes 34 mm short of our edge
+  rule, not on the straight path (capture asked REQUESTS 11:10). sf468-label-dblclick s43 / -fillet-then-dims s44 (live
+  adds no dimension on the bottom line, unexplained). dr463 balloon "----" (body not in a BOM row, build.rs callout_text).
+  dr454 hole-table auto-close and hover-over-a s54: captures asked. B466 left: sp466 tip derivatives, tx466 font/menu row
+  11, el466, sl468-arc-3pt s38. ASM-453: revolute drag 0.55 deg (over the 0.2 band).
+  Scripts /root/skasm-scratch/bin: uipr3.sh (rb.sh bash -c "$(cat uipr3.sh)" _ <out> <scenarios dir> <names>). Never the
+  full psui lib on vibex8 (GPU-lock hangs): Mac. touch -c changed files. Read narrow.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
