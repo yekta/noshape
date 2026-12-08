@@ -529,12 +529,23 @@ impl Session {
     /// merged on top, then `doc` is that result: like live, where every
     /// writer appends to one workspace and neither loses the other's edit.
     fn write(&mut self, changes: Changes, description: &str, undo: Undo) -> Result<MicroversionId> {
-        let (changes, moved) = self.rebase(changes)?;
-        let undoable = undo != Undo::No && !noshape_store::is_not_undoable(description) && !self.tab_bar_only(&changes)?;
-        let after = match undo {
-            _ if !undoable => self.undo.commit_not_undoable(&mut self.store, &changes, description)?,
-            Undo::EvenUnchanged => self.undo.commit_step(&mut self.store, &changes, description)?,
-            _ => self.undo.commit(&mut self.store, &changes, description)?,
+        // Merged with the head, committed only onto that head: another process committing in between makes it merge
+        // again with theirs (never writes over it).
+        let mut tries = 0;
+        let (after, moved) = loop {
+            let (merged, moved, head) = self.rebase(changes.clone())?;
+            let undoable = undo != Undo::No && !noshape_store::is_not_undoable(description) && !self.tab_bar_only(&merged)?;
+            self.store.expect_head(Some(head));
+            let r = match undo {
+                _ if !undoable => self.undo.commit_not_undoable(&mut self.store, &merged, description),
+                Undo::EvenUnchanged => self.undo.commit_step(&mut self.store, &merged, description),
+                _ => self.undo.commit(&mut self.store, &merged, description),
+            };
+            self.store.expect_head(None);
+            match r {
+                Err(noshape_store::StoreError::HeadMoved) if tries < 50 => tries += 1,
+                r => break (r?, moved || tries > 0),
+            }
         };
         if moved {
             self.reload(after)?;
@@ -547,11 +558,11 @@ impl Session {
     /// was read from; else only the names this edit changed (against what
     /// `doc` was read from), each merged three-way with the head's (tabs
     /// feature by feature, [`noshape_model::merge::merge_tab_blobs`]; on a
-    /// clash ours wins). Whether the head had moved.
-    fn rebase(&self, changes: Changes) -> Result<(Changes, bool)> {
+    /// clash ours wins). Whether the head had moved, and the head it merged with.
+    fn rebase(&self, changes: Changes) -> Result<(Changes, bool, MicroversionId)> {
         let head = self.head()?;
         if head == self.seen {
-            return Ok((changes, false));
+            return Ok((changes, false, head));
         }
         let mut out = Vec::new();
         for (name, ours) in changes {
@@ -569,7 +580,7 @@ impl Session {
             };
             out.push((name, merged));
         }
-        Ok((out, true))
+        Ok((out, true, head))
     }
 
     fn all_changes(&self) -> Result<Vec<(String, Option<Vec<u8>>)>> {

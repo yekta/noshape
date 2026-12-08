@@ -33,6 +33,9 @@ pub enum StoreError {
     Corrupt(String),
     #[error("the branch was changed outside the undo stack; undo history was cleared")]
     UndoStale,
+    /// [`crate::Document::expect_head`]'s head moved: another writer committed first (merge with it, then commit again).
+    #[error("another writer changed the document first")]
+    HeadMoved,
     #[error("the document's file is closed between calls (resume it first)")]
     Suspended,
     /// Another computer has the document open on a network drive (its writer holds the file's lock).

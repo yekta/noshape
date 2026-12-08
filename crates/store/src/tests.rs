@@ -1158,6 +1158,26 @@ fn a_log_that_belongs_to_the_document_is_kept() {
     assert!(!side(&path, "-wal.stale").exists());
 }
 
+/// Two processes on one document (lead 12-08: a session ended mid-batch beside others lost edits): a commit held to
+/// the head it merged with refuses once another handle committed first, so it never writes over that commit.
+#[test]
+fn a_commit_held_to_a_head_refuses_after_another_writer_committed() {
+    let dir = TempDir::new();
+    let path = dir.file("doc.noshape");
+    let mut a = Document::create(&path, &[("tab/a", b"one".as_slice())]).unwrap();
+    let main = a.default_branch().unwrap();
+    let seen = a.head(main).unwrap();
+    let mut b = Document::open(&path).unwrap();
+    b.commit(main, &[("tab/b", Some(b"theirs".as_slice()))], "other process").unwrap();
+    a.expect_head(Some(seen));
+    assert!(matches!(a.commit(main, &[("tab/a", Some(b"two".as_slice()))], "edit"), Err(StoreError::HeadMoved)));
+    a.expect_head(Some(a.head(main).unwrap()));
+    a.commit(main, &[("tab/a", Some(b"two".as_slice()))], "edit").unwrap();
+    a.expect_head(None);
+    let all = Document::open(&path).unwrap().read_all(b.head(main).unwrap()).unwrap();
+    assert_eq!((all["tab/a"].as_slice(), all["tab/b"].as_slice()), (b"two".as_slice(), b"theirs".as_slice()));
+}
+
 #[test]
 fn creating_over_leftover_side_files_moves_them_aside() {
     let dir = TempDir::new();

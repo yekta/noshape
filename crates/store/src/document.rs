@@ -274,6 +274,8 @@ pub struct Document {
     resume_checkpoints: bool,
     /// The drive the file is on: a network drive's is opened without the write-ahead log ([`Volume`]).
     volume: Volume,
+    /// [`Document::expect_head`]'s head.
+    expected_head: std::cell::Cell<Option<MicroversionId>>,
 }
 
 /// Keeps a writable document's file complete on its own: once its write-ahead log has stopped changing for
@@ -642,6 +644,7 @@ impl Document {
             _idle_checkpoint: if volume.is_network() { None } else { IdleCheckpoint::start(path) },
             resume_checkpoints: false,
             volume,
+            expected_head: Default::default(),
         })
     }
 
@@ -687,7 +690,7 @@ impl Document {
         // never writes it back).
         if read_only && volume.is_network() {
             if let Some(shared) = network_writer(path) {
-                return Ok(Document { db: Some(shared), path: path.to_path_buf(), read_only: true, author: local_user_name(), manifest_cache: RefCell::default(), durable: Default::default(), _idle_checkpoint: None, resume_checkpoints: false, volume });
+                return Ok(Document { db: Some(shared), path: path.to_path_buf(), read_only: true, author: local_user_name(), manifest_cache: RefCell::default(), durable: Default::default(), _idle_checkpoint: None, resume_checkpoints: false, volume, expected_head: Default::default() })
             }
             return Self::open_ignoring_log(path).map_err(|e| on_volume(e, &volume));
         }
@@ -717,6 +720,7 @@ impl Document {
             _idle_checkpoint: if read_only || volume.is_network() { None } else { IdleCheckpoint::start(path) },
             resume_checkpoints: false,
             volume,
+            expected_head: Default::default(),
         })
     }
 
@@ -740,15 +744,21 @@ impl Document {
     }
 
     /// Side files left by an earlier file of the same name: the document
-    /// reads fine without its write-ahead log but not with it. Checked over
+    /// reads fine without its write-ahead log but reads as corrupt with it. Checked over
     /// read-only connections, which never checkpoint the foreign log into the
-    /// file.
+    /// file. Any other failure (busy, locked, can't open) may be another process's live log, whose commits the file
+    /// alone lacks: those side files are never moved.
     fn stale_side_files(path: &Path) -> bool {
         if !side_files(path)[0].exists() {
             return false;
         }
-        let readable = |doc: Result<Document>| doc.and_then(|d| d.probe()).is_ok();
-        !readable(Self::open_impl(path, true)) && readable(Self::open_ignoring_log(path))
+        let corrupt = match Self::open_impl(path, true).and_then(|d| d.probe()) {
+            Ok(()) => false,
+            Err(StoreError::NotADocument | StoreError::Corrupt(_) | StoreError::MissingBlob(_) | StoreError::UnknownBranch(_) | StoreError::UnknownMicroversion(_)) => true,
+            Err(StoreError::Sqlite(rusqlite::Error::SqliteFailure(f, _))) => matches!(f.code, rusqlite::ErrorCode::DatabaseCorrupt | rusqlite::ErrorCode::NotADatabase),
+            Err(_) => false,
+        };
+        corrupt && Self::open_ignoring_log(path).and_then(|d| d.probe()).is_ok()
     }
 
     /// The file alone, read-only, with any write-ahead log ignored
@@ -766,7 +776,7 @@ impl Document {
         let mut conn = Connection::open_with_flags(uri, flags)?;
         schema::configure(&conn, false, &Volume::Local)?;
         schema::check_and_migrate(&mut conn, false)?;
-        Ok(Document { db: Some(db(conn)), path: path.to_path_buf(), read_only: true, author: local_user_name(), manifest_cache: RefCell::default(), durable: Default::default(), _idle_checkpoint: None, volume: Volume::Local, resume_checkpoints: false })
+        Ok(Document { db: Some(db(conn)), path: path.to_path_buf(), read_only: true, author: local_user_name(), manifest_cache: RefCell::default(), durable: Default::default(), _idle_checkpoint: None, volume: Volume::Local, resume_checkpoints: false, expected_head: Default::default() })
     }
 
     /// The document's default branch and everything at its head can be read.
@@ -1082,6 +1092,12 @@ impl Document {
     // Committing
     // -----------------------------------------------------------------------
 
+    /// Commits refuse with [`StoreError::HeadMoved`] while the branch's head isn't `head` (checked inside their
+    /// write transaction, so a writer in another process can't slip in between a merge and its commit); `None` lifts it.
+    pub fn expect_head(&self, head: Option<MicroversionId>) {
+        self.expected_head.set(head);
+    }
+
     /// Applies `changes` (name -> new content, `None` deletes the name) on
     /// top of the branch head and records a new microversion with the given
     /// description (e.g. "Edit Extrude 1"). Only blobs whose content is new
@@ -1100,6 +1116,9 @@ impl Document {
         let conn = db.lock();
         let tx = rusqlite::Transaction::new_unchecked(&conn, TransactionBehavior::Immediate)?;
         let head = live_head(&tx, branch)?;
+        if self.expected_head.get().is_some_and(|h| h != head) {
+            return Err(StoreError::HeadMoved);
+        }
         let base = load_manifest_cached(&tx, &self.manifest_cache, head)?;
         let mut m = (*base).clone();
         for (name, data) in changes {
