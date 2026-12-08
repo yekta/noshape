@@ -32,26 +32,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 12:05, Yekta thread): worktree psui; batch 4 QUEUED 36fc10f9 (bc2e9727e1), batch 5 uncommitted
+## RESUME HERE (12-08 13:2x, Yekta thread): worktree psui; batch 4 LANDED 04f1aae38e, batch 5 QUEUED 27159ed0, batch 6 uncommitted
 
-- Batch 4 (bc2e9727e1, queued 36fc10f9): tm460 s32, FILLET-FOCUS, ap467 undo, vt469 related/type-select, vd469
-  rename-noupdate focus, ma459 fillet shaft grab (viewport.rs `manipulator_shaft`: from 4 px behind the edge point;
-  tests sync_manipulator before hit-testing). If it fails: fix forward in worktree psui, land.sh again.
-- Batch 5 (uncommitted in psui, on batch 4): cf469-configure-from-dialog s31: `shown_configuration` (config_panel.rs)
-  = the stored configuration with the open dialog's committed values in the active row (store_edit on a copy); the
-  Configuration panel and ui_script's variables.configuration read it. Test
-  enter_in_a_configured_field_writes_the_table_before_ok (green). Also in the tree: the der46 test
-  a_derived_source_picked_in_the_panel_previews_before_the_check (sketch_ui_tests.rs, with a debug `dbg` print;
-  run t15 -> ~/psui-scratch-t15.log). Fix der46 (importing.rs: empty partStudio at preview), drop the dbg, then
-  run the part-studio-ui lib and land batch 5.
-- Replay r121 (vibex8, release of batch 4+5 tree): v469@main + b459x@main -> ~/psui-scratch-r121.log
-  (r120-v469/, r120-b459x/ score.log). Run as: rb.sh bash /home/ngyekta/tmp/psui/r120.sh <list>@main (absolute
-  path: rb.sh quotes args, ~ and $HOME break).
-- Ranking (b459x 04:49, before batches 3/4: 39/53): psui's left = tm460-regen-spinner s32 only (live's focus drifts
-  to an osc-svg-icon 300 ms after Tab; likely a capture artefact). Not psui: ut460-face/part/vertex/b-direction and
-  ms463 x2 (core, 1a7597f866 + qa rerun), cd458/cd463 (skasm), dr463 (drawing), asm371 (asm).
-- cf469-table-edit s54: waits for live's cf469-gutter-probe (unit live-b470-gp; live messages the result).
-- vibex8 target trimmed to 18 GB (debug/incremental removed 12:0x); keep <= 20 GB.
+- Batch 5 (27159ed082, queued 27159ed0): cf469 table on Enter (`shown_configuration`, config_panel.rs), der46
+  (`set_picked_text` in feature_dialog.rs: a panel-picked reference sets the stale input's baseline), the row name
+  cell's mark `config_cell:<row>:` (cf469-table-edit s54; live probe: frozen name column, click selects the cell and
+  commits the Depth input). If it fails: fix forward in psui.
+- Batch 6 (uncommitted in psui): tm460 s32 (sketch toolbar's Extrude/Revolve carry `tool:Extrude`/`tool:Revolve`
+  marks; without them the runner fell back to tool search, which opened Extrude); ap467 "3 selections" + row order
+  (appearance.rs: a Faces target's Feature entries count as their faces); runner fallback field:X -> dropdown:X
+  (crates/app/src/ui_script.rs; ap467-feature-then-fillet s23); Variable row tooltip "<name> <description>
+  [Variable]" (mod.rs row tip; vd469-description). Full lib + app check t19 on vibex8 -> ~/psui-scratch-t19.log
+  (grep -nE "test result|panicked|FAILED|^error|^warning"). Green: commit "psui: v469 replay gaps 2: ..." and land.sh.
+- Open (v469 r121, 13/30): VARIABLE_NOT_FOUND field tooltip (vt469-delete-used s27, vd469-delete-used-feature s25):
+  feature_dialog.rs ~4908 has it, yet no tooltip in the replay; suspect the dialog's variables still hold the
+  deleted one (then tip = blamed text, maybe empty): write a test. vd469-rename-used-noupdate s19 focus.text
+  (live null / ours "wd"); vt469-open-close-sort s10 (value 5 mm vs 0 mm), vt469-rename-used s16 focus.text "wd"/"d",
+  vt469-type-select s14 focus other/none, vt469-value-commit-keys s19 (35/30 mm), vt469-value-expression s16
+  ("#wall_thickness * 10" vs "all_thickness * 10": first typed char lost?). Read each in
+  vibex8 ~/tmp/psui/r120-v469/<name>.json vs tests/ui-parity/live (python, narrow).
+- r121 b459x part still running (log ~/psui-scratch-r121.log; results vibex8 ~/tmp/psui/r120-b459x/score.log).
+  Replay runs: rb.sh bash /home/ngyekta/tmp/psui/r120.sh <list>@main (absolute path). Rerun v469 after batch 6.
+- Ranking sent context: psui's B459/B463 residue = tm460 only; ut460/ms463 core, cd458/cd463 skasm, dr463 drawing,
+  asm371 asm.
+- vibex8 target ~18-20 GB; trim debug/incremental if over 20.
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
 
