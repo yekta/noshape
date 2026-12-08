@@ -2,13 +2,29 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 02:35 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 02:40 UTC.
 
-## RESUME HERE (12-08 02:35 UTC)
+## RESUME HERE (12-08 02:40 UTC)
+- SWEEP (lead 12-08 02:35, NOW): Boolean correctness sweep shaped like the user's work (the extrude-on-face P0 that
+  the 140-model survey missed). Generator: worktree bool-sweep (branch bool-sweep), crates/ops/tests/bool_sweep.rs
+  (T2 ignored test `sweep`; NOSHAPE_SWEEP_SEEDS=a..b, NOSHAPE_SWEEP_OUT=file; splitmix64 seeds; base block, then 3-8
+  steps: sketch on a planar face / offset cPlane, extrude ADD/REMOVE/INTERSECT/NEW, blind/UP_TO_NEXT/THROUGH_ALL/
+  UP_TO_SURFACE, merge scope 40 %, part pattern/mirror/Move, booleanBodies, fillet/chamfer; inch and arithmetic
+  lengths; entities sorted by geometry so both Booleans pick alike); all.rs merged (merge-tests.py); compare script
+  tools/bool/sweep-compare.py ours.jsonl occt.jsonl (first differing step per seed: status/part count/volume, else
+  end validity; classes with seeds). Runner: /root/bool-scratch/sweep-run.sh a b par (vibex9 agents/bool-keep; via
+  NOSHAPE_RB_HOST=vibex9 rb-main.sh from bool-sweep) -> vibex9 ~/tmp/bool/sweep/{ours,occt}.jsonl. FIRST RUN (seeds
+  0..20) building/running on vibex9 at 02:37 (untested code: fix compile errors, check the steps do what they say).
+  Then: a few thousand seeds; report mismatch classes + counts to the lead FIRST, then fix ours with a test each.
+  Keep off vibex8 while qa's timing holds it (~/.slot-quiet there). Not yet committed.
 - IN FLIGHT (12-08 02:33): bc28aca0a2 (worktree bool-gns, branch bool-chk; was 19d1887fb4): occt_ahead skips
   free-form pairs on one surface (nurbs_pair never sections them; same_surface computed with apart on all threads,
   cached in Ctx::same). Impeller replay A/B (vibex8, 3 alternating rounds): sections_ahead 2.83 -> 2.75 s, own Boolean
-  9.91 -> 9.60 s. Gate: unit bool-gate-same2 -> /root/bool-scratch/gate-same2.out; then land.sh from bool-gns, report.
+  9.91 -> 9.60 s. First gate refused (vibex8 qa hold from 02:31); a background loop starts unit bool-gate-same3
+  (GATE_REF=bc28aca0a2, out /root/bool-scratch/gate-same3.out) when ~/.slot-quiet on vibex8 is gone. On 0
+  differences: land.sh from bool-gns, report; then drop vibex8 ~/agents/bool-gns-gate (lead: disk 83 %). If the loop
+  died with the session: start it by hand (systemd-run ... -E GATE_REF=bc28aca0a2 -E GATE_OUT=same3 gate-chk.sh).
+  Lead 12-08: no more ahead shaving after it.
 - LANDED 12-08: 5fe347281c (check skips kept input faces; survey own Boolean 23.5 -> 22.8 s, check 2.8 -> 1.9 s, no
   feature under 2x live) and b8c5abe7fc (P0 extrude Remove + merge scope; e2e feature_add_on_a_face_with_its_merge_scope).
   5fe347281c's first gate had tested a stale branch (gate.sh resolves its arg as a ref: ALWAYS GATE_REF=<sha> with
