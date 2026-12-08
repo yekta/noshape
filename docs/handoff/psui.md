@@ -32,37 +32,36 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 21:20, Yekta thread): QUEUED 612d1529 + 25a01d59 + 5ad4063a; 5 replays on vibex9
+## RESUME HERE (12-08 21:45, Yekta thread): QUEUED 612d1529 + 25a01d59 + 5ad4063a; replays p3/p4 on vibex9
 
-- Landed: eadc2860 (bf213e70e2, ASM-MEASURE-436 except msa436-instance-row), 67bfcc64 (cd1e970062).
 - Queued (fix forward from the SAME worktree if one fails):
-  - 612d1529 (worktree psui-upd, lead P1, lands alone): noshape-update `fetch` resolves GitHub's latest tag from
-    github.com/<repo>/releases/latest's 302 (HEAD, max_redirects 0) before the API; cached tag = no API call; new
-    tag + API limited = `Release::from_tag` (assets at releases/download/<tag>/<name>, size 0, no notes); no
-    redirect = API + backoff. Test `the_latest_tag_comes_from_the_release_pages_redirect_not_the_limited_api`.
+  - 612d1529 (worktree psui-upd, lead P1, lands alone): update check reads the newest tag from github.com's
+    releases/latest 302 before the API (test the_latest_tag_comes_from_the_release_pages_redirect_not_the_limited_api).
     Remove worktree psui-upd once landed.
   - 25a01d59 (worktree psui, branch psui-tips): # list shows an angle variable "30 deg" (vs418-angle s22).
-  - 5ad4063a (worktree psui-var): Variable table cells (see TICKETS VARIABLE-TABLE-CELLS); tick
-    DEPTH-0625-VARIABLE-DIALOG-OK after it lands (v469: vd469 all match).
-- UNCOMMITTED in worktree psui (on top of 25a01d59), untested: assembly_flyout.rs `with_mate_flyout`
-  `.tooltip_after_press()` (asm418-two-rows-menu s9: a clicked instance row shows its tooltip again by the still
-  pointer) and assembly_view.rs group rows also named `instance:<name>` (asm418-group-row-menu s14). Write a GPUI test
-  (pattern: history_feel_tests.rs:110 shown_tooltip + advance_clock; rows' selector "inst-row <name>"), check with
-  the p4 replay, then land.
-- Replays on vibex9 (d120.sh, debug build; results ~/tmp/psui/d120-<list>/score.log, local logs
-  /root/psui-scratch/d120-<list>.log; lists ~/agents/psui-keep/list-<list>.txt), all waiting behind qa's slot at 21:20:
-  dragf (34: DRAG-FOCUS-224-232 + DEPTH-0404-FILLET-FOCUS), b459x (57: B459 ranking), p2 (27: CONFIG-TIPS,
-  DEPTH-0157-HOLE/-PSUI, DEPTH-2021-PSUI, FOCUS-393-419, VARIABLES-418), p3 (27: ARROW-DRAG-401-404, MENUS-399-416,
-  UNITS-414-DOC-MENU), p4 (14: ASM-INSERT-AND-ROWS-418, VIEW-PREFS-434). Fix what differs, tick what matches.
-- Likely already fixed after qa's runs (verify in p2): CONFIG-TIPS s27 (c753e76cc7) and s54 config_cell "Medium:"
-  (e1add69f27); DEPTH-2021 sec456 base click (8f61f32e3b).
-- Findings: asm418 insert placement: live puts the parts' bbox centre on the view ray in the plane through the
-  origin facing the view (= ours `cursor_world_point` + `place_anchor`); ours' x 60/10 must come from elsewhere (see
-  p4). vs418-number-given-length: live lists every unit in a Number cell; asked live2 (REQUESTS 12-08 20:16).
-  vs418-length-given-number ("(#count * 10) mm") and -value-mixed-expression ("65.4 mm") open: need p2 output.
-- ue470 n P1 DONE (no gap; reported). Debug WIP from mc232 dropped (patch in /root/psui-scratch/mc232-test.patch).
-- d120.sh = r120.sh with a DEBUG build (release LTO OOMs on a loaded vibex9); `~/bin/slot --list` WAITS for a slot
-  (don't use it to look). Live record steps: `steps[i]["do"]["do"]`, `steps[i]["state"]`; score "step N" = steps[N-1].
+  - 5ad4063a (worktree psui-var): Variable table cells; tick DEPTH-0625-VARIABLE-DIALOG-OK after it lands.
+- IN WORKTREE psui, on top of 25a01d59, to commit + land once the Mac run (/root/psui-scratch/mac-t3.log) is green:
+  - mod.rs on_viewport_event: an empty box restores the focus it found (cp227 x6, lp226-type-then-drag, mc232-drag-x/-z);
+    test fields_feel_tests an_empty_box_leaves_a_number_field_focused.
+  - mod.rs start_feature: a new sketch with no plane is dropped quietly when another feature starts (tm460-dialog-open
+    s37); test a_feature_started_from_a_planeless_new_sketch_drops_it.
+  - mod.rs start_feature: a closed sketch's selected curves open Extrude on Surface (sh419-construction-region s27);
+    test extrude_with_a_closed_sketchs_curve_selected_opens_as_a_surface.
+  - docs/TICKETS.md: DEPTH-0404 + DEPTH-0157 ticked; notes on DRAG-FOCUS, FOCUS-393-419; new TM460-PLANELESS-SKETCH.
+  - NOT in that commit: assembly_flyout.rs `.tooltip_after_press()` + assembly_view.rs group rows `instance:<name>`
+    (asm418): need a GPUI test (history_feel_tests.rs:110 pattern) and the p4 replay; commit separately.
+- Replay results (d120, tree 25a01d59; our records /root/psui-scratch/{dragf,b459x,p2}):
+  - dragf 17/34 (see TICKETS DRAG-FOCUS note). b459x: 34/57 ran (the task hit 2 h), 29/34 match; differ: asm371-chip-x-repick,
+    cd458-fillet-arc-end-drag, cd463 x2, dr463-balloon-second-pick. 23 takes never ran (ms463, sp463, tm460, ut460...).
+  - p2 10/27: hole452 x5 differ at s1 (live's remembered hole settings), vs418 x4 (angle fixed by 25a01d59; the others
+    open), dg393 x3 = NEXT (a press on a feature dialog's header/empty body: live focus none, ours the active query
+    field via capture_any_mouse_down keyboard_left=false in feature_dialog.rs ~5326; and an input keeps focus there),
+    ed465-dblclick-graphics s12, tm446-tab-menu-empty-then-view s8, vf465 x2.
+  - p3, p4 still waiting on vibex9 (tasks buq3g3xn3, b83ax8ss7; logs /root/psui-scratch/d120-p3.log, -p4.log).
+- Left open: ad401-3px-fast16 (live's 3 px takes disagree), dr359-drag-face (live REQUESTS 12-08 21:37: Draft's angle
+  arc), lf360-tab-switch (live's Thin-tab focus varies), tf399-x-drag-4.
+- d120.sh = debug-build replays; `~/bin/slot --list` WAITS for a slot. Records: `steps[i]["do"]`, `steps[i]["state"]`;
+  score "step N" = steps[N-1].
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
 
