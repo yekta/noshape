@@ -32,25 +32,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 17:1x, Yekta thread): worktree psui; QUEUED b2b1aa33 (batch 7 + a0864fd993 fillet re-pick)
+## RESUME HERE (12-08 17:41, Yekta thread): worktree psui; QUEUED 67bfcc64; b2b1aa33 LANDED (7fe0ff1cfc, 3148bb6df1)
 
-- b2b1aa33 = batch 7 0cac4dc7a1 + a0864fd993 (mod.rs `before_edge_under` no longer skips held refs). If it fails: fix
-  forward. Local, unqueued: a05b35d6ab test-only (B472 feel-box-drag-over-front-plane: ours already matches) and an
-  uncommitted rewrite of feel `a_fillet_edge_clicked_again_under_its_preview_leaves_the_field` (GPU clicks on the
-  block-fillet start, edge (20,30,10) mm) running on the Mac (output: rerun `NOSHAPE_RB_HOST=ymini2 rb.sh cargo test
-  -p noshape-part-studio-ui --lib -- a_fillet_edge_clicked_again --nocapture`).
-- Replay r120-cf469 (16:47, with a0864fd993): cf469-configure-from-dialog + cf469-table-edit MATCH; fe459/fe460 match
-  except fe459-click-again s10 STILL "ok" (2nd click at the old edge's pixel doesn't remove it in the real app; the
-  pick-None test passed, so the real click's GPU target goes elsewhere). If the GPU test fails: find what
-  `on_viewport_event` Click's target is there (mod.rs ~3225 chain: own/hidden -> before_*_under) and fix.
-- r120.sh + lists now in ~/agents/psui-keep on vibex8 and vibex9 (vibex8 ~/tmp/psui was pruned 15:5x; local copy
-  /root/psui-scratch/keep). Run: rb.sh bash /home/ngyekta/agents/psui-keep/r120.sh <list>@main; output still
-  ~/tmp/psui/r120-<list>/score.log. Lists: cf469, v469 (31), b459x (57), p1 (24: msa436-* + DRAG-FOCUS samples).
-- Running: r120 p1@main on vibex9 (built 16:26, waiting behind qa's slot) -> vibex9 ~/tmp/psui/r120-p1/score.log.
-  Its results decide the next TICKETS rows: P1 ASM-MEASURE-436 (msa436-*), P1 DRAG-FOCUS-224-232. DEPTH-0625-VARIABLE-*
-  rows (P1) are batches 5-7: verify with the v469 replay, then tick them. UIS-ASM-CONFIG-ROW-MARK already fixed.
-- Next after b2b1aa33 lands: rb.sh bash /home/ngyekta/agents/psui-keep/r120.sh v469@main b459x@main (vibex8,
-  background timeout 7200000). core 1c888ffc + skasm 51eae221 touch crates/app/src/ui_script.rs (not in my stack).
+- 67bfcc64 = a05b35d6ab (B472 box drag over Front plane: test only, ours matched) + f5086a8c6f (fe459-click-again s10:
+  the 2nd click hit the Fillet arrow's SHAFT; a plain click there now goes through to the model via
+  `Viewport::manipulator_shaft_at` / `click_through`, a drag still grabs: ma459) + a196f0fcf6 (qa B472
+  mistake-fillet-too-big s18: Tab parks focus on Radius's ± button "tol:radius"; live counts it as focused, no hover
+  tooltip: 10/10 live field hovers). If it fails: fix forward from worktree psui.
+- Running: r120 v469@main b459x@main on vibex8 (started 17:3x, main WITHOUT 67bfcc64: fe459 s10 still differs there)
+  -> vibex8 ~/tmp/psui/r120-{v469,b459x}/score.log; local log /root/psui-scratch/r120-v469.log. If v469 matches
+  batches 5-7, tick the DEPTH-0625-VARIABLE-* TICKETS rows (P1).
+- Running: r120 p1@main on vibex9 (waiting behind qa's slot) -> vibex9 ~/tmp/psui/r120-p1/score.log. Then the P1
+  rows one at a time: ASM-MEASURE-436 (msa436-*), DRAG-FOCUS-224-232.
+- r120.sh + lists in ~/agents/psui-keep on vibex8 and vibex9 (local copy /root/psui-scratch/keep). Run:
+  rb.sh bash /home/ngyekta/agents/psui-keep/r120.sh <list>@main. Lists: cf469, v469 (31), b459x (57), p1 (24).
+- Live record steps: `steps[i]["do"]["do"]`, `steps[i]["state"]`; score-log "step N" = live index N-1.
 - vibex8 target ~18-20 GB; trim debug/incremental if over 20.
 
 ## B459 3D feel (live 4b6d38ac, lead 17:4x): queue, ranked by how far ours is off (check each first)
