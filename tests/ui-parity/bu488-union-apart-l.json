@@ -1,0 +1,121 @@
+{
+ "name": "bu488-union-apart-l",
+ "about": "(L) squares 10 mm on Top at x 0, 30, 60 (Extrude 1) plus x 10 (Extrude 2, touching the first), New 3 mm; Boolean Union (Keep tools unticked) of all 4; the bubble before \u2713, the status after \u2713 (row + REST), the row tooltip, the Parts list. bool 12-08 22:21 (P0).",
+ "area": "features",
+ "source": "live batch 488 (bool 12-08 22:21, P0)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b486/js/build.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "built"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b46/js/geom.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b486/js/pick.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
+  },
+  {
+   "do": "shot",
+   "name": "tools"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b46/js/geom.js"
+  },
+  {
+   "do": "shot",
+   "name": "after-ok"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Boolean 1"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/tip.js"
+  },
+  {
+   "do": "shot",
+   "name": "row-tip"
+  }
+ ]
+}

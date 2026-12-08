@@ -1,0 +1,103 @@
+{
+ "name": "dr487-angle-head",
+ "about": "As dr483-angle-map (block, Draft: Neutral plane top face, Entities the front face), then the head of the arm seen in dr483's map (x 1115-1145, y 575-591): a hover grid (preselection + cursor) and a press-drag from (1135,585) 40 px left, held and released: the Draft angle. psui 12-08 21:37.",
+ "area": "features",
+ "source": "live batch 487 (psui 12-08 21:37)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b481/js/s0.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Draft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Entities to draft"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "filled"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b481/js/mmap.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b481/js/hdrag.js"
+  },
+  {
+   "do": "shot",
+   "name": "head-dragged"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
