@@ -14,6 +14,24 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   mt-probe-s18fillet.diff). The arc's two faces come in the other order on ours (cap, cylinder vs cylinder, cap). Live's
   capture picks the order-independent corner, so per DECISIONS 12-08 a corner rule changes: the corner must not depend
   on the input's edge order or on the order of an edge's two faces.
+## lead 12-08 22:0x: user P0 batch 2, agent API of v0.4.91 (MCP surface); owner skasm
+- [x] P0 **MCP-TOOLS-DESCRIBED-NOT-LISTED (skasm)** (fixed, queued): the instructions described sketch_fillet,
+  sketch_text and part_set_appearance as tools, reachable only through ops_call. They are in the default tool list; the
+  instructions say every other tool they name runs through `ops_call` {"tool": "sketch_trim", "args": {...}}. cli
+  tools_the_instructions_name_are_listed_or_say_how_to_call_them.
+- [x] P0 **SKETCH-REPLY-WHAT-CHANGED (skasm)** (fixed, queued): after a text every sketch edit's reply repeated all its
+  regions with their boundaries (~50 KB a dimension). Edit replies list the regions made or changed, `regions_removed`
+  and `regions_unchanged` the rest; sketch_get lists all. e2e sketch_replies_say_what_changed_and_dimensions_go_in_one_edit.
+- [x] P0 **SKETCH-DIMENSION-LIST (skasm)** (fixed, queued): sketch_dimension took one dimension a call; `dimensions`
+  [{entities, value, kind, mode, label}] adds many in one edit (one undo step; one failing adds none). Same e2e.
+- [x] P0 **SKETCH-FILLET-ARC-RADIUS-ERROR (skasm)** (fixed, queued): a radius on a sketch fillet's arc was refused with
+  only live's "A dimension cannot be created between these items." (live sf468-second-radius-3 refuses it too); the
+  error adds the radius dimension the arc has and to change it with sketch_set_dimension. Same e2e.
+- [x] P0 **API-FIELD-NAMES (skasm)** (fixed, queued): docs said clicks / type / path where the fields are `points` /
+  `constraint` / `file` (and the reverse). The instructions name each field as the schema has it, and an unknown
+  argument given in another tool's word (clicks, type, kind, path, file, files, ids, expression…) names the field this
+  tool has. Same e2e.
+
 ## lead 12-08 20:5x: user P0s, agent API of v0.4.91, and main's macOS SIGTRAP; owner skasm
 - [ ] P0 **DRAWING-HLR-SIGTRAP (skasm)** (open): main's macOS CI (run 48130049960) died with SIGTRAP in drawing-ui
   --lib. Reproduced on ymini2: 2 in 291 loops of drawing_ui_tests::a_box_* / a_bom_border / a_cached_sheet (3 threads),

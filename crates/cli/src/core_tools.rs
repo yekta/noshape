@@ -58,11 +58,13 @@ pub const CORE: &[Core] = &[
     c("sketch_constrain", "Add a constraint between sketch entity ids (or `origin`): coincident, horizontal, vertical, tangent, equal, parallel, perpendicular, concentric, midpoint, fix...", &[("sketch", ""), ("constraint", ""), ("entities", ""), ("tab", "")]),
     c(
         "sketch_dimension",
-        "Add a driving dimension to one or two entities (sketch entities, `origin`, model edges / vertices); returns its `dim:` id. Kinds: auto (default), distance, horizontal_distance, vertical_distance, length, radius, diameter, angle...",
-        &[("sketch", ""), ("entities", ""), ("value", "Value or expression (\"20 mm\", \"#w\")."), ("kind", ""), ("label", "Text position (sketch coordinates); also picks horizontal / vertical for auto."), ("tab", "")],
+        "Add a driving dimension to one or two entities (sketch entities, `origin`, model edges / vertices); returns its `dim:` id. Kinds: auto (default), distance, horizontal_distance, vertical_distance, length, radius, diameter, angle... Many in one edit: `dimensions`.",
+        &[("sketch", ""), ("entities", ""), ("value", "Value or expression (\"20 mm\", \"#w\")."), ("kind", ""), ("label", "Text position (sketch coordinates); also picks horizontal / vertical for auto."), ("dimensions", "Many dimensions: [{entities, value?, kind?, mode?, label?}]."), ("tab", "")],
     ),
     c("sketch_set_dimension", "Change a sketch dimension's value or expression; the model regenerates (`failed` lists features it broke).", &[("sketch", ""), ("dimension", ""), ("value", ""), ("tab", "")]),
     c("sketch_get", "A sketch's entities, constraints and dimensions (`dim:` ids, expressions), solve state, regions and frame.", &[("sketch", ""), ("tab", "")]),
+    c("sketch_fillet", "Fillet sketch corners (`entities`: corner points or curve pairs) with `radius`: the first gets a radius dimension, the others Equal to it.", &[("sketch", ""), ("entities", ""), ("radius", ""), ("tab", "")]),
+    c("sketch_text", "Add sketch text at `corner` (lower left) with `height`; `edit` (a text entity id) changes one.", &[("sketch", ""), ("text", ""), ("corner", ""), ("height", ""), ("edit", ""), ("tab", "")]),
     c("variable_create", "Create a #variable usable in any expression (\"#width / 2\").", &[("name", ""), ("value", ""), ("kind", ""), ("tab", "")]),
     // Queries and output.
     c("query_parts", "The parts: id, name, volume, surface area, bounding box, face / edge counts.", &[("tab", ""), ("configuration", "")]),
@@ -75,6 +77,7 @@ pub const CORE: &[Core] = &[
     c("query_mass_properties", "Volume, surface area, mass, center of mass, inertia (mass needs a material on every part).", &[("parts", ""), ("tab", "")]),
     c("part_rename", "Rename a part; part arguments take names as well as `body:` ids.", &[("part", ""), ("name", ""), ("tab", "")]),
     c("part_set_material", "Assign a library material (\"Aluminum - 6061\", material_list) or a custom density.", &[("parts", ""), ("material", ""), ("density", "Custom material density in kg/m³."), ("tab", "")]),
+    c("part_set_appearance", "Color (\"#rrggbb\") and transparency of parts or faces (the Appearance editor).", &[("parts", ""), ("faces", ""), ("color", ""), ("transparency", ""), ("tab", "")]),
     c("render_image", "A PNG of a Part Studio or Assembly, returned as an image (`file` also writes it). Sections, display modes, zebra, isolate...: ops_describe.", &[("view", ""), ("tab", ""), ("file", ""), ("width", ""), ("height", ""), ("display_mode", "")]),
     c("export_parts", "Write a Part Studio's parts or an Assembly to STEP, PARASOLID, IGES, ACIS, STL, OBJ, 3MF, GLTF, GLB, JT, PVZ (format options: ops_describe).", &[("format", ""), ("file", ""), ("parts", ""), ("units", "File units (STL, OBJ...)."), ("tab", "")]),
     c("import_files", "Import CAD or mesh files (STEP, IGES, Parasolid, SolidWorks..., STL, OBJ, 3MF, glTF): each becomes a Part Studio named after it (a STEP assembly: an Assembly and a \"<file> parts\" Part Studio). Reply: tabs and parts.", &[("files", ""), ("combine", "")]),

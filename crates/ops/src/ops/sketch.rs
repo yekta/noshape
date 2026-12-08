@@ -153,7 +153,12 @@ pub fn ops() -> Vec<Op> {
                 doc_field(),
                 tab_field(),
                 req("sketch", s(), "Sketch feature id or name."),
-                req("entities", json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 2 }), "One or two sketch entity ids (`entity:…`) or `origin`."),
+                opt("entities", json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 2 }), "One or two sketch entity ids (`entity:…`) or `origin` (or give `dimensions`)."),
+                opt(
+                    "dimensions",
+                    json!({ "type": "array", "minItems": 1, "items": { "type": "object", "required": ["entities"], "properties": { "entities": { "type": "array", "items": { "type": "string" } }, "value": { "type": ["string", "number"] }, "kind": { "type": "string" }, "mode": { "type": "string" }, "label": { "type": "array", "items": { "type": "number" } } } } }),
+                    "Many dimensions in one edit (one undo step): [{entities, value?, kind?, mode?, label?}], each as the single form's fields; the reply's `dimensions` lists their ids in order. One that fails adds none.",
+                ),
                 opt("value", json!({ "type": ["string", "number"] }), "Value or expression. Without it the dimension keeps the measured value, as when the Dimension tool's value box is accepted unchanged. A distance is no coordinate: as in Onshape a negative value flips the geometry to the other side of its reference, a positive one keeps the side it is on."),
                 opt("kind", json!({ "type": "string", "enum": ["auto", "distance", "horizontal_distance", "vertical_distance", "length", "radius", "diameter", "angle", "arc_angle", "centerline"] }), "Dimension kind (default auto)."),
                 opt("mode", json!({ "type": "string", "enum": ["center", "minimum", "maximum", "near_far"] }), "Distance to a circle/arc measured to its center (default), nearest or farthest point; between two circles near_far measures from the first's nearest point to the second's farthest."),
@@ -678,6 +683,34 @@ pub(super) fn sketch_state(od: &mut OpenDoc, tab: TabId, id: FeatureId, before: 
     Ok(v)
 }
 
+/// The sketch's regions (id, area) before an edit, for [`only_changed_regions`].
+pub(super) fn region_areas(od: &mut OpenDoc, tab: TabId, id: FeatureId) -> Result<Vec<(String, f64)>, OpError> {
+    let v = sketch_state(od, tab, id, Some(&[]))?;
+    Ok(v["regions"].as_array().into_iter().flatten().filter_map(|r| Some((r["id"].as_str()?.to_string(), r["area"].as_f64().unwrap_or(-1.0)))).collect())
+}
+
+/// An edit's reply lists the regions it made or changed (new, or another area), not every region of the sketch (a
+/// text's glyphs make hundreds): `regions_removed` names those gone, `regions_unchanged` counts the rest
+/// (sketch_get lists all).
+pub(super) fn only_changed_regions(v: &mut Value, before: &[(String, f64)]) {
+    let Some(regions) = v["regions"].as_array_mut() else { return };
+    let removed: Vec<&str> = before.iter().map(|(b, _)| b.as_str()).filter(|b| !regions.iter().any(|r| r["id"].as_str() == Some(*b))).collect();
+    let removed = json!(removed);
+    let mut kept = 0;
+    regions.retain(|r| {
+        let (id, area) = (r["id"].as_str().unwrap_or(""), r["area"].as_f64().unwrap_or(-1.0));
+        let same = before.iter().any(|(b, a)| b == id && (a - area).abs() <= 1e-9 * a.abs().max(1.0));
+        kept += usize::from(same);
+        !same
+    });
+    if removed.as_array().is_some_and(|r| !r.is_empty()) {
+        v["regions_removed"] = removed;
+    }
+    if kept > 0 {
+        v["regions_unchanged"] = json!(kept);
+    }
+}
+
 // ------------------------------------------------------------ handlers
 
 /// A plane given by name, as `plane:…` or `fplane:…`: a default plane's ("Top", "top plane") or a Plane feature's
@@ -820,8 +853,11 @@ fn draw(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
     }
     let (id, tab) = (t.id, t.tab);
+    let regions = region_areas(od, tab, id)?;
     commit(od, t)?;
-    Ok(sketch_state(od, tab, id, Some(&before))?.into())
+    let mut v = sketch_state(od, tab, id, Some(&before))?;
+    only_changed_regions(&mut v, &regions);
+    Ok(v.into())
 }
 
 /// A drawn slot's width typed into its Ø dimension (live: the slot comes at the tool's Ø20; its value is edited after).
@@ -1039,6 +1075,8 @@ fn constrain(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         let (id, tab) = (t.id, t.tab);
         let mut v = sketch_state(od, tab, id, Some(&[]))?;
         v.as_object_mut().expect("object").remove("created");
+        let regions = region_areas(od, tab, id)?;
+        only_changed_regions(&mut v, &regions);
         v["added"] = json!([]);
         // Onshape shows nothing here; the reply says why nothing changed.
         v["message"] = json!(if one_point { "The points are already coincident (they are the same point)." } else { "The points are already coincident." });
@@ -1081,9 +1119,11 @@ fn constrain(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     let added: Vec<String> = t.data.sketch.constraints().filter(|c| !before.contains(&c.id)).map(|c| constraint_id(c.id, false)).collect();
     let (id, tab) = (t.id, t.tab);
+    let regions = region_areas(od, tab, id)?;
     commit(od, t)?;
     let mut v = sketch_state(od, tab, id, Some(&[]))?;
     v.as_object_mut().expect("object").remove("created");
+    only_changed_regions(&mut v, &regions);
     v["added"] = json!(added);
     Ok(v.into())
 }
@@ -1188,7 +1228,74 @@ fn dimension(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let units = od.doc().settings.units;
     let vars = variables_at(od, tab)?;
     let mut t = target(od, tab, a)?;
-    let ids = a.array("entities")?.iter().enumerate().map(|(i, v)| parse_entity(v, &mut t, true, false).map_err(|e| e.with_param(format!("entities[{i}]")))).collect::<Result<Vec<_>, _>>()?;
+    // One dimension from the call's own fields, or a list of them in `dimensions`: one edit (one undo step).
+    let list = match a.get("dimensions") {
+        Some(Value::Array(items)) if !items.is_empty() => {
+            if a.get("entities").is_some() {
+                return Err(OpError::param("entities", "give `entities` or `dimensions`, not both"));
+            }
+            Some(items)
+        }
+        Some(_) => return Err(OpError::param("dimensions", "a list of dimensions: [{entities, value?, kind?, mode?, label?}]")),
+        None if a.get("entities").is_none() => return Err(OpError::param("entities", "required: one or two sketch entity ids (or `dimensions`: a list)")),
+        None => None,
+    };
+    let mut added = Vec::new();
+    match list {
+        Some(items) => {
+            const ITEM: [&str; 5] = ["entities", "value", "kind", "mode", "label"];
+            for (i, item) in items.iter().enumerate() {
+                let Some(o) = item.as_object() else { return Err(OpError::param(&format!("dimensions[{i}]"), "an object: {entities, value?, kind?, mode?, label?}")) };
+                if let Some(k) = o.keys().find(|k| !ITEM.contains(&k.as_str())) {
+                    let hint = crate::error::did_you_mean(k, ITEM);
+                    return Err(OpError::param(&format!("dimensions[{i}].{k}"), &format!("unknown field{hint}; a dimension takes: {}", ITEM.join(", "))));
+                }
+                let one = Args { op: a.op, value: item };
+                added.push(dimension_one(&mut t, &one, &units, &vars).map_err(|e| e.under(&format!("dimensions[{i}]")))?);
+            }
+        }
+        None => added.push(dimension_one(&mut t, a, &units, &vars)?),
+    }
+    let warnings: Vec<(String, Option<&str>)> = added
+        .iter()
+        .map(|&(cid, solved)| {
+            let driving = t.data.sketch.constraint(cid).is_some_and(|c| c.driving);
+            let w = if !driving {
+                Some("The dimension would over-constrain the sketch, so it was added as a driven (reference) dimension, as in Onshape.")
+            } else if !solved {
+                Some(sm::SKETCH_NOT_SOLVED)
+            } else {
+                None
+            };
+            (constraint_id(cid, true), w)
+        })
+        .collect();
+    let (id, tab) = (t.id, t.tab);
+    let before = region_areas(od, tab, id)?;
+    commit(od, t)?;
+    let mut v = sketch_state(od, tab, id, Some(&[]))?;
+    v.as_object_mut().expect("object").remove("created");
+    only_changed_regions(&mut v, &before);
+    if list.is_some() {
+        v["dimensions"] = json!(warnings.iter().map(|(d, _)| d).collect::<Vec<_>>());
+        let w: Vec<Value> = warnings.iter().filter_map(|(d, w)| w.map(|w| json!({ "dimension": d, "warning": w }))).collect();
+        if !w.is_empty() {
+            v["warnings"] = json!(w);
+        }
+    } else {
+        let (d, w) = &warnings[0];
+        v["dimension"] = json!(d);
+        if let Some(w) = w {
+            v["warning"] = json!(w);
+        }
+    }
+    Ok(v.into())
+}
+
+/// One dimension of a sketch_dimension call (its `entities`, `value`, `kind`, `mode`, `label`) added to `t`; whether
+/// the sketch still solves.
+fn dimension_one(t: &mut SketchTarget, a: &Args, units: &UnitPrefs, vars: &std::collections::BTreeMap<String, noshape_units::Quantity>) -> Result<(ConstraintId, bool), OpError> {
+    let ids = a.array("entities")?.iter().enumerate().map(|(i, v)| parse_entity(v, t, true, false).map_err(|e| e.with_param(format!("entities[{i}]")))).collect::<Result<Vec<_>, _>>()?;
     let mode = match a.opt_str("mode")? {
         None | Some("center") => DistanceMode::Center,
         Some("minimum") => DistanceMode::Minimum,
@@ -1197,40 +1304,33 @@ fn dimension(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         Some(_) => return Err(OpError::param("mode", "center, minimum, maximum or near_far")),
     };
     let label = match a.get("label") {
-        Some(l) => Some(point_value(l, &units).map_err(|e| e.with_param("label"))?),
+        Some(l) => Some(point_value(l, units).map_err(|e| e.with_param("label"))?),
         None => None,
     };
     let kind = dimension_kind(a.opt_str("kind")?.unwrap_or("auto"), &ids, mode, &t.data, label)?;
-    if sm::second_size(&t.data.sketch, &kind) {
-        return Err(OpError::invalid(sm::DIMENSION_FAILED).with_param("entities"));
+    // Live sf468-second-radius-3: a second radius or diameter on an arc (a sketch fillet's has one) is refused.
+    if let Some(has) = sm::second_size(&t.data.sketch, &kind) {
+        let what = if matches!(t.data.sketch.constraint(has).map(|c| &c.kind), Some(ConstraintKind::Diameter { .. })) { "diameter" } else { "radius" };
+        return Err(OpError::invalid(format!(
+            "{} The curve already has a {what} dimension ({}; a sketch fillet's first arc gets one): change its value with sketch_set_dimension.",
+            sm::DIMENSION_FAILED,
+            constraint_id(has, true)
+        ))
+        .with_param("entities"));
     }
     let text = a.get("value").map(value_text).transpose()?;
     let cid = sm::add_dimension(&mut t.data, kind, label, None).ok_or_else(|| OpError::invalid("the dimension doesn't apply to these entities").with_param("entities"))?;
     // A value is typed into the new dimension's box: an over-defining one becomes driving, and a value the sketch
     // can't take is kept with the sketch red, as in the app (live errors-1118: a redundant 40, a conflicting 50, a
     // triangle's 30).
-    let mut solved = true;
-    if let Some(text) = text {
-        let mut ed = editor(&t);
-        ed.dim_edit = Some(sm::DimEdit { constraint: cid, text: text.clone(), created: true, at: None });
-        match ed.apply_dimension(&mut t.data, cid, &text, &units, &vars) {
-            Ok(()) => {}
-            Err(m) if m == sm::SKETCH_NOT_SOLVED => solved = false,
-            Err(m) => return Err(OpError::invalid(m).with_param("value")),
-        }
+    let Some(text) = text else { return Ok((cid, true)) };
+    let mut ed = editor(t);
+    ed.dim_edit = Some(sm::DimEdit { constraint: cid, text: text.clone(), created: true, at: None });
+    match ed.apply_dimension(&mut t.data, cid, &text, units, vars) {
+        Ok(()) => Ok((cid, true)),
+        Err(m) if m == sm::SKETCH_NOT_SOLVED => Ok((cid, false)),
+        Err(m) => Err(OpError::invalid(m).with_param("value")),
     }
-    let driving = t.data.sketch.constraint(cid).is_some_and(|c| c.driving);
-    let (id, tab) = (t.id, t.tab);
-    commit(od, t)?;
-    let mut v = sketch_state(od, tab, id, Some(&[]))?;
-    v.as_object_mut().expect("object").remove("created");
-    v["dimension"] = json!(constraint_id(cid, true));
-    if !driving {
-        v["warning"] = json!("The dimension would over-constrain the sketch, so it was added as a driven (reference) dimension, as in Onshape.");
-    } else if !solved {
-        v["warning"] = json!(sm::SKETCH_NOT_SOLVED);
-    }
-    Ok(v.into())
 }
 
 fn set_dimension(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
@@ -1243,9 +1343,11 @@ fn set_dimension(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let mut ed = editor(&t);
     ed.apply_dimension(&mut t.data, cid, &text, &units, &vars).map_err(|m| OpError::invalid(m).with_param("value"))?;
     let (id, tab) = (t.id, t.tab);
+    let regions = region_areas(od, tab, id)?;
     commit(od, t)?;
     let mut v = sketch_state(od, tab, id, Some(&[]))?;
     v.as_object_mut().expect("object").remove("created");
+    only_changed_regions(&mut v, &regions);
     Ok(v.into())
 }
 

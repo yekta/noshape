@@ -1040,6 +1040,57 @@ fn sketch_trim_extend_split() {
     assert_eq!(e.code, "invalid_argument");
 }
 
+/// User 12-08 (their agent, v0.4.91): after a text every sketch reply repeated all its regions (~50 KB a dimension),
+/// sketch_dimension took one dimension a call, a radius on a fillet's arc failed without saying why, and field names
+/// given as the docs' words (`clicks`, `type`, `path`) were refused without the right one.
+#[test]
+fn sketch_replies_say_what_changed_and_dimensions_go_in_one_edit() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "batch-dims.noshape", "plane:top");
+    let rect = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    let line = |a: [f64; 2], b: [f64; 2]| id_of(created(&rect, "line").into_iter().find(|l| (near(&l["start"], a[0], a[1]) && near(&l["end"], b[0], b[1])) || (near(&l["start"], b[0], b[1]) && near(&l["end"], a[0], a[1]))).unwrap());
+    let (bottom, left) = (line([0.0, 0.0], [40.0, 0.0]), line([0.0, 0.0], [0.0, 20.0]));
+    // The sketch's first dimension scales the whole sketch (as live): give it one that changes nothing first.
+    let lone = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[0, -30], [10, -30]] }));
+    call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "entities": [id_of(created(&lone, "line")[0])], "value": "10 mm" }));
+    call(&mut ctx, "sketch_text", json!({ "sketch": sk, "text": "AB", "corner": [50, 0], "height": "5 mm" }));
+    let all = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+    let n_regions = all["regions"].as_array().unwrap().len();
+    assert!(n_regions > 2, "{all}");
+    // Two dimensions in one call: one edit, the rectangle's region changed, the text's regions only counted.
+    let d = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "dimensions": [{ "entities": [bottom], "value": "30 mm" }, { "entities": [left], "value": "15 mm" }] }));
+    assert_eq!(d["dimensions"].as_array().map(Vec::len), Some(2), "{d}");
+    let regions = d["regions"].as_array().unwrap();
+    assert_eq!(regions.len(), 1, "{d}");
+    assert!((num(&regions[0]["area"]) - 450.0).abs() < 1e-6, "{d}");
+    assert_eq!(d["regions_unchanged"], json!(n_regions - 1), "{d}");
+    let dims = |ctx: &mut Ctx| call(ctx, "sketch_get", json!({ "sketch": sk }))["constraints"].as_array().unwrap().iter().filter(|c| c["id"].as_str().is_some_and(|i| i.starts_with("dim:"))).count();
+    assert_eq!(dims(&mut ctx), 3);
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(dims(&mut ctx), 1, "one undo takes both");
+    // One that fails adds none, and says which.
+    let e = try_call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "dimensions": [{ "entities": [bottom], "value": "30 mm" }, { "entities": [left], "valu": "15 mm" }] })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("dimensions[1].valu"), "{e:?}");
+    assert!(e.message.contains("`value`"), "{e:?}");
+    assert_eq!(dims(&mut ctx), 1);
+    // A fillet's arc has its radius: a second is refused in Onshape's words, naming the one it has.
+    let corner = id_of(created(&rect, "point").into_iter().find(|p| near(&p["at"], 40.0, 20.0)).unwrap());
+    let f = call(&mut ctx, "sketch_fillet", json!({ "sketch": sk, "entities": [corner], "radius": "4 mm" }));
+    let arc = id_of(created(&f, "arc")[0]);
+    let e = try_call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "entities": [arc], "kind": "radius", "value": "3 mm" })).unwrap_err();
+    assert!(e.message.starts_with("A dimension cannot be created between these items.") && e.message.contains("dim:") && e.message.contains("sketch_set_dimension"), "{e:?}");
+    // The docs' words for a field name the field the tool has.
+    for (tool, args, want) in [
+        ("sketch_draw", json!({ "sketch": sk, "tool": "line", "clicks": [[0, 30], [10, 30]] }), "`points`"),
+        ("sketch_constrain", json!({ "sketch": sk, "type": "horizontal", "entities": [bottom] }), "`constraint`"),
+        ("document_open", json!({ "file": "x.noshape" }), "`path`"),
+        ("render_image", json!({ "path": "x.png" }), "`file`"),
+    ] {
+        let e = try_call(&mut ctx, tool, args).unwrap_err();
+        assert!(e.message.contains(&format!("did you mean {want}")), "{tool}: {e:?}");
+    }
+}
+
 #[test]
 fn sketch_fillet_chamfer_offset() {
     let mut ctx = Ctx::new();
@@ -1336,7 +1387,11 @@ fn sketch_text_and_imports() {
     // Insert DXF: two lines, a circle, an arc and a polyline in millimeters.
     let dxf = scratch("sample.dxf");
     std::fs::write(&dxf, "0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n10\n21\n0\n0\nLINE\n8\n0\n10\n10\n20\n0\n11\n10\n21\n5\n0\nCIRCLE\n8\n0\n10\n5\n20\n5\n40\n2\n0\nARC\n10\n0\n20\n0\n40\n3\n50\n0\n51\n90\n0\nENDSEC\n0\nEOF\n").unwrap();
+    let count = |ctx: &mut Ctx| call(ctx, "sketch_get", json!({ "sketch": sk }))["constraints"].as_array().unwrap().len();
+    let before = count(&mut ctx);
     let d = call(&mut ctx, "sketch_insert_dxf", json!({ "sketch": sk, "file": dxf.to_str().unwrap(), "use_origin": true }));
+    // Live dxf485-insert-fix: Insert adds no constraint, not even where two lines share a corner (and no Fix).
+    assert_eq!(count(&mut ctx), before, "{d}");
     let circles = created(&d, "circle");
     assert_eq!(circles.len(), 1, "{d}");
     assert!(near(&circles[0]["center"], 5.0, 5.0) && (num(&circles[0]["radius"]) - 2.0).abs() < 1e-9, "{d}");

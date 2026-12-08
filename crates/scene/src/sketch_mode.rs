@@ -7207,7 +7207,7 @@ impl SketchEditor {
         {
             return EditOutcome::redraw();
         }
-        if second_size(&data.sketch, &kind) {
+        if second_size(&data.sketch, &kind).is_some() {
             self.toast = Some(DIMENSION_FAILED.into());
             return EditOutcome::redraw();
         }
@@ -9052,14 +9052,14 @@ impl SketchEditor {
     }
 }
 
-/// Add a dimension: driving if possible, driven when it would over-constrain.
-/// A second radius or diameter on an arc or circle that has one (live sf468-second-radius-3, a sketch fillet's arc:
-/// refused with [`DIMENSION_FAILED`]).
-pub fn second_size(sk: &Sketch, kind: &ConstraintKind) -> bool {
-    let (ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. }) = kind else { return false };
-    sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Radius { curve: x, .. } | ConstraintKind::Diameter { curve: x, .. } if x == *curve))
+/// The radius or diameter an arc or circle already has, which a second one would repeat (live sf468-second-radius-3, a
+/// sketch fillet's arc: refused with [`DIMENSION_FAILED`]).
+pub fn second_size(sk: &Sketch, kind: &ConstraintKind) -> Option<ConstraintId> {
+    let (ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. }) = kind else { return None };
+    sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Radius { curve: x, .. } | ConstraintKind::Diameter { curve: x, .. } if x == *curve)).map(|c| c.id)
 }
 
+/// Add a dimension: driving if possible, driven when it would over-constrain.
 pub fn add_dimension(data: &mut SketchData, kind: ConstraintKind, label: Option<DVec2>, expr: Option<&str>) -> Option<ConstraintId> {
     // Added as a reference first so it takes the measured value, then made
     // driving unless that over-constrains the sketch (Onshape behavior).

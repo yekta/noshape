@@ -141,7 +141,8 @@ fn compact_tool(op: &registry::Op, c: &crate::core_tools::Core) -> Value {
             }
             schema = short;
         }
-        let d = if brief.is_empty() { first_sentence(f.description) } else { brief.to_string() };
+        // `tab` is on most tools and says the same: its name is enough here (ops_describe has the rest).
+        let d = if !brief.is_empty() { brief.to_string() } else if *name == "tab" { String::new() } else { first_sentence(f.description) };
         if !d.is_empty() {
             schema["description"] = Value::String(d);
         }

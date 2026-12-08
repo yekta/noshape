@@ -4,7 +4,7 @@
 //! Insert image imports. Each drives the sketch editor's own tool with the
 //! clicks and values a person gives it, and commits one "Edit : Sketch N".
 
-use super::sketch::{SketchTarget, WORLD_PER_PX, click, commit, editor, entity_id, parse_entity, point_value, sketch_state, target, value_text, variables_at};
+use super::sketch::{SketchTarget, WORLD_PER_PX, click, commit, editor, entity_id, only_changed_regions, parse_entity, point_value, region_areas, sketch_state, target, value_text, variables_at};
 use super::{doc_field, s, studio_target, tab_field};
 use crate::error::OpError;
 use crate::registry::{Args, Op, OpOutput, opt, req};
@@ -226,8 +226,10 @@ fn finish(od: &mut OpenDoc, t: SketchTarget, ed: &SketchEditor, changed: bool, b
         return Err(OpError::invalid(ed.message.clone().unwrap_or_else(|| "the tool changed nothing".into())));
     }
     let (id, tab) = (t.id, t.tab);
+    let regions = region_areas(od, tab, id)?;
     commit(od, t)?;
     let mut v = sketch_state(od, tab, id, Some(before))?;
+    only_changed_regions(&mut v, &regions);
     if let Some(m) = &ed.message {
         v["tool_message"] = json!(m);
     }
@@ -641,8 +643,11 @@ fn copy_entities(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         return Err(OpError::param("entities", "nothing to copy (no curves of the sketch)"));
     }
     let (id, tab) = (t.id, t.tab);
+    let regions = region_areas(od, tab, id)?;
     commit(od, t)?;
-    Ok(sketch_state(od, tab, id, Some(&before))?.into())
+    let mut v = sketch_state(od, tab, id, Some(&before))?;
+    only_changed_regions(&mut v, &regions);
+    Ok(v.into())
 }
 
 fn transform(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {

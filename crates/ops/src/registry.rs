@@ -216,6 +216,26 @@ pub fn by_command(group: &str, verb: &str) -> Option<&'static Op> {
 /// (tool, the name agents give, the field it is.)
 const ALIASES: [(&str, &str, &str); 2] = [("query_entities", "feature", "created_by"), ("render_image", "output", "file")];
 
+/// (field, other names agents give it): an unknown argument's error names the field the tool has.
+const SYNONYMS: &[(&str, &[&str])] = &[
+    ("points", &["clicks", "click", "pts", "coords", "coordinates"]),
+    ("picks", &["clicks", "points"]),
+    ("constraint", &["type", "kind"]),
+    ("kind", &["type", "constraint"]),
+    ("type", &["kind", "feature_type"]),
+    ("file", &["path", "filename", "output", "out"]),
+    ("path", &["file", "filename"]),
+    ("files", &["paths", "file", "path"]),
+    ("entities", &["ids", "entity_ids", "items", "selection"]),
+    ("sketch", &["sketch_id", "feature"]),
+    ("value", &["expression", "expr"]),
+    ("dimensions", &["dims"]),
+];
+
+fn synonym<'a>(given: &str, known: &[&'a str]) -> Option<&'a str> {
+    known.iter().copied().find(|f| SYNONYMS.iter().any(|(to, from)| to == f && from.contains(&given)))
+}
+
 /// Validate the arguments against the schema's field list and run.
 pub fn run(ctx: &mut Ctx, op: &'static Op, args: &Value) -> Result<OpOutput, OpError> {
     let empty = json!({});
@@ -255,7 +275,7 @@ pub fn run(ctx: &mut Ctx, op: &'static Op, args: &Value) -> Result<OpOutput, OpE
     for k in obj.keys() {
         if !op.fields.iter().any(|f| f.name == k) {
             let known: Vec<&str> = op.fields.iter().map(|f| f.name).collect();
-            let hint = crate::error::did_you_mean(k, known.iter().copied());
+            let hint = Some(crate::error::did_you_mean(k, known.iter().copied())).filter(|h| !h.is_empty()).or_else(|| synonym(k, &known).map(|f| format!(" (did you mean `{f}`?)"))).unwrap_or_default();
             return Err(OpError::param(k, &format!("unknown argument{hint}; `{}` takes: {}", op.tool_name(), known.join(", "))));
         }
     }

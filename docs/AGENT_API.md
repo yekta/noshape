@@ -1633,7 +1633,8 @@ Examples:
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
 | `sketch` | string | required | Sketch feature id or name. |
-| `entities` | array of string | required | One or two sketch entity ids (`entity:…`) or `origin`. |
+| `entities` | array of string |  | One or two sketch entity ids (`entity:…`) or `origin` (or give `dimensions`). |
+| `dimensions` | array of object |  | Many dimensions in one edit (one undo step): [{entities, value?, kind?, mode?, label?}], each as the single form's fields; the reply's `dimensions` lists their ids in order. One that fails adds none. |
 | `value` | string or number |  | Value or expression. Without it the dimension keeps the measured value, as when the Dimension tool's value box is accepted unchanged. A distance is no coordinate: as in Onshape a negative value flips the geometry to the other side of its reference, a positive one keeps the side it is on. |
 | `kind` | one of `auto`, `distance`, `horizontal_distance`, `vertical_distance`, `length`, `radius`, `diameter`, `angle`, `arc_angle`, `centerline` |  | Dimension kind (default auto). |
 | `mode` | one of `center`, `minimum`, `maximum`, `near_far` |  | Distance to a circle/arc measured to its center (default), nearest or farthest point; between two circles near_far measures from the first's nearest point to the second's farthest. |

@@ -166,3 +166,22 @@ fn an_agents_first_calls_work_or_say_what_to_do() {
     let _ = std::fs::remove_dir_all(home.join(&rel));
     let _ = std::fs::remove_dir_all(&scratch);
 }
+
+/// User 12-08 (their agent, v0.4.91): the instructions described sketch_fillet, sketch_text and part_set_appearance as
+/// tools, but the list didn't have them. They are listed; every other tool the instructions name says it runs
+/// through ops_call.
+#[test]
+fn tools_the_instructions_name_are_listed_or_say_how_to_call_them() {
+    let mut ctx = Ctx::new();
+    let text = rpc(&mut ctx, "initialize", json!({ "protocolVersion": "2025-06-18" }), false)["instructions"].as_str().unwrap().to_string();
+    let tools = rpc(&mut ctx, "tools/list", json!({}), false);
+    let listed: Vec<&str> = tools["tools"].as_array().unwrap().iter().filter_map(|t| t["name"].as_str()).collect();
+    for t in ["sketch_fillet", "sketch_text", "part_set_appearance"] {
+        assert!(listed.contains(&t), "{t} not listed");
+    }
+    // The rest it names run through ops_call, and the instructions say how.
+    assert!(text.contains("`ops_call` {\"tool\": \"sketch_trim\", \"args\": {...}}, as is every tool named below that the list leaves out."), "{text}");
+    for name in text.split('`').skip(1).step_by(2).filter(|n| n.starts_with("sketch_") && !n.contains(' ')) {
+        assert!(registry::by_tool_name(name).is_some(), "the instructions name `{name}`, which is no tool");
+    }
+}
