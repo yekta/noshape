@@ -1,44 +1,26 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-08 18:58 UTC. Read docs/DECISIONS.md
+Updated 2026-12-08 19:26 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 18:58 RESUME HERE (newest; then the 17:45 block).
-  QUEUED (unchanged): e59a692a, 1a514020. Replay dbg468 (vibex8 ~/tmp/skasm/uip-dbg468, logs *.stderr) on skasm-b454
-  HEAD: of468-offset-face and -preselect-face-offset MATCH (1a514020's hidden-sketch skip; DBG showed the face measured,
-  regions cleared): tell qa after 1a514020 lands. cp465-paste-constraints MATCH: COMMITTED d890fb12 (not queued): paste
-  with the pointer off the graphics goes to pointer_last_inside (live = the runner's 2nd of 3 moves, still over them);
-  app ui_script hovers a feature row at live's pixel when it lies on ours (ours hovered Origin 54 px right); GPUI test
-  rewritten, passes on Mac; app checks. LAND it.
-  dr463-balloon-second-pick: balloon "2" now matches (28/29); s23 live Callout closed during a wait that stalled 70 s
-  in the recording (artefact: tell qa). UNCOMMITTED pick.rs (face_on: true arm) + feel.rs lit assert: run
-  /root/tmp/skasm/mac-dr.sh on the Mac (skasm-mac, `bash -c "$(cat …)"`), then commit + land with d890fb12.
-  sp466 s34: app drop makes tip COINCIDENT to the Origin (entity 0) beside start COINCIDENT Origin + end HORIZONTAL to
-  Origin: solver says Overconstrained {conflicting: []}. UNCOMMITTED repro: sketch tests solver_basic.rs
-  a_spline_handle_tip_held_on_the_origin_beside_its_start_solves (Mac run bchl65j0f, log /root/tmp/skasm/mac-sk.log);
-  sketch_assoc.rs extension (coincident to the start) passes. Fix the solver's redundancy check, then land.
-  ta466: p0 42/52 (failures known: cp465, asm453 x2, cd458, el466 x3, asm-drag-revolute-turns tiny; cd463-probe s41 and
-  -select-drag s32 to compare with run_old.py); p1/p2 still queued on vibex8 (built with d890fb12's runner change).
-  ue470 view flip (live2): one n while already normal flips sides; psui owns it. Re-replay ue470 from main still open.
-- 12-08 17:45 RESUME HERE (older; then the 16:57 block).
-  QUEUED e59a692a (asm drag keeps the mate dialog's field focus, Mac assembly-ui 280 ok) and 1a514020 from skasm-b454:
-  aef9782b centre point arc centred on the Origin: end plumb/level with it is VERTICAL/HORIZONTAL (qa SKT-CPARC-END-
-  VERTICAL; old test a_centre_point_arc_end_takes_no_point corrected to cparc-end-1121's VERTICAL; scene 398 ok);
-  6cfaf76f other_sketch_point_at skips hidden sketches (ue470 s81 replay now picks the Origin; its GPUI test passes
-  with and without the fix: guards only). Fails: fix forward from skasm-b454.
-  UNCOMMITTED in skasm-b454: (1) scene pick.rs snap_or_edge_point: an edge-on circle (face_on false) keeps the click
-  (dr463 cause: DBG showed the anchor pushed a radius, 5 mm, off the pin to (-2.8, 29.1)); feel.rs test hovers first
-  (passes with and without the fix). Verify by replaying dr463-balloon-second-pick, then land. (2) run.py drag_end
-  (ta466): 159 takes (/root/tmp/skasm/ta466-affected.txt) replaying on vibex8 in 3 tickets (log ta466-3.log, out
-  ~/tmp/skasm/uip-ta466p{0,1,2}); rerun failures with /root/tmp/skasm/run_old.py to compare, then land.
-  NEXT (qa ffca3a8dde, green f1c68b69): of468-offset-face/-drag/-typed s13 picked face shows no Measure Area 1200 mm2;
-  preselect-face-offset s15: o must clear the preselected face; sp466-handle-shorten s34 message; cp465-paste-
-  constraints s60 x -199.59 vs live -165.99. Also: live retook 8 ue470 takes (2e0e1dc0): re-replay ue470 from main.
-  Mac script note: BSD sed needs `sed -i ''`; Mac scratch only inside the worktree (~/noshape-host).
+- 12-08 19:26 RESUME HERE (newest).
+  QUEUED 9ce518cf from skasm-b454 (folds e59a692a/1a514020 if still pending): d890fb12 cp465 paste at the last pointer
+  over the graphics + runner row hover at live's pixel (live2 19:2x: live's spot on that path varies per take; the last
+  canvas move is the nearest fixed rule, i.e. ours); 2bedb58d sp466: collapsed_lines skips handle arms (a tip dropped on
+  the spline's start solves; Mac sketch crate + sketch_assoc green); 41e94caf dr463 edge-on circle keeps the click (Mac
+  drawing-ui + scene green). Fails: fix forward from skasm-b454. After landing tell qa: of468 x2 + cp465 + sp466 +
+  dr463 match; dr463 s23 is a 70 s live stall (artefact).
+  cd458-fillet-arc-end-drag s37: live2 18:53: Show constraints on, a Coincident tile sits over the arc end (live shot
+  tile x 1175-1195 y 476-496, point (1182,483)); ours puts it up-left (over the old corner's tiles) so our point hovers
+  and drags. Asked live for the tile layout round a fillet (REQUESTS 12-08 19:24); fix the point-glyph placement then.
+  ta466 run.py (UNCOMMITTED in skasm-b454, copy /root/tmp/skasm/run-py-ta466.patch): p0 42/52 (known), p1 53/55
+  (fl-rollback-then-extrude-new-feature s4, fl221-two-edges-drag s20: compare with /root/tmp/skasm/run_old.py); p2
+  queued on vibex8 (bk4nm8l02, log /root/tmp/skasm/ta466-3.log). Then land run.py alone.
+  ue470: n pressed while already normal flips sides (psui owns); re-replay ue470 from main still open.
 - 12-08 16:57 RESUME HERE (older).
   QUEUED ab49ba12 (skasm-b454: 75fee672 runner dblclick, 51eae221 offset readout/region, a006f8b0 asm drag with a mate
   dialog open: viewport `click_at` pub, capture when mate open + hover on part, a non-drag press = viewport click, no
