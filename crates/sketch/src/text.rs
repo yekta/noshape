@@ -733,17 +733,17 @@ pub struct TextPlacement {
     /// Unit vector from the baseline toward the ascender.
     pub y: DVec2,
     pub height: f64,
-    /// Flip about the box's horizontal center line.
+    /// Mirrored left to right (live tx199-flip-h: the letters reversed, the baseline kept).
     pub mirror_horizontal: bool,
-    /// Flip about the box's vertical center line.
+    /// Upside down (live tx199-flip-v).
     pub mirror_vertical: bool,
 }
 
 impl TextPlacement {
     /// Maps a layout point (box units) into sketch coordinates.
     pub fn map(&self, layout_width: f64, p: DVec2) -> DVec2 {
-        let u = if self.mirror_vertical { layout_width - p.x } else { p.x };
-        let v = if self.mirror_horizontal { 1.0 - p.y } else { p.y };
+        let u = if self.mirror_horizontal { layout_width - p.x } else { p.x };
+        let v = if self.mirror_vertical { 1.0 - p.y } else { p.y };
         self.origin + (self.x * u + self.y * v) * self.height
     }
 }

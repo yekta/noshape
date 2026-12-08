@@ -26,7 +26,7 @@ pub(super) const WORLD_PER_PX: f64 = 1e-6;
 
 /// Drawing tools: (name, tool, clicks it takes, how).
 const DRAW_TOOLS: [(&str, Tool, &str); 19] = [
-    ("line", Tool::Line, "Clicks chain segments: [p0, p1, p2...] makes p0-p1, p1-p2...; repeat the first point to close the loop."),
+    ("line", Tool::Line, "Clicks chain segments: [p0, p1, p2...] makes p0-p1, p1-p2...; repeat the first point to close the loop. As in Onshape the closing segment takes no Horizontal / Vertical, even drawn exactly level or plumb (the others do)."),
     ("midpoint_line", Tool::MidpointLine, "[midpoint, end]."),
     ("corner_rectangle", Tool::CornerRect, "[corner, opposite corner]. Horizontal/vertical and coincident constraints, like the UI."),
     ("center_rectangle", Tool::CenterRect, "[center, corner]."),
@@ -40,7 +40,7 @@ const DRAW_TOOLS: [(&str, Tool, &str); 19] = [
     ("spline", Tool::Spline, "Fit spline through the clicked points (2 or more)."),
     ("bezier", Tool::Bezier, "Bezier through control points."),
     ("conic", Tool::Conic, "[start, end, control]."),
-    ("slot", Tool::Slot, "[a point on an existing line/arc (its centerline)]: a slot around it, Ø20 mm wide (live: the pointer doesn't set the width; a further click only commits it); `width` sets its Ø dimension."),
+    ("slot", Tool::Slot, "[a point on an existing line, arc or spline (its centerline; solid or construction, it stays as it is)]: a slot around it, Ø20 mm wide; `width` sets its Ø dimension. As in Onshape the Slot tool draws no centerline of its own (a click on empty space does nothing: draw the line or arc first) and the pointer doesn't set the width (a further click only commits it)."),
     ("inscribed_polygon", Tool::Polygon, "[center, the middle of an edge] (the construction circle touches the edges); `sides` sets the number of sides (default 6)."),
     ("circumscribed_polygon", Tool::CircumPolygon, "[center, vertex] (the construction circle goes through the vertices); `sides` as above."),
     ("ellipse", Tool::Ellipse, "[center, major axis end, point setting the minor radius]."),
@@ -66,7 +66,7 @@ const CONSTRAINTS: [(&str, ConstraintTool, &str); 16] = [
     ("flow", ConstraintTool::Flow, "flow (G3) continuity at a joint: tangent, equal curvature and equal rate of change of curvature (a spline, conic or Bezier with a line, arc or spline)"),
 ];
 
-const DIMENSION_KINDS: &str = "auto (what the Dimension tool infers from the entities and `label` position), distance (point/line/circle to point/line/circle; `mode` center|minimum|maximum for circles), horizontal_distance, vertical_distance, length (line or arc), radius, diameter, angle (two lines), arc_angle, centerline (twice the distance to a line: revolve diameters).";
+const DIMENSION_KINDS: &str = "auto (what the Dimension tool infers from the entities and `label` position), distance (point/line/circle to point/line/circle; `mode` center|minimum|maximum for circles), horizontal_distance, vertical_distance (between two points or curves; Onshape has no horizontal dimension of one line, which always gets its aligned length: give the line's two end points), length (line or arc), radius, diameter, angle (two lines), arc_angle, centerline (twice the distance to a line: revolve diameters).";
 
 pub fn ops() -> Vec<Op> {
     let point = json!({ "type": "array", "items": { "type": ["number", "string"] }, "minItems": 2, "maxItems": 2 });
@@ -1081,6 +1081,11 @@ fn dimension_kind(kind: &str, ids: &[EntityId], mode: DistanceMode, data: &Sketc
         [a, b] => Ok((*a, *b)),
         _ => Err(OpError::param("entities", "two entities")),
     };
+    // Onshape: one line always gets its aligned length; a horizontal / vertical dimension is between two items.
+    let level = || match ids {
+        [l] if data.sketch.kind(*l) == Some(EntityKind::Line) => Err(OpError::param("entities", "one line gets its aligned length (kind `length`); for a horizontal or vertical dimension give two points, such as the line's two end points")),
+        _ => two(),
+    };
     // An ellipse's (or elliptical arc's) radius / diameter is the axis the Dimension tool picks
     // (Ø of the major or minor axis, as live's ellipse dimension).
     let ellipse = matches!(ids, [e] if matches!(data.sketch.entity(*e).map(|x| &x.geometry), Some(noshape_sketch::Geometry::Ellipse { .. } | noshape_sketch::Geometry::EllipticalArc { .. })));
@@ -1107,11 +1112,11 @@ fn dimension_kind(kind: &str, ids: &[EntityId], mode: DistanceMode, data: &Sketc
             ConstraintKind::Distance { a, b, value: 0.0, mode: DistanceMode::Centerline }
         }
         "horizontal_distance" => {
-            let (a, b) = two()?;
+            let (a, b) = level()?;
             ConstraintKind::HorizontalDistance { a, b, value: 0.0 }
         }
         "vertical_distance" => {
-            let (a, b) = two()?;
+            let (a, b) = level()?;
             ConstraintKind::VerticalDistance { a, b, value: 0.0 }
         }
         "length" => ConstraintKind::Length { curve: one()?, value: 0.0 },
@@ -1183,6 +1188,9 @@ fn dimension(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         None => None,
     };
     let kind = dimension_kind(a.opt_str("kind")?.unwrap_or("auto"), &ids, mode, &t.data, label)?;
+    if sm::second_size(&t.data.sketch, &kind) {
+        return Err(OpError::invalid(sm::DIMENSION_FAILED).with_param("entities"));
+    }
     let text = a.get("value").map(value_text).transpose()?;
     let cid = sm::add_dimension(&mut t.data, kind, label, None).ok_or_else(|| OpError::invalid("the dimension doesn't apply to these entities").with_param("entities"))?;
     // A value is typed into the new dimension's box: an over-defining one becomes driving, and a value the sketch

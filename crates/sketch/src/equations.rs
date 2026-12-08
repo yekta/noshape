@@ -1833,6 +1833,9 @@ impl<'a, L: Lookup> Builder<'a, L> {
             let (ls, lc) = (self.line(master_source)?, self.line(master_copy)?);
             self.lin(Lin::new().pld(1.0, [lc[2], lc[3]], ls).pld(-1.0, [lc[0], lc[1]], ls));
         }
+        if first == Some(c.id) {
+            self.offset_joints(master_source, master_copy)?;
+        }
         if (source, copy) == (master_source, master_copy) {
             return Ok(());
         }
@@ -1858,6 +1861,45 @@ impl<'a, L: Lookup> Builder<'a, L> {
             }
             (a, b) => Err(format!("offset not supported between {a:?} and {b:?}")),
         }
+    }
+
+    /// An OFFSET's copies (`master_source` / `master_copy`'s group) joined where one is an arc, tangent there (a
+    /// filleted outline's offset): each joint held along the tangent too. On the line and the circle alone it is fixed
+    /// only to second order, and the rank analysis left it free (user 12-07: a filleted plate's face offset was 8
+    /// degrees under defined).
+    fn offset_joints(&mut self, master_source: EntityId, master_copy: EntityId) -> R {
+        let mut copies: Vec<EntityId> = self.sk.constraints().filter_map(|o| match o.kind {
+            ConstraintKind::OffsetPair { copy, master_source: s, master_copy: m, .. } if s == master_source && m == master_copy => Some(copy),
+            _ => None,
+        }).chain([master_copy]).collect();
+        copies.sort_unstable();
+        copies.dedup();
+        for &arc in &copies {
+            let (Some((s, e)), Some(crate::Curve2::Arc { center: c, .. })) = (self.sk.endpoints(arc), self.sk.curve(arc)) else { continue };
+            for q in [s, e] {
+                let Some(qp) = self.sk.point(q) else { continue };
+                let r = (qp - c).length();
+                for &o in &copies {
+                    if o == arc || !self.sk.endpoints(o).is_some_and(|(a, b)| self.lk.same(a, q) || self.lk.same(b, q)) {
+                        continue;
+                    }
+                    let qq = self.lk.point(q);
+                    match self.sk.curve(o) {
+                        Some(crate::Curve2::Line { a, b }) if (b - a).normalize_or_zero().dot(qp - c).abs() <= 1e-7 * r => {
+                            let (cc, l) = (self.center(arc)?, self.dir_line(o)?);
+                            self.push(EqKind::Perpendicular, cat(&[&cc, &qq, &l]));
+                        }
+                        // Two arcs: once, from the lower id.
+                        Some(crate::Curve2::Arc { center: c2, .. }) if arc < o && (qp - c).perp_dot(c2 - c).abs() <= 1e-7 * r * (c2 - c).length().max(r) => {
+                            let (c1, c2) = (self.center(arc)?, self.center(o)?);
+                            self.push(EqKind::Parallel, cat(&[&c1, &qq, &c2, &qq]));
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+        Ok(())
     }
 
     /// [`Builder::curv_spec`], or a fit spline's end (the Spline tool's).

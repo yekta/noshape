@@ -1528,7 +1528,7 @@ Examples:
 Draw sketch geometry with a sketch tool (line, rectangle, circle, arc, spline, slot, polygon, ellipse, point...) (edits the document (one undoable history entry)).
 
 Runs the sketch editor's drawing tool on the clicks you give, exactly as clicking in the sketch: inference snaps to existing points/curves within 9 µm (a line to horizontal / vertical, a point to another's x or y, only when it practically is) and adds the same automatic constraints (coincident, horizontal, vertical, tangent...). Coordinates are sketch-plane (x, y) in workspace units, or length expressions ("10 mm"); a point of three coordinates [x, y, z] is a model (Part Studio) position, projected onto the sketch plane: easiest on a face, whose sketch axes may be turned (the reply's `frame` gives them). One call = one edit of the sketch ("Edit : Sketch 1"); `shapes` draws many shapes in that one edit. Returns the created entity ids (`entity:…`), the sketch's solve state and its regions (`region:…` ids for Extrude etc.). Tools:
-- line: Clicks chain segments: [p0, p1, p2...] makes p0-p1, p1-p2...; repeat the first point to close the loop.
+- line: Clicks chain segments: [p0, p1, p2...] makes p0-p1, p1-p2...; repeat the first point to close the loop. As in Onshape the closing segment takes no Horizontal / Vertical, even drawn exactly level or plumb (the others do).
 - midpoint_line: [midpoint, end].
 - corner_rectangle: [corner, opposite corner]. Horizontal/vertical and coincident constraints, like the UI.
 - center_rectangle: [center, corner].
@@ -1542,7 +1542,7 @@ Runs the sketch editor's drawing tool on the clicks you give, exactly as clickin
 - spline: Fit spline through the clicked points (2 or more).
 - bezier: Bezier through control points.
 - conic: [start, end, control].
-- slot: [a point on an existing line/arc (its centerline)]: a slot around it, Ø20 mm wide (live: the pointer doesn't set the width; a further click only commits it); `width` sets its Ø dimension.
+- slot: [a point on an existing line, arc or spline (its centerline; solid or construction, it stays as it is)]: a slot around it, Ø20 mm wide; `width` sets its Ø dimension. As in Onshape the Slot tool draws no centerline of its own (a click on empty space does nothing: draw the line or arc first) and the pointer doesn't set the width (a further click only commits it).
 - inscribed_polygon: [center, the middle of an edge] (the construction circle touches the edges); `sides` sets the number of sides (default 6).
 - circumscribed_polygon: [center, vertex] (the construction circle goes through the vertices); `sides` as above.
 - ellipse: [center, major axis end, point setting the minor radius].
@@ -1618,7 +1618,7 @@ Examples:
 
 Add a driving dimension (value or expression) to sketch entities (edits the document (one undoable history entry)).
 
-The Dimension tool: placed as a reference, made driving unless that over-constrains the sketch, then set to `value` when given ("20 mm", "#width", "45 deg"; a bare number uses workspace units). Kinds: auto (what the Dimension tool infers from the entities and `label` position), distance (point/line/circle to point/line/circle; `mode` center|minimum|maximum for circles), horizontal_distance, vertical_distance, length (line or arc), radius, diameter, angle (two lines), arc_angle, centerline (twice the distance to a line: revolve diameters).
+The Dimension tool: placed as a reference, made driving unless that over-constrains the sketch, then set to `value` when given ("20 mm", "#width", "45 deg"; a bare number uses workspace units). Kinds: auto (what the Dimension tool infers from the entities and `label` position), distance (point/line/circle to point/line/circle; `mode` center|minimum|maximum for circles), horizontal_distance, vertical_distance (between two points or curves; Onshape has no horizontal dimension of one line, which always gets its aligned length: give the line's two end points), length (line or arc), radius, diameter, angle (two lines), arc_angle, centerline (twice the distance to a line: revolve diameters).
 
 Examples:
 
@@ -1896,7 +1896,7 @@ Examples:
 
 Fillet sketch corners (the Sketch fillet tool) (edits the document (one undoable history entry)).
 
-Each corner point in `entities` is filleted; two curves given one after the other are filleted where they meet (the tool's two-curve mode). All fillets of one call are one tool session; each gets its own radius dimension set to `radius` (a value or expression), as in Onshape (no Equal between them). A corner too small for the radius is an error ("The current fillet radius produces invalid geometry.").
+Each corner point in `entities` is filleted; two curves given one after the other are filleted where they meet (the tool's two-curve mode). All fillets of one call are one tool session: the first gets a radius dimension set to `radius` (a value or expression) and the others are Equal to it, as in Onshape (sk28-fillet-four-corners). That dimension already sizes the fillet, as live's does: to change it, change it with sketch_set_dimension (its id is in sketch_get) rather than adding another radius dimension, which over-defines the sketch (live adds it driven). A corner too small for the radius is an error ("The current fillet radius produces invalid geometry.").
 
 Examples:
 
@@ -2108,8 +2108,8 @@ Examples:
 | `font` | string |  | Font family. |
 | `bold` | boolean |  | Bold. |
 | `italic` | boolean |  | Italic. |
-| `flip_horizontal` | boolean |  | Mirror horizontally. |
-| `flip_vertical` | boolean |  | Mirror vertically. |
+| `flip_horizontal` | boolean |  | Flip horizontal: the letters mirrored left to right (reversed), the baseline kept. |
+| `flip_vertical` | boolean |  | Flip vertical: the letters upside down, the baseline kept. |
 | `expression` | boolean |  | Convert to expression (`#var` in the text shows its value). |
 | `edit` | string |  | An entity id of the text to edit. |
 

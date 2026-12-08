@@ -13274,6 +13274,214 @@ fn a_rib_stops_at_every_selected_part() {
     assert!(ribs.len() == 2 && (ribs[0] - (128.0 - strip / 2.0)).abs() < 1e-3 && (ribs[1] - (448.0 - strip / 2.0)).abs() < 1e-3, "{parts}");
 }
 
+// skasm: sketch P0s (user 12-07). New skasm tests go in this section, away from others' latest tests.
+
+/// User 12-07 (their agent, via MCP): flip_horizontal turned the text upside down and flip_vertical mirrored it left to
+/// right. Live tx199-flip-h / -v: Flip horizontal reverses the letters left to right, Flip vertical turns them over.
+#[test]
+fn sketch_text_flips_as_live() {
+    let mut ctx = Ctx::new();
+    let _ = new_sketch(&mut ctx, "text_flip.noshape", "plane:top");
+    // The L's region bounds and the text box's width.
+    let bounds = |ctx: &mut Ctx, flip: &str| {
+        let sk = call(ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+        let mut args = json!({ "sketch": sk, "text": "L", "corner": [0, 0], "height": "10 mm" });
+        if !flip.is_empty() {
+            args[flip] = json!(true);
+        }
+        call(ctx, "sketch_text", args);
+        let st = call(ctx, "sketch_get", json!({ "sketch": sk }));
+        let b = st["regions"].as_array().unwrap().iter().max_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap()["bounds"].clone();
+        let width = st["entities"].as_array().unwrap().iter().filter(|e| e["type"] == "point").map(|e| num(&e["at"][0])).fold(0.0, f64::max);
+        ([num(&b["min"][0]), num(&b["min"][1]), num(&b["max"][0]), num(&b["max"][1])], width)
+    };
+    let (plain, w) = bounds(&mut ctx, "");
+    let close = |a: [f64; 4], b: [f64; 4]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-6);
+    assert!(plain[0] > w - plain[2] + 0.5, "an upright L: its stem's bearing on the left, wider than its foot's: {plain:?} in {w}");
+    let (h, _) = bounds(&mut ctx, "flip_horizontal");
+    assert!(close(h, [w - plain[2], plain[1], w - plain[0], plain[3]]), "flip_horizontal mirrors left to right: {h:?} from {plain:?}");
+    let (v, _) = bounds(&mut ctx, "flip_vertical");
+    assert!(close(v, [plain[0], 10.0 - plain[3], plain[2], 10.0 - plain[1]]), "flip_vertical turns it over: {v:?} from {plain:?}");
+}
+
+/// User 12-07 (their agent, via MCP): an extrude of a region bounded by used (projected) edges kept the wrong region
+/// once the part they came from changed size. Live: a region is known by its bounding edges, whatever their length.
+#[test]
+fn an_extruded_region_of_used_edges_follows_them_when_the_part_grows() {
+    for (side, divider) in [("right", 10.0), ("left", 10.0), ("right", 30.0), ("left", 30.0)] {
+        let mut ctx = Ctx::new();
+        let sk = new_sketch(&mut ctx, &format!("use_regions_{side}_{divider}.noshape"), "plane:top");
+        let s = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+        let line = |v: f64, x: bool| created(&s, "line").into_iter().find(|l| (0..2).all(|i| (num(&l[["start", "end"][i]][usize::from(x)]) - v).abs() < 1e-9)).unwrap()["id"].clone();
+        let (bottom, left) = (line(0.0, true), line(0.0, false));
+        call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [left], "value": "20 mm" }));
+        let dim = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [bottom], "value": "40 mm" }))["dimension"].clone();
+        let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }));
+        let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].as_str().unwrap().to_string();
+        let s2 = call(&mut ctx, "sketch_create", json!({ "plane": top.clone() }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_use", json!({ "sketch": s2, "references": [top] }));
+        call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "line", "points": [[divider, 0], [divider, 20]] }));
+        let got = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }));
+        let regions = got["regions"].as_array().unwrap();
+        assert_eq!(regions.len(), 2, "{got}");
+        let pick = regions.iter().find(|r| (num(&r["center"][0]) < divider) == (side == "left")).unwrap()["id"].clone();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [pick], "depth": "5 mm", "operationType": "NEW" } }));
+        let ok = call(&mut ctx, "sketch_set_dimension", json!({ "sketch": sk, "dimension": dim, "value": "60 mm" }));
+        assert_eq!(ok["failed"], json!([]), "{ok}");
+        // The picked side stays the picked side: the right one reaches the grown edge, the left one stops at the line.
+        let parts = call(&mut ctx, "query_parts", json!({}));
+        let b = &parts["parts"][1]["bounding_box"];
+        let (lo, hi) = (num(&b["min"][0]), num(&b["max"][0]));
+        if side == "right" {
+            assert!((hi - 60.0).abs() < 1e-6 && lo > 1.0, "{side} at {divider}: {b}");
+        } else {
+            assert!(lo.abs() < 1e-6 && hi < 59.0, "{side} at {divider}: {b}");
+        }
+    }
+}
+
+/// A sketch on a face takes the face's edges (imprinting): a hole in it made bigger or moved upstream gives the
+/// sketch's regions and the extrude of one of them the new hole (they kept the old one: the sketch, solved the same,
+/// kept its last result).
+#[test]
+fn a_region_of_a_sketch_on_a_face_follows_the_faces_hole_changed_upstream() {
+    for change in ["diameter", "move"] {
+        let mut ctx = Ctx::new();
+        let sk = new_sketch(&mut ctx, &format!("imprint_hole_{change}.noshape"), "plane:top");
+        let s = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+        let line = |v: f64, x: bool| created(&s, "line").into_iter().find(|l| (0..2).all(|i| (num(&l[["start", "end"][i]][usize::from(x)]) - v).abs() < 1e-9)).unwrap()["id"].clone();
+        let (bottom, left) = (line(0.0, true), line(0.0, false));
+        call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [left], "value": "20 mm" }));
+        call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [bottom], "value": "40 mm" }));
+        let c = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[20, 10], [25, 10]] }));
+        let circle = created(&c, "circle")[0].clone();
+        let diameter = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "diameter", "entities": [circle["id"]], "label": [30, 15], "value": "10 mm" }))["dimension"].clone();
+        let x = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "horizontal_distance", "entities": [left, circle["center_point"]], "value": "20 mm" }))["dimension"].clone();
+        let plate = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().iter().max_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap()["id"].clone();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [plate], "depth": "10 mm" } }));
+        let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].as_str().unwrap().to_string();
+        let s2 = call(&mut ctx, "sketch_create", json!({ "plane": top.clone() }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_use", json!({ "sketch": s2, "references": [top] }));
+        call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "line", "points": [[20, 0], [20, 20]] }));
+        // The plate's piece right of the line, around half the hole.
+        let regions = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }))["regions"].as_array().unwrap().clone();
+        let right = regions.iter().filter(|r| num(&r["center"][0]) > 20.0).max_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap().clone();
+        assert!((num(&right["area"]) - (400.0 - 12.5 * std::f64::consts::PI)).abs() < 1e-3, "{right}");
+        let e2 = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [right["id"]], "depth": "5 mm", "operationType": "NEW" } }))["feature"].as_str().unwrap().to_string();
+        let ok = match change {
+            "diameter" => call(&mut ctx, "sketch_set_dimension", json!({ "sketch": sk, "dimension": diameter, "value": "14 mm" })),
+            _ => call(&mut ctx, "sketch_set_dimension", json!({ "sketch": sk, "dimension": x, "value": "26 mm" })),
+        };
+        assert_eq!(ok["failed"], json!([]), "{ok}");
+        // Ø 14: half of it cut from the piece; moved to x 26 (r 5, right of the line): all of it.
+        let want = if change == "diameter" { 400.0 - 24.5 * std::f64::consts::PI } else { 400.0 - 25.0 * std::f64::consts::PI };
+        let regions = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }))["regions"].as_array().unwrap().clone();
+        let right = regions.iter().filter(|r| num(&r["center"][0]) > 20.0).max_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap().clone();
+        assert!((num(&right["area"]) - want).abs() < 1e-3, "{change}: {right}");
+        let parts = call(&mut ctx, "query_parts", json!({}));
+        let part = parts["parts"].as_array().unwrap().iter().find(|p| p["id"].as_str().is_some_and(|i| i.contains(&e2))).unwrap_or_else(|| panic!("{parts}")).clone();
+        assert!((num(&part["volume"]) / 5.0 - want).abs() < 1e-3, "{change}: {part}");
+    }
+}
+
+/// User 12-07 (their agent, via MCP): a closed polyline's last side took no Vertical, its others did; a horizontal
+/// distance refused a lone line. Live B468 (pl468, hd468): both are Onshape's (a chain closed on its start never takes
+/// HORIZONTAL / VERTICAL; one line always gets its aligned length), the dimension is between the line's two ends.
+#[test]
+fn a_closed_polylines_last_side_takes_no_alignment_and_one_line_takes_no_horizontal_distance() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "polyline_close.noshape", "plane:top");
+    let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[10, 10], [50, 10], [50, 30], [10, 30], [10, 10]] }));
+    let st = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+    let count = |t: &str| st["constraints"].as_array().unwrap().iter().filter(|c| c["type"] == t).count();
+    assert_eq!((count("Horizontal"), count("Vertical"), st["dof"].clone()), (2, 1, json!(5)), "{st}");
+    let bottom = created(&d, "line").into_iter().find(|l| near(&l["start"], 10.0, 10.0) && near(&l["end"], 50.0, 10.0)).expect("the bottom side").clone();
+    let e = try_call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "horizontal_distance", "entities": [bottom["id"]], "label": [30, 0] })).unwrap_err().to_json();
+    assert!(e.to_string().contains("entities") && e.to_string().contains("two points"), "{e}");
+    let h = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "horizontal_distance", "entities": [bottom["start_point"], bottom["end_point"]], "label": [30, 0] }));
+    let st = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+    let dim = st["constraints"].as_array().unwrap().iter().find(|c| c["id"] == h["dimension"]).unwrap_or_else(|| panic!("{h} in {st}")).clone();
+    assert!(dim["value"].as_str().is_some_and(|v| v.starts_with("40")), "{dim} {st}");
+}
+
+/// User 12-07 (their agent, via MCP): sketch_fillet's radius dimension, then another, over-defined. Live B468
+/// (sf468-second-radius-3, -fillet-overdefine): the fillet adds a driving RADIUS and 2 TANGENTs; a second radius on its
+/// arc is refused ("A dimension cannot be created between these items."); a dimension once the sketch is defined is
+/// added driven, nothing red.
+#[test]
+fn a_sketch_fillets_arc_takes_no_second_radius_and_a_redundant_dimension_is_driven() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "fillet-second-radius.noshape", "plane:top");
+    let rect = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[5, 5], [35, 25]] }));
+    let corner = id_of(created(&rect, "point").into_iter().find(|p| near(&p["at"], 35.0, 25.0)).unwrap());
+    let f = call(&mut ctx, "sketch_fillet", json!({ "sketch": sk, "entities": [corner], "radius": "5 mm" }));
+    let arc = created(&f, "arc")[0]["id"].clone();
+    let st = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+    let count = |st: &Value, t: &str| st["constraints"].as_array().unwrap().iter().filter(|c| c["type"] == t).count();
+    assert_eq!((count(&st, "Radius"), count(&st, "Tangent")), (1, 2), "{st}");
+    let e = try_call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "radius", "entities": [arc], "label": [45, 35] })).unwrap_err().to_json();
+    assert!(e.to_string().contains("A dimension cannot be created between these items.") && e.to_string().contains("entities"), "{e}");
+    assert_eq!(count(&call(&mut ctx, "sketch_get", json!({ "sketch": sk })), "Radius"), 1);
+    // Defined by the lower left corner's place and the left and bottom sides; the top's length then is driven.
+    let lines = created(&rect, "line");
+    let side = |f: &dyn Fn(&Value) -> bool| lines.iter().find(|l| f(l)).unwrap()["id"].clone();
+    let (left, bottom, top) = (side(&|l| (num(&l["start"][0]) - 5.0).abs() < 1e-9 && (num(&l["end"][0]) - 5.0).abs() < 1e-9), side(&|l| (num(&l["start"][1]) - 5.0).abs() < 1e-9 && (num(&l["end"][1]) - 5.0).abs() < 1e-9), side(&|l| (num(&l["start"][1]) - 25.0).abs() < 1e-9 && (num(&l["end"][1]) - 25.0).abs() < 1e-9));
+    let low = id_of(created(&rect, "point").into_iter().find(|p| near(&p["at"], 5.0, 5.0)).unwrap());
+    call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "horizontal_distance", "entities": [low, "origin"], "label": [2, -8] }));
+    call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "vertical_distance", "entities": [low, "origin"], "label": [-8, 2] }));
+    call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [left], "label": [0, 15] }));
+    call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [bottom], "label": [20, 0] }));
+    let st = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+    assert_eq!((st["dof"].clone(), st["status"].clone()), (json!(0), json!("fully defined")), "{st}");
+    let d = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [top], "label": [17, 30] }));
+    assert!(d["warning"].as_str().is_some_and(|w| w.contains("driven")) && d["status"] == "fully defined", "{d}");
+}
+
+/// User 12-07 (their agent, via MCP): an offset of a filleted plate's face left 8 degrees of freedom; live's copies of
+/// projected edges are fixed, tied by the OFFSET and its distance. Each line / arc joint was held only to second order.
+#[test]
+fn an_offset_of_a_filleted_faces_edges_is_fully_defined() {
+    // The 34 x 24 rounded rectangle 3 mm inside the 40 x 30 plate, its corners R `r`: a region (on the face, the
+    // face's imprinted edges make a ring around it; the hole's copy splits it, only the freedom is checked).
+    let inside = |r: f64| 34.0 * 24.0 - (4.0 - std::f64::consts::PI) * r * r;
+    for (on_face, by_edges, hole) in [(true, false, false), (false, false, false), (true, true, false), (true, true, true)] {
+        let case = format!("on face {on_face}, edges {by_edges}, hole {hole}");
+        let mut ctx = Ctx::new();
+        let sk = new_sketch(&mut ctx, &format!("offset-fillet-{on_face}-{by_edges}-{hole}.noshape"), "plane:top");
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 30]] }));
+        if hole {
+            call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[20, 15], [24, 15]] }));
+        }
+        let regions = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"].clone();
+        let region = regions.as_array().unwrap().iter().max_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap()["id"].clone();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }));
+        let edges = call(&mut ctx, "query_entities", json!({ "kind": "edges", "curve": "line" }));
+        let vertical: Vec<String> = edges["edges"].as_array().unwrap().iter().filter(|e| num(&e["direction"][2]).abs() > 0.99).map(|e| e["id"].as_str().unwrap().to_string()).collect();
+        call(&mut ctx, "feature_add", json!({ "type": "fillet", "params": { "entities": vertical, "radius": "5 mm" } }));
+        let face = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, 0, 1], "near": [2, 15, 10], "limit": 1 }))["faces"][0]["id"].as_str().unwrap().to_string();
+        let plane = if on_face { face.clone() } else { "plane:top".to_string() };
+        let s2 = call(&mut ctx, "sketch_create", json!({ "plane": plane }))["sketch"].as_str().unwrap().to_string();
+        let refs: Vec<Value> = if by_edges {
+            let e = call(&mut ctx, "query_entities", json!({ "kind": "edges" }));
+            e["edges"].as_array().unwrap().iter().filter(|e| (num(&e["start"][2]) - 10.0).abs() < 1e-6 && (num(&e["end"][2]) - 10.0).abs() < 1e-6).map(|e| e["id"].clone()).collect()
+        } else {
+            vec![json!(face)]
+        };
+        call(&mut ctx, "sketch_offset", json!({ "sketch": s2, "entities": refs, "distance": "3 mm", "toward": [20, 25] }));
+        let check = |ctx: &mut Ctx, r: f64, when: &str| {
+            let st = call(ctx, "sketch_get", json!({ "sketch": s2 }));
+            let areas: Vec<f64> = st["regions"].as_array().unwrap().iter().map(|r| num(&r["area"])).collect();
+            assert!(st["dof"] == json!(0) && st["status"] == "fully defined" && (hole || areas.iter().any(|a| (a - inside(r)).abs() < 1e-4)), "{case}, {when}: dof {} {}, areas {areas:?} (want {})", st["dof"], st["status"], inside(r));
+        };
+        check(&mut ctx, 2.0, "R5 fillets");
+        // The fillets made R8: the copies follow (R5), still fully defined.
+        let fillet = call(&mut ctx, "feature_list", json!({}))["features"].as_array().unwrap().iter().find(|f| f["name"] == "Fillet 1").unwrap()["id"].clone();
+        call(&mut ctx, "feature_edit", json!({ "feature": fillet, "params": { "radius": "8 mm" } }));
+        check(&mut ctx, 5.0, "R8 fillets");
+    }
+}
+
 /// SPLINE-FILLET-ASM-R2-END (live 11-27, start spline-fillet-asm): the R2 round on the fit spline's top edge runs on past
 /// the spline's ends along its end tangents, as live's: its face 125.449 mm² and the top 1337.915 (an exact rolling ball
 /// over the spline's tangent lines gives 125.44899 and 1337.91536; OCCT's walk continued the spline's end span: 125.439,
@@ -13481,85 +13689,4 @@ fn render_image_draws_face_and_feature_appearances() {
     call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
     let dark = pixel(&mut ctx, "Assembly 1");
     assert!(dark.iter().all(|&c| c < 70), "the assembly draws the part's face appearance: {dark:?}");
-}
-
-/// User 12-07 (their agent, via MCP): an extrude of a region bounded by used (projected) edges kept the wrong region
-/// once the part they came from changed size. Live: a region is known by its bounding edges, whatever their length.
-#[test]
-fn an_extruded_region_of_used_edges_follows_them_when_the_part_grows() {
-    for (side, divider) in [("right", 10.0), ("left", 10.0), ("right", 30.0), ("left", 30.0)] {
-        let mut ctx = Ctx::new();
-        let sk = new_sketch(&mut ctx, &format!("use_regions_{side}_{divider}.noshape"), "plane:top");
-        let s = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
-        let line = |v: f64, x: bool| created(&s, "line").into_iter().find(|l| (0..2).all(|i| (num(&l[["start", "end"][i]][usize::from(x)]) - v).abs() < 1e-9)).unwrap()["id"].clone();
-        let (bottom, left) = (line(0.0, true), line(0.0, false));
-        call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [left], "value": "20 mm" }));
-        let dim = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [bottom], "value": "40 mm" }))["dimension"].clone();
-        let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
-        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }));
-        let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].as_str().unwrap().to_string();
-        let s2 = call(&mut ctx, "sketch_create", json!({ "plane": top.clone() }))["sketch"].as_str().unwrap().to_string();
-        call(&mut ctx, "sketch_use", json!({ "sketch": s2, "references": [top] }));
-        call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "line", "points": [[divider, 0], [divider, 20]] }));
-        let got = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }));
-        let regions = got["regions"].as_array().unwrap();
-        assert_eq!(regions.len(), 2, "{got}");
-        let pick = regions.iter().find(|r| (num(&r["center"][0]) < divider) == (side == "left")).unwrap()["id"].clone();
-        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [pick], "depth": "5 mm", "operationType": "NEW" } }));
-        let ok = call(&mut ctx, "sketch_set_dimension", json!({ "sketch": sk, "dimension": dim, "value": "60 mm" }));
-        assert_eq!(ok["failed"], json!([]), "{ok}");
-        // The picked side stays the picked side: the right one reaches the grown edge, the left one stops at the line.
-        let parts = call(&mut ctx, "query_parts", json!({}));
-        let b = &parts["parts"][1]["bounding_box"];
-        let (lo, hi) = (num(&b["min"][0]), num(&b["max"][0]));
-        if side == "right" {
-            assert!((hi - 60.0).abs() < 1e-6 && lo > 1.0, "{side} at {divider}: {b}");
-        } else {
-            assert!(lo.abs() < 1e-6 && hi < 59.0, "{side} at {divider}: {b}");
-        }
-    }
-}
-
-/// A sketch on a face takes the face's edges (imprinting): a hole in it made bigger or moved upstream gives the
-/// sketch's regions and the extrude of one of them the new hole (they kept the old one: the sketch, solved the same,
-/// kept its last result).
-#[test]
-fn a_region_of_a_sketch_on_a_face_follows_the_faces_hole_changed_upstream() {
-    for change in ["diameter", "move"] {
-        let mut ctx = Ctx::new();
-        let sk = new_sketch(&mut ctx, &format!("imprint_hole_{change}.noshape"), "plane:top");
-        let s = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
-        let line = |v: f64, x: bool| created(&s, "line").into_iter().find(|l| (0..2).all(|i| (num(&l[["start", "end"][i]][usize::from(x)]) - v).abs() < 1e-9)).unwrap()["id"].clone();
-        let (bottom, left) = (line(0.0, true), line(0.0, false));
-        call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [left], "value": "20 mm" }));
-        call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "length", "entities": [bottom], "value": "40 mm" }));
-        let c = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[20, 10], [25, 10]] }));
-        let circle = created(&c, "circle")[0].clone();
-        let diameter = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "diameter", "entities": [circle["id"]], "label": [30, 15], "value": "10 mm" }))["dimension"].clone();
-        let x = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "kind": "horizontal_distance", "entities": [left, circle["center_point"]], "value": "20 mm" }))["dimension"].clone();
-        let plate = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().iter().max_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap()["id"].clone();
-        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [plate], "depth": "10 mm" } }));
-        let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].as_str().unwrap().to_string();
-        let s2 = call(&mut ctx, "sketch_create", json!({ "plane": top.clone() }))["sketch"].as_str().unwrap().to_string();
-        call(&mut ctx, "sketch_use", json!({ "sketch": s2, "references": [top] }));
-        call(&mut ctx, "sketch_draw", json!({ "sketch": s2, "tool": "line", "points": [[20, 0], [20, 20]] }));
-        // The plate's piece right of the line, around half the hole.
-        let regions = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }))["regions"].as_array().unwrap().clone();
-        let right = regions.iter().filter(|r| num(&r["center"][0]) > 20.0).max_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap().clone();
-        assert!((num(&right["area"]) - (400.0 - 12.5 * std::f64::consts::PI)).abs() < 1e-3, "{right}");
-        let e2 = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [right["id"]], "depth": "5 mm", "operationType": "NEW" } }))["feature"].as_str().unwrap().to_string();
-        let ok = match change {
-            "diameter" => call(&mut ctx, "sketch_set_dimension", json!({ "sketch": sk, "dimension": diameter, "value": "14 mm" })),
-            _ => call(&mut ctx, "sketch_set_dimension", json!({ "sketch": sk, "dimension": x, "value": "26 mm" })),
-        };
-        assert_eq!(ok["failed"], json!([]), "{ok}");
-        // Ø 14: half of it cut from the piece; moved to x 26 (r 5, right of the line): all of it.
-        let want = if change == "diameter" { 400.0 - 24.5 * std::f64::consts::PI } else { 400.0 - 25.0 * std::f64::consts::PI };
-        let regions = call(&mut ctx, "sketch_get", json!({ "sketch": s2 }))["regions"].as_array().unwrap().clone();
-        let right = regions.iter().filter(|r| num(&r["center"][0]) > 20.0).max_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap().clone();
-        assert!((num(&right["area"]) - want).abs() < 1e-3, "{change}: {right}");
-        let parts = call(&mut ctx, "query_parts", json!({}));
-        let part = parts["parts"].as_array().unwrap().iter().find(|p| p["id"].as_str().is_some_and(|i| i.contains(&e2))).unwrap_or_else(|| panic!("{parts}")).clone();
-        assert!((num(&part["volume"]) / 5.0 - want).abs() < 1e-3, "{change}: {part}");
-    }
 }
