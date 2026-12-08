@@ -25,7 +25,7 @@ impl DrawingEditor {
     }
 
     /// The view named `name` on the current sheet.
-    fn view_named(&self, name: &str) -> Result<ViewId, String> {
+    pub(crate) fn view_named(&self, name: &str) -> Result<ViewId, String> {
         let sheet = self.display().sheets.get(self.sheet).ok_or("no sheet")?;
         sheet.views.iter().find(|v| self.ui_view_name(v.id) == name).map(|v| v.id).ok_or_else(|| format!("no view {name}"))
     }

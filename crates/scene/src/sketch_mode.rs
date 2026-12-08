@@ -11023,8 +11023,9 @@ fn carry_concentric(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId], light:
 }
 
 /// `v` in a manipulator's drag steps (live tf203: the Transform square and arrows move 9.9, 10.2, 5.0 mm).
-/// Whether a circle crosses a line, extended (live xf-mirror-1206 om399-mirror-across2: Mirror refuses such a circle,
-/// silently, the mirror line unselected).
+/// Whether a circle crosses a line, extended, its centre off it (live xf-mirror-1206 om399-mirror-across2: Mirror
+/// refuses such a circle, silently, the mirror line unselected; one centred on the line is mirrored onto itself:
+/// sketch-mirror-about-point-refused s13).
 fn circle_crosses_line(sk: &Sketch, circle: EntityId, line: EntityId) -> bool {
     use noshape_sketch::Geometry as G;
     let (Some(G::Circle { center, radius }), Some(G::Line { start, end })) = (sk.entity(circle).map(|x| x.geometry.clone()), sk.entity(line).map(|x| x.geometry.clone())) else {
@@ -11032,7 +11033,8 @@ fn circle_crosses_line(sk: &Sketch, circle: EntityId, line: EntityId) -> bool {
     };
     let (Some(c), Some(a), Some(b)) = (sk.point(center), sk.point(start), sk.point(end)) else { return false };
     let d = (b - a).normalize_or_zero();
-    d != DVec2::ZERO && d.perp_dot(c - a).abs() < radius
+    let off = d.perp_dot(c - a).abs();
+    d != DVec2::ZERO && off < radius && off > radius * 1e-6
 }
 
 fn in_drag_steps(v: f64, world_per_px: f64) -> f64 {
@@ -12494,6 +12496,11 @@ mod tests {
         ed.tool_down(&mut d, v(0.02, 0.01), Some(clear), false, false);
         ed.tool_up(&mut d, v(0.02, 0.01));
         assert_eq!(count(&d, EntityKind::Circle), 3, "the clear one mirrored");
+        // Centred on the line (sketch-mirror-about-point-refused s13): mirrored onto itself.
+        let centred = d.sketch.add_circle(v(0.0, 0.02), 0.003);
+        ed.tool_down(&mut d, v(0.003, 0.02), Some(centred), false, false);
+        ed.tool_up(&mut d, v(0.003, 0.02));
+        assert_eq!(count(&d, EntityKind::Circle), 5, "the centred one mirrored");
     }
 
     /// Live om155-mirror-arc-twice: an arc clicked twice in Mirror is mirrored once.

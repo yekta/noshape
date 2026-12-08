@@ -242,6 +242,42 @@ fn a_drag_from_the_live_chain_end_then_a_click_draws_a_line(cx: &mut TestAppCont
     assert_eq!(kinds, [2, 0], "lines, arcs");
 }
 
+/// ui-parity ta466-line-dragback s17-s25 with real events, as the runner sends them: the pointer rests on the chain end,
+/// a press there, 20 moves with the button down, a hold, the release apart, then a click further on: live draws a line.
+#[gpui::test]
+fn a_held_drag_from_the_chain_end_then_a_click_draws_a_line_with_real_events(cx: &mut TestAppContext) {
+    let Some(_gpu) = feel::gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "line-dragback-real", Tool::Line);
+    let pointer = feel::Pointer::new(cx, window, &view);
+    let (a, b, c, d) = (DVec2::new(500., 400.), DVec2::new(580., 400.), DVec2::new(620., 360.), DVec2::new(660., 360.));
+    for p in [a, b] {
+        pointer.move_to(cx, &view, p);
+        pointer.click(cx, &view, p);
+    }
+    pointer.move_to(cx, &view, b);
+    let button = gpui_kit::MouseButton::Left;
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(pointer.window_point(cx, b), button, Modifiers::default());
+    for k in 1..=20 {
+        let at = b + (c - b) * (k as f64 / 20.0);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(pointer.window_point(cx, at), Some(button), Modifiers::default());
+        pointer.frames(cx, &view);
+    }
+    pointer.settle(cx, &view);
+    let held = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.tangent_mode, ed.tool)));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(pointer.window_point(cx, c), button, Modifiers::default());
+    pointer.settle(cx, &view);
+    let released = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.tangent_mode, ed.tool)));
+    pointer.move_to(cx, &view, d);
+    let moved = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.tangent_mode, ed.tool)));
+    pointer.click(cx, &view, d);
+    let kinds = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        [noshape_sketch::EntityKind::Line, noshape_sketch::EntityKind::Arc].map(|k| d.sketch.entities().filter(|e| e.kind() == k && !e.construction).count())
+    });
+    assert_eq!(kinds, [2, 0], "lines, arcs (tangent, tool: held {held:?}, released {released:?}, moved {moved:?})");
+}
+
 /// Live2 11-17 value-box: mid-chain a digit opens the value box on the last finished segment (never the rubber band);
 /// Enter dimensions it and the chain goes on from its moved end; a digit after that, or Tab with no box, opens
 /// nothing; Esc in the box closes it with no dimension, the tool on; a canvas click drops the value and places the next

@@ -182,6 +182,14 @@ fn slot_around_line_and_arc() {
     // quarter annulus (r 9..11) plus one full circle of radius 1 from the two caps
     let expect = std::f64::consts::PI / 4.0 * (121.0 - 81.0) + std::f64::consts::PI;
     assert!((regions[0].area() - expect).abs() < 1e-2, "{} vs {expect}", regions[0].area());
+
+    // Live sl468-arc-center-2 s38: a clockwise arc's sides are stored clockwise too, the caps as before.
+    let mut sk = Sketch::new();
+    let a = sk.add_arc(v(0.0, 0.0), v(10.0, 0.0), v(0.0, 10.0));
+    sk.set_clockwise(a, true);
+    let s = sk.slot_around(a, 2.0).unwrap();
+    let cw: Vec<bool> = s.curves.iter().map(|c| sk.entity(*c).unwrap().clockwise).collect();
+    assert_eq!(cw, vec![true, true, true, true], "outer, end cap, inner, start cap");
 }
 
 /// Live slot-on-spline: Slot on a fit spline builds two offset splines and two caps on its ends (5 curves with the

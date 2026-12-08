@@ -3108,6 +3108,48 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
     assert_eq!(looks(cx).1, 0, "the pointer away: no grips");
 }
 
+/// Live dr463-balloon-second-pick s17-s22: with the BOM table placed, a callout on the pin's edge in the pin-block
+/// assembly's Front view shows the pin's item ("2"), not "----".
+#[gpui::test]
+fn a_callout_on_the_pins_edge_shows_its_item(cx: &mut TestAppContext) {
+    use noshape_model::drawing::AnnotationKind;
+    START.set(Some("pin-block-asm-drawing"));
+    let (window, editor) = drawing(cx, "feel-callout-pin");
+    real_sheet(cx, window, &editor);
+    let at = |cx: &mut TestAppContext, p: [f64; 3]| cx.update(|cx| {
+        let e = editor.read(cx);
+        let id = e.view_named("Front").expect("a Front view");
+        let frame = e.geoms.get(&id).and_then(|g| g.frame).expect("Front built");
+        e.placement(id).expect("Front placed").to_sheet(frame.project(glam::DVec3::from(p) * 1e-3))
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        let id = e.current_sheet().tables.iter().map(|t| t.id).max().unwrap_or(0) + 1;
+        let view = e.view_named("Front").expect("a Front view");
+        let kind = noshape_model::drawing::TableKind::Bom { view, structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: true, source: None };
+        e.edit_sheet("BOM table", cx, |s| s.tables.push(noshape_model::drawing::Table::new(id, kind, [200.0, 190.0])));
+        e.selection.clear();
+        e.set_tool(Tool::Balloon { anchor: None }, cx);
+    }));
+    draw(cx, window);
+    let mut shown = Vec::new();
+    for (edge, to) in [([20.0, -20.0, 10.0], [40.0, -20.0, 30.0]), ([0.0, -5.0, 25.0], [-35.0, -5.0, 40.0])] {
+        let (e, t) = (at(cx, edge), at(cx, to));
+        click_at(cx, window, &editor, e, Modifiers::default());
+        let anchor = cx.update(|cx| format!("{:?}", editor.read(cx).tool));
+        click_at(cx, window, &editor, t, Modifiers::default());
+        draw(cx, window);
+        let got = cx.update(|cx| {
+            let e = editor.read(cx);
+            let a = e.current_sheet().annotations.iter().filter(|a| matches!(a.kind, AnnotationKind::Balloon { .. })).max_by_key(|a| a.id).cloned().expect("a callout placed");
+            let rows: Vec<String> = e.sources.values().flat_map(|s| s.bom.iter().map(|r| format!("{}:{:?}", r.item, r.bodies))).collect();
+            (noshape_model::drawing::build::callout_shown_text(&e.drawing, e.sheet, &e.sources, &e.info, &a), format!("anchor {anchor} refs {:?} kind {:?} rows {rows:?}", a.refs, a.kind))
+        });
+        shown.push(got);
+    }
+    let texts: Vec<Option<String>> = shown.iter().map(|s| s.0.clone()).collect();
+    assert_eq!(texts, vec![Some("1".to_string()), Some("2".to_string())], "{:#?}", shown.iter().map(|s| &s.1).collect::<Vec<_>>());
+}
+
 /// Live2 recheck-1119 callout: the Callout tool lights an edge from the other tools' reach (live 6 px from the edge, not
 /// 7; the 11-19 "5 vs 4" row measured from a 1 px shifted edge): lit at 6 px, not at 7.
 #[gpui::test]

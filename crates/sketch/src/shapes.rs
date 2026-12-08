@@ -432,6 +432,9 @@ impl Sketch {
                 let (coe, cie) = (self.add_point(c + ue * (r + h)), self.add_point(c + ue * (r - h)));
                 let outer = self.add_arc_between(oc, os, oe)?;
                 let inner = self.add_arc_between(ic, is, ie)?;
+                // The sides run as the arc does: clockwise ones off a clockwise arc (live sl468-arc-center-2 s38).
+                self.set_clockwise(outer, e.clockwise);
+                self.set_clockwise(inner, e.clockwise);
                 // Caps run CCW round their centres, bulging away from the arc.
                 let cap_s = self.add_arc_between(c0, cis, cos)?;
                 let cap_e = self.add_arc_between(c1, coe, cie)?;
