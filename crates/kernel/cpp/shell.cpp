@@ -11577,81 +11577,93 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     hb = ch;
     lap("pocket out");
   }
-  else if (!pocket && tools.Extent() == 1)
-    union_ = tools.First();
-  else if (!pocket)
+  // (Unify can turn our Boolean's slab pieces inside out: pieces of one cylinder on two surfaces of opposite axes
+  // meeting along one's u = 0 line (sweep seed 195: OCCT's TransformPCurves makes those edges seams in place, the
+  // merge fails, a face is left as its cylinder's complement). Then OCCT's Boolean again, whose pieces unify.)
+  HHist        hs;
+  TopoDS_Shape split;
+  for (const QuickWhich which : {QuickWhich::Either, QuickWhich::Occt})
   {
-    ShapeList first, rest = tools;
-    first.Append(rest.First());
-    rest.RemoveFirst();
-    TopoDS_Shape fu_out;
-    HHist        fu_hist;
-    if (!quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true))
-      return false;
-    union_ = fu_out;
-    hu = fu_hist;
-  }
-  lap("fuse");
-  if (dbg)
-    std::fprintf(stderr, "slabs: %d tools, union volume %.6g\n", tools.Extent(), volume_of(union_));
-  if (!pocket && sign < 0)
-  {
-    ShapeList a1, a2;
-    a1.Append(solid);
-    a2.Append(union_);
-    TopoDS_Shape co_out;
-    HHist        co_hist;
-    // (OCCT's in parallel: a quarter faster on qa's shell matrix, SHELL-SLOW.)
-    if (!quick_boolean(2, a1, a2, bop_parallel(), co_out, co_hist))
+    if (!pocket && tools.Extent() == 1)
+      union_ = tools.First();
+    else if (!pocket)
     {
-      if (dbg)
-        std::fprintf(stderr, "slabs: common failed\n");
-      return false;
+      ShapeList first, rest = tools;
+      first.Append(rest.First());
+      rest.RemoveFirst();
+      TopoDS_Shape fu_out;
+      HHist        fu_hist;
+      if (!quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, which))
+        return false;
+      union_ = fu_out;
+      hu = fu_hist;
     }
-    r = co_out;
-    hb = co_hist;
-  }
-  else if (!pocket)
-  {
-    // Outward: the wall is outside the solid, and stops at the planes of the
-    // removed faces.
-    ShapeList objs, tls;
-    objs.Append(union_);
-    tls.Append(solid);
-    Bnd_Box box;
-    BRepBndLib::Add(union_, box);
-    for (const TopoDS_Shape& g : removed)
+    lap("fuse");
+    if (dbg)
+      std::fprintf(stderr, "slabs: %d tools, union volume %.6g\n", tools.Extent(), volume_of(union_));
+    if (!pocket && sign < 0)
     {
-      gp_Pnt p;
-      gp_Dir n;
-      if (BRepAdaptor_Surface(TopoDS::Face(g)).GetType() != GeomAbs_Plane || !inner_point(TopoDS::Face(g), p, n))
-        continue;
-      // A prism of a large rectangle on the removed face's plane, outward.
-      const double size = std::sqrt(box.SquareExtent()) * 2 + 10 * t;
-      gp_Ax3       ax(p, n);
-      TopoDS_Face  big = BRepBuilderAPI_MakeFace(gp_Pln(ax), -size, size, -size, size).Face();
-      tls.Append(BRepPrimAPI_MakePrism(big, gp_Vec(n) * size).Shape());
+      ShapeList a1, a2;
+      a1.Append(solid);
+      a2.Append(union_);
+      TopoDS_Shape co_out;
+      HHist        co_hist;
+      // (OCCT's in parallel: a quarter faster on qa's shell matrix, SHELL-SLOW.)
+      if (!quick_boolean(2, a1, a2, bop_parallel(), co_out, co_hist, false, which))
+      {
+        if (dbg)
+          std::fprintf(stderr, "slabs: common failed\n");
+        return false;
+      }
+      r = co_out;
+      hb = co_hist;
     }
-    TopoDS_Shape cu_out;
-    HHist        cu_hist;
-    if (!quick_boolean(1, objs, tls, false, cu_out, cu_hist))
-      return false;
-    r = cu_out;
-    hb = cu_hist;
+    else if (!pocket)
+    {
+      // Outward: the wall is outside the solid, and stops at the planes of the
+      // removed faces.
+      ShapeList objs, tls;
+      objs.Append(union_);
+      tls.Append(solid);
+      Bnd_Box box;
+      BRepBndLib::Add(union_, box);
+      for (const TopoDS_Shape& g : removed)
+      {
+        gp_Pnt p;
+        gp_Dir n;
+        if (BRepAdaptor_Surface(TopoDS::Face(g)).GetType() != GeomAbs_Plane || !inner_point(TopoDS::Face(g), p, n))
+          continue;
+        // A prism of a large rectangle on the removed face's plane, outward.
+        const double size = std::sqrt(box.SquareExtent()) * 2 + 10 * t;
+        gp_Ax3       ax(p, n);
+        TopoDS_Face  big = BRepBuilderAPI_MakeFace(gp_Pln(ax), -size, size, -size, size).Face();
+        tls.Append(BRepPrimAPI_MakePrism(big, gp_Vec(n) * size).Shape());
+      }
+      TopoDS_Shape cu_out;
+      HHist        cu_hist;
+      if (!quick_boolean(1, objs, tls, false, cu_out, cu_hist, false, which))
+        return false;
+      r = cu_out;
+      hb = cu_hist;
+    }
+    lap("common");
+    if (dbg)
+      std::fprintf(stderr, "slabs: common volume %.6g valid %d\n", volume_of(r), (int)valid_solid(r));
+    // Merge the faces split up by the slab construction. (Planes 1e-10 rad apart too: pieces of one wall our Boolean
+    // left 4.5e-12 apart stayed two faces at OCCT's 1e-12, shell-hang Shell 5's after our Shell 3.)
+    ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
+    usd.SetLinearTolerance(1e-7);
+    usd.SetAngularTolerance(1e-10);
+    usd.Build();
+    hs = usd.History();
+    lap("unify");
+    split = single_solid(r);
+    r = single_solid(usd.Shape());
+    if (pocket || which == QuickWhich::Occt || !rust_boolean_on() || valid_solid(r))
+      break;
+    if (dbg)
+      std::fprintf(stderr, "slabs: unify broke our Boolean's pieces: OCCT's Boolean\n");
   }
-  lap("common");
-  if (dbg)
-    std::fprintf(stderr, "slabs: common volume %.6g valid %d\n", volume_of(r), (int)valid_solid(r));
-  // Merge the faces split up by the slab construction. (Planes 1e-10 rad apart too: pieces of one wall our Boolean
-  // left 4.5e-12 apart stayed two faces at OCCT's 1e-12, shell-hang Shell 5's after our Shell 3.)
-  ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
-  usd.SetLinearTolerance(1e-7);
-  usd.SetAngularTolerance(1e-10);
-  usd.Build();
-  HHist hs = usd.History();
-  lap("unify");
-  const TopoDS_Shape split = single_solid(r);
-  r = single_solid(usd.Shape());
   // Unify can break a valid result (qa5 P1-16 at 1 mm): keep the split one.
   if (!valid_solid(r) && valid_solid(split))
   {

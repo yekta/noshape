@@ -13835,3 +13835,47 @@ fn rectangle_added_through_a_hole_keeps_the_part_valid_on_both_booleans() {
         assert!((num(&parts[0]["volume"]) - 21501.5).abs() < 0.1, "rust {rust}: {} mm³", parts[0]["volume"]);
     }
 }
+
+/// Sweep seed 195: a disc with rounded rims and a block added on top, copied aside, the copy shelled hollow: as many
+/// faces on both Boolean paths.
+#[test]
+fn hollow_shell_of_a_copied_rounded_disc_merges_its_faces_on_both_booleans() {
+    let first_region = |ctx: &mut Ctx, sk: &str, at: [f64; 2]| -> String {
+        let regions = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().clone();
+        let holds = |g: &&Value| (0..2).all(|i| num(&g["bounds"]["min"][i]) <= at[i] && at[i] <= num(&g["bounds"]["max"][i]));
+        let g = regions.iter().filter(holds).min_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap();
+        g["id"].as_str().unwrap().to_string()
+    };
+    let edge = |ctx: &mut Ctx, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": "edges", "near": near, "limit": 1 }))["edges"][0]["id"].clone();
+    let mut got = vec![];
+    for rust in [false, true] {
+        noshape_kernel::set_rust_boolean(Some(rust));
+        let mut ctx = Ctx::new();
+        let path = scratch(&format!("hollow-disc-{rust}.noshape"));
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:right" }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0.0, 0.0], [26.58, 0.0]] }));
+        let region = first_region(&mut ctx, &sk, [0.0, 0.0]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "1.109 in" } }));
+        let rims: Vec<Value> = [[0.0, 0.0, 26.58], [28.17, 0.0, 26.58]].into_iter().map(|p| edge(&mut ctx, p)).collect();
+        call(&mut ctx, "feature_add", json!({ "type": "fillet", "params": { "entities": rims, "radius": "(0.1 + 0.2) * 0.34 in" } }));
+        call(&mut ctx, "feature_add", json!({ "type": "cPlane", "params": { "entities": ["plane:top"], "cplaneType": "OFFSET", "offset": "23.1 mm" } }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "Plane 1" }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[10.21, -17.32], [21.3, -7.15]] }));
+        let region = first_region(&mut ctx, &sk, [15.0, -12.0]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "ADD", "depth": "14/8 in", "defaultScope": true } }));
+        let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+        call(&mut ctx, "feature_add", json!({ "type": "transform", "params": { "entities": [part], "transformType": "TRANSLATION_3D", "dx": "6/8 in", "dy": "0.48 in", "dz": "(0.1 + 0.2) * 1.07 in", "makeCopy": true } }));
+        let parts = call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().clone();
+        let copy = parts.iter().find(|p| num(&p["centroid"][0]) > 20.0).unwrap_or(&parts[1])["id"].clone();
+        let r = call(&mut ctx, "feature_add", json!({ "type": "shell", "params": { "thickness": "0.119 in", "isHollow": true, "parts": [copy] } }));
+        noshape_kernel::set_rust_boolean(None);
+        assert_eq!(r["feature_status"]["status"], "Ok", "rust {rust}: {r}");
+        let shelled = call(&mut ctx, "query_parts", json!({ "check": true }))["parts"].as_array().unwrap().iter().find(|p| p["id"] == copy).unwrap().clone();
+        assert_eq!(shelled["valid"], true, "rust {rust}: {shelled}");
+        got.push((num(&shelled["faces"]), num(&shelled["volume"])));
+    }
+    assert_eq!(got[0].0, 20.0, "faces, OCCT then ours: {got:?}");
+    assert_eq!(got[1].0, got[0].0, "faces, OCCT then ours: {got:?}");
+    assert!((got[0].1 - got[1].1).abs() < 1e-3, "volumes, OCCT then ours: {got:?}");
+}
