@@ -1,27 +1,27 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-08 14:12 UTC. Read docs/DECISIONS.md
+Updated 2026-12-08 15:21 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-08 14:12 ADDENDUM (read first, then the 14:00 block):
-  UNLANDED in skasm-b454 (on top of queued bbbc4849): 7a848acb8d "ui-script double clicks press in an update each" (crates/app
-  ui_script.rs press(); psui owns the file: tell lead/psui when landing) + psui test
-  a_double_click_on_a_fillet_arc_leaves_nothing_selected_with_real_events (arc + tangent point, Show constraints on).
-  Cause of SKETCH-FILLET-DIMS s42/s43: the runner sent both presses of a dblclick in ONE update; the first press took
-  the shared-point glyph's press, the second fell to the point under it (selected 1; live 0). Replay sf468b
-  (blqlbdpev, log /root/tmp/skasm/sf468b.log) checks it; if it matches: land.sh from skasm-b454 (folds bbbc4849).
-  b1200 (fresh-ish build): of468-offset-face/-typed/-drag s14 live shows measure Area 1200 mm2 for the picked face, ours
-  null; of468-preselect-face-offset s16 selection live 0 / ours 1; ta466 still arc and dr463 still "----" (both pass in
-  GPUI tests: suspect the runner's event batching like the dblclick; probe the app next); cp465 s60 as before.
-  b1040b done 4/7: cd458-rect-corner-origin, -line-end-onto-end, dd458 x2 match; cd458-fillet-arc-end-drag s37 point x
-  live 25.0892 / ours 20.0595; asm453-hud-commit-then-drag s13 transform[0] live 0.4486 / ours 1.0 (not turned);
-  asm453-revolute-drag-after-ok s13 live 0.4486 / ours 0.4399 (the 0.55 deg). States vibex8 ~/tmp/skasm/uip-b1040b/.
-  Still queued on vibex8: ue470 (in bu0ekpdwi after b1200), sf468b. Core's watchdog fix 1c888ffc queued (180 s +
-  waits + 2 s/step): once it lands, re-replay ue470 from main's takes WITHOUT the 400 ms wait cap (lead 12-08).
+- 12-08 15:21 RESUME HERE (newest; then the 14:00 block).
+  QUEUED 51eae221 from skasm-b454 (folds bbbc4849): + 75fee672de runner dblclick (crates/app ui_script.rs press(): each
+  press of a double click in its own update; lead+psui told; sf468b 117/117) + 51eae2216c of468: a face picked by Offset
+  reads its Area (menus.rs offset_face_pick, model_picks/sketch_model_readout/sketch_readout) and Offset drops a
+  preselected region (apply_preselection, before the empty guard). Mac: scene offset 13, psui offset 7 ok.
+  IN FLIGHT: asm453-hud-commit-then-drag: GPUI test a_drag_with_a_new_mates_dialog_open_turns_the_pinned_part
+  (uncommitted in skasm-b454 assembly_ui_tests.rs; drag_the_pin with/without dialog). With the dialog the drag starts
+  (drag.started) but the pin doesn't turn: check the solve (an empty preview mate in result.prepared?) and the release.
+  Mac run bpebfu5x0 -> /root/tmp/skasm/mac-asm.log.
+  ue470 (lead 14:5x: 17 takes share the build-up): s26 (11 takes) = live placed NO dimension after a click jump with
+  no hovers (later suppress-* takes hover and get 60.0296): asked the lead (decision: retake, not copy). s81 (8 takes):
+  live's click at face (0,0,15) after `n` picks the Origin (VERTEX IB), ours a SKETCH_ENTITY: next after asm453. Core's
+  diffs: /root/core-scratch/uip/b470.log. My ue470 replay (b8ev3pyoj, capped copies + starts.json) waits on vibex8.
+  cd458-fillet-arc-end-drag: live hovers nothing at the fillet's tangent end and the drag moves nothing: REQUESTS 14:37.
+  Still open: ta466/dr463 (rerun them with the runner fix), cp465 s60, asm453-revolute 0.55 deg, el466.
 - 12-08 14:00 RESUME HERE (newest; replaces the 13:10 block).
   LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES (qa VERIFIED); 00761a3ac5.
   QUEUED bbbc4849 from skasm-b454 (folds 135c5c5f/0c665272), 4 commits: own-face pick, Offset reads face, plane
