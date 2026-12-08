@@ -309,6 +309,28 @@ pub fn next_parts(ev: &EvalCtx) -> FResult<k::Shape> {
     Ok(k::Shape::compound(&solids))
 }
 
+/// Up to next refuses a profile part of which meets no part along `dir` (live seed 18: a circle sticking out past the
+/// block's side, EXTRUDE_UPTO_NEXT_NO_DIVISION; the kernel's up-to prism keeps a partial tool there): a grid of points
+/// inside each profile face, each with a part ahead.
+fn next_meets_all(ev: &EvalCtx, profile: &k::Shape, dir: DVec3, target: &k::Shape) -> FResult<()> {
+    let len = ev.model_extent();
+    let dir = dir.normalize_or_zero();
+    for f in profile.faces() {
+        let Ok([u0, u1, v0, v1]) = f.uv_bounds() else { continue };
+        const N: usize = 12;
+        let at = |i: usize, j: usize| f.point_at_uv(u0 + (u1 - u0) * (i as f64 + 0.5) / N as f64, v0 + (v1 - v0) * (j as f64 + 0.5) / N as f64).ok();
+        for p in (0..N).flat_map(|i| (0..N).map(move |j| (i, j))).filter_map(|(i, j)| at(i, j)) {
+            if !f.contains_point(p, 1e-9).unwrap_or(false) {
+                continue;
+            }
+            if target.line_crossings(p, dir, len)?.is_empty() {
+                return err("Up to next termination problem, consider switching it to up to part.");
+            }
+        }
+    }
+    Ok(())
+}
+
 /// How far along `dir` the parts reach past `profile`, with a tenth of their size to spare: a drafted Through all's
 /// length (the model's extent, 2 m at least, flared c2-valve-config's drafted holes into cones a metre wide, meeting
 /// below its disc, and their cut took one at a time). None where no part lies ahead.
@@ -368,6 +390,9 @@ fn extrude_profile(ev: &EvalCtx, p: &Profile, dir: DVec3) -> FResult<NamedShape>
         }
     }
     let profile = if start_shift.length() > 0.0 { p.shape.translated(start_shift)? } else { p.shape.clone() };
+    if let ("UP_TO_NEXT", End::UpTo(t)) = (bound.as_str(), &end) {
+        next_meets_all(ev, &profile, dir, t)?;
+    }
     let named = |res: k::OpResult| NamedShape::new(res.shape.clone(), sweep_names(ev, p, &res, true, true));
     // (A cut's or intersect's only: a New or Add body keeps its whole length.)
     let cuts = matches!(ev.seed_op.as_deref().unwrap_or(ev.enum_("operationType")), "REMOVE" | "INTERSECT");
@@ -409,6 +434,9 @@ fn extrude_profile(ev: &EvalCtx, p: &Profile, dir: DVec3) -> FResult<NamedShape>
             End::Distance(d) if cuts && bound2 == "THROUGH_ALL" && draft2 != 0.0 => End::Distance(reach(ev, &profile, d2).map_or(d, |r| r.min(d))),
             e => e,
         };
+        if let ("UP_TO_NEXT", End::UpTo(t)) = (bound2.as_str(), &end2) {
+            next_meets_all(ev, &profile, d2, t)?;
+        }
         (end, d2, end2, draft2)
     };
     if let (End::Distance(x1), End::Distance(x2)) = (&end, &end2)

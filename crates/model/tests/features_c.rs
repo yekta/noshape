@@ -2810,6 +2810,33 @@ fn failed_extrude_reads_onshape_text() {
     }
 }
 
+/// Up to next with part of its profile meeting no part refuses, New or Intersect (live seed 18:
+/// EXTRUDE_UPTO_NEXT_NO_DIVISION for a circle sticking out past the block's side); one wholly over the block stops at it.
+#[test]
+fn up_to_next_with_part_of_the_profile_meeting_no_part_refuses() {
+    for (centre, op, ok) in [(95.0, "NEW", false), (95.0, "INTERSECT", false), (50.0, "NEW", true)] {
+        let mut s = block();
+        let pl = top_plane_at(&mut s, 35.0);
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(DVec2::new(mm(centre), mm(25.0)), mm(10.0));
+        let sid = s.sketch(Reference::FeaturePlane(pl), sk);
+        let circle = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(circle));
+            p.set("endBound", en("UP_TO_NEXT"));
+            p.set("oppositeDirection", ParamValue::Bool(true));
+            p.set("operationType", en(op));
+        });
+        if !ok {
+            assert_eq!(s.last_status(), (FeatureStatus::Error, "Up to next termination problem, consider switching it to up to part.".to_string()), "{op} at {centre}");
+            continue;
+        }
+        let r = s.ok();
+        let new = r.context.bodies.iter().map(|b| b.shape.volume().unwrap()).fold(f64::MAX, f64::min);
+        assert!(near(new, std::f64::consts::PI * mm(10.0).powi(2) * mm(10.0), 1e-12), "{new}");
+    }
+}
+
 /// Live's texts (err18, docs/parity/error-wording.md): Up to next with nothing ahead, a revolve whose axis crosses
 /// its profile, and a loft of two profiles sketched on one plane.
 #[test]
