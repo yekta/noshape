@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 06:43 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 09:20 UTC.
 
-## RESUME HERE (12-08 06:43 UTC)
+## RESUME HERE (12-08 09:20 UTC)
 - SWEEP (lead 12-08, NOW). Generator: worktree bool-sweep (uncommitted): crates/ops/tests/bool_sweep.rs (T2 `sweep`,
   NOSHAPE_SWEEP_SEEDS=a..b, NOSHAPE_SWEEP_OUT; per step status, volumes, centroids, part names, topology f/e/v,
   `picks` (where each clicked entity is, sketch frames, regions), `decline`), all.rs merged, tools/bool/sweep-compare.py
@@ -28,27 +28,31 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 06:43 UT
   picks; lead 08:4x). CLASS (4) RULED (lead 08:4x): keep our current split order (111/117 as OCCT; no geometric key:
   best, volume desc, 97/117); switch both paths to live's rule when REQUESTS 9199 (+ core's 8875) answer; don't chase
   the equal-volume mirrored pieces (276, 609, 1626, 2186). Test the first-face hypothesis meanwhile (low priority).
-- NOW (lead: priority) SEED 552, ours INVALID at the end, OCCT valid (old generator; full sweep 08:00). Step 5 Add
-  up to the filleted cap y=-30 from a rectangle region inside a r4.05 blind hole (region clipped by the hole circle):
-  fuse 41b1c3ad9be6e1cd, recorded on the Mac ymini2 noshape-host/bool-keep/rec-552/ (raw BREPs -ours/-occt.brep
-  there and here ~/tmp/bool/c552/). Our raw fuse is VALID and matches OCCT's (18 faces, same surfaces, same face UV
-  bounds, 21 V / 36 E / 19 W); unify_same_domain then gives ours 17 faces, cap face INVALID, OCCT's 16, valid. The hole
-  wall's two strips either side of its seam line (x 0, z -4.05; faces 4 and 8 of ours) stay apart in ours, merge in
-  OCCT's, so the cap keeps a vertex at (0,-30,-4.05) and its rebuilt face fails BRepCheck. Seam edge records look
-  alike (both "3 c2d c2d C0 surf 4"); next: compare the two pcurves of that edge and of the 2.784 mm arcs beside it
-  (parse Curve2ds properly: entries span lines) and the vertices' params; suspect rust_boolean.cpp ~2580 two_curves /
-  ~2756 seam-line pcurves. Probe: bool-mt (DETACHED at 5d6a4b2346 = fix + old generator, TMP bool_replay.rs edits
-  print cap/strip faces, bad faces, write the BREPs; reset before any landing run), Mac script
-  noshape-host/bool-keep/probe552.sh via NOSHAPE_RB_HOST=ymini2 rb.sh. Trace any old-generator seed on the Mac:
-  bool-keep/trace-seed.sh <seed> (records Booleans in rec-<seed>).
-- RERUN of the 71 differing seeds on top of 07bc8325 (unit bool-rerun-diff, vibex8; output
-  ~/tmp/bool/sweep/seeds-{ours,occt}.jsonl there; compare with tools/bool/sweep-compare.py). Full sweep results:
-  local ~/tmp/bool/sweep/{ours,occt,compare-all}.jsonl/txt (102 of 3000 differ; many no-change flips both ways, the
-  same_edges bug). Then take its classes (status flips, fillet/chamfer volumes = class 1, mirror topology 2827, 1591).
-- GENERATOR (lead 08:3x) widened, UNCOMMITTED in bool-sweep (on top of its commit 5d6a4b2346): Shell (clicked faces,
-  sometimes the last cut's, or hollow), fillet/chamfer on the last cut's edges (created_by), feature pattern / mirror
-  of the last cut, Split by a sketch face on an offset plane through a click. Not compiled yet: build + a 20-seed
-  trial (Mac slot or vibex8 after the rerun), then commit and run the next full sweep.
+- NOW: SEED 552 = OCCT CHECK BUG, patch 0041 APPROVED (lead 09:1x, DECISIONS 1f464f8aff). Our fuse and the merge
+  equal OCCT's point for point; BRepCheck_Face::Intersect (and IntersectWires' boxes) cap an edge's pcurve range at a
+  periodic curve's LastParameter (2 pi): the hole mouth's arc 5.52..7.04 is cut at 2 pi, its domain no longer meets
+  its end points, and the coincident arcs of the same circle "overlap" -> IntersectingWires, only for some orders of
+  the face's wires (OCCT's own result fails in 2 of 6 orders). Probe tool: vibex8 ~/tmp/bool/usd/usd.cpp (plain USD on
+  a BREP, per-wire-pair checks, a copy of OCCT's Intersect capped/uncapped). Branch bool-p41 (worktree, on origin/main
+  09:0x): patches/occt/0041-brepcheck-periodic-edge-range.patch + ops e2e
+  rectangle_added_through_a_hole_keeps_the_part_valid_on_both_booleans (uncommitted until the stock T1 result).
+  LEAD'S CONDITIONS: (1) gate full corpus + parity56 at 0 differences + kernel crate tests with patched libs; LIST any
+  corpus check verdict that changes (invalid -> valid); (2) libs built as CI (gcc-15 -march=x86-64, vibex8 unit
+  bool-occt41-x8 -> install ~/agents/bool-keep/occt0041, staged ~/tmp/bool/p41/libTKTopAlgo.a), g++-13 on vibex9
+  (unit bool-occt41-x9, same paths there), arm64 Mac (unit bool-occt41-mac, from bool-mt: noshape-host/bool-keep/
+  occt0041 + p41/libTKTopAlgo.a); NOT installed anywhere; (3) send lead the staged paths; lead installs on vibe2,
+  vibex8, vibex9, Mac (backups) when my land is next; CI's cache key hashes patches/occt/** (checked); (4) ONE land:
+  patch + test, the user-visible effect in the body. Gate copy: bool-p41/tools/bool/gate-p41.sh (UNTRACKED, never
+  commit; branch side OCCT_ROOT=~/agents/bool-keep/occt0041). Stock T1: unit bool-p41-t1 (/root/bool-scratch/
+  p41-t1-stock.out): expect rust=true invalid.
+- RERUN DONE (on 2276's fix): 54 of 71 differ; classes in ~/tmp/bool/rerun/compare.txt. Boolean status flips are all
+  no-ops (volume + topology equal): 2804 step 3 / 462 step 2 the OCCT path calls a no-op changed (fallback only);
+  1984 step 7 OURS says Ok on a Remove through all that changed nothing (OCCT Info): NEXT after 552. Recordings on
+  vibex8 ~/tmp/bool/sweep/rec-<seed>-{ours,occt}, calls calls-<seed>-*.txt (ops-sweep there = the rerun's binary).
+  Rest: fillet/chamfer volumes + status (class 1), topology 12/824/2119, mirror 1591/2124/2827/1002, 1473 volume.
+- GENERATOR COMMITTED 2214002072 in bool-sweep (on 5d6a4b2346 on 07bc8325): Shell, fillet/chamfer on a cut's edges,
+  pattern/mirror of a cut (spacing 0.05-0.3 of the part), Split by a sketch face. Mac trial 20 seeds: 2 differ
+  (fillet volume 18, a pick tie 15). Next full sweep on vibex8 when the gate is done.
 - ORDER (lead): real Boolean differences first (a test each, Mac brep+kernel tests before land.sh, gate by sha);
   then status flips; then attribute (1) fillet/chamfer topology.
 - (4) RULING (lead 12-08, DECISIONS e8c30ed07f): split pieces named by ONE kernel-independent rule, live's. Capture
