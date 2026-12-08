@@ -385,7 +385,8 @@ impl PartStudioView {
         use noshape_model::configuration::ConfigInputKind as K;
         let open = self.right_panel == Some(super::config_panel::RightPanel::Configurations);
         let configuration = self.studio(cx).filter(|_| open).map(|studio| {
-            let cfg = &studio.configuration;
+            let shown = self.shown_configuration(cx).unwrap_or_else(|| studio.configuration.clone());
+            let cfg = &shown;
             let typed = |key: &str| self.panel_inputs.get(key).map(|(st, _)| st.read(cx).value().to_string());
             cfg.inputs
                 .iter()

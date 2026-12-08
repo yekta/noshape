@@ -36,6 +36,18 @@ type MenuAction = Box<dyn Fn(&mut PartStudioView, &mut Window, &mut Context<Part
 const CFG_ADD_ROW: &str = "add-row:";
 
 impl PartStudioView {
+    /// The configuration as its table shows it: an open feature dialog's committed values in the active row (live
+    /// cf469-configure-from-dialog s31: Enter in a configured Depth writes the table before ✓).
+    pub(super) fn shown_configuration(&self, cx: &App) -> Option<noshape_model::configuration::Configuration> {
+        let studio = self.studio(cx)?;
+        let mut cfg = studio.configuration.clone();
+        let Some(e) = self.edit.as_ref().filter(|e| !e.is_new) else { return Some(cfg) };
+        let Some(base) = studio.features.get(e.index) else { return Some(cfg) };
+        let mut draft = e.dialog.read(cx).row_feature();
+        cfg.store_edit(base, &mut draft, &self.config_values);
+        Some(cfg)
+    }
+
     /// Commit the cell that had the focus at the last render if the focus has
     /// left it (clicking another cell or elsewhere), like Onshape's commit on
     /// blur. Called at the start of every panel render.
@@ -1388,7 +1400,10 @@ impl PartStudioView {
     /// configured parameter; a blue info box while nothing is configured.
     fn render_configurations(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let Some(studio) = self.studio(cx).cloned() else { return div().into_any_element() };
+        let Some(mut studio) = self.studio(cx).cloned() else { return div().into_any_element() };
+        if let Some(shown) = self.shown_configuration(cx) {
+            studio.configuration = shown;
+        }
         let cfg = studio.configuration.clone();
         if cfg.inputs.is_empty() {
             return self.render_configurations_empty(cx);
@@ -1902,6 +1917,8 @@ impl PartStudioView {
                                 // The runner's row: its Name cell, where live's runner clicks (qa UIS-CONFIG-ROW-MENU).
                                 .map(|d| crate::ui_script::mark(d, || format!("config_row:{rname}")))
                                 .map(|d| config_cell_mark(d, &input_name, rname, first))
+                                // Live's runner names the row's frozen name cell by an empty column (cf469-gutter-probe).
+                                .map(|d| crate::ui_script::mark_first(d, || format!("config_cell:{rname}:")))
                                 .relative()
                                 .cursor_pointer()
                                 .pl(px(6.))

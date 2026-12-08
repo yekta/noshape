@@ -4803,7 +4803,16 @@ impl FeatureDialog {
         self.feature.params.set("parts", ParamValue::Query(bodies));
         // Clicking the selected studio again clears the field (live).
         let key = if key.is_empty() { String::new() } else { key };
-        self.set_value("partStudio", ParamValue::Text(key), cx);
+        self.set_picked_text("partStudio", key, cx);
+    }
+
+    /// A reference picked in its panel: applied at once, as the field's input (left from before the picker drew it)
+    /// isn't drawn to take it (live der46-derived-edit-source s10: the picked studio previews).
+    pub fn set_picked_text(&mut self, path: &str, text: String, cx: &mut Context<Self>) {
+        if self.inputs.contains_key(path) {
+            self.baselines.insert(path.to_string(), text.clone());
+        }
+        self.set_value(path, ParamValue::Text(text), cx);
     }
 
     /// Load the label, parts and update status of an external source in the background.

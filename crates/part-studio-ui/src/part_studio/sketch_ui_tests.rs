@@ -8385,6 +8385,78 @@ fn a_configuration_picked_with_a_dialog_open_shows_its_value(cx: &mut TestAppCon
     assert_eq!((before.is_some(), depth(cx).as_deref()), (true, Some("40 mm")), "Depth before ({before:?}) and after B");
 }
 
+/// Live cf469-configure-from-dialog s31: Enter in a configured Depth writes the active row of the Configuration table
+/// while the dialog stays open; the stored configuration changes only with ✓.
+#[gpui::test]
+fn enter_in_a_configured_field_writes_the_table_before_ok(cx: &mut TestAppContext) {
+    let (window, view) = one_part(cx, "cfg-enter-dialog");
+    let (input, id) = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let id = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "extrude")).map(|f| f.id).expect("Extrude 1");
+            let mut input = String::new();
+            v.edit_config("Configure", cx, |ps| {
+                input = noshape_ops::config::add_input(ps, "List");
+                noshape_ops::config::configure_parameter(ps, id, "depth", &input);
+            });
+            (input, id)
+        })
+    });
+    wait_until(cx, window, |cx| view.read(cx).pending.is_none());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("37 mm");
+    keys(cx, window, &["enter"]);
+    draw(cx, window);
+    let cell = |cx: &mut TestAppContext, shown: bool| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let cfg = if shown { v.shown_configuration(cx)? } else { v.studio(cx)?.configuration.clone() };
+            let key = cfg.value_of(&v.config_values, &input)?;
+            match cfg.configured.first()?.values.get(&key) {
+                Some(noshape_model::ParamValue::Expr(e)) => Some(e.text.clone()),
+                _ => None,
+            }
+        })
+    };
+    assert!(view.read_with(cx, |v, _| v.edit.is_some()), "the dialog stays open");
+    assert_eq!(cell(cx, true).as_deref(), Some("37 mm"), "the table's active row");
+    assert_ne!(cell(cx, false).as_deref(), Some("37 mm"), "stored before ✓");
+}
+
+/// Live der46-derived-edit-source s10: the Part Studio picked in Derived's Select Part Studio panel previews at once,
+/// the new row OK while the panel is still open.
+#[gpui::test]
+fn a_derived_source_picked_in_the_panel_previews_before_the_check(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_with(cx, "dlg-derived-preview", |path| {
+        noshape_ops::ui_parity::build_start(&mut noshape_ops::Ctx::new(), path, &starts["doc-pin-block"]).unwrap();
+        let mut s = crate::session::Session::open(path).unwrap();
+        s.doc.add_tab("Part Studio 2", noshape_model::TabContent::PartStudio(noshape_model::PartStudio::new()));
+        // The new, empty studio is the one the window shows.
+        s.doc.tabs.rotate_right(1);
+        s
+    });
+    let source = cx.update(|cx| view.read(cx).doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").map(|t| t.id.to_string())).unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("importDerived", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).edit_title_red(cx)), "no source yet: the row in error");
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the Derived dialog");
+    let field = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("ref-partStudio").expect("the Part Studio field");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(field.center(), Modifiers::default());
+    draw(cx, window);
+    let panel = cx.update(|cx| dialog.read(cx).ref_picker.as_ref().map(|r| r.panel.clone())).expect("the Select Part Studio panel");
+    cx.update(|cx| panel.update(cx, |_, cx| cx.emit(crate::select_item::SelectItemEvent::Picked(source.clone()))));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).edit_title_red(cx));
+    let (red, status, open) = cx.update(|cx| (view.read(cx).edit_title_red(cx), dialog.read(cx).title_status(), dialog.read(cx).ref_picker.is_some()));
+    assert!(open, "the panel stays open to pick parts");
+    let why = cx.update(|cx| (dialog.read(cx).feature.params.text("partStudio").to_string(), source.clone(), dialog.read(cx).derived_sources.iter().map(|s| s.tab.clone()).collect::<Vec<_>>()));
+    assert!(!red, "the picked studio previews: {status:?} (field, source, sources) {why:?}");
+}
+
+
 /// Live2 ours-1118 prefs: with "Display parts list properties" on, each part's row carries its state pill ("In progress"
 /// while none is set); off, none.
 #[gpui::test]

@@ -314,7 +314,7 @@ impl FeatureDialog {
                         cx.notify();
                     });
                 } else {
-                    this.set_value(&p2, ParamValue::Text(v.clone()), cx);
+                    this.set_picked_text(&p2, v.clone(), cx);
                 }
             }
             SelectItemEvent::Close => {
