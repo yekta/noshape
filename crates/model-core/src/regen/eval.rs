@@ -2344,7 +2344,7 @@ fn same_edges(a: &Shape, b: &Shape, tol: f64) -> bool {
             .iter()
             .map(|e| e.edge_info().ok())
             .filter(|i| !i.as_ref().is_some_and(|i| i.degenerated))
-            .map(|i| i.map(|i| if i.start.to_array() <= i.end.to_array() { (i.length, i.start, i.end) } else { (i.length, i.end, i.start) }))
+            .map(|i| i.map(|i| (i.length, i.start, i.end)))
             .collect()
     };
     let (Some(mut pa), Some(pb)) = (prints(a), prints(b)) else { return false };
@@ -2355,7 +2355,9 @@ fn same_edges(a: &Shape, b: &Shape, tol: f64) -> bool {
     let mut used = vec![false; pa.len()];
     pb.iter().all(|(l, s, e)| {
         let from = pa.partition_point(|x| x.0 < l - tol);
-        let hit = (from..pa.len()).take_while(|&j| pa[j].0 <= l + tol).find(|&j| !used[j] && pa[j].1.distance(*s) <= tol && pa[j].2.distance(*e) <= tol);
+        // (Either way round: ordering the ends by their coordinates flipped an edge across a plane of equal x.)
+        let ends = |j: usize| (pa[j].1.distance(*s) <= tol && pa[j].2.distance(*e) <= tol) || (pa[j].1.distance(*e) <= tol && pa[j].2.distance(*s) <= tol);
+        let hit = (from..pa.len()).take_while(|&j| pa[j].0 <= l + tol).find(|&j| !used[j] && ends(j));
         hit.map(|j| used[j] = true).is_some()
     })
 }

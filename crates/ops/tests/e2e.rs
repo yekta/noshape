@@ -13746,3 +13746,47 @@ fn render_image_draws_face_and_feature_appearances() {
     let dark = pixel(&mut ctx, "Assembly 1");
     assert!(dark.iter().all(|&c| c < 70), "the assembly draws the part's face appearance: {dark:?}");
 }
+
+/// Bool sweep seed 2276: a block (right plane, 54.52 x 51.46 mm, 24 deep) cut through from an offset plane, a corner
+/// chamfered, then a Remove up to next from a sketch on its +y face turned outward: the tool only touches the part,
+/// so live's info "Selected tools and targets do not intersect." with the part as before, on both Boolean paths (the
+/// OCCT path said Ok: its edges ran the other way along x = 20.61 and matched none of the part's).
+#[test]
+fn remove_up_to_next_outward_from_a_face_misses_on_both_booleans() {
+    let first_region = |ctx: &mut Ctx, sk: &str, at: [f64; 2]| -> String {
+        let regions = call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().clone();
+        let holds = |g: &&Value| (0..2).all(|i| num(&g["bounds"]["min"][i]) <= at[i] && at[i] <= num(&g["bounds"]["max"][i]));
+        let g = regions.iter().filter(holds).min_by(|a, b| num(&a["area"]).total_cmp(&num(&b["area"]))).unwrap();
+        g["id"].as_str().unwrap().to_string()
+    };
+    for rust in [false, true] {
+        noshape_kernel::set_rust_boolean(Some(rust));
+        let mut ctx = Ctx::new();
+        let path = scratch(&format!("touching-remove-{rust}.noshape"));
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:right" }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-27.26, -25.73], [27.26, 25.73]] }));
+        let region = first_region(&mut ctx, &sk, [0.0, 0.0]);
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "24 mm" } }));
+        call(&mut ctx, "feature_add", json!({ "type": "cPlane", "params": { "entities": ["plane:front"], "cplaneType": "OFFSET", "offset": "2/8 in" } }));
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "Plane 1" }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[1.7, -10.96], [21.3, -2.04]] }));
+        let region = first_region(&mut ctx, &sk, [11.5, -6.5]);
+        let cut = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "REMOVE", "endBound": "THROUGH_ALL", "defaultScope": true } }));
+        assert_eq!(cut["feature_status"]["status"], "Ok", "rust {rust}: {cut}");
+        let edge = call(&mut ctx, "query_entities", json!({ "kind": "edges", "near": [24, 27.26, 0], "limit": 1 }))["edges"][0]["id"].clone();
+        call(&mut ctx, "feature_add", json!({ "type": "chamfer", "params": { "entities": [edge], "width": "25.4 / 3 * 0.4 mm" } }));
+        let before = num(&call(&mut ctx, "query_parts", json!({}))["parts"][0]["volume"]);
+        let face = call(&mut ctx, "query_entities", json!({ "kind": "faces", "surface": "plane", "near": [10.15, 27.26, 1.23], "limit": 1 }))["faces"][0]["id"].clone();
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": face }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[-22.03, -10.03], [1.74, 12.48]] }));
+        let region = first_region(&mut ctx, &sk, [-10.145, 1.225]);
+        let r = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "operationType": "REMOVE", "endBound": "UP_TO_NEXT", "oppositeDirection": true, "defaultScope": true } }));
+        noshape_kernel::set_rust_boolean(None);
+        assert_eq!(r["feature_status"]["status"], "Info", "rust {rust}: {r}");
+        assert_eq!(r["feature_status"]["message"], "Selected tools and targets do not intersect.", "rust {rust}");
+        let parts = call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().clone();
+        assert_eq!(parts.len(), 1, "rust {rust}");
+        assert!((num(&parts[0]["volume"]) - before).abs() < 1e-6 * before, "rust {rust}: {} mm³, was {before}", parts[0]["volume"]);
+    }
+}
