@@ -891,6 +891,27 @@ fn closed_run_on(shape: &Shape, ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f
             None => Ok(s.centroid()?),
         }
     };
+    // (Any point inside a cell, for which side of the walls it is on: on a line across a face's inner point along
+    // its normal, not inner's widest span through the box's middle (tight boxes and three lines: 60 ms of
+    // c2-impeller-loft's Fillet 3's corner cells).)
+    let some_inside = |s: &Shape| -> FResult<DVec3> {
+        let d = s.bounding_box(false).map_or(1.0, |b| b.diagonal()).max(tol);
+        for f in s.faces() {
+            let Some(p) = super::helpers_a::inner_point(&f) else { continue };
+            let Ok(n) = f.normal_at_point(p) else { continue };
+            let start = p - n * d;
+            let mut ts: Vec<f64> = s.line_crossings(start, n, 2.0 * d)?.into_iter().map(|x| x.0).collect();
+            ts.sort_by(f64::total_cmp);
+            let mut spans: Vec<(f64, DVec3)> = ts.windows(2).map(|w| (w[1] - w[0], start + n * (0.5 * (w[0] + w[1])))).collect();
+            spans.sort_by(|a, b| b.0.total_cmp(&a.0));
+            for (_, q) in spans {
+                if s.classify_point(q, tol)? == k::PointClass::Inside {
+                    return Ok(q);
+                }
+            }
+        }
+        Ok(s.centroid()?)
+    };
     // (The round's middle by its edge's middle: a short edge's tool with a long run-on has its box's middle in the
     // run-on, past the face that cuts it off on macOS and Windows (c2-surf-workshop-knifehandle's Fillet 2: 0.33 mm
     // edges run on 1.1 mm over the tip).)
@@ -1062,7 +1083,7 @@ fn closed_run_on(shape: &Shape, ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f
             // (The round less the cells behind every wall, not the cells left: those split its faces at each wall.)
             let mut whole = Vec::new();
             for piece in cells.iter() {
-                let (dropped, kept): (Vec<Shape>, Vec<Shape>) = k::split(std::slice::from_ref(piece), &walls, &k::BooleanOptions::default())?.shape.solids().into_iter().partition(|c| inner(c).is_ok_and(|q| walls.iter().all(|w| behind(w, q))));
+                let (dropped, kept): (Vec<Shape>, Vec<Shape>) = k::split(std::slice::from_ref(piece), &walls, &k::BooleanOptions::default())?.shape.solids().into_iter().partition(|c| some_inside(c).is_ok_and(|q| walls.iter().all(|w| behind(w, q))));
                 if dropped.is_empty() {
                     whole.push(piece.clone());
                     continue;
