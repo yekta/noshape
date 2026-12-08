@@ -1,0 +1,128 @@
+{
+ "name": "dr454-quick-click",
+ "about": "Hole table, pick the Top view; then one js step clicks its origin vertex and 300 ms later the sheet at (200,120) mm, reading every 250 ms for 8 s whether the Hole table panel is open: placed or not; a hover at (150,100), Escape twice. skasm 12-08 09:44.",
+ "area": "drawing",
+ "source": "live batch 476 (skasm 12-08 09:44)",
+ "start": "holes-plate-drawing",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "tool"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Top",
+     "at": [
+      30,
+      20,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "view"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b476/js/quick.js"
+  },
+  {
+   "do": "shot",
+   "name": "quick-click"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/rawann.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     150,
+     100
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "ptr-a"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/rawann.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/rawann.js"
+  }
+ ]
+}
