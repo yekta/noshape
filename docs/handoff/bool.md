@@ -2,13 +2,11 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 20:15 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 20:38 UTC.
 
-## RESUME HERE (12-08 20:15 UTC)
+## RESUME HERE (12-08 20:38 UTC)
 - LANDED: 195, 1984 (worktrees removed); 117 5072e538 still queued (remove bool-117 + bool-117-gate once landed).
-- SEED 897: gate CLEAN 20:06 (rc 3 knurls only; replay 85 -> 85, shells 8 = 8, crate tests pass). land.sh from
-  bool-897 started 20:10 (task output not yet read: check `land.sh --status` ONCE; if not QUEUED, rerun land.sh there).
-  Report the land to the lead.
+- SEED 897: QUEUED f005845f (20:15; gate clean). Reported.
 - SEED 1009 GATING: unit bool-gate-1009 started 20:13 (GATE_REF=87d45dba9e, out /root/bool-scratch/gate-1009.out).
   When GATE DONE rc 3 + clean: land.sh from bool-1009, report.
 - SPLIT NAMES: COMMITTED 7fca4b9da6 on branch bool-split in bool-mt (Mac tree), NOT to land until live answers.
@@ -26,23 +24,23 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 20:15 UT
   When answered: all match -> full gate (model-core change, piece order moves ids) then land; else report misses.
   Note: Remove Through all from Top with neither direction flag said "do not intersect"? (only symmetric worked in
   the test: check whether a one-direction Through all Remove from the block's bottom plane is a bug.)
-- SEED 345 IN PROGRESS (bool-mt, UNCOMMITTED in crates/kernel/cpp/boolean.cpp + t345 test appended to e2e.rs; TMP345
-  fprintf traces at merge_cylinder_groups' continues: strip before commit). Cause: merge_cylinder_groups declined
-  (line ~4646: chains > 2): the rod runs partly outside the block, so its cylinder group's boundary = 2 end circles +
-  1 loop where it enters the block. Added: chains that don't go round (winding < pi) become HOLES of the merged face
-  (outer = the 2 round chains as before; hole wires CW in (u, v) via pc). Last Mac run: test still fails (21 faces)
-  and NO TMP345 trace printed: find where it bails now (bail-outs without a trace: inside replace_by (validity / volume
-  check), 4469/4481/4612/4625/4764/4828/4916/4941/4991/5000/5060/5096/5112/5167/5189). Mac script
-  ~/noshape-host/bool-keep/t345-mac.sh (TMP345=1; run: rb-main.sh bash /Users/yekta/noshape-host/bool-keep/t345-mac.sh).
-  Rename the lambda `round` -> `goes_round` (shadows ::round).
-- LIVE ANSWERED 1703 class (REQUESTS 18:38, live/bool/seed1703-1208): each instance stops at its OWN next face.
-  Pattern outward 3129.5589 (13 faces); inward without Reapply ERROR PATTERN_SWITCH_TO_PER_INSTANCE; inward with
-  Reapply 3167.3797 (14 faces, stops on the pin); mirror about a plane 1 mm off Front 3063.8239 (13 faces). Live
-  matches neither ours 3185.187 nor OCCT 3132.799. TODO after 345 (same class: 2100, 714, 2464, 1952, 2441).
+- SEED 345 FIXED: 3cec7831bd on branch bool-345 (worktree /root/projects/noshape-wt/bool-345, from origin/main; also
+  728535e604 on bool-mt over the split commit). merge_cylinder_groups: loops that don't go round the axis become the
+  merged face's holes; when the one seam pair crosses a hole and both ends are whole circles, both circles are made
+  again (remake lambda, swaps list) from the middle of the widest angle no hole reaches. e2e
+  rod_mirrored_onto_itself_is_one_face_on_both_booleans PASSES (Mac). GATE QUEUED: unit bool-gate-345 waits for
+  gate-1009.out's GATE DONE, then gates GATE_REF=3cec7831bd (out /root/bool-scratch/gate-345.out). Clean -> land.sh
+  from bool-345, report.
+- 1703 RESOLVED for ours: the sweep's feature_add runs std extrudeEditLogic, which FLIPS Extrude 3 (oppositeDirection
+  true, not in the call params); live2 built over REST (no edit logic). Unflipped, ours = live exactly (Extrude 3
+  3240.914; pattern 3129.558949, 13 faces). OCCT path wrong: 3077.17 / 14 faces (instance removes Extrude 3's whole
+  volume again; its up-to trim). Probes: /root/bool-scratch/t1703-probes.diff (tmp1703b: pin x opp x rust; tmp1703r
+  replay fails: ids random). NEXT: check 2100/714/2464/1952/2441 for the same edit-logic flip (sseed traces: an
+  extrude without oppositeDirection in params, on a plane, Remove/Intersect) before fixing; then OCCT path up-to.
 - DONE, no action: 2304 (face order); 2274/2991 (OCCT path keeps the chunk; ours right); 1473 (live = ours).
 - SEED 18: OURS TODO: fillet 1/8 in of the arc + x 20.735 edge on the flipped state: live 2529.4044 (= OCCT 2529.42),
   ours 2524.196 (same picked edges).
-- ORDER: 1009 land, then 345, then (on live's answer) split names, then 1703 class, seed 18 fillet.
+- ORDER: 1009 land, 345 gate+land, (on live's answer) split names, 1703 class check (above), seed 18 fillet.
 - SWEEP order after these: shell (44 seeds), large fillet/chamfer (942, 1073, 853, 575). compare
   ~/tmp/bool/sw1208/compare.txt; traces ~/tmp/bool/sseed/<seed>-{1,0}.{jsonl,txt} (sseed-mac.sh <seeds> on the Mac).
 - Mac: bool-mt = branch bool-split (7fca4b9da6) + uncommitted 345 work; its target was pruned once mid-build (mac-prune), rerun.
