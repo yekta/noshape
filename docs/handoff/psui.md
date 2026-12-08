@@ -32,21 +32,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE (12-08 13:5x, Yekta thread): worktree psui; batch 4 LANDED 04f1aae38e; batches 5+6 QUEUED 9bba80fb
+## RESUME HERE (12-08 15:0x, Yekta thread): worktree psui; batch 7 QUEUED 651fe7fe (with batch 6 9bba80fb8a)
 
-- Queued 9bba80fb (2 commits): batch 5 27159ed082 (cf469 table on Enter, der46 `set_picked_text`, config name-cell
-  mark) + batch 6 988581cdce (tm460 s32 sketch toolbar `tool:` marks, ap467 feature-wide appearance faces, runner
-  field:X -> dropdown:X fallback, Variable row tooltip with description). t19 full lib green (1053). If it fails: fix
-  forward in psui.
-- Batch 7 (uncommitted in psui; tests t20 on vibex8 -> ~/psui-scratch-t20.log):
-  - vt469-type-select s14: part_studio/ui_script.rs focus "other" input "" while a `pvar-kind-` cell's list is open.
-  - vd469-rename-used-noupdate s19: feature_dialog.rs `render_update_references` box is Tab stop `cb:name`; a click
-    focuses it (was: Name kept the keyboard); test renaming_a_variable_updates_its_references_unless_unticked updated.
-  - New tests: ps_audit a_depth_naming_a_deleted_variable_says_so_on_hover (VARIABLE_NOT_FOUND tip, missing in replay);
-    sketch_ui a_selected_variable_cell_takes_a_typed_expression_whole (click + mod+a + type loses the first chars:
-    vt469-value-expression, rename-used, open-close-sort, value-commit-keys). Debug from their failures.
-- b459x replay of main (before batch 6): tm460-dialog-open/regen-spinner s32 still differ (fix in batch 6).
-  Replay runs: rb.sh bash /home/ngyekta/tmp/psui/r120.sh <list>@main (absolute path). Rerun v469 + b459x once 9bba80fb lands.
+- Queued 651fe7fe: batch 6 9bba80fb8a (tm460 s32 sketch toolbar `tool:` marks, ap467 feature-wide appearance faces,
+  runner field:X -> dropdown:X, Variable row tooltip with description) + batch 7 0cac4dc7a1:
+  - A selected (not editing) Variable table cell takes a typed character before any shortcut: `pvar_cell_key` runs
+    from a keystroke interceptor (mod.rs `_subs`), since GPUI dispatches a matched binding (`#` = Shift+3 View left,
+    digits, w) before key listeners. Fixes vt469-value-expression/rename-used/open-close-sort/value-commit-keys.
+  - VARIABLE_NOT_FOUND tip is a recorded page tooltip (`with_dialog_field_tooltip`; other input tips stay unrecorded
+    as live's native titles). vt469-type-select s14 focus; Update all references = Tab stop `cb:name`.
+  If it fails: fix forward in psui. t22 full lib green except the one test fixed after (t23 Variable tests 31/31).
+- Next: once landed, rerun replays v469 + b459x: rb.sh bash /home/ngyekta/tmp/psui/r120.sh v469@main b459x@main
+  (absolute path; results vibex8 ~/tmp/psui/r120-<list>/score.log). core's 1c888ffc (ui_script watchdog, run.py 180 s)
+  lifts the long-take cap once on main.
 - Ranking sent context: psui's B459/B463 residue = tm460 only; ut460/ms463 core, cd458/cd463 skasm, dr463 drawing,
   asm371 asm.
 - vibex8 target ~18-20 GB; trim debug/incremental if over 20.
