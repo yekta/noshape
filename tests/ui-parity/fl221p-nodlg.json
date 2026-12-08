@@ -1,0 +1,159 @@
+{
+ "name": "fl221p-nodlg",
+ "about": "core 12-08 08:01 probe (fl221-two-edges-drag): block start; Fillet with the edges (20,0,10) and (40,15,10). No dialog: the 5 x 4 px and 20 x 16 px right-to-left boxes, then the 20 x 16 px left-to-right one, each from a clear selection. Each box is held for a shot, then released; the state after each gives the selection and the Fillet's field items.",
+ "area": "part-studio",
+ "source": "live: depth batch 221 (Fillet interaction), 2026-12-05",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     0,
+     10
+    ]
+   },
+   "to": {
+    "rel_px": [
+     -5,
+     -4
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "b5-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "b5"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     0,
+     10
+    ]
+   },
+   "to": {
+    "rel_px": [
+     -20,
+     -16
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "b20-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "b20"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     0,
+     10
+    ]
+   },
+   "to": {
+    "rel_px": [
+     20,
+     16
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "l20-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "l20"
+  }
+ ]
+}
