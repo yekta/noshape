@@ -7,7 +7,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-09 00:4x)
+## RESUME HERE (12-09 08:1x)
+- P0 SPEED BISECT (lead 08:3x; v0.4.92 tag held on it): cli-delete-crash 5.8->9.2 s, cli-fillet-hang 4.0->6.3 s, cli-draft-segv 10.3->17.4 s since a5961307 (7eda2b2e flat). Unit qa-bis0492 (qa-scratch/bin/bis0492.sh) writes /root/qa-scratch/speed/bis0492/results.txt: Mac release CLIs of the 11 crates commits 7eda2b2e..a5961307, each timed vs 7eda2b2e (2 runs), then vibex9 a5961307 linked with /opt/occt vs the pre0041 libTKTopAlgo.a. On BIS-DONE name the commit + slowed feature to the lead.
+- v0.4.92 on cc4074a1: PARTIAL GO on rows (08:1x, vibex9 sections). vibex8 down since ~05:4x: qa-cut0492r reruns the full check (user docs) when it answers; qa-cx9-cc40 finishes corpus + network volume (compat/cc4074a1-x9.txt).
+- vibex8 down: uip-verify-d.sh now runs on vibex9 (UIPV_HOST; .bak-vibex8). Depth loop (uipparts.sh) still defaults to vibex8: run-0747 (91 takes on ea5130565) all not run, rerun when back.
+- Armed verifies: qa-v-ue470d/e (28 ue470 takes; wait core 435e53b0 + skasm f15ffb2893), qa-v-b472c, qa-v-bk471 (+drawing-probe), qa-v-bk471dv (B502), qa-v-cd458. Waiter: bash /root/qa-scratch/bin/wait4.sh (run_in_background, re-arm on every fire).
+- 12-09 lands: f427d0706b (offset-face pick VERIFIED, ASM-453 HUD part), 6faa86b3de (chamfer too-big 25/25), ea51305657 (P2 SKT-CPARC-END-ON-ORIGIN, skasm told).
+
+## Earlier (12-09 00:4x)
 
 - Cut 12-08 17:00: GO 16:11 on b1134a7e; its full vibex8 check (16:51) matched 9cee5626's triage, no timing gap (TRIAGE 16:51).
   7eda2b2e compat 19:27: TRIAGE EXPECTED 19:28 (rows as b1134a7e, corpus as 9cee5626). Write a TRIAGE line for every new ALERT
