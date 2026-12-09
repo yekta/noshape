@@ -1014,21 +1014,15 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::cell::OnceCell<Option<k:
             // wall to it; live's end on the inner one. Welding Fillet 5's tube rim, met 0.1 um before the plate's side at the
             // end, stays first.)
             let ties = met.iter().take_while(|m| m.0 - met[0].0 <= scale * 1e-9).count();
-            // (The ties' cuts of the untouched piece, for the loop's first cut: c2-impeller-loft's Fillet 3 split each
-            // round by its far end's face twice.)
+            // (The tie at the edge's end cut first, and first if it cuts across: the other ties' cuts were c2-impeller-loft's
+            // Fillet 3's far ends' second split of each round.)
             let mut tie_cuts: Vec<(usize, (Shape, Vec<Shape>))> = Vec::new();
-            if ties > 1 && met[..ties].iter().any(|m| at_end(m.1)) {
-                let mut across = true;
-                for m in &met[..ties] {
-                    let cut = cut_by(&piece, m.1)?;
-                    across = cut.1.len() > 1;
-                    tie_cuts.push((m.1, cut));
-                    if !across {
-                        break;
-                    }
-                }
+            if ties > 1 && let Some(e) = met[..ties].iter().position(|m| at_end(m.1)) {
+                let cut = cut_by(&piece, met[e].1)?;
+                let across = cut.1.len() > 1;
+                tie_cuts.push((met[e].1, cut));
                 if across {
-                    met[..ties].sort_by_key(|m| !at_end(m.1));
+                    met[..=e].rotate_right(1);
                 }
             }
             for (n, &(_, i)) in met.iter().enumerate() {
