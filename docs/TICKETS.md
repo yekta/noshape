@@ -16,6 +16,16 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   qa 12-09 15:2x: bool's 019af709ca (v3) vs CI v0.4.91, features SAME: draft-segv 0.94x, delete-crash 0.99x, fillet-hang 1.05x
   over 6 alternating runs (v2 96c685302d had left fillet-hang at 1.54x). GO for the re-cut once 60d465a3 lands.
 
+## core 12-09 23:05: face-blend-partial-fillet Fillet 3, a ball over a too-tight ellipse; owner core
+- [ ] P3 **FILLET-OVER-TIGHT-ELLIPSE (core)**: c2-cov2-face-blend-partial-fillet "Fillet 3" (15/16 after 9a6609d6): Part 4
+  17/44/29 vs live 16/39/25. R3 partial round (Plane 2 at z 8 to 4 mm before the end) on the x 360 vertical edge, tangent-
+  propagated over Fillet 2's asymmetric 4 / 8 ellipse end edge and along the top edge. The ellipse's radius of curvature at
+  its z 16 end is b^2/a = 2 mm < 3, so the ball cannot follow it there. Live: cylinder (z 8..16) + SPLINE 6.21 mm2 + OTHER
+  31.87 + cylinder 131.947 (y 4..32) + 2 caps 1.9314; contact on x 360: line y 37 z 8..15.70, a 5.254 mm curve, line z 17.
+  Ours (section_blend, 3 lofts, piece 1 folded 2 mm at its start): BSplines 38.58 / 0.919 / 30.26 / 135.30, a 0.0365 plane
+  sliver at y 35, and our x 360 contact steps 0.866 mm at y 35. Needs: line pieces as cylinders, and a fold rule that ends
+  the over-ellipse piece where live does. Probe: core-mac .fb3.sh (ymini ~/noshape-host/tmp/core/fb3.log).
+
 ## core 12-09 22:15: trunk-hanger 3.7 sharp-joint slivers (parked, lead 12-09); owner core
 - [ ] P3 **3.7-JOINT-SLIVERS (core)**: c2-genesis-trunk-hanger "3.7" after 37bf141b: 75 faces vs live 69
   (live/core/trunk-hanger-37-ends-1209). The 6 extra are small planes (0.5746 / 1.0157 / 1.6342 mm2, x2, x -18.65..-20.8,
