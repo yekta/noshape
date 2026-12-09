@@ -7,38 +7,33 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-08 16:1x)
+## RESUME HERE (12-09 00:4x)
 
-- 17:00 cut: GO 16:11 on b1134a7e (vs 0.4.89; correctness run off the vibex8 slot, lead 16:0x: timing is advisory for the cut).
-  The timing check (qa-cut-1545, qatime) stays in vibex8's slot queue; report it only if it flags a gap (then a qatime A/B). The
-  16:50 timer may post "NO VERDICT yet": ignore, the 16:11 GO stands. Timers qa-cut-0345/0450/1545/1650 (never stop transient
-  timers: stopping deletes them). Compat loop qa-compat-loop on 0.4.89 (newest 3-platform CI green). The 14 ALERT rows vs 0.4.89
-  (13 missing-selection rows accepted 12-07 17:0x + Loft 3 text from core c2c49f0480) are triaged EXPECTED (qa-alerts 12:23, 13:4x):
-  write a TRIAGE line for every new ALERT batch; only changed counts or Ok->Error need an owner.
+- Cut 12-08 17:00: GO 16:11 on b1134a7e; its full vibex8 check (16:51) matched 9cee5626's triage, no timing gap (TRIAGE 16:51).
+  7eda2b2e compat 19:27: TRIAGE EXPECTED 19:28 (rows as b1134a7e, corpus as 9cee5626). Write a TRIAGE line for every new ALERT
+  batch; only changed counts or Ok->Error need an owner. Timers qa-cut-0345/0450/1545/1650 (never stop transient timers).
 - Hosts: qa UI runs on vibex8 through qaslot (one qa job at a time); suite 1208-0625-4c486a54 on vibex9.
-- Waiter: bash /root/qa-scratch/bin/wait4.sh (run_in_background, timeout 7200000; re-arm after every fire; a "qa cut" line of mine
-  fires it too). Armed units (uip-verify-d.sh: waits for the owner's subject in /root/green/SHA, then vibex8 qaslot):
-  - qa-v-ue470a / qa-v-ue470b: 17 ue470 takes (9 + 8) on core bc7813657f "ui-parity: the ue470 takes seed the Hole type" (after the
-    watchdog fix 35c14fbf4c). First scores (none before: depth run-1354 0/17 no recording = the old 180 s cap).
-  - qa-v-c3d9: core 3d9f817a2d (ms463-...-part-gone, ut460-vertex, the 3 boss-pattern takes, mf109-sp-spline-r1) -> DEPTH-0157-CORE,
-    FEATURE-PATTERN-BOSS-NOREAPPLY, MODIFY-FILLET-SPLINE-RADIUS.
-  - qa-v-sk0c6: skasm 0c665272 (folded in 135c5c5f; subject grep "skasm: a click inside the face a sketch is on picks the face"; re-arm
-    if it lands under another subject): 13 takes: sketch-mirror-about-point-refused, of468 x7 (OFFSET-FACE-PICK), sp466-handle-shorten,
-    fl458-arrow-drag-in, cp465 x2, sl468-arc-center-2 (ARC-CENTRE-ORIGIN s38: slot side order fix).
-  - qa-v-b472: live 00b8c21ebe (6 takes: mistake-fillet/chamfer-too-big-some-edges, sketch-vb-place-cparc/-tangent-arc/-line-mid-chain,
-    feel-box-drag-over-front-plane). live found Fillet/Chamfer 12 mm on the 10 mm block is NOT an error in live, and the arc tools show
-    no value box before typing: correct the rows by what the replay shows.
-  - qa-redo-bo463 (psui keepTools seed), qa-depq (depth loop), qa-suites.
-- Waiting on live: dr454-hole-table retake (in live2's latest batch: arm a run when its commit lands; DEPTH-2021-SKETCH-DRAWING),
-  asm-replicate-match-order retake ("Match individual faces"). Dropped by live: import-two-steps-toast-queue (no toast under the
-  recorder) and sketch-insert-dxf-select-row (answered in REQUESTS "qa 12-08 14:4x": it's a sketch tool, not a drawing one).
-- Filed today: f8fc726741, 10fd721835, ea94c52363, de9ec1472d, fd3d9b7063, 84c9f6fade, 934aa09551, df55253ef2 (aa55 8/11),
-  6b980562ab (tv3 23/32: 20 rows verified), b554a20b5d/e9511d916d/c6c0b0d722/4d1e411a17/b566348ef6 (skasm's answers; lead's 0.2° band
-  for drag / curved-face frame rotations closed ASM-DRAG-REVOLUTE-ANGLE + ASM-MC-FRAME-ON-CURVED-FACES), d5d4546b22 (skasm a5b6bb8855:
-  LINE-RCLICK-PLANES verified, ARC-CENTRE-ORIGIN s18). All owners told.
-- skasm still open: cp465 s60 (live capture), ta466 s25, sf468, sketch-hover-over-a s54 (capture asked by skasm).
-- Still open without a take or capture: SKETCH-CLICK-ONE-PIXEL / UIP-DIALOG-TEXT-NATIVE-SELECT (runner), OPS-TANGENT-MATE (not fixed),
-  sheet metal rows (parked), IMP-FACE-APPEARANCE-ROWS (dx parked), TOAST-QUEUE / UIS-SELECT-ITEM-ROWS (no live take).
+- Waiter: bash /root/qa-scratch/bin/wait4.sh (run_in_background, timeout 7200000; re-arm after every fire; after adding a unit to
+  its list, TaskStop the running waiter and re-arm). Armed units (uip-verify-d.sh <agent> <subject> <since> <label> <takes>):
+  - qa-v-ue470c: the 9 part-a ue470 takes retaken by live2 (d8815952 + point-on-front 9681249266, seeds restored there), waits for
+    my queued seed "qa: ui-parity: the ue470 takes' Hole seed starts in Metric" (land #2 at 21:20). Send skasm the first divergence
+    left (row UE470-SKETCH-CLICK-PICKS-RIGHT-PLANE is TO RESCORE: ue470a scored the old takes on 9f9f8efd).
+  - qa-v-ch472: mistake-chamfer-too-big-some-edges with my seed (5526f561d4, remembered chamfer width 1 mm) -> MISTAKES-ROWS.
+  - qa-v-b472c: core 6e409ca5 (landed f08cf4d22f, B472 rim blend): fillet + chamfer too-big-some-edges.
+  - qa-v-sk1a51: skasm 1a514020 (416cd82bdf) + e59a692a (ffde2a0ef4): of468-offset-face/-drag/-typed/-preselect (OFFSET-FACE-PICK
+    Measure readout + preselect o) and asm453-hud-commit-then-drag (ASM-453).
+  - qa-v-cd458: live2 9e4ce6cb "live-only reader steps (js) dropped" -> cd458-arc-end-hover.
+  - qa-v-bk471: live2's B500 retake of bk471 (grep "bk471"; re-arm if the subject lacks it): 4 bk471 takes (second Dimension
+    without hovers in the old takes). 23 takes with page-acting js steps get retaken by live2 (bu486/488/489, sp490, dr454/481/483/
+    487, dxf485, gt477, gt479-click).
+  - qa-redo-bo463 (psui keepTools seed), qa-depq (depth loop; run-2257 1/6 sent to live), qa-suites.
+- Filed 12-08 evening (owners told): 3cc3ad6ee1 (batch 472 3/6: VB-PLACE-LENGTH verified, new SKT-CPARC-END-VERTICAL, Fillet
+  too-big tooltip stays after OK), ffca3a8dde (skasm 13 takes 7/13: MIRROR-ABOUT-POINT, ARC-CENTRE s38 verified; OFFSET-FACE
+  Measure missing), 3176e7fe6c (core 3d9f817a2d 2/6; core was over cap, lead told), 76ea82730d + 71e30e83c5 (ue470 rows),
+  0524de302f (ue470 part b on ff830064: s81 passes, new P1 UE470-LINE-PERPENDICULAR s95).
+- Waiting on live: dr454-hole-table retake commit (DEPTH-2021-SKETCH-DRAWING), asm-replicate-match-order retake.
+- skasm still open: cp465 s60, ta466 s25, sf468 (focus after fillet), sketch-hover-over-a s54.
+- Disk 12-08 23:0x: qa-scratch 14 -> 5.8 GB (lead's ask); kept the active and latest suite runs and every cited folder.
 - Notes: /root/qa-scratch/resume.md (running log).
 
 ## Done 12-03 (reported)
