@@ -1,29 +1,30 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 04:40 UTC). QUEUED (all reported): core-p0 2a6ea8c3 (rebased stack: P0 batches, FILLET-DRAG-221
- box, 491 (b)(c) tests); core-mac 07096faa (tight boxes + edge_in_face + tie-first run-on cut, Mac ~950 -> ~915 ms);
- core-hd 435e53b0 (ue470 Hole seeds: live's remembered Up to next + M5 lengths; UE470-HOLE-DEPTH-FROM-VERTEX TO RESCORE).
- NOW (lead 12-09 ~07:40 UTC): #1 STEP 1 IN FLIGHT, uncommitted in core-mac (patch /root/core-scratch/sgn.patch):
- sections()' fillet stations take their frame from per-edge signs (frame_at once at each chain edge's middle, u/m as
- signs against normal_at_point x tangent; stations rebuild u, m from the face normal; frame_at only where the middle
- fails). Mac release A/B (core-mac .fab.sh tie sgn 3 <docs>, f3-tie vs f3-sgn, quiet Mac): impeller 6361->6143
- (Stevenrohr 1424->1222, Fillet 4 226->164), knifehandle 2425->2064 (F1 1142->771), mutualtrim 124->69,
- britatap 1887->1817, trunk-hanger flat; 0 status changes. Parity corpus: with-change log vibex9
- ~/tmp/core/pall-sgn.log (190 docs); BASELINE running as local unit core-pall-base (/root/core-scratch/pall-base.sh:
- reverts the file, rb.sh .parall.sh base on vibex9, re-applies the patch, writes REAPPLIED to
- /root/core-scratch/pall-base.out). CHECK core-mac git diff has the patch back before editing. Compare the features-
- match lines of pall-sgn.log vs pall-base.log (strip "(slowest:" and times); 0 differences -> commit
- ("core: a round's stations orient from each edge's sides, probed once at its middle"), bool's gate not needed
- (model-core only), land from core-mac, report Mac ms per doc. Lead: skip the rest of #1 (face_reach ~150 ms in one
- doc, not cacheable per pair; leftover bboxes/touch tests are in the parked closed_run_on).
- THEN #2 (lead): decline memo per edge set for the OCCT fillet retries (impeller). NOTE: kernel DeclineMemo
- (crates/kernel/src/boolean.rs) only lives across regens of one Regenerator: a cold open gains nothing. Impeller
- profile: op_fillet as_is fails -> scaled: checked.first fails -> 3 retries (eps 1e-7/1e-6/1e-5) fail -> overflows
- check -> fail; the round comes from our section path (Stevenrohr 370 ms, Ansaugflansch 691, Flansch 1458 incl.
- past_end defeature 490). Idea for the cold open: run fillet_overflows right after checked.first fails and skip the
- retries when it hits (features.cpp checked_blend ~7650, fallback chain ~12260); corpus-check the retries never
- succeed when overflows hits; kernel C++ -> bool's gate. Tell the lead the memo limit before building.
- THEN #5: Derived 1 regenerates its source studio each open (~130 ms Mac; live 66 likely cached): reuse the source
- tab's results / the persistent result store.
+RESUME HERE (12-09 08:3x UTC). LANDED: 07096faa (521abfd0), 2a6ea8c3, 435e53b0.
+ ORDER (lead 12-09 08:3x): land #1 step 1 -> #2 retry-win count (report counts BEFORE coding a skip) -> SP3 profile
+ -> wider fillet work. ROUND-DIRECT-MERGE parked behind #1/#2 (4-6 days, high risk, bool's gate; vibex8 down).
+ #1 STEP 1, uncommitted in core-mac (patch /root/core-scratch/sgn.patch): sections()' fillet stations take their
+ frame from per-edge signs (frame_at once at each chain edge's middle; stations rebuild u, m from the face normal).
+ Mac release A/B (core-mac .fab.sh tie sgn 3 <docs>): impeller 6361->6143, knifehandle 2425->2064 (F1 1142->771),
+ mutualtrim 124->69, britatap 1887->1817, trunk-hanger flat; 0 status changes. Parity: with-change log vibex9
+ ~/tmp/core/pall-sgn.log; BASELINE = local unit core-pall-base (/root/core-scratch/pall-base.sh: reverts the file,
+ rb.sh .parall.sh base on vibex9 via slot, re-applies the patch, writes REAPPLIED to /root/core-scratch/pall-base.out;
+ waited behind qa's suites since 07:27). CHECK core-mac git diff has the patch back. Compare features-match lines of
+ pall-sgn.log vs pall-base.log (strip "(slowest:" and times); 0 differences -> commit ("core: a round's stations
+ orient from each edge's sides, probed once at its middle"), model-core only, land from core-mac, report Mac ms/doc.
+ #2 (lead: count, no memo): retry-win count. Logging-only patch /root/core-scratch/cnt.patch (never land) applied in
+ worktree core-p0 (at origin/main 7b008f47): checked_blend prints BLENDRETRY what= first=threw|false|invalid|skipped
+ tag=1 extended / 2 body / 0 other res=win7|win6|win5|repair*|invalid_input|lose|off (NOSHAPE_BLEND_RETRY_LOG=1;
+ ops::with_blend_try_tag in detail.rs' occt closure). Local unit core-cnt runs core-p0 .cnt.sh via rb.sh on vibex9:
+ parity models -> ~/tmp/core/cnt-parity.log, blend corpus (vibex9 ~/agents/core-keep/blend-corpus) ->
+ cnt-blend.log; DONE in /root/core-scratch/cnt.out. Count: python3 /root/core-scratch/cnt/count.py <logs>. Bool's
+ gate corpora are Boolean replays (no fillet calls). Skip a retry class only where it never wins; then bool's gate
+ (vibex8) + qa's user-document check before landing. Impeller Mac retries: 224+319+416 ms (Stevenrohr,
+ Ansaugflansch, Flansch); overflow check is deferred there (with_fillet_overflow_deferred), so overflows-first is out.
+ SP3 (SURFACE-PATTERN-FS-TIME, next after #2): 1060 vs live 497, a gap only above 994. Outside-kernel time scales
+ with the FS loop's grid cells (SP3 ~500 ms/784, SP4 ~815/1600), not dimples; unattributed (interpreter loops,
+ evFaceTangentPlane, or naming of opPattern/opBoolean with 85 tools). Mac sample when the slot is free; attribution
+ to the lead before coding. FS source: /root/core-scratch/sp/fs-source.fs.
+ THEN #5: Derived 1 regenerates its source studio each open (~130 ms Mac; live 66).
  TOP-5 (84 gaps/34 docs from fg-1209.jsonl, vibex8 excess; every gap doc kernel-profiled on the Mac, f3-tie binary,
  NOSHAPE_KERNEL_PROFILE=1, profiles core-scratch/gaps/kpd/<doc>.err, grouping core-scratch/gaps/classify.py; the Mac
  is ~2.7x faster than vibex8, ~half the 84 drop under the bar there):
