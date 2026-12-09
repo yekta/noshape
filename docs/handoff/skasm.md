@@ -1,36 +1,51 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 06:04 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 08:58 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-09 05:19 RESUME HERE (newest; the older blocks below are history).
-  - NEXT (lead 12-09 06:04), in order: (1) live's B537 sketch drag depth takes, docs/parity/sketch-drag-depth-live-1209.json
-    (snaps on drag -> Coincident / Midpoint, target preselected while held, fixed start pins, two selected lines drag
-    together, an H+V L closed on its start collapses): replay them and fix the diffs; (2) my DEPTH-SKETCH rows in
-    TICKETS (grep "DEPTH-.*(skasm)"); (3) P2 DRAWING-UI-RARE-SIGSEGV stays PARKED (needs two tests sharing a cached box
-    source, views.rs RECENT_SOURCES; see the row below).
-  - QUEUED 3d017ac3 from skasm-b454 (agent/skasm-probe; carries 7f22fcb5): SKT-CPARC-END-ON-ORIGIN (the end takes the
-    Origin only when it is on the circle; ac476's is 1 px off, sl468's on it; marked fixed) on top of: Split whole sketch = its edges; cd458 tiles; UE470-LINE-PERPENDICULAR (marked fixed in
-    TICKETS); DRAWING-HLR-SIGTRAP plane fix (occt_statics_ready in trycatch); P2 row DRAWING-UI-RARE-SIGSEGV. Gate on
-    3910f3d6de: CHECK, knurls only (31 GB host), all else same as main. 10f37099 (skasm-mac) landed 04:08 as cc4074a17f.
-  - QUEUED e5cce65c from worktree skasm-runpy (ta466 run.py alone). Once it lands, remove worktree skasm-runpy (exact name).
-  - P2 DRAWING-UI-RARE-SIGSEGV (PARKED by the lead 12-09; Guard Malloc: 0 in 1114 runs, 7 s/run, too slow to catch it): SIGSEGV in BRepLib_MakeEdge2d::Init, the plane's vptr 0 (far 0xc8), ~1 in
-    2500-7000 Mac runs of drawing_ui_tests::a_box_ / a_bom_border / a_cached_sheet (3 test threads). Ruled out (Mac,
-    7200 runs each unless said): HLR on a copy (1 crash), copy + reading the shape under mesh_mutex (2/4742), plane
-    refcount underflow (1000 extra pins, no dip, still crashed), all project_hlr serialised by one mutex (1 crash).
-    Needs 2 tests at once: RAYON_NUM_THREADS=1 + 3 tests 1 crash; 1 test + parallel views 0/7200. The a_box_ tests
-    share one cached SourceModel (views.rs RECENT_SOURCES, same content hash): a stale free outside HLR frees the live
-    plane's block. RUNNING: Guard Malloc hunt (DYLD_INSERT_LIBRARIES=/usr/lib/libgmalloc.dylib), log
-    /root/tmp/skasm/mac-gm.log (mac-gm.sh): a fault there names the stale free. Side find: OCCT Contap_HContTool.cxx
-    keeps uinf/vinf/usup/vsup as file statics (parallel views race on sample points; wrong values, not a crash):
-    worth a patch (thread_local) later.
-  - Mac scripts in /root/tmp/skasm (patch the Mac copy only, restore after): mac-gm.sh, mac-ser.sh, mac-bis.sh,
-    mac-pin.sh, mac-lk.sh, mac-ips3.sh (all threads' top frames of the last .ips). Run as
-    `cd skasm-mac && NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat script)"`.
+- 12-09 08:58 RESUME HERE (newest; the older blocks below are history).
+  - NEXT (lead 12-09 08:5x): (1) B547 replays (live2 queued them; take files from live's branch / docs/parity); (2) read
+    the dep1/dep2/dep3 replay results below and fix what still differs; (3) DEPTH-SKETCH rows in TICKETS (grep
+    "DEPTH-.*(skasm)"): update each with the replay's verdict; sh455-line s21 and sh455-origin-vertical s11 are LIVE
+    TAKE ARTEFACTS (redo turns true at a shot with no step: the take's cut probe steps), write that in their row and ask
+    live for a retake; (4) P2 DRAWING-UI-RARE-SIGSEGV stays PARKED (row below).
+  - LANDED 3d017ac3 as 3337dcb404 (SKT-CPARC-END-ON-ORIGIN + stack). e5cce65c (skasm-runpy, ta466 run.py): check it landed,
+    then remove worktree skasm-runpy (exact name). skasm-b454 is free (its stack landed) but holds untracked take copies
+    for the replays: tests/ui-parity/{,live/}sk537-*.json and sk542-*.json (lists ~/tmp/skasm/b537-files.txt,
+    b542-files.txt): delete them by exact name from those lists once the replays ran (never commit them there).
+  - QUEUED 4066a45f from worktree skasm-drag (alone): B537 sk537-end-onto-own-start: a drop that merges points and then
+    fails the solve retries with allow_collapse, the merge target held (light = all other points): an H+V L closed on
+    its start collapses onto it, no error. Test drops_onto_curves_points_and_an_own_start_as_live (rim, centre, midpoint,
+    own start). Mac scene 399/399 + clippy clean. If it fails: fix forward in skasm-drag.
+  - B537 (live fd9e7e0982, on main?) Mac unit probes at 0.1 mm/px: rim drop Coincident on the rim, centre drop merged, line
+    middle Midpoint, Fixed start immovable, two selected lines drag together: all = live. Only own-start differed (fixed).
+  - B542 (live snapshot 739b8e4abb, docs/parity/sketch-inference-depth-live-1209.json) Mac unit probes at live's
+    0.178 mm/px: near-H/near-V snap, Shift off, chain perpendicular (Vertical) / oblique (none), Origin, onto a line end,
+    no level snap to another point, circle centre on a midpoint (Midpoint), line from a circle centre, end on a rim (no
+    Tangent): 11/11 = live, no change. sk542-rect-corner-on-line-end not compared (live's r drew its last-used Center
+    point rectangle: a session artefact).
+  - DEPTH-SKETCH probes: cd458-line-end-onto-end already = live on main (the end lands on the vertical's extension at
+    (30,0), point-on-line Coincident). cd458-fillet-arc-end-drag: live's R5 label covers the arc's top end, so the press
+    drags the label (ours drags the arc): a label-placement question, check in the replay. te455-extend-drag,
+    hs442-presel-trim: need the replay's compare (which selection field).
+  - REPLAYS RUNNING (vibex9 slot, systemd units so a session end can't kill them): skasm-deprun = dep1 (16 DEPTH-SKETCH
+    takes + 12 sk537) then dep2 (7 dr443); skasm-deprun3 = dep3 (11 sk542). Logs /root/tmp/skasm/dep{1,2,3}.log end in
+    "<name>: match/…" lines, a "score" line and EXIT; outputs on vibex9 ~/tmp/skasm/uip-dep{1,2,3}. Scripts dep1.sh,
+    dep2.sh, dep3.sh, deprun.sh, deprun3.sh (pattern of ta466-p2b.sh). vibex8 is down; vibex9's slot waits 1-2 h (a
+    background Bash run dies at 2 h: use systemd-run -E HOME=/root -E PATH=$PATH).
+  - Mac unit probes: write a zz_probe test in skasm-drag's sketch_mode.rs, copy the file into skasm-mac (checked out at
+    the same sha), run ~/tmp/skasm/mac-probe*.sh via `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat …)"`,
+    then `git checkout` the file in both trees. ~/tmp/skasm/takeview.py <take> [lo hi] prints a live take's state changes.
+  - P2 DRAWING-UI-RARE-SIGSEGV (PARKED by the lead 12-09): SIGSEGV in BRepLib_MakeEdge2d::Init, the plane's vptr 0, ~1 in
+    2500-7000 Mac runs of drawing_ui_tests::a_box_ / a_bom_border / a_cached_sheet (3 test threads); needs 2 tests at
+    once sharing one cached SourceModel (views.rs RECENT_SOURCES). Ruled out: HLR on a copy, mesh_mutex, refcount
+    underflow (1000 pins), serialised project_hlr; Guard Malloc 0/1114 (too slow). Side find: OCCT Contap_HContTool.cxx
+    file statics uinf/vinf/usup/vsup race (thread_local patch later). Mac scripts in /root/tmp/skasm: mac-gm.sh,
+    mac-ser.sh, mac-bis.sh, mac-pin.sh, mac-lk.sh, mac-ips3.sh.
 - 12-08 21:29 RESUME HERE (older).
   1. LAND P0s (6)(7a)(8): code uncommitted in skasm-b454 (on 2fb6a1b9, the queued stack; run.py's ta466 change is
      also uncommitted there: keep it OUT of this commit, land it alone later from /root/tmp/skasm/run-py-ta466.patch).
