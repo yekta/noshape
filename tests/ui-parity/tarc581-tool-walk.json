@@ -1,0 +1,138 @@
+{
+ "name": "tarc581-tool-walk",
+ "about": "empty, Sketch on Top, n, line (0, 0)-(40, 0), Escape twice, zoom about E = (40, 0) to ~4 px/mm (1 px ~0.25 mm; E's page position to 0.1 px in the js result). Tangent arc on (the arc flyout's Tangent arc; after each press Escape twice and Tangent arc picked again): for each of 8 directions (+x past the end, -x along the line, +y, -y, the 4 diagonals with k on each axis) the pointer parks 40 px out, then walks in 1 px at a time; at k = 12..4 px (250 ms rest) and back out 5..12 the preselection ids are read (E lit or not, approaching and leaving).. Live: with Tangent arc on, the line's end E (page (1228.62, 519.06), 4.076 px/mm) lights (preselection JFE) out to k = 8 px on +x, +y (screen up) and +x+y, and to 7 px on -x, -y, -x+y, +x-y and -x-y, the same walking in and walking out. Measured from the pixel centres the pointer lands on, that is one rule: E lights while the pointer is within 8 px of E on BOTH axes (a 16 px square about E, not a circle; diagonal k = 8 on +x+y is 11.3 px away and still lit). Inward along the line (-x) the line (JFB) lights from k = 8 on; elsewhere outside the square nothing lights (no plane, no origin).",
+ "area": "sketch",
+ "source": "live batch 581 (psui 12-09 22:15: where the Tangent arc tool can start, 1 px walks), 2026-12-09",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "3 point arc",
+    "menu": "Tangent arc"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}

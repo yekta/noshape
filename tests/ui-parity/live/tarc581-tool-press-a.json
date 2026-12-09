@@ -1,0 +1,4972 @@
+{
+ "scenario": "tarc581-tool-press-a",
+ "recorded": "2026-12-09T23:06:15.259Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "76e5f55f0fe7856ff41cd7cd",
+  "start": "empty",
+  "startElement": "4eec9edd3fdbccf544498d1e",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": "Default geometry"
+  },
+  "parts": [],
+  "partsHeading": "Parts (0)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Sketch"
+    }
+   },
+   "ok": true,
+   "ti": 32544,
+   "tmove": 32604,
+   "moves": 3,
+   "tdown": 34895,
+   "at": [
+    155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 41893,
+   "te": 41893
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 41893,
+   "tmove": 45304,
+   "moves": 1,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 45819,
+   "te": 45819
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "plane": "Top"
+    }
+   },
+   "ok": true,
+   "ti": 45819,
+   "tmove": 45916,
+   "moves": 3,
+   "tdown": 48380,
+   "at": [
+    1083,
+    568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 50565,
+   "te": 50565
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 50565,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 53995,
+   "te": 53995
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "key",
+    "key": "n"
+   },
+   "ok": true,
+   "ti": 53996,
+   "pointer": {
+    "at": [
+     1082,
+     568
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 54006,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 55985,
+   "te": 55985
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 55985,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 58883,
+   "te": 58883
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "key",
+    "key": "l"
+   },
+   "ok": true,
+   "ti": 58884,
+   "pointer": {
+    "at": [
+     1082,
+     568
+    ],
+    "hover": [
+     "JEC"
+    ],
+    "element": "canvas#canvas"
+   },
+   "tdown": 58892,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Line",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 60959,
+   "te": 60959
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 60959,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Line",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 63501,
+   "te": 63501
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      0,
+      0
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 63501,
+   "tmove": 63564,
+   "moves": 2,
+   "hover": [
+    "IB"
+   ],
+   "tdown": 66912,
+   "tup": 67033,
+   "at": [
+    1083,
+    519
+   ],
+   "atExact": [
+    1083,
+    519
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Line",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 69056,
+   "te": 69056
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 69056,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Line",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 71538,
+   "te": 71538
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      40,
+      0
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 71538,
+   "tmove": 71593,
+   "moves": 2,
+   "hover": [],
+   "tdown": 77913,
+   "tup": 78015,
+   "at": [
+    1228,
+    519
+   ],
+   "atExact": [
+    1228,
+    519
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Line",
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 80443,
+   "te": 80443
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 80443,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Line",
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 83014,
+   "te": 83014
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 83014,
+   "pointer": {
+    "at": [
+     1228,
+     519
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 83021,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 86605,
+   "te": 86605
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 86606,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 89073,
+   "te": 89073
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 89073,
+   "pointer": {
+    "at": [
+     1228,
+     519
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 89080,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 92511,
+   "te": 92511
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 92511,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 95191,
+   "te": 95191,
+   "liveRead": [
+    {
+     "read": "zoom",
+     "result": {
+      "pxPerMm": 4.076267887911115,
+      "E": [
+       1227.7937192993063,
+       519.0612594344431,
+       "canvas"
+      ],
+      "log": [
+       [
+        3.6315418361366425,
+        [
+         1227.7616743595065,
+         519.0000253098597,
+         "canvas"
+        ]
+       ],
+       [
+        3.847484551008563,
+        [
+         1227.7772342109492,
+         519.029758362494,
+         "canvas"
+        ]
+       ],
+       [
+        4.076267887911115,
+        [
+         1227.7937192993063,
+         519.0612594344431,
+         "canvas"
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 98805,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      4.356,
+      0.015,
+      0
+     ],
+     "eye_mm": [
+      4.356,
+      0.015,
+      227.562
+     ],
+     "width_mm": 410.424,
+     "height_mm": 217.356,
+     "mmPerPixel": 0.245322,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 101502,
+   "te": 101502
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "3 point arc",
+     "menu": "Tangent arc"
+    }
+   },
+   "ok": true,
+   "ti": 101502,
+   "tmove": 101561,
+   "moves": 5,
+   "tdown": 105273,
+   "at": [
+    380,
+    58
+   ],
+   "atExact": [
+    380,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Tangent arc",
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      4.356,
+      0.015,
+      0
+     ],
+     "eye_mm": [
+      4.356,
+      0.015,
+      227.562
+     ],
+     "width_mm": 410.424,
+     "height_mm": 217.356,
+     "mmPerPixel": 0.245322,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 109082,
+   "te": 109082
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 109082,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Tangent arc",
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      4.356,
+      0.015,
+      0
+     ],
+     "eye_mm": [
+      4.356,
+      0.015,
+      227.562
+     ],
+     "width_mm": 410.424,
+     "height_mm": 217.356,
+     "mmPerPixel": 0.245322,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 111872,
+   "te": 111872,
+   "liveRead": [
+    {
+     "read": "tool-press-a",
+     "result": {
+      "mode": "tool",
+      "EM": [
+       40.203310549259186,
+       0
+      ],
+      "E": [
+       1228.6224675625253,
+       519.0612594344431,
+       "canvas"
+      ],
+      "ppm": 4.076267887911121,
+      "eIds": [
+       "JFE"
+      ],
+      "lineIds": [
+       "JFB"
+      ],
+      "eHov": {
+       "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+       "allowClickDrag": true,
+       "clearSelections": true,
+       "dragging": false,
+       "activeTelltale": -1,
+       "activatedSingleTelltale": false,
+       "nextTelltaleId": 0,
+       "telltaleDeadZoneActive": false,
+       "processingReturnInEditBox": false,
+       "throttleTelltaleUpdates": true,
+       "telltaleUpdateFrequency": 100,
+       "activelyThrottlingTelltales": false,
+       "wokenLocalIds": "arr0",
+       "wokenExternalIds": "arr0",
+       "restartInferencingOnTelltaleCompletion": true,
+       "allowCommitDefaultTelltale": true,
+       "_listenId": "l1138",
+       "movedOutOfStartSnap": false,
+       "shouldSwitchBackToLine": false
+      },
+      "lineHov": {
+       "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+       "allowClickDrag": true,
+       "clearSelections": true,
+       "dragging": false,
+       "activeTelltale": -1,
+       "activatedSingleTelltale": false,
+       "nextTelltaleId": 0,
+       "telltaleDeadZoneActive": false,
+       "processingReturnInEditBox": false,
+       "throttleTelltaleUpdates": true,
+       "telltaleUpdateFrequency": 100,
+       "activelyThrottlingTelltales": false,
+       "wokenLocalIds": "arr0",
+       "wokenExternalIds": "arr0",
+       "restartInferencingOnTelltaleCompletion": true,
+       "allowCommitDefaultTelltale": true,
+       "_listenId": "l1138",
+       "movedOutOfStartSnap": false,
+       "shouldSwitchBackToLine": false
+      },
+      "walks": {},
+      "press": {
+       "+x 0": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1138",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 1": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1180",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 2": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1223",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 3": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1265",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 4": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1308",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 5": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1349",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 6": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1391",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 7": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1433",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 8": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1475",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 9": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1517",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 10": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1518",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 11": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1519",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+x 12": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1520",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 0": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1521",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 1": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1563",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 2": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1605",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 3": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1649",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 4": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1693",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 5": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1736",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 6": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1778",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 7": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1820",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 8": {
+        "pre": [
+         [
+          "JFB"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1864",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 9": {
+        "pre": [
+         [
+          "JFB"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1907",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 10": {
+        "pre": [
+         [
+          "JFB"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1950",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 11": {
+        "pre": [
+         [
+          "JFB"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l1992",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-x 12": {
+        "pre": [
+         [
+          "JFB"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2035",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 0": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2077",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 1": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2120",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 2": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2162",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 3": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2205",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 4": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2248",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 5": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2291",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 6": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2332",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 7": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2374",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 8": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2416",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 9": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2457",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 10": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2458",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 11": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2459",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "+y 12": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2460",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 0": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2461",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 1": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2503",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 2": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2544",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 3": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2585",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 4": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2626",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 5": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2669",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 6": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2710",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 7": {
+        "pre": [
+         [
+          "JFE"
+         ],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2751",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 8": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2792",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 9": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2793",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 10": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2794",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 11": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2795",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       },
+       "-y 12": {
+        "pre": [
+         [],
+         {
+          "activeElementId": "76e5f55f0fe7856ff41cd7cd",
+          "allowClickDrag": true,
+          "clearSelections": true,
+          "dragging": false,
+          "activeTelltale": -1,
+          "activatedSingleTelltale": false,
+          "nextTelltaleId": 0,
+          "telltaleDeadZoneActive": false,
+          "processingReturnInEditBox": false,
+          "throttleTelltaleUpdates": true,
+          "telltaleUpdateFrequency": 100,
+          "activelyThrottlingTelltales": false,
+          "wokenLocalIds": "arr0",
+          "wokenExternalIds": "arr0",
+          "restartInferencingOnTelltaleCompletion": true,
+          "allowCommitDefaultTelltale": true,
+          "_listenId": "l2796",
+          "movedOutOfStartSnap": false,
+          "shouldSwitchBackToLine": false
+         }
+        ],
+        "atP": []
+       }
+      },
+      "react": [
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button",
+       "Tangent arc | tool is-activatable is-button"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 466280,
+   "pointer": {
+    "at": [
+     1256,
+     491
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 466289,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      4.356,
+      0.015,
+      0
+     ],
+     "eye_mm": [
+      4.356,
+      0.015,
+      227.562
+     ],
+     "width_mm": 410.424,
+     "height_mm": 217.356,
+     "mmPerPixel": 0.245322,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 469685,
+   "te": 469685
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 469686,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      4.356,
+      0.015,
+      0
+     ],
+     "eye_mm": [
+      4.356,
+      0.015,
+      227.562
+     ],
+     "width_mm": 410.424,
+     "height_mm": 217.356,
+     "mmPerPixel": 0.245322,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 471935,
+   "te": 471935
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 471935,
+   "pointer": {
+    "at": [
+     1256,
+     491
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 471941,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         40.2033,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      4.356,
+      0.015,
+      0
+     ],
+     "eye_mm": [
+      4.356,
+      0.015,
+      227.562
+     ],
+     "width_mm": 410.424,
+     "height_mm": 217.356,
+     "mmPerPixel": 0.245322,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 475284,
+   "te": 475284
+  }
+ ],
+ "t0_epoch_ms": 1796857542850
+}
