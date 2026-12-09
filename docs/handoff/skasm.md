@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 05:19 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 06:04 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,12 +8,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - 12-09 05:19 RESUME HERE (newest; the older blocks below are history).
+  - NEXT (lead 12-09 06:04), in order: (1) live's B537 sketch drag depth takes, docs/parity/sketch-drag-depth-live-1209.json
+    (snaps on drag -> Coincident / Midpoint, target preselected while held, fixed start pins, two selected lines drag
+    together, an H+V L closed on its start collapses): replay them and fix the diffs; (2) my DEPTH-SKETCH rows in
+    TICKETS (grep "DEPTH-.*(skasm)"); (3) P2 DRAWING-UI-RARE-SIGSEGV stays PARKED (needs two tests sharing a cached box
+    source, views.rs RECENT_SOURCES; see the row below).
   - QUEUED 3d017ac3 from skasm-b454 (agent/skasm-probe; carries 7f22fcb5): SKT-CPARC-END-ON-ORIGIN (the end takes the
     Origin only when it is on the circle; ac476's is 1 px off, sl468's on it; marked fixed) on top of: Split whole sketch = its edges; cd458 tiles; UE470-LINE-PERPENDICULAR (marked fixed in
     TICKETS); DRAWING-HLR-SIGTRAP plane fix (occt_statics_ready in trycatch); P2 row DRAWING-UI-RARE-SIGSEGV. Gate on
     3910f3d6de: CHECK, knurls only (31 GB host), all else same as main. 10f37099 (skasm-mac) landed 04:08 as cc4074a17f.
   - QUEUED e5cce65c from worktree skasm-runpy (ta466 run.py alone). Once it lands, remove worktree skasm-runpy (exact name).
-  - P2 DRAWING-UI-RARE-SIGSEGV (chase now; Guard Malloc: 0 in 1114 runs, 7 s/run, too slow to catch it): SIGSEGV in BRepLib_MakeEdge2d::Init, the plane's vptr 0 (far 0xc8), ~1 in
+  - P2 DRAWING-UI-RARE-SIGSEGV (PARKED by the lead 12-09; Guard Malloc: 0 in 1114 runs, 7 s/run, too slow to catch it): SIGSEGV in BRepLib_MakeEdge2d::Init, the plane's vptr 0 (far 0xc8), ~1 in
     2500-7000 Mac runs of drawing_ui_tests::a_box_ / a_bom_border / a_cached_sheet (3 test threads). Ruled out (Mac,
     7200 runs each unless said): HLR on a copy (1 crash), copy + reading the shape under mesh_mutex (2/4742), plane
     refcount underflow (1000 extra pins, no dip, still crashed), all project_hlr serialised by one mutex (1 crash).
