@@ -21,6 +21,17 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   own 256 min_distance / 128 classify_point 475 ms; c2-surf-workshop-pipe Fillet - Outer 164 ms (live 16) = OCCT 77 +
   props_volume 49. Live's times say no general Boolean: put the round's faces into the body in place along its
   contact edges (blend's direct path), the Boolean only as a fallback.
+## lead via psui 12-09 05:2x: Insert view's document picker (tm446; behaviours.md "Insert view › Insert"); owner skasm/psui, parked P2
+
+- [ ] P2 **DRW-INSERT-VIEW-DOC-PICKER (psui)** (tm446-tab-menu-empty-then-view s8+, "excluded" from step 8 until this lands): in a
+  drawing, Insert view's **Insert** button opens the **"Select a part or assembly"** picker in the feature-dialog slot (kind feature,
+  no title at first): tabs **Current document | Other documents** and **Part Studios | Assemblies**, a **"Search parts or sketches"**
+  box, filter icons **Part Studios | Parts | Sketches | Flat patterns** (tooltips exactly so; behaviours.md "Flat pattern view"),
+  then one row per Part Studio of the document in tab order (71 rows in live's document). Clicking a studio row titles the picker
+  with that studio and lists its parts/sketches (a sheet-metal part adds "Flat pattern of <part>" above it); picking a part returns
+  to the Insert view panel (Use existing, View orientation, Explode/Position, Display state…) with the view following the cursor.
+  "Other documents" lists other documents' studios (drawings of parts from other documents). Ranked below UI feel, sketching and
+  Booleans (lead 12-09).
 
 ## bool 12-09 03:0x: a fillet corner flips with the edges' order (sweep seed 18; live/bool/seed18-1208); owner blend
 - [ ] P2 **FILLET-CORNER-EDGE-ORDER (blend)**: seed 18's Intersect (Up to next) result, a D-shaped cylinder slice (4
@@ -172,7 +183,7 @@ are TAKES-459-FILLET-REMEMBERED: live's retake cb62f2e3ce is not in this green y
 - [ ] P2 **DEPTH-0157-HOLE (psui)**: after live's hole452 retake (84294c62) 3 of 9 match; hole452-gap-blind-25-ok, -gap-through-all-ok,
   -gap-up-to-next-ok s7 and -chain-inch s10 focus live "field" / ours "none"; -chain-metric s7 title live "M5x0.80 ↧ 12 mm" / ours "Ø 5 mm ↧ 12 mm";
   -enter-depth s2 focus.dialog live "Ø 6.35 mm ↧ 12 mm" / ours "M5x0.80 ↧ 12 mm".
-- [ ] P2 **DEPTH-0157-PSUI (psui)**: tm446-tab-menu-empty-then-view (retaken, b2027136) s8 dialog kind live "feature" / ours "drawing-panel";
+- [ ] P2 **DEPTH-0157-PSUI (psui)**: tm446-tab-menu-empty-then-view s8 parked on DRW-INSERT-VIEW-DOC-PICKER (excluded from s8);
   tm460-list-highlight s31 ours shows a Measure readout (Area 1200 mm2), live none; tm460-regen-spinner s9 ours keeps Extrude 2's dialog open, live
   closed; tm460-sketch-edit s7 undo live true / ours false; ed465-dblclick-graphics s12 features.rows[0].related live true / ours false;
   vf465-autocomplete s13 undo live false / ours true; vf465-bad-expr s31 focus text live "10 mm" / ours "5 kg"; fl464-rollback-view-timing s2 runner
