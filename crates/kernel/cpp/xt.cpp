@@ -1117,17 +1117,33 @@ struct BodyWriter
     cycle = {ring};
   }
 
-  // Arcs of one circle meeting at a vertex only they use once the seams are dropped (a periodic face's pieces joined
-  // across the seam: seam_pieces_joined) are one arc, as Parasolid has it; shared by both faces (`arcs`, by the arcs it
-  // covers, so the faces' loops fuse them in any order to the same edge).
+  // Arcs of one circle or ellipse meeting at a vertex only they use once the seams are dropped (a periodic face's pieces
+  // joined across the seam: seam_pieces_joined) are one arc, as Parasolid has it; shared by both faces (`arcs`, by the
+  // arcs it covers, so the faces' loops fuse them in any order to the same edge).
   std::map<std::vector<const void*>, TopoDS_Edge> arcs;
   std::map<const void*, std::vector<const void*>> covers;
   NCollection_IndexedDataMap<TopoDS_Shape, NCollection_List<TopoDS_Shape>, TopTools_ShapeMapHasher> kept_at; // vertex -> kept edges
 
-  static occ::handle<Geom_Circle> circle_of(const TopoDS_Edge& e)
+  static occ::handle<Geom_Conic> conic_of(const TopoDS_Edge& e)
   {
     double f, l;
-    return occ::down_cast<Geom_Circle>(basis_curve(BRep_Tool::Curve(e, f, l)));
+    const occ::handle<Geom_Curve> c = basis_curve(BRep_Tool::Curve(e, f, l));
+    if (occ::down_cast<Geom_Circle>(c).IsNull() && occ::down_cast<Geom_Ellipse>(c).IsNull())
+      return occ::handle<Geom_Conic>();
+    return occ::down_cast<Geom_Conic>(c);
+  }
+
+  // (One circle, or one ellipse: a cylinder's section by a slanted plane, crash957's drafted cut.)
+  static bool same_conic(const occ::handle<Geom_Conic>& a, const occ::handle<Geom_Conic>& b)
+  {
+    if (a->Location().Distance(b->Location()) > kPrecision || std::abs(a->Axis().Direction().Dot(b->Axis().Direction())) < 1 - 1e-12)
+      return false;
+    const occ::handle<Geom_Circle> ca = occ::down_cast<Geom_Circle>(a), cb = occ::down_cast<Geom_Circle>(b);
+    if (!ca.IsNull() || !cb.IsNull())
+      return !ca.IsNull() && !cb.IsNull() && std::abs(ca->Radius() - cb->Radius()) <= kPrecision;
+    const occ::handle<Geom_Ellipse> ea = occ::down_cast<Geom_Ellipse>(a), eb = occ::down_cast<Geom_Ellipse>(b);
+    return std::abs(ea->MajorRadius() - eb->MajorRadius()) <= kPrecision && std::abs(ea->MinorRadius() - eb->MinorRadius()) <= kPrecision &&
+           std::abs(ea->XAxis().Direction().Dot(eb->XAxis().Direction())) >= 1 - 1e-12;
   }
 
   void fused_arcs(std::vector<TopoDS_Edge>& cycle)
@@ -1138,9 +1154,8 @@ struct BodyWriter
       for (size_t k = 0; k < cycle.size() && !again; ++k)
       {
         const TopoDS_Edge a = cycle[k], b = cycle[(k + 1) % cycle.size()];
-        const occ::handle<Geom_Circle> ca = circle_of(a), cb = circle_of(b);
-        if (ca.IsNull() || cb.IsNull() || a.IsSame(b) || ca->Location().Distance(cb->Location()) > kPrecision ||
-            std::abs(ca->Radius() - cb->Radius()) > kPrecision || std::abs(ca->Axis().Direction().Dot(cb->Axis().Direction())) < 1 - 1e-12)
+        const occ::handle<Geom_Conic> ca = conic_of(a), cb = conic_of(b);
+        if (ca.IsNull() || cb.IsNull() || a.IsSame(b) || !same_conic(ca, cb))
           continue;
         const TopoDS_Vertex v = TopExp::LastVertex(a, true);
         if (!v.IsSame(TopExp::FirstVertex(b, true)) || !kept_at.Contains(v) || kept_at.FindFromKey(v).Extent() != 2)
@@ -1177,8 +1192,9 @@ struct BodyWriter
             d.Reverse();
           gp_Pnt q;
           gp_Vec along;
-          ca->D1(ElCLib::Parameter(ca->Circ(), p), q, along);
-          BRepBuilderAPI_MakeEdge mk(ca->Circ(), d.Dot(along) > 0 ? s0 : s1, d.Dot(along) > 0 ? s1 : s0);
+          const occ::handle<Geom_Circle> cc = occ::down_cast<Geom_Circle>(ca);
+          ca->D1(cc.IsNull() ? ElCLib::Parameter(occ::down_cast<Geom_Ellipse>(ca)->Elips(), p) : ElCLib::Parameter(cc->Circ(), p), q, along);
+          BRepBuilderAPI_MakeEdge mk(occ::down_cast<Geom_Curve>(ca->Copy()), d.Dot(along) > 0 ? s0 : s1, d.Dot(along) > 0 ? s1 : s0);
           if (!mk.IsDone())
             continue;
           TopoDS_Edge arc = mk.Edge();

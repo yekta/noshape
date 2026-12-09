@@ -2973,3 +2973,28 @@ fn an_iges_torus_in_pieces_reads_as_one_face() {
     assert_eq!((s.count(ShapeType::Face), tori, s.is_valid()), (9, 1, true), "faces, tori, valid (live: 9 faces, the fillet one)");
     assert_eq!(parts[0].face_colors.len(), 9, "one colour per merged face");
 }
+
+/// A cylinder's top cut by a slanted plane across its seam: OCCT splits the plane's ellipse there (shown as one
+/// edge); written as one ellipse, as Parasolid has it (crash957's drafted holes: a piece refitted as a B-spline read
+/// back as its own edge, 153 edges for 149).
+#[test]
+fn an_ellipse_cut_at_a_cylinder_seam_writes_as_one_arc() {
+    let mm = 1e-3;
+    let cylinder = make_cylinder(&Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), 10.0 * mm, 40.0 * mm, std::f64::consts::TAU).unwrap();
+    let down = DVec3::new(1.0, 0.0, -0.5).normalize();
+    let tool = make_box(&Plane::new(DVec3::new(0.0, -50.0 * mm, 40.0 * mm), DVec3::new(0.5, 0.0, 1.0).normalize(), down), 100.0 * mm, 100.0 * mm, 100.0 * mm).unwrap();
+    let body = cut(&cylinder, &tool).unwrap().shape;
+    let ellipses = |s: &Shape| s.edges().iter().filter(|e| matches!(e.edge_info().unwrap().curve, Curve::Ellipse { .. })).count();
+    let shown = |s: &Shape| {
+        let t = s.shown_topology().unwrap();
+        (t.face_count(), t.edge_count(), t.vertex_count())
+    };
+    let path = std::env::temp_dir().join(format!("noshape-xt-ellipse-seam-{}.x_t", std::process::id()));
+    write_parasolid(&path, std::slice::from_ref(&body), LengthUnit::Meter, false).unwrap();
+    let back = read_parasolid(&path, LengthUnit::Meter).unwrap();
+    let _ = std::fs::remove_file(&path);
+    assert_eq!((ellipses(&body), shown(&body)), (2, (4, 4, 2)));
+    assert_eq!((ellipses(&back), shown(&back)), (1, (4, 4, 2)));
+    let (v, w) = (back.volume().unwrap(), body.volume().unwrap());
+    assert!((v - w).abs() < 1e-6 * w, "{v} vs {w}");
+}
