@@ -658,195 +658,59 @@
     }
    },
    "t": 330255,
-   "te": 330255
+   "te": 330255,
+   "liveRead": [
+    {
+     "read": "frm",
+     "result": {
+      "panel": {
+       "kind": "drawing-panel",
+       "title": "Hole table",
+       "text": [
+        "Hole table",
+        "Show location data",
+        "Location precision",
+        "Views",
+        "Sheet",
+        "Sheet1",
+        "Order",
+        "Select fixed corner"
+       ],
+       "fields": [
+        {
+         "label": "Show location data",
+         "kind": "checkbox",
+         "value": true
+        },
+        {
+         "label": "Location precision",
+         "kind": "select",
+         "value": "0.123 (Drawing)"
+        },
+        {
+         "label": "Sheet Sheet1",
+         "kind": "select",
+         "value": ""
+        },
+        {
+         "label": "Order",
+         "kind": "select",
+         "value": "Top to bottom"
+        }
+       ]
+      },
+      "tool": "Hole table",
+      "frame": [],
+      "main": [
+       "btn osx-nav-item osx-nav-notifications: 9+",
+       "user-notification-toggle-content: 9+"
+      ]
+     }
+    }
+   ]
   },
   {
    "step": 5,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b454/js/frm.js"
-   },
-   "ok": true,
-   "ti": 330255,
-   "js": {
-    "panel": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "tool": "Hole table",
-    "frame": [],
-    "main": [
-     "btn osx-nav-item osx-nav-notifications: 9+",
-     "user-notification-toggle-content: 9+"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "iframe"
-    },
-    "dialog": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [],
-     "rollbackAfter": null
-    },
-    "parts": [],
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": {
-     "tab": "Part 1 Drawing 1 (2)",
-     "sheet": "Sheet1",
-     "sheets": [
-      "Sheet1"
-     ],
-     "tool": "Hole table",
-     "views": [
-      {
-       "name": "Front",
-       "kind": "base",
-       "position": [
-        81,
-        81
-       ],
-       "parent": null,
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Isometric",
-       "kind": "isometric",
-       "position": [
-        198.4,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Right",
-       "kind": "projected",
-       "position": [
-        198.4,
-        81
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Top",
-       "kind": "projected",
-       "position": [
-        81,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      }
-     ],
-     "annotations": [],
-     "selection": [],
-     "viewport": {
-      "sheet_px": [
-       432,
-       110,
-       1526,
-       955
-      ],
-      "sheet_mm": [
-       279.4,
-       215.9
-      ],
-      "mmPerPixel": 0.25539
-     }
-    }
-   },
-   "t": 356151,
-   "te": 356151
-  },
-  {
-   "step": 6,
    "do": {
     "do": "click",
     "on": {
@@ -1015,7 +879,7 @@
    "te": 385295
   },
   {
-   "step": 7,
+   "step": 6,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -1165,7 +1029,7 @@
    "te": 412155
   },
   {
-   "step": 8,
+   "step": 7,
    "do": {
     "do": "shot",
     "name": "view"
@@ -1312,214 +1176,79 @@
     }
    },
    "t": 438752,
-   "te": 438752
-  },
-  {
-   "step": 9,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b454/js/frm.js"
-   },
-   "ok": true,
-   "ti": 438752,
-   "js": {
-    "panel": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Top",
-      "\u00d7",
-      "Origin",
-      "X direction",
-      "Y direction",
-      "Holes to exclude",
-      "X",
-      "Y",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "tool": "Hole table",
-    "frame": [],
-    "main": [
-     "btn osx-nav-item osx-nav-notifications: 9+",
-     "user-notification-toggle-content: 9+"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "iframe"
-    },
-    "dialog": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Top",
-      "\u00d7",
-      "Origin",
-      "X direction",
-      "Y direction",
-      "Holes to exclude",
-      "X",
-      "Y",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [],
-     "rollbackAfter": null
-    },
-    "parts": [],
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": {
-     "tab": "Part 1 Drawing 1 (2)",
-     "sheet": "Sheet1",
-     "sheets": [
-      "Sheet1"
-     ],
-     "tool": "Hole table",
-     "views": [
-      {
-       "name": "Front",
-       "kind": "base",
-       "position": [
-        81,
-        81
+   "te": 438752,
+   "liveRead": [
+    {
+     "read": "frm",
+     "result": {
+      "panel": {
+       "kind": "drawing-panel",
+       "title": "Hole table",
+       "text": [
+        "Hole table",
+        "Show location data",
+        "Location precision",
+        "Views",
+        "Top",
+        "\u00d7",
+        "Origin",
+        "X direction",
+        "Y direction",
+        "Holes to exclude",
+        "X",
+        "Y",
+        "Sheet",
+        "Sheet1",
+        "Order",
+        "Select fixed corner"
        ],
-       "parent": null,
-       "scale": "1:1",
-       "brokenOut": 0
+       "fields": [
+        {
+         "label": "Show location data",
+         "kind": "checkbox",
+         "value": true
+        },
+        {
+         "label": "Location precision",
+         "kind": "select",
+         "value": "0.123 (Drawing)"
+        },
+        {
+         "label": "Sheet Sheet1",
+         "kind": "select",
+         "value": ""
+        },
+        {
+         "label": "Order",
+         "kind": "select",
+         "value": "Top to bottom"
+        }
+       ]
       },
-      {
-       "name": "Isometric",
-       "kind": "isometric",
-       "position": [
-        198.4,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Right",
-       "kind": "projected",
-       "position": [
-        198.4,
-        81
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Top",
-       "kind": "projected",
-       "position": [
-        81,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      }
-     ],
-     "annotations": [],
-     "selection": [],
-     "viewport": {
-      "sheet_px": [
-       432,
-       110,
-       1526,
-       955
-      ],
-      "sheet_mm": [
-       279.4,
-       215.9
-      ],
-      "mmPerPixel": 0.25539
+      "tool": "Hole table",
+      "frame": [],
+      "main": [
+       "btn osx-nav-item osx-nav-notifications: 9+",
+       "user-notification-toggle-content: 9+"
+      ]
      }
     }
-   },
-   "t": 463544,
-   "te": 463544
+   ]
   },
   {
-   "step": 10,
+   "step": 8,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b476/js/still.js"
+    "do": "click",
+    "on": {
+     "view_edge": {
+      "view": "Top",
+      "at": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
    },
    "ok": true,
    "ti": 463545,
@@ -1527,31 +1256,6 @@
    "moves": 1,
    "tdown": 465317,
    "tup": 465432,
-   "js": {
-    "ev": [
-     [
-      1898,
-      "{\"view_edge\":{\"view\":\"Top\",\"at\":[0,0,0]}}",
-      [
-       632,
-       404
-      ]
-     ]
-    ],
-    "series": [
-     [
-      1912,
-      "open",
-      "Hole table Show location data Location precision 0 0.1 0.12 0.123 0.123 (Drawing) 0.1234 0.12345 0.123456 Views Top \u00d7 Or"
-     ],
-     [
-      32153,
-      "end",
-      "open"
-     ]
-    ],
-    "tool": "Hole table"
-   },
    "state": {
     "focus": {
      "kind": "other",
@@ -1698,10 +1402,227 @@
     }
    },
    "t": 521264,
-   "te": 521264
+   "te": 521264,
+   "liveAction": {
+    "js": "still",
+    "result": {
+     "ev": [
+      [
+       1898,
+       "{\"view_edge\":{\"view\":\"Top\",\"at\":[0,0,0]}}",
+       [
+        632,
+        404
+       ]
+      ]
+     ],
+     "series": [
+      [
+       1912,
+       "open",
+       "Hole table Show location data Location precision 0 0.1 0.12 0.123 0.123 (Drawing) 0.1234 0.12345 0.123456 Views Top \u00d7 Or"
+      ],
+      [
+       32153,
+       "end",
+       "open"
+      ]
+     ],
+     "tool": "Hole table"
+    }
+   }
   },
   {
-   "step": 11,
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 30000
+   },
+   "ok": true,
+   "ti": 463545,
+   "tmove": 464434,
+   "moves": 1,
+   "tdown": 465317,
+   "tup": 465432,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Hole table",
+     "text": [
+      "Hole table",
+      "Show location data",
+      "Location precision",
+      "Views",
+      "Top",
+      "\u00d7",
+      "Origin",
+      "Point",
+      "\u00d7",
+      "X direction",
+      "Y direction",
+      "Holes to exclude",
+      "X",
+      "Y",
+      "Sheet",
+      "Sheet1",
+      "Order",
+      "Select fixed corner"
+     ],
+     "fields": [
+      {
+       "label": "Show location data",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Location precision",
+       "kind": "select",
+       "value": "0.123 (Drawing)"
+      },
+      {
+       "label": "Sheet Sheet1",
+       "kind": "select",
+       "value": ""
+      },
+      {
+       "label": "Order",
+       "kind": "select",
+       "value": "Top to bottom"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (2)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Hole table",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [
+      {
+       "kind": "EDGE",
+       "owner": "Top"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 521264,
+   "te": 521264,
+   "liveAction": {
+    "js": "still",
+    "result": {
+     "ev": [
+      [
+       1898,
+       "{\"view_edge\":{\"view\":\"Top\",\"at\":[0,0,0]}}",
+       [
+        632,
+        404
+       ]
+      ]
+     ],
+     "series": [
+      [
+       1912,
+       "open",
+       "Hole table Show location data Location precision 0 0.1 0.12 0.123 0.123 (Drawing) 0.1234 0.12345 0.123456 Views Top \u00d7 Or"
+      ],
+      [
+       32153,
+       "end",
+       "open"
+      ]
+     ],
+     "tool": "Hole table"
+    }
+   }
+  },
+  {
+   "step": 10,
    "do": {
     "do": "shot",
     "name": "still-30s"
@@ -1855,220 +1776,69 @@
     }
    },
    "t": 546946,
-   "te": 546946
-  },
-  {
-   "step": 12,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b454/js/frm.js"
-   },
-   "ok": true,
-   "ti": 546946,
-   "js": {
-    "panel": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Top",
-      "\u00d7",
-      "Origin",
-      "Point",
-      "\u00d7",
-      "X direction",
-      "Y direction",
-      "Holes to exclude",
-      "X",
-      "Y",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "tool": "Hole table",
-    "frame": [],
-    "main": [
-     "btn osx-nav-item osx-nav-notifications: 9+",
-     "user-notification-toggle-content: 9+"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "iframe"
-    },
-    "dialog": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Top",
-      "\u00d7",
-      "Origin",
-      "Point",
-      "\u00d7",
-      "X direction",
-      "Y direction",
-      "Holes to exclude",
-      "X",
-      "Y",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [],
-     "rollbackAfter": null
-    },
-    "parts": [],
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": {
-     "tab": "Part 1 Drawing 1 (2)",
-     "sheet": "Sheet1",
-     "sheets": [
-      "Sheet1"
-     ],
-     "tool": "Hole table",
-     "views": [
-      {
-       "name": "Front",
-       "kind": "base",
-       "position": [
-        81,
-        81
+   "te": 546946,
+   "liveRead": [
+    {
+     "read": "frm",
+     "result": {
+      "panel": {
+       "kind": "drawing-panel",
+       "title": "Hole table",
+       "text": [
+        "Hole table",
+        "Show location data",
+        "Location precision",
+        "Views",
+        "Top",
+        "\u00d7",
+        "Origin",
+        "Point",
+        "\u00d7",
+        "X direction",
+        "Y direction",
+        "Holes to exclude",
+        "X",
+        "Y",
+        "Sheet",
+        "Sheet1",
+        "Order",
+        "Select fixed corner"
        ],
-       "parent": null,
-       "scale": "1:1",
-       "brokenOut": 0
+       "fields": [
+        {
+         "label": "Show location data",
+         "kind": "checkbox",
+         "value": true
+        },
+        {
+         "label": "Location precision",
+         "kind": "select",
+         "value": "0.123 (Drawing)"
+        },
+        {
+         "label": "Sheet Sheet1",
+         "kind": "select",
+         "value": ""
+        },
+        {
+         "label": "Order",
+         "kind": "select",
+         "value": "Top to bottom"
+        }
+       ]
       },
-      {
-       "name": "Isometric",
-       "kind": "isometric",
-       "position": [
-        198.4,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Right",
-       "kind": "projected",
-       "position": [
-        198.4,
-        81
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Top",
-       "kind": "projected",
-       "position": [
-        81,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      }
-     ],
-     "annotations": [],
-     "selection": [
-      {
-       "kind": "EDGE",
-       "owner": "Top"
-      }
-     ],
-     "viewport": {
-      "sheet_px": [
-       432,
-       110,
-       1526,
-       955
-      ],
-      "sheet_mm": [
-       279.4,
-       215.9
-      ],
-      "mmPerPixel": 0.25539
+      "tool": "Hole table",
+      "frame": [],
+      "main": [
+       "btn osx-nav-item osx-nav-notifications: 9+",
+       "user-notification-toggle-content: 9+"
+      ]
      }
     }
-   },
-   "t": 572055,
-   "te": 572055
+   ]
   },
   {
-   "step": 13,
+   "step": 11,
    "do": {
     "do": "hover",
     "on": {
@@ -2240,7 +2010,7 @@
    "te": 602108
   },
   {
-   "step": 14,
+   "step": 12,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2397,7 +2167,7 @@
    "te": 629565
   },
   {
-   "step": 15,
+   "step": 13,
    "do": {
     "do": "shot",
     "name": "ptr-a"
@@ -2554,7 +2324,7 @@
    "te": 655812
   },
   {
-   "step": 16,
+   "step": 14,
    "do": {
     "do": "hover",
     "on": {
@@ -2726,7 +2496,7 @@
    "te": 686481
   },
   {
-   "step": 17,
+   "step": 15,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2883,7 +2653,7 @@
    "te": 712508
   },
   {
-   "step": 18,
+   "step": 16,
    "do": {
     "do": "shot",
     "name": "ptr-b"
@@ -3037,377 +2807,73 @@
     }
    },
    "t": 738588,
-   "te": 738588
-  },
-  {
-   "step": 19,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b454/js/frm.js"
-   },
-   "ok": true,
-   "ti": 738588,
-   "js": {
-    "panel": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Top",
-      "\u00d7",
-      "Origin",
-      "Point",
-      "\u00d7",
-      "X direction",
-      "Y direction",
-      "Holes to exclude",
-      "X",
-      "Y",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "tool": "Hole table",
-    "frame": [],
-    "main": [
-     "btn osx-nav-item osx-nav-notifications: 9+",
-     "user-notification-toggle-content: 9+"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "iframe"
-    },
-    "dialog": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Top",
-      "\u00d7",
-      "Origin",
-      "Point",
-      "\u00d7",
-      "X direction",
-      "Y direction",
-      "Holes to exclude",
-      "X",
-      "Y",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [],
-     "rollbackAfter": null
-    },
-    "parts": [],
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": {
-     "tab": "Part 1 Drawing 1 (2)",
-     "sheet": "Sheet1",
-     "sheets": [
-      "Sheet1"
-     ],
-     "tool": "Hole table",
-     "views": [
-      {
-       "name": "Front",
-       "kind": "base",
-       "position": [
-        81,
-        81
+   "te": 738588,
+   "liveRead": [
+    {
+     "read": "frm",
+     "result": {
+      "panel": {
+       "kind": "drawing-panel",
+       "title": "Hole table",
+       "text": [
+        "Hole table",
+        "Show location data",
+        "Location precision",
+        "Views",
+        "Top",
+        "\u00d7",
+        "Origin",
+        "Point",
+        "\u00d7",
+        "X direction",
+        "Y direction",
+        "Holes to exclude",
+        "X",
+        "Y",
+        "Sheet",
+        "Sheet1",
+        "Order",
+        "Select fixed corner"
        ],
-       "parent": null,
-       "scale": "1:1",
-       "brokenOut": 0
+       "fields": [
+        {
+         "label": "Show location data",
+         "kind": "checkbox",
+         "value": true
+        },
+        {
+         "label": "Location precision",
+         "kind": "select",
+         "value": "0.123 (Drawing)"
+        },
+        {
+         "label": "Sheet Sheet1",
+         "kind": "select",
+         "value": ""
+        },
+        {
+         "label": "Order",
+         "kind": "select",
+         "value": "Top to bottom"
+        }
+       ]
       },
-      {
-       "name": "Isometric",
-       "kind": "isometric",
-       "position": [
-        198.4,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Right",
-       "kind": "projected",
-       "position": [
-        198.4,
-        81
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Top",
-       "kind": "projected",
-       "position": [
-        81,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      }
-     ],
-     "annotations": [],
-     "selection": [
-      {
-       "kind": "EDGE",
-       "owner": "Top"
-      }
-     ],
-     "viewport": {
-      "sheet_px": [
-       432,
-       110,
-       1526,
-       955
-      ],
-      "sheet_mm": [
-       279.4,
-       215.9
-      ],
-      "mmPerPixel": 0.25539
+      "tool": "Hole table",
+      "frame": [],
+      "main": [
+       "btn osx-nav-item osx-nav-notifications: 9+",
+       "user-notification-toggle-content: 9+"
+      ]
      }
+    },
+    {
+     "read": "rawann",
+     "result": []
     }
-   },
-   "t": 764505,
-   "te": 764505
+   ]
   },
   {
-   "step": 20,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b454/js/rawann.js"
-   },
-   "ok": true,
-   "ti": 764505,
-   "js": [],
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "iframe"
-    },
-    "dialog": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Top",
-      "\u00d7",
-      "Origin",
-      "Point",
-      "\u00d7",
-      "X direction",
-      "Y direction",
-      "Holes to exclude",
-      "X",
-      "Y",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [],
-     "rollbackAfter": null
-    },
-    "parts": [],
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": {
-     "tab": "Part 1 Drawing 1 (2)",
-     "sheet": "Sheet1",
-     "sheets": [
-      "Sheet1"
-     ],
-     "tool": "Hole table",
-     "views": [
-      {
-       "name": "Front",
-       "kind": "base",
-       "position": [
-        81,
-        81
-       ],
-       "parent": null,
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Isometric",
-       "kind": "isometric",
-       "position": [
-        198.4,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Right",
-       "kind": "projected",
-       "position": [
-        198.4,
-        81
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Top",
-       "kind": "projected",
-       "position": [
-        81,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      }
-     ],
-     "annotations": [],
-     "selection": [
-      {
-       "kind": "EDGE",
-       "owner": "Top"
-      }
-     ],
-     "viewport": {
-      "sheet_px": [
-       432,
-       110,
-       1526,
-       955
-      ],
-      "sheet_mm": [
-       279.4,
-       215.9
-      ],
-      "mmPerPixel": 0.25539
-     }
-    }
-   },
-   "t": 802896,
-   "te": 802896
-  },
-  {
-   "step": 21,
+   "step": 17,
    "do": {
     "do": "click",
     "on": {
@@ -3579,7 +3045,7 @@
    "te": 830946
   },
   {
-   "step": 22,
+   "step": 18,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -3736,7 +3202,7 @@
    "te": 860307
   },
   {
-   "step": 23,
+   "step": 19,
    "do": {
     "do": "shot",
     "name": "placed"
@@ -3890,377 +3356,73 @@
     }
    },
    "t": 886049,
-   "te": 886049
-  },
-  {
-   "step": 24,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b454/js/frm.js"
-   },
-   "ok": true,
-   "ti": 886049,
-   "js": {
-    "panel": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Top",
-      "\u00d7",
-      "Origin",
-      "Point",
-      "\u00d7",
-      "X direction",
-      "Y direction",
-      "Holes to exclude",
-      "X",
-      "Y",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "tool": "Hole table",
-    "frame": [],
-    "main": [
-     "btn osx-nav-item osx-nav-notifications: 9+",
-     "user-notification-toggle-content: 9+"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "iframe"
-    },
-    "dialog": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Top",
-      "\u00d7",
-      "Origin",
-      "Point",
-      "\u00d7",
-      "X direction",
-      "Y direction",
-      "Holes to exclude",
-      "X",
-      "Y",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [],
-     "rollbackAfter": null
-    },
-    "parts": [],
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": {
-     "tab": "Part 1 Drawing 1 (2)",
-     "sheet": "Sheet1",
-     "sheets": [
-      "Sheet1"
-     ],
-     "tool": "Hole table",
-     "views": [
-      {
-       "name": "Front",
-       "kind": "base",
-       "position": [
-        81,
-        81
+   "te": 886049,
+   "liveRead": [
+    {
+     "read": "frm",
+     "result": {
+      "panel": {
+       "kind": "drawing-panel",
+       "title": "Hole table",
+       "text": [
+        "Hole table",
+        "Show location data",
+        "Location precision",
+        "Views",
+        "Top",
+        "\u00d7",
+        "Origin",
+        "Point",
+        "\u00d7",
+        "X direction",
+        "Y direction",
+        "Holes to exclude",
+        "X",
+        "Y",
+        "Sheet",
+        "Sheet1",
+        "Order",
+        "Select fixed corner"
        ],
-       "parent": null,
-       "scale": "1:1",
-       "brokenOut": 0
+       "fields": [
+        {
+         "label": "Show location data",
+         "kind": "checkbox",
+         "value": true
+        },
+        {
+         "label": "Location precision",
+         "kind": "select",
+         "value": "0.123 (Drawing)"
+        },
+        {
+         "label": "Sheet Sheet1",
+         "kind": "select",
+         "value": ""
+        },
+        {
+         "label": "Order",
+         "kind": "select",
+         "value": "Top to bottom"
+        }
+       ]
       },
-      {
-       "name": "Isometric",
-       "kind": "isometric",
-       "position": [
-        198.4,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Right",
-       "kind": "projected",
-       "position": [
-        198.4,
-        81
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Top",
-       "kind": "projected",
-       "position": [
-        81,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      }
-     ],
-     "annotations": [],
-     "selection": [
-      {
-       "kind": "EDGE",
-       "owner": "Top"
-      }
-     ],
-     "viewport": {
-      "sheet_px": [
-       432,
-       110,
-       1526,
-       955
-      ],
-      "sheet_mm": [
-       279.4,
-       215.9
-      ],
-      "mmPerPixel": 0.25539
+      "tool": "Hole table",
+      "frame": [],
+      "main": [
+       "btn osx-nav-item osx-nav-notifications: 9+",
+       "user-notification-toggle-content: 9+"
+      ]
      }
+    },
+    {
+     "read": "rawann",
+     "result": []
     }
-   },
-   "t": 911344,
-   "te": 911344
+   ]
   },
   {
-   "step": 25,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b454/js/rawann.js"
-   },
-   "ok": true,
-   "ti": 911344,
-   "js": [],
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "iframe"
-    },
-    "dialog": {
-     "kind": "drawing-panel",
-     "title": "Hole table",
-     "text": [
-      "Hole table",
-      "Show location data",
-      "Location precision",
-      "Views",
-      "Top",
-      "\u00d7",
-      "Origin",
-      "Point",
-      "\u00d7",
-      "X direction",
-      "Y direction",
-      "Holes to exclude",
-      "X",
-      "Y",
-      "Sheet",
-      "Sheet1",
-      "Order",
-      "Select fixed corner"
-     ],
-     "fields": [
-      {
-       "label": "Show location data",
-       "kind": "checkbox",
-       "value": true
-      },
-      {
-       "label": "Location precision",
-       "kind": "select",
-       "value": "0.123 (Drawing)"
-      },
-      {
-       "label": "Sheet Sheet1",
-       "kind": "select",
-       "value": ""
-      },
-      {
-       "label": "Order",
-       "kind": "select",
-       "value": "Top to bottom"
-      }
-     ]
-    },
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [],
-     "rollbackAfter": null
-    },
-    "parts": [],
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": {
-     "tab": "Part 1 Drawing 1 (2)",
-     "sheet": "Sheet1",
-     "sheets": [
-      "Sheet1"
-     ],
-     "tool": "Hole table",
-     "views": [
-      {
-       "name": "Front",
-       "kind": "base",
-       "position": [
-        81,
-        81
-       ],
-       "parent": null,
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Isometric",
-       "kind": "isometric",
-       "position": [
-        198.4,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Right",
-       "kind": "projected",
-       "position": [
-        198.4,
-        81
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Top",
-       "kind": "projected",
-       "position": [
-        81,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      }
-     ],
-     "annotations": [],
-     "selection": [
-      {
-       "kind": "EDGE",
-       "owner": "Top"
-      }
-     ],
-     "viewport": {
-      "sheet_px": [
-       432,
-       110,
-       1526,
-       955
-      ],
-      "sheet_mm": [
-       279.4,
-       215.9
-      ],
-      "mmPerPixel": 0.25539
-     }
-    }
-   },
-   "t": 949747,
-   "te": 949748
-  },
-  {
-   "step": 26,
+   "step": 20,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -4375,7 +3537,7 @@
    "te": 976288
   },
   {
-   "step": 27,
+   "step": 21,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -4482,7 +3644,7 @@
    "te": 1002348
   },
   {
-   "step": 28,
+   "step": 22,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -4597,7 +3759,7 @@
    "te": 1029455
   },
   {
-   "step": 29,
+   "step": 23,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -4704,7 +3866,7 @@
    "te": 1056418
   },
   {
-   "step": 30,
+   "step": 24,
    "do": {
     "do": "shot",
     "name": "end"
@@ -4808,114 +3970,13 @@
     }
    },
    "t": 1081364,
-   "te": 1081364
-  },
-  {
-   "step": 31,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b454/js/rawann.js"
-   },
-   "ok": true,
-   "ti": 1081364,
-   "js": [],
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "iframe"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [],
-     "rollbackAfter": null
-    },
-    "parts": [],
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": {
-     "tab": "Part 1 Drawing 1 (2)",
-     "sheet": "Sheet1",
-     "sheets": [
-      "Sheet1"
-     ],
-     "tool": null,
-     "views": [
-      {
-       "name": "Front",
-       "kind": "base",
-       "position": [
-        81,
-        81
-       ],
-       "parent": null,
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Isometric",
-       "kind": "isometric",
-       "position": [
-        198.4,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Right",
-       "kind": "projected",
-       "position": [
-        198.4,
-        81
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      },
-      {
-       "name": "Top",
-       "kind": "projected",
-       "position": [
-        81,
-        160.8
-       ],
-       "parent": "Front",
-       "scale": "1:1",
-       "brokenOut": 0
-      }
-     ],
-     "annotations": [],
-     "selection": [],
-     "viewport": {
-      "sheet_px": [
-       432,
-       110,
-       1526,
-       955
-      ],
-      "sheet_mm": [
-       279.4,
-       215.9
-      ],
-      "mmPerPixel": 0.25539
-     }
+   "te": 1081364,
+   "liveRead": [
+    {
+     "read": "rawann",
+     "result": []
     }
-   },
-   "t": 1119468,
-   "te": 1119468
+   ]
   }
  ],
  "t0_epoch_ms": 1796760050613

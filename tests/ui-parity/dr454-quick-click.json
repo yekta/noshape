@@ -1,6 +1,6 @@
 {
  "name": "dr454-quick-click",
- "about": "Hole table, pick the Top view; then one js step clicks its origin vertex and 300 ms later the sheet at (200,120) mm, reading every 250 ms for 8 s whether the Hole table panel is open: placed or not; a hover at (150,100), Escape twice. skasm 12-08 09:44.",
+ "about": "Hole table, pick the Top view; then a click on its origin vertex and 300 ms later the sheet at (200,120) mm, reading every 250 ms for 8 s whether the Hole table panel is open: placed or not; a hover at (150,100), Escape twice. skasm 12-08 09:44.",
  "area": "drawing",
  "source": "live batch 476 (skasm 12-08 09:44)",
  "start": "holes-plate-drawing",
@@ -26,10 +26,6 @@
    "name": "tool"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b454/js/frm.js"
-  },
-  {
    "do": "click",
    "on": {
     "view_point": {
@@ -52,24 +48,40 @@
    "name": "view"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Top",
+     "at": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b476/js/quick.js"
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     200,
+     120
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 8000
   },
   {
    "do": "shot",
    "name": "quick-click"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b454/js/frm.js"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b454/js/rawann.js"
   },
   {
    "do": "hover",
@@ -89,14 +101,6 @@
   {
    "do": "shot",
    "name": "ptr-a"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b454/js/frm.js"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b454/js/rawann.js"
   },
   {
    "do": "key",
@@ -119,10 +123,6 @@
   {
    "do": "shot",
    "name": "end"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b454/js/rawann.js"
   }
  ]
 }
