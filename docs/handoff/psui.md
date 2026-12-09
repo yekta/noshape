@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-08 21:20 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-09 12:44 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -31,6 +31,36 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Compare without rerunning: `python3 tools/ui-parity/run.py --compare-only --out <dir> <names…>` (through rb.sh).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
+
+## RESUME HERE 12-09 12:44 (Yekta thread; read narrowly: sed -n / grep, never whole files or logs; hand off at 180k)
+- LANDED 626d2248 (a49c4896). Still QUEUED 61aa3e67 (02a0e8e0 vs418 + c200e82a B555/B556 tests) + d4b5ea58 (pref434 seeds).
+- IN WORKTREE psui (uncommitted, branch psui-dg on d4b5ea58), tests running: `tools/tiers/rb.sh bash -c "$(cat
+  /root/psui-scratch/t-pref434.sh)"` -> /root/psui-scratch/t-pref434.log (ends rc=). Green -> scp vibex9
+  ~/agents/psui/src/docs/AGENT_API.md back (UPDATE_DOCS ran there), commit (2-3 commits: runner+reload+orient /
+  arrow / asm371), land.sh. Contents:
+  1. pref434: ui_script drag moves at whole pixels (`drag_move`, test a_drags_moves_are_whole_pixels_as_chromes): live's
+     Chrome floors moves; 100 px Alt drag = 94 px right / 93 up at 0.5581°/px = our formula (no speed change).
+     Orient normal to sketch on edit kept per user: SketchOptions.auto_normal_view (sketchAutoNormalView),
+     save_auto_normal_view from view_cube Action::Orient, agent studio DisplaySet::OrientOnEdit, ops display (TabDisplay
+     field removed); PartStudio ui init reads it. Workspace::reload (files::navigate_in_place, same tab) on a wait step
+     with "reload": true (ui_script); pref434-perspective-reload s9 and -orient-normal-reload s15 carry it.
+  2. ARROW-DRAG-401-404: manipulators.rs: a press moved at all inside ARROW_DEAD_PX sets delta 1; ToolUp with
+     arrow_press still set and delta != 0 = no-op (no flip, no focus). Test dialogs_feel_tests
+     an_arrow_moved_inside_its_dead_zone_is_no_click.
+  3. asm371: assembly_view.rs eval keeps preview placements while to_mate is None; test
+     a_chip_x_leaves_the_mates_preview_pose now advances the clock 100 ms + reads ui_state transforms.
+  TICKETS notes (VIEW-PREFS-434, ARROW-DRAG) are in the tree too.
+- REPLAYS: units psui-replay-{p0,fp,dep}-1030 never got vibex9's slot (qa holds it 2 h+); their 9000 s timeout ends
+  ~13:00 (log line REPLAY-DONE). Restart each with /root/psui-scratch/replay-unit.sh (timeout now 28800):
+  systemd-run --unit psui-replay-<tag>-HHMM -E HOME=/root -E PATH=$PATH /root/psui-scratch/replay-unit.sh p0 hos@main
+  sel@main ex538@main b545@main (fp: fp548@main; dep: dep1@main dep2@main dragf@main msa@main). psui-handoff must be
+  at origin/main first.
+- AFTER LANDS, replay: B557 (628cdf74 on queue, list-b557.txt), pref434 x11, vs418/dg393 (p2-left), ad401/ad404 x4.
+- NEXT feel list (lead 12:4x): B558 (live fab38179, presel-midpoint-arc-depth-live-1209.json, in live2's queue):
+  maker-plate's R8 arc ~30 px at the default view: every click on it picks its midpoint POINT or an end VERTEX, never
+  the arc; after 30 wheel notches it picks the arc (snap reach in px). Check ours at both zooms; replay the 8 retaken
+  preselection takes (preselected edges carry into Fillet/Chamfer; Extrude drops one, ex545). Then MENUS-399-416
+  (es233-loft3-face s38, msr400-sphere-revolve s45), FIELD-ESCAPE-REVERTS-INVALID (rh439).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
 - QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
@@ -157,72 +187,3 @@ cPlane arrow at the face's uv middle (9a065304e4). Mac lib runs green (part-stud
 qa tickets answered: RUNNER-MOVE-STEP-442 (on main, 0ee6fb0370), DEPTH-1429 enter-depth (fixed after their green),
 tm446 (live start artefact, sent to live), TOOLTIP-444-HOVER-BACK (stale: live retook tt444 in a482c87606, short tip).
 
-## RESUME HERE: NOW-93 (12-07 16:27)
-
-QUEUED 49c05fa1 (4): the 3 of be208d7c (f36fd4a5b2 B442 colours, d6bc8f1456 hole452 seeds, 840e142dcb Sketch plane
-field routing) + Measure marks (app-core ui::menu_text_item marks select rows "menu:<name>"; both Measure panels mark
-"button:x:measure:<i>", "button:close:measure", "dropdown:<shown>"; ui_script control_name: {"button":"x","panel":p,
-"chip":n} -> button:x:<p>:<n>, {"button":b,"panel":p} -> button:<b>:<p>). msp372 retakes (live c7d7a01b, queued): replay
-when on main.
-UNCOMMITTED in psui worktree (test, then land):
-- mod.rs kind_matches: the Origin is no sketch point (Hole locations refuse it; live hole452-box-corner-vertex-ok s8)
-  + test default_row_tests::the_origin_is_no_sketch_point.
-- mod.rs on_viewport_event: a press on a manipulator handle keeps the focus (on_manip); a plain click (ToolUp with
-  manip_drag + arrow_press still Some) blurs at the release (walk6-4c row in dialogs_feel_tests); manipulators.rs
-  std_arc_event sets/clears arrow_press. Fixes DRAG-FOCUS (r117: all 9 takes lost focus at "release"; live keeps the
-  prior focus; only Plane's arrow focuses Offset distance). Run dialogs_feel_tests + manip feel tests before landing.
-- assembly_view.rs: mate HUD ✓ / Solve marked by tooltip (asm453-hud-commit-then-drag s10 "not shown").
-- sketch_ui_tests: a_plane_picked_into_the_shown_sketch_plane_field_lets_it_go (sh419 s11 still active=true in r116
-  although add_picks sets active_query None; find what re-activates it). Mac run of it in flight.
-r116 (h452) 6/14: box-corner (fixed above); sh419 s11 (above); 5 takes (gap-blind-25/through-all/up-to-next s7,
-chain-inch/metric s10) differ only at a shot step where live's focus jumps to an unlabelled input with a 14-47 s ti
-gap: a live artefact -> tell lead/live, don't chase.
-r117 (df list: ch224/cp227/lp226/mc232/pl230 drags) 0/9, all focus at release (fix above). pl230-drag-up: our drag
-doesn't grab the cPlane arrow at all (offset stays 25, live 34.9): param_arrow base = frame_of_ref(face).origin, check
-it is the face centre (live grabs at [20,15,35]).
-r115 asm453 6/8: hud-commit (marked above); revolute-drag-after-ok s13 transform 0.4399 vs live 0.4486 (drag angle
-~2 % short). list-v438 on vibex9 holds the asm453 names: rebuild it from the r103 list.
-B442: all 14 hs442 match; colours still to confirm with our own shots (r67s.sh + cols.py). tt444 waits live c9f923f4.
-msr391: qa's seed drop landed (52b02c6a73): replay ms list.
-hole452-enter-depth / -extrude-enter-depth: when live c9f923f4 lands, "endStyle" -> endStyleV2 + the length seeds.
-B453 rules (for fixes): pick reach vertex 0-6 px, edge to 9 px, then face; connector = nearest inference point; after
-OK a drag turns a Revolute only about its axis (150 px = 63.3 deg), slides a Slider (120 px = 9.65 mm), Fastened moves
-nothing; with the heads-up next mate open a drag neither moves nor picks. Mate-solver rows -> core in TICKETS.
-qa run-0750 (TICKETS 66d5153338) my sections: ASM-MEASURE-436 (P1), ASM-INSERT-AND-ROWS-418, VIEW-PREFS-434, tooltip/
-menu part of CASCADE-438, FOCUS-393-419 (dg393 live none / ours field), VARIABLES-418. Repro suites/uipdepq-1204/run-0750.
-NEXT: land the uncommitted set; replay df + asm + h452 + msp372; pl230 arrow; revolute drag; then ARROW-DRAG-401-404,
-MENUS-399-416, UNITS-414-DOC-MENU, RUNNER-TARGETS-356-413, the qa sections above.
-Open: ce438-sketch-plane-repick s26 (maybe core).
-ALWAYS run_in_background with timeout 7200000 (r108/r112/r115/t137 all died at the 30-min default).
-Gotchas: sketch UI tests' filter is part_studio::sketch::ui_tests:: (t131/t134 ran 0 tests); after a rebase touch -c the
-files main changed (Mac compiled stale drawing views.rs, t134).
-Mac rb.sh runs can wait >30 min for a slot behind skasm: always run_in_background with timeout 7200000.
-Test filter gotcha: vendor/gpui-pre-macos deprecation warnings flood a "^warning|-->" grep on the Mac: use t115.sh's f().
-Diff helpers: /root/psui-scratch/bin/alldiffs-h.py <ours dir> <names> (live takes from psui-handoff),
-bin/lsteps.py <name> [from] [to] [ours dir]. Replays: rb.sh bash -c "$(cat /root/psui-scratch/resp/r65.sh)" r65 10 <list>
-(list ~/tmp/psui/list-<list>.txt on the host; ~/tmp/psui/affected.txt must exist). Results to fetch:
-scp 'vibex8:tmp/psui/r63-<list>/*.json' into a /root/psui-scratch dir.
-Hosts: vibex8 psui target trimmed to 9.6 GB 00:5x (debug removed; it regrows to ~28 GB with tests: trim after each).
-Open, no rule from live: msp372 Max-dist ties, tg219-switch-purpose.
-REQUESTS MSP372-CHIP-X-STEPS (15:04) for msp372 chip-x / close-x / order-swap / unit-swap.
-Hosts: vibex9 7.6 GB (release only: keep it < 20 GB, rm release/incremental after replays);
-replay scripts r65/r66 trap EXIT/TERM/HUP/INT (DECISIONS bb26bfe85b: stop what you start).
-Older open: cl218-suppress-frame, vw391-named-view (REQUESTS 14:52), cell217-height s13, tg219-reedit-sketch-off s21,
-ex220-arrow-nudge, wr212-presel s3, sv382-ctrl-toggle s15, text23-hover-select s33, text23-off-face,
-fa143-r-neg s5, cs105, cfg46.
-Open:
-- (cause found, see NOW-60 run.py) dp142-tol-back-none s14 (P2 row DRW-DIM-PALETTE-FIELDS): ours closes the palette on clicking "Tolerance:
-  Symmetrical" (996,603) after field click (809,693), mod+a, .01, Enter; live opens its list. The unit test
-  the_tolerance_button_opens_its_list_after_a_tolerance_entered PASSES (it focuses tol_a in code, no real click
-  into the field, no pointer path), so it doesn't reproduce. Ruled out: the palette's `at` is pinned; touched is
-  set by the field click; os_dropdown_menu doesn't close palettes; commit_palette doesn't. Callers of
-  close_palette: drawing_tools.rs 67 (tool chosen), 330 (Esc), ~1598 (pointer move > PALETTE_REACH_PX from at),
-  ~2334 (sheet click), launcher.rs 155 (launcher_palette_left), palette.rs halo mouse_down (!touched), dropdown
-  first-Escape. r96 (vibex9, ~/tmp/psui/r63-tb/, list-tb.txt) replays just this take with a backtrace eprintln in
-  close_palette ("PSUI_DBG", patch /root/psui-scratch/tolback-debug.patch, NOT in the worktree now: the binary
-  built 07:03 has it). Read: grep -A30 PSUI_DBG ~/tmp/psui/r63-tb/dp142-tol-back-none.json.stderr on vibex9.
-  If r96 died: git apply the patch (palette.rs eprintln line only), r65 10 tb, then remove it.
-- df144-escape/-undo s3: live artefact (only those two takes, recorded together 12:43, open with "Leave open";
-  10 others Heal): told the lead, no change.
-- fa143-r-neg s5 (live focus none right after the menu click, field 1.5 s later): timing, low.
-Older: cs105, cfg46.
