@@ -1,27 +1,35 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 02:51 UTC). QUEUED (all reported): core-p0 2a6ea8c3 (rebased stack: P0 batches, FILLET-DRAG-221
- box, 491 (b)(c) tests; folds 0afb95d3/6afa22e2/5bfca69c); core-mac 07096faa (807c9b06 tight boxes + ed5a9962
- edge_in_face (bool OK'd) + 3bdcf1a3 tie-first run-on cut: Mac ~950 -> ~915 ms, parity 190 docs identical).
- NOW: FILLET 3 SPEED (lead: biggest share, not trims; ours ~900 ms, live ~100). Mac sample (core-mac .f3s.sh <tag> 1:
- one open per process, sample from 50 ms; fetched to core-scratch/prof/f3s-{1,2,3}.sample; read with
- skasm-scratch/bin/sample_children.py <file> <sym> [levels]): fillet ~840 samples: blend_section::sections 732 =
- closed_run_on 412 (k::split 162, per-face touch threads + closure ~190, boolean 42, bounding boxes 87),
- bool_named_with 125, ball_tools 63, reface_on 40, merge_on_surfaces 25, mark_kept_edges 22; cliff_end_round 96.
- closed_run_on (blend_section.rs ~869-1133) cuts each run-on piece by every face it meets in turn: extend_face* +
- k::split per face. Plan: one cut per run-on (all walls in one split, or the first closing face found from the
- cheap distances before any split). Time with core-mac .f3mac.sh ab <base> <new> 6 (build tags via .f3mac.sh build).
- TRACE (12-09 00:4x; trace reverted, patch core-scratch/f3trace.patch): 2 tools x 2 run-ons, 204 + 144 ms.
- Near end: met [30 (-3.5), 1]: split by 30 gives 1 cell -> corner, and the corner phase splits again by all walls.
- Far end tie (4, 9): DONE (3bdcf1a3 cuts the at_end tie alone when it cuts across). Loop splits were 106 of
- closed_run_on's 412 samples (~18 ms each); corner phase split 56 + boolean 42. NEXT: the near-end probe split
- (no cheap "spans the tool" test yet: a section costs as much as the split) / fold it into the corner split.
+RESUME HERE (12-09 04:40 UTC). QUEUED (all reported): core-p0 2a6ea8c3 (rebased stack: P0 batches, FILLET-DRAG-221
+ box, 491 (b)(c) tests); core-mac 07096faa (tight boxes + edge_in_face + tie-first run-on cut, Mac ~950 -> ~915 ms);
+ core-hd 435e53b0 (ue470 Hole seeds: live's remembered Up to next + M5 lengths; UE470-HOLE-DEPTH-FROM-VERTEX TO RESCORE).
+ NOW (lead 12-09): widest regen gaps: from the latest release parity speed data (SCORE / qa's 12-09 nightly on vibex8),
+ features ours >=100 ms and >=2x live, grouped by shared cause (Mac profiles of the top ones); top-5 to the lead
+ BEFORE coding, then attack the cause with the most docs x ms.
+ PARKED (lead 12-09): RUN-ON REDESIGN (TICKETS FILLET-RUN-ON-CLOSE-DIRECT). Reach (release parity_models, vibex8,
+ timer patch core-scratch/runon-timer.patch, RUNON_TIME=1): 7 closed_run_on calls in 234 docs, 4 fillets in 3 docs:
+ c2-impeller-loft Fillet 3 1044-1671 ms (Mac ~350 of its ~915), c2-surf-workshop-knifehandle 600-640 + ~185 ms,
+ c2-genesis-trunk-hanger 104 ms. Today: each round's tool runs on past its edge's ends; closed_run_on cuts that
+ run-on by every body face it meets (extend_face* wall + OCCT split per face, ~18 ms each), a first face that
+ doesn't cut across becomes a corner (split by all its walls + a Cut), then the kept cell is renamed by tool faces.
+ DESIGN (to pick up): close each end where it is decided, without solid splits:
+ 1. Per end, from the cheap distances already computed (met, sorted), pick the closing face: the at_end face when
+    it spans the round's section there (test on the section: the round's end profile curve (two tangent points +
+    arc) projected onto the face's surface, all inside its trimmed boundary -> spans), else the corner set.
+ 2. Spanning end: intersect the round's blend surface (and its two side faces) with that face's surface (OCCT
+    surface-surface intersection, one call) -> the end curve; trim the round's faces by it (split_on of the faces,
+    not of the solid), cap with the face's own region inside the curve (a face built on its surface).
+ 3. Corner end: the same per corner face, the end curve chained across the faces' shared edges (neighbours()
+    already gives them); the cap is the corner's faces' patches; sew to a solid only once per round.
+ 4. Free-form walls keep refaced (the body face rebuilt on its extension) as now: the cap patch is that face.
+ 5. Names: the trimmed round faces keep the tool's names; caps take the wall face's name (as `on` does today).
+ 6. Switch NOSHAPE_RUNON_DIRECT=1 beside closed_run_on; compare every blend/parity doc both ways (0 feature
+    differences; face-split differences decided by live captures); land only clean. Expect ~10 ms per end vs ~40-80.
+ 7. Risk: knifehandle's run-on over free-form toward free-form (over_free_form) and Fillet 5 welds' near-ties;
+    keep today's path as the fallback whenever a step returns None.
  Full parity corpus check: core-mac .parall.sh <tag> on vibex8 (via slot; ~15-18 min each), compare the
  features-match lines minus "(slowest:" and times.
  fp491/mg491 takes need a starts.json start before ours can replay them (told the lead).
- UE470: my uip/outg replays were of the old takes (inch seeds); every first difference is already filed by qa
- (skasm s25 plane pick; Hole seed now METRIC). Nothing to send; qa's uipv-ue470c rescore pending.
- THEN: qa P2 UE470-HOLE-DEPTH-FROM-VERTEX after qa's rescore (s121 vertex (0,5,15): live "15 mm", ours 12; may follow
- skasm's s25 plane pick); fl221 box-in-Fillet-dialog; the Fillet speed list below. Ball Cut replay:
+ THEN: the Fillet speed list below. Ball Cut replay:
  core-scratch/f3-site-replay.patch. Repro driver for ops via MCP: core-scratch/p0/mcp.py (M()(tool, **args) on
  /root/green/noshape mcp). Older state (12-08 19:45 and before, P0s of 11-26): docs/handoff/archive/core.md.
 
