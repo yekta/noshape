@@ -24,22 +24,32 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   Live 2732 = 13 faces (live/bool/shell-2732-1209); ours 14, OCCT 15. TICKETS (8d081da089): UNIFY-OPPOSITE-CYLINDER-
   FRAMES (PARKED by lead; 1223's walls on +z/-z frames; REQUESTS "bool 12-09 11:16" asks live for 1223) and
   SHELL-SLAB-SHORT-OF-OPENING (2732's 4.27 mm2 flat strip at the inner wall's end).
-- RESUME HERE (12-09, compacted at 254k). Order: 1 e0a10a62 reland, 2 v0.4.92 P0 check, 3 SHELL-SLAB-SHORT-OF-OPENING.
-- 1 SPLIT NAMES RELAND (lead: e0a10a62 FAILED rebase in the land queue 05:16, never landed): rebased by hand in
-  bool-splitg, branch bool-splitg = c363e92586 on b00f0376b9 (conflict at e2e.rs's end: both tests kept, rod_mirrored's
-  then mine). model-core tests pass (Mac). BLOCKER: e2e::remove_up_to_next_outward_from_a_face_misses_on_both_booleans
-  FAILS with c363 (run alone, Mac): rust false -> "Error: Up to next termination problem" not Info; passes on bare
-  b00f0376b9. My change only acts when a Boolean leaves >1 piece (eval.rs pieces reorder + `apart` moved to the list's
-  end; split.rs first_kept_face_order / sides_round_the_profile). Find which feature of that test (seed 2276) gets >1
-  piece on the OCCT path (a sliver?) and why the reorder/apart breaks Up to next (next_parts/next_meets_all in
-  extrude.rs read ctx.bodies). Fix, rerun model-core + ops e2e, land.sh from bool-splitg, tell lead QUEUED sha.
-  Mac runs from bool-mt only: /root/bool-scratch/splitg-run.sh / mine-run.sh pattern (WIP-commit bool-mt, checkout
-  --detach <sha>, rb-main run, checkout --detach WIP, reset --soft HEAD~1, reset); sha in bool-mt-wip.sha.
-- 2 v0.4.92 P0 (lead, ahead of 3): qa's vibex9 bisect: fillet-hang + delete-crash ~1.5x slower between 7fe0ff1cfc
-  and 6792409683 (mine: 1eeff709d0 Hollow Shell merges opposite-axis wall pieces, 6792409683 Remove "do not
-  intersect"; 3 UI commits); draft-segv slower between 6792409683 and ffde2a0ef4 (mine 11d7378200 Shell fills
-  corners; core 5228bc8d55). Check READ-ONLY whether my commits' paths run in those docs' regens and what they cost;
-  have a fix ready when qa names the commit.
+- RESUME HERE (12-09 ~16:00 UTC, compacted again). Order: A v0.4.92 retry fix, B SHELL-SLAB-SHORT-OF-OPENING.
+- SPLIT NAMES RELANDED: QUEUED e95ae9ae (bool-splitg 8a7ec90c3b). The e2e failure was my rebase: the e2e.rs conflict
+  brought back old `symmetric: true` lines in two of main's tests; main's lines restored, 363 ops e2e pass (Mac).
+- A v0.4.92 P0 = 1eeff709d0's OCCT retry in by_slabs (the loop `for which : {Either, Occt}`: when unify leaves an
+  invalid solid on our Boolean's pieces, fuse + common again on OCCT's). Mac release CLI, draft-segv Shell 7:
+  1338-1393 ms with it, 813-907 without, same Error (its common is invalid before unify on both Booleans; OCCT fuse
+  523-767 ms). 11d7378200 (into_face convexity) only switches the retry on there (old test, no retry 1133-1242).
+  delete-crash / fillet-hang never reach the retry on the Mac (no change with either toggle).
+  FIX v1 e28a731e1f (worktree bool-retry, branch bool-retry): retry only if `valid_solid(split)`. Shell 7 783-795 ms,
+  kernel shell tests 49 pass, BUT e2e hollow_shell_of_a_copied_rounded_disc_merges_its_faces_on_both_booleans FAILS
+  (33 faces, want 20): seed 195 IS an invalid-before-unify common that OCCT's retry repairs. NOT landed.
+  FIX v2 (lead agreed): retry when valid before unify OR our pieces left one cylinder on two opposite axes (seed 195).
+  Edit script ready: `cd bool-retry && python3 /root/bool-scratch/retry2-edit.py` (helper opposite_axis_cylinders(r)
+  before by_slabs; `const bool opposite = which == QuickWhich::Either && opposite_axis_cylinders(r);` before
+  `split = single_solid(r)`; break unless `valid_solid(split) || opposite`). Apply ONLY after the bool-x9 unit has
+  built cli-fix (it checks bool-retry out at the parent, then back to the branch). Amend into e28a731e1f, then Mac:
+  retry-mac.sh pattern (ops e2e:: + kernel shell + draft-segv timing; runner from probe-run.sh with the sha), then
+  vibex9 timing (x9-run.sh/x9-time.sh) and land.sh from bool-retry; report QUEUED sha + whether fillet-hang /
+  delete-crash come back on vibex9 (lead). Note it in the gate list for vibex8.
+  IN FLIGHT: (1) unit bool-x9 (/root/bool-scratch/x9.out): vibex9 release CLIs ~/tmp/bool/x9/cli-base (parent, built)
+  and cli-fix (v1), then `~/bin/slot bash ~/agents/bool-keep/x9-time.sh`: fillet-hang + delete-crash 2 alternating
+  runs each + one NOSHAPE_SHELL_DEBUG run (does the retry fire on Linux?). v1 timing = upper bound of v2's gain.
+  (2) DONE Mac 236 parity models (probe 81b119dfd7, old retry vs v1): TMPRETRY 0 in both: the retry never fires
+  there, so neither fix changes a parity model. (The 2535 replay cases are single Booleans: they can't see it.)
+  TMP commits (never land): 4f0648b5e5 probe, c34815a1eb / fb99700807 toggles, 81b119dfd7 retry probe.
+  NEVER `~/bin/slot --help` (it queues "--help" as a job).
 - 3 SHELL-SLAB-SHORT-OF-OPENING (lead: fix the slab to reach the opening, stack on 469a49ce5e for the gate, 2732 test
   == 13). bool-shellorder (on 469a49ce5e) UNCOMMITTED: shell.cpp round_run_on + run_on_round (a kept cylinder piece's
   slab grown by an angle past a convex axis-line edge on a removed plane, the grown wedge past the plane cut off; the
