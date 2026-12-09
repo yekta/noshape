@@ -492,12 +492,22 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
   1/0).
   psui 12-08 21:5x (d120 p3, tree 25a01d59): match: cp415-feature-menu-two, ms416-ctrl-then-shift, -ctrl-toggle, -delete-key-two,
   -delete-with-dependents, -related-sketches. Left: es233-loft3-face s38 row 8, msr400-sphere-revolve s45 row 4.
+  psui 12-09 13:13: es233 s38: live's loft side face has Curve/surface analysis… and Section view… (ours no Section view: not
+  axial in ours); msr400 s45: ours has New sketch… at row 4 (a planar face under the click?); replay queued (list menus).
 - [ ] P2 **UNITS-414-DOC-MENU (psui)** (un414-cm-fillet-default, -decimals-measure, -inch-edit-depth, -inch-measure,
   -inch-new-extrude, -inch-sketch-dim-new, -inch-type-units, -radian-measure s1; -inch-sketch-dim-after s41; -mass-decimals,
   -mass-inch, -mass-kg s14: ours leaves the document menu ("Rename document", "Move to…", …) open where live has none, after
   setting workspace units).
   psui 12-08 21:5x (d120 p3): all 12 differ only where live's record has no list after the Document menu click (10 takes) while
   -inch-measure and -radian-measure record the open menu with our rows: a live recording artefact; live to retake or drop.
+- [ ] P2 **VT469-DEPTH (psui 12-09 13:13)**: vt469-type-select s21: an Extrude whose Depth `#width` turned into an angle names its
+  value as live ("Cannot use 0 deg (angle) as length.", was "#width: Cannot use angle as length."); vt469-value-commit-keys s35:
+  a press in the graphics while a Variable cell is edited commits it and leaves the table (nothing lit). Fixed, tests in.
+- [ ] P2 **TAKES-1208-REMEMBERED (psui 12-09 13:13)**: live's account opens Fillet at 12 mm, Chamfer at 1 mm, Draft at 6 deg in every take
+  since 12-08 (remembered values); 61 takes seeded with "remembered" (fi549, ch548, hs540, bk471 …). live asked to check and reset. live2 12-09 13:55:
+  the last value committed with ✓ is kept per user on the server, in any document and after a reload (an errored Draft too);
+  ours keeps it per user in feature_settings.json from std's REMEMBER_PREVIOUS_VALUE (tests per Fillet, Chamfer, Draft).
+  Restored 5 mm / 5 mm / 3 deg at 13:55; takes seeded from their first-open field. Asked live which other dialogs carry.
 - [ ] P2 **RUNNER-TARGETS-356-413 (psui)** (mp410-material, -override, -two-parts-both-alu, -two-parts-material, -variance,
   mp413-override-com, -override-mass s5 "button:Select box activate is not shown"; ad401-still-then-3, -3px-steps, -4px-steps,
   -5px-steps s9 "not a geometry target" (a path_px drag); if356-cube-right s5 "the view cube's Front isn't visible";
@@ -630,6 +640,7 @@ apart, 30.30/20.10), tf203-scale-circle, -scale-half (focus.kind other/none): li
 Drawings and Variable Studio go to psui while studios is parked.
 
 - [ ] P2 **FIELD-ESCAPE-REVERTS-INVALID (psui; skasm 12-07 from B439)** (rh439-helix-pitch-zero s16, rh439-rib-thickness-zero s16): with an invalid 0 just entered in a number box (Helix Target pitch, Rib Thickness; the box and title in error), live's Escape puts back the last good value ("25 mm" / "2.5 mm"), blurs the box (focus none) and keeps the dialog open, the row back to ok; ours closes the dialog (the feature gone). rh439-helix-circle-edge is skasm 45de25f8 queued 12-07.
+  psui 12-09 13:13: fixed 12-07 (93a8325b, fields_feel_tests::escape_in_a_failing_box_puts_its_good_value_back); replay queued (list menus).
 - [ ] om204-mirror-across2 fixed, to verify (skasm e94e08a85d 12-07); om204-slot-spline fixed, to verify (skasm d1f837d857 12-07) P2 **SKETCH-PICKS-199-204 (skasm)** STILL FAILS 12-08 01:07 on green 8d2134dd/052c39c2 (uipv-tv1/tv2-1207): om204-mirror-across s23 .sketch.entities[0]: live "line" / ours "circle" (27/56 states). (cc206-concentric-fixed-second s46 selection 2/0; cc206-symmetric-points s50 x -4.957/-10.189;
   om204-conic-apex-drag s18, -conic-apex-drag2 s18, -offset-conic s18: the conic's points.length 0/3; om204-mirror-across s23,
   -mirror-across2 s45: entity "line"/"circle"; om204-offset-arc-inside s29 constraint HORIZONTAL/COINCIDENT; om204-offset-construction
