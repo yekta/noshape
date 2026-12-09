@@ -1,8 +1,9 @@
 # Core modelling (agent "core"): current state
 RESUME HERE (12-09 12:20 UTC). QUEUED 11514f7f: the user-bug P0 stack (core-p0, 6 commits; failed 05:07 on cli
  tool_list 40,006 > 40,000 chars, fixed 3baccbf9fb: variable_create kind in short in crates/cli/src/core_tools.rs).
- #5 closed (TICKETS DERIVED-SOURCE-TIME). NEXT: v0.4.92 slowdown if qa's bisect names 5228bc8d55 / dc28c045ef, else
- the lead's next item. #1 step 2 closed without a land (below).
+ #5 closed (TICKETS DERIVED-SOURCE-TIME). v0.4.92 draft-segv slowdown: not core's (reported 12:2x): Mac f3-sgn,
+ cli-draft-segv: Shell 7 ~1400 of ~1450 ms (Error), all fillets+chamfers ~30 ms, so 5228bc8d55 can't make 1.78x;
+ points at bool's 11d7378200. NEXT: the lead's next item.
  PROFILE (Mac f3-sgn, core-scratch/s2/*.sample, wall ms/open): impeller face_reach 228, frame_at 168, touches 125
  (closed_run_on, parked); knifehandle touches 127, frame_at 23; trunk-hanger touches 57, frame_at 10; mutualtrim <=4.
  TRIED (patches core-scratch/st2-full.patch, st2-sides.patch): (a) face_reach halving once guesses stall (Stevenrohr's
