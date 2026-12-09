@@ -5849,6 +5849,34 @@ fn a_variable_cell_selects_then_types_and_tab_commits(cx: &mut TestAppContext) {
     assert!(!cx.update(|cx| view.read(cx).related_features(cx).contains(&ids[0])), "nothing lit after the header press");
 }
 
+/// Live vt469-value-commit-keys s21-s28: after Esc kept an edit, the cell clicked again, Select all, a new value and Tab
+/// commit it with the cell still selected: its variable and its users stay lit.
+#[gpui::test]
+fn a_cell_reselected_after_esc_commits_on_tab_and_stays_lit(cx: &mut TestAppContext) {
+    let (window, view, ids) = rib_variables(cx, "vt-cell-again");
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("pvar-cell:pvar-value-{}", ids[0]).leak()).expect("rib_diameter's value").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    keys(cx, window, &["2"]);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input(" mm");
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).related_features(cx).contains(&ids[0]));
+    assert!(lit(cx), "lit while edited");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    assert!(lit(cx), "lit after the click on the edited cell");
+    keys(cx, window, &["secondary-a"]);
+    draw(cx, window);
+    assert!(lit(cx), "lit after Select all");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("3 mm");
+    keys(cx, window, &["tab"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    assert_eq!(var_values(cx, &view)[0].1, "3 mm", "Tab commits");
+    assert!(lit(cx), "lit after Tab");
+}
+
 /// Live vt469-value-commit-keys s35, vt469-rename-used s20: a selected cell's variable and its users stay lit until a
 /// press in the graphics or a feature's edit leaves the table.
 #[gpui::test]
