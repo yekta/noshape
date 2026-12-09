@@ -24,7 +24,7 @@ fi
 host=${host:-vibex9}
 [ "$host" != vibex9 ] && ! ssh -o BatchMode=yes -o ConnectTimeout=5 "$host" true 2>/dev/null && { echo "== rb: $host unreachable, using vibex9" >&2; host=vibex9; }
 # On the user's Mac everything of ours lives in ~/noshape-host (no links in its home folder).
-env=noshape-env.sh; case "$host" in ymini2|mac) true;; *) false;; esac && { dir="noshape-host/$dir"; env=noshape-host/env.sh; }
+env=noshape-env.sh; case "$host" in ymini|ymini2|mac) true;; *) false;; esac && { dir="noshape-host/$dir"; env=noshape-host/env.sh; }
 get=()
 while [ "${1:-}" = --get ]; do get+=("$2"); shift 2; done
 [ $# -gt 0 ] || { echo "usage: rb.sh [--get <bin>]... <command...>"; exit 2; }
@@ -33,13 +33,13 @@ if [ "${NOSHAPE_RB_LOCAL:-0}" = 1 ] || ! ssh -o BatchMode=yes -o ConnectTimeout=
 fi
 # Times (-t) kept so cargo rebuilds only what changed; deleted files go too (--delete).
 # On the user's Mac transfers are capped so they never crowd out the user's own connection (user 11-22).
-bw=(); case "$host" in ymini2|mac) true;; *) false;; esac && bw=(--bwlimit=6000)
+bw=(); case "$host" in ymini|ymini2|mac) true;; *) false;; esac && bw=(--bwlimit=6000)
 ssh -o BatchMode=yes "$host" "mkdir -p ~/$dir/src" && rsync -a "${bw[@]}" --delete --exclude=.git --exclude=/target --exclude='/target-*' -e "ssh -o BatchMode=yes" ./ "$host:$dir/src/" \
   || { echo "== rb: sync to $host failed" >&2; exit 1; }
 cmd=$(printf '%q ' "$@")
 # The remote run stops when this ssh does (-tt gives it a terminal, so a killed rb.sh kills the build there too).
 # On the user's Mac our runs take the lowest priority: the user's own apps (and Noshape itself) stay responsive.
-nl=5; case "$host" in ymini2|mac) true;; *) false;; esac && nl=19
+nl=5; case "$host" in ymini|ymini2|mac) true;; *) false;; esac && nl=19
 ssh -q -tt -o BatchMode=yes "$host" ". ~/$env; export CARGO_TARGET_DIR=~/$dir/target; \
   [ -n \"\${NOSHAPE_CONFIG_DIR:-}\" ] || export NOSHAPE_CONFIG_DIR=\$(mktemp -d -t noshape-config-XXXXXX); \
   cd ~/$dir/src && nice -n $nl $cmd" 2>&1 | tr -d '\r'
