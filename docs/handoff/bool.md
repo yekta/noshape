@@ -2,46 +2,46 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 21:29 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 23:45 UTC.
 
-## RESUME HERE (12-09 21:29 UTC)
-- HOSTS: vibex8 GONE: bool builds/gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9:
-  crate tests + probes via rb.sh (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash
-  /home/ngyekta/agents/bool-keep/<s>`). Mac ymini2 one slot (core holds it often; vibex9 is the fallback). systemd
-  units always. NEVER `~/bin/slot --help`.
-- P0 Draft fix LANDED ffb982a761 (bool-draftfix removed, host copies too). bool-pdiff/rec/sweep removed (lead 21:2x).
-- CORPORA on vibe2 rebuilt (~/agents/bool-corpora, 22 corpora, 514 MB from vibex9 agents/bool-keep/corpora + local
-  bool2-scratch/v4copy + bool-scratch/corp/k25-15). LOST with vibex8: k25-25, k25-71-12 (gate runs without them).
-- GATE STILL RUNNING at 21:28 (replays since 20:14, vibe2 load 20): unit bool-gate-shellorder (/root/bool-scratch/gate-v2.sh bool-shellorder eacc78a793 shellorder ->
-  /root/bool-scratch/gate-shellorder.out, "GATE DONE rc N"). Stack (TMP dropped; old head kept as branch
-  bool-1223-wip): e9ebc846f6, 469a49ce5e, bc288bb408, 91a66d8c5f, 96a9c1be43, eacc78a793 (= old "TMP mouth",
-  reworded). PASS -> land.sh from bool-shellorder, tell the lead. THEN par 8408acc9c5 the same way (gate-v2.sh
-  bool-par 8408acc9c5 par), one gate at a time.
-- ORDER (lead 12-09 20:2x): shellorder gate -> land, par gate -> land, (seed 30 done), 1223 Shell 2's slab
-  builder (tools 34/13/35) with the lone-cylinder ERROR (worked on while the gates run).
-- SEED 30 QUEUED 99490d08 (bf77e6f658, worktree bool-s30; lead told 21:15): live's chamfer runs its cone round the
-  axis, the D end a disc r 0.03; OCCT stopped at the arc ends (7 faces) in either face order. Fix in model-core:
-  arc_chamfer_run_on(.., closing=true) before OCCT when cap_closes (every other edge of the end plane between R-d and R
-  from the axis, boss), run-ons meeting round the axis. Ours 5 faces, areas = live's to 6 digits, 0.263115 (live
-  0.263121), both Booleans. T1 ops bool_sweep::sweep_seed_30_chamfer_runs_its_cone_round. Remove bool-s30 once landed.
-- 1223 SHELL 2 (live: (c) side y-5.88 + r5.37 cyl OK 1814.3143/23; (d)/(e) cyl alone ERROR; (f) boss top OK
-  1862.1086/20; (g) side + end x12.12 OK 1718.6322/24). RULING (DECISIONS 51f0a1a739): lone all-round cylinder
-  removed alone = ERROR with live's message + faulty field; kept whole when another face opens; ours (e) 1012: if
-  it's really a valid open single solid, show the lead first. "TMP blind" (blind_hole_floor_too_thin only when the
-  hole's face shares an edge with a removed face) is a real fix. Ops test sweep_seed_1223_second_shell (1491.504)
-  must become live's 1814.3143/23 before Shell 2 lands.
-  ROOT CAUSE FOUND (21:25): Shell 2's input = OUR SHELL 1's result has 4 vertices at 3.838e-4 m (0.38 mm) tolerance
-  (solid-2/3.brep; Shell 1's input solid-1 has none). Slab tools sharing those vertices skip the tolerance reset
-  (shell.cpp "Each tool's tolerances its real ones": only tools sharing nothing with the part), so tools 1, 13, 16,
-  17 carry 0.38 mm edges (others 1e-7..1e-5) and OCCT's fuse merges everything within that (case g union 1.03 mm3;
-  pairs 34/13/35/27 bad). Shell 1's fuse guard (469a49ce5e, "the fuse widened a vertex": UpdateTolerances on union_
-  only if it shares no vertex with the part) evidently didn't fire or the widening comes later (common / unify /
-  ShapeFix). NEXT: worktree bool-1223 (= branch bool-1223-wip + ubis probe + TMPTOL prints in shell.cpp: union,
-  common, unify, final, input) -> run unit for /root/bool-scratch/tol1223-x9.sh (on vibex9, seed 1223 with TMP_TOL=1
-  NOSHAPE_SHELL_DEBUG=1; NOT started yet) and find the stage that leaves 0.38 mm on Shell 1's result; fix that (put
-  tolerances back to what the edges need, also where shared with the part, or never widen). Then re-check case (g)
-  and the (c)/(f)/(g) volumes. Probe tests in bool-1223's bool_replay.rs: tmp_tool_faces (TMP_TOOL_IDS), tmp_union_skip
-  (TMP_SKIP), tmp_union_bisect/_pairs; dumps kept in vibex9 ~/agents/bool-keep/ubis (tools-3/solid-1..3.brep).
+## RESUME HERE (12-09 23:45 UTC)
+- HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
+  + probes (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash /home/ngyekta/agents/bool-keep/<s>`).
+  Mac ymini (lead 23:3x: its slot is ours for kernel/model crate tests, macOS pre-land): main's rb.sh knows ymini,
+  /root/bool-scratch/rb-ymini.sh (copy of main's tools/tiers/rb.sh); scripts in ymini ~/noshape-host/bool-keep
+  (/Users/yekta/noshape-host/bool-keep/t1223mac.sh). systemd units always. NEVER `~/bin/slot --help`.
+- GATE RULE (lead 23:2x): gate replays in slot tickets <= 90 min (one per corpus group), never one 2 h+ hold.
+- SHELLORDER GATE FAILED (eacc78a793, 22:22, /root/bool-scratch/gate-shellorder.out): 3 shells newly differ ours vs
+  OCCT (17488d26: ours 23 faces vs OCCT 27; a237eca5: 32 vs 34; abf39e20: ours "took too long" 30 s, OCCT 19 s, base
+  23 s on a loaded host) + crate tests. BISECT (bisect-so.out, worktree bool-shellorder-gate on vibex9):
+  e9ebc846f6 moves seed 117's e2e (shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans) 4168.47/41
+  -> 4278.63/44 (both Booleans); 96a9c1be43 (cylinders_on_one_frame) moves 117 -> 4280.04/34, seed 897's e2e
+  (block_added_to_a_mirrored_shelled_disc_unifies_on_both_booleans) 79537.46 -> 79573.89 (both), and kernel
+  shell::a_shell_by_slabs_has_the_same_faces_with_our_booleans_as_with_occts: face 3 ours 21 faces vs OCCT 26 on x86
+  (passes on ymini aarch64). LEAD (23:4x): live decides 117/897's pins (REQUESTS "bool 12-09 23:40", front of live2's
+  queue, files live/bool/sweep-117-897-1209/); the x86/aarch64 split must be fixed first (not landable otherwise).
+- 21-vs-26 PROBE (bool-shellorder-gate = eacc78a793 + TMP_CYL prints in cylinders_on_one_frame and after unify; TMPFACE
+  in the kernel test; script vibex9 agents/bool-keep/tcyl-x9.sh): ell_part face 3, OCCT path: the r6 hole wall's 6
+  pieces (all on one frame after the move, u pi..3pi) STAY 6 faces after UnifySameDomain; ours merges them into 1. Next:
+  why unify won't merge OCCT's pieces (suspect: OCCT's split pieces share one Geom_Surface handle, so moving one face's
+  pcurves / a turn shift breaks its neighbours' shared edges; or tie-broken "largest" target by float area noise
+  (four pieces of 150.796447 mm2, `o.area > to->area` strict) picking different frames on x86 vs aarch64). Make the
+  target choice deterministic (area within 1e-9 rel, then lowest u/v) and give moved faces their own surface copies.
+- 1223 SHELL 2 FIXED in worktree bool-1223fix (UNCOMMITTED, on eacc78a793): (1) shell.cpp narrow_new_vertices (by_slabs
+  end, before the validity check): vertices of the result the part doesn't share get the tolerance their edges need
+  (ShapeAnalysis_Edge::CheckVertexTolerance 3D + per face) when theirs is > 10x that. Root cause: Shell 1's fuse
+  merged a vertex at 0.38 mm; after the common all its edges end exactly on it, but the tolerance stayed and Shell 2's
+  slab fuse failed. (2) "TMP blind" as a real fix (blind_hole_floor_too_thin only for a hole sharing an edge with a
+  removed face). (3) model-core detail.rs closed_boss_wall + shell(): Inside, every removed face a convex cylinder all
+  round -> "Could not shell part with selections." + error part (no field marked: live sh124-cyl-side); with another
+  face removed those walls are dropped from the removed list (DECISIONS 12-09). Tests: features_c
+  shell_keeps_a_boss_wall_whole_as_live; ops sweep_seed_1223_second_shell_hollows_the_part now live's 1814.3143 +- 0.05
+  and 23 faces (ours 1814.307/23). ymini: kernel 676 + model 794 pass. CAUTION: the boss-wall rule moves seed 117 to
+  5658.31/37 (its disc rim is a removed closed cylinder?): wait for live's 117 answer before committing. Commit
+  message when ready: "bool: Shell 2 of seed 1223 as live: a merged vertex's tolerance narrowed, a boss's whole wall
+  kept". Remove worktree bool-1223 (probes only; ubis dumps in vibex9 ~/agents/bool-keep/ubis) once 1223fix lands.
+- PAR gate (8408acc9c5) waits for shellorder. SEED 30 QUEUED 99490d08 (remove bool-s30 + vibex9 agents/bool-s30 once
+  landed).
 - Mac bool-mt: at a75812f53f (TMP tools probe) + the uncommitted ubis probe; old WIP 4bc278805d (TMP).
 - PARITY DIFFS (lead 16:0x, after 1223), core's run /root/core-scratch/pall-base.cmp: fan-blade Boolean 2 (56/139/84
   vs live 56/143/88), gamma + wire-clip Boolean 2 (884/2406/1345 vs 2405/1344, 699568.9996 vs 699571.0 mm3),
