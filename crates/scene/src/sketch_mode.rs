@@ -6165,6 +6165,7 @@ impl SketchEditor {
                 // A point the drag couldn't move takes nothing from where the pointer let go (live drag16-sk-arc-center:
                 // a semicircle's centre held on its ends' midpoint, dragged off the axis: no HORIZONTAL added).
                 let stuck = |id: EntityId| drag_origin.as_ref().and_then(|o| o.point(id)).zip(data.sketch.point(id)).is_some_and(|(a, b)| a.distance(b) < self.world_per_px * 0.5);
+                let mut merged_into = None;
                 if let (DragHandle::Point(id), Some((target, at, drop))) = (handle, self.drag_snap.take())
                     && !stuck(id)
                 {
@@ -6180,7 +6181,9 @@ impl SketchEditor {
                     } else if is_pt {
                         // Keep the fixed/external point when merging.
                         let ext = data.sketch.entity(target).is_some_and(|e| e.external);
-                        if ext || !data.sketch.entity(id).is_some_and(|e| e.external) { data.sketch.merge_points(id, target).is_ok() } else { data.sketch.merge_points(target, id).is_ok() }
+                        let (from, to) = if ext || !data.sketch.entity(id).is_some_and(|e| e.external) { (id, target) } else { (target, id) };
+                        merged_into = data.sketch.merge_points(from, to).is_ok().then_some(to);
+                        merged_into.is_some()
                     } else if let Drop::Level(h) = drop {
                         let _ = data.sketch.set_point(id, at);
                         let who = level_partner(&data.sketch, id, target, h).unwrap_or(id);
@@ -6204,7 +6207,18 @@ impl SketchEditor {
                 self.drag_snap = None;
                 self.drag_external = None;
                 if self.solve_on_drop {
-                    data.sketch.solve();
+                    let merged = data.sketch.clone();
+                    // Lines the drop closes onto each other may shrink to a point where it let go (live
+                    // sk537-end-onto-own-start: an H+V L's end dropped on its start, both lines collapse there, no error).
+                    if !data.sketch.solve().is_solved()
+                        && let Some(at) = merged_into
+                    {
+                        let mut closed = merged;
+                        let light = closed.entities().filter(|e| e.kind() == EntityKind::Point && e.id != at && !e.external).map(|e| e.id).collect();
+                        if closed.solve_with(&noshape_sketch::SolveOptions { allow_collapse: true, light, ..Default::default() }).is_solved() {
+                            data.sketch = closed;
+                        }
+                    }
                 }
                 for (s, (a, b)) in spline_ends {
                     let _ = data.sketch.set_fit_spline_end_derivatives(s, a, b);
@@ -11859,6 +11873,7 @@ mod tests {
         ed.tool_up(data, p);
     }
 
+
     fn drag(ed: &mut SketchEditor, data: &mut SketchData, a: DVec2, b: DVec2) {
         ed.pointer_move(data, a, false, false);
         let h = data.sketch.pick(a, PX * 4.0);
@@ -11868,6 +11883,49 @@ mod tests {
             ed.tool_drag(data, a.lerp(b, k as f64 / 4.0));
         }
         ed.tool_up(data, b);
+    }
+
+    /// Live sk537 (12-09): a free line's end dropped on a circle's rim takes a Coincident on the rim, on its centre the
+    /// centre, near another line's middle a Midpoint; an H+V L's end dropped on its own start closes it, and both
+    /// lines collapse to that start with no error.
+    #[test]
+    fn drops_onto_curves_points_and_an_own_start_as_live() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let kinds = |d: &SketchData| d.sketch.constraints().map(|c| std::mem::discriminant(&c.kind)).collect::<Vec<_>>();
+        let (mut ed, mut d) = editor(Tool::Select);
+        let c = d.sketch.add_circle(mm(25.0, 15.0), 5e-3);
+        let l = d.sketch.add_line(mm(5.0, 5.0), mm(12.0, 22.0));
+        drag(&mut ed, &mut d, mm(12.0, 22.0), mm(25.2, 20.05));
+        let end = d.sketch.endpoints(l).unwrap().1;
+        assert!(d.sketch.constraints().any(|k| k.kind == ConstraintKind::Coincident { a: end, b: c }), "rim");
+        assert!((d.sketch.point(end).unwrap().distance(mm(25.0, 15.0)) - 5e-3).abs() < 1e-9);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let c = d.sketch.add_circle(mm(25.0, 15.0), 5e-3);
+        let l = d.sketch.add_line(mm(5.0, 5.0), mm(12.0, 22.0));
+        drag(&mut ed, &mut d, mm(12.0, 22.0), mm(25.2, 15.2));
+        assert_eq!(d.sketch.endpoints(l).unwrap().1, d.sketch.entity(c).unwrap().center().unwrap(), "centre");
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l2 = d.sketch.add_line(mm(18.0, 6.0), mm(36.0, 8.0));
+        let l1 = d.sketch.add_line(mm(5.0, 12.0), mm(12.0, 24.0));
+        drag(&mut ed, &mut d, mm(12.0, 24.0), mm(27.1, 7.3));
+        let end = d.sketch.endpoints(l1).unwrap().1;
+        assert!(d.sketch.constraints().any(|k| k.kind == ConstraintKind::Midpoint { point: end, curve: l2 }), "mid");
+        assert!(d.sketch.point(end).unwrap().distance(mm(27.0, 7.0)) < 1e-9);
+        let (mut ed, mut d) = editor(Tool::Line);
+        for q in [mm(8.0, 8.0), mm(20.0, 8.0), mm(20.0, 20.0)] {
+            click(&mut ed, &mut d, q);
+        }
+        ed.set_tool(Tool::Select);
+        let before = kinds(&d);
+        drag(&mut ed, &mut d, mm(20.0, 20.0), mm(8.3, 8.3));
+        assert_eq!(kinds(&d), before, "Horizontal and Vertical kept");
+        for l in d.sketch.entities().filter(|e| e.kind() == EntityKind::Line && !e.reference_only) {
+            let (a, b) = d.sketch.endpoints(l.id).unwrap();
+            for p in [a, b] {
+                assert!(d.sketch.point(p).unwrap().distance(mm(8.0, 8.0)) < 1e-9, "collapsed onto the start: {}", d.sketch.point(p).unwrap());
+            }
+        }
+        assert!(d.sketch.clone().solve().is_solved());
     }
 
     /// Live (skasm spline-image-1125 (3)-(5)): a spline's handle swung near plumb snaps exactly vertical with a
