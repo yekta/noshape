@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-10 23:58 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 23:58 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-10 23:58 RESUME HERE (newest; older blocks in archive/skasm.md).
+- 12-09 23:58 RESUME HERE (newest; older blocks in archive/skasm.md).
   - QUEUED 0d62ef25 from skasm-glyph (5 commits, folds c148361d): glyph layout, sk575 centre wake, TICKETS, and the
     Symmetric fix (what_moves: the pick right of the axis start->end is mirrored, any pick order; fits all 9 live
     Symmetric takes; test in constraints_on_curves_move_the_curve_live_moves). Mac: scene 410/410, psui 1097/1097,
