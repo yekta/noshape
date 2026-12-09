@@ -84,7 +84,7 @@ fn the_plane_behind_the_sketchs_own_plane_lights_and_takes_a_click(cx: &mut Test
 }
 
 /// Live2's rows (behaviours "USER P0, 11-17 12:2x", hov10-clean; live "psui recheck 2" fc11d): in sketch mode a line
-/// reaches 7 px into its region and live's 5 px pick square outside it (6 px lit across a 16° line, 7 not), a point
+/// reaches 7.7 px into its region, not 8, and live's 5 px pick square outside it (6 px lit across a 16° line, 7 not), a point
 /// 10 px and beats its lines, the region beats the planes behind it, and the sketch's own plane (Top) never hovers.
 #[gpui::test]
 fn sketch_hover_reach_and_priority_as_live(cx: &mut TestAppContext) {
@@ -111,7 +111,7 @@ fn sketch_hover_reach_and_priority_as_live(cx: &mut TestAppContext) {
         }
         // Outside: live's 5 px pick square round the pointer's pixel (5.5), farther across a slanted line.
         let square = 5.5 * (n.x.abs() + n.y.abs());
-        for (d, want) in [(4.0, true), (square + 1.0, false), (-7.0, true), (-9.0, false)] {
+        for (d, want) in [(4.0, true), (square + 1.0, false), (-7.0, true), (-7.7, true), (-8.0, false), (-9.0, false)] {
             pointer.move_to(cx, &view, mid + n * d);
             let got = hovered(cx, &view);
             if is_line(&got, *id) != want {

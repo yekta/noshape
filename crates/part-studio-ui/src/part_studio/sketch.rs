@@ -1079,12 +1079,13 @@ impl PartStudioView {
         let Some(d) = self.sketch_data(cx) else { return false };
         let r = ed.world_per_px * 10.0;
         // Live (live2 11-17 hover-p0): a line lights to 7 px in sketch mode (8 gives the region or plane), a point to 10.
-        // (Between the last offset that lights and the first that doesn't: 7 / 8 px, the Dimension tool's 8 / 9.)
-        // Trim's piece lights to 6 px, not 7 (live2 sktools-1118).
+        // (Between the last offset that lights and the first that doesn't: 7 / 8 px, the Dimension tool's 8 / 9; live fc11d's
+        // iso walk lit a 16° line 8 px below it, 7.69 across, and not 9, 8.65.) Trim's piece lights to 6 px, not 7 (live2
+        // sktools-1118).
         let curve_r = ed.world_per_px * match ed.tool {
             Tool::Dimension => 8.5,
             Tool::Trim => 6.5,
-            _ => 7.5,
+            _ => 7.8,
         };
         // Live's pick square: 5 px round the pointer's pixel (behaviours "MOUSE_PICK_RADIUS_PX"). fc11d (11-21, iso, no
         // tool, outside the region) lit a 16° line at 6 px across, not 7 (a half side of 4.85 to 5.66); qa mmq-14 took

@@ -2386,9 +2386,9 @@ fn a_click_whose_pick_fails_is_picked_again(cx: &mut TestAppContext) {
     assert!(matches!(selection.as_slice(), [Reference::Face(_)]), "the top face selected, got {selection:?}");
 }
 
-/// Live dc411-face-click-dbl s11: a selected face double-clicked (both clicks sent at once, as the OS does) ends with
-/// nothing selected: the first click takes it out, the second never brings it back (a selected edge's does: live2
-/// double-click-1209).
+/// Live2 B574 dc574-dbl-selected-unselected (b): a selected face double-clicked (both clicks sent at once, as the OS
+/// does) ends with nothing selected: the first click takes it out, the second never brings it back (a selected edge's
+/// does: B574 (d)).
 #[gpui::test]
 fn a_selected_face_double_clicked_ends_deselected(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
