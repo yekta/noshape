@@ -1,10 +1,8 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 12:23 UTC). NEXT (lead 12-09 12:2x): P1 SPEED-CHAMFER-TANGENT-ARC (TICKETS ~1010): a 2 mm
- equal-distance Chamfer, tangent propagation on, of the one 3.767 mm r 12.722 arc on Part 1 before Chamfer 3
- (crash957-after-del-sk4; qa-scratch/live-in/c3-957/pre-chamfer3.x_t, 12122.606 mm3): live 7 ms, 153 -> 156 edges
- (one 0.857 mm2 cone), 12121.452 mm3; ours 735 ms, 149 -> 171 edges, 12120.065 mm3. Live's qTangentConnectedEdges of
- the arc is the arc alone (the 773 mm2 face's arc continuing it at (52.063,0,0) is not taken). Order: fix the edge set
- first (live's propagation), then the time; model test + Mac release A/B; land; report.
+RESUME HERE (12-09 12:5x UTC). SPEED-CHAMFER-TANGENT-ARC (TICKETS ~1010): already matches live on main and is under
+ the bar (Mac release 9346dc7a46, 5x fresh: median 42.7 ms vs live 7; 149 -> 152 edges, +1 face, 12121.4588 vs live
+ 12121.452 mm3); close proposed to the lead, waiting for the next item. Repro: core-scratch/cta/r3.sh (Mac; doc
+ ~/noshape-host/core-keep/gaps/c957.noshape = qa tickets/crash957-after-del-sk4).
  Done before it: P0 stack QUEUED 11514f7f (core-p0; cli tool_list fix 3baccbf9fb). #5 closed (TICKETS
  DERIVED-SOURCE-TIME). v0.4.92 draft-segv slowdown not core's (Shell 7 ~1400 of ~1450 ms; lead sent it to bool).
  #1 step 2 closed without a land:
