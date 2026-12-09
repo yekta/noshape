@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 12:5x UTC). SPEED-CHAMFER-TANGENT-ARC (TICKETS ~1010): already matches live on main and is under
+RESUME HERE (12-09 12:47 UTC). SPEED-CHAMFER-TANGENT-ARC (TICKETS ~1010): already matches live on main and is under
  the bar (Mac release 9346dc7a46, 5x fresh: median 42.7 ms vs live 7; 149 -> 152 edges, +1 face, 12121.4588 vs live
  12121.452 mm3); close proposed to the lead, waiting for the next item. Repro: core-scratch/cta/r3.sh (Mac; doc
  ~/noshape-host/core-keep/gaps/c957.noshape = qa tickets/crash957-after-del-sk4).
