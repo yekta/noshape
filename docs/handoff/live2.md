@@ -1,35 +1,29 @@
-# live2 handoff (2026-12-09 22:13 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-09 23:25 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>).
 
-## In flight at handoff (systemd units, markers in rt/run.log)
-- live2-b579-l4y: hd579-extrude-{field,field-measure,nofield,nofield-measure} (start two-blocks, doc_tab Part Studio 1 first) → "B579 L4Y DONE".
-- live2-b579-l2m: hd579-fillet-{field,nofield}-measure redone → "B579 L2M DONE"; then live2-b578-l2c: import-two-steps-toast-queue
-  with a 60 s notice poll → "B578 L2C DONE".
-- Done and good (not landed yet): asm-replicate-match-order (B578 retake), hd579-fillet-field, hd579-fillet-nofield.
+## In flight at handoff (2026-12-09 23:2x; markers in l24/rt/run.log)
+- live2-b582-l2c (lanelong.sh, 60 min cap): dr582-balloon-three-picks (skasm 12-09 22:27, dr463 s23) → "B582 L2C DONE". Its first run timed
+  out at the 25 min lane cap (drawing state reads ~35 s each); now 33 steps, b582/js/w-*.js poll DRW.dialog every 500 ms. Read the
+  w-* js results (panel open/closed timeline after each pick/placement), then notes + land + tell skasm.
+- live2-b581-l2s (after B582): tarc581-tool-press-b (diagonals) → "B581 L2S DONE".
+- Then run ~/tmp/live/scon.js (sketch batch) and land B581.
 
-## To finish B578 + B579 (then land, tell qa + psui)
-1. python3 l24/b579/ana.py <take> per hd579 take (crops in live/psui/hover-dialog-1209/<take>/: <cell>-rest/-hov.png, lit ids, width at the
-   centre, focus). Measure takes: mpdump js steps say if the panel is open.
-2. Notes: write b578/notes.json + b579/notes.json, python3 l24/b212/apply.py <notes> (never rerun gen.py after that), then from worktree
-   776dfea9: conv49.py <takes>, scmeta.py <takes>, commit, NOSHAPE_LAND_QUEUE_HOST=vibe2 land.sh. Write live/psui/hover-dialog-1209/index.md.
-3. Tell qa (ce028be9 via roster): asm-replicate-match-order retaken (Match faces in parts; live has no "Match edges on face"); the DXF row
-   pick is covered by the landed dxf485-insert-fix (select-item row dx-fix.dxf, ✓, 5 curves); the toast take result; dr454-hole-table
-   retake landed in 7e20007068. Then psui: the hover-in-dialog findings.
+## B581 Tangent arc start (psui 12-09 22:15), kit l24/b581 (gen.py, walk.tpl.js, tab.py <take>; crops live/psui/tarc-start-1209/)
+- KEY "t" IS THE TANGENT CONSTRAINT, not Tangent arc (sketch-key-t-after-line made no arc). Takes use the arc flyout ▸ Tangent arc;
+  js re-picks it after each press (Escape twice). E is read from the sketch model: the line ends at (40.2033, 0), 4.076 px/mm.
+- Done (lane 4): tarc581-tool-walk, tarc581-select-walk, tarc581-tool-press-a (+x/-x/+y/-y, k 0..12), tarc581-tool-drag.
+  Tool on: E (JFE) lights to 8 px on +x, +y, +x+y and 7 px in the other directions, the same approaching and leaving; inward (-x) the line
+  (JFB) from 8 px. A click (or press-drag) starts an arc whenever E or the line is lit: +x and +y 0..8, -y 0..7, -x 0..12 (the same arc
+  from E, 498 px); beyond that nothing. Select: E lights to the same 8/7 px; past the end on +x the Front plane's edge (JCC) lights.
+  No arcs left in the sketches. Notes still to write (press-b results for the diagonals).
 
-## Results so far
-- Replicate (pin-block-holes, Match faces in parts, Parts to find match in = Part 1): Replicate 1 OK; Part 2 <2> at hole y 20,
-  <3> at y 40 (numbered outward); Mate features: Revolute 1 only.
-- Import of two STEP files (15 s poll from OK): no notice at all; only the 9+ badge animates, the imported tab opens ~9 s in.
-  The 60 s retake decides whether a notice comes later.
-- Hover in a dialog (Fillet on block, radius 0.5): field focused, Radius focused and (old run) Measure give IDENTICAL crops.
-  Opening Fillet keeps only the preselected face in the field: the preselected edge and vertex drop out of the selection, and hover on
-  them looks like an unselected hover (#ffc685 band, ~4-5 px at the centre). Hovering anything picked (in the field) changes nothing.
-  A vertex hovered in Fillet lights an edge (id of an edge, not the vertex). Opening a feature dialog CLOSES the Measure panel
-  (open with 3 chips before, closed after); the redone measure takes press [ again inside the dialog.
-- Extrude: a second non-parallel face makes the dialog red (all lines #bd3039), so the Extrude takes moved to two-blocks (both tops).
+## Landed / queued since 752a6bf377
+- 4d4626f264 B578-B580 (11 takes, qa + psui told): Fillet keeps preselected faces/edges, drops vertices and edge points (the earlier
+  "edge dropped" was an Edge point); hover in dialogs = boundary lines #ffc685, field items change nothing, focus and Measure change
+  nothing (Measure closes when a dialog opens; [ doesn't reopen it); imports: one notice at a time (14.0 s, 18.9 s, gone 23.9 s).
 
 ## Open REQUESTS (scan 22:0x)
 - Every row since 12-08 18:00 is ANSWERED (sf468 retake 12-08 15:25, bool seed 18 12-08 18:19, the handoff listed them by mistake).
