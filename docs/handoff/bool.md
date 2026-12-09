@@ -29,17 +29,24 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   probe vibex9 ~/agents/bool-keep/rec.sh <doc> <tag> (records once, then tmp_decline_probe), bool-mt TMP probes
   (TMP_NM: TMPF face uv segs, TMPO on_free_surface, TMPG get_sedge, TMPS pair samples, TMPP unsettled on-face piece)
   uncommitted, never land them.
-- NOW: #4 SPEED (lead 12-09 07:3x: GO). Order: (1) cf-surface-pattern's places/classify (pure Rust), (2) fewer OCCT-ahead
-  pairs for impeller/parting-line. Mac release A/B from the same base; full gate (every corpus + parity56 at 0 OCCT
-  differences) when vibex8 is back; report ms per doc vs live when each lands.
-  Profiles (Mac release replay, TMP_PHASE timers in boolean_in): impeller 1723 ms (ahead_occt 471, pairs after 250,
-  ~590 outside boolean_in = C++ convert/build/check); surface-pattern 1037 (places 217, classify 188, pieces 116,
-  split_edges 82; case b6a930094ac97158 4318 faces 542 ms, b4a465dd6f004398 92 faces 479); parting-line 708
-  (ahead_occt 199, pairs 125, edges_trial 70); loft-paths 162 (ahead_occt 100); hunting-knife 180 (ahead_occt 67).
-  Corpora: Mac ~/noshape-host/bool-keep/c4/c4-<doc> (copy /root/bool-scratch/c4, vibex9 ~/agents/bool-keep/c4-<doc>).
-  Run: unit -> `NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/bool-keep/p4-mac.sh`
-  from bool-mt; logs Mac bool-keep/p4/<doc>-<k>.log; rsync to /root/bool-scratch/p4m; `python3 /root/bool-scratch/p4sum-mac.py`.
-  TMP probes (never land) saved /root/bool-scratch/mt-probe-p4.diff.
+- NOW: #4 SPEED (lead 12-09: go; full gate when vibex8 is back; report ms per doc vs live when each lands).
+  Findings sent to lead: Surface Pattern 3's ~500 ms outside the kernel is FeatureScript (TICKETS SURFACE-PATTERN-FS-TIME,
+  afe399fdee, core, lead routes). Boolean costs are diffuse; blend's fillets dominate impeller's gaps.
+  (1) PAR FIX committed bool-par 934883fc1c (par_map -> par_map_each for of_face pieces, crossings, classify; same
+  results; Mac: SP3 cut 474->448 ms, impeller 1604->1539, parting-line 673->629). Gate waiter unit bool-gate-par
+  (starts gate-chain3.sh bool-par 934883fc1c par after bool-gate-shellorder ends; out /root/bool-scratch/gate-par.out).
+  If (2) is committed first: stop bool-gate-par, re-arm with the new top sha (one gate at a time).
+  (2) SPHERE PRUNE uncommitted in bool-par (crates/brep/src/boolean/free.rs): free::apart gets off_ball (a free-form
+  face's Bezier patches clear of a sphere face's ball or inside it, halved like off_face via new patches_off) + test
+  b_spline_strip_off_a_ball. Mac (bool-mt, diff /root/bool-scratch/sphere-apart.diff applied there): surface-pattern
+  OCCT-ahead pairs 989 -> 815, same ok/declined counts in all 6 docs. Pending: brep lib test on vibex9 (was running),
+  Mac unit bool-par-mac (/root/bool-scratch/par-mac-chain.sh: bool-par brep lib + kernel tests -> par-mac-tests.out,
+  removes Mac agents/bool-par, then the TMP_EACH A/B from bool-mt -> p4ab-mac.out; compare with p4ab.py). Then commit
+  (2) on top of 934883fc1c, gate the top sha, land, report ms per doc vs live.
+  Other empties (touching along shared edges, impeller 201 / parting 119 cpu-ms) can't be pruned by distance.
+  Profiles: Mac p4-mac.sh from bool-mt (corpora Mac bool-keep/c4/c4-<doc>, copy /root/bool-scratch/c4); logs ->
+  /root/bool-scratch/p4m; p4sum-mac.py (phases), p4ah.py (ahead pairs). TMP probes in bool-mt (never land):
+  /root/bool-scratch/mt-probe-p4.diff (TMPPL/TMPOF prints inflate pl_place; turn off for timing).
 - SEED 18 DONE: TICKETS FILLET-CORNER-EDGE-ORDER (blend), not a Boolean bug.
 - J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after the P0 stack lands.
 - 1703 CLASS FIX QUEUED 32cf9f42 (glued cut: tool vertices + 4 points per edge IN/ON an arg).
