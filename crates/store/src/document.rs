@@ -255,6 +255,16 @@ pub struct StoreStats {
 /// ([`NETWORK_WRITERS`]): a read holds it, so it runs wholly before or after a commit, never through one.
 type Db = Arc<parking_lot::ReentrantMutex<Connection>>;
 
+/// Opens a SQLite connection. SQLite's first-use set-up isn't safe on ARM when two threads open at once (one can call
+/// its mutex table before it is filled in: a jump to address 0), so the first open runs alone.
+pub fn connect<P: AsRef<Path>>(path: P, flags: OpenFlags) -> rusqlite::Result<Connection> {
+    static FIRST: std::sync::Once = std::sync::Once::new();
+    FIRST.call_once(|| {
+        let _ = Connection::open_in_memory();
+    });
+    Connection::open_with_flags(path, flags)
+}
+
 fn db(conn: Connection) -> Db {
     Arc::new(parking_lot::ReentrantMutex::new(conn))
 }
@@ -377,7 +387,7 @@ impl Drop for IdleCheckpoint {
 /// `wal_checkpoint(TRUNCATE)` over a connection of its own that doesn't wait: a reader still on an older snapshot
 /// makes it give up (it is tried again later), so it never holds up the document's writer for long.
 pub(crate) fn checkpoint_truncate(path: &Path) -> Result<()> {
-    let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
+    let conn = connect(path, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
     conn.busy_timeout(std::time::Duration::ZERO)?;
     let busy: i64 = conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |r| r.get(0))?;
     if busy != 0 {
@@ -649,7 +659,7 @@ impl Document {
     }
 
     fn create_db(path: &Path, volume: &Volume) -> Result<Connection> {
-        let mut conn = Connection::open_with_flags(
+        let mut conn = connect(
             path,
             OpenFlags::SQLITE_OPEN_READ_WRITE
                 | OpenFlags::SQLITE_OPEN_CREATE
@@ -727,7 +737,7 @@ impl Document {
     /// The file's connection, configured for its volume and migrated; a writer on a network drive holds the file's
     /// lock from here on, so another computer can't open it until this one closes it.
     fn open_db(path: &Path, flags: OpenFlags, writer: bool, volume: &Volume) -> Result<Connection> {
-        let mut conn = Connection::open_with_flags(path, flags)?;
+        let mut conn = connect(path, flags)?;
         schema::configure(&conn, writer, volume).map_err(|e| match e {
             StoreError::Sqlite(rusqlite::Error::SqliteFailure(f, _))
                 if f.code == rusqlite::ErrorCode::NotADatabase =>
@@ -773,7 +783,7 @@ impl Document {
         }
         uri.push_str("?immutable=1");
         let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-        let mut conn = Connection::open_with_flags(uri, flags)?;
+        let mut conn = connect(uri, flags)?;
         schema::configure(&conn, false, &Volume::Local)?;
         schema::check_and_migrate(&mut conn, false)?;
         Ok(Document { db: Some(db(conn)), path: path.to_path_buf(), read_only: true, author: local_user_name(), manifest_cache: RefCell::default(), durable: Default::default(), _idle_checkpoint: None, volume: Volume::Local, resume_checkpoints: false, expected_head: Default::default() })
@@ -849,7 +859,7 @@ impl Document {
         if !wal.metadata().is_ok_and(|m| m.len() == 0) {
             return;
         }
-        if let Ok(conn) = Connection::open_with_flags(&self.path, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX) {
+        if let Ok(conn) = connect(&self.path, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX) {
             let _ = conn.query_row("PRAGMA schema_version", [], |_| Ok(()));
         }
     }

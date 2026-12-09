@@ -189,11 +189,11 @@ fn read_meta(path: &Path) -> anyhow::Result<MetaRead> {
     }
     // A -shm left alone beside a closed document goes too.
     let _ = noshape_store::fold_log(path);
-    use rusqlite::{Connection, OpenFlags, OptionalExtension as _};
+    use rusqlite::{OpenFlags, OptionalExtension as _};
     let mut uri = url_escape(&path.to_string_lossy());
     uri.insert_str(0, "file:");
     uri.push_str("?immutable=1");
-    let conn = Connection::open_with_flags(&uri, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
+    let conn = noshape_store::connect(&uri, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
     let app_id: i64 = conn.query_row("PRAGMA application_id", [], |r| r.get(0))?;
     if app_id != i64::from(noshape_store::APPLICATION_ID) {
         bail!("not a Noshape document");

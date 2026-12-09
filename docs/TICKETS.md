@@ -250,14 +250,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## live 12-07 05:0x: drawings basics, batch 441 (04f9699244, tests/ui-parity/dr441-*, behaviours "Drawings basics (batch 441)"); owner skasm
 Live's behaviour as recorded; ours not yet replayed on these takes, so a row may already match: replay first, close those that do.
-- [ ] P2 **DRAWING-UI-RARE-SIGSEGV (skasm)** (open): after DRAWING-HLR-SIGTRAP's fix, 3 SIGSEGVs in 7566 runs on
-  ymini2 of drawing_ui_tests::a_box_* / a_bom_border / a_cached_sheet (3 threads, MallocGuardEdges + MallocScribble;
-  before the fix ~7 in 1200 trapped). Stack (both crash reports alike): exact_pass > draw_edge_data > HLRBRep::MakeEdge
-  > BRepLib_MakeEdge2d::Init at `BRepLib::Plane()->Value(..)`, the plane's vtable pointer read as 0 (far 0xc8), other
-  rayon workers in HLR Update / MakeEdge / calloc. The plane is made once and nothing sets it, refcounts are atomic: its
-  block was handed out again (calloc zeroed it), so a double free elsewhere in parallel HLR. Not (only) HLR writing
-  into a shape the views share (HLRTopoBRep_DSFiller UpdateVertex): HLR on a BRepBuilderAPI_Copy still crashed, 1 in
-  14400. Next: an ASan OCCT run of the same tests.
+- [x] P2 **DRAWING-UI-RARE-SIGSEGV (skasm)** (fixed 12-09): after BRepLib::Plane's eager init (occt_statics_ready)
+  the drawing-ui tests still crashed ~1 in 1500 runs on the Macs, NOT in HLR: an ASan-runtime run (no double free
+  reported) caught 3 of 3 as a jump to address 0 in sqlite3_initialize under `Document::create`. SQLite's first-use
+  set-up reads `xMutexAlloc` then `xMutexInit` with no barrier between, so on ARM a second thread opening its first
+  database at the same moment can see the first set and the second still null; rusqlite 0.40 doesn't serialise it. Fix:
+  `noshape_store::connect`, whose first open runs alone (a `Once`); every open goes through it. Probe (6 threads
+  opening at once, fresh process each): 10 SIGSEGVs in 80000 runs before, 0 in 80000 after.
 - [x] P2 **DRW441-INSERT-THEN-PROJECT (skasm)** (FIXED 12-09: the base view's edges read EDGE as the tool turns Projected (ours VIEW); past live's "Part 1 Drawing 2" tab and its lane copy's Part Studio list in the Insert picker (s3-s6, take artefacts) the three match; dr441-insert-diagonal, -insert-above-below, -insert-esc-before-place): Escape before placing the first view ends Insert view with nothing on the sheet. After the base view is placed the tool becomes Projected view from it: a click up-right places an Isometric (parent Front), straight above places Top. The next click (right of / below the base) places nothing.
 - [x] P2 **DRW441-PROJECTED-NAMES (skasm)** (= live (qa run-0750 12-07); dr441-projected-from-top): Projected view, click Top as the parent, then click left of it: a view named "Left" (kind projected, parent Top), snapped in line. The tool stays on until Escape.
 - [x] P2 **DRW441-DELETE-PARENT-VIEW (skasm)** (= live (skasm replay 12-09 15:25); dr441-view-delete-parent): right-click › Delete on a parent view: no dialog. Its children stay in place and lose the parent: projected children become base views, and the Isometric keeps kind isometric with parent none. Ctrl+Z restores the view and the parent links.
