@@ -30,9 +30,26 @@ use std::collections::{HashMap, HashSet};
 const NONE: u32 = u32::MAX;
 /// Weight of dragged parameters in the minimum-norm metric.
 const DRAG_WEIGHT: f64 = 1e6;
+/// Most steps of a least-change solve back toward its start (`SolveOptions::least_change`).
+const LEAST_CHANGE_STEPS: usize = 12;
 /// Live's zero length (FeatureScript's TOLERANCE.zeroLength): a least-squares minimum within it is solved
 /// (asm-scissor-lift 264eb3 Sketch 1: arcs through Mesh points and tangent to lines between them, 7e-10 m).
 const ZERO_LENGTH: f64 = 1e-8;
+
+/// The minimum-norm normal matrix J W⁻¹ Jᵀ (rows by equation).
+fn assemble_min_norm(solver: &mut EnvelopeSolver, col_entries: &[SmallVec<[(u32, u32); 6]>], rows: &[SparseRow], w: &[f64]) {
+    for (k, ce) in col_entries.iter().enumerate() {
+        let iw = 1.0 / w[k];
+        for a in 0..ce.len() {
+            let (ra, pa) = ce[a];
+            let va = rows[ra as usize][pa as usize].1;
+            for &(rb, pb) in ce.iter().take(a + 1) {
+                let vb = rows[rb as usize][pb as usize].1;
+                solver.add(ra as usize, rb as usize, va * vb * iw);
+            }
+        }
+    }
+}
 
 fn solved_within(opts: &SolveOptions, maxr: f64) -> bool {
     maxr <= opts.tolerance.max(ZERO_LENGTH)
@@ -127,11 +144,13 @@ pub struct SolveOptions {
     pub constructive: bool,
     /// Constraints left out of the solve: a drag's in a component its shape doesn't hold ([`Sketch::drag`]).
     pub unheld: Vec<ConstraintId>,
+    /// The solution nearest the start (in the weighted metric), not the first the steps reach: a drag's held points.
+    pub least_change: bool,
 }
 
 impl Default for SolveOptions {
     fn default() -> Self {
-        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new() }
+        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), least_change: false }
     }
 }
 
@@ -690,17 +709,7 @@ impl System {
             // assemble A
             solver.clear();
             if min_norm {
-                for (k, ce) in col_entries.iter().enumerate() {
-                    let iw = 1.0 / w[k];
-                    for a in 0..ce.len() {
-                        let (ra, pa) = ce[a];
-                        let va = rows[ra as usize][pa as usize].1;
-                        for &(rb, pb) in ce.iter().take(a + 1) {
-                            let vb = rows[rb as usize][pb as usize].1;
-                            solver.add(ra as usize, rb as usize, va * vb * iw);
-                        }
-                    }
-                }
+                assemble_min_norm(&mut solver, &col_entries, &rows, &w);
             } else {
                 for row in &rows {
                     for a in 0..row.len() {
@@ -800,6 +809,53 @@ impl System {
                 break;
             }
             self.eval(comp, &cols, &mut r, Some(&mut rows));
+        }
+        // Least change: from the solution, steps back toward where the solve started along the constraints (each the
+        // least change from the start the constraints linearised there allow), so the geometry ends nearest its start,
+        // not where the first step's linearisation at the start sent it (live sk546-drag-perpendicular-end: a
+        // Perpendicular line's free end, its other end dragged, moves square to the line). Kept if that doesn't solve.
+        if opts.least_change && converged && min_norm {
+            let solved = x.clone();
+            let mut ok = true;
+            for _ in 0..LEAST_CHANGE_STEPS {
+                let d: Vec<f64> = x0.iter().zip(&x).map(|(a, b)| a - b).collect();
+                solver.clear();
+                assemble_min_norm(&mut solver, &col_entries, &rows, &w);
+                let diag_mean = (solver.trace() / size as f64).max(1e-300);
+                solver.damp_diag(1e-12, 1e-21 * diag_mean + 1e-300);
+                if !solver.factor() {
+                    ok = false;
+                    break;
+                }
+                for (i, row) in rows.iter().enumerate() {
+                    rhs[i] = -(r[i] + row.iter().map(|&(c, v)| v * d[c as usize]).sum::<f64>());
+                }
+                solver.solve(&mut rhs);
+                dx.copy_from_slice(&d);
+                for (i, row) in rows.iter().enumerate() {
+                    for &(c, v) in row {
+                        dx[c as usize] += v * rhs[i] / w[c as usize];
+                    }
+                }
+                if dx.iter().any(|v| !v.is_finite()) {
+                    ok = false;
+                    break;
+                }
+                for (k, &pv) in comp.vars.iter().enumerate() {
+                    x[k] += dx[k];
+                    self.p.values[pv as usize] = x[k];
+                }
+                self.eval(comp, &cols, &mut r, Some(&mut rows));
+                if dx.iter().all(|v| v.abs() <= ZERO_LENGTH * 1e-4) {
+                    break;
+                }
+            }
+            if !ok || r.iter().any(|v| v.abs() > opts.tolerance) {
+                for (k, &pv) in comp.vars.iter().enumerate() {
+                    self.p.values[pv as usize] = solved[k];
+                }
+                self.eval(comp, &cols, &mut r, Some(&mut rows));
+            }
         }
         // (More equations than unknowns: their least-squares minimum is as close as the data allow.)
         let converged = converged || (!min_norm && solved_within(opts, r.iter().fold(0.0f64, |a, v| a.max(v.abs()))));
@@ -2245,6 +2301,24 @@ impl Sketch {
         r
     }
 
+    /// Live sk546: with nothing dimensioned, the other points of a small component of lines and circles stay where
+    /// they are; while the pointer can't be reached they give way one at a time ([`Self::hold_order`]). None where
+    /// that doesn't apply or the last of them has to give way too (the plain drag then).
+    fn hold_latest_first(&mut self, handles: &[(DragHandle, DVec2)], opts: &SolveOptions) -> Option<(Sketch, SolveReport)> {
+        let order = self.hold_order(handles)?;
+        let targets = self.drag_targets(handles);
+        let held: Vec<[DragTarget; 2]> = order.iter().filter_map(|q| self.point(*q).map(|at| (q, at))).map(|(q, at)| {
+            [DragTarget::Coord { point: *q, comp: 0, value: at.x }, DragTarget::Coord { point: *q, comp: 1, value: at.y }]
+        }).collect();
+        let plain = SolveOptions { analyze: false, max_iterations: 8, unheld: opts.unheld.clone(), least_change: true, ..SolveOptions::default() };
+        (0..held.len()).find_map(|k| {
+            let t: Vec<DragTarget> = targets.iter().copied().chain(held[k..].iter().flatten().copied()).collect();
+            let mut s = self.clone();
+            let r = run(&mut s, &plain, &t);
+            (r.drag_solved && s.targets_met(&t) && s.collapsed_lines(self).is_empty()).then_some((s, r))
+        })
+    }
+
     /// A dragged line end's far end moves only as far as the constraints make it: each coordinate of it the solve
     /// moved stays at its start where that still solves (live sk28-trim-click-drag-undo s30: a trimmed line's upright,
     /// its top dragged across, slides across with its bottom at its height). A rectangle's corner keeps the drag as it
@@ -2330,6 +2404,12 @@ impl Sketch {
         let (light, still) = self.drag_weights(handles);
         opts.light = light;
         opts.still = still;
+        if opts.light.is_empty()
+            && let Some((s, r)) = self.hold_latest_first(handles, &opts)
+        {
+            *self = s;
+            return r;
+        }
         if opts.light.is_empty() {
             opts.still_across = self.drag_levels(handles);
             if !opts.still_across.is_empty() {

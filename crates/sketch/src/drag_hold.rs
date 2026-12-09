@@ -15,6 +15,8 @@ use std::sync::Arc;
 const MAX_UNITS: usize = 60;
 /// Holds tried per drag step.
 const MAX_TRIES: usize = 4;
+/// Most units in a dragged component whose points give way one at a time.
+const MAX_HOLD_UNITS: usize = 4;
 
 /// Units (a curve with its points, a point of no curve) joined by the
 /// relations that place them, per sketch revision.
@@ -112,6 +114,47 @@ impl Sketch {
         }
         *self = was;
         false
+    }
+
+    /// For one point dragged in a small undimensioned component of lines and circles: its other points in the order
+    /// they give way, the latest drawn first, those placed with the dragged geometry before those only sized by it
+    /// (an Equal). None where the component is larger or holds other curves or a dimension.
+    pub(crate) fn hold_order(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Option<Vec<EntityId>> {
+        let [(DragHandle::Point(p), _)] = handles else { return None };
+        let g = self.drag_graph();
+        let mut comp: Vec<EntityId> = g.units_of.get(p)?.clone();
+        let cons: Vec<Vec<EntityId>> = self.constraints().filter(|c| c.driving).map(|c| c.kind.entities().to_vec()).collect();
+        let units = |e: &EntityId| g.units_of.get(e).cloned().unwrap_or_default();
+        let mut grew = true;
+        while grew {
+            grew = false;
+            for es in &cons {
+                let us: Vec<EntityId> = es.iter().flat_map(units).collect();
+                if us.iter().any(|u| comp.contains(u)) && us.iter().any(|u| !comp.contains(u)) {
+                    let new: HashSet<EntityId> = us.into_iter().filter(|u| !comp.contains(u)).collect();
+                    comp.extend(new);
+                    grew = true;
+                }
+            }
+            if comp.len() > MAX_HOLD_UNITS {
+                return None;
+            }
+        }
+        let simple = |u: &EntityId| self.entity(*u).is_some_and(|e| matches!(e.kind(), EntityKind::Line | EntityKind::Arc | EntityKind::Circle | EntityKind::Point));
+        if comp.len() < 2 || !comp.iter().all(simple) {
+            return None;
+        }
+        let touches = |es: &[EntityId]| es.iter().flat_map(units).any(|u| comp.contains(&u));
+        if self.constraints().any(|c| c.kind.is_dimension() && touches(&c.kind.entities())) {
+            return None;
+        }
+        let placed = g.reach(&units(p));
+        let mut points: Vec<EntityId> = comp.iter().filter_map(|u| self.entity(*u)).flat_map(|e| e.point_refs().into_iter().chain((e.kind() == EntityKind::Point).then_some(e.id))).collect::<HashSet<_>>().into_iter().filter(|q| q != p).collect();
+        // A point coincident with the dragged one goes with it.
+        points.retain(|q| !self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Coincident { a, b } if (a, b) == (*p, *q) || (a, b) == (*q, *p))));
+        let sized_only = |q: &EntityId| !units(q).iter().any(|u| placed.contains_key(u));
+        points.sort_by(|a, b| sized_only(a).cmp(&sized_only(b)).then(b.cmp(a)));
+        Some(points)
     }
 
     /// The points of the mirrored geometry on the side of each Symmetric pair that has none of `dragged`.

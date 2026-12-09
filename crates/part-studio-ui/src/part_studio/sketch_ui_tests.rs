@@ -14410,6 +14410,30 @@ fn a_line_under_a_dimension_label_takes_the_hover_and_the_click(cx: &mut TestApp
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone()), vec![line], "the line selected");
 }
 
+/// Live sk553-dim-hover-line-tool: with the Line tool active a dimension's label doesn't light on hover, and a click on
+/// it starts a line there; nothing is selected.
+#[gpui::test]
+fn a_drawing_tools_click_on_a_dimension_label_draws(cx: &mut TestAppContext) {
+    let RectWithWidth { window, view, width, .. } = rect_with_width(cx, "line-tool-label");
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.set_tool(Tool::Line, cx))).unwrap();
+    let at = on_screen(cx, &view, DVec2::new(0.03, 0.008));
+    let event = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(at));
+            v.on_viewport_event(&vp, &ev, w, cx);
+        })).unwrap();
+        draw(cx, window);
+    };
+    event(cx, ViewportEvent::LabelHover(Some(super::dim_label_hit(width))));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint), None, "the label unlit");
+    event(cx, ViewportEvent::LabelDown { id: super::dim_label_hit(width), button: gpui_kit::MouseButton::Left, click_count: 1, modifiers: Modifiers::default() });
+    event(cx, ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 });
+    event(cx, ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() });
+    let (selected, started) = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.selected_constraints.clone(), !ed.clicks_empty())).unwrap());
+    assert!(selected.is_empty() && started, "a line started, nothing selected: {selected:?}");
+}
+
 /// Live sk38-angle-on-horizontal s52: a double-click on an angle's label 6 px from the line it turned opens the value
 /// box; the line lit within its reach doesn't take the label's press (ours: the line selected and unselected, no box).
 /// Right on the line it still does (sketch-delete-key-dimensioned s17).

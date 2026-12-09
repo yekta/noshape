@@ -358,6 +358,13 @@ Take, first differing step, live / ours.
   click); drag-trim kept per lead ruling (behaviours.md:54574, live2 retaking).
   qa 12-09 13:31 (uipv-cd458-1209, live2 9e4ce6cb live-only reader steps dropped): cd458-arc-end-hover now replays to s62/69;
   it fails there on the same arc-end drag as cd458-fillet-arc-end-drag: point x live 20.10 / ours 25.01 (112 states). Owner skasm.
+  skasm 12-09 12:0x replay dep1 (vibex9, skasm-b454 at 3d017ac3af): 22/28, 1007/1043. Now match: cd458-rect-corner-origin,
+  cd458-line-end-onto-end, dd458-driven-to-driving, dd458-redundant-dup, te455-extend-drag, dm455-pt-line-below,
+  sh455-origin-vertical, sh455-line, hs442-presel-trim, si451-drag-onto-selected, sk537 9 of 12, sf468 2/2; dep3 sk542
+  11/11. Left: sk537-end-onto-own-start s27 (fixed since, 3283cf3e6e); sk537-tangent-arc-end-drag s35 centre x
+  20.09/21.13 and cd458-fillet-arc-end-drag s37 (fixed in this commit: the drag holds the joint and grows the arc;
+  the fillet's R label sits on the arc's upper end); drw431-dim-frame-edge s10 and dr454-hole-table(-types) as in
+  DEPTH-0750 / DEPTH-2021 (dr454 a take artefact, retake asked).
 
 ## qa 12-07 22:04: depth run-2021 (qa-depq, 41 takes on green a94b2a838: batches 454-457 + live's retakes; suites/uipdepq-1204/run-2021): 33/41 scenarios, 1550/1617 states
 

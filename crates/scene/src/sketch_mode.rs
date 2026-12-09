@@ -373,7 +373,8 @@ pub struct DimEdit {
     /// clears the selection, Onshape `cleanUpAfterCommit`), not of an
     /// existing one being edited.
     pub created: bool,
-    /// Where the box opens instead of at the dimension's label (an Equal fillet's session box, at that fillet).
+    /// Where the box opens instead of at the dimension's label (a new fillet's, up-left of its label; an Equal
+    /// fillet's session box, at that fillet).
     pub at: Option<DVec2>,
 }
 
@@ -3809,9 +3810,14 @@ impl SketchEditor {
             }
             return;
         }
-        if let (Some(d), Some(l)) = (rad_dim, self.fillet_box_at(&data.sketch, arc)) {
-            data.dimension_labels.insert(d.0, [l.x, l.y]);
+        // The box opens up-left; the label it leaves sits on the arc's upper end (live gt479-click-r5: a 20 px label
+        // centred there, so a press on that end grabs the label: cd463-fillet-arc-end-probe).
+        if let (Some(d), Some(end), Some(at)) = (rad_dim, arc_upper_end(&data.sketch, arc), self.fillet_box_at(&data.sketch, arc)) {
+            data.dimension_labels.insert(d.0, [end.x, end.y]);
             self.open_value_box(data, d);
+            if let Some(e) = self.dim_edit.as_mut() {
+                e.at = Some(at);
+            }
         }
         self.fillet_session = Some(arc);
     }
@@ -6358,11 +6364,14 @@ impl SketchEditor {
 
     fn toggle_constraint_selection(&mut self, cid: ConstraintId) {
         // A selected dimension clicked is deselected; another (Shift too) replaces the selected ones (live
-        // sketch-hover-dimension-states: Shift+click on a second dimension leaves it alone selected).
+        // sketch-hover-dimension-states: Shift+click on a second dimension leaves it alone selected) and drops the
+        // selected curves (live sk553-dim-and-line-selected).
         if let Some(pos) = self.selected_constraints.iter().position(|c| *c == cid) {
             self.selected_constraints.remove(pos);
         } else {
             self.selected_constraints = vec![cid];
+            self.selection.clear();
+            self.selected_regions.clear();
         }
     }
 
@@ -14292,6 +14301,96 @@ mod tests {
         }
     }
 
+    /// Live sk546 (drags with relations held): the other geometry stays where it can; what must give way does so
+    /// a point at a time, the latest drawn first. A Perpendicular line's end dragged moves that line whole; a
+    /// Parallel line's end turns it about its start and the other line about its own start; an Equal line's end
+    /// slides it whole; a line end on a circle dragged off grows the circle about its centre.
+    /// Live sk537-tangent-arc-end-drag: a tangent arc's free end dragged from (25,12) to (30,20) keeps the line and the
+    /// joint where they are; the centre slides up the vertical through the joint and the radius grows to 10.83 mm.
+    #[test]
+    fn a_tangent_arcs_end_dragged_keeps_the_line_and_grows_the_arc() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, mm(5.0, 5.0));
+        click(&mut ed, &mut d, mm(20.0, 5.0));
+        ed.set_tool(Tool::TangentArc);
+        click(&mut ed, &mut d, mm(20.0, 5.0));
+        click(&mut ed, &mut d, mm(25.0, 12.0));
+        ed.set_tool(Tool::Select);
+        let line = d.sketch.entities().find(|e| e.kind() == EntityKind::Line).unwrap().id;
+        let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).unwrap().id;
+        let ends = |d: &SketchData| match d.sketch.curve(line) { Some(Curve2::Line { a, b }) => (a, b), _ => panic!("a line") };
+        let before = ends(&d);
+        drag(&mut ed, &mut d, mm(25.0, 12.0), mm(30.0, 20.0));
+        let after = ends(&d);
+        assert!(before.0.distance(after.0) < 1e-6 && before.1.distance(after.1) < 1e-6, "the line stays: {before:?} {after:?}");
+        let Some(noshape_sketch::Geometry::Arc { center, end, .. }) = d.sketch.entity(arc).map(|e| e.geometry.clone()) else { panic!() };
+        let (c, e) = (d.sketch.point(center).unwrap(), d.sketch.point(end).unwrap());
+        assert!(e.distance(mm(30.0, 20.0)) < 1e-6, "the end follows: {e}");
+        assert!((c.x - after.1.x).abs() < 1e-6 && (c.distance(e) - 0.01083).abs() < 5e-5, "centre over the joint, r 10.83: {c} {}", c.distance(e));
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { .. })));
+    }
+
+    #[test]
+    fn drags_with_relations_move_the_latest_drawn_point_first() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let line = |d: &SketchData, l| match d.sketch.curve(l) { Some(Curve2::Line { a, b }) => (a, b), _ => panic!("a line") };
+        let near = |p: DVec2, x: f64, y: f64| p.distance(mm(x, y)) < 0.4e-3;
+        let same = |p: DVec2, q: DVec2| p.distance(q) < 1e-9;
+
+        // sk546-drag-perpendicular-end: B (33.21,6.49)-(30.04,22.13), A unchanged.
+        let (mut ed, mut d) = editor(Tool::Select);
+        let a = d.sketch.add_line(mm(5.0, 5.0), mm(20.0, 8.0));
+        let b = d.sketch.add_line(mm(25.0, 5.0), mm(27.0, 20.0));
+        assert_eq!(apply_constraint(&mut d.sketch, ConstraintTool::Perpendicular, &[b, a]), Ok(1));
+        assert!(solve_after_constraint(&mut d.sketch, ConstraintTool::Perpendicular, &[b, a]));
+        let ((a0, a1), (b0, b1)) = (line(&d, a), line(&d, b));
+        drag(&mut ed, &mut d, b1, mm(30.0, 22.0));
+        let ((p, q), (s, e)) = (line(&d, a), line(&d, b));
+        assert!(same(p, a0) && same(q, a1), "A stays: {p} {q}");
+        assert!((e - s).normalize().dot((b1 - b0).normalize()) > 1.0 - 1e-9, "B does not turn");
+        assert!(same(e, mm(30.0, 22.0)) && near(s, 33.21, 6.49), "B moves whole: {s} {e}");
+
+        // sk546-drag-parallel-end: A's end lands on the drop, B (4.66,16.99)-(23.17,25.42), its start kept.
+        let (mut ed, mut d) = editor(Tool::Select);
+        let a = d.sketch.add_line(mm(5.0, 5.0), mm(25.0, 8.0));
+        let b = d.sketch.add_line(mm(5.0, 15.0), mm(25.0, 22.0));
+        assert_eq!(apply_constraint(&mut d.sketch, ConstraintTool::Parallel, &[a, b]), Ok(1));
+        assert!(solve_after_constraint(&mut d.sketch, ConstraintTool::Parallel, &[a, b]));
+        let ((a0, _), (b0, _)) = (line(&d, a), line(&d, b));
+        drag(&mut ed, &mut d, mm(25.0, 8.0), mm(25.0, 14.0));
+        let ((p, q), (s, e)) = (line(&d, a), line(&d, b));
+        assert!(same(p, a0) && same(q, mm(25.0, 14.0)), "A turns about its start: {p} {q}");
+        assert!(same(s, b0) && near(e, 23.17, 25.42), "B turns about its start: {s} {e}");
+        assert!((e - s).perp_dot(q - p).abs() < 1e-12, "parallel");
+
+        // sk546-drag-equal-end: A (Horizontal) slides whole to (15.85,5.07)-(28.09,5.07); B does not change.
+        let (mut ed, mut d) = editor(Tool::Select);
+        let a = d.sketch.add_line(mm(5.0, 5.0), mm(20.0, 5.0));
+        let b = d.sketch.add_line(mm(5.0, 15.0), mm(15.0, 22.0));
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a, b: None }).unwrap();
+        assert_eq!(apply_constraint(&mut d.sketch, ConstraintTool::Equal, &[b, a]), Ok(1));
+        assert!(solve_after_constraint(&mut d.sketch, ConstraintTool::Equal, &[b, a]));
+        let ((_, a1), (b0, b1)) = (line(&d, a), line(&d, b));
+        drag(&mut ed, &mut d, a1, mm(28.0, a1.y * 1e3));
+        let ((p, q), (s, e)) = (line(&d, a), line(&d, b));
+        assert!(same(s, b0) && same(e, b1), "B stays: {s} {e}");
+        assert!(near(p, 15.85, 5.0) && near(q, 28.0, 5.0) && ((q - p).length() - (e - s).length()).abs() < 1e-9, "A slides whole: {p} {q}");
+
+        // sk546-drag-end-along-circle: the end lands on the drop; the circle grows to it (r 5.61), its centre fixed.
+        let (mut ed, mut d) = editor(Tool::Select);
+        let c = d.sketch.add_circle(mm(20.0, 15.0), 5e-3);
+        let rim = mm(20.0, 15.0) + (mm(16.5, 18.6) - mm(20.0, 15.0)).normalize() * 5e-3;
+        let l = d.sketch.add_line(mm(5.0, 25.0), rim);
+        let end = d.sketch.endpoints(l).unwrap().1;
+        d.sketch.add_constraint(ConstraintKind::Coincident { a: end, b: c }).unwrap();
+        drag(&mut ed, &mut d, rim, mm(25.5, 16.0));
+        let Some(Curve2::Circle { center, radius }) = d.sketch.curve(c) else { panic!("a circle") };
+        assert!(same(center, mm(20.0, 15.0)) && same(d.sketch.point(end).unwrap(), mm(25.5, 16.0)), "centre fixed: {center}");
+        assert!((radius - mm(25.5, 16.0).distance(mm(20.0, 15.0))).abs() < 1e-9 && (radius - 5.61e-3).abs() < 0.1e-3, "r {radius}");
+        assert!(same(line(&d, l).0, mm(5.0, 25.0)), "the line's start stays");
+    }
+
     /// Live sk546-drag-perpendicular-end and sk544-perpendicular-tool-sticky: Perpendicular on two free lines turns the
     /// one drawn later about where the lines cross, in either pick order; the other stays.
     #[test]
@@ -15879,16 +15978,19 @@ mod tests {
     }
 
     /// Live sketch-tools-1123 fillet.md: the committed fillet's radius box opens where its R label was, up-left of the
-    /// arc's upper end (a top-right corner's: the tangent point on the top edge).
+    /// arc's upper end (a top-right corner's: the tangent point on the top edge). The label it leaves is centred on
+    /// that end (live gt479-click-r5, cd463-fillet-arc-end-probe: a press there grabs the label).
     #[test]
     fn a_fillets_radius_box_opens_up_left_of_the_arc() {
         let (mut ed, mut d) = rect_with(Tool::Fillet);
         click(&mut ed, &mut d, v(0.04, 0.03));
         assert!(ed.commit_corner(&mut d).changed);
         let cid = ed.dim_edit.as_ref().expect("the radius box").constraint;
-        let at = d.dimension_labels.get(&cid.0).map(|l| v(l[0], l[1]));
+        let at = ed.dim_edit.as_ref().and_then(|e| e.at);
         let want = v(0.035, 0.03) + v(-47.0, 24.0) * PX;
         assert!(at.is_some_and(|a| (a - want).length() < 1e-6), "the box at {at:?}, want {want:?}");
+        let label = d.dimension_labels.get(&cid.0).map(|l| v(l[0], l[1]));
+        assert!(label.is_some_and(|a| (a - v(0.035, 0.03)).length() < 1e-6), "the label on the arc's upper end: {label:?}");
     }
 
     /// Live sketch-tools-1123 chamfer.md: the first box opens 15 mm off distance A's edge and 7.5 mm past its middle
@@ -18694,6 +18796,44 @@ mod tests {
         assert_eq!(d.sketch.endpoints(up).map(|(a, b)| (d.sketch.point(a).unwrap().y, d.sketch.point(b).unwrap().y)), Some((-0.01, 0.02)));
     }
 
+    /// Live sk553-trim-drag-slow-zoom, -fit, -left: a slow held Trim drag trims each piece as it crosses it, before
+    /// the release: across B's top and A's right piece both go, ends coincident at the crossing; across A's left
+    /// piece only that piece goes and B is untouched. (Each piece is its own undo step: the host checkpoints each
+    /// move that trimmed, and `trimmed_pieces` the pieces before the last of one move.)
+    #[test]
+    fn a_slow_trim_drag_trims_each_piece_while_held() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let ends = |d: &SketchData, l| d.sketch.endpoints(l).map(|(a, b)| (d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap()));
+        let lines = |d: &SketchData| d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).collect::<Vec<_>>();
+        for (from, to, kept) in [((24.0, 20.0), (34.0, 6.0), [(3.0, 28.09), (3.1, 10.0)]), ((8.0, 14.0), (12.0, 6.0), [(28.09, 37.15), (3.1, 18.0)])] {
+            let (mut ed, mut d) = editor(Tool::Trim);
+            d.sketch.add_line(mm(3.0, 10.0), mm(37.15, 10.0));
+            d.sketch.add_line(mm(28.09, 3.1), mm(28.09, 18.0));
+            let (p, q) = (mm(from.0, from.1), mm(to.0, to.1));
+            ed.pointer_move(&mut d, p, false, false);
+            ed.tool_down(&mut d, p, None, false, false);
+            let mut trimmed_at = Vec::new();
+            for k in 1..=60 {
+                let before = d.sketch.entities().count();
+                let out = ed.tool_drag(&mut d, p.lerp(q, k as f64 / 60.0));
+                assert!(ed.trimmed_pieces.is_empty(), "one piece per move");
+                if out.changed || d.sketch.entities().count() != before {
+                    trimmed_at.push(k);
+                }
+            }
+            assert_eq!(trimmed_at.len(), if kept[1].1 == 10.0 { 2 } else { 1 }, "trimmed while held, a piece at a time: {trimmed_at:?}");
+            ed.tool_up(&mut d, q);
+            let ls: Vec<(DVec2, DVec2)> = lines(&d).into_iter().filter_map(|l| ends(&d, l)).collect();
+            assert_eq!(ls.len(), 2, "{ls:?}");
+            let level = |e: &&(DVec2, DVec2)| (e.0.y - e.1.y).abs() < 1e-12;
+            let (&(a0, a1), &(b0, b1)) = (ls.iter().find(level).unwrap(), ls.iter().find(|e| !level(e)).unwrap());
+            let near = |x: f64, mm: f64| (x - mm * 1e-3).abs() < 1e-9;
+            assert!(near(a0.x.min(a1.x), kept[0].0) && near(a0.x.max(a1.x), kept[0].1) && near(a0.y, 10.0), "A {a0} {a1}");
+            assert!(near(b0.y.min(b1.y), kept[1].0) && near(b0.y.max(b1.y), kept[1].1) && near(b0.x, 28.09), "B {b0} {b1}");
+            assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { .. })), "coincident at the crossing");
+        }
+    }
+
     #[test]
     fn trim_drag_across_a_rectangle_removes_only_crossed_sides() {
         let (mut ed, mut d) = editor(Tool::Trim);
@@ -18725,6 +18865,60 @@ mod tests {
     /// Live (behaviours "feel (new rows) 11-18: a sketch dimension's edit box, second click and drag"): a second
     /// single click on a selected dimension's label deselects it (only a double-click opens the box); a 20 px drag of
     /// the selected label moves it and keeps it selected.
+    /// Live sk553-dim-and-line-selected, -glyph-and-line-selected, -dim-delete-key: a line selected, a click on its
+    /// dimension or its Horizontal glyph leaves only that selected; Delete then removes only the Horizontal, or only
+    /// the dimension, the line keeping its length.
+    #[test]
+    fn delete_with_a_glyph_or_dimension_selected_removes_only_that() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let line = d.sketch.add_line(mm(5.0, 10.0), mm(30.0, 10.0));
+        let h = d.sketch.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+        let dim = d.sketch.add_constraint(ConstraintKind::Length { curve: line, value: 0.025 }).unwrap();
+        let text = mm(17.0, 16.0);
+        d.dimension_labels.insert(dim.0, [text.x, text.y]);
+        click(&mut ed, &mut d, mm(10.0, 10.0));
+        assert_eq!(ed.selection, vec![line]);
+        ed.pressed_label = Some((dim, false, true));
+        ed.tool_down(&mut d, text, None, false, false);
+        ed.tool_up(&mut d, text);
+        assert_eq!((ed.selection.clone(), ed.selected_constraints.clone()), (vec![], vec![dim]), "only the dimension");
+        ed.selected_constraints.clear();
+        click(&mut ed, &mut d, mm(10.0, 10.0));
+        let glyph = mm(17.5, 6.6);
+        ed.pressed_glyph = Some((h, line, false));
+        ed.tool_down(&mut d, glyph, None, false, false);
+        ed.tool_up(&mut d, glyph);
+        assert_eq!((ed.selection.clone(), ed.selected_constraints.clone()), (vec![], vec![h]), "the glyph replaces the line");
+        assert!(ed.delete_selection(&mut d));
+        assert!(d.sketch.entity(line).is_some() && d.sketch.constraint(h).is_none() && d.sketch.constraint(dim).is_some(), "only the Horizontal");
+        ed.selected_constraints = vec![dim];
+        assert!(ed.delete_selection(&mut d));
+        assert!(d.sketch.entity(line).is_some() && d.sketch.constraint(dim).is_none(), "only the dimension");
+        let (a, b) = d.sketch.endpoints(line).unwrap();
+        assert!((d.sketch.point(a).unwrap().distance(d.sketch.point(b).unwrap()) - 0.025).abs() < 1e-9, "its length kept");
+    }
+
+    /// Live sk555-box-window-all, -window-dim-only, -crossing-line: a box picks the line, never its dimension or its
+    /// Horizontal glyph, and a box round the dimension text alone picks nothing; Delete on the boxed line takes its
+    /// constraints with it.
+    #[test]
+    fn a_box_picks_the_line_but_never_its_dimension_or_glyph() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let line = d.sketch.add_line(mm(5.0, 10.0), mm(30.0, 10.0));
+        let h = d.sketch.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+        let dim = d.sketch.add_constraint(ConstraintKind::Length { curve: line, value: 0.025 }).unwrap();
+        d.dimension_labels.insert(dim.0, [0.017, 0.016]);
+        for (from, to, want) in [((2.0, 3.0), (34.0, 20.0), vec![line]), ((12.0, 13.0), (24.0, 19.0), vec![]), ((22.0, 12.0), (12.0, 4.0), vec![line])] {
+            ed.selection.clear();
+            drag(&mut ed, &mut d, mm(from.0, from.1), mm(to.0, to.1));
+            assert_eq!((ed.selection.clone(), ed.selected_constraints.clone()), (want, vec![]), "box {from:?} to {to:?}");
+        }
+        assert!(ed.delete_selection(&mut d));
+        assert!(d.sketch.entity(line).is_none() && d.sketch.constraint(h).is_none() && d.sketch.constraint(dim).is_none());
+    }
+
     #[test]
     fn a_selected_labels_second_click_deselects_and_its_drag_keeps_it() {
         let (mut ed, mut d) = editor(Tool::Select);
