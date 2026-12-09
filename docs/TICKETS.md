@@ -4,6 +4,17 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## bool 12-09 03:0x: a fillet corner flips with the edges' order (sweep seed 18; live/bool/seed18-1208); owner blend
+- [ ] P2 **FILLET-CORNER-EDGE-ORDER (blend)**: seed 18's Intersect (Up to next) result, a D-shaped cylinder slice (4
+  faces: cylinder r 4.745 mm, plane x 20.735, caps y 0 and y -14.097), is the same geometry on both Booleans; only its
+  face order differs. Fillet 1/8 in of the cap y 0 arc and the x 20.735 line (they meet at one vertex with the
+  unfilleted cap/plane edge): live 2529.4044 mm3. `fillet_checked` on OCCT's result: 2529.4168 in either edge order;
+  on ours: 2529.4168 for (line, arc) but 2524.1959 for (arc, line), the arc's blend face 147.13 mm2 instead of 148.80
+  (dumps Mac noshape-host/bool-keep/s18/d{0,1}/fillet-0.brep, edges 0 1 / 3 5; probe /root/bool-scratch/
+  mt-probe-s18fillet.diff). The arc's two faces come in the other order on ours (cap, cylinder vs cylinder, cap). Live's
+  capture picks the order-independent corner, so per DECISIONS 12-08 a corner rule changes: the corner must not depend
+  on the input's edge order or on the order of an edge's two faces.
+
 ## bool 12-08 15:4x: Up to next past a part's side (sweep seed 18; live REQUESTS "bool 12-08 13:00", live/bool/seed18-1208); owner core
 - [ ] P2 **UPTO-NEXT-NO-DIVISION-PARTIAL (core)**: Front plane, corner rectangle (-23.91,-26.38)-(23.91,26.38), Extrude
   (0.1 + 0.2) * 1.85 in; Chamfer 1/8 in of the edges at (23.91,-7.05,26.38), (-23.91,-14.097,0), (23.91,0,0)

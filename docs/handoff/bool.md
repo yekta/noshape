@@ -40,9 +40,9 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
 - 1703 note: the sweep's feature_add runs std extrudeEditLogic, which FLIPS a Remove with no oppositeDirection (same
   as the P0); live2's REST captures don't. Unflipped, ours = live.
 - DONE, no action: 2304 (face order); 2274/2991 (OCCT path keeps the chunk; ours right); 1473 (live = ours).
-- SEED 18: OURS TODO: fillet 1/8 in of the arc + x 20.735 edge on the flipped state: live 2529.4044 (= OCCT 2529.42),
-  ours 2524.196 (same picked edges).
-- ORDER: waiters + gates above; then J (feature_add runs the dialog's steps in order), seed 18 fillet.
+- SEED 18 DONE (03:0x): not a Boolean bug; ours = OCCT geometry, only face order; OCCT's fillet corner flips with
+  edge order on ours (2524.196 vs 2529.417, live 2529.404): TICKETS FILLET-CORNER-EDGE-ORDER (blend).
+- ORDER: waiters + gates above; then J (feature_add runs the dialog's steps in order; after the P0 stack lands, it touches feature.rs), shell sweep.
 - SWEEP order after these: shell (44 seeds), large fillet/chamfer (942, 1073, 853, 575). compare
   ~/tmp/bool/sw1208/compare.txt; traces ~/tmp/bool/sseed/<seed>-{1,0}.{jsonl,txt} (sseed-mac.sh <seeds> on the Mac).
 - Mac: bool-mt (the one Mac tree) switches branches: bool-1703-mt (711ff50a29), bool-split2 (a898135f6e); probes as diffs in /root/bool-scratch (mt-probe-tfront.diff).
