@@ -47,8 +47,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
   a_shown_sketchs_line_and_point_reach_outside_sketch_mode_as_live (-7/-8/+6/+7 per axis). Run t-sp.sh on ymini2 (log
   /root/psui-scratch/t-sp.log, T-DONE): if green also run noshape-scene / noshape-app-core / noshape-render lib tests,
   then commit "psui: a shown sketch's point lights in a vertex's square, as live" + land.sh. Row 38 already "=" in diff.
+  RUN 22:5x: 353/355; FAILS: (a) the new reach test: +7 px along screen y off the corner still lights the point (entity
+  0; -8 x/y and +7 x fixed): look for a second path (GPU pick exact_of None -> the ±7 fallback in renderer.rs, or the
+  hover hold); (b) sketch_hover a_shown_circles_centre_and_region_go_dark_with_the_move_away (line ~945) wants the centre
+  lit 7 px off: read its live source; if live's 7 was toward -x/-y it fits the square, else ask live2.
 - Feel rows: only "Tangent arc: where it can start" (line ~2021) left at ≈: live data too coarse; REQUESTS "psui 12-09
   22:15" asks live2 for 1 px walks (told live2). Match on its answer.
+- NEXT after row 38: live2 hover-in-dialog matrix (take 4d4626f264, live/psui/hover-dialog-1209/index.md): (1) field
+  focus changes no hover; opening a dialog closes Measure, [ in a dialog doesn't reopen it; (2) face hover = boundary
+  lines #ffc685, fill unchanged; unselected edge band #ffc685 4-5 px; Fillet: a hovered vertex lights an edge; Extrude:
+  an edge / vertex lights its face; items already in the field change nothing on hover; (3) preselection kept: Fillet
+  faces + edges (drops vertices, edge points), Extrude faces only; (4) Extrude: the selected face's centre hovers the
+  arrow manipulator (#4878b0), no entity lit. Check each against ours, test, fix.
 - B568 Section view: es233-loft3 side is a cone in live, ours not axial -> core loft item (told lead).
 - After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404, dc574 + dc577 (live2's takes);
   remembered seeds for B558 and hole452 takes; tick FIELD-ESCAPE-REVERTS-INVALID, CONSTRAINED-SURFACE-PRESELECT;
