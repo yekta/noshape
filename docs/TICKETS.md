@@ -172,6 +172,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   unknown name names `params.instanceFunction[i]` and lists the features. Same e2e.
 - [x] P0 **API-VARIABLE-DEG-KIND (core)**: "variable_create with deg makes LENGTH" is API-VARIABLE-KIND-OF-VALUE
   below (a6174d40).
+- [x] P0 **LIVE-491-FEATURE-TYPE-AND-SCOPE (core)** 12-09 00:05, on live/core/feature-pattern-1208 and merge-scope-1208:
+  already as live. Merge with all defaults off on Add (scope_picks_parts only fills false when a scope is given). Feature
+  type Mirror/Linear/Circular: no operation tabs, unticked Reapply features, Part defaults, "Select features to mirror." /
+  "...to pattern." then "Select a mirror plane." / "...pattern direction." / "...pattern axis.", in the app and the API.
+  Pinned: e2e a_feature_type_mirror_or_pattern_names_what_is_missing_in_lives_words, part-studio-ui
+  a_feature_type_mirror_or_pattern_says_what_is_missing. The fp491/mg491 takes need a starts.json start (theirs is a
+  REST js step) before ours can replay them.
 
 ## lead 12-08 20:59: user bugs, agent-API use of 0.4.91 (core's (1) (3) (4) (5) (9)); owner core
 - [x] P0 **API-REMOVE-DIRECTION-HINT (core)**: a Blind Remove "from the face it cuts" failed until made Symmetric. Not

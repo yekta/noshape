@@ -770,3 +770,49 @@ fn a_lofts_cone_offers_section_view_and_a_chamfers_does_not(cx: &mut TestAppCont
         assert_eq!(cones, [offered], "{name}: its one cone face offers Section view…");
     }
 }
+
+/// Live fp491 (live/core/feature-pattern-1208): Mirror and the Linear and Circular patterns switched to the Feature
+/// type lose the New/Add/Remove/Intersect tabs and gain an unticked Reapply features; the empty Features field and the
+/// title are red and the field's hover says "Select features to mirror." / "…to pattern."; ✓ closes with the feature
+/// red, its row saying the same. With Extrude 2 picked the plane / direction / axis is what's missing.
+#[gpui::test]
+fn a_feature_type_mirror_or_pattern_says_what_is_missing(cx: &mut TestAppContext) {
+    use noshape_model::ParamValue;
+    for (ty, name, verb, next, message) in [
+        ("mirror", "Mirror 1", "mirror", "Mirror plane", "Select a mirror plane."),
+        ("linearPattern", "Linear pattern 1", "pattern", "Direction", "Select a pattern direction."),
+        ("circularPattern", "Circular pattern 1", "pattern", "Axis of pattern", "Select a pattern axis."),
+    ] {
+        for picked in [false, true] {
+            let (window, view) = start(cx, &format!("fb-feature-type-{ty}-{picked}"), starts()["boss-block"].clone());
+            let boss = feature_id(cx, &view, "Extrude 2");
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(ty, w, cx))).unwrap();
+            let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+            dialog.update(cx, |d, cx| d.set_value("patternType", ParamValue::Enum("FEATURE".into()), cx));
+            if picked {
+                dialog.update(cx, |d, cx| d.set_value("instanceFunction", ParamValue::Query(vec![noshape_model::Reference::Feature(boss)]), cx));
+            }
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+            draw(cx, window);
+            let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+            let d = &state["dialog"];
+            let fields = d["fields"].as_array().cloned().unwrap_or_default();
+            let field = |label: &str| fields.iter().find(|f| f["label"] == label).cloned();
+            let tabs = d["tabs"].as_array().map_or(0, Vec::len);
+            assert_eq!(tabs, 0, "{ty}: no New/Add/Remove/Intersect tabs: {d}");
+            assert_eq!(field("Reapply features").map(|f| f["checked"].clone()), Some(serde_json::json!(false)), "{ty}: Reapply features unticked: {d}");
+            let features = format!("Features to {verb}");
+            let red = if picked { next } else { features.as_str() };
+            assert_eq!((d["titleState"].as_str(), field(red).and_then(|f| f["state"].as_str().map(str::to_string))), (Some("error"), Some("error".to_string())), "{ty}: the title and {red} red: {d}");
+            if !picked {
+                assert_eq!(hover_tooltip(cx, window, "q-instanceFunction"), Some(format!("Select features to {verb}.")), "{ty}: the empty field's hover");
+            }
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+            draw(cx, window);
+            assert!(cx.update(|cx| view.read(cx).edit.is_none()), "{ty}: ✓ closes the dialog");
+            let why = if picked { message.to_string() } else { format!("Select features to {verb}.") };
+            assert_eq!(row_tooltip(cx, window, name), Some(format!("{name} did not regenerate properly: {why}")), "{ty}, picked {picked}: the row");
+        }
+    }
+}
