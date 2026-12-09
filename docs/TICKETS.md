@@ -42,6 +42,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   shape_inside_out 42, the rest under 15 each. So ~500 ms is outside the kernel: the FeatureScript custom feature's own
   evaluation, about live's whole time. Bool's Boolean share has no hotspot (3036 section parts at ~0.09 ms, 92 faces at
   ~2 ms); bool's thread fix takes ~26 ms off it. Surface Pattern 4 (196 dimples) is already faster than live (1477 vs 3326).
+  bool 12-09 (Mac, TMP stage marks; lead: dropped, not a gap): ours grows linearly, ~10 ms CPU per tool, no quadratic
+  loop. SP3 at 12 threads 373 ms: boolean_in restarts twice for vertex merges (134 ms), unify.usd 80 (usd.check
+  volume tries 61), pieces 38, classification 39. Restarts reach 20 of 2535 corpus cases; >10 ms only sp-cut
+  990256f0 (401 of 534 ms), 1ba3f24a (35-47), f516559d (16). Generic build+check: 16% of corpus Boolean time, at most
+  21 ms a Boolean. Take the restarts up again only if sp-cut 990256f0's document is >=2x and >=100 ms behind live.
 
 ## bool 12-09 06:0x: a round merged into the body by a general Boolean (core's regen gaps #3); for core
 - [ ] P2 **ROUND-DIRECT-MERGE (core)**: fillets whose round has torus/B-spline faces go through a general Boolean
