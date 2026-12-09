@@ -11401,14 +11401,25 @@ fn equal_mover(sk: &Sketch, first: EntityId, second: EntityId) -> EntityId {
 /// circle, arc or ellipse made coincident or concentric, the point, or, when the point can't move (a model vertex, a fixed point),
 /// the curve's centre, so it shifts the shortest way with its radii kept.
 fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId> {
-    // Symmetric about a line: the second is mirrored, taking the first's size (live cc153-symmetric-circles); the
-    // axis picked first, the last pick (live cn163-sym-line-first).
-    if let (ConstraintTool::Symmetric, &[x, second, z]) = (c, ids) {
-        let axis_first = sk.kind(x) == Some(EntityKind::Line) && sk.kind(z) != Some(EntityKind::Line);
-        // Two lone points: the first is mirrored (live cc206-symmetric-points).
-        let lone = |p: EntityId| is_point(sk, p) && !sk.entities().any(|e| e.id != p && e.point_refs().contains(&p));
-        let points = !axis_first && lone(x) && lone(second);
-        return vec![if axis_first { z } else if points { x } else { second }];
+    // Symmetric about a line: whichever pick lies right of the axis (its start to its end) is mirrored, taking the
+    // other's size, in any pick order (live cc153-symmetric-circles, cc206-symmetric-points, cn163-sym-points,
+    // cn163-sym-line-first, us201-symmetric, cg573-place-points).
+    if let (ConstraintTool::Symmetric, &[x, y, z]) = (c, ids) {
+        let (axis, pair) = if sk.kind(x) == Some(EntityKind::Line) && sk.kind(z) != Some(EntityKind::Line) { (x, [y, z]) } else { (z, [x, y]) };
+        let at = |e: EntityId| match sk.entity(e).and_then(|v| v.center()) {
+            Some(centre) => sk.point(centre),
+            None if is_point(sk, e) => sk.point(e),
+            None => {
+                let pts: Vec<DVec2> = sk.entity(e).map(|v| v.point_refs()).unwrap_or_default().iter().filter_map(|p| sk.point(*p)).collect();
+                (!pts.is_empty()).then(|| pts.iter().sum::<DVec2>() / pts.len() as f64)
+            }
+        };
+        let ends: Vec<DVec2> = sk.entity(axis).map(|v| v.point_refs()).unwrap_or_default().iter().filter_map(|p| sk.point(*p)).collect();
+        let left = |e: EntityId| match (&ends[..], at(e)) {
+            (&[s, t, ..], Some(p)) => (t - s).perp_dot(p - s),
+            _ => 0.0,
+        };
+        return vec![if left(pair[1]) < left(pair[0]) { pair[1] } else { pair[0] }];
     }
     let [first, second] = ids else { return Vec::new() };
     if matches!(c, ConstraintTool::Horizontal | ConstraintTool::Vertical) && ids.iter().all(|e| sk.kind(*e) == Some(EntityKind::Line)) {
@@ -17500,6 +17511,18 @@ mod tests {
         let (p, q) = (sk.add_point(mm(10.1885, 10.0508)), sk.add_point(mm(-4.9566, 20.2393)));
         run(&mut sk, ConstraintTool::Symmetric, &[p, q, axis]);
         assert!(near(sk.point(p).unwrap(), 4.9566, 20.2393) && near(sk.point(q).unwrap(), -4.9566, 20.2393), "the first moves: {}", sk.point(p).unwrap() / 1e-3);
+        // Live cg573-place-points: the same picks with the first left of a slanted axis, the second moves.
+        let mut sk = Sketch::new();
+        let axis = sk.add_line(mm(61.6818, -9.2247), mm(66.6384, 31.2539));
+        let (p, q) = (sk.add_point(mm(53.1455, 20.2393)), sk.add_point(mm(72.6964, 23.2684)));
+        run(&mut sk, ConstraintTool::Symmetric, &[p, q, axis]);
+        assert!(near(sk.point(p).unwrap(), 53.1455, 20.2393) && near(sk.point(q).unwrap(), 77.075, 17.3092), "the second moves: {}", sk.point(q).unwrap() / 1e-3);
+        // Live us201-symmetric: below an axis drawn left to right is its right.
+        let mut sk = Sketch::new();
+        let axis = sk.add_line(mm(-9.952, -4.7919), mm(30.0575, -4.7919));
+        let (p, q) = (sk.add_point(mm(5.1178, -14.8069)), sk.add_point(mm(15.278, 0.0)));
+        run(&mut sk, ConstraintTool::Symmetric, &[p, q, axis]);
+        assert!(near(sk.point(p).unwrap(), 15.278, -9.5838) && near(sk.point(q).unwrap(), 15.278, 0.0), "the first moves: {}", sk.point(p).unwrap() / 1e-3);
         // Live cc192-concentric-point-circle: the point picked first goes to the circle's centre.
         let mut sk = Sketch::new();
         let pt = sk.add_point(mm(30.0148, 30.1525));
