@@ -1,0 +1,18 @@
+{
+ "source": "live Onshape 12-09 UTC, depth batch 538 (Extrude dialog: Thin, Second end, Draft, Symmetric, Depth 0 and expressions, end-type switches, Through all, Merge scope, Up to face/vertex; 10 takes retaken with Solid forced and thin-repick added after the sticky Thin default), start block (circle region on the top face), lanes 2 and 4; live2 batch 538 (block)",
+ "takes": {
+  "ex538-thin": "The Extrude opens on Solid/Add with the region picked. Switching to Thin clears the region field (red, empty) and the title turns red; Depth 8 and ✓ commit Extrude 2 in error, so the block stays at 12000 mm³. Onshape then keeps Thin as the default body type for the next Extrude on the account (later Extrudes opened on Thin).",
+  "ex538-thin-repick": "After Thin clears the region, clicking the circle region again is accepted (one chip) but the title stays red; Depth 8 and ✓ commit Extrude 2 in error.",
+  "ex538-enter-commits": "Depth typed 12, then Enter with no Tab: the dialog stays open on Extrude 2 (OK title) and no Extrude 2 appears in the feature list, so Enter in the Depth field does not commit the dialog.",
+  "ex538-second-end": "Blind 8, then ticking Second end position adds a second Blind/Depth group; the second Depth set to 4, ✓: Extrude 2 is OK and the part grows by exactly 8 mm of the region (the second end runs into the block itself, which is already solid).",
+  "ex538-draft": "Blind 10, then ticking Draft with its default angle: ✓ commits OK; the added boss is about 3% larger than a straight one (12039.6 vs 11654 mm³), so the default draft tapers outward, and the part has 13 faces.",
+  "ex538-remove-symmetric": "Remove, Symmetric ticked, Depth 6: ✓ cuts 3 mm into the block (12000 to 8503.6 mm³, region area × 3) and the feature is OK.",
+  "ex538-depth-zero": "Depth 0 then Tab: the title turns red. ✓ still commits Extrude 2 in error and the part is unchanged.",
+  "ex538-depth-expression": "Depth '5 + 3' then Tab is accepted; '1 in' then Tab, then ✓: the boss is 25.4 mm tall (volume = region area × 25.4), so inches convert.",
+  "ex538-endtype-keeps-depth": "Depth 12, then Blind → Up to next: the title turns red (nothing above to reach) and an Offset distance field shows. Back to Blind is OK again, then Through all and back to Blind. ✓: the boss is exactly 12 mm, so Depth survives end-type switches.",
+  "ex538-remove-through-all": "Remove, Through all, then Opposite direction, then ✓: the part is unchanged (12000 mm³) and Extrude 2 ends with an info status, because the flipped cut goes up into empty space.",
+  "ex538-add-merge-off": "On Add, unticking Merge with all leaves Merge scope holding Part 1, and the title stays OK. ✓ merges into Part 1 (one part, with the default 25 mm depth).",
+  "ex538-up-to-face-own-top": "Up to face, then the block's own top face (the sketch plane): the field takes it but the title stays red; ✓ commits Extrude 2 in error.",
+  "ex538-up-to-vertex-bottom": "Remove, Up to vertex: the field is red until the bottom corner (0,0,0) is clicked, then the title is OK. ✓: Part 1 is cut down to 345.3 mm³ with 4 faces."
+ }
+}
