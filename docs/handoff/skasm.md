@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 13:10 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 12:53 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -20,7 +20,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     untracked sk537/sk542/sk547 take copies by exact name (after dep2/dep6 finish).
   - LEAD ORDER 12-09 12:50: 1. P1 UE470-SKETCH-CLICK-PICKS-RIGHT-PLANE rescore vs live retakes (d8815952/9681249266),
     fix; 2. sp466-handle-shorten s34 + cp465-paste-constraints s60; 3. DEPTH-2234 leftovers; then DRW441 drawing rows.
-  - 13:10 state: ONE replay unit covers all of it: systemd skasm-ue470 (/root/tmp/skasm/ue470run.sh: waits for
+  - 12:53 state: ONE replay unit covers all of it: systemd skasm-ue470 (/root/tmp/skasm/ue470run.sh: waits for
     skasm-deprun6, then rb.sh vibex9 slot from skasm-drag; list in /root/tmp/skasm/ue470.sh: the 9 ue470 part-a takes,
     sp466-handle-shorten, cp465-paste-constraints, cd458-fillet-arc-end-drag, cd458-rect-corner-origin,
     sk537-tangent-arc-end-drag, dr441 dim-two-views/export-dxf/export-empty-drawing/insert-above-below/insert-diagonal/
@@ -31,7 +31,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     "Change to version…" drawing tab row exists now; dim-two-views s6: smart_click already ignores another view's
     pick, but if smart_pick finds nothing the click places (check the replay); view-delete-parent s3: live's rclick on
     the view landed on an edge (EDGE), ours VIEW: target resolution.
-  - vibex9's slot was held by a mistaken qa hold until ~13:05 (lead released it); vibex8 down.
+  - vibex9's slot was held by a mistaken qa hold until ~12:50 (lead released it); vibex8 down.
 - 12-09 12:10 RESUME HERE (older).
   - QUEUED c30d917d from skasm-drag: 4b2c057e75 (Perpendicular turns the later drawn) + 9b3ce257ab: drag holds the
     other points of a small undimensioned line/arc/circle group, releasing latest id first, Equal-only last
