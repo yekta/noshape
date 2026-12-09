@@ -10736,6 +10736,9 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       pieces.push_back(f);
     for (const TopoDS_Face& p : pieces)
     {
+      // (Checked before the slab: its simple offset widens the piece's edges' tolerances, and the invalid piece of
+      // sweep seed 599's cylinder then passed as valid, left unfixed and its wall out.)
+      const bool invalid = closed && !BRepCheck_Analyzer(p).IsValid();
       TopoDS_Shape s;
       try
       {
@@ -10746,7 +10749,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       }
       // A piece of a split closed face can come out invalid (82ac: a sunk boss's half, its split edge's curve out
       // of range: OCCT's simple offset throws), and then had no slab, the wall left out (live keeps it): fixed, again.
-      if (s.IsNull() && closed && !BRepCheck_Analyzer(p).IsValid() && !std::getenv("NOSHAPE_SHELL_NO_PIECE_FIX"))
+      if (s.IsNull() && invalid && !std::getenv("NOSHAPE_SHELL_NO_PIECE_FIX"))
       {
         if (std::getenv("NOSHAPE_SHELL_DEBUG"))
           std::fprintf(stderr, "slabs: an invalid piece of a closed face fixed\n");
