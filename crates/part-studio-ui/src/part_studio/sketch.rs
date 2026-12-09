@@ -6637,11 +6637,9 @@ impl PartStudioView {
             && !icons.is_empty()
         {
             let (dx, dy) = crate::sketch_mode::glyph_offset(icons.len());
-            // Live (sketch/51, 52; part-studio/1032; SKETCH-GLYPH-LAYOUT-LOST,
-            // 7fa4f33d + 74dc1f8c): the constraint icon in `#333` on a 20 px
-            // box of 40 % white (unseen on the white plane), centred 30 px
-            // right of and 31 px below the point (at 18 px our icons give
-            // live's 14 px horizontal bar and 16 px perpendicular base).
+            // Live (sketch/51, 52; part-studio/1032; feel/drift-1120 sk crops): the constraint icon in `#333` on a 20 px
+            // box of 40 % white (unseen on the white plane), centred 30 px right of and below the pointer (at 18 px
+            // our icons give live's 14 px horizontal bar and 16 px perpendicular base).
             out.push(
                 h_flex()
                     .debug_selector(|| "snap-glyphs".into())

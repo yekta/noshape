@@ -394,8 +394,9 @@ fn mid_draw_the_snapped_point_or_the_line_of_a_snapped_midpoint_lights(cx: &mut 
     assert!(kind == Some(noshape_sketch::inference::InferenceKind::Endpoint) && corner, "on a corner: the corner lit ({kind:?}, {lit:?})");
 }
 
-/// Live2 sketch-snaps (interaction-feel "Inference glyph"): with the Line tool's first click down, a single snap's
-/// 20 px glyph box is centred ≈ 30 px right of and 30 below the pointer (live2's ±2 px).
+/// Live feel/drift-1120 sk (38 crops, interaction-feel "Inference glyph"): with the Line tool's first click down, a
+/// single snap's glyph is centred 30 px right of and 30 below the pointer, whatever it snaps to (the horizontal bar on
+/// pixels +23..+36, the coincident mark's on +24..+35).
 #[gpui::test]
 fn a_snap_glyph_sits_30_px_right_of_and_below_the_pointer(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "snap-glyph-place", Tool::Line);
@@ -419,7 +420,7 @@ fn a_snap_glyph_sits_30_px_right_of_and_below_the_pointer(cx: &mut TestAppContex
     let at = pointer.window_point(cx, target);
     let glyph = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("snap-glyphs").expect("the glyphs drawn");
     let off = (f32::from(glyph.center().x - at.x), f32::from(glyph.center().y - at.y));
-    assert!((off.0 - 30.0).abs() <= 2.0 && (off.1 - 30.0).abs() <= 2.0, "the glyph box centred {off:?} from the pointer, live ≈ (30, 30)");
+    assert!((off.0 - 30.0).abs() <= 1.0 && (off.1 - 30.0).abs() <= 1.0, "the glyph box centred {off:?} from the pointer, live (30, 30)");
 }
 
 /// The user's rack Sketch 1 (11-27): a used rounded rectangle, its corners B-splines of degree 2 with 29 poles about

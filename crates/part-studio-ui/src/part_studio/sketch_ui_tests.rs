@@ -4420,7 +4420,21 @@ fn another_section_planes_arrow_drags_it(cx: &mut TestAppContext) {
         let (from, to) = (vp.project(tip + a.dir * 45.0 * wpp).unwrap(), vp.project(tip + a.dir * 75.0 * wpp).unwrap());
         ((from.x, from.y), (to.x, to.y))
     });
-    drag(cx, window, &view, from, to, 4);
+    let p = |t: f64| DVec2::new(from.0 + (to.0 - from.0) * t, from.1 + (to.1 - from.1) * t);
+    let mut evs = vec![ViewportEvent::PointerMove { position: p(0.0), modifiers: Modifiers::default() }, ViewportEvent::ToolDown { position: p(0.0), modifiers: Modifiers::default(), click_count: 1 }];
+    evs.extend((1..=4).map(|k| ViewportEvent::ToolDrag { position: p(k as f64 / 4.0) }));
+    for ev in evs.into_iter().chain([ViewportEvent::ToolUp { position: p(1.0), modifiers: Modifiers::default() }]) {
+        if matches!(ev, ViewportEvent::ToolUp { .. }) {
+            // Live section-1118 sv-drag: mid-drag the shaft's core is #2c61a3, the dragged arrow's one solid blue.
+            assert!(view.read_with(cx, |v, _| v.manip_drag.is_some() && !v.ui.section_base_drag && v.ui.section_dialog.as_ref().is_some_and(|d| d.active == 0)), "mid-drag the arrow is the active plane's, drawn as dragged");
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ev, w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+    }
     view.update(cx, |v, _| {
         assert_eq!(v.ui.section_dialog.as_ref().map(|d| d.active), Some(0), "Top is now the active plane");
         assert!(v.ui.section[0].offset > 0.0, "Top moved up: {}", v.ui.section[0].offset);
