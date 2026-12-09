@@ -1,6 +1,6 @@
 {
  "scenario": "mg491-merge-scope-pick",
- "recorded": "2026-12-08T22:54:36.267Z",
+ "recorded": "2026-12-09T00:21:45.649Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -14,9 +14,9 @@
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "51a34823aa7fee86f6b3c674",
-  "start": "empty",
-  "startElement": "2490137255f656eeab93562a",
+  "element": "b73d88606cf61e5a9c6d46f4",
+  "start": "two-blocks-disc",
+  "startElement": "289fe4b2b7208bff80818cf2",
   "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
@@ -32,11 +32,60 @@
    "items": []
   },
   "features": {
-   "rows": [],
-   "rollbackAfter": "Default geometry"
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 3",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Sketch 3"
   },
-  "parts": [],
-  "partsHeading": "Parts (0)",
+  "parts": [
+   "Part 1",
+   "Part 2"
+  ],
+  "partsHeading": "Parts (2)",
   "undo": {
    "undo": false,
    "redo": false
@@ -57,18 +106,18 @@
     0.866025
    ],
    "target_mm": [
-    0,
-    0,
-    0
+    18.281,
+    7.307,
+    -4.871
    ],
    "eye_mm": [
-    67.5,
-    -116.913,
-    77.942
+    97.361,
+    -129.663,
+    86.442
    ],
-   "width_mm": 460.686,
-   "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "width_mm": 482.991,
+   "height_mm": 255.786,
+   "mmPerPixel": 0.288698,
    "orthographic": true
   },
   "measure": null
@@ -77,246 +126,11 @@
   {
    "step": 1,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b491/js/build-b.js"
-   },
-   "ok": true,
-   "ti": 24851,
-   "js": [
-    "E1 OK",
-    "E2 OK",
-    "Disc OK",
-    "states Sketch 1:OK Extrude 1:OK Sketch 2:OK Extrude 2:OK Disc:OK parts 2"
-   ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Disc",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Disc"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2"
-    ],
-    "partsHeading": "Parts (2)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      79.08,
-      -136.97,
-      91.314
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 35194,
-   "te": 35194
-  },
-  {
-   "step": 2,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 2500
-   },
-   "ok": true,
-   "ti": 35194,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Disc",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Disc"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2"
-    ],
-    "partsHeading": "Parts (2)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      79.08,
-      -136.97,
-      91.314
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 39542,
-   "te": 39542
-  },
-  {
-   "step": 3,
-   "do": {
     "do": "key",
     "key": "f"
    },
    "ok": true,
-   "ti": 39542,
+   "ti": 27661,
    "pointer": {
     "at": [
      1000,
@@ -325,7 +139,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 39549,
+   "tdown": 27667,
    "state": {
     "focus": {
      "kind": "none"
@@ -377,7 +191,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -386,7 +200,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Disc"
+     "rollbackAfter": "Sketch 3"
     },
     "parts": [
      "Part 1",
@@ -429,18 +243,18 @@
     },
     "measure": null
    },
-   "t": 41467,
-   "te": 41467
+   "t": 29544,
+   "te": 29545
   },
   {
-   "step": 4,
+   "step": 2,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 41467,
+   "ti": 29545,
    "state": {
     "focus": {
      "kind": "none"
@@ -492,7 +306,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -501,7 +315,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Disc"
+     "rollbackAfter": "Sketch 3"
     },
     "parts": [
      "Part 1",
@@ -544,17 +358,17 @@
     },
     "measure": null
    },
-   "t": 44899,
-   "te": 44899
+   "t": 32879,
+   "te": 32879
   },
   {
-   "step": 5,
+   "step": 3,
    "do": {
     "do": "shot",
     "name": "built"
    },
    "ok": true,
-   "ti": 44899,
+   "ti": 32879,
    "shot": "/root/live-scratch/uipshots/mg491-merge-scope-pick-built.png",
    "state": {
     "focus": {
@@ -607,7 +421,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -616,7 +430,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Disc"
+     "rollbackAfter": "Sketch 3"
     },
     "parts": [
      "Part 1",
@@ -659,22 +473,22 @@
     },
     "measure": null
    },
-   "t": 47005,
-   "te": 47005
+   "t": 34936,
+   "te": 34937
   },
   {
-   "step": 6,
+   "step": 4,
    "do": {
     "do": "click",
     "on": {
-     "feature": "Disc"
+     "feature": "Sketch 3"
     }
    },
    "ok": true,
-   "ti": 47005,
-   "tmove": 47367,
+   "ti": 34937,
+   "tmove": 35291,
    "moves": 2,
-   "tdown": 50199,
+   "tdown": 37792,
    "at": [
     70,
     391
@@ -696,8 +510,8 @@
      "items": [
       {
        "kind": "FEATURE",
-       "owner": null,
-       "id": "FoPA7CyYbW8jJgd_2"
+       "owner": "Sketch 3",
+       "id": "FqPZexb1oFAwxrE_2"
       }
      ]
     },
@@ -740,7 +554,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": true,
        "editing": false,
@@ -749,7 +563,7 @@
        "cls": "selected"
       }
      ],
-     "rollbackAfter": "Disc"
+     "rollbackAfter": "Sketch 3"
     },
     "parts": [
      "Part 1",
@@ -792,18 +606,18 @@
     },
     "measure": null
    },
-   "t": 52418,
-   "te": 52418
+   "t": 39777,
+   "te": 39777
   },
   {
-   "step": 7,
+   "step": 5,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 52418,
+   "ti": 39777,
    "state": {
     "focus": {
      "kind": "none"
@@ -817,8 +631,8 @@
      "items": [
       {
        "kind": "FEATURE",
-       "owner": null,
-       "id": "FoPA7CyYbW8jJgd_2"
+       "owner": "Sketch 3",
+       "id": "FqPZexb1oFAwxrE_2"
       }
      ]
     },
@@ -861,7 +675,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": true,
        "editing": false,
@@ -870,7 +684,7 @@
        "cls": "selected"
       }
      ],
-     "rollbackAfter": "Disc"
+     "rollbackAfter": "Sketch 3"
     },
     "parts": [
      "Part 1",
@@ -913,11 +727,11 @@
     },
     "measure": null
    },
-   "t": 55303,
-   "te": 55303
+   "t": 42512,
+   "te": 42512
   },
   {
-   "step": 8,
+   "step": 6,
    "do": {
     "do": "click",
     "on": {
@@ -925,10 +739,10 @@
     }
    },
    "ok": true,
-   "ti": 55303,
-   "tmove": 55381,
+   "ti": 42512,
+   "tmove": 42574,
    "moves": 2,
-   "tdown": 58363,
+   "tdown": 44373,
    "at": [
     219,
     58
@@ -983,7 +797,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": true,
        "state": "ok"
@@ -1081,7 +895,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": true,
         "state": "ok"
@@ -1147,7 +961,7 @@
      "items": [
       {
        "kind": "FACE",
-       "owner": "Disc",
+       "owner": "Sketch 3",
        "id": "JMC"
       }
      ]
@@ -1191,7 +1005,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1253,17 +1067,17 @@
     },
     "measure": null
    },
-   "t": 61288,
-   "te": 61288
+   "t": 47844,
+   "te": 47844
   },
   {
-   "step": 9,
+   "step": 7,
    "do": {
     "do": "wait",
     "until": "dialog"
    },
    "ok": true,
-   "ti": 61288,
+   "ti": 47844,
    "state": {
     "focus": {
      "kind": "field",
@@ -1310,7 +1124,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": true,
        "state": "ok"
@@ -1408,7 +1222,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": true,
         "state": "ok"
@@ -1474,7 +1288,7 @@
      "items": [
       {
        "kind": "FACE",
-       "owner": "Disc",
+       "owner": "Sketch 3",
        "id": "JMC"
       }
      ]
@@ -1518,7 +1332,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1580,18 +1394,18 @@
     },
     "measure": null
    },
-   "t": 65681,
-   "te": 65681
+   "t": 52270,
+   "te": 52270
   },
   {
-   "step": 10,
+   "step": 8,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 65681,
+   "ti": 52270,
    "state": {
     "focus": {
      "kind": "field",
@@ -1638,7 +1452,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": true,
        "state": "ok"
@@ -1736,7 +1550,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": true,
         "state": "ok"
@@ -1802,7 +1616,7 @@
      "items": [
       {
        "kind": "FACE",
-       "owner": "Disc",
+       "owner": "Sketch 3",
        "id": "JMC"
       }
      ]
@@ -1846,7 +1660,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1908,20 +1722,20 @@
     },
     "measure": null
    },
-   "t": 69018,
-   "te": 69018
+   "t": 55647,
+   "te": 55647
   },
   {
-   "step": 11,
+   "step": 9,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
    },
    "ok": true,
-   "ti": 69018,
+   "ti": 55647,
    "js": {
     "open": true,
-    "text": "Extrude 3 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Disc \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position",
+    "text": "Extrude 3 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Sketch 3 \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position",
     "fields": [
      {
       "label": "Blind",
@@ -1969,7 +1783,7 @@
     "active": [
      "Solid",
      "New",
-     "Faces and sketch regions to extrude Faces of Disc \u00d7"
+     "Faces and sketch regions to extrude Faces of Sketch 3 \u00d7"
     ]
    },
    "state": {
@@ -2018,7 +1832,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": true,
        "state": "ok"
@@ -2116,7 +1930,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": true,
         "state": "ok"
@@ -2182,7 +1996,7 @@
      "items": [
       {
        "kind": "FACE",
-       "owner": "Disc",
+       "owner": "Sketch 3",
        "id": "JMC"
       }
      ]
@@ -2226,7 +2040,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2288,22 +2102,21 @@
     },
     "measure": null
    },
-   "t": 70914,
-   "te": 70914
+   "t": 57515,
+   "te": 57515
   },
   {
-   "step": 12,
+   "step": 10,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b37/js/tip.js"
    },
    "ok": true,
-   "ti": 70914,
+   "ti": 57515,
    "js": {
     "tips": [
      "Assembly 1",
      "start empty",
-     "start empty Copy 11",
      "start empty Copy 10",
      "start empty Copy 9",
      "start empty Copy 8",
@@ -2402,7 +2215,10 @@
      "start measure-matrix Copy 1",
      "start measure-matrix",
      "start hole-gap-plates",
-     "start two-blocks"
+     "start two-blocks",
+     "start two-blocks-disc",
+     "start two-blocks-disc Copy 1",
+     "start block-boss"
     ],
     "msgs": [],
     "head": [
@@ -2444,7 +2260,7 @@
       "os-list-item ns-user-feature ns-list-item-hidden"
      ],
      [
-      "Disc",
+      "Sketch 3",
       "",
       "os-list-item related-highlight ns-user-feature"
      ]
@@ -2497,7 +2313,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": true,
        "state": "ok"
@@ -2595,7 +2411,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": true,
         "state": "ok"
@@ -2661,7 +2477,7 @@
      "items": [
       {
        "kind": "FACE",
-       "owner": "Disc",
+       "owner": "Sketch 3",
        "id": "JMC"
       }
      ]
@@ -2705,7 +2521,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2767,17 +2583,17 @@
     },
     "measure": null
    },
-   "t": 72841,
-   "te": 72841
+   "t": 59392,
+   "te": 59392
   },
   {
-   "step": 13,
+   "step": 11,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b61/js/errdump.js"
    },
    "ok": true,
-   "ti": 72841,
+   "ti": 59392,
    "js": [
     [
      "svg",
@@ -2850,7 +2666,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": true,
        "state": "ok"
@@ -2948,7 +2764,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": true,
         "state": "ok"
@@ -3014,7 +2830,7 @@
      "items": [
       {
        "kind": "FACE",
-       "owner": "Disc",
+       "owner": "Sketch 3",
        "id": "JMC"
       }
      ]
@@ -3058,7 +2874,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3120,17 +2936,17 @@
     },
     "measure": null
    },
-   "t": 74709,
-   "te": 74709
+   "t": 61240,
+   "te": 61240
   },
   {
-   "step": 14,
+   "step": 12,
    "do": {
     "do": "shot",
     "name": "new"
    },
    "ok": true,
-   "ti": 74709,
+   "ti": 61240,
    "shot": "/root/live-scratch/uipshots/mg491-merge-scope-pick-new.png",
    "state": {
     "focus": {
@@ -3178,7 +2994,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": true,
        "state": "ok"
@@ -3276,7 +3092,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": true,
         "state": "ok"
@@ -3342,7 +3158,7 @@
      "items": [
       {
        "kind": "FACE",
-       "owner": "Disc",
+       "owner": "Sketch 3",
        "id": "JMC"
       }
      ]
@@ -3386,7 +3202,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3448,11 +3264,11 @@
     },
     "measure": null
    },
-   "t": 76770,
-   "te": 76770
+   "t": 63275,
+   "te": 63275
   },
   {
-   "step": 15,
+   "step": 13,
    "do": {
     "do": "click",
     "on": {
@@ -3460,10 +3276,10 @@
     }
    },
    "ok": true,
-   "ti": 76770,
-   "tmove": 76809,
+   "ti": 63275,
+   "tmove": 63320,
    "moves": 2,
-   "tdown": 77339,
+   "tdown": 63921,
    "at": [
     313,
     149
@@ -3518,7 +3334,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -3629,7 +3445,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -3746,7 +3562,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3807,18 +3623,18 @@
     },
     "measure": null
    },
-   "t": 80024,
-   "te": 80024
+   "t": 66582,
+   "te": 66582
   },
   {
-   "step": 16,
+   "step": 14,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 80024,
+   "ti": 66582,
    "state": {
     "focus": {
      "kind": "field",
@@ -3865,7 +3681,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -3976,7 +3792,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -4093,7 +3909,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -4154,20 +3970,20 @@
     },
     "measure": null
    },
-   "t": 83390,
-   "te": 83390
+   "t": 69897,
+   "te": 69897
   },
   {
-   "step": 17,
+   "step": 15,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
    },
    "ok": true,
-   "ti": 83390,
+   "ti": 69897,
    "js": {
     "open": true,
-    "text": "Extrude 3 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Disc \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position Merge with all Merge scope",
+    "text": "Extrude 3 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Sketch 3 \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position Merge with all Merge scope",
     "fields": [
      {
       "label": "Blind",
@@ -4270,7 +4086,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -4381,7 +4197,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -4498,7 +4314,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -4559,22 +4375,21 @@
     },
     "measure": null
    },
-   "t": 85304,
-   "te": 85304
+   "t": 71748,
+   "te": 71748
   },
   {
-   "step": 18,
+   "step": 16,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b37/js/tip.js"
    },
    "ok": true,
-   "ti": 85304,
+   "ti": 71748,
    "js": {
     "tips": [
      "Assembly 1",
      "start empty",
-     "start empty Copy 11",
      "start empty Copy 10",
      "start empty Copy 9",
      "start empty Copy 8",
@@ -4673,7 +4488,10 @@
      "start measure-matrix Copy 1",
      "start measure-matrix",
      "start hole-gap-plates",
-     "start two-blocks"
+     "start two-blocks",
+     "start two-blocks-disc",
+     "start two-blocks-disc Copy 1",
+     "start block-boss"
     ],
     "msgs": [
      [
@@ -4729,7 +4547,7 @@
       "os-list-item ns-user-feature ns-list-item-hidden"
      ],
      [
-      "Disc",
+      "Sketch 3",
       "",
       "os-list-item ns-user-feature"
      ],
@@ -4787,7 +4605,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -4898,7 +4716,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -5015,7 +4833,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -5076,17 +4894,17 @@
     },
     "measure": null
    },
-   "t": 87163,
-   "te": 87163
+   "t": 73674,
+   "te": 73674
   },
   {
-   "step": 19,
+   "step": 17,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b61/js/errdump.js"
    },
    "ok": true,
-   "ti": 87163,
+   "ti": 73674,
    "js": [
     [
      "svg",
@@ -5199,7 +5017,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -5310,7 +5128,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -5427,7 +5245,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -5488,17 +5306,17 @@
     },
     "measure": null
    },
-   "t": 89002,
-   "te": 89002
+   "t": 75475,
+   "te": 75475
   },
   {
-   "step": 20,
+   "step": 18,
    "do": {
     "do": "shot",
     "name": "add"
    },
    "ok": true,
-   "ti": 89002,
+   "ti": 75475,
    "shot": "/root/live-scratch/uipshots/mg491-merge-scope-pick-add.png",
    "state": {
     "focus": {
@@ -5546,7 +5364,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -5657,7 +5475,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -5774,7 +5592,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -5835,11 +5653,11 @@
     },
     "measure": null
    },
-   "t": 91113,
-   "te": 91113
+   "t": 77485,
+   "te": 77485
   },
   {
-   "step": 21,
+   "step": 19,
    "do": {
     "do": "click",
     "on": {
@@ -5847,10 +5665,10 @@
     }
    },
    "ok": true,
-   "ti": 91113,
-   "tmove": 91156,
+   "ti": 77485,
+   "tmove": 77516,
    "moves": 2,
-   "tdown": 93007,
+   "tdown": 79250,
    "at": [
     356,
     452
@@ -5905,7 +5723,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -6016,7 +5834,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -6133,7 +5951,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -6194,18 +6012,18 @@
     },
     "measure": null
    },
-   "t": 94972,
-   "te": 94972
+   "t": 81108,
+   "te": 81108
   },
   {
-   "step": 22,
+   "step": 20,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 800
    },
    "ok": true,
-   "ti": 94972,
+   "ti": 81108,
    "state": {
     "focus": {
      "kind": "field",
@@ -6252,7 +6070,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -6363,7 +6181,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -6480,7 +6298,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -6541,11 +6359,11 @@
     },
     "measure": null
    },
-   "t": 97657,
-   "te": 97657
+   "t": 83753,
+   "te": 83753
   },
   {
-   "step": 23,
+   "step": 21,
    "do": {
     "do": "click",
     "on": {
@@ -6557,13 +6375,13 @@
     }
    },
    "ok": true,
-   "ti": 97657,
-   "tmove": 97700,
+   "ti": 83753,
+   "tmove": 83803,
    "moves": 2,
    "hover": [
     "JHD"
    ],
-   "tdown": 100236,
+   "tdown": 86368,
    "at": [
     1110,
     457
@@ -6615,7 +6433,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -6728,7 +6546,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -6808,10 +6626,9 @@
      "count": 1,
      "items": [
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 1",
-       "id": "JHD",
-       "name": "Part 1"
+       "id": "JHD"
       }
      ]
     },
@@ -6854,7 +6671,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -6915,18 +6732,18 @@
     },
     "measure": null
    },
-   "t": 102196,
-   "te": 102196
+   "t": 88383,
+   "te": 88383
   },
   {
-   "step": 24,
+   "step": 22,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 2000
    },
    "ok": true,
-   "ti": 102196,
+   "ti": 88383,
    "state": {
     "focus": {
      "kind": "none"
@@ -6970,7 +6787,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -7083,7 +6900,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -7163,10 +6980,9 @@
      "count": 1,
      "items": [
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 1",
-       "id": "JHD",
-       "name": "Part 1"
+       "id": "JHD"
       }
      ]
     },
@@ -7209,7 +7025,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -7270,20 +7086,20 @@
     },
     "measure": null
    },
-   "t": 106042,
-   "te": 106042
+   "t": 92231,
+   "te": 92231
   },
   {
-   "step": 25,
+   "step": 23,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
    },
    "ok": true,
-   "ti": 106042,
+   "ti": 92231,
    "js": {
     "open": true,
-    "text": "Extrude 3 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Disc \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position Merge with all Merge scope Part 1 \u00d7",
+    "text": "Extrude 3 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Sketch 3 \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position Merge with all Merge scope Part 1 \u00d7",
     "fields": [
      {
       "label": "Blind",
@@ -7383,7 +7199,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -7496,7 +7312,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -7576,10 +7392,9 @@
      "count": 1,
      "items": [
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 1",
-       "id": "JHD",
-       "name": "Part 1"
+       "id": "JHD"
       }
      ]
     },
@@ -7622,7 +7437,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -7683,22 +7498,21 @@
     },
     "measure": null
    },
-   "t": 107921,
-   "te": 107921
+   "t": 94060,
+   "te": 94060
   },
   {
-   "step": 26,
+   "step": 24,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b37/js/tip.js"
    },
    "ok": true,
-   "ti": 107921,
+   "ti": 94060,
    "js": {
     "tips": [
      "Assembly 1",
      "start empty",
-     "start empty Copy 11",
      "start empty Copy 10",
      "start empty Copy 9",
      "start empty Copy 8",
@@ -7797,7 +7611,10 @@
      "start measure-matrix Copy 1",
      "start measure-matrix",
      "start hole-gap-plates",
-     "start two-blocks"
+     "start two-blocks",
+     "start two-blocks-disc",
+     "start two-blocks-disc Copy 1",
+     "start block-boss"
     ],
     "msgs": [],
     "head": [
@@ -7844,7 +7661,7 @@
       "os-list-item ns-user-feature ns-list-item-hidden"
      ],
      [
-      "Disc",
+      "Sketch 3",
       "",
       "os-list-item ns-user-feature"
      ]
@@ -7894,7 +7711,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -8007,7 +7824,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -8087,10 +7904,9 @@
      "count": 1,
      "items": [
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 1",
-       "id": "JHD",
-       "name": "Part 1"
+       "id": "JHD"
       }
      ]
     },
@@ -8133,7 +7949,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -8194,17 +8010,17 @@
     },
     "measure": null
    },
-   "t": 109785,
-   "te": 109785
+   "t": 95879,
+   "te": 95879
   },
   {
-   "step": 27,
+   "step": 25,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b61/js/errdump.js"
    },
    "ok": true,
-   "ti": 109785,
+   "ti": 95879,
    "js": [
     [
      "svg",
@@ -8274,7 +8090,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -8387,7 +8203,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -8467,10 +8283,9 @@
      "count": 1,
      "items": [
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 1",
-       "id": "JHD",
-       "name": "Part 1"
+       "id": "JHD"
       }
      ]
     },
@@ -8513,7 +8328,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -8574,17 +8389,17 @@
     },
     "measure": null
    },
-   "t": 111655,
-   "te": 111655
+   "t": 97723,
+   "te": 97723
   },
   {
-   "step": 28,
+   "step": 26,
    "do": {
     "do": "shot",
     "name": "pickA"
    },
    "ok": true,
-   "ti": 111655,
+   "ti": 97723,
    "shot": "/root/live-scratch/uipshots/mg491-merge-scope-pick-pickA.png",
    "state": {
     "focus": {
@@ -8629,7 +8444,7 @@
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
        "items": [
-        "Faces of Disc"
+        "Faces of Sketch 3"
        ],
        "active": false,
        "state": "ok"
@@ -8742,7 +8557,7 @@
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
         "items": [
-         "Faces of Disc"
+         "Faces of Sketch 3"
         ],
         "active": false,
         "state": "ok"
@@ -8822,10 +8637,9 @@
      "count": 1,
      "items": [
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 1",
-       "id": "JHD",
-       "name": "Part 1"
+       "id": "JHD"
       }
      ]
     },
@@ -8868,7 +8682,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -8929,11 +8743,11 @@
     },
     "measure": null
    },
-   "t": 113741,
-   "te": 113741
+   "t": 99755,
+   "te": 99755
   },
   {
-   "step": 29,
+   "step": 27,
    "do": {
     "do": "click",
     "on": {
@@ -8941,10 +8755,10 @@
     }
    },
    "ok": true,
-   "ti": 113741,
-   "tmove": 113800,
+   "ti": 99755,
+   "tmove": 99793,
    "moves": 2,
-   "tdown": 115607,
+   "tdown": 101447,
    "at": [
     424,
     93
@@ -9004,7 +8818,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9065,18 +8879,18 @@
     },
     "measure": null
    },
-   "t": 117600,
-   "te": 117600
+   "t": 103423,
+   "te": 103423
   },
   {
-   "step": 30,
+   "step": 28,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 4000
    },
    "ok": true,
-   "ti": 117600,
+   "ti": 103423,
    "state": {
     "focus": {
      "kind": "none"
@@ -9128,7 +8942,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9189,17 +9003,17 @@
     },
     "measure": null
    },
-   "t": 123420,
-   "te": 123420
+   "t": 109249,
+   "te": 109249
   },
   {
-   "step": 31,
+   "step": 29,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b84/ferr.js"
    },
    "ok": true,
-   "ti": 123420,
+   "ti": 109249,
    "js": {
     "notOk": []
    },
@@ -9254,7 +9068,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9315,22 +9129,21 @@
     },
     "measure": null
    },
-   "t": 125456,
-   "te": 125456
+   "t": 111297,
+   "te": 111297
   },
   {
-   "step": 32,
+   "step": 30,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b37/js/tip.js"
    },
    "ok": true,
-   "ti": 125456,
+   "ti": 111297,
    "js": {
     "tips": [
      "Assembly 1",
      "start empty",
-     "start empty Copy 11",
      "start empty Copy 10",
      "start empty Copy 9",
      "start empty Copy 8",
@@ -9429,7 +9242,10 @@
      "start measure-matrix Copy 1",
      "start measure-matrix",
      "start hole-gap-plates",
-     "start two-blocks"
+     "start two-blocks",
+     "start two-blocks-disc",
+     "start two-blocks-disc Copy 1",
+     "start block-boss"
     ],
     "msgs": [],
     "head": [],
@@ -9445,7 +9261,7 @@
       "os-list-item ns-user-feature ns-list-item-hidden"
      ],
      [
-      "Disc",
+      "Sketch 3",
       "",
       "os-list-item ns-user-feature ns-list-item-hidden"
      ]
@@ -9503,7 +9319,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9564,17 +9380,17 @@
     },
     "measure": null
    },
-   "t": 127278,
-   "te": 127278
+   "t": 113122,
+   "te": 113122
   },
   {
-   "step": 33,
+   "step": 31,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b61/js/errdump.js"
    },
    "ok": true,
-   "ti": 127278,
+   "ti": 113122,
    "js": [
     [
      "svg",
@@ -9652,7 +9468,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9713,17 +9529,17 @@
     },
     "measure": null
    },
-   "t": 129111,
-   "te": 129111
+   "t": 114913,
+   "te": 114913
   },
   {
-   "step": 34,
+   "step": 32,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b46/js/geom.js"
    },
    "ok": true,
-   "ti": 129111,
+   "ti": 114913,
    "js": {
     "parts": [
      {
@@ -9818,7 +9634,7 @@
       "OK"
      ],
      [
-      "Disc",
+      "Sketch 3",
       "OK"
      ],
      [
@@ -9879,7 +9695,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9940,17 +9756,17 @@
     },
     "measure": null
    },
-   "t": 132164,
-   "te": 132164
+   "t": 117768,
+   "te": 117768
   },
   {
-   "step": 35,
+   "step": 33,
    "do": {
     "do": "shot",
     "name": "after-ok"
    },
    "ok": true,
-   "ti": 132164,
+   "ti": 117768,
    "shot": "/root/live-scratch/uipshots/mg491-merge-scope-pick-after-ok.png",
    "state": {
     "focus": {
@@ -10003,7 +9819,7 @@
        "cls": ""
       },
       {
-       "name": "Disc",
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -10064,9 +9880,9 @@
     },
     "measure": null
    },
-   "t": 134206,
-   "te": 134206
+   "t": 119827,
+   "te": 119827
   }
  ],
- "t0_epoch_ms": 1796770451550
+ "t0_epoch_ms": 1796775678066
 }

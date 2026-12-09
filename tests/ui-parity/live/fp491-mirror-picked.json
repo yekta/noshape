@@ -1,6 +1,6 @@
 {
  "scenario": "fp491-mirror-picked",
- "recorded": "2026-12-08T22:48:00.366Z",
+ "recorded": "2026-12-09T00:24:23.372Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -14,9 +14,9 @@
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "f40d420d378bddda85386827",
-  "start": "empty",
-  "startElement": "4eec9edd3fdbccf544498d1e",
+  "element": "20b390e77f26e939765b8fbb",
+  "start": "block-boss",
+  "startElement": "56ef7e328ec44ee2c32825dd",
   "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
@@ -32,11 +32,50 @@
    "items": []
   },
   "features": {
-   "rows": [],
-   "rollbackAfter": "Default geometry"
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 2"
   },
-  "parts": [],
-  "partsHeading": "Parts (0)",
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
   "undo": {
    "undo": false,
    "redo": false
@@ -77,225 +116,11 @@
   {
    "step": 1,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b491/js/build-c.js"
-   },
-   "ok": true,
-   "ti": 26433,
-   "js": [
-    "E1 OK",
-    "E2 OK",
-    "states Sketch 1:OK Extrude 1:OK Sketch 2:OK Extrude 2:OK parts 1"
-   ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 36302,
-   "te": 36302
-  },
-  {
-   "step": 2,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 2500
-   },
-   "ok": true,
-   "ti": 36302,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 40639,
-   "te": 40639
-  },
-  {
-   "step": 3,
-   "do": {
     "do": "key",
     "key": "f"
    },
    "ok": true,
-   "ti": 40639,
+   "ti": 29077,
    "pointer": {
     "at": [
      1000,
@@ -304,7 +129,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 40645,
+   "tdown": 29083,
    "state": {
     "focus": {
      "kind": "none"
@@ -398,18 +223,18 @@
     },
     "measure": null
    },
-   "t": 42527,
-   "te": 42527
+   "t": 30976,
+   "te": 30976
   },
   {
-   "step": 4,
+   "step": 2,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 42527,
+   "ti": 30976,
    "state": {
     "focus": {
      "kind": "none"
@@ -503,17 +328,17 @@
     },
     "measure": null
    },
-   "t": 45923,
-   "te": 45923
+   "t": 34336,
+   "te": 34336
   },
   {
-   "step": 5,
+   "step": 3,
    "do": {
     "do": "shot",
     "name": "built"
    },
    "ok": true,
-   "ti": 45923,
+   "ti": 34336,
    "shot": "/root/live-scratch/uipshots/fp491-mirror-picked-built.png",
    "state": {
     "focus": {
@@ -608,11 +433,11 @@
     },
     "measure": null
    },
-   "t": 47927,
-   "te": 47927
+   "t": 36374,
+   "te": 36374
   },
   {
-   "step": 6,
+   "step": 4,
    "do": {
     "do": "click",
     "on": {
@@ -620,10 +445,10 @@
     }
    },
    "ok": true,
-   "ti": 47927,
-   "tmove": 47975,
+   "ti": 36374,
+   "tmove": 36422,
    "moves": 2,
-   "tdown": 48821,
+   "tdown": 37249,
    "at": [
     741,
     58
@@ -831,17 +656,17 @@
     },
     "measure": null
    },
-   "t": 51018,
-   "te": 51018
+   "t": 39883,
+   "te": 39883
   },
   {
-   "step": 7,
+   "step": 5,
    "do": {
     "do": "wait",
     "until": "dialog"
    },
    "ok": true,
-   "ti": 51018,
+   "ti": 39883,
    "state": {
     "focus": {
      "kind": "field",
@@ -1041,18 +866,18 @@
     },
     "measure": null
    },
-   "t": 55374,
-   "te": 55374
+   "t": 44285,
+   "te": 44285
   },
   {
-   "step": 8,
+   "step": 6,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 55374,
+   "ti": 44285,
    "state": {
     "focus": {
      "kind": "field",
@@ -1252,17 +1077,17 @@
     },
     "measure": null
    },
-   "t": 58718,
-   "te": 58718
+   "t": 47681,
+   "te": 47681
   },
   {
-   "step": 9,
+   "step": 7,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
    },
    "ok": true,
-   "ti": 58718,
+   "ti": 47682,
    "js": {
     "open": true,
     "text": "Mirror 1 Part mirror New Add Remove Intersect Entities to mirror Mirror plane",
@@ -1478,22 +1303,21 @@
     },
     "measure": null
    },
-   "t": 60611,
-   "te": 60611
+   "t": 49534,
+   "te": 49534
   },
   {
-   "step": 10,
+   "step": 8,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b37/js/tip.js"
    },
    "ok": true,
-   "ti": 60611,
+   "ti": 49534,
    "js": {
     "tips": [
      "Assembly 1",
      "start empty",
-     "start empty Copy 16",
      "start empty Copy 15",
      "start empty Copy 14",
      "start empty Copy 13",
@@ -1599,7 +1423,10 @@
      "start measure-matrix Copy 3",
      "start measure-matrix Copy 2",
      "start hole-gap-plates",
-     "start two-blocks"
+     "start two-blocks",
+     "start two-blocks-disc",
+     "start block-boss",
+     "start block-boss Copy 1"
     ],
     "msgs": [
      [
@@ -1846,17 +1673,17 @@
     },
     "measure": null
    },
-   "t": 62561,
-   "te": 62561
+   "t": 51450,
+   "te": 51450
   },
   {
-   "step": 11,
+   "step": 9,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b61/js/errdump.js"
    },
    "ok": true,
-   "ti": 62561,
+   "ti": 51450,
    "js": [
     [
      "svg",
@@ -2114,17 +1941,17 @@
     },
     "measure": null
    },
-   "t": 64417,
-   "te": 64417
+   "t": 53355,
+   "te": 53355
   },
   {
-   "step": 12,
+   "step": 10,
    "do": {
     "do": "shot",
     "name": "part-type"
    },
    "ok": true,
-   "ti": 64417,
+   "ti": 53355,
    "shot": "/root/live-scratch/uipshots/fp491-mirror-picked-part-type.png",
    "state": {
     "focus": {
@@ -2325,11 +2152,11 @@
     },
     "measure": null
    },
-   "t": 66526,
-   "te": 66526
+   "t": 55419,
+   "te": 55419
   },
   {
-   "step": 13,
+   "step": 11,
    "do": {
     "do": "click",
     "on": {
@@ -2338,10 +2165,10 @@
     }
    },
    "ok": true,
-   "ti": 66526,
-   "tmove": 66626,
+   "ti": 55419,
+   "tmove": 55470,
    "moves": 4,
-   "tdown": 68201,
+   "tdown": 56636,
    "at": [
     343,
     121
@@ -2527,18 +2354,18 @@
     },
     "measure": null
    },
-   "t": 71763,
-   "te": 71763
+   "t": 60148,
+   "te": 60148
   },
   {
-   "step": 14,
+   "step": 12,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 71763,
+   "ti": 60148,
    "state": {
     "focus": {
      "kind": "field",
@@ -2716,17 +2543,17 @@
     },
     "measure": null
    },
-   "t": 75115,
-   "te": 75115
+   "t": 63480,
+   "te": 63480
   },
   {
-   "step": 15,
+   "step": 13,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
    },
    "ok": true,
-   "ti": 75115,
+   "ti": 63480,
    "js": {
     "open": true,
     "text": "Mirror 1 Feature mirror Features to mirror Mirror plane Reapply features",
@@ -2925,22 +2752,21 @@
     },
     "measure": null
    },
-   "t": 76971,
-   "te": 76971
+   "t": 65329,
+   "te": 65329
   },
   {
-   "step": 16,
+   "step": 14,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b37/js/tip.js"
    },
    "ok": true,
-   "ti": 76971,
+   "ti": 65329,
    "js": {
     "tips": [
      "Assembly 1",
      "start empty",
-     "start empty Copy 16",
      "start empty Copy 15",
      "start empty Copy 14",
      "start empty Copy 13",
@@ -3047,6 +2873,9 @@
      "start measure-matrix Copy 2",
      "start hole-gap-plates",
      "start two-blocks",
+     "start two-blocks-disc",
+     "start block-boss",
+     "start block-boss Copy 1",
      "Mirror plane",
      "Mirror plane"
     ],
@@ -3273,17 +3102,17 @@
     },
     "measure": null
    },
-   "t": 78862,
-   "te": 78862
+   "t": 67217,
+   "te": 67217
   },
   {
-   "step": 17,
+   "step": 15,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b61/js/errdump.js"
    },
    "ok": true,
-   "ti": 78862,
+   "ti": 67217,
    "js": [
     [
      "svg",
@@ -3519,17 +3348,17 @@
     },
     "measure": null
    },
-   "t": 80707,
-   "te": 80707
+   "t": 69130,
+   "te": 69130
   },
   {
-   "step": 18,
+   "step": 16,
    "do": {
     "do": "shot",
     "name": "feature-type"
    },
    "ok": true,
-   "ti": 80707,
+   "ti": 69130,
    "shot": "/root/live-scratch/uipshots/fp491-mirror-picked-feature-type.png",
    "state": {
     "focus": {
@@ -3708,11 +3537,11 @@
     },
     "measure": null
    },
-   "t": 82763,
-   "te": 82763
+   "t": 71202,
+   "te": 71202
   },
   {
-   "step": 19,
+   "step": 17,
    "do": {
     "do": "hover",
     "on": {
@@ -3721,8 +3550,8 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 82763,
-   "tmove": 82802,
+   "ti": 71202,
+   "tmove": 71258,
    "moves": 1,
    "at": [
     356,
@@ -3909,22 +3738,21 @@
     },
     "measure": null
    },
-   "t": 86341,
-   "te": 86341
+   "t": 74792,
+   "te": 74792
   },
   {
-   "step": 20,
+   "step": 18,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b37/js/tip.js"
    },
    "ok": true,
-   "ti": 86341,
+   "ti": 74792,
    "js": {
     "tips": [
      "Assembly 1",
      "start empty",
-     "start empty Copy 16",
      "start empty Copy 15",
      "start empty Copy 14",
      "start empty Copy 13",
@@ -4031,6 +3859,9 @@
      "start measure-matrix Copy 2",
      "start hole-gap-plates",
      "start two-blocks",
+     "start two-blocks-disc",
+     "start block-boss",
+     "start block-boss Copy 1",
      "Select features to mirror.",
      "Select features to mirror."
     ],
@@ -4257,17 +4088,17 @@
     },
     "measure": null
    },
-   "t": 88227,
-   "te": 88227
+   "t": 76635,
+   "te": 76635
   },
   {
-   "step": 21,
+   "step": 19,
    "do": {
     "do": "shot",
     "name": "field-hover"
    },
    "ok": true,
-   "ti": 88227,
+   "ti": 76635,
    "shot": "/root/live-scratch/uipshots/fp491-mirror-picked-field-hover.png",
    "state": {
     "focus": {
@@ -4446,11 +4277,11 @@
     },
     "measure": null
    },
-   "t": 90401,
-   "te": 90401
+   "t": 78702,
+   "te": 78702
   },
   {
-   "step": 22,
+   "step": 20,
    "do": {
     "do": "click",
     "on": {
@@ -4458,10 +4289,10 @@
     }
    },
    "ok": true,
-   "ti": 90401,
-   "tmove": 90440,
+   "ti": 78702,
+   "tmove": 78748,
    "moves": 2,
-   "tdown": 90728,
+   "tdown": 79034,
    "at": [
     356,
     154
@@ -4647,18 +4478,18 @@
     },
     "measure": null
    },
-   "t": 92643,
-   "te": 92643
+   "t": 80969,
+   "te": 80969
   },
   {
-   "step": 23,
+   "step": 21,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 700
    },
    "ok": true,
-   "ti": 92643,
+   "ti": 80969,
    "state": {
     "focus": {
      "kind": "field",
@@ -4836,11 +4667,11 @@
     },
     "measure": null
    },
-   "t": 95193,
-   "te": 95193
+   "t": 83541,
+   "te": 83541
   },
   {
-   "step": 24,
+   "step": 22,
    "do": {
     "do": "click",
     "on": {
@@ -4848,10 +4679,10 @@
     }
    },
    "ok": true,
-   "ti": 95193,
-   "tmove": 95546,
+   "ti": 83541,
+   "tmove": 83880,
    "moves": 2,
-   "tdown": 97551,
+   "tdown": 86009,
    "at": [
     70,
     365
@@ -4952,8 +4783,8 @@
      "items": [
       {
        "kind": "FEATURE",
-       "owner": null,
-       "id": "FqFdr0aSYATHgNE_1"
+       "owner": "Extrude 2",
+       "id": "F7uz9Fu2lo8sHfz_1"
       }
      ]
     },
@@ -5047,18 +4878,18 @@
     },
     "measure": null
    },
-   "t": 99644,
-   "te": 99644
+   "t": 88102,
+   "te": 88102
   },
   {
-   "step": 25,
+   "step": 23,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 2000
    },
    "ok": true,
-   "ti": 99644,
+   "ti": 88102,
    "state": {
     "focus": {
      "kind": "field",
@@ -5151,8 +4982,8 @@
      "items": [
       {
        "kind": "FEATURE",
-       "owner": null,
-       "id": "FqFdr0aSYATHgNE_1"
+       "owner": "Extrude 2",
+       "id": "F7uz9Fu2lo8sHfz_1"
       }
      ]
     },
@@ -5246,17 +5077,17 @@
     },
     "measure": null
    },
-   "t": 103526,
-   "te": 103526
+   "t": 91953,
+   "te": 91953
   },
   {
-   "step": 26,
+   "step": 24,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
    },
    "ok": true,
-   "ti": 103526,
+   "ti": 91953,
    "js": {
     "open": true,
     "text": "Mirror 1 Feature mirror Features to mirror Extrude 2 \u00d7 Mirror plane Reapply features",
@@ -5370,8 +5201,8 @@
      "items": [
       {
        "kind": "FEATURE",
-       "owner": null,
-       "id": "FqFdr0aSYATHgNE_1"
+       "owner": "Extrude 2",
+       "id": "F7uz9Fu2lo8sHfz_1"
       }
      ]
     },
@@ -5465,22 +5296,21 @@
     },
     "measure": null
    },
-   "t": 105383,
-   "te": 105383
+   "t": 93770,
+   "te": 93770
   },
   {
-   "step": 27,
+   "step": 25,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b37/js/tip.js"
    },
    "ok": true,
-   "ti": 105383,
+   "ti": 93770,
    "js": {
     "tips": [
      "Assembly 1",
      "start empty",
-     "start empty Copy 16",
      "start empty Copy 15",
      "start empty Copy 14",
      "start empty Copy 13",
@@ -5587,6 +5417,9 @@
      "start measure-matrix Copy 2",
      "start hole-gap-plates",
      "start two-blocks",
+     "start two-blocks-disc",
+     "start block-boss",
+     "start block-boss Copy 1",
      "Extrude 2 <- Sketch 2",
      "Extrude 2 <- Sketch 2"
     ],
@@ -5728,8 +5561,8 @@
      "items": [
       {
        "kind": "FEATURE",
-       "owner": null,
-       "id": "FqFdr0aSYATHgNE_1"
+       "owner": "Extrude 2",
+       "id": "F7uz9Fu2lo8sHfz_1"
       }
      ]
     },
@@ -5823,17 +5656,17 @@
     },
     "measure": null
    },
-   "t": 107293,
-   "te": 107293
+   "t": 95609,
+   "te": 95609
   },
   {
-   "step": 28,
+   "step": 26,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b61/js/errdump.js"
    },
    "ok": true,
-   "ti": 107293,
+   "ti": 95609,
    "js": [
     [
      "svg",
@@ -5984,8 +5817,8 @@
      "items": [
       {
        "kind": "FEATURE",
-       "owner": null,
-       "id": "FqFdr0aSYATHgNE_1"
+       "owner": "Extrude 2",
+       "id": "F7uz9Fu2lo8sHfz_1"
       }
      ]
     },
@@ -6079,17 +5912,17 @@
     },
     "measure": null
    },
-   "t": 109128,
-   "te": 109128
+   "t": 97447,
+   "te": 97447
   },
   {
-   "step": 29,
+   "step": 27,
    "do": {
     "do": "shot",
     "name": "picked"
    },
    "ok": true,
-   "ti": 109128,
+   "ti": 97447,
    "shot": "/root/live-scratch/uipshots/fp491-mirror-picked-picked.png",
    "state": {
     "focus": {
@@ -6183,8 +6016,8 @@
      "items": [
       {
        "kind": "FEATURE",
-       "owner": null,
-       "id": "FqFdr0aSYATHgNE_1"
+       "owner": "Extrude 2",
+       "id": "F7uz9Fu2lo8sHfz_1"
       }
      ]
     },
@@ -6278,11 +6111,11 @@
     },
     "measure": null
    },
-   "t": 111209,
-   "te": 111209
+   "t": 99531,
+   "te": 99531
   },
   {
-   "step": 30,
+   "step": 28,
    "do": {
     "do": "click",
     "on": {
@@ -6290,10 +6123,10 @@
     }
    },
    "ok": true,
-   "ti": 111209,
-   "tmove": 111274,
+   "ti": 99531,
+   "tmove": 99576,
    "moves": 2,
-   "tdown": 113997,
+   "tdown": 101875,
    "at": [
     424,
     93
@@ -6404,18 +6237,18 @@
     },
     "measure": null
    },
-   "t": 116020,
-   "te": 116021
+   "t": 103911,
+   "te": 103911
   },
   {
-   "step": 31,
+   "step": 29,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 4000
    },
    "ok": true,
-   "ti": 116021,
+   "ti": 103911,
    "state": {
     "focus": {
      "kind": "none"
@@ -6518,25 +6351,23 @@
     },
     "measure": null
    },
-   "t": 121974,
-   "te": 121974
+   "t": 109752,
+   "te": 109752
   },
   {
-   "step": 32,
+   "step": 30,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b84/ferr.js"
    },
    "ok": true,
-   "ti": 121974,
+   "ti": 109752,
    "js": {
     "notOk": [
      {
       "name": "Mirror 1",
       "status": "ERROR",
-      "keys": [
-       "MIRROR_NO_PLANE"
-      ]
+      "keys": null
      }
     ]
    },
@@ -6642,22 +6473,21 @@
     },
     "measure": null
    },
-   "t": 124258,
-   "te": 124258
+   "t": 111897,
+   "te": 111897
   },
   {
-   "step": 33,
+   "step": 31,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b37/js/tip.js"
    },
    "ok": true,
-   "ti": 124258,
+   "ti": 111897,
    "js": {
     "tips": [
      "Assembly 1",
      "start empty",
-     "start empty Copy 16",
      "start empty Copy 15",
      "start empty Copy 14",
      "start empty Copy 13",
@@ -6763,7 +6593,10 @@
      "start measure-matrix Copy 3",
      "start measure-matrix Copy 2",
      "start hole-gap-plates",
-     "start two-blocks"
+     "start two-blocks",
+     "start two-blocks-disc",
+     "start block-boss",
+     "start block-boss Copy 1"
     ],
     "msgs": [],
     "head": [],
@@ -6888,17 +6721,17 @@
     },
     "measure": null
    },
-   "t": 126089,
-   "te": 126089
+   "t": 113775,
+   "te": 113775
   },
   {
-   "step": 34,
+   "step": 32,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b61/js/errdump.js"
    },
    "ok": true,
-   "ti": 126089,
+   "ti": 113775,
    "js": [
     [
      "svg",
@@ -7035,17 +6868,17 @@
     },
     "measure": null
    },
-   "t": 127941,
-   "te": 127941
+   "t": 115636,
+   "te": 115636
   },
   {
-   "step": 35,
+   "step": 33,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b46/js/geom.js"
    },
    "ok": true,
-   "ti": 127941,
+   "ti": 115636,
    "js": {
     "parts": [
      {
@@ -7197,17 +7030,17 @@
     },
     "measure": null
    },
-   "t": 130923,
-   "te": 130923
+   "t": 118602,
+   "te": 118602
   },
   {
-   "step": 36,
+   "step": 34,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
    },
    "ok": true,
-   "ti": 130923,
+   "ti": 118602,
    "js": {
     "open": false
    },
@@ -7313,22 +7146,21 @@
     },
     "measure": null
    },
-   "t": 132756,
-   "te": 132756
+   "t": 120422,
+   "te": 120422
   },
   {
-   "step": 37,
+   "step": 35,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b37/js/tip.js"
    },
    "ok": true,
-   "ti": 132756,
+   "ti": 120422,
    "js": {
     "tips": [
      "Assembly 1",
      "start empty",
-     "start empty Copy 16",
      "start empty Copy 15",
      "start empty Copy 14",
      "start empty Copy 13",
@@ -7434,7 +7266,10 @@
      "start measure-matrix Copy 3",
      "start measure-matrix Copy 2",
      "start hole-gap-plates",
-     "start two-blocks"
+     "start two-blocks",
+     "start two-blocks-disc",
+     "start block-boss",
+     "start block-boss Copy 1"
     ],
     "msgs": [],
     "head": [],
@@ -7559,17 +7394,17 @@
     },
     "measure": null
    },
-   "t": 134594,
-   "te": 134594
+   "t": 122267,
+   "te": 122267
   },
   {
-   "step": 38,
+   "step": 36,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b61/js/errdump.js"
    },
    "ok": true,
-   "ti": 134594,
+   "ti": 122267,
    "js": [
     [
      "svg",
@@ -7706,17 +7541,17 @@
     },
     "measure": null
    },
-   "t": 136430,
-   "te": 136430
+   "t": 124090,
+   "te": 124090
   },
   {
-   "step": 39,
+   "step": 37,
    "do": {
     "do": "shot",
     "name": "after-ok"
    },
    "ok": true,
-   "ti": 136430,
+   "ti": 124090,
    "shot": "/root/live-scratch/uipshots/fp491-mirror-picked-after-ok.png",
    "state": {
     "focus": {
@@ -7820,11 +7655,11 @@
     },
     "measure": null
    },
-   "t": 138489,
-   "te": 138489
+   "t": 126146,
+   "te": 126146
   },
   {
-   "step": 40,
+   "step": 38,
    "do": {
     "do": "hover",
     "on": {
@@ -7833,8 +7668,8 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 138489,
-   "tmove": 138827,
+   "ti": 126146,
+   "tmove": 126483,
    "moves": 1,
    "at": [
     70,
@@ -7946,22 +7781,21 @@
     },
     "measure": null
    },
-   "t": 143656,
-   "te": 143656
+   "t": 131277,
+   "te": 131277
   },
   {
-   "step": 41,
+   "step": 39,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/b37/js/tip.js"
    },
    "ok": true,
-   "ti": 143656,
+   "ti": 131277,
    "js": {
     "tips": [
      "Assembly 1",
      "start empty",
-     "start empty Copy 16",
      "start empty Copy 15",
      "start empty Copy 14",
      "start empty Copy 13",
@@ -8068,6 +7902,9 @@
      "start measure-matrix Copy 2",
      "start hole-gap-plates",
      "start two-blocks",
+     "start two-blocks-disc",
+     "start block-boss",
+     "start block-boss Copy 1",
      "Mirror 1 did not regenerate properly: Select a mirror plane.",
      "Mirror 1 did not regenerate properly: Select a mirror plane."
     ],
@@ -8194,17 +8031,17 @@
     },
     "measure": null
    },
-   "t": 145521,
-   "te": 145522
+   "t": 133197,
+   "te": 133197
   },
   {
-   "step": 42,
+   "step": 40,
    "do": {
     "do": "shot",
     "name": "row-hover"
    },
    "ok": true,
-   "ti": 145522,
+   "ti": 133197,
    "shot": "/root/live-scratch/uipshots/fp491-mirror-picked-row-hover.png",
    "state": {
     "focus": {
@@ -8308,9 +8145,9 @@
     },
     "measure": null
    },
-   "t": 147580,
-   "te": 147580
+   "t": 135238,
+   "te": 135238
   }
  ],
- "t0_epoch_ms": 1796770054026
+ "t0_epoch_ms": 1796775834406
 }

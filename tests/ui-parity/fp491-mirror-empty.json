@@ -1,19 +1,10 @@
 {
  "name": "fp491-mirror-empty",
- "about": "Block 60x40x10 + boss circle (15,20) r 5 Add 20 mm (Extrude 2) (REST). Mirror, dropdown Part mirror -> Feature mirror: fields and defaults; hover on the empty Features to mirror field; \u2713 with the rest left at defaults: status, bubble, the Mirror 1 row's tooltip. core 12-08 22:42 (user P0 batch 2).",
+ "about": "Block 60x40x10 + boss circle (15,20) r 5 Add 20 mm (Extrude 2) (start block-boss). Mirror, dropdown Part mirror -> Feature mirror: fields and defaults; hover on the empty Features to mirror field; \u2713 with the rest left at defaults: status, bubble, the Mirror 1 row's tooltip. core 12-08 22:42 (user P0 batch 2).",
  "area": "features",
- "source": "live batch 491 (core 12-08 22:42)",
- "start": "empty",
+ "source": "live batch 491 (core 12-08 22:42), retaken in batch 497 on a starts.json start (UI steps only)",
+ "start": "block-boss",
  "steps": [
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b491/js/build-c.js"
-  },
-  {
-   "do": "wait",
-   "until": "ms",
-   "ms": 2500
-  },
   {
    "do": "key",
    "key": "f"

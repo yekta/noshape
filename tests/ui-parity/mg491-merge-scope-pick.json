@@ -1,19 +1,10 @@
 {
  "name": "mg491-merge-scope-pick",
- "about": "Blocks A (0,0)-(50,40) and B (70,0)-(120,40), 10 mm, two parts; circle (60,20) r 15 on Top bridging both (REST). Disc row picked, Extrude, New then Add (fields read at each step); Merge scope = block A (top face clicked), Merge with all left as it is, \u2713. Parts after. core 12-08 22:42 (user P0 batch 2).",
+ "about": "Blocks A (0,0)-(50,40) and B (70,0)-(120,40), 10 mm, two parts; circle (60,20) r 15 on Top bridging both (start two-blocks-disc). Sketch 3 row picked, Extrude, New then Add (fields read at each step); Merge scope = block A (top face clicked), Merge with all left as it is, \u2713. Parts after. core 12-08 22:42 (user P0 batch 2).",
  "area": "features",
- "source": "live batch 491 (core 12-08 22:42)",
- "start": "empty",
+ "source": "live batch 491 (core 12-08 22:42), retaken in batch 497 on a starts.json start (UI steps only)",
+ "start": "two-blocks-disc",
  "steps": [
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b491/js/build-b.js"
-  },
-  {
-   "do": "wait",
-   "until": "ms",
-   "ms": 2500
-  },
   {
    "do": "key",
    "key": "f"
@@ -30,7 +21,7 @@
   {
    "do": "click",
    "on": {
-    "feature": "Disc"
+    "feature": "Sketch 3"
    }
   },
   {
