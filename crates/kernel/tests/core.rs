@@ -1988,3 +1988,14 @@ fn an_ellipses_length_is_exact() {
     assert!((p.mass / mm - exact).abs() < 1e-6, "{} mm against {exact}", p.mass / mm);
     assert!((p.center - DVec3::new(5.0, 0.0, 0.0) * mm).length() < 1e-9 * mm, "{:?}", p.center);
 }
+
+/// A sphere's face is bounded by its seam meridian alone, a planar curve: it is still no planar face (live
+/// msr400-sphere-revolve: no New sketch… in its menu).
+#[test]
+fn a_sphere_face_bounded_by_its_seam_is_not_planar() {
+    let sph = make_sphere(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 0.008, 2.0 * PI).unwrap();
+    let faces = sph.faces();
+    assert!(!faces.is_empty() && faces.iter().all(|f| f.face_plane().unwrap().is_none()), "{} faces", faces.len());
+    let block = make_box_corners(DVec3::ZERO, DVec3::new(0.01, 0.02, 0.03)).unwrap();
+    assert!(block.faces().iter().all(|f| f.face_plane().unwrap().is_some()));
+}

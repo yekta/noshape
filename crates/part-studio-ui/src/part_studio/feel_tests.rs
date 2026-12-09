@@ -1212,6 +1212,37 @@ fn a_click_inside_a_region_in_front_of_a_cylinder_selects_the_region(cx: &mut Te
     assert!(matches!(got.as_slice(), [Reference::SketchRegion { .. }]), "at {at:?} ({mm_per_px:.4} mm/px): hover {hover:?}, selected {got:?}");
 }
 
+/// Live msr400-sphere-revolve: a sphere revolved from a half-disc, right-clicked: the menu of a curved face (Hide Part 1
+/// after Show dependencies…), no New sketch…, Offset plane…, Extrude… or View normal to.
+#[gpui::test]
+fn a_revolved_spheres_menu_has_no_plane_items(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({"units": "mm", "features": [
+        {"type": "newSketch", "name": "Sketch 1", "plane": "Front", "shapes": [{"circle": [[30, 0], [38, 0]]}, {"line": [[30, -12], [30, 12]]}]},
+        {"type": "revolve", "name": "Revolve 1", "params": {"entities": ["Sketch 1 region 0"], "axis": ["Sketch 1 edge through [30, 0, 11]"], "operationType": "NEW"}}]});
+    let (window, view) = part_studio_from(cx, "sphere-menu", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let p = glam::DVec3::new(0.034619, -0.004619, 0.004619);
+    let at = view.update(cx, |v, cx| {
+        let (lo, hi) = v.fit_bounds().expect("something to fit");
+        v.viewport.update(cx, |vp, cx| {
+            let size = vp.size();
+            noshape_scene::camera_ops::fit_camera_to_box(&mut vp.camera, lo, hi, size, 0.0);
+            vp.request_frame(cx);
+            vp.project(p).expect("on screen")
+        })
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, at);
+    let hover = cx.update(|cx| view.read(cx).hover.clone());
+    pointer.right_click(cx, &view, at);
+    let rows: Vec<String> = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default()).into_iter().filter(|l| l != "———").collect();
+    let planar = ["New sketch…", "Offset plane…", "Extrude…", "View normal to"];
+    assert!(rows.iter().any(|r| r == "Hide Part 1") && !rows.iter().any(|r| planar.contains(&r.as_str())), "hover {hover:?}: {rows:?}");
+}
+
 /// Live cp227-axis-twice: Circular pattern's axis edge clicked a second time, under the pattern's preview, leaves Axis of
 /// pattern (empty, the dialog in error); the first click puts it in.
 #[gpui::test]

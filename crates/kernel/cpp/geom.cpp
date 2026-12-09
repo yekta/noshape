@@ -1622,6 +1622,15 @@ PlaneQ find_plane(const OcShape& s, double tolerance)
     double         u0, u1, v0, v1;
     BRepTools::UVBounds(F, u0, u1, v0, v1);
     BRepGProp_Face gf(F);
+    // The plane through the boundary must hold the face too: a sphere bounded by its seam meridian alone has a
+    // planar boundary.
+    const gp_Pln   on(ax);
+    const double   off = std::max(1e-6, 10 * tolerance);
+    const double   uv[5][2] = {{0.5, 0.5}, {0.25, 0.25}, {0.75, 0.25}, {0.25, 0.75}, {0.75, 0.75}};
+    BRepAdaptor_Surface surf(F);
+    for (const auto& t : uv)
+      if (on.Distance(surf.Value(u0 + t[0] * (u1 - u0), v0 + t[1] * (v1 - v0))) > off)
+        return q;
     gp_Pnt         p;
     gp_Vec         n;
     gf.Normal(0.5 * (u0 + u1), 0.5 * (v0 + v1), p, n);

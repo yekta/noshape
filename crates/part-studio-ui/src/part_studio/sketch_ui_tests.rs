@@ -7653,6 +7653,12 @@ fn an_offset_surface_opens_with_the_last_committed_offset(cx: &mut TestAppContex
     assert_eq!(commit_then_reopen(cx, "remembered-offset", "offsetSurface", "offset", "1.7 mm"), Some("1.7 mm".to_string()));
 }
 
+/// Live B565: Face blend opens with the Radius last committed.
+#[gpui::test]
+fn a_face_blend_opens_with_the_last_committed_radius(cx: &mut TestAppContext) {
+    assert_eq!(commit_then_reopen(cx, "remembered-face-blend", "faceBlend", "radius", "2.6 mm"), Some("2.6 mm".to_string()));
+}
+
 /// Live B565: Hole opens with the last committed standard and style (Inch, Counterbore).
 #[gpui::test]
 fn a_hole_opens_with_the_last_committed_standard_and_style(cx: &mut TestAppContext) {
@@ -7676,7 +7682,8 @@ fn a_boolean_opens_with_the_last_committed_keep_tools(cx: &mut TestAppContext) {
     assert!(got.bool("keepTools"));
 }
 
-/// Live B565: Extrude's depth and Shell's thickness are not remembered (each opens with its default again).
+/// Live B565: Extrude's depth and Shell's thickness are not remembered (each opens with its default again); nor are Revolve,
+/// Thicken, the patterns, Plane, Move face, Rib or Helix (no std REMEMBER_PREVIOUS_VALUE hint on their fields).
 #[gpui::test]
 fn extrude_depth_and_shell_thickness_open_with_their_defaults(cx: &mut TestAppContext) {
     assert_ne!(commit_then_reopen(cx, "remembered-extrude", "extrude", "depth", "17 mm"), Some("17 mm".to_string()));
