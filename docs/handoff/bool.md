@@ -4,35 +4,35 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UTC.
 
-## RESUME HERE (12-09 05:1x UTC)
+## RESUME HERE (12-09 06:0x UTC)
+- HOSTS: vibex8 DOWN since ~05:40 (no ping; user knows). Lead: tests via rb.sh on vibex9, heavy runs ~/bin/slot there;
+  gates needing vibex8 wait for it. Mac slot often held by skasm-mac for hours.
 - WAITERS / GATES (systemd, local; `systemctl is-active <unit>` + the .out; never land.sh --status):
   - bool-land-p0c (/root/bool-scratch/land-p0.sh, out land-p0.out): waits for core's subject "a Remove missing by its
     direction names oppositeDirection" on main (core 2a6ea8c3), then `git rebase --onto origin/main a6174d40` in
     bool-p0front, expects 3 commits (528100d7c3 Front Remove `hint` e2e + TICKETS; eb43a1bd58 Union of parts apart
     INFO + hint; 06efe8c848 gate.sh target keeper), land.sh. TODO: QUEUED sha to lead. REBASE FAILED / STACK NOT 3:
     by hand (e2e.rs append conflicts so far: keep both tests), land.sh, report.
-  - bool-gate-chain2 (/root/bool-scratch/gate-chain2.sh): waits out qa's vibex8 timing hold (~/.slot-quiet), then
-    gates. Split done (clean). 1703 rerun bf26c0fc5d running since 04:59 (out gate-1703c.out). Clean (GATE DONE rc 3):
-    land.sh from bool-1703 (rebase by hand if e2e.rs conflicts), report QUEUED.
-- QUEUED this session: 345 f248d02e (04:2x), split names e0a10a62 (05:0x; a clippy type_complexity fixed with a
-  type alias), docs 184fe803f8 landed. Earlier: 1009 e5bd1583.
-- NOW: SHELL FACE ORDER (seeds 599, 1930; also 2732/1791/1223 likely). by_slabs (shell.cpp ~10651) gives a different
-  wall for the same solid with its faces in another order: 599 (notched cylinder r 20.33, back cap removed, 2.5 mm):
-  our-Boolean input 7099.034 (15 faces) vs OCCT-path input 10633.034 (13 faces; hand estimate ~10.4-11.8k, so 10633
-  right); 1930: 18249.665 vs 14091.821. Same volume, same picked face, only face order differs (fil harness listing).
-  Path "slabs" on both (offset/planes/quadrics fail). Dumps: Mac noshape-host/bool-keep/shd/{599,599r0,1930,1930r0}/
-  shell-0.{brep,txt} (local copies ~/tmp/bool/shd). Probe: bool-mt's bool_patterns.rs TMP tmp_shell_seed_probe
-  (uncommitted in bool-mt; NOSHAPE_SHELL_DEBUG=1 run via bool-keep/shprobe-mac.sh hung on the Mac at 04:1x, unit
-  stopped 05:15: rerun). Note set_rust_boolean is per thread: the slab Booleans run on workers; use the env var.
-  NEXT: read the slabs debug lines of 599 vs 599r0, find the order-dependent step, fix, e2e replaying seed 599 on
-  both Booleans (volume 10633.03), Mac T1, bool gate by sha, land.
+  - bool-gate-shellorder (/root/bool-scratch/gate-chain3.sh, out gate-shellorder.out): waits for vibex8 up and no
+    ~/.slot-quiet, then gates e9ebc846f6 (worktree bool-shellorder). Clean (GATE DONE rc 3) -> land.sh from
+    bool-shellorder (e2e/tests conflicts by hand), QUEUED sha to lead.
+- QUEUED this session: 1703 32cf9f42 (05:3x, hand rebase of e2e.rs), 345 f248d02e, split names e0a10a62.
+- SHELL FACE ORDER DONE (e9ebc846f6, gate pending): not face order: the two inputs' cylinders have different seams, and
+  one order's split half is invalid; by_slabs' piece fix tested validity AFTER slab(), whose simple offset widens the
+  piece's edges' tolerances, so it passed as valid and lost its wall. Validity now taken before. 599 ours 10632.785 /
+  occt 10633.034; 1930 both 18249.665 (OCCT order had lost the wall: 14091.8). T1 kernel shell:: 40 pass (vibex9);
+  test shell.rs a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order, fixtures data/shell/seed*-input.brep.
+  Seeds 2732/1791/1223 likely same class: rerun them in the next sweep.
+- NOW (lead-approved 06:0x): #3 FAST REFUSAL: our Boolean's torus/B-spline refusal before its section work, same
+  decisions (gate: 0 outcome diffs); no torus/B-spline support. Direct-merge filed: TICKETS ROUND-DIRECT-MERGE (core).
+  #4: classify the declines (reason + ms per Boolean) of the Rust-Boolean gap docs, then per-doc plan to the lead
+  BEFORE coding. Run: bool-decl unit (bool-mt TMP_DECLINE fprintf in rust_boolean.cpp decline(), uncommitted;
+  vibex9 ~/agents/bool-keep/decl.sh: dev CLI, core's batch over ~/tmp/bool/docs/*.noshape (12 docs copied from the
+  Mac core-keep/gaps), out vibex9 ~/tmp/bool/decl/<doc>.err: "TMPD declined:" lines before each "kernel profile
+  <feature>"). Core's per-feature numbers: `python3 /root/core-scratch/gaps/classify.py`.
 - SEED 18 DONE: TICKETS FILLET-CORNER-EDGE-ORDER (blend), not a Boolean bug.
 - J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after the P0 stack lands.
-- 1703 CLASS FIX bf26c0fc5d (bool-1703): boolean.cpp tools_within_args: each tool's vertices AND 4 points per edge
-  IN/ON an arg, added to the glue == 4 recheck (OCCT's glued cut took a tool's whole volume when it poked out of the
-  part, 1703, or into a hole already there, 2100). e2e ..._poking_out_of_the_part_cuts_only_the_part (3129.5589/13)
-  and a_feature_pattern_of_a_hole_overlapping_it_cuts_only_the_lune (25347.874; FAILS without the edge points): PASS
-  (Mac). Seeds 2100 / 714 / 2464 now agree ours = OCCT (sseedf). Watch the gate's speed lines.
+- 1703 CLASS FIX QUEUED 32cf9f42 (glued cut: tool vertices + 4 points per edge IN/ON an arg).
 - SPLIT NAMES (QUEUED e0a10a62): live's id-order rule (lead yes): pieces of a part cut apart listed after the
   untouched parts; a user name passes to every piece (ctx name + part_source); a hole keeps the part's place. e2e
   a_part_cut_apart_follows_the_parts_left_alone_as_live (live D/E/F) + a_block_cut_apart_lists_its_pieces_as_live PASS.

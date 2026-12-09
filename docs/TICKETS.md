@@ -4,6 +4,16 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## bool 12-09 06:0x: a round merged into the body by a general Boolean (core's regen gaps #3); for core
+- [ ] P2 **ROUND-DIRECT-MERGE (core)**: fillets whose round has torus/B-spline faces go through a general Boolean
+  into the body: ours declines them (lead 12-09: no torus/B-spline in our Boolean; bool makes the refusal fast), then
+  OCCT's. Mac release kernel profiles (core-scratch/gaps/kp-*.err): c2-surf-workshop-britatap Fillet 1 2.0 s (live
+  39 ms) = OCCT's Boolean ~1.2 s (boolean.build 564-592 ms, rounded_copies 260, fused_tools 252) + our refusal 252 +
+  blend.direct 98; c2-surf-workshop-knifehandle Fillet 1 1.35 s (live 204) = OCCT 490 + refusal 144 + the fillet's
+  own 256 min_distance / 128 classify_point 475 ms; c2-surf-workshop-pipe Fillet - Outer 164 ms (live 16) = OCCT 77 +
+  props_volume 49. Live's times say no general Boolean: put the round's faces into the body in place along its
+  contact edges (blend's direct path), the Boolean only as a fallback.
+
 ## bool 12-09 03:0x: a fillet corner flips with the edges' order (sweep seed 18; live/bool/seed18-1208); owner blend
 - [ ] P2 **FILLET-CORNER-EDGE-ORDER (blend)**: seed 18's Intersect (Up to next) result, a D-shaped cylinder slice (4
   faces: cylinder r 4.745 mm, plane x 20.735, caps y 0 and y -14.097), is the same geometry on both Booleans; only its
