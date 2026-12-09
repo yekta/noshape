@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 17:5x UTC). Lead 12-09: parity model differences, core groups worst first, land each fix with its
+RESUME HERE (12-09 17:00 UTC). Lead 12-09: parity model differences, core groups worst first, land each fix with its
  parity doc moving, report per group (<=5 lines). Order: 1 fillets, 2 curves (pipe Bridging curve first), 3 loft/sweep,
  4 fill/boundary/constrained, 6 one-offs (composite part gives a wire body, wrap, replace face, offset surface, enclose,
  flex PCB). Group 5 (Boolean counts) -> bool; sheet metal parked. Source: Mac parity run 12-09 11:52 (core-scratch/
