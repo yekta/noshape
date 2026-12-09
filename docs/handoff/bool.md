@@ -32,18 +32,16 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
 - NOW: #4 SPEED (lead 12-09: go; full gate when vibex8 is back; report ms per doc vs live when each lands).
   Findings sent to lead: Surface Pattern 3's ~500 ms outside the kernel is FeatureScript (TICKETS SURFACE-PATTERN-FS-TIME,
   afe399fdee, core, lead routes). Boolean costs are diffuse; blend's fillets dominate impeller's gaps.
-  (1) PAR FIX committed bool-par 934883fc1c (par_map -> par_map_each for of_face pieces, crossings, classify; same
-  results; Mac: SP3 cut 474->448 ms, impeller 1604->1539, parting-line 673->629). Gate waiter unit bool-gate-par
-  (starts gate-chain3.sh bool-par 934883fc1c par after bool-gate-shellorder ends; out /root/bool-scratch/gate-par.out).
-  If (2) is committed first: stop bool-gate-par, re-arm with the new top sha (one gate at a time).
-  (2) SPHERE PRUNE uncommitted in bool-par (crates/brep/src/boolean/free.rs): free::apart gets off_ball (a free-form
-  face's Bezier patches clear of a sphere face's ball or inside it, halved like off_face via new patches_off) + test
-  b_spline_strip_off_a_ball. Mac (bool-mt, diff /root/bool-scratch/sphere-apart.diff applied there): surface-pattern
-  OCCT-ahead pairs 989 -> 815, same ok/declined counts in all 6 docs. Pending: brep lib test on vibex9 (was running),
-  Mac unit bool-par-mac (/root/bool-scratch/par-mac-chain.sh: bool-par brep lib + kernel tests -> par-mac-tests.out,
-  removes Mac agents/bool-par, then the TMP_EACH A/B from bool-mt -> p4ab-mac.out; compare with p4ab.py). Then commit
-  (2) on top of 934883fc1c, gate the top sha, land, report ms per doc vs live.
-  Other empties (touching along shared edges, impeller 201 / parting 119 cpu-ms) can't be pruned by distance.
+  bool-par = (1) 934883fc1c PAR FIX (par_map -> par_map_each for of_face pieces, crossings, classify; same results)
+  + (2) 8408acc9c5 SPHERE PRUNE (free::apart off_ball + patches_off + test b_spline_strip_off_a_ball; surface-pattern
+  OCCT-ahead pairs 989 -> 815, same ok/declined in all 6 docs). Tests: brep lib 74 (vibex9 + Mac), kernel 674 (Mac), 0
+  warnings. Mac A/B (par off/on, median of 3, ms): impeller 1627->1570, surface-pattern 1071->1045 (SP3 cut 487->456),
+  parting-line 682->640, curve-pattern 169->168, loft-paths 145->142, hunting-knife 178->174.
+  Gate waiter unit bool-gate-par: gate-chain3.sh bool-par 8408acc9c5 par after bool-gate-shellorder ends (out
+  /root/bool-scratch/gate-par.out, "GATE DONE rc N"). On a clean gate: land.sh from bool-par, report ms per doc vs live.
+  (3) EMPTY-PAIR PRUNE: not worth it (asked lead). OCCT-empty ahead pairs (raw 0): impeller B-spline/B-spline 44 (75
+  cpu-ms), plane/B-spline 39 (61), cylinder/B-spline 15 (25), the rest <20 each; parting-line ~2 cpu-ms. Hulls overlap
+  (near faces); on 6 threads the wall saving is <~40 ms of impeller's 1570, below human scale.
   Profiles: Mac p4-mac.sh from bool-mt (corpora Mac bool-keep/c4/c4-<doc>, copy /root/bool-scratch/c4); logs ->
   /root/bool-scratch/p4m; p4sum-mac.py (phases), p4ah.py (ahead pairs). TMP probes in bool-mt (never land):
   /root/bool-scratch/mt-probe-p4.diff (TMPPL/TMPOF prints inflate pl_place; turn off for timing).
