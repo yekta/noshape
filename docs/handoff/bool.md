@@ -22,7 +22,25 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   piece's edges' tolerances, so it passed as valid and lost its wall. Validity now taken before. 599 ours 10632.785 /
   occt 10633.034; 1930 both 18249.665 (OCCT order had lost the wall: 14091.8). T1 kernel shell:: 40 pass (vibex9);
   test shell.rs a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order, fixtures data/shell/seed*-input.brep.
-  Seeds 2732/1791/1223 likely same class: rerun them in the next sweep.
+  RERUN 12-09 08:0x on e9ebc846f6 (Mac sseed-mac.sh, out ~/tmp/bool/sseed3): 1791 FIXED (all steps = OCCT). 2732: same
+  volume, ours 27/70/45 vs 15/35/22 after the shell (kernel Shell on either dumped input gives 15 faces, so the extra
+  faces come from elsewhere in the rust-mode regen: not looked at yet). 1223: 2nd shell (0.847 mm, faces 0,22) ours
+  Error, OCCT 1491.504. Dumps (NOSHAPE_DUMP_OPS, sdump-mac.sh) ~/tmp/bool/sdump/<seed>-<rust>/shell-<n>.brep.
+  1223 CAUSE 1: the 1st shell (1.5 mm) on ours' face order: Shell's slab fuse (ours declines "a piece's point near its
+  face's boundary", OCCT's fuse) widens a vertex to 0.384 mm (tools 1e-5); the part keeps it. FIX uncommitted in
+  bool-shellorder (diff /root/bool-scratch/shell-fuse-tol.diff): after the fuse, where the union's widest vertex >
+  10x the slabs' and it shares nothing with the part, BRepLib::UpdateTolerances(union_) -> 1e-5, result valid, same
+  volume. Needs a test (fixture = sdump/1223-1/shell-1.brep, face 3, 1.5 mm; no vertex-tolerance API: maybe check via
+  the 2nd shell once CAUSE 2 is fixed).
+  CAUSE 2: the 2nd shell still fails: its 64 slab tools' fuse gives ~0 volume in Shell (quick_boolean's OCCT branch),
+  yet the same tools dumped (TMP_TOOLS_DIR) fuse to 1516.7 via kernel boolean() any way (tree/reversed/rust on/off).
+  Not tool sharing (copies), not ScaledInputs (NOSHAPE_BOOL_NO_SCALE), not in-memory state (BRep round trip). Next:
+  diff quick_boolean's OCCT call vs op_boolean_built (boolean.cpp 11434: glue/turns/options); a sound guard: a union
+  smaller than its largest tool is wrong -> redo via op_boolean's path. Probe tree: bool-mt (detached e9ebc846f6 +
+  /root/bool-scratch/mt-probe-1223.diff: TMP_SH/TMP_FUSE tests, TMP_TOOLS_DIR/TMP_ROUNDTRIP/TMP_COPY_TOOLS, TMPNEAR);
+  Mac scripts bool-keep/tmpsh-*.sh, tmpfuse2-mac.sh; specs /root/bool-scratch/sh1223?.spec. bool-mt's #4 probes:
+  /root/bool-scratch/mt-probe-p4.diff (on bool-par's base).
+  Then re-arm bool-gate-shellorder with the new top sha (bool-gate-par chains after it).
 - #3 CLOSED (lead 07:xx, option b): the 3 docs' late declines are one class, the round touching the body
   tangentially; our decline is right and stays (no partial-on-face path). Numbers + causes in TICKETS
   ROUND-DIRECT-MERGE (core), which is the fix. Recorded cases on vibex9 ~/agents/bool-keep/{khc,c-pipe,c-brita};
@@ -39,7 +57,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   parting-line 682->640, curve-pattern 169->168, loft-paths 145->142, hunting-knife 178->174.
   Gate waiter unit bool-gate-par: gate-chain3.sh bool-par 8408acc9c5 par after bool-gate-shellorder ends (out
   /root/bool-scratch/gate-par.out, "GATE DONE rc N"). On a clean gate: land.sh from bool-par, report ms per doc vs live.
-  (3) EMPTY-PAIR PRUNE: not worth it (asked lead). OCCT-empty ahead pairs (raw 0): impeller B-spline/B-spline 44 (75
+  (3) EMPTY-PAIR PRUNE: DROPPED (lead 12-09 agreed: below human scale). OCCT-empty ahead pairs (raw 0): impeller B-spline/B-spline 44 (75
   cpu-ms), plane/B-spline 39 (61), cylinder/B-spline 15 (25), the rest <20 each; parting-line ~2 cpu-ms. Hulls overlap
   (near faces); on 6 threads the wall saving is <~40 ms of impeller's 1570, below human scale.
   Profiles: Mac p4-mac.sh from bool-mt (corpora Mac bool-keep/c4/c4-<doc>, copy /root/bool-scratch/c4); logs ->
