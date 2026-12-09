@@ -1,12 +1,14 @@
-# live handoff (2026-12-09 14:42 UTC): RESUME HERE
+# live handoff (2026-12-09 17:55 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
 Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at most 5 lines, sent on a land, a failure or a decision.
 
 ## Queued to land (worktree /root/.local/share/motile/worktrees/noshape/776dfea9, branch live-takes3-1126)
-- B557-B560 and B564 have landed. B566 (sketch Mirror / patterns / Use x hover/select/preselect, 13 takes) was queued at 15:40;
-  doc docs/parity/sketch-mirror-pattern-use-depth-live-1209.json. Its doc "source" starts with "; " (cosmetic).
+- Nothing from B555 on has landed yet: B555/556, B557, B558, B559, B560, B564, B566 were checking in the queue at 16:03 (the
+  queue carries them all with the latest job). Queued after them: B565 remembered values (f7e73577, 18 takes, doc
+  remembered-values-depth-live-1209.json) and B569 Hole depth (4 takes, doc hole-depth-remembered-depth-live-1209.json).
+- Not landed as takes (data only, in live/psui/): B567 vertex reach, B568 surface types. B566's doc "source" starts "; " (cosmetic).
 
 ## Findings to keep
 - Drag-trim needs a SLOW held drag (60 moves); Extend = two clicks. sel.js can't see dimensions/glyphs: use pixel diffs
@@ -52,36 +54,23 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   stays open, whether or not the pointer is moved off first. A click on empty space over the face deselects the dimension and
   selects the face.
 
-## In flight (12-09 16:10 UTC)
-1. **Vertex-reach sweep for psui (REQUESTS "psui 12-09 15:29"; lead: this comes first).** B567 is running on lane 2 (unit live2-b567-l2,
-   marker "B567 L2 DONE"): vr567-block-corner (block, (40, 0, 10)) and vr567-plate-arc-end (maker-plate, (8, 0, 10)), at fit and after 6
-   wheel notches in. js/vr.tpl.js: park, jump, 0.5 px steps from 10 px to 0 along 8 screen directions, hover read 500 ms after each jump
-   (getEntityType: 0 = VERTEX, 9 = POINT/midpoint), a click at the first vertex step and at the step before it, then a walk along each
-   edge into the vertex with the edge lit. It records the mousemove clientX: CDP fractional px are truncated, so the 0.5 px steps pair up.
-   Raw files: l24/b567/vr-<tag>.json; the js step returns a summary (sum/esum/clicks). Not FS-based (/featurescript is 429).
-   Next: answer psui in REQUESTS + live/psui/vertex-reach-1209/, tell psui and the lead, then write notes and land as depth.
-2. **Remembered-values survey (lead item 2 + psui 13:57), B565 (l24/b565/gen.py, phases A/B/C/D/E1/E2/R; reader b565/sum.py).**
-   Originals at 14:46 (block): Extrude 25 mm, Blind, Solid, New; Revolve Full; Shell 2.5; Fillet 5; Chamfer 5 (Equal distance);
-   Draft 3 deg; Hole Metric, Simple, Tapped M5x0.8, Up to next; Thicken 5/0; Offset surface 3; Linear pattern 25 mm x 2; Circular
-   pattern 360 deg x 4; Plane offset 25; sketch fillet 5 mm (fresh page). Move face 5; Boolean Union with Keep tools ON (not Onshape's
-   default); Helix Turns 4, start 0 deg; Face blend 2 mm Circular Walls; Sweep **Thin** (not the default) with Profile control None;
-   Rib 2.5 mm.
-   Committed (rv565-set-block/-hole/-sketch): Extrude 17, Revolve 123, Shell 3.3, Fillet 3.7 (feature ERROR), Chamfer 1.3 (ERROR),
-   Draft 4, Thicken 2.2, Offset 1.7, LP 13 x 4, CP 180 x 5 (ERROR), Plane 12, Hole Inch + Counterbore, sketch fillet 3.3.
-   **Remembered** (same studio, new studio = empty start, another document = lane 4's): Fillet radius, Chamfer distance, Draft angle,
-   Offset surface offset, Hole standard + style (+ drill size); Sweep body type + Profile control (even with an ERROR); Boolean
-   Keep tools. **Not**: Extrude depth, Revolve angle/Full, Shell, Thicken, LP/CP distance/angle/count, Plane offset, Move face.
-   Sketch fillet radius is page memory only: 3.3 in a new sketch on the same page, 5 mm after a fresh load (also behaviours 7995).
-   Pending: Rib / Helix / Face blend results (rv565-more-set-rib, -helix, rv565-more-new-studio on lane 4, unit live2-b565e2-l4,
-   marker "B565E2 L4 DONE"). Then the restore phase R runs by itself (unit live2-b565r-l4, list b565/l4R, marker "B565R L4 DONE"):
-   Fillet 5, Chamfer 5, Draft 3, Offset 3, Face blend 2, Sweep Thin + None, Hole Metric/Simple/Tapped (dropdown "Drilled" -> Tapped;
-   check y-hol reads M5), Boolean Keep tools on, Rib 2.5, Helix 4. Check every y-* read equals the originals; re-commit any that
-   don't. Decision for the lead: Sweep Thin and Keep tools on were leftovers, not Onshape's defaults (restored as found).
-   Then answer psui 13:57 + lead item 2 in REQUESTS and live/psui/remembered-values-1209/ (copy takes + gen.py), tell psui + lead.
-   B561's index said "maker-plate, another document": wrong, maker-plate is another studio in the same document. Lane 4 is the other document.
-3. Helix curvedef: still 429 at 14:49 (hx496-revs-5 on lane 4). Retry later (lists l24/b501/l2, l4).
-4. Sketch depth: B566 is done and queued (above). Its readers are b566/sum.py and b566/ents.py.
-5. New since: bool 12-09 15:13 (seed 1223 Shell (d)-(g), REST, aud/sh1223b.js studio "bool shell 1223d"). Not started.
+## State (12-09 17:55 UTC): queue empty apart from Helix; both lanes idle
+- Done this session, all answered in REQUESTS: psui 13:57 remembered values (B565; restores reread: every value as found,
+  incl. Sweep Thin + Profile None and Boolean Keep tools ticked, which were the account's state before); psui 15:29 vertex reach
+  (B567: vertex hovers iff -7 <= pointer - round(vertex) <= +6 px on both axes, 14x14 square, all 672 rows at 2 zooms x 2
+  vertices; live/psui/vertex-reach-1209); psui 15:31 Section-view face types (B568, bodydetails; live/psui/section-view-faces-1209;
+  msr391-sweep unread: its Sweep errored on replay); psui 16:56 Hole depth (B569: depth, termination, hole type remembered;
+  Hole restored field for field, incl. Fastener fit Normal; live/psui/hole-depth-1209); bool 15:13 Shell (d)-(g) (REST
+  aud/sh1223d.js, live/bool/shell-1223-1209 faces-1520-*). psui was over 200k at 17:12, so the lead was asked to relay.
+- Remembered per account (live): Fillet, Chamfer, Draft, Offset surface, Hole (standard, style, size, type, termination, depth),
+  Face blend, Sweep body type + Profile control, Boolean Keep tools. Not: Extrude, Revolve, Shell, Thicken, patterns, Plane,
+  Move face, Rib, Helix. Sketch fillet radius: page only.
+- Hole fields are unlabelled in the DOM: read/set them by data-parameter-id (l24/b569/js/pv.js, setp.tpl.js). Hole type
+  Drilled sizes read "5", "6"; Tapped "M5". Switching back to Tapped resets Fastener fit to None.
+- Vertex sweep: one sweep (8 directions x 21 steps + clicks + edge passes) takes ~17 min; keep one sweep per take (1500 s limit).
+- Helix curvedef still 429 at 16:57 (hx496-revs-5). Retry later (lists l24/b501/l2, l4).
+- Next: ask the lead for the next items (sketch interaction / Boolean-Extrude dialogs / combined hover states per the lead's order).
+
 - Takes reset the studio after each run: to read sketch constraint references, commit with the check mark and run
   l24/b563/js/featcons.js in the same take (REST from the page, unwraps the old message format).
 - Lanes: wait for the DONE markers within the turn (until-loop in Bash, under 10 min per call). Nothing wakes you otherwise.
