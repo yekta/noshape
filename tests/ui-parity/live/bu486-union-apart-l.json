@@ -1,6 +1,6 @@
 {
  "scenario": "bu486-union-apart-l",
- "recorded": "2026-12-08T22:24:51.056Z",
+ "recorded": "2026-12-09T02:50:14.195Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -14,9 +14,9 @@
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "febe0d9499c086e94348b5be",
-  "start": "empty",
-  "startElement": "4eec9edd3fdbccf544498d1e",
+  "element": "9494e99fe0eae9bfdd830049",
+  "start": "apart-l",
+  "startElement": "b0248ea725d263325bab5a48",
   "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
@@ -32,11 +32,71 @@
    "items": []
   },
   "features": {
-   "rows": [],
-   "rollbackAfter": "Default geometry"
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Sketch 3",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 4",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 2"
   },
-  "parts": [],
-  "partsHeading": "Parts (0)",
+  "parts": [
+   "Part 1",
+   "Part 2",
+   "Part 3",
+   "Part 4"
+  ],
+  "partsHeading": "Parts (4)",
   "undo": {
    "undo": false,
    "redo": false
@@ -77,234 +137,11 @@
   {
    "step": 1,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b486/js/build.js"
-   },
-   "ok": true,
-   "ti": 30543,
-   "js": [
-    "Sketch 1 OK",
-    "Extrude 1 \"OK\"",
-    "Sketch 2 OK",
-    "Extrude 2 \"OK\"",
-    "parts 4: Part 1, Part 2, Part 3, Part 4",
-    "states Sketch 1:OK Extrude 1:OK Sketch 2:OK Extrude 2:OK"
-   ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3",
-     "Part 4"
-    ],
-    "partsHeading": "Parts (4)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 40681,
-   "te": 40681
-  },
-  {
-   "step": 2,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 3000
-   },
-   "ok": true,
-   "ti": 40681,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3",
-     "Part 4"
-    ],
-    "partsHeading": "Parts (4)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 45516,
-   "te": 45516
-  },
-  {
-   "step": 3,
-   "do": {
     "do": "key",
     "key": "f"
    },
    "ok": true,
-   "ti": 45516,
+   "ti": 32188,
    "pointer": {
     "at": [
      1000,
@@ -313,7 +150,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 45521,
+   "tdown": 32197,
    "state": {
     "focus": {
      "kind": "none"
@@ -338,6 +175,24 @@
        "cls": "ns-list-item-hidden"
       },
       {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
@@ -347,7 +202,7 @@
        "cls": ""
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -410,18 +265,18 @@
     },
     "measure": null
    },
-   "t": 47398,
-   "te": 47398
+   "t": 34314,
+   "te": 34314
   },
   {
-   "step": 4,
+   "step": 2,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 47398,
+   "ti": 34314,
    "state": {
     "focus": {
      "kind": "none"
@@ -446,6 +301,24 @@
        "cls": "ns-list-item-hidden"
       },
       {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
@@ -455,7 +328,7 @@
        "cls": ""
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -518,17 +391,17 @@
     },
     "measure": null
    },
-   "t": 50771,
-   "te": 50771
+   "t": 37746,
+   "te": 37746
   },
   {
-   "step": 5,
+   "step": 3,
    "do": {
     "do": "shot",
     "name": "built"
    },
    "ok": true,
-   "ti": 50771,
+   "ti": 37746,
    "shot": "/root/live-scratch/uipshots/bu486-union-apart-l-built.png",
    "state": {
     "focus": {
@@ -554,6 +427,24 @@
        "cls": "ns-list-item-hidden"
       },
       {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
@@ -563,7 +454,7 @@
        "cls": ""
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -626,202 +517,145 @@
     },
     "measure": null
    },
-   "t": 52779,
-   "te": 52779
-  },
-  {
-   "step": 6,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b46/js/geom.js"
-   },
-   "ok": true,
-   "ti": 52779,
-   "js": {
-    "parts": [
-     {
-      "id": "JKD",
-      "type": "SOLID",
-      "faces": 6,
-      "surfaces": {
-       "PLANE": 6
+   "t": 39927,
+   "te": 39927,
+   "liveRead": [
+    {
+     "read": "geom",
+     "result": {
+      "parts": [
+       {
+        "id": "JOD",
+        "type": "SOLID",
+        "faces": 6,
+        "surfaces": {
+         "PLANE": 6
+        },
+        "edges": 12,
+        "vertices": 8,
+        "name": "Part 4",
+        "volume_mm3": 300
+       },
+       {
+        "id": "JLL",
+        "type": "SOLID",
+        "faces": 6,
+        "surfaces": {
+         "PLANE": 6
+        },
+        "edges": 12,
+        "vertices": 8,
+        "name": "Part 3",
+        "volume_mm3": 300
+       },
+       {
+        "id": "JLH",
+        "type": "SOLID",
+        "faces": 6,
+        "surfaces": {
+         "PLANE": 6
+        },
+        "edges": 12,
+        "vertices": 8,
+        "name": "Part 2",
+        "volume_mm3": 300
+       },
+       {
+        "id": "JLD",
+        "type": "SOLID",
+        "faces": 6,
+        "surfaces": {
+         "PLANE": 6
+        },
+        "edges": 12,
+        "vertices": 8,
+        "name": "Part 1",
+        "volume_mm3": 300
+       }
+      ],
+      "partNames": [
+       "Part 1",
+       "Part 2",
+       "Part 3",
+       "Part 4"
+      ],
+      "lastParams": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "q1",
+       "surfaceEntities": "q0",
+       "wallShape": "q0",
+       "midplane": false,
+       "thickness1": "0.005*m",
+       "flipWall": false,
+       "thickness2": "0.0*m",
+       "thickness": "0.005*m",
+       "endBound": "BLIND",
+       "oppositeDirection": false,
+       "depth": "3 mm",
+       "endBoundEntityFace": "q0",
+       "endBoundEntityBody": "q0",
+       "endBoundEntityVertex": "q0",
+       "hasOffset": false,
+       "offsetDistance": "0.025*m",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "q0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "0.025*m",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "q0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3.0*deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "0.025*m",
+       "secondDirectionBoundEntityFace": "q0",
+       "secondDirectionBoundEntityBody": "q0",
+       "secondDirectionBoundEntityVertex": "q0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "0.025*m",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3.0*deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "q0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "q0"
       },
-      "edges": 12,
-      "vertices": 8,
-      "name": "Part 4",
-      "volume_mm3": 300
-     },
-     {
-      "id": "JHL",
-      "type": "SOLID",
-      "faces": 6,
-      "surfaces": {
-       "PLANE": 6
-      },
-      "edges": 12,
-      "vertices": 8,
-      "name": "Part 3",
-      "volume_mm3": 300
-     },
-     {
-      "id": "JHH",
-      "type": "SOLID",
-      "faces": 6,
-      "surfaces": {
-       "PLANE": 6
-      },
-      "edges": 12,
-      "vertices": 8,
-      "name": "Part 2",
-      "volume_mm3": 300
-     },
-     {
-      "id": "JHD",
-      "type": "SOLID",
-      "faces": 6,
-      "surfaces": {
-       "PLANE": 6
-      },
-      "edges": 12,
-      "vertices": 8,
-      "name": "Part 1",
-      "volume_mm3": 300
+      "features": [
+       [
+        "Sketch 3",
+        "OK"
+       ],
+       [
+        "Extrude 1",
+        "OK"
+       ],
+       [
+        "Sketch 4",
+        "OK"
+       ],
+       [
+        "Extrude 2",
+        "OK"
+       ]
+      ],
+      "msgs": []
      }
-    ],
-    "partNames": [
-     "Part 1",
-     "Part 2",
-     "Part 3",
-     "Part 4"
-    ],
-    "lastParams": {
-     "bodyType": "SOLID",
-     "operationType": "NEW",
-     "entities": "q1",
-     "endBound": "BLIND",
-     "depth": "3 mm"
-    },
-    "features": [
-     [
-      "Sketch 1",
-      "OK"
-     ],
-     [
-      "Extrude 1",
-      "OK"
-     ],
-     [
-      "Sketch 2",
-      "OK"
-     ],
-     [
-      "Extrude 2",
-      "OK"
-     ]
-    ],
-    "msgs": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3",
-     "Part 4"
-    ],
-    "partsHeading": "Parts (4)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 55579,
-   "te": 55579
+    }
+   ]
   },
   {
-   "step": 7,
+   "step": 4,
    "do": {
     "do": "click",
     "on": {
@@ -829,10 +663,10 @@
     }
    },
    "ok": true,
-   "ti": 55579,
-   "tmove": 55622,
+   "ti": 42772,
+   "tmove": 42825,
    "moves": 2,
-   "tdown": 56377,
+   "tdown": 43734,
    "at": [
     779,
     58
@@ -940,6 +774,24 @@
        "cls": "ns-list-item-hidden"
       },
       {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
@@ -949,7 +801,7 @@
        "cls": ""
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1021,17 +873,17 @@
     },
     "measure": null
    },
-   "t": 58562,
-   "te": 58562
+   "t": 47300,
+   "te": 47300
   },
   {
-   "step": 8,
+   "step": 5,
    "do": {
     "do": "wait",
     "until": "dialog"
    },
    "ok": true,
-   "ti": 58562,
+   "ti": 47300,
    "state": {
     "focus": {
      "kind": "field",
@@ -1131,6 +983,24 @@
        "cls": "ns-list-item-hidden"
       },
       {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
@@ -1140,7 +1010,7 @@
        "cls": ""
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1212,18 +1082,18 @@
     },
     "measure": null
    },
-   "t": 62913,
-   "te": 62913
+   "t": 51777,
+   "te": 51777
   },
   {
-   "step": 9,
+   "step": 6,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 62913,
+   "ti": 51777,
    "state": {
     "focus": {
      "kind": "field",
@@ -1323,6 +1193,24 @@
        "cls": "ns-list-item-hidden"
       },
       {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
@@ -1332,7 +1220,7 @@
        "cls": ""
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1404,33 +1292,694 @@
     },
     "measure": null
    },
-   "t": 65939,
-   "te": 65939
+   "t": 54885,
+   "te": 54885
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Keep tools",
+     "set": true
+    }
+   },
+   "ok": true,
+   "ti": 54885,
+   "checked_before": true,
+   "via": "already ticked: no click",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 4",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3",
+     "Part 4"
+    ],
+    "partsHeading": "Parts (4)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "te": 54996
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 54996,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 4",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3",
+     "Part 4"
+    ],
+    "partsHeading": "Parts (4)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 57822,
+   "te": 57822,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Boolean 1 Union Subtract Intersect Tools Keep tools",
+      "fields": [
+       {
+        "label": "Keep tools",
+        "type": "checkbox",
+        "value": true,
+        "focused": false
+       }
+      ],
+      "active": [
+       "Union",
+       "Tools"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "part": "Part 1"
+    }
+   },
+   "ok": true,
+   "ti": 59683,
+   "tmove": 60035,
+   "moves": 2,
+   "tdown": 62145,
+   "at": [
+    112,
+    690
+   ],
+   "atExact": [
+    112,
+    690
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JLD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 4",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3",
+     "Part 4"
+    ],
+    "partsHeading": "Parts (4)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 64212,
+   "te": 64212
   },
   {
    "step": 10,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
+    "do": "wait",
+    "until": "ms",
+    "ms": 500
    },
    "ok": true,
-   "ti": 65939,
-   "js": {
-    "open": true,
-    "text": "Boolean 1 Union Subtract Intersect Tools Keep tools",
-    "fields": [
-     {
-      "label": "Keep tools",
-      "type": "checkbox",
-      "value": true,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Union",
-     "Tools"
-    ]
-   },
+   "ti": 64212,
    "state": {
     "focus": {
      "kind": "field",
@@ -1460,9 +2009,11 @@
       {
        "label": "Tools",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Part 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Keep tools",
@@ -1472,7 +2023,7 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
@@ -1497,9 +2048,11 @@
        {
         "label": "Tools",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Part 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Keep tools",
@@ -1509,14 +2062,20 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JLD"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1530,16 +2089,34 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Extrude 1",
+       "name": "Sketch 2",
        "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
-       "hidden": false,
-       "cls": ""
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1576,7 +2153,7 @@
     ],
     "partsHeading": "Parts (4)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -1611,35 +2188,30 @@
     },
     "measure": null
    },
-   "t": 67898,
-   "te": 67898
+   "t": 66544,
+   "te": 66544
   },
   {
    "step": 11,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b486/js/pick.js"
+    "do": "click",
+    "on": {
+     "part": "Part 2"
+    }
    },
    "ok": true,
-   "ti": 67898,
-   "tdown": 67909,
-   "tmove": 67909,
-   "moves": 4,
-   "js": {
-    "heading": "Parts (4)",
-    "n": 4,
-    "picked": [
-     "Part 1",
-     "Part 2",
-     "Part 3",
-     "Part 4"
-    ],
-    "fields": [
-     "Union Subtract Intersect",
-     "Tools Part 1 \u00d7 Part 2 \u00d7 Part 3 \u00d7 Part 4 \u00d7",
-     "Keep tools"
-    ]
-   },
+   "ti": 66544,
+   "tmove": 66881,
+   "moves": 2,
+   "tdown": 67215,
+   "at": [
+    112,
+    716
+   ],
+   "atExact": [
+    112,
+    716
+   ],
    "state": {
     "focus": {
      "kind": "field",
@@ -1671,9 +2243,7 @@
        "kind": "query",
        "items": [
         "Part 1",
-        "Part 2",
-        "Part 3",
-        "Part 4"
+        "Part 2"
        ],
        "active": true,
        "state": "ok"
@@ -1713,9 +2283,7 @@
         "kind": "query",
         "items": [
          "Part 1",
-         "Part 2",
-         "Part 3",
-         "Part 4"
+         "Part 2"
         ],
         "active": true,
         "state": "ok"
@@ -1734,31 +2302,17 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 4,
+     "count": 2,
      "items": [
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 1",
-       "id": "JHD",
-       "name": "Part 1"
+       "id": "JLD"
       },
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 2",
-       "id": "JHH",
-       "name": "Part 2"
-      },
-      {
-       "kind": null,
-       "owner": "Part 3",
-       "id": "JHL",
-       "name": "Part 3"
-      },
-      {
-       "kind": null,
-       "owner": "Part 4",
-       "id": "JKD",
-       "name": "Part 4"
+       "id": "JLH"
       }
      ]
     },
@@ -1766,6 +2320,24 @@
      "rows": [
       {
        "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1783,7 +2355,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1796,9 +2368,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       },
       {
        "name": "Boolean 1",
@@ -1816,15 +2388,14 @@
      "Part 1",
      "Part 2",
      "Part 3",
-     "Part 4",
-     "Part 5"
+     "Part 4"
     ],
-    "partsHeading": "Parts (5)",
+    "partsHeading": "Parts (4)",
     "undo": {
      "undo": true,
      "redo": false
     },
-    "message": null,
+    "message": "Boolean resulted in no geometry change. The parts either do not intersect or are totally contained. \u00d7 Close",
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -1856,18 +2427,18 @@
     },
     "measure": null
    },
-   "t": 76777,
-   "te": 76777
+   "t": 69196,
+   "te": 69196
   },
   {
    "step": 12,
    "do": {
     "do": "wait",
     "until": "ms",
-    "ms": 2500
+    "ms": 500
    },
    "ok": true,
-   "ti": 76777,
+   "ti": 69196,
    "state": {
     "focus": {
      "kind": "field",
@@ -1899,9 +2470,7 @@
        "kind": "query",
        "items": [
         "Part 1",
-        "Part 2",
-        "Part 3",
-        "Part 4"
+        "Part 2"
        ],
        "active": true,
        "state": "ok"
@@ -1941,9 +2510,7 @@
         "kind": "query",
         "items": [
          "Part 1",
-         "Part 2",
-         "Part 3",
-         "Part 4"
+         "Part 2"
         ],
         "active": true,
         "state": "ok"
@@ -1962,31 +2529,17 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 4,
+     "count": 2,
      "items": [
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 1",
-       "id": "JHD",
-       "name": "Part 1"
+       "id": "JLD"
       },
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 2",
-       "id": "JHH",
-       "name": "Part 2"
-      },
-      {
-       "kind": null,
-       "owner": "Part 3",
-       "id": "JHL",
-       "name": "Part 3"
-      },
-      {
-       "kind": null,
-       "owner": "Part 4",
-       "id": "JKD",
-       "name": "Part 4"
+       "id": "JLH"
       }
      ]
     },
@@ -1994,6 +2547,24 @@
      "rows": [
       {
        "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2011,7 +2582,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2024,9 +2595,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       },
       {
        "name": "Boolean 1",
@@ -2044,15 +2615,14 @@
      "Part 1",
      "Part 2",
      "Part 3",
-     "Part 4",
-     "Part 5"
+     "Part 4"
     ],
-    "partsHeading": "Parts (5)",
+    "partsHeading": "Parts (4)",
     "undo": {
      "undo": true,
      "redo": false
     },
-    "message": null,
+    "message": "Boolean resulted in no geometry change. The parts either do not intersect or are totally contained. \u00d7 Close",
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -2084,23 +2654,510 @@
     },
     "measure": null
    },
-   "t": 81150,
-   "te": 81150
+   "t": 71585,
+   "te": 71585
   },
   {
    "step": 13,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
+    "do": "click",
+    "on": {
+     "part": "Part 3"
+    }
    },
    "ok": true,
-   "ti": 81150,
-   "js": {
-    "dialog": true,
-    "title": "Boolean 1 Union Subtract Intersect Tools Part 1 \u00d7 Part 2 \u00d7 P",
-    "opp": [],
-    "bubbles": []
+   "ti": 71585,
+   "tmove": 71957,
+   "moves": 2,
+   "tdown": 72303,
+   "at": [
+    112,
+    742
+   ],
+   "atExact": [
+    112,
+    742
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2",
+        "Part 3"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2",
+         "Part 3"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 3,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JLD"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JLH"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 3",
+       "id": "JLL"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 4",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3",
+     "Part 4"
+    ],
+    "partsHeading": "Parts (4)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": "Boolean resulted in no geometry change. The parts either do not intersect or are totally contained. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
+   "t": 74374,
+   "te": 74374
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 74374,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2",
+        "Part 3"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2",
+         "Part 3"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 3,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JLD"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JLH"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 3",
+       "id": "JLL"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 4",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3",
+     "Part 4"
+    ],
+    "partsHeading": "Parts (4)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": "Boolean resulted in no geometry change. The parts either do not intersect or are totally contained. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 76748,
+   "te": 76748
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "part": "Part 4"
+    }
+   },
+   "ok": true,
+   "ti": 76748,
+   "tmove": 77085,
+   "moves": 2,
+   "tdown": 77435,
+   "at": [
+    112,
+    768
+   ],
+   "atExact": [
+    112,
+    768
+   ],
    "state": {
     "focus": {
      "kind": "field",
@@ -2198,28 +3255,24 @@
      "count": 4,
      "items": [
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 1",
-       "id": "JHD",
-       "name": "Part 1"
+       "id": "JLD"
       },
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 2",
-       "id": "JHH",
-       "name": "Part 2"
+       "id": "JLH"
       },
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 3",
-       "id": "JHL",
-       "name": "Part 3"
+       "id": "JLL"
       },
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 4",
-       "id": "JKD",
-       "name": "Part 4"
+       "id": "JOD"
       }
      ]
     },
@@ -2227,6 +3280,24 @@
      "rows": [
       {
        "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2244,7 +3315,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2317,17 +3388,754 @@
     },
     "measure": null
    },
-   "t": 82998,
-   "te": 82998
+   "t": 79692,
+   "te": 79692
   },
   {
-   "step": 14,
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500
+   },
+   "ok": true,
+   "ti": 79692,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2",
+        "Part 3",
+        "Part 4"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2",
+         "Part 3",
+         "Part 4"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 4,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JLD"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JLH"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 3",
+       "id": "JLL"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 4",
+       "id": "JOD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 4",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3",
+     "Part 4",
+     "Part 5"
+    ],
+    "partsHeading": "Parts (5)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 82162,
+   "te": 82162
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 82162,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2",
+        "Part 3",
+        "Part 4"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2",
+         "Part 3",
+         "Part 4"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 4,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JLD"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JLH"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 3",
+       "id": "JLL"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 4",
+       "id": "JOD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 4",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3",
+     "Part 4",
+     "Part 5"
+    ],
+    "partsHeading": "Parts (5)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 85538,
+   "te": 85539
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500
+   },
+   "ok": true,
+   "ti": 85539,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2",
+        "Part 3",
+        "Part 4"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2",
+         "Part 3",
+         "Part 4"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 4,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JLD"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JLH"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 3",
+       "id": "JLL"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 4",
+       "id": "JOD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 4",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3",
+     "Part 4",
+     "Part 5"
+    ],
+    "partsHeading": "Parts (5)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 90050,
+   "te": 90050,
+   "liveRead": [
+    {
+     "read": "oppdir",
+     "result": {
+      "dialog": true,
+      "title": "Boolean 1 Union Subtract Intersect Tools Part 1 \u00d7 Part 2 \u00d7 P",
+      "opp": [],
+      "bubbles": []
+     }
+    }
+   ]
+  },
+  {
+   "step": 19,
    "do": {
     "do": "shot",
     "name": "tools"
    },
    "ok": true,
-   "ti": 82998,
+   "ti": 91954,
    "shot": "/root/live-scratch/uipshots/bu486-union-apart-l-tools.png",
    "state": {
     "focus": {
@@ -2426,28 +4234,24 @@
      "count": 4,
      "items": [
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 1",
-       "id": "JHD",
-       "name": "Part 1"
+       "id": "JLD"
       },
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 2",
-       "id": "JHH",
-       "name": "Part 2"
+       "id": "JLH"
       },
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 3",
-       "id": "JHL",
-       "name": "Part 3"
+       "id": "JLL"
       },
       {
-       "kind": null,
+       "kind": "BODY",
        "owner": "Part 4",
-       "id": "JKD",
-       "name": "Part 4"
+       "id": "JOD"
       }
      ]
     },
@@ -2455,6 +4259,24 @@
      "rows": [
       {
        "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2472,7 +4294,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2545,11 +4367,11 @@
     },
     "measure": null
    },
-   "t": 85143,
-   "te": 85143
+   "t": 94166,
+   "te": 94166
   },
   {
-   "step": 15,
+   "step": 20,
    "do": {
     "do": "click",
     "on": {
@@ -2557,17 +4379,17 @@
     }
    },
    "ok": true,
-   "ti": 85143,
-   "tmove": 85204,
+   "ti": 94166,
+   "tmove": 94262,
    "moves": 2,
-   "tdown": 88208,
+   "tdown": 98199,
    "at": [
     424,
-    93
+    92
    ],
    "atExact": [
     424,
-    93
+    92
    ],
    "state": {
     "focus": {
@@ -2593,6 +4415,24 @@
        "cls": "ns-list-item-hidden"
       },
       {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
@@ -2602,7 +4442,7 @@
        "cls": ""
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2675,18 +4515,18 @@
     },
     "measure": null
    },
-   "t": 90144,
-   "te": 90144
+   "t": 100447,
+   "te": 100447
   },
   {
-   "step": 16,
+   "step": 21,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 4000
    },
    "ok": true,
-   "ti": 90144,
+   "ti": 100447,
    "state": {
     "focus": {
      "kind": "none"
@@ -2711,6 +4551,24 @@
        "cls": "ns-list-item-hidden"
       },
       {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
@@ -2720,7 +4578,7 @@
        "cls": ""
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2793,359 +4651,133 @@
     },
     "measure": null
    },
-   "t": 95974,
-   "te": 95974
-  },
-  {
-   "step": 17,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-   },
-   "ok": true,
-   "ti": 95974,
-   "js": {
-    "dialog": false,
-    "title": null,
-    "opp": null,
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Boolean 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Boolean 1"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3",
-     "Part 4",
-     "Part 5"
-    ],
-    "partsHeading": "Parts (5)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 97857,
-   "te": 97857
-  },
-  {
-   "step": 18,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b46/js/geom.js"
-   },
-   "ok": true,
-   "ti": 97857,
-   "js": {
-    "parts": [
-     {
-      "id": "JLD",
-      "type": "SOLID",
-      "faces": 6,
-      "surfaces": {
-       "PLANE": 6
-      },
-      "edges": 12,
-      "vertices": 8,
-      "name": "Part 5",
-      "volume_mm3": 600
-     },
-     {
-      "id": "JKD",
-      "type": "SOLID",
-      "faces": 6,
-      "surfaces": {
-       "PLANE": 6
-      },
-      "edges": 12,
-      "vertices": 8,
-      "name": "Part 4",
-      "volume_mm3": 300
-     },
-     {
-      "id": "JHL",
-      "type": "SOLID",
-      "faces": 6,
-      "surfaces": {
-       "PLANE": 6
-      },
-      "edges": 12,
-      "vertices": 8,
-      "name": "Part 3",
-      "volume_mm3": 300
-     },
-     {
-      "id": "JHH",
-      "type": "SOLID",
-      "faces": 6,
-      "surfaces": {
-       "PLANE": 6
-      },
-      "edges": 12,
-      "vertices": 8,
-      "name": "Part 2",
-      "volume_mm3": 300
-     },
-     {
-      "id": "JHD",
-      "type": "SOLID",
-      "faces": 6,
-      "surfaces": {
-       "PLANE": 6
-      },
-      "edges": 12,
-      "vertices": 8,
-      "name": "Part 1",
-      "volume_mm3": 300
+   "t": 106372,
+   "te": 106372,
+   "liveRead": [
+    {
+     "read": "oppdir",
+     "result": {
+      "dialog": false,
+      "title": null,
+      "opp": null,
+      "bubbles": []
      }
-    ],
-    "partNames": [
-     "Part 1",
-     "Part 2",
-     "Part 3",
-     "Part 4",
-     "Part 5"
-    ],
-    "lastParams": {
-     "operationType": "UNION",
-     "tools": "q4",
-     "targets": "q0",
-     "offset": false,
-     "offsetAll": false,
-     "entitiesToOffset": "q0",
-     "offsetDistance": "5 mm",
-     "oppositeDirection": false,
-     "reFillet": false,
-     "keepTools": true
     },
-    "features": [
-     [
-      "Extrude 1",
-      "OK"
-     ],
-     [
-      "Sketch 2",
-      "OK"
-     ],
-     [
-      "Extrude 2",
-      "OK"
-     ],
-     [
-      "Boolean 1",
-      "OK"
-     ]
-    ],
-    "msgs": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
+    {
+     "read": "geom",
+     "result": {
+      "parts": [
+       {
+        "id": "JPD",
+        "type": "SOLID",
+        "faces": 6,
+        "surfaces": {
+         "PLANE": 6
+        },
+        "edges": 12,
+        "vertices": 8,
+        "name": "Part 5",
+        "volume_mm3": 600
+       },
+       {
+        "id": "JOD",
+        "type": "SOLID",
+        "faces": 6,
+        "surfaces": {
+         "PLANE": 6
+        },
+        "edges": 12,
+        "vertices": 8,
+        "name": "Part 4",
+        "volume_mm3": 300
+       },
+       {
+        "id": "JLL",
+        "type": "SOLID",
+        "faces": 6,
+        "surfaces": {
+         "PLANE": 6
+        },
+        "edges": 12,
+        "vertices": 8,
+        "name": "Part 3",
+        "volume_mm3": 300
+       },
+       {
+        "id": "JLH",
+        "type": "SOLID",
+        "faces": 6,
+        "surfaces": {
+         "PLANE": 6
+        },
+        "edges": 12,
+        "vertices": 8,
+        "name": "Part 2",
+        "volume_mm3": 300
+       },
+       {
+        "id": "JLD",
+        "type": "SOLID",
+        "faces": 6,
+        "surfaces": {
+         "PLANE": 6
+        },
+        "edges": 12,
+        "vertices": 8,
+        "name": "Part 1",
+        "volume_mm3": 300
+       }
+      ],
+      "partNames": [
+       "Part 1",
+       "Part 2",
+       "Part 3",
+       "Part 4",
+       "Part 5"
+      ],
+      "lastParams": {
+       "operationType": "UNION",
+       "tools": "q4",
+       "targets": "q0",
+       "offset": false,
+       "offsetAll": false,
+       "entitiesToOffset": "q0",
+       "offsetDistance": "5 mm",
+       "oppositeDirection": false,
+       "reFillet": false,
+       "keepTools": true
       },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Boolean 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Boolean 1"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3",
-     "Part 4",
-     "Part 5"
-    ],
-    "partsHeading": "Parts (5)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 100755,
-   "te": 100755
+      "features": [
+       [
+        "Extrude 1",
+        "OK"
+       ],
+       [
+        "Sketch 4",
+        "OK"
+       ],
+       [
+        "Extrude 2",
+        "OK"
+       ],
+       [
+        "Boolean 1",
+        "OK"
+       ]
+      ],
+      "msgs": []
+     }
+    }
+   ]
   },
   {
-   "step": 19,
+   "step": 22,
    "do": {
     "do": "shot",
     "name": "after-ok"
    },
    "ok": true,
-   "ti": 100755,
+   "ti": 111448,
    "shot": "/root/live-scratch/uipshots/bu486-union-apart-l-after-ok.png",
    "state": {
     "focus": {
@@ -3171,6 +4803,24 @@
        "cls": "ns-list-item-hidden"
       },
       {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
@@ -3180,7 +4830,7 @@
        "cls": ""
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3253,11 +4903,11 @@
     },
     "measure": null
    },
-   "t": 102899,
-   "te": 102899
+   "t": 113565,
+   "te": 113565
   },
   {
-   "step": 20,
+   "step": 23,
    "do": {
     "do": "hover",
     "on": {
@@ -3266,16 +4916,16 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 102899,
-   "tmove": 103268,
+   "ti": 113565,
+   "tmove": 113958,
    "moves": 1,
    "at": [
     70,
-    391
+    443
    ],
    "atExact": [
     70,
-    391
+    443
    ],
    "state": {
     "focus": {
@@ -3301,6 +4951,24 @@
        "cls": "ns-list-item-hidden"
       },
       {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
@@ -3310,7 +4978,7 @@
        "cls": ""
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3383,264 +5051,169 @@
     },
     "measure": null
    },
-   "t": 107653,
-   "te": 107653
+   "t": 119126,
+   "te": 119127,
+   "liveRead": [
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-cutline",
+       "start apart-l",
+       "start apart-l Copy 1",
+       "start apart-o",
+       "start apart-k",
+       "start apart-m",
+       "Boolean 1",
+       "Boolean 1"
+      ],
+      "msgs": [],
+      "head": [],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 3",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 4",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ]
+      ],
+      "bubbles": []
+     }
+    }
+   ]
   },
   {
-   "step": 21,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/tip.js"
-   },
-   "ok": true,
-   "ti": 107653,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 16",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "Boolean 1",
-     "Boolean 1"
-    ],
-    "msgs": [],
-    "head": [],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Boolean 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Boolean 1"
-    },
-    "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3",
-     "Part 4",
-     "Part 5"
-    ],
-    "partsHeading": "Parts (5)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 109479,
-   "te": 109479
-  },
-  {
-   "step": 22,
+   "step": 24,
    "do": {
     "do": "shot",
     "name": "row-tip"
    },
    "ok": true,
-   "ti": 109479,
+   "ti": 121048,
    "shot": "/root/live-scratch/uipshots/bu486-union-apart-l-row-tip.png",
    "state": {
     "focus": {
@@ -3666,6 +5239,24 @@
        "cls": "ns-list-item-hidden"
       },
       {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
@@ -3675,7 +5266,7 @@
        "cls": ""
       },
       {
-       "name": "Sketch 2",
+       "name": "Sketch 4",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3748,9 +5339,9 @@
     },
     "measure": null
    },
-   "t": 111520,
-   "te": 111520
+   "t": 123104,
+   "te": 123104
   }
  ],
- "t0_epoch_ms": 1796768660619
+ "t0_epoch_ms": 1796784582150
 }
