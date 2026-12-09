@@ -286,13 +286,13 @@ Take, first differing step, live / ours.
   end on a midpoint MIDPOINT only), hover looks await the replay; B550 trim/split = live (trim at the crossing + one
   COINCIDENT, second click deletes the rest, lone line deleted, circle keeps the other arc + two COINCIDENT, Split at the
   click); drag-trim kept per lead ruling (behaviours.md:54574, live2 retaking).
+  qa 12-09 13:31 (uipv-cd458-1209, live2 9e4ce6cb live-only reader steps dropped): cd458-arc-end-hover now replays to s62/69;
+  it fails there on the same arc-end drag as cd458-fillet-arc-end-drag: point x live 20.10 / ours 25.01 (112 states). Owner skasm.
 
 ## qa 12-07 22:04: depth run-2021 (qa-depq, 41 takes on green a94b2a838: batches 454-457 + live's retakes; suites/uipdepq-1204/run-2021): 33/41 scenarios, 1550/1617 states
 
 Take, first differing step, live / ours.
 
-  qa 12-09 13:31 (uipv-cd458-1209, live2 9e4ce6cb live-only reader steps dropped): cd458-arc-end-hover now replays to s62/69;
-  it fails there on the same arc-end drag as cd458-fillet-arc-end-drag: point x live 20.10 / ours 25.01 (112 states). Owner skasm.
 - [x] P2 **TAKES-457-FILLET-REMEMBERED (live)**: gd457-fillet-drag s2: live's Fillet opens at Radius "2 mm" (a leftover from live's session; the take
   has no "remembered" seed), ours at 5 mm. Retake after a Fillet restore. Done 12-07 22:24 (live): retaken after a Fillet restore (5 mm
   committed, reopened at 5 mm); live now opens at Radius 5 mm, the rest unchanged (box while held, nothing added).
