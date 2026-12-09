@@ -21,6 +21,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   slab's flat side (volume 0.008 mm3 short of live). Fix: a slab next to a removed face runs past that edge and is
   clipped at the removed face's surface (as "a slab clipped at a removed face's plane" does for slabs that run long).
 
+## core 12-09 12:1x: Derived 1 of the c2-surf-intro docs (regen gaps #5); closed (lead 12-09)
+- [x] CLOSED (lead 12-09: attribution artefact) P3 **DERIVED-SOURCE-TIME (core)**: Derived 1 takes 160-175 ms on the Mac
+  (live 66) because DocStudios::context (crates/ops/src/derived.rs) regenerates the source Part Studio inside it (OCCT
+  fillet, extrude, isocline; copying the parts ~0); live's 66 ms has the source cached. Whole docs beat live on the Mac
+  (mutualtrim 250 vs 451 ms, boundary 212/395, ruled 221/422, fill 282/1015, offset 211/332). Sample:
+  /root/core-scratch/s2/s2-c2-surf-intro-mutualtrim.sample.
+
 ## core 12-09 10:1x: OCCT fillet retries skipped where they never win (regen gaps #2); parked (lead 12-09)
 - [ ] P3 **FILLET-RETRY-SKIP (core)** (PARKED, lead 12-09 10:1x: ~320 ms in one doc on evidence from 2 calls, the gate
   host vibex8 down, a skipped retry that would have won turns a fillet into an error): checked_blend's 3 retries (eps
