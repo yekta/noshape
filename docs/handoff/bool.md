@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UTC.
 
-## RESUME HERE (12-09 06:3x UTC)
+## RESUME HERE (12-09 06:4x UTC)
 - HOSTS: vibex8 DOWN since ~05:40 (no ping; user knows). Lead: tests via rb.sh on vibex9, heavy runs ~/bin/slot there.
   SHELL GATE: if vibex8 is still down at 08:00, stop bool-gate-shellorder and gate e9ebc846f6 on vibex9 via ~/bin/slot
   (gate-chain3.sh with vibex9 host / NOSHAPE_RB_HOST=vibex9; one gate at a time). Mac slot often held by skasm-mac.
@@ -35,9 +35,12 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   ~/agents/bool-keep/khc (corpus dir; 4 cases). Probe: bool-mt diff /root/bool-scratch/mt-probe-nm.diff (TMP_NM
   eprintlns at boolean.rs's 3 non-manifold returns; bool_replay.rs tmp_decline_probe over TMP_CORPUS; TMP_DECLINE in
   rust_boolean.cpp decline()); run vibex9 ~/agents/bool-keep/khnm.sh (set its corpus dir to ~/agents/bool-keep/khc).
-  Finding: check A fails: 17 edges each used once (uses [0,1]); piece 0 (face 0) and piece 8 (face 3) list the
-  same edges but only one counts: suspect a kept/flip or inner-edge misclassification of a free-form piece. Next:
-  print each piece's keep/flip + inner lists, compare with OCCT's result of the case.
+  FINDING (06:4x): face 0 (arg 0, free-form) is NOT split by its sections: piece 0 (face 0, keep Some(false)) holds
+  section edges 15/29/30/31/32/33/35/36/37/38 as INNER edges (both ways in its loop), so the kept round pieces on
+  face 3 (piece 8) and face 2 (pieces 4-7) have no partner -> 17 edges used once. Suspect face 0's 2D arrangement:
+  the section network doesn't close against its boundary edges 0-3 (ends not merged / outside its uv box). Next:
+  print face 0's uv points of the section ends vs its boundary (arrange.rs / free.rs), fix there; OCCT's result of
+  the case for comparison; then the e2e (knifehandle F1 live 11 faces 10392.851 mm3) + full gate.
   #4: no declines in impeller, surface-pattern, curve-pattern, loft-paths, hunting-knife, parting-line: profile our
   Boolean per doc (rust.brep / sections_ahead), send the lead the top causes BEFORE coding.
   Direct-merge filed: TICKETS ROUND-DIRECT-MERGE (core).
