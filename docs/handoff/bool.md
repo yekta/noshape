@@ -2,44 +2,43 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 17:55 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 20:14 UTC.
 
-## RESUME HERE (12-09 17:55 UTC)
-- HOSTS: vibex8 GONE for good (lead 17:3x): bool builds/gates/corpora on vibe2 (rb-hosts bool* -> vibe2, gate.sh +
-  bool-share.sh default vibe2, lead's 96564338). vibe2 also runs the land queue: free -g >= 15 GB first, ~/bin/slot,
-  one at a time. vibex9: crate tests via rb.sh unslotted, heavy via ~/bin/slot. Mac ymini2: one slot, tree bool-mt
-  (`cd bool-mt && NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/bool-keep/<s>`),
-  systemd units always. NEVER `~/bin/slot --help`.
-- P0 v0.4.92 (qa withdrew GO 17:2x): NOT Shell/v3. Profile (vibex9 ~/tmp/bool/x9/prof-{r0491,v3}.txt,
-  NOSHAPE_KERNEL_PROFILE=1): Draft 4 r0491 6.8 s vs v3 23.3 s (draft-hang2), 2.8 vs 30.7 s (bop-pairs-152): core's
-  79fd0736a1 made delete_faces call rounds::fill_rounds (a box split, 16.7 s for nothing). Lead: inverse fix, I do it.
-  Branch bool-draftfix 823065bffc: delete_faces = OCCT again; delete_faces_filling_rounds only from Modify fillet
-  (detail_a.rs:1118, mf109). Gate RUNNING (unit bool-dfx, /root/bool-scratch/dfx.out, vibex9 agents/bool-keep/
-  dfx-gate.sh): release cli-draftfix, x9-time3.sh r0491/v3/draftfix x2 (features SAME + Draft 4 ~r0491), model tests
-  draft/delete/direct/move_face/sheet/bend/face_blend/modify_fillet, ops e2e modify_fillet (mf109)/draft/delete/
-  move_face/face_blend. Green -> land.sh from bool-draftfix -> send qa (roster id) the sha for the re-check.
-- THEN: rebuild ~/agents/bool-corpora on vibe2 with tools/bool-share.sh; re-run held gates there by sha via slot,
-  one at a time: shellorder stack, then par 8408acc9c5. Tell the lead on re-arm.
-- 1223 SHELL 1 DONE in bool-shellorder (stack on e9ebc846f6: 469a49ce5e, bc288bb408, 91a66d8c5f, 96a9c1be43 =
-  extended_slab all round = two half slabs fused + cylinders_on_one_frame before unify (each piece of one cylinder on
-  the largest's frame AND turn; a left-handed frame = mirror pcurves + reversed wires + reversed face), then TMP
-  commits af7b4c1c03 "TMP mouth" (REAL fix, reword before landing: clip_behind_openings' ungrown mouth = rf's OUTER
-  wire face, not rf: 91a66d8c5f broke a_boss_on_a_sloped_opening..., fixed), 3fc63a66d0/TMP case test + filter, TMP
-  blind (real candidate, see below), TMP tools probe. Mac kernel all 676/676 at af7b4c1c03 (1223 test = live 1904.0998
-  vs 1904.1012, 18 faces, r 3.87 one face 371.1 as live).
-- 1223 SHELL 2 (live2 16:50, faces-1520-{d,e,f,g}.txt): after Shell 1, (c) side y-5.88 + r5.37 cyl OK 1814.3143/23
-  (cyl kept whole); (d) cyl alone 0.8467 ERROR; (e) cyl alone 0.5 ERROR; (f) boss top alone OK 1862.1086/20 (new r4.52
-  z 22.47-23.13); (g) side + end x12.12 OK 1718.6322/24. Ours (kernel TMP test tmp_seed_1223_shell2_cases, Mac
-  case-mac.sh / caseg-mac.sh): all fail "blind hole's bottom" (blind_hole_floor_too_thin): false positive on the
-  boss's hollow (a cavity wall, not drilled from a removed face). "TMP blind" requires the hole's face to share an
-  edge with a removed face (qa5 P1-5 holes drilled from the removed top). Then the slabs fail: 41 tools, our union
-  969 mm3 (should be >= ~1718), common 0 invalid; OCCT two-at-a-time union 552: a broken slab among the tools: TMP_TOOLS
-  probe output in /root/bool-scratch/case.out (per tool vol/valid/box): find the bad one. (e) ours 1012 OK, live ERROR;
-  rule guess: a removed all-round cylinder is kept as a face when another opens, fails alone (like shallow_openings):
-  DECISION for the lead (live fails (d)/(e): parity says do the work there, but (c) keeps it whole). The ops sweep test
-  sweep_seed_1223_second_shell (bool_sweep.rs, asserts 1491.504) must become live's 1814.3143/23 before landing.
-- Mac bool-mt: detached at the TMP tools commit; its own WIP = commit 4bc278805d (TMP, never land; diff also
-  /root/bool-scratch/fill-round-wip.diff).
+## RESUME HERE (12-09 20:14 UTC)
+- HOSTS: vibex8 GONE: bool builds/gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9:
+  crate tests + probes via rb.sh (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash
+  /home/ngyekta/agents/bool-keep/<s>`). Mac ymini2 one slot (core holds it often; vibex9 is the fallback). systemd
+  units always. NEVER `~/bin/slot --help`.
+- P0 v0.4.92 Draft fix QUEUED ad785c28 (823065bffc, bool-draftfix): delete_faces = OCCT only again;
+  delete_faces_filling_rounds only from Modify fillet. Gate green (vibex9): Draft 4 6.6 / 2.8 s = r0491 (v3 22.7 /
+  32.2); every feature status + part volume/area SAME as r0491 on both docs (fsame-x9.sh); model 135 + ops 29 pass.
+  qa + lead told. Remove bool-draftfix by exact name once landed.
+- CORPORA on vibe2 rebuilt (~/agents/bool-corpora, 22 corpora, 514 MB from vibex9 agents/bool-keep/corpora + local
+  bool2-scratch/v4copy + bool-scratch/corp/k25-15). LOST with vibex8: k25-25, k25-71-12 (gate runs without them).
+- GATE RUNNING: unit bool-gate-shellorder (/root/bool-scratch/gate-v2.sh bool-shellorder eacc78a793 shellorder ->
+  /root/bool-scratch/gate-shellorder.out, "GATE DONE rc N"). Stack (TMP dropped; old head kept as branch
+  bool-1223-wip): e9ebc846f6, 469a49ce5e, bc288bb408, 91a66d8c5f, 96a9c1be43, eacc78a793 (= old "TMP mouth",
+  reworded). PASS -> land.sh from bool-shellorder, tell the lead. THEN par 8408acc9c5 the same way (gate-v2.sh
+  bool-par 8408acc9c5 par), one gate at a time.
+- SEED 30 (live2 12-09, live/bool/seed30-chamfer-1209/index.md): live = OCCT's order: after Chamfer 0.5 mm the D part
+  is 0.263121 mm3, 5 faces (far cap a disc r 0.03 = 0.0028274 mm2; cylinder 0.611934, flat y=-0.74 0.637846, near cap
+  0.494158, 45 deg cone 0.694846). Ours (own Boolean on) 0.266: fix = our pieces' face order before the chamfer (the
+  Intersect extrude, step 4) or the chamfer's own order; T1 = these numbers. Steps: REQUESTS "bool 12-09 19:49";
+  traces /root/tmp/bool/sseed/30-{1,0}.{txt,jsonl}. Seed 79 no longer differs (dropped). 18/196 answered earlier.
+- 1223 SHELL 2 (live: (c) side y-5.88 + r5.37 cyl OK 1814.3143/23; (d)/(e) cyl alone ERROR; (f) boss top OK
+  1862.1086/20; (g) side + end x12.12 OK 1718.6322/24). Ours: "TMP blind" (in bool-1223-wip: blind_hole_floor_too_thin
+  only when the hole's face shares an edge with a removed face) is a real fix. Then case (g)'s 41 slab tools are
+  BROKEN INPUT, not the Boolean: union one tool at a time is the same in ours and OCCT and SHRINKS at tool 6 (424 ->
+  250 mm3), ends 1.03 mm3. Pairwise (/root/bool-scratch/upair.out: union != a + b - common): tool 34 (2.71 mm3, 7
+  faces, box x -0.15..0.85 y -2.52..-1.49 z 4.50..7.44, at the boss's foot) wrong with almost every tool; also 13
+  (218.3, the boss's outer wall slab grown, box -0.38..5.94 -2.76..8.74 4.12..23.51), 35 (5.92, x 0..0.85 y
+  -2.38..5.88 z 4.50..5.35), 27. Next: dump those tools alone (tools-3.brep on vibex9 ~/tmp/bool/ubis, solid-3.brep)
+  and see which faces are mis-oriented / open; fix their slab builder. Probe = Mac-tree diff
+  /root/bool-scratch/mt-probe-ubis.diff (TMP_TOOLS_DUMP in shell.cpp, bool_replay::tmp_union_bisect / _pairs; scripts
+  vibex9 agents/bool-keep/ubis-x9.sh, upair-x9.sh). DECISION for the lead still open: lone all-round cylinder ((d)/(e)
+  live ERROR, ours (e) 1012 OK). Ops sweep test sweep_seed_1223_second_shell (asserts 1491.504) must become live's
+  1814.3143/23 before Shell 2 lands.
+- Mac bool-mt: at a75812f53f (TMP tools probe) + the uncommitted ubis probe; old WIP 4bc278805d (TMP).
 - PARITY DIFFS (lead 16:0x, after 1223), core's run /root/core-scratch/pall-base.cmp: fan-blade Boolean 2 (56/139/84
   vs live 56/143/88), gamma + wire-clip Boolean 2 (884/2406/1345 vs 2405/1344, 699568.9996 vs 699571.0 mm3),
   cf-surface-pattern Surface Pattern 3 (129/386/259 vs 131/387/258), curve-pattern Curve pattern 1 (0.016 mm3), rocker
