@@ -1,0 +1,256 @@
+{
+ "name": "lp566-tool-hover-commit",
+ "about": "block, Sketch on the top face, n, f, Show constraints on: circle C (8,8) r3; Linear pattern, hover C's rim (11,8), click it (preview), hover the first copy's rim (36,8), click empty to commit, then hover a copy and click it. Live: Linear pattern on: hovering the rim preselects the circle. Clicking it selects the circle and starts the preview, but the preview copies are not sketch entities yet: hovering the first copy's rim (36, 8) preselects nothing. The empty click commits 3 instances (the seed plus copies at +25 and +50), a construction direction line (8.18, 8.09) to (33.18, 8.09), and HORIZONTAL, 2 COINCIDENT, LENGTH and 2 LINEAR_PATTERN constraints. The selection empties. After Escape, hovering the copy preselects only that copy, and clicking selects only it. Hovering (11, 8) on the seed's rim then preselects another id than before (JIN, not JIB): the direction line passes through that spot.",
+ "area": "sketch",
+ "source": "live batch 566 (sketch Mirror / patterns / Use x hover, select, preselect)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     8,
+     8
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     11,
+     8
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Linear pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     11,
+     8
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hov-seed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     11,
+     8
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     36,
+     8
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hov-copy-preview"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "committed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     36,
+     8
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hov-copy"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     36,
+     8
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "sel-copy"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     11,
+     8
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "sel-hov-seed"
+  }
+ ]
+}
