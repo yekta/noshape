@@ -16,6 +16,22 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   qa 12-09 15:2x: bool's 019af709ca (v3) vs CI v0.4.91, features SAME: draft-segv 0.94x, delete-crash 0.99x, fillet-hang 1.05x
   over 6 alternating runs (v2 96c685302d had left fillet-hang at 1.54x). GO for the re-cut once 60d465a3 lands.
 
+## core 12-09 22:15: trunk-hanger 3.7 sharp-joint slivers (parked, lead 12-09); owner core
+- [ ] P3 **3.7-JOINT-SLIVERS (core)**: c2-genesis-trunk-hanger "3.7" after 37bf141b: 75 faces vs live 69
+  (live/core/trunk-hanger-37-ends-1209). The 6 extra are small planes (0.5746 / 1.0157 / 1.6342 mm2, x2, x -18.65..-20.8,
+  y +-1.6..2.3, z ~27): wedge gaps where the groove's convex rounds on edges 34/33/32 meet at sharp joints on the slanted
+  end face 5. Their other faces (walls 18/17, floor 19) meet at concave edges that aren't picked. concave_first pass 2, general loft
+  path: the sharp-joint run-on (blend_section ~1838) runs on only when its probe is outside the part (here it is inside),
+  so the pieces end square at the joint. Tries (core-scratch/th37-joint-wip-on-37bf141b.patch has the last one):
+  (a) run on 2r and cut by the plane through the contacts' crossing on face 5, bisecting the lines: 79 faces, vol 12571.51
+  (live 12571.40, 37bf141b 12572.53), rounds 16.396x2 / 21.196 (live 16.296 / 21.385), 5 new slivers per side along the
+  concave edge; (b) (a) plus letting A cut on B's side above the floor: the boolean comes back invalid, whole-chain fallback,
+  106 faces; (c) own pieces square-ended plus common(A run-on, B run-on): 73 faces, vol 12571.22 (over-cut), 4 planes
+  left, including the 0.5746 one that main also has (piece 34's tool under the floor near the concave edge). Next rule:
+  per zone near the joint, under wall 18 only -> A's round; under floor 19 only -> B's; under both -> cut by both
+  (A ext n B ext), with run-ons valid only up to where the round axes cross; or a tangency check in tangency_ball so the
+  rolling-ball path runs.
+
 ## core 12-09 13:23: Up to next toward a body above a gap (live B559, c08860d7d0, docs/parity/extrude-up-to-next-gap-depth-live-1209.json); owner core
 - [ ] P2 **UPTO-NEXT-ACROSS-GAP (core)**: start up-to-next (block 40x30x10; Sketch 2 r12 at (20,15) on Plane 1 extruded 5 mm: a disc part z 30..35). Extrude of a
   profile on the block's top face, Up to next: live fails every way ("Up to next termination problem, consider switching it
