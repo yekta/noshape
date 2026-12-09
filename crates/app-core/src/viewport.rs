@@ -93,7 +93,18 @@ impl PickRules {
         let covered = |id| cover.is_some_and(|(c, r)| (self.point)(id).and_then(project).is_some_and(|q| q.distance(c) <= r));
         let prio = |id| if skip(id) || covered(id) { i32::MIN } else { (self.prio)(id) };
         let centre = local.floor() + 0.5;
-        let exact = |id| (self.edge)(id, if (self.class)(id) == noshape_render::PickClass::Line { centre } else { local }, &project);
+        // A vertex lights while the pointer's pixel is -(r + 2) to r + 1 px from its rounded place on both axes, r the
+        // pick square's half (live vertex-reach-1209: -7 to +6 at 1x, clicks alike, with its edge lit too).
+        let (r, h) = (self.reach.0, (2.0 * self.scale).round() as i32);
+        let in_square = |q: DVec2| {
+            let d = (at.0 - (q.x * self.scale).round() as i32, at.1 - (q.y * self.scale).round() as i32);
+            (-(r + h)..r + h).contains(&d.0) && (-(r + h)..r + h).contains(&d.1)
+        };
+        let exact = |id| match (self.class)(id) {
+            noshape_render::PickClass::Point => (self.point)(id).and_then(project).map(|q| if in_square(q) { 0.0 } else { f64::INFINITY }),
+            noshape_render::PickClass::Line => (self.edge)(id, centre, &project),
+            _ => (self.edge)(id, local, &project),
+        };
         let id = b.pick_reaching_exact(at, self.reach, |id| (self.class)(id), |id| (self.body)(id), prio, exact)?;
         // An edge drawn over an earlier part's twin gives that part's, when it may be picked.
         let twin = (self.same)(id);

@@ -4603,6 +4603,22 @@ impl PartStudioView {
     /// approach (a shown sketch curve's: the 5 px pick square); it stays the target over the adjacent faces while the pointer
     /// stays in that square (the edge black).
     /// In sketch mode only a part edge's, with no tool on (live psui walk 5 p1b); never with a field that takes no points.
+    /// The edge whose midpoint takes over a hovered vertex: the pointer on it (its line within a pixel) with its pixel
+    /// 7.5 px at most from the midpoint each way, 8.5 while that midpoint is lit (live ms558 252 / 256 and vertex-reach-1209's
+    /// arc pass: a jump (6.9, 6.0) px off it the midpoint, (7.9, 7.0) the end vertex; along the lit arc the midpoint
+    /// there, the vertex at (8.9, 7.0); 3.4 px off the arc the vertex).
+    fn midpoint_over_vertex(&self, cx: &App) -> Option<Reference> {
+        self.ui.hover_pick.as_ref().filter(|t| t.kind == PickKind::Vertex)?;
+        let p = self.ui.pointer?;
+        let picks = &self.built.as_ref()?.picks;
+        let vp = self.viewport.read(cx);
+        let id = vp.pick_at_pointer_within(1.0, &|i| picks.get(i).is_none_or(|t| t.kind != PickKind::Edge)).flatten()?;
+        let edge = picks.get(id)?.reference.clone();
+        let mid = self.edge_midpoint(&edge).and_then(|m| vp.project(m))?;
+        let lit = matches!(&self.hover, Some(Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint }) if **on == edge);
+        in_midpoint_window(mid, p.floor(), if lit { 8.5 } else { 7.5 }).then_some(edge)
+    }
+
     pub(super) fn update_hover(&mut self, cx: &App) -> bool {
         let raw = self.ui.hover_pick.as_ref().map(|t| t.reference.clone());
         // A shown sketch's line or arc takes its midpoint as a part edge does (live hover-matrix-1121 ps/sketch-linemid-*,
@@ -4610,9 +4626,12 @@ impl PartStudioView {
         let sketch_tool = self.sketch.as_ref().map(|s| s.tool);
         let raw_edge = self.ui.hover_pick.as_ref().filter(|t| matches!(t.kind, PickKind::Edge) || (t.kind == PickKind::SketchCurve && sketch_tool.is_none())).map(|t| t.reference.clone());
         let points_ok = sketch_tool.is_none_or(|t| t == crate::sketch_mode::Tool::Select) && self.active_field_filter(cx).is_none_or(field_takes_points) && !self.inference_applies(cx);
+        let raw_edge = raw_edge.or_else(|| if points_ok && self.sketch.is_none() { self.midpoint_over_vertex(cx) } else { None });
         // Out of the graphics nothing snaps (HOVER-VERTEX-STAYS: the pointer's last place inside kept an armed edge's
         // midpoint lit after it left).
-        let edge = raw_edge.clone().filter(|_| points_ok).or_else(|| self.ui.midpoint_armed.clone());
+        // (Over a vertex only `midpoint_over_vertex`'s window: an armed midpoint's would take it to 9 px.)
+        let on_vertex = self.ui.hover_pick.as_ref().is_some_and(|t| t.kind == PickKind::Vertex);
+        let edge = raw_edge.clone().filter(|_| points_ok).or_else(|| self.ui.midpoint_armed.clone().filter(|_| !on_vertex));
         let in_window = points_ok
             && self.viewport.read(cx).pointer_inside()
             && match (&edge, self.ui.pointer) {

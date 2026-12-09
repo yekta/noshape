@@ -54,6 +54,7 @@ pub fn pick_class(kind: PickKind) -> noshape_render::PickClass {
         PickKind::Edge => noshape_render::PickClass::Edge,
         PickKind::Face | PickKind::SketchRegion => noshape_render::PickClass::Face,
         PickKind::Plane => noshape_render::PickClass::Plane,
+        PickKind::Vertex => noshape_render::PickClass::Point,
         _ => noshape_render::PickClass::Other,
     }
 }

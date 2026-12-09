@@ -7044,7 +7044,7 @@ fn a_face_double_clicked_shows_its_features_sketch(cx: &mut TestAppContext) {
     // Live2 11-17 sel-feel 2: after the double-click an empty click clears the related rows and the sketch.
     at.set(at.get() + std::time::Duration::from_millis(200));
     click_at(cx, pick);
-    // (Its first click took the selected face out; the second doesn't bring it back: live dc411-face-click-dbl.)
+    // (Its first click selects the face, the second takes it out: live2 double-click-1209.)
     assert_eq!((shown(cx), related(cx), cx.update(|cx| view.read(cx).selection.len())), (1, 2, 0), "double-clicked again: sketch, related rows, selection");
     // Live ed465-dblclick-graphics s12: an edge double-clicked then (select, deselect) leaves both rows lit.
     let edge = cx.update(|cx| view.read(cx).built.as_ref().and_then(|b| (1..20_000).find(|i| b.picks.get(*i).is_some_and(|t| matches!(t.reference, Reference::Edge(_))))));
@@ -7106,7 +7106,7 @@ fn a_fillet_face_double_clicked_lights_no_row(cx: &mut TestAppContext) {
 }
 
 /// Live hs543-dblclick-edge (overlap): Part 1's top front edge double-clicked with nothing selected ends unselected with
-/// Extrude 1 and Sketch 1 lit, as a face's double click.
+/// Extrude 1 and Sketch 1 lit, as a face's double click; its selection is two clicks' (live2 double-click-1209).
 #[gpui::test]
 fn an_edge_double_clicked_lights_its_feature_and_sketch(cx: &mut TestAppContext) {
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
@@ -7125,7 +7125,7 @@ fn an_edge_double_clicked_lights_its_feature_and_sketch(cx: &mut TestAppContext)
         (edge, std::collections::HashSet::from([extrude, sketch]))
     });
     assert!(pick.is_some(), "an edge of Extrude 1 in the scene");
-    for _ in 0..2 {
+    let click = |cx: &mut TestAppContext, pick: Option<u32>| {
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
             let vp = v.viewport.clone();
             v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
@@ -7133,8 +7133,33 @@ fn an_edge_double_clicked_lights_its_feature_and_sketch(cx: &mut TestAppContext)
         .unwrap();
         draw(cx, window);
         at.set(at.get() + std::time::Duration::from_millis(200));
-    }
+    };
+    let double = |cx: &mut TestAppContext, second: Option<u32>| {
+        at.set(at.get() + std::time::Duration::from_secs(2));
+        click(cx, pick);
+        click(cx, second);
+    };
+    double(cx, pick);
     assert_eq!(cx.update(|cx| (view.read(cx).related_features(cx), view.read(cx).selection.len())), (lit, 0), "(related rows, selected)");
+    // Live2 double-click-1209: two clicks. A face selected first stays, the edge on then off; the selected edge off then on;
+    // a second press on another edge selects that one too.
+    let (face, other) = cx.update(|cx| {
+        let b = view.read(cx).built.as_ref().expect("the scene");
+        let kind = |k| (1..20_000).find(|i| b.picks.get(*i).is_some_and(|t| t.kind == k) && Some(*i) != pick);
+        (kind(noshape_scene::builder::PickKind::Face), kind(noshape_scene::builder::PickKind::Edge))
+    });
+    let reference = |cx: &mut TestAppContext, id: Option<u32>| cx.update(|cx| view.read(cx).built.as_ref().and_then(|b| b.picks.get(id?)).map(|t| t.reference.clone()).expect("a pick"));
+    let (e, f, o) = (reference(cx, pick), reference(cx, face), reference(cx, other));
+    let select = |cx: &mut TestAppContext, refs: Vec<Reference>| cx.update(|cx| view.update(cx, |v, _| v.selection = refs));
+    select(cx, vec![f.clone()]);
+    double(cx, pick);
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![f.clone()], "a selected face kept, the edge not added");
+    select(cx, vec![e.clone()]);
+    double(cx, pick);
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![e.clone()], "the selected edge off, then on");
+    select(cx, vec![]);
+    double(cx, other);
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![e, o], "each press selects what is under it");
 }
 
 /// Live ed465-dblclick-graphics s6-s12 (block-fillet): the top face double-clicked draws Sketch 1 over the part; a double

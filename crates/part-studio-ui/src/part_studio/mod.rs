@@ -3268,6 +3268,7 @@ impl PartStudioView {
                 // an edge double-clicked after it (select, deselect) leaves them lit (live ed465-dblclick-graphics s12).
                 if !dbl && target.is_none() {
                     self.ui.dblclick_related = None;
+                    self.ui.last_click = None;
                 }
                 let compared = crate::part_studio_hooks::compare_blend(&self.doc, cx).is_some().then(|| target.as_ref().map(|t| t.reference.clone()));
                 match target {
@@ -3280,17 +3281,17 @@ impl PartStudioView {
                             self.pick_body(b, cx);
                         }
                     }
-                    // A part face double-clicked: its second click deselects it as a click does but never selects it
-                    // (live dc411-face-click-dbl: selected before, none after), and the face's feature and that feature's
+                    // A part face double-clicked: two clicks (live2 double-click-1209: on then off, a selected one off then
+                    // on), and the face's feature and that feature's
                     // sketch stay lit in the list (live 1957 (4), behaviours 4644); a face of a feature made from no
                     // sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face). An edge alike (live
                     // hs543-dblclick-edge: Part 1's edge, Sketch 1 and Extrude 1 lit, nothing selected).
                     Some(t) if dbl && matches!(t.kind, PickKind::Face | PickKind::Edge) && !self.show_mass && self.sketch.is_none() => {
                         let made = self.creating_feature(&t.reference, cx);
                         let sketch = made.and_then(|f| self.studio(cx).and_then(|s| s.feature(f).and_then(|g| noshape_model::interaction::source_sketch(&s.features, g))));
-                        if self.selection.contains(&t.reference) {
-                            self.pick(t, cx);
-                        }
+                        // The second press toggles what is under it as a click (live2 double-click-1209: an edge on then off, a
+                        // selected one off then on, another entity selected).
+                        self.pick(t, cx);
                         self.ui.dblclick_related = sketch.map(|sk| (made.into_iter().chain([sk]).collect(), self.selection.clone()));
                         self.refresh_scene(false, cx);
                         cx.notify();

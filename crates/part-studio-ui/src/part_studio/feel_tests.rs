@@ -1180,6 +1180,145 @@ fn n_in_a_sketch_already_viewed_normal_turns_to_its_other_side(cx: &mut TestAppC
     assert!(fwd.distance(glam::DVec3::Z) < 1e-6, "Sketch 2 on the top face looks up from below: {fwd:?}");
 }
 
+/// Live B558 (ms558-arc-pick-*, maker-plate's bottom-left R8 arc, centre (8, 8, 10), at live's iso camera): at 0.2754 mm
+/// a pixel a click 20 or 27 deg off the arc's middle (6.3, 8.8 px; inside the 9 px square) picks its midpoint, 31 deg
+/// (6.0 px from the end) and the end pick the end vertex; at 0.1545 mm 20 deg off (7.6, -8.1 px) is still the midpoint;
+/// 30 notches in (0.0487 mm) it is the arc.
+#[gpui::test]
+fn a_small_arc_picks_its_midpoint_or_end_until_zoomed_in(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "arc-pick", Some(starts["maker-plate"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let pointer = Pointer::new(cx, window, &view);
+    let centre = glam::DVec3::new(0.008, 0.008, 0.01);
+    let on_arc = |deg: f64| centre + 0.008 * glam::DVec3::new(deg.to_radians().cos(), deg.to_radians().sin(), 0.0);
+    // Live's end vertex at fit is at (1107.66, 494.81) px: ours put at the same place in its pixel, a click of live's at its
+    // pixel (252: (1101, 492), 256: (1102, 493)).
+    let end = glam::DVec3::new(0.008, 0.0, 0.01);
+    let live_end = glam::DVec2::new(1107.66, 494.81);
+    let pick = |cx: &mut TestAppContext, mm_per_px: f64, deg: f64| {
+        let at = view.update(cx, |v, cx| {
+            v.viewport.update(cx, |vp, cx| {
+                let size = vp.size();
+                vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(-0.433013, 0.75, -0.5), glam::DVec3::new(-0.25, 0.433013, 0.866025));
+                vp.camera.distance = mm_per_px * 1e-3 * size.y / (2.0 * (vp.camera.fov_y * 0.5).tan());
+                vp.camera.target = centre;
+                if mm_per_px == 0.2754 {
+                    let v = vp.project(end).expect("on screen");
+                    let want = v.floor() + live_end.fract() - v;
+                    let step = |w: glam::DVec3| vp.project(end + w * 1e-4).expect("on screen") - v;
+                    let (a, b) = (step(glam::DVec3::X), step(glam::DVec3::Z));
+                    let det = a.x * b.y - a.y * b.x;
+                    let (s, t) = ((want.x * b.y - want.y * b.x) / det, (a.x * want.y - a.y * want.x) / det);
+                    vp.camera.target -= (glam::DVec3::X * s + glam::DVec3::Z * t) * 1e-4;
+                }
+                vp.request_frame(cx);
+                let live_click = match deg {
+                    252.0 => Some(glam::DVec2::new(1101.0, 492.0)),
+                    256.0 => Some(glam::DVec2::new(1102.0, 493.0)),
+                    _ => None,
+                };
+                let v = vp.project(end).expect("on screen");
+                match live_click.filter(|_| mm_per_px == 0.2754) {
+                    Some(c) => v + (c - live_end) + glam::DVec2::splat(0.5),
+                    None => vp.project(on_arc(deg)).expect("on screen"),
+                }
+            })
+        });
+        draw(cx, window);
+        pointer.move_to(cx, &view, at + glam::DVec2::new(30.0, 30.0));
+        pointer.move_to(cx, &view, at);
+        draw(cx, window);
+        match cx.update(|cx| view.read(cx).hover.clone()) {
+            Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }) => "midpoint",
+            Some(Reference::Vertex(_)) => "vertex",
+            Some(Reference::Edge(_)) => "edge",
+            other => panic!("{mm_per_px} mm/px at {deg} deg: {other:?}"),
+        }
+    };
+    let got: Vec<_> = [(0.2754, 225.0), (0.2754, 245.0), (0.2754, 252.0), (0.2754, 256.0), (0.2754, 269.0), (0.1545, 245.0), (0.0487, 245.0)]
+        .into_iter()
+        .map(|(k, deg)| pick(cx, k, deg))
+        .collect();
+    assert_eq!(got, ["midpoint", "midpoint", "midpoint", "vertex", "vertex", "midpoint", "edge"], "live ms558: mid, 20off, 252, 256, end, 245-zoom, 245-zoom30");
+}
+
+/// Live vertex-reach-1209 (block's top corner (40, 0, 10) and maker-plate's R8 arc end (8, 0, 10), live's iso camera at
+/// fit, 0.2754 mm/px, and 6 notches in, 0.1947): a vertex hovers exactly while the pointer's pixel is -7 to +6 px from
+/// its rounded place on both axes, a 14 px square (its corners 9.9 px off), jumped to from the background in 8
+/// directions or moved in along its lit edges; on the plate's arc its lit midpoint holds 2 px into the square.
+#[gpui::test]
+fn a_vertex_hovers_in_a_14_px_square_round_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let mut misses = Vec::new();
+    let sweeps = [("block", glam::DVec3::new(0.04, 0.0, 0.01), [glam::DVec3::NEG_X, glam::DVec3::Y, glam::DVec3::NEG_Z]), ("maker-plate", glam::DVec3::new(0.008, 0.0, 0.01), [glam::DVec3::NEG_X, glam::DVec3::X, glam::DVec3::NEG_Z])];
+    for (start, vertex, edges) in sweeps {
+        let (window, view) = part_studio_from(cx, &format!("vertex-reach-{start}"), Some(starts[start].clone()));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+        let pointer = Pointer::new(cx, window, &view);
+        for mm_per_px in [0.2754, 0.1947] {
+            let (v, ends, size) = view.update(cx, |v, cx| {
+                v.viewport.update(cx, |vp, cx| {
+                    let size = vp.size();
+                    vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(-0.433013, 0.75, -0.5), glam::DVec3::new(-0.25, 0.433013, 0.866025));
+                    vp.camera.distance = mm_per_px * 1e-3 * size.y / (2.0 * (vp.camera.fov_y * 0.5).tan());
+                    vp.camera.target = vertex;
+                    vp.request_frame(cx);
+                    let v = vp.project(vertex).expect("on screen");
+                    (v, edges.map(|e| (vp.project(vertex + e * 1e-3).expect("on screen") - v).normalize()), size)
+                })
+            });
+            draw(cx, window);
+            let r = v.round();
+            let mut check = |cx: &mut TestAppContext, how: &str, p: DVec2| {
+                let d = p.floor() - r;
+                let inside = (-7.0..=6.0).contains(&d.x) && (-7.0..=6.0).contains(&d.y);
+                // Along the lit arc into its end the arc's midpoint holds to there (live's "0:JIJ" rows).
+                let arc_mid = start == "maker-plate" && mm_per_px == 0.2754 && how == "along an edge" && d.y == -2.0 && (d.x == -7.0 || d.x == -6.0);
+                let lit = match cx.update(|cx| view.read(cx).hover.clone()) {
+                    Some(Reference::Vertex(_)) => "vertex",
+                    Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }) => "midpoint",
+                    _ => "other",
+                };
+                let ok = match (inside, arc_mid) {
+                    (_, true) => lit == "midpoint",
+                    (true, false) => lit == "vertex",
+                    (false, false) => lit != "vertex",
+                };
+                if !ok {
+                    misses.push(format!("{start} {mm_per_px} mm/px {how} at {d}: {lit}"));
+                }
+            };
+            let dirs = [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)].map(|(x, y)| DVec2::new(x, y).normalize());
+            for dir in dirs {
+                let mut last = None;
+                for k in 0..=10 {
+                    let p = (v + dir * (9.5 - 0.5 * f64::from(k))).floor() + DVec2::splat(0.5);
+                    if last.replace(p) == Some(p) {
+                        continue;
+                    }
+                    pointer.move_to(cx, &view, DVec2::new(20.0, size.y - 20.0));
+                    pointer.move_to(cx, &view, p);
+                    check(cx, "jumped", p);
+                }
+            }
+            for u in ends {
+                pointer.move_to(cx, &view, DVec2::new(20.0, size.y - 20.0));
+                for k in 0..=24 {
+                    let p = (v + u * (12.0 - 0.5 * f64::from(k))).floor() + DVec2::splat(0.5);
+                    pointer.move_to(cx, &view, p);
+                    check(cx, "along an edge", p);
+                }
+            }
+        }
+    }
+    assert!(misses.is_empty(), "live: a vertex lights only in its 14 px square: {misses:#?}");
+}
+
 /// Live wr212-presel (wrap-cylinder at fit): a click inside Sketch 2's square, in front of the cylinder's side, selects
 /// the square's region (FACE), not one of its lines 2 mm away.
 #[gpui::test]
@@ -2247,10 +2386,10 @@ fn a_click_whose_pick_fails_is_picked_again(cx: &mut TestAppContext) {
     assert!(matches!(selection.as_slice(), [Reference::Face(_)]), "the top face selected, got {selection:?}");
 }
 
-/// Live dc411-face-click-dbl s11: a selected face double-clicked (both clicks sent at once, as the OS does) ends with
-/// nothing selected: the first click takes it out, the second never brings it back.
+/// Live2 double-click-1209: a selected face double-clicked (both clicks sent at once, as the OS does) stays selected: the
+/// first click takes it out, the second brings it back.
 #[gpui::test]
-fn a_selected_face_double_clicked_ends_deselected(cx: &mut TestAppContext) {
+fn a_selected_face_double_clicked_stays_selected(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view, top, _) = block_part(cx, "dbl-selected-face");
@@ -2283,5 +2422,5 @@ fn a_selected_face_double_clicked_ends_deselected(cx: &mut TestAppContext) {
     })
     .unwrap();
     pointer.settle(cx, &view);
-    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), Vec::<Reference>::new(), "double-clicked: nothing selected");
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![top], "double-clicked: off, then on");
 }

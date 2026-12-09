@@ -804,6 +804,20 @@ mod tests {
         }
     }
 
+    /// Live2 B569: a typed depth stays through a size change.
+    #[test]
+    fn a_size_change_keeps_the_typed_hole_depth() {
+        let mut v = ParamValues::default();
+        v.set("unitsSystem", ParamValue::Enum("METRIC".into()));
+        v.set("styleV2", ParamValue::Enum("SIMPLE".into()));
+        v.set("holeDepthV3", ParamValue::Expr(ExprValue::new("17 mm")));
+        for size in ["M5", "M8"] {
+            v.set("isoHoleTableEx", ParamValue::Lookup(p(&["Tapped", "Straight tap", size])));
+            assert!(apply_table_to_params(&mut v), "{size}");
+            assert_eq!(v.expr("holeDepthV3").unwrap().text, "17 mm", "{size}");
+        }
+    }
+
     #[test]
     fn table_values_copied_into_hole_params() {
         let mut v = ParamValues::default();
