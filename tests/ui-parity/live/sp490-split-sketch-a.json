@@ -1,6 +1,6 @@
 {
  "scenario": "sp490-split-sketch-a",
- "recorded": "2026-12-08T22:37:36.030Z",
+ "recorded": "2026-12-09T02:20:26.209Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "be8bf5439d2e96c312838ad4",
-  "start": "empty",
-  "startElement": "2490137255f656eeab93562a",
-  "runner": "live2 .nstate-uip-2.json"
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "887ab0fd4c11d0f60e16ca96",
+  "start": "block-cutline",
+  "startElement": "d321fca74a38160a6c541bff",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -32,11 +32,41 @@
    "items": []
   },
   "features": {
-   "rows": [],
-   "rollbackAfter": "Default geometry"
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Cut lines",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Cut lines"
   },
-  "parts": [],
-  "partsHeading": "Parts (0)",
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
   "undo": {
    "undo": false,
    "redo": false
@@ -57,18 +87,18 @@
     0.866025
    ],
    "target_mm": [
-    0,
-    0,
-    0
+    2.031,
+    0.812,
+    -0.541
    ],
    "eye_mm": [
-    67.5,
-    -116.913,
-    77.942
+    70.758,
+    -118.227,
+    78.818
    ],
-   "width_mm": 460.686,
-   "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "width_mm": 463.164,
+   "height_mm": 245.286,
+   "mmPerPixel": 0.276847,
    "orthographic": true
   },
   "measure": null
@@ -77,208 +107,11 @@
   {
    "step": 1,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b490/js/build.js"
-   },
-   "ok": true,
-   "ti": 33324,
-   "js": [
-    "Sketch 1 \"OK\"",
-    "Extrude 1 \"OK\"",
-    "Cut lines \"OK\"",
-    "states Sketch 1:OK Extrude 1:OK Cut lines:OK"
-   ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Cut lines",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Cut lines"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      68.727,
-      -119.039,
-      79.359
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 42298,
-   "te": 42299
-  },
-  {
-   "step": 2,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 2500
-   },
-   "ok": true,
-   "ti": 42299,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Cut lines",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Cut lines"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      68.727,
-      -119.039,
-      79.359
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 46736,
-   "te": 46736
-  },
-  {
-   "step": 3,
-   "do": {
     "do": "key",
     "key": "f"
    },
    "ok": true,
-   "ti": 46736,
+   "ti": 27019,
    "pointer": {
     "at": [
      1000,
@@ -287,7 +120,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 46743,
+   "tdown": 27026,
    "state": {
     "focus": {
      "kind": "none"
@@ -372,18 +205,18 @@
     },
     "measure": null
    },
-   "t": 48768,
-   "te": 48768
+   "t": 28903,
+   "te": 28903
   },
   {
-   "step": 4,
+   "step": 2,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 48768,
+   "ti": 28903,
    "state": {
     "focus": {
      "kind": "none"
@@ -468,17 +301,17 @@
     },
     "measure": null
    },
-   "t": 52143,
-   "te": 52143
+   "t": 32233,
+   "te": 32233
   },
   {
-   "step": 5,
+   "step": 3,
    "do": {
     "do": "shot",
     "name": "built"
    },
    "ok": true,
-   "ti": 52143,
+   "ti": 32233,
    "shot": "/root/live-scratch/uipshots/sp490-split-sketch-a-built.png",
    "state": {
     "focus": {
@@ -564,11 +397,11 @@
     },
     "measure": null
    },
-   "t": 54387,
-   "te": 54387
+   "t": 34213,
+   "te": 34213
   },
   {
-   "step": 6,
+   "step": 4,
    "do": {
     "do": "click",
     "on": {
@@ -576,10 +409,10 @@
     }
    },
    "ok": true,
-   "ti": 54387,
-   "tmove": 54459,
+   "ti": 34213,
+   "tmove": 34254,
    "moves": 2,
-   "tdown": 55196,
+   "tdown": 34969,
    "at": [
     813,
     58
@@ -786,17 +619,17 @@
     },
     "measure": null
    },
-   "t": 58210,
-   "te": 58210
+   "t": 37564,
+   "te": 37564
   },
   {
-   "step": 7,
+   "step": 5,
    "do": {
     "do": "wait",
     "until": "dialog"
    },
    "ok": true,
-   "ti": 58210,
+   "ti": 37564,
    "state": {
     "focus": {
      "kind": "field",
@@ -995,18 +828,18 @@
     },
     "measure": null
    },
-   "t": 62812,
-   "te": 62812
+   "t": 41896,
+   "te": 41896
   },
   {
-   "step": 8,
+   "step": 6,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 62812,
+   "ti": 41896,
    "state": {
     "focus": {
      "kind": "field",
@@ -1205,248 +1038,44 @@
     },
     "measure": null
    },
-   "t": 65939,
-   "te": 65939
-  },
-  {
-   "step": 9,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 65939,
-   "js": {
-    "open": true,
-    "text": "Split 1 Part Face Parts, surfaces, or curves to split Entity to split with Keep tools Trim to face boundaries Keep both sides",
-    "fields": [
-     {
-      "label": "Keep tools",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Trim to face boundaries",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Keep both sides",
-      "type": "checkbox",
-      "value": true,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Part",
-     "Parts, surfaces, or curves to split"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Parts, surfaces, or curves to split",
-     "dialog": "Split 1"
-    },
-    "dialog": {
-     "title": "Split 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Part",
-       "selected": true
-      },
-      {
-       "label": "Face",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Parts, surfaces, or curves to split",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Entity to split with",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Keep tools",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Trim to face boundaries",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Keep both sides",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "disabled"
-    },
-    "dialogs": [
-     {
-      "title": "Split 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Part",
-        "selected": true
-       },
-       {
-        "label": "Face",
-        "selected": false
-       }
-      ],
+   "t": 44904,
+   "te": 44904,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Split 1 Part Face Parts, surfaces, or curves to split Entity to split with Keep tools Trim to face boundaries Keep both sides",
       "fields": [
        {
-        "label": "Parts, surfaces, or curves to split",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Entity to split with",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
         "label": "Keep tools",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Trim to face boundaries",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Keep both sides",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
+        "type": "checkbox",
+        "value": true,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "disabled"
+      "active": [
+       "Part",
+       "Parts, surfaces, or curves to split"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Cut lines",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Split 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Split 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      2.031,
-      0.812,
-      -0.541
-     ],
-     "eye_mm": [
-      70.758,
-      -118.227,
-      78.818
-     ],
-     "width_mm": 463.164,
-     "height_mm": 245.286,
-     "mmPerPixel": 0.276847,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 67915,
-   "te": 67915
+    }
+   ]
   },
   {
-   "step": 10,
+   "step": 7,
    "do": {
     "do": "click",
     "on": {
@@ -1454,10 +1083,10 @@
     }
    },
    "ok": true,
-   "ti": 67915,
-   "tmove": 67995,
+   "ti": 46756,
+   "tmove": 46808,
    "moves": 2,
-   "tdown": 69424,
+   "tdown": 47926,
    "at": [
     410,
     121
@@ -1664,18 +1293,18 @@
     },
     "measure": null
    },
-   "t": 72242,
-   "te": 72242
+   "t": 50630,
+   "te": 50630
   },
   {
-   "step": 11,
+   "step": 8,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 72242,
+   "ti": 50630,
    "state": {
     "focus": {
      "kind": "field",
@@ -1874,248 +1503,44 @@
     },
     "measure": null
    },
-   "t": 75422,
-   "te": 75422
-  },
-  {
-   "step": 12,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 75422,
-   "js": {
-    "open": true,
-    "text": "Split 1 Part Face Faces to split Entities to split with Edge projection options Direction Use sketch plane direction Keep tool surfaces and curves",
-    "fields": [
-     {
-      "label": "Direction",
-      "type": "text",
-      "value": "",
-      "focused": false
-     },
-     {
-      "label": "Use sketch plane direction",
-      "type": "checkbox",
-      "value": true,
-      "focused": false
-     },
-     {
-      "label": "Keep tool surfaces and curves",
-      "type": "checkbox",
-      "value": true,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Face",
-     "Faces to split"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Faces to split",
-     "dialog": "Split 1"
-    },
-    "dialog": {
-     "title": "Split 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Part",
-       "selected": false
-      },
-      {
-       "label": "Face",
-       "selected": true
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces to split",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Entities to split with",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Direction",
-       "state": "ok"
-      },
-      {
-       "label": "Use sketch plane direction",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Keep tool surfaces and curves",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Split 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Part",
-        "selected": false
-       },
-       {
-        "label": "Face",
-        "selected": true
-       }
-      ],
+   "t": 53737,
+   "te": 53737,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Split 1 Part Face Faces to split Entities to split with Edge projection options Direction Use sketch plane direction Keep tool surfaces and curves",
       "fields": [
        {
-        "label": "Faces to split",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Entities to split with",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Direction",
-        "state": "ok"
+        "label": "Direction",
+        "type": "text",
+        "value": "",
+        "focused": false
        },
        {
         "label": "Use sketch plane direction",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
+        "type": "checkbox",
+        "value": true,
+        "focused": false
        },
        {
         "label": "Keep tool surfaces and curves",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
+        "type": "checkbox",
+        "value": true,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Face",
+       "Faces to split"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Cut lines",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Split 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Split 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      2.031,
-      0.812,
-      -0.541
-     ],
-     "eye_mm": [
-      70.758,
-      -118.227,
-      78.818
-     ],
-     "width_mm": 463.164,
-     "height_mm": 245.286,
-     "mmPerPixel": 0.276847,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 77366,
-   "te": 77366
+    }
+   ]
   },
   {
-   "step": 13,
+   "step": 9,
    "do": {
     "do": "click",
     "on": {
@@ -2127,13 +1552,13 @@
     }
    },
    "ok": true,
-   "ti": 77366,
-   "tmove": 77429,
+   "ti": 55555,
+   "tmove": 55589,
    "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 80399,
+   "tdown": 58421,
    "at": [
     1236,
     459
@@ -2347,18 +1772,18 @@
     },
     "measure": null
    },
-   "t": 83048,
-   "te": 83048
+   "t": 60448,
+   "te": 60448
   },
   {
-   "step": 14,
+   "step": 10,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 83048,
+   "ti": 60448,
    "state": {
     "focus": {
      "kind": "none"
@@ -2564,255 +1989,44 @@
     },
     "measure": null
    },
-   "t": 86247,
-   "te": 86247
-  },
-  {
-   "step": 15,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 86247,
-   "js": {
-    "open": true,
-    "text": "Split 1 Part Face Faces to split Face of Extrude 1 \u00d7 Entities to split with Edge projection options Direction Use sketch plane direction Keep tool surfaces and curves",
-    "fields": [
-     {
-      "label": "Direction",
-      "type": "text",
-      "value": "",
-      "focused": false
-     },
-     {
-      "label": "Use sketch plane direction",
-      "type": "checkbox",
-      "value": true,
-      "focused": false
-     },
-     {
-      "label": "Keep tool surfaces and curves",
-      "type": "checkbox",
-      "value": true,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Face",
-     "Faces to split Face of Extrude 1 \u00d7"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Split 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Part",
-       "selected": false
-      },
-      {
-       "label": "Face",
-       "selected": true
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces to split",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to split with",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "error"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Direction",
-       "state": "ok"
-      },
-      {
-       "label": "Use sketch plane direction",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Keep tool surfaces and curves",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Split 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Part",
-        "selected": false
-       },
-       {
-        "label": "Face",
-        "selected": true
-       }
-      ],
+   "t": 63573,
+   "te": 63573,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Split 1 Part Face Faces to split Face of Extrude 1 \u00d7 Entities to split with Edge projection options Direction Use sketch plane direction Keep tool surfaces and curves",
       "fields": [
        {
-        "label": "Faces to split",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to split with",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "error"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Direction",
-        "state": "ok"
+        "label": "Direction",
+        "type": "text",
+        "value": "",
+        "focused": false
        },
        {
         "label": "Use sketch plane direction",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
+        "type": "checkbox",
+        "value": true,
+        "focused": false
        },
        {
         "label": "Keep tool surfaces and curves",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
+        "type": "checkbox",
+        "value": true,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Face",
+       "Faces to split Face of Extrude 1 \u00d7"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHK"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Cut lines",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Split 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Split 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      2.031,
-      0.812,
-      -0.541
-     ],
-     "eye_mm": [
-      70.758,
-      -118.227,
-      78.818
-     ],
-     "width_mm": 463.164,
-     "height_mm": 245.286,
-     "mmPerPixel": 0.276847,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 88198,
-   "te": 88198
+    }
+   ]
   },
   {
-   "step": 16,
+   "step": 11,
    "do": {
     "do": "click",
     "on": {
@@ -2820,10 +2034,10 @@
     }
    },
    "ok": true,
-   "ti": 88198,
-   "tmove": 88252,
+   "ti": 65412,
+   "tmove": 65466,
    "moves": 2,
-   "tdown": 90766,
+   "tdown": 67761,
    "at": [
     343,
     201
@@ -3034,18 +2248,18 @@
     },
     "measure": null
    },
-   "t": 92809,
-   "te": 92809
+   "t": 69685,
+   "te": 69685
   },
   {
-   "step": 17,
+   "step": 12,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 92809,
+   "ti": 69686,
    "state": {
     "focus": {
      "kind": "field",
@@ -3248,11 +2462,11 @@
     },
     "measure": null
    },
-   "t": 95621,
-   "te": 95621
+   "t": 72416,
+   "te": 72416
   },
   {
-   "step": 18,
+   "step": 13,
    "do": {
     "do": "click",
     "on": {
@@ -3260,10 +2474,10 @@
     }
    },
    "ok": true,
-   "ti": 95621,
-   "tmove": 95979,
+   "ti": 72416,
+   "tmove": 72769,
    "moves": 2,
-   "tdown": 97689,
+   "tdown": 74057,
    "at": [
     70,
     339
@@ -3484,18 +2698,18 @@
     },
     "measure": null
    },
-   "t": 100520,
-   "te": 100520
+   "t": 76129,
+   "te": 76129
   },
   {
-   "step": 19,
+   "step": 14,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 2500
    },
    "ok": true,
-   "ti": 100520,
+   "ti": 76129,
    "state": {
     "focus": {
      "kind": "field",
@@ -3708,497 +2922,59 @@
     },
     "measure": null
    },
-   "t": 104943,
-   "te": 104943
-  },
-  {
-   "step": 20,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 104943,
-   "js": {
-    "open": true,
-    "text": "Split 1 Part Face Faces to split Face of Extrude 1 \u00d7 Entities to split with Edges of Cut lines \u00d7 Edge projection options Direction Use sketch plane direction Keep tool surfaces and curves",
-    "fields": [
-     {
-      "label": "Direction",
-      "type": "text",
-      "value": "",
-      "focused": false
-     },
-     {
-      "label": "Use sketch plane direction",
-      "type": "checkbox",
-      "value": true,
-      "focused": false
-     },
-     {
-      "label": "Keep tool surfaces and curves",
-      "type": "checkbox",
-      "value": true,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Face",
-     "Entities to split with Edges of Cut lines \u00d7"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to split with",
-     "dialog": "Split 1"
-    },
-    "dialog": {
-     "title": "Split 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Part",
-       "selected": false
-      },
-      {
-       "label": "Face",
-       "selected": true
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces to split",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to split with",
-       "kind": "query",
-       "items": [
-        "Edges of Cut lines"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Direction",
-       "state": "ok"
-      },
-      {
-       "label": "Use sketch plane direction",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Keep tool surfaces and curves",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Split 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Part",
-        "selected": false
-       },
-       {
-        "label": "Face",
-        "selected": true
-       }
-      ],
+   "t": 80474,
+   "te": 80474,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Split 1 Part Face Faces to split Face of Extrude 1 \u00d7 Entities to split with Edges of Cut lines \u00d7 Edge projection options Direction Use sketch plane direction Keep tool surfaces and curves",
       "fields": [
        {
-        "label": "Faces to split",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to split with",
-        "kind": "query",
-        "items": [
-         "Edges of Cut lines"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Direction",
-        "state": "ok"
+        "label": "Direction",
+        "type": "text",
+        "value": "",
+        "focused": false
        },
        {
         "label": "Use sketch plane direction",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
+        "type": "checkbox",
+        "value": true,
+        "focused": false
        },
        {
         "label": "Keep tool surfaces and curves",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
+        "type": "checkbox",
+        "value": true,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Face",
+       "Entities to split with Edges of Cut lines \u00d7"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": "Cut lines",
-       "id": "JIB"
-      }
-     ]
     },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Cut lines",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Split 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Split 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      2.031,
-      0.812,
-      -0.541
-     ],
-     "eye_mm": [
-      70.758,
-      -118.227,
-      78.818
-     ],
-     "width_mm": 463.164,
-     "height_mm": 245.286,
-     "mmPerPixel": 0.276847,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 106843,
-   "te": 106843
+    {
+     "read": "oppdir",
+     "result": {
+      "dialog": true,
+      "title": "Split 1 Part Face Faces to split Face of Extrude 1 \u00d7 Entitie",
+      "opp": [],
+      "bubbles": []
+     }
+    }
+   ]
   },
   {
-   "step": 21,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-   },
-   "ok": true,
-   "ti": 106843,
-   "js": {
-    "dialog": true,
-    "title": "Split 1 Part Face Faces to split Face of Extrude 1 \u00d7 Entitie",
-    "opp": [],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to split with",
-     "dialog": "Split 1"
-    },
-    "dialog": {
-     "title": "Split 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Part",
-       "selected": false
-      },
-      {
-       "label": "Face",
-       "selected": true
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces to split",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to split with",
-       "kind": "query",
-       "items": [
-        "Edges of Cut lines"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Direction",
-       "state": "ok"
-      },
-      {
-       "label": "Use sketch plane direction",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Keep tool surfaces and curves",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Split 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Part",
-        "selected": false
-       },
-       {
-        "label": "Face",
-        "selected": true
-       }
-      ],
-      "fields": [
-       {
-        "label": "Faces to split",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to split with",
-        "kind": "query",
-        "items": [
-         "Edges of Cut lines"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Direction",
-        "state": "ok"
-       },
-       {
-        "label": "Use sketch plane direction",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       },
-       {
-        "label": "Keep tool surfaces and curves",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": "Cut lines",
-       "id": "JIB"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Cut lines",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Split 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Split 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      2.031,
-      0.812,
-      -0.541
-     ],
-     "eye_mm": [
-      70.758,
-      -118.227,
-      78.818
-     ],
-     "width_mm": 463.164,
-     "height_mm": 245.286,
-     "mmPerPixel": 0.276847,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 108740,
-   "te": 108740
-  },
-  {
-   "step": 22,
+   "step": 15,
    "do": {
     "do": "shot",
     "name": "picked"
    },
    "ok": true,
-   "ti": 108740,
+   "ti": 84167,
    "shot": "/root/live-scratch/uipshots/sp490-split-sketch-a-picked.png",
    "state": {
     "focus": {
@@ -4412,11 +3188,11 @@
     },
     "measure": null
    },
-   "t": 110834,
-   "te": 110834
+   "t": 86206,
+   "te": 86206
   },
   {
-   "step": 23,
+   "step": 16,
    "do": {
     "do": "click",
     "on": {
@@ -4424,10 +3200,10 @@
     }
    },
    "ok": true,
-   "ti": 110835,
-   "tmove": 110887,
+   "ti": 86206,
+   "tmove": 86249,
    "moves": 2,
-   "tdown": 113489,
+   "tdown": 88270,
    "at": [
     424,
     93
@@ -4529,18 +3305,18 @@
     },
     "measure": null
    },
-   "t": 115602,
-   "te": 115602
+   "t": 90313,
+   "te": 90313
   },
   {
-   "step": 24,
+   "step": 17,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 4000
    },
    "ok": true,
-   "ti": 115602,
+   "ti": 90313,
    "state": {
     "focus": {
      "kind": "none"
@@ -4634,284 +3410,84 @@
     },
     "measure": null
    },
-   "t": 121624,
-   "te": 121624
-  },
-  {
-   "step": 25,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-   },
-   "ok": true,
-   "ti": 121624,
-   "js": {
-    "dialog": false,
-    "title": null,
-    "opp": null,
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Cut lines",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Split 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Split 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      2.031,
-      0.812,
-      -0.541
-     ],
-     "eye_mm": [
-      70.758,
-      -118.227,
-      78.818
-     ],
-     "width_mm": 463.164,
-     "height_mm": 245.286,
-     "mmPerPixel": 0.276847,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 123662,
-   "te": 123662
-  },
-  {
-   "step": 26,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b46/js/geom.js"
-   },
-   "ok": true,
-   "ti": 123662,
-   "js": {
-    "parts": [
-     {
-      "id": "JHD",
-      "type": "SOLID",
-      "faces": 7,
-      "surfaces": {
-       "PLANE": 7
-      },
-      "edges": 15,
-      "vertices": 10,
-      "name": "Part 1",
-      "volume_mm3": 64000
+   "t": 96149,
+   "te": 96149,
+   "liveRead": [
+    {
+     "read": "oppdir",
+     "result": {
+      "dialog": false,
+      "title": null,
+      "opp": null,
+      "bubbles": []
      }
-    ],
-    "partNames": [
-     "Part 1"
-    ],
-    "lastParams": {
-     "splitType": "FACE",
-     "targets": "q0",
-     "tool": "q0",
-     "keepTools": false,
-     "useTrimmed": false,
-     "keepBothSides": true,
-     "keepFront": true,
-     "faceTargets": "q1",
-     "faceTools": "q1",
-     "projectionType": "DIRECTION",
-     "useSketchPlaneDirection": true,
-     "directionQuery": "q0",
-     "keepToolSurfaces": true
     },
-    "features": [
-     [
-      "Sketch 1",
-      "OK"
-     ],
-     [
-      "Extrude 1",
-      "OK"
-     ],
-     [
-      "Cut lines",
-      "OK"
-     ],
-     [
-      "Split 1",
-      "OK"
-     ]
-    ],
-    "msgs": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
+    {
+     "read": "geom",
+     "result": {
+      "parts": [
+       {
+        "id": "JHD",
+        "type": "SOLID",
+        "faces": 7,
+        "surfaces": {
+         "PLANE": 7
+        },
+        "edges": 15,
+        "vertices": 10,
+        "name": "Part 1",
+        "volume_mm3": 64000
+       }
+      ],
+      "partNames": [
+       "Part 1"
+      ],
+      "lastParams": {
+       "splitType": "FACE",
+       "targets": "q0",
+       "tool": "q0",
+       "keepTools": false,
+       "useTrimmed": false,
+       "keepBothSides": true,
+       "keepFront": true,
+       "faceTargets": "q1",
+       "faceTools": "q1",
+       "projectionType": "DIRECTION",
+       "useSketchPlaneDirection": true,
+       "directionQuery": "q0",
+       "keepToolSurfaces": true
       },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Cut lines",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Split 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Split 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      2.031,
-      0.812,
-      -0.541
-     ],
-     "eye_mm": [
-      70.758,
-      -118.227,
-      78.818
-     ],
-     "width_mm": 463.164,
-     "height_mm": 245.286,
-     "mmPerPixel": 0.276847,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 126652,
-   "te": 126652
+      "features": [
+       [
+        "Sketch 1",
+        "OK"
+       ],
+       [
+        "Extrude 1",
+        "OK"
+       ],
+       [
+        "Cut lines",
+        "OK"
+       ],
+       [
+        "Split 1",
+        "OK"
+       ]
+      ],
+      "msgs": []
+     }
+    }
+   ]
   },
   {
-   "step": 27,
+   "step": 18,
    "do": {
     "do": "shot",
     "name": "after-ok"
    },
    "ok": true,
-   "ti": 126652,
+   "ti": 100847,
    "shot": "/root/live-scratch/uipshots/sp490-split-sketch-a-after-ok.png",
    "state": {
     "focus": {
@@ -5006,9 +3582,9 @@
     },
     "measure": null
    },
-   "t": 128930,
-   "te": 128930
+   "t": 102892,
+   "te": 102892
   }
  ],
- "t0_epoch_ms": 1796769422823
+ "t0_epoch_ms": 1796782799293
 }

@@ -1,19 +1,10 @@
 {
  "name": "sp490-split-sketch-c",
- "about": "Block 80x40x20 on Top (REST), sketch \"Cut lines\" on Front with the line x = 20 (z -10..40). Split, Face, Faces to split = the top face; Entities to split with: click the sketch line itself in the graphics at (20,0,32), above the block. The field, 'Use sketch plane direction', the bubble, \u2713, status and faces. skasm 12-08 22:15.",
+ "about": "Block 80x40x20 on Top (start block-cutline), sketch \"Cut lines\" on Front with the line x = 20 (z -10..40). Split, Face, Faces to split = the top face; Entities to split with: click the sketch line itself in the graphics at (20,0,32), above the block. The field, 'Use sketch plane direction', the bubble, \u2713, status and faces. skasm 12-08 22:15.. Live: Face tab: 'Use sketch plane direction' is ticked before any pick. The top face: chip 'Face of Extrude 1'. The line above the block: chip 'Edge of Cut lines', no bubble. \u2713: Split 1 OK, one part, 7 faces (64000 mm\u00b3).",
  "area": "features",
- "source": "live batch 490 (skasm 12-08 22:15)",
- "start": "empty",
+ "source": "live batch 490 (skasm 12-08 22:15); retaken in batch 503 on the start block-cutline (UI steps only; the REST build and the parts-list pick script replaced)",
+ "start": "block-cutline",
  "steps": [
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b490/js/build.js"
-  },
-  {
-   "do": "wait",
-   "until": "ms",
-   "ms": 2500
-  },
   {
    "do": "key",
    "key": "f"
@@ -43,10 +34,6 @@
    "ms": 1200
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-  },
-  {
    "do": "click",
    "on": {
     "tab": "Face"
@@ -56,10 +43,6 @@
    "do": "wait",
    "until": "ms",
    "ms": 1200
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
   },
   {
    "do": "click",
@@ -75,10 +58,6 @@
    "do": "wait",
    "until": "ms",
    "ms": 1200
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
   },
   {
    "do": "click",
@@ -107,14 +86,6 @@
    "ms": 2500
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-  },
-  {
    "do": "shot",
    "name": "picked"
   },
@@ -128,14 +99,6 @@
    "do": "wait",
    "until": "ms",
    "ms": 4000
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b46/js/geom.js"
   },
   {
    "do": "shot",

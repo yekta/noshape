@@ -1,19 +1,10 @@
 {
  "name": "bu489-union-apart-o",
- "about": "(O) three parts from separate sketches on Top, each Extrude New 3 mm: squares (0,0)-(10,10) and (10,10)-(20,20) (touching only along the vertical edge at (10,10)) and (60,0)-(70,10); Boolean Union (Keep tools unticked) of all 3; the bubble before \u2713, the status after \u2713, the Parts list. bool 12-08 22:21 (P0).",
+ "about": "(O, start apart-o) three parts from separate sketches on Top, each Extrude New 3 mm: squares (0,0)-(10,10) and (10,10)-(20,20) (touching only along the vertical edge at (10,10)) and (60,0)-(70,10); Boolean Union (Keep tools unticked) of all 3; the bubble before \u2713, the status after \u2713, the Parts list. bool 12-08 22:21 (P0).. Live: Keep tools unticked; Parts 1-3 from the Parts list: bubble 'Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.' \u2713: INFO, 3 parts of 300 mm\u00b3 unchanged (an edge-only contact is not merged).",
  "area": "features",
- "source": "live batch 489 (bool 12-08 22:21 (O), P0)",
- "start": "empty",
+ "source": "live batch 489 (bool 12-08 22:21 (O), P0); retaken in batch 503 on the start apart-o (UI steps only; the REST build and the parts-list pick script replaced)",
+ "start": "apart-o",
  "steps": [
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b486/js/build.js"
-  },
-  {
-   "do": "wait",
-   "until": "ms",
-   "ms": 3000
-  },
   {
    "do": "key",
    "key": "f"
@@ -26,10 +17,6 @@
   {
    "do": "shot",
    "name": "built"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b46/js/geom.js"
   },
   {
    "do": "click",
@@ -59,21 +46,47 @@
    "ms": 900
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b486/js/pick.js"
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 3"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
   },
   {
    "do": "wait",
    "until": "ms",
    "ms": 2500
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
   },
   {
    "do": "shot",
@@ -91,14 +104,6 @@
    "ms": 4000
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b46/js/geom.js"
-  },
-  {
    "do": "shot",
    "name": "after-ok"
   },
@@ -108,10 +113,6 @@
     "feature": "Boolean 1"
    },
    "ms": 1500
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b61/js/tip.js"
   },
   {
    "do": "shot",
