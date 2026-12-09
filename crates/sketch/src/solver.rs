@@ -2008,15 +2008,20 @@ impl Sketch {
         rep
     }
 
-    /// Lines of `before` that have collapsed to a point here. A handle's arm may (live sp466-handle-shorten s33: the
-    /// tip dropped on the spline's start solves; the regeneration calls the spline degenerate).
+    /// Lines of `before` that have collapsed to a point here. A handle's arm may when a Coincident holds its tip (live
+    /// sp466-handle-shorten s33: the tip dropped on the spline's start solves; the regeneration calls the spline
+    /// degenerate), not as a side effect (live spline-image-1125 (4): the end dropped on its start takes nothing).
     fn collapsed_lines(&self, before: &Sketch) -> Vec<EntityId> {
         let len = |sk: &Sketch, id| match sk.curve(id) {
             Some(crate::Curve2::Line { a, b }) => Some((b - a).length()),
             _ => None,
         };
+        let tip_held = |e: &crate::entities::Entity| match e.geometry {
+            Geometry::Line { end: tip, .. } if e.handle_of.is_some() => self.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if a == tip || b == tip)),
+            _ => false,
+        };
         self.entities()
-            .filter(|e| e.kind() == EntityKind::Line && e.handle_of.is_none())
+            .filter(|e| e.kind() == EntityKind::Line && !tip_held(e))
             .filter(|e| matches!((len(before, e.id), len(self, e.id)), (Some(b), Some(a)) if b > 1e-9 && a <= 1e-9))
             .map(|e| e.id)
             .collect()
