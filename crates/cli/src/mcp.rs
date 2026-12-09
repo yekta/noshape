@@ -115,7 +115,8 @@ pub fn tool_list(all: bool) -> Vec<Value> {
 /// A field's description in short: its first sentence, at most about 80
 /// characters.
 fn first_sentence(d: &str) -> String {
-    let s = d.split_once(". ").map_or(d, |(a, _)| a).trim_end_matches('.');
+    let end = d.match_indices(". ").map(|(i, _)| i).find(|&i| !d[..i].ends_with("e.g") && !d[..i].ends_with("i.e")).unwrap_or(d.len());
+    let s = d[..end].trim_end_matches('.');
     if s.chars().count() <= 80 {
         return s.to_string();
     }
@@ -144,6 +145,15 @@ fn compact_tool(op: &registry::Op, c: &crate::core_tools::Core) -> Value {
                 short["items"] = json!({ "type": t });
             }
             schema = short;
+        }
+        // Array bounds (a point's three numbers) are left to ops_describe.
+        if let Some(o) = schema.as_object_mut() {
+            o.remove("minItems");
+            o.remove("maxItems");
+            if let Some(items) = o.get_mut("items").and_then(Value::as_object_mut) {
+                items.remove("minItems");
+                items.remove("maxItems");
+            }
         }
         let d = if brief.is_empty() { first_sentence(f.description) } else { brief.to_string() };
         if !d.is_empty() {

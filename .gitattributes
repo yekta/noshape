@@ -12,3 +12,5 @@ docs/parity/interaction-feel.md merge=union
 docs/parity/error-wording.md merge=union
 docs/parity/SCORE.md merge=union
 docs/TICKETS.md merge=union
+# The MCP server's instructions are the same text on every OS (a Windows checkout's CRLF adds a character a line).
+crates/cli/src/mcp_instructions.md text eol=lf
