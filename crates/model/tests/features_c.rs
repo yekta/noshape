@@ -2837,6 +2837,58 @@ fn up_to_next_with_part_of_the_profile_meeting_no_part_refuses() {
     }
 }
 
+/// Up to next from the block's top toward a disc above a gap (live B559 up-to-next: live fails every way, "Up to next
+/// termination problem"; its failure isn't a target): a profile wholly under the disc reaches its underside, New, Add
+/// with Merge with all, or from a 1 mm starting offset; one partly outside it refuses (EXTRUDE_UPTO_NEXT_NO_DIVISION).
+#[test]
+fn up_to_next_reaches_a_part_across_a_gap() {
+    for (centre, op, start, ok) in [(50.0, "NEW", 0.0, true), (50.0, "ADD", 0.0, true), (50.0, "NEW", 1.0, true), (60.0, "NEW", 0.0, false)] {
+        let mut s = block();
+        let above = top_plane_at(&mut s, 45.0);
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(DVec2::new(mm(50.0), mm(25.0)), mm(12.0));
+        let sid = s.sketch(Reference::FeaturePlane(above), sk);
+        let disc = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(disc));
+            p.set("depth", expr("5 mm"));
+            p.set("operationType", en("NEW"));
+        });
+        let top = top_plane_at(&mut s, 25.0);
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(DVec2::new(mm(centre), mm(25.0)), mm(5.0));
+        let sid = s.sketch(Reference::FeaturePlane(top), sk);
+        let circle = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(circle));
+            p.set("endBound", en("UP_TO_NEXT"));
+            p.set("operationType", en(op));
+            p.set("defaultScope", ParamValue::Bool(true));
+            if start > 0.0 {
+                p.set("startOffset", ParamValue::Bool(true));
+                p.set("startOffsetDistance", expr(&format!("{start} mm")));
+            }
+        });
+        if !ok {
+            assert_eq!(s.last_status(), (FeatureStatus::Error, "Up to next termination problem, consider switching it to up to part.".to_string()), "{op} at {centre}");
+            continue;
+        }
+        let r = s.ok();
+        let vols: Vec<f64> = r.context.bodies.iter().map(|b| b.shape.volume().unwrap()).collect();
+        let pin = std::f64::consts::PI * mm(5.0).powi(2) * mm(20.0 - start);
+        let (block, disc) = (mm(100.0) * mm(50.0) * mm(25.0), std::f64::consts::PI * mm(12.0).powi(2) * mm(5.0));
+        let want: Vec<f64> = match (op, start > 0.0) {
+            ("ADD", _) => vec![block + pin + disc],
+            _ => vec![block, disc, pin],
+        };
+        let mut got = vols.clone();
+        got.sort_by(f64::total_cmp);
+        let mut want = want;
+        want.sort_by(f64::total_cmp);
+        assert!(got.len() == want.len() && got.iter().zip(&want).all(|(a, b)| near(*a, *b, 1e-12)), "{op} at {centre} start {start}: {vols:?}");
+    }
+}
+
 /// Live's texts (err18, docs/parity/error-wording.md): Up to next with nothing ahead, a revolve whose axis crosses
 /// its profile, and a loft of two profiles sketched on one plane.
 #[test]
