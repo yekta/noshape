@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-09 18:1x)
+# QA handoff (agent qa; current state only, updated 2026-12-09 17:58)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-09 18:1x UTC)
+## RESUME HERE (12-09 17:58 UTC)
 - v0.4.92 tag HELD. Bisect DONE (vibex9, qa release CLI builds = CI on Linux; /root/qa-scratch/speed/bis0492/bisx9.txt): fillet-hang +
   delete-crash slow from bool 1eeff709d0, draft-segv from bool 11d7378200 (TICKETS SHELL-SPEED-0492, [x]). bool's v3 019af709ca (queued
   60d465a3) vs CI v0.4.91: draft-segv 0.94x, delete-crash 0.99x, fillet-hang 1.05x (6 runs). BUT cli-draft-hang2 2.5x and
@@ -23,7 +23,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
   night via ~/agents/qa-keep/nightly-slot marker, priv copies hat8/hat15/hat15b/dock, saved models from vibex9 ~/qa-parity/saved);
   qa-suites.sh + uipparts.sh default vibex9. vibe2 ~/qa-rel has 0.4.43/0.4.89/0.4.91 CLIs. qa-cut0492r stopped (obsolete).
 - Running: qa-depq (run-1750: 144 takes rerun = run-0306/0747/0958 that vibex8 never ran; done.txt.bak-1209), qa-compat-loop (0.4.89),
-  qa-suites, qa-nightly (vibe2, restarted 18:0x), qa-v-b472c, qa-v-ue470d/e, qa-v-bk471, qa-v-bk471dv, qa-redo-bo463: score each on finish.
+  qa-suites, qa-nightly (vibe2, restarted 17:5x), qa-v-b472c, qa-v-ue470d/e, qa-v-bk471, qa-v-bk471dv, qa-redo-bo463: score each on finish.
 - cd458-arc-end-hover: same arc-end drag as DEPTH-2234 (skasm); skasm rescores after its c30d917d lands (no qa rerun).
 - Timing helpers on vibex9: ~/agents/qa-keep/bis/tools (userdocs.py etc.; ~/tmp is pruned); kept binaries bis/r0491-cli, bool-v3, qa-4a6b.
   Waiter: bash /root/qa-scratch/bin/wait4.sh (run_in_background, re-arm on every fire). Notes: /root/qa-scratch/resume.md.
