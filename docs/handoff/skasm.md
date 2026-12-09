@@ -22,8 +22,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     outputs vibex9 ~/tmp/skasm/uip-{ue470a,ue470b,dep7}. Replays: parts of 90 min or less, one slot ticket each (lead).
   - NEXT: cd458-fillet-arc-end-drag s37: live's drag from the fillet's tangent end (25,20) moves nothing (Show
     constraints on: a glyph box sits over the arc end, live2 12-08 18:53); ours resizes the rectangle (30x20 -> 25x24).
-    Our shared-point Coincident tile sits beside the point (+13..33 px right), not on it: glyph placement at a fillet's
-    tangent point. Then the rp7 results; extend-to-circle-refs stays open (TICKETS DEPTH-2234).
+    Our tiles follow live's rule (strip 17 px up-left of each point, sketch.rs ~6361), so the lower tangent end's tile
+    should lie over (25,20) as live's does: check in the app (Show constraints on? hover_constraint after the 600 ms hover
+    at s32?) why our press there drags the point instead of the tile (host glyph mouse_down `lit` / glyph_yielded, sketch.rs
+    ~6529). Then the rp7 results; extend-to-circle-refs stays open (TICKETS DEPTH-2234).
   - Cleanup: skasm-b454's untracked sk537/sk542/sk547 take copies (exact names).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
