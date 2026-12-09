@@ -1,42 +1,31 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 02:28 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 05:19 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-09 02:28 RESUME HERE (newest; the older blocks below are history).
-  - QUEUED 10f37099 from skasm-mac (P0 (6)(7a)(8) + batch 2 A-E + spline fix-forward 3b8aec5a). Not on main at 02:28.
-  - QUEUED e5cce65c from worktree skasm-runpy (ta466 run.py alone: a drag step's live pointer rests at its end). p2
-    rerun clean: pref434 camera diffs are the same lines as qa's main suites, sec456-arrow-stem-drag 19/19. Once it
-    lands, remove worktree skasm-runpy (git worktree remove, exact name).
-  - WAITING in skasm-b454 (agent/skasm-probe): f8bbf9606a Split whole sketch = its edges; 5519ee4775 cd458 tiles;
-    ff08e7761e (= fix-forward, drops on rebase); f15ffb2893 UE470-LINE-PERPENDICULAR (part-studio-ui full 1069 pass on
-    vibex8); 3910f3d6de DRAWING-HLR-SIGTRAP fix; 2ac0997f36 TICKETS P2 DRAWING-UI-RARE-SIGSEGV. Land from skasm-b454 when
-    10f37099 is on main AND the gate passes (git fetch; land.sh). In that land also mark UE470-LINE-PERPENDICULAR fixed
-    in TICKETS (the row is on main, not in this branch's base). Tell the lead the QUEUED sha.
-  - SIGTRAP FIX 3910f3d6de: BRepLib::Plane() (the plane of every 2D edge, HLRBRep::MakeEdge > BRepLib_MakeEdge2d) is made
-    lazily without a lock; two views' first exact HLR at once made it twice, one freed the one in use (crash guard
-    recovered the fault: NOSHAPE_GUARD_TRACE=1 showed 6/600 runs; the heap stayed corrupt, xzone trapped later). Fix:
-    noshape::occt_statics_ready() (common.cpp, a magic static calling BRepLib::Plane()) at the top of rust::behavior::
-    trycatch (noshape_occt.hpp). Mac 0 recovered / 0 SIGTRAP in 7566 runs (was ~7/1200). Tests: Linux vibex8 kernel
-    hlr 13 + drawing-ui 233 pass, no warnings; Mac kernel --test all 674 + --lib 11 pass. Lead asked (12-09): portable
-    C++ (it is), bool's gate before landing: RUNNING as systemd unit skasm-gate-plane, log /root/tmp/skasm/gate-plane.out
-    ("== GATE DONE rc N"; rc 3 = CHECK), against main a1691bf7d on vibex8. It makes worktree skasm-b454-gate and
-    /root/skasm-b454-scratch: remove the worktree by exact name after.
-  - P2 DRAWING-UI-RARE-SIGSEGV (lead: chase after the stack lands): with the plane fix, 3 SIGSEGV in 7566 runs, all in
-    BRepLib_MakeEdge2d::Init at BRepLib::Plane()->Value with the plane's vtable pointer 0 (far 0xc8): its block handed
-    out again (calloc), so a double free elsewhere in parallel HLR. Suspect: a sheet's views run exact HLR on one shape
-    at once and HLRTopoBRep_DSFiller::ProcessEdges writes UpdateVertex into its vertices. Test: plane + exact HLR on a
-    topology copy (BRepBuilderAPI_Copy(s.shape,false,false), copyEdges in source order via ModifiedShape, Emitter
-    onCopy for exact_chunked/exact_pass; patch /root/tmp/skasm/copy.patch): 0 in 7200 runs; a second 7200
-    RUNNING (mac-cp3.log). If again 0: commit copy.patch (with a short comment: HLR writes into its input) as the
-    P2 fix, after the stack lands; mark the row fixed.
-  - Mac scripts (patch the Mac copy only, restore after): /root/tmp/skasm/mac-pl3.sh (hunt, reads DiagnosticReports
-    .ips), mac-cp2.sh (plane+copy), mac-ips.sh / mac-ips2.sh (crash report threads/registers), mac-dis.sh (lldb).
-    Run as `cd skasm-mac && NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat script)"`.
+- 12-09 05:19 RESUME HERE (newest; the older blocks below are history).
+  - QUEUED 7f22fcb5 from skasm-b454 (agent/skasm-probe, rebuilt on main by cherry-pick; old head kept as branch
+    skasm-probe-bak-0412): Split whole sketch = its edges; cd458 tiles; UE470-LINE-PERPENDICULAR (marked fixed in
+    TICKETS); DRAWING-HLR-SIGTRAP plane fix (occt_statics_ready in trycatch); P2 row DRAWING-UI-RARE-SIGSEGV. Gate on
+    3910f3d6de: CHECK, knurls only (31 GB host), all else same as main. 10f37099 (skasm-mac) landed 04:08 as cc4074a17f.
+  - QUEUED e5cce65c from worktree skasm-runpy (ta466 run.py alone). Once it lands, remove worktree skasm-runpy (exact name).
+  - P2 DRAWING-UI-RARE-SIGSEGV (chase now): SIGSEGV in BRepLib_MakeEdge2d::Init, the plane's vptr 0 (far 0xc8), ~1 in
+    2500-7000 Mac runs of drawing_ui_tests::a_box_ / a_bom_border / a_cached_sheet (3 test threads). Ruled out (Mac,
+    7200 runs each unless said): HLR on a copy (1 crash), copy + reading the shape under mesh_mutex (2/4742), plane
+    refcount underflow (1000 extra pins, no dip, still crashed), all project_hlr serialised by one mutex (1 crash).
+    Needs 2 tests at once: RAYON_NUM_THREADS=1 + 3 tests 1 crash; 1 test + parallel views 0/7200. The a_box_ tests
+    share one cached SourceModel (views.rs RECENT_SOURCES, same content hash): a stale free outside HLR frees the live
+    plane's block. RUNNING: Guard Malloc hunt (DYLD_INSERT_LIBRARIES=/usr/lib/libgmalloc.dylib), log
+    /root/tmp/skasm/mac-gm.log (mac-gm.sh): a fault there names the stale free. Side find: OCCT Contap_HContTool.cxx
+    keeps uinf/vinf/usup/vsup as file statics (parallel views race on sample points; wrong values, not a crash):
+    worth a patch (thread_local) later.
+  - Mac scripts in /root/tmp/skasm (patch the Mac copy only, restore after): mac-gm.sh, mac-ser.sh, mac-bis.sh,
+    mac-pin.sh, mac-lk.sh, mac-ips3.sh (all threads' top frames of the last .ips). Run as
+    `cd skasm-mac && NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat script)"`.
 - 12-08 21:29 RESUME HERE (older).
   1. LAND P0s (6)(7a)(8): code uncommitted in skasm-b454 (on 2fb6a1b9, the queued stack; run.py's ta466 change is
      also uncommitted there: keep it OUT of this commit, land it alone later from /root/tmp/skasm/run-py-ta466.patch).
