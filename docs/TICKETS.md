@@ -4,6 +4,19 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-09 10:1x: OCCT fillet retries skipped where they never win (regen gaps #2); parked (lead 12-09)
+- [ ] P3 **FILLET-RETRY-SKIP (core)** (PARKED, lead 12-09 10:1x: ~320 ms in one doc on evidence from 2 calls, the gate
+  host vibex8 down, a skipped retry that would have won turns a fillet into an error): checked_blend's 3 retries (eps
+  1e-7/1e-6/1e-5) after a failed first build. c2-impeller-loft spends ~960 ms (Mac release) in failing retries
+  (Stevenrohr 224, Ansaugflansch 319, Flansch 416). A per-edge-set decline memo can't help an open (it lives within one
+  Regenerator; each fillet's two OCCT tries take different inputs: the extended supports, then the body). Count
+  (12-09, Mac release, logging-only patch /root/core-scratch/cnt.patch, 190 parity docs + the 310-case blend corpus):
+  extended-supports try 2 retry runs, both lose (impeller only; 5 more built inside out, repaired before any retry);
+  body try 7 runs, 1 wins at 1e-7 (pulley02-maxwell); other callers 1 chamfer win at 1e-5 (cf-surface-pattern); blend
+  corpus (caller unknown) 67 of 163 fillet and 43 of 92 chamfer retry runs win; a first build that throws never
+  occurs (all return false). Only the extended try never wins: skipping it saves ~1/3 of the impeller's 960 ms. To
+  pick up: a wider count (qa's user documents), then bool's gate and qa's user-document check.
+
 ## bool 12-09 07:4x: Surface Pattern 3's time outside the kernel (regen gaps #4); for core, lead routes
 - [ ] P2 **SURFACE-PATTERN-FS-TIME (core)**: cf-surface-pattern's Surface Pattern 3 (custom feature
   custom:21420694ee95ec3e:surfacePattern, 85 dimples on a B-spline face) takes 1060 ms in ours (release CLI, median;
