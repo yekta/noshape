@@ -4,20 +4,28 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UTC.
 
-## RESUME HERE (12-08 23:0x UTC)
-- P0 STACK on bool-p0front (on core's a6174d40, queued, not yet on main): 528100d7c3 (Front Through all Remove: my
-  `warning` dropped for core's `hint` per lead; e2e a_remove_from_a_plane_missing_the_part_names_the_direction_that_cuts_it
-  asserts core's hint; TICKETS rows: P0 fixed + J open P2 REMOVE-GIVEN-DIRECTION-SCOPE) + eb43a1bd58 (user P0 Union of
-  parts apart, live union-apart-1208 K-O: basic.rs INFO NO_GEOMETRY_CHANGE unless the parts touch as one group (live
-  O: edge pair + a part apart = INFO; 1760: edge pair alone = Ok silent); feature.rs union_apart_hint `hint`
-  {params.tools}; e2e a_union_of_letters_apart_says_so_and_a_plate_under_them_joins_them). Mac T1 green (both e2e +
-  27 model union/boolean/touching). systemd unit bool-land-p0 (/root/bool-scratch/land-p0.sh, out land-p0.out) waits
-  for a6174d40 on main, rebases, land.sh. TODO: QUEUED sha to lead. Then J (feature_add runs the dialog's steps in
-  order).
-- 1009 QUEUED e5bd1583 (22:2x).
-- GATES (vibex8, chained systemd units, outs /root/bool-scratch/gate-<n>.out): 345 (3cec7831bd, running since 22:10) -> 1703 (bf26c0fc5d, worktree bool-1703) -> split (a898135f6e, detached worktree bool-splitg).
-  Each clean (GATE DONE rc 3 = knurls only): land.sh from its worktree (bool-1009, bool-345, bool-1703; split: from
-  bool-mt on branch bool-split2 or a fresh worktree at a898135f6e), report.
+## RESUME HERE (12-09 02:0x UTC)
+- WAITERS (systemd, local; check `systemctl is-active <unit>` and the .out, never land.sh --status):
+  - bool-land-p0c (/root/bool-scratch/land-p0.sh, out land-p0.out): waits for core's subject "a Remove missing by its
+    direction names oppositeDirection" on origin/main (core requeued as 2a6ea8c3, folds a6174d40), then
+    `git rebase --onto origin/main a6174d40` in bool-p0front, expects 3 commits, land.sh. Stack: 528100d7c3 (Front
+    Through all Remove: e2e asserts core's `hint`; TICKETS P0 + J open P2 REMOVE-GIVEN-DIRECTION-SCOPE), eb43a1bd58
+    (user P0 Union of parts apart, live union-apart-1208 K-O: basic.rs one_touching_group -> INFO NO_GEOMETRY_CHANGE
+    unless the parts touch as one group; feature.rs union_apart_hint `hint` {params.tools}; e2e
+    a_union_of_letters_apart_says_so_and_a_plate_under_them_joins_them; TICKETS UNION-APART-SILENT), 06efe8c848
+    (gate.sh keeper touches host targets every 10 min; lead also fixed stale-targets.sh). Mac T1 green. TODO: QUEUED
+    sha to lead.
+  - bool-land-345 (land-345.sh, out land-345.out): 345 7e439011 FAILED on a rebase conflict with skasm 8f0df266;
+    bool-345 pre-rebased onto origin/queue/skasm-mac-8f0df266 (clean); waits for skasm's subject "sketch_fillet,
+    sketch_text and part_set_appearance" on main, `rebase --onto origin/main HEAD~1`, expects 1 commit, land.sh.
+    (345 also updated kernel test a_slot_of_ellipses...: 9->7 faces as live motor-mount-jack JQC.) TODO: QUEUED sha.
+  - If a waiter prints REBASE FAILED / STACK NOT n: fix by hand, land.sh, report.
+- GATES (vibex8; outs /root/bool-scratch/gate-<n>.out): split (a898135f6e, unit bool-gate-split, waiting for
+  skasm's gate since 01:54) -> 1703 rerun (bf26c0fc5d, unit bool-gate-1703b, out gate-1703b.out; first run gave no
+  verdict: stale-targets deleted bool-gate-base mid-gate; crate tests passed). Clean (GATE DONE rc 3 = knurls only):
+  land.sh from bool-1703 / split (bool-mt on branch bool-split2 or a fresh worktree at a898135f6e), report.
+- LANDED/QUEUED: 1009 QUEUED e5bd1583 (22:2x).
+- Told core 9ab0414874 (edge_in_face cached spans) may land without knurls (identical results).
 - 1703 CLASS FIX bf26c0fc5d (bool-1703): boolean.cpp tools_within_args: each tool's vertices AND 4 points per edge
   IN/ON an arg, added to the glue == 4 recheck (OCCT's glued cut took a tool's whole volume when it poked out of the
   part, 1703, or into a hole already there, 2100). e2e ..._poking_out_of_the_part_cuts_only_the_part (3129.5589/13)
@@ -34,7 +42,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
 - DONE, no action: 2304 (face order); 2274/2991 (OCCT path keeps the chunk; ours right); 1473 (live = ours).
 - SEED 18: OURS TODO: fillet 1/8 in of the arc + x 20.735 edge on the flipped state: live 2529.4044 (= OCCT 2529.42),
   ours 2524.196 (same picked edges).
-- ORDER: P0 stack land; lands as gates finish (345, 1703, split); then seed 18 fillet.
+- ORDER: waiters + gates above; then J (feature_add runs the dialog's steps in order), seed 18 fillet.
 - SWEEP order after these: shell (44 seeds), large fillet/chamfer (942, 1073, 853, 575). compare
   ~/tmp/bool/sw1208/compare.txt; traces ~/tmp/bool/sseed/<seed>-{1,0}.{jsonl,txt} (sseed-mac.sh <seeds> on the Mac).
 - Mac: bool-mt (the one Mac tree) switches branches: bool-1703-mt (711ff50a29), bool-split2 (a898135f6e); probes as diffs in /root/bool-scratch (mt-probe-tfront.diff).
