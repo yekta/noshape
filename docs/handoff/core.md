@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 11:2x UTC). #1 step 1 LANDED a12d52ca9e. IN FLIGHT: #1 STEP 2 (lead scope 12-09 10:3x: re-profile,
+RESUME HERE (12-09 11:13 UTC). #1 step 1 LANDED a12d52ca9e. IN FLIGHT: #1 STEP 2 (lead scope 12-09 10:3x: re-profile,
  take the largest probe kind, cut calls keeping results; parity corpus 190 docs 0 feature diffs vs baseline + Mac A/B 3
  runs; land; report numbers + what is left; out of scope closed_run_on / ROUND-DIRECT-MERGE; if left <~100 ms/doc on the
  Mac, say so and go to #5 Derived).
