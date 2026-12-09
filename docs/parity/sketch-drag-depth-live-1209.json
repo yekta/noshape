@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-09 05:03-05:18 UTC, depth batch 537 (sketch drags, snaps and inference while dragging; hover/select in combined states), start two-blocks (sketch on the top face of Part 1, view Normal to, Show constraints on), lanes 2 and 4; live2 batch 537 (two-blocks)",
+ "takes": {
+  "sk537-end-onto-circle-rim": "A free line end dragged onto the rim of a circle (centre 25,15, r 5): while held the circle is preselected; on release the end lands on the rim at (25.23, 20.0) and one Coincident (end on circle) is added. No Tangent, no error.",
+  "sk537-end-onto-circle-centre": "A free line end dragged onto the circle's centre: while held the centre point is preselected; on release the end snaps exactly to (25.06, 15.02) with one Coincident. The circle does not move.",
+  "sk537-end-onto-line-mid": "A free line end dragged to the middle of another line: while held that line is preselected; on release the end snaps to the exact midpoint (27.11, 7.11) and a Midpoint constraint is added (not Coincident).",
+  "sk537-fixed-end-rotates": "A line with its start Fixed: dragging the free end from (20,18) to (28,10) moves only that end (the line pivots on the fixed start). Dragging the fixed start itself does nothing: the line stays put and no error shows.",
+  "sk537-tangent-arc-end-drag": "A horizontal line plus a tangent arc: dragging the arc's free end from (25,12) to (30,20) keeps Tangent and Coincident; the arc's centre stays on the vertical through the joint (x 20.09) and its radius grows from 5.30 to 10.83 mm.",
+  "sk537-rect-side-drag": "A rectangle (drawn with r: Midpoint, Perpendicular and Parallel constraints): dragging the top side's middle up by 6 mm moves only that side (y 18.04 to 24.09); the bottom side stays at -1.87 and the left and right sides stretch.",
+  "sk537-dim-circle-rim-drag": "A circle with a diameter dimension: dragging its rim from (20,20) to (20,24) translates the whole circle (centre y 15.02 to 18.93) at the same radius, 4.98 mm. The dimension is unchanged and holds.",
+  "sk537-horizontal-line-body-drag": "A Horizontal line dragged by its body from (13,8) to (16,14): the whole line translates by (3, 6) and stays horizontal at the same length. Nothing is selected afterwards.",
+  "sk537-two-selected-drag": "Two lines selected, then one of them dragged by its body up 7.5 mm: both lines move together by the same offset and both stay selected. Afterwards, hovering the dragged line preselects it while the selection stays at two.",
+  "sk537-hover-end-of-selected": "A line selected: hovering its end preselects the end point (separate id) while the line stays selected; hovering the selected line's body preselects the line itself (preselection and selection are the same entity); hovering another entity preselects it while the selection is kept.",
+  "sk537-hover-other-while-selected": "One line selected, hovering a second line's body then its end: each hover preselects that entity (line, then point) while the first line stays the only selection.",
+  "sk537-end-onto-own-start": "An L of a Horizontal line and a Vertical line: dragging the free end of the vertical one onto the start of the horizontal one adds a Coincident, and the solver collapses both lines to zero length at (8.18, 8.09) (with Horizontal and Vertical kept, a closed L can only be one point). No error shows and the sketch stays OK."
+ }
+}

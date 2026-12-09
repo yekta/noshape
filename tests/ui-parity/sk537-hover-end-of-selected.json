@@ -1,0 +1,180 @@
+{
+ "name": "sk537-hover-end-of-selected",
+ "about": "block, Sketch on the top face, n, f, Show constraints on: line L (6,6)-(24,16) clicked (selected); hover its end (24,16), then its middle, then off: pre/selection colours of the end on a selected line; shots. Live: A line selected: hovering its end preselects the end point (separate id) while the line stays selected; hovering the selected line's body preselects the line itself (preselection and selection are the same entity); hovering another entity preselects it while the selection is kept.",
+ "area": "sketch",
+ "source": "live batch 537 (sketch drags: drop targets, constraints held, combined hover/select)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     6,
+     6
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     24,
+     16
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15,
+     11
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "sel"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24,
+     16
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "end-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15,
+     11
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "body-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     35,
+     25
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "off"
+  }
+ ]
+}
