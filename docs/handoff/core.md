@@ -1,13 +1,23 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 16:02 UTC).
- QUEUED 5a591b3e (core-mac, 3 commits): c5958b4f77 Up to next across a gap test, 2f1547e236 x_t ellipse fix (green on
-  vibex9: kernel 681 ok, ops export/import/round_trip/parasolid 65 ok; Mac kernel 675 ok; no bool gate needed),
-  13111f52ea test features_c::up_to_next_from_a_parts_face_refuses_outward_and_crosses_it_flipped. On land: close
-  UPTO-NEXT-ACROSS-GAP in TICKETS.
- Lead's list DONE from core's side (TICKETS 34ba5d5e4a): FEATURE-ERRORS-223-232 and FILLET-DRAG-221 TO RESCORE (qa):
-  fixes on main (f4b3762db1 pl230/sh225, 5952b6eeda es233, 0e903ec07f fl221-two-edges-drag); rt402 parked (ROUTING
-  below). UE470-HOLE-DEPTH-FROM-VERTEX was the seed (to rescore). UPTO-NEXT-NO-DIVISION-PARTIAL closed (dc28c045ef).
- NEXT: ask the lead for the next item.
+RESUME HERE (12-09 17:5x UTC). Lead 12-09: parity model differences, core groups worst first, land each fix with its
+ parity doc moving, report per group (<=5 lines). Order: 1 fillets, 2 curves (pipe Bridging curve first), 3 loft/sweep,
+ 4 fill/boundary/constrained, 6 one-offs (composite part gives a wire body, wrap, replace face, offset surface, enclose,
+ flex PCB). Group 5 (Boolean counts) -> bool; sheet metal parked. Source: Mac parity run 12-09 11:52 (core-scratch/
+ st2-old.log: 151/189 docs, 2487/2681 feats). After group 1: give the lead the trimmed round's size (docs/features back,
+ days, risk) for an unpark decision.
+ GROUP 1 state: knifehandle Fillet 1 = parked trimmed round (NOT a regression: 12-02 main ee28fec474 Mac release kept the
+  handle unfilleted, raw 2/3/2; lead agreed, stays parked). Left: trunk-hanger 3.7, face-blend Face blend 1, body-draft
+  Fillet 2 (pinch corner, native blend faces: parked?), hunting-knife Fillet 8, cf-setback-fillet; impeller parked.
+ TRUNK-HANGER 3.7 (in progress): 28 of live's 34 faces match ours exactly (corners included; live capture
+  onshape-research/live/core/conic-fillet-corners-1201/fillet37.json). Differs only at the rounds' far ends near x -22:
+  live runs each round on and trims it by the slanted end face (SZCSD: bottom contact to x -23.314; SZCKD leans over
+  the round: bottom contact stops at x -20.767); ours (section blend, Extrusion faces) caps every round square at the
+  end vertex x -22.04 and leaves sliver planes (2.23, 1.63, 1.02, 0.58, 0.38 mm2) + wrong y=0 ridge face (15.4 vs 21.4).
+  Next: synthetic T1 (a box edge ending on a slanted end face, both leans; conic 3.5 rho .35), then the end trim in
+  blend_section.rs (ball_tools / run-on). Probe: core-mac branch core-kh-probe (uncommitted regen_profile::
+  tmpdbg_faces_after_feature; .thm.sh/.thm2.sh on the Mac; saved doc ymini2 ~/noshape-host/tmp/core/th/; faces in
+  core-scratch/thf.txt). Mac runs: NOSHAPE_RB_HOST=ymini2 (lead: Mac slot free).
+ Old-commit Mac builds: run main's rb.sh (core-scratch/rb-main.sh); an old tree's rb.sh sources a gone env file.
  (1) crash957 149 vs 153: OURS, the x_t writer (live imported our x_t). OCCT splits the drafted plane's ellipses at
   4 hole cylinders' seams; fused_arcs (xt.cpp) fused circles only, and one piece of each was refit as a B-spline
   (deviation > kPrecision: refit), read back as its own edge. FIX 2f1547e236: fused_arcs joins one circle or ellipse
