@@ -1,0 +1,77 @@
+{
+ "name": "hs540-hover-selected-face",
+ "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): click Part 1's top face (selected); pointer off; hover the same face elsewhere: selected vs selected+hovered look. Live: Clicking Part 1's top face selects it and fills it orange (#e0a030, about 7400 px changed). Hovering the same face elsewhere preselects it (same id) but the screen does not change at all (0 px): a selected face shows no hover look on top of the selection.",
+ "area": "part-studio",
+ "source": "live: combined hover/select, batch 540, 2026-12-09",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "rest"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     15,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sel"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     8,
+     22,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sel-hover"
+  }
+ ]
+}

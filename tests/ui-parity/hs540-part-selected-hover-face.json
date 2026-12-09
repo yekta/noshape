@@ -1,0 +1,77 @@
+{
+ "name": "hs540-part-selected-hover-face",
+ "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): click 'Part 1' in the Parts list (whole part selected); hover its top face, then Part 2's top face: face hover over a selected part vs another part. Live: Part 1 selected from the Parts list. Hovering its own top face preselects the face but changes nothing on screen (0 px); hovering Part 2's top face draws the light-orange outline (about 410 px).",
+ "area": "part-studio",
+ "source": "live: combined hover/select, batch 540, 2026-12-09",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sel"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     15,
+     15,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-own"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     45,
+     15,
+     15
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-other"
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "name": "hs540-hover-face-next-to-selected-edge",
+ "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): top front edge selected; hover the top face, then the front face (both bound the edge): the face hover next to a selected edge. Live: Top front edge selected. Hovering the top face, then the front face, preselects each face: its boundary goes light orange (#f0c080, about 500\u2013800 px), and the selected edge's pixels shift from #d09010 to #f0a020 where the hovered outline runs over it.",
+ "area": "part-studio",
+ "source": "live: combined hover/select, batch 540, 2026-12-09",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     15,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sel"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     15,
+     15,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-top"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     15,
+     0,
+     5
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-front"
+  }
+ ]
+}

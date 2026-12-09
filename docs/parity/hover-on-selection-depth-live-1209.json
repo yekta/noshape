@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-09 06:06-06:17 UTC, depth batch 540 (hover over selected faces / edges / vertices / parts and over picks in Fillet, Extrude and Shell; colours from shot diffs, viewport only), start overlap, lanes 2 and 4; live2 batch 540 (overlap)",
+ "takes": {
+  "hs540-hover-selected-face": "Clicking Part 1's top face selects it and fills it orange (#e0a030, about 7400 px changed). Hovering the same face elsewhere preselects it (same id) but the screen does not change at all (0 px): a selected face shows no hover look on top of the selection.",
+  "hs540-hover-selected-edge": "The top front edge selected; hovering the same edge elsewhere preselects it (same id) and changes only about 30 px: almost no hover look on a selected edge.",
+  "hs540-hover-edge-of-selected-face": "Top face selected (orange). Hovering its front edge preselects the edge and draws it light orange (#f0c080, about 270 px), including over the selected fill (#e0a030 to #f0c080). Hovering its corner preselects the vertex with a small light-orange dot (about 60 px). The face stays selected.",
+  "hs540-hover-face-next-to-selected-edge": "Top front edge selected. Hovering the top face, then the front face, preselects each face: its boundary goes light orange (#f0c080, about 500–800 px), and the selected edge's pixels shift from #d09010 to #f0a020 where the hovered outline runs over it.",
+  "hs540-hover-vertex-of-selected-edge": "Top front edge selected; hovering its end corner (0,0,10) preselects the vertex with a light-orange dot (#f0c080, about 60 px) and the edge stays selected.",
+  "hs540-two-faces-hover-one": "Top and front faces both selected. Hovering either one preselects it with no change on screen (0 px); hovering Part 2's top face draws its outline light orange (#f0c080, about 430 px). Both selections are kept.",
+  "hs540-part-selected-hover-face": "Part 1 selected from the Parts list. Hovering its own top face preselects the face but changes nothing on screen (0 px); hovering Part 2's top face draws the light-orange outline (about 410 px).",
+  "hs540-deselect-then-hover": "Top face selected, then Ctrl+click on it: the face stays selected and a tall light panel (about 226 × 690 px, x 1147–1373) appears over the right of the viewport. A hover on the face afterwards changes nothing. Needs a follow-up to name the panel.",
+  "hs540-fillet-hover-picked-edge": "Fillet with the top front edge picked: hovering the picked edge elsewhere preselects it with no change on screen (0 px); hovering the top face draws its light-orange outline (#f0c080, about 690 px).",
+  "hs540-fillet-hover-other-edge": "Fillet with the top front edge picked: hovering the top left edge and Part 2's top edge each preselects that edge while the picked one stays.",
+  "hs540-extrude-hover-picked-face": "Extrude (Solid) with Part 1's front face picked (Add, Merge scope Part 1): hovering the picked face elsewhere preselects it with no change on screen (0 px); hovering the top face draws the light-orange outline (about 700 px).",
+  "hs540-shell-hover-picked-face": "Shell with the top face picked: hovering it elsewhere changes nothing on screen (0 px). Hovering the top front edge preselects the front face (JHC), not the edge, because Shell only takes faces; its outline goes light orange (about 400 px)."
+ }
+}
