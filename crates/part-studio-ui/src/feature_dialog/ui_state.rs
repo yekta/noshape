@@ -22,8 +22,11 @@ impl FeatureDialog {
 
     /// The focused field (`state.focus`), if one of this dialog's has the keyboard.
     pub fn ui_focus(&self, window: &Window, cx: &App) -> Option<Value> {
-        if let Some(c) = &self.create_var {
-            return Self::create_var_inputs(c).into_iter().find(|(_, st, _)| st.read(cx).focus_handle(cx).is_focused(window)).map(|(l, st, _)| field_focus(l, st.read(cx)));
+        // The Create variable popup's field, else the dialog's own one clicked under it (live vf465-bad-expr s36: Depth).
+        if let Some(c) = &self.create_var
+            && let Some((l, st, _)) = Self::create_var_inputs(c).into_iter().find(|(_, st, _)| st.read(cx).focus_handle(cx).is_focused(window))
+        {
+            return Some(field_focus(l, st.read(cx)));
         }
         // A select's closed field or its open list (live: its hidden input, no label), a selection field, a checkbox
         // or a button.
@@ -75,7 +78,7 @@ impl FeatureDialog {
     }
 
     /// The open Create variable popup's inputs, in order: label, input, whether its value is a quantity.
-    fn create_var_inputs(c: &CreateVar) -> Vec<(&'static str, &Entity<InputState>, bool)> {
+    pub(super) fn create_var_inputs(c: &CreateVar) -> Vec<(&'static str, &Entity<InputState>, bool)> {
         let text = c.configuration && CREATE_CONFIG_KINDS[c.config_kind].0 == "TEXT";
         if c.configuration {
             let mut v = vec![("Name", &c.name, false), ("Default", &c.value, !text)];

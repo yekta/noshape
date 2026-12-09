@@ -875,6 +875,8 @@ pub struct UiState {
     /// The Variable table's selected cell (its input's key) and whether it is being edited (live vt469: a click selects
     /// the cell, typing or a double click edits it).
     pub pvar_cell: Option<(String, bool)>,
+    /// The selected cell lights nothing (after a type pick, live vt469-type-select s17).
+    pub pvar_unlit: bool,
     /// A configured value cell's cell below (Enter after editing frames it: live2 config.json tableKeys).
     pub cfg_enter_next: std::collections::HashMap<String, String>,
     /// What typing on the framed cell put in (replacing its value), for the input it opens.
@@ -1244,6 +1246,7 @@ impl UiState {
             cfg_editing_focus: false,
             cfg_framed: None,
             pvar_cell: None,
+            pvar_unlit: false,
             cfg_enter_next: Default::default(),
             cfg_edit_initial: None,
             cfg_frame_pending: None,
@@ -1546,7 +1549,7 @@ impl PartStudioView {
         let users = |name: &str| interaction::filter_features(studio, &self.display, &format!(":variable {name}")).unwrap_or_default();
         let mut out = self.ui.var_hover.as_deref().map(users).unwrap_or_default();
         // The Variable table's selected cell lights its variable and the features using it (live vt469-rename-used s13).
-        let cell_row = self.ui.pvar_cell.as_ref().and_then(|(key, _)| {
+        let cell_row = self.ui.pvar_cell.as_ref().filter(|_| !self.ui.pvar_unlit).and_then(|(key, _)| {
             noshape_model::variable_table::rows(studio).into_iter().find(|r| key.strip_suffix(&r.feature.to_string()).is_some_and(|p| p.ends_with('-')))
         });
         if let Some(r) = cell_row {

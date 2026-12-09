@@ -2578,6 +2578,10 @@ impl PartStudioView {
             None => self.focus.clone(),
         };
         let focused_before = window.focused(cx).filter(|_| self.panel_focused.is_none());
+        // A press in the graphics leaves the Variable table's cell (live vt469-value-commit-keys s35: nothing lit).
+        if press {
+            self.ui.pvar_cell = None;
+        }
         if press && (self.panel_focused.is_some() || (self.sketch.is_none() && !target.is_focused(window))) {
             window.focus(&target, cx);
             cx.notify();
@@ -3495,6 +3499,8 @@ impl PartStudioView {
         if self.defer_until_regenerated(Box::new(move |this, w, cx| this.edit_feature(id, w, cx)), cx) {
             return;
         }
+        // An edit leaves the Variable table's cell (live vt469-rename-used s20: its users no longer lit).
+        self.ui.pvar_cell = None;
         // Live (ui-parity new-variable-enter-then-dblclick-other): the open feature is kept as with ✓, an open sketch
         // too (var45-ps-use-edit s54: Extrude 1 double-clicked in Sketch 1).
         if self.sketch.as_ref().is_some_and(|s| s.feature != id) {

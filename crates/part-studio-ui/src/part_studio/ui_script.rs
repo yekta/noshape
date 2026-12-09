@@ -484,14 +484,18 @@ impl PartStudioView {
             let editing = self.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *editing && *k == key);
             editing.then(|| self.panel_inputs.get(&key).map(|(st, _)| st.read(cx).value().to_string())).flatten()
         };
+        let units = self.doc.read(cx).session.doc.settings.units;
         let rows: Vec<Value> = match self.ui.var_folded {
             true => Vec::new(),
             false => self
                 .variable_rows(cx)
                 .into_iter()
                 .map(|r| {
+                    // Not edited, its result as the cell shows it (live vt469-value-expression s17: "20 mm" after Enter).
+                    let failed = self.display.feature_state(r.feature).is_some_and(|s| s.status == noshape_model::display::FeatureStatus::Error);
+                    let result = self.display.variables.get(&r.name).filter(|_| !failed).map(|q| super::config_panel::shown_value(*q, &units));
                     let name = typed(format!("pvar-name-{}", r.feature)).unwrap_or(r.name);
-                    let value = typed(format!("pvar-value-{}", r.feature)).unwrap_or_else(|| noshape_units::localize(&r.value));
+                    let value = typed(format!("pvar-value-{}", r.feature)).or(result).unwrap_or_else(|| noshape_units::localize(&r.value));
                     json!({ "name": name, "type": kind(&r.kind), "value": value, "description": r.description })
                 })
                 .collect(),

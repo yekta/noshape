@@ -375,6 +375,19 @@ fn create_variable_after_a_bad_value_takes_the_last_valid_one(cx: &mut TestAppCo
     draw(cx, window);
     let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_eq!((state["focus"]["label"].as_str(), state["focus"]["text"].as_str()), (Some("Value"), Some(before.as_str())), "{}", state["focus"]);
+    // Live s36, s41: Depth clicked under the popup reads as itself, and Tab there leaves it the keyboard.
+    let focus = |cx: &mut TestAppContext| {
+        let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+        (f["kind"].as_str().map(str::to_string), f["label"].as_str().map(str::to_string))
+    };
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    let depth = (Some("field".to_string()), Some("Depth".to_string()));
+    assert_eq!(focus(cx), depth, "Depth clicked under the popup");
+    keys(cx, window, &["tab"]);
+    assert_eq!(focus(cx), depth, "Tab under the popup");
+    let title = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["dialog"]["title"].clone();
+    assert_eq!(title, serde_json::json!("Create variable"), "the popup stays");
 }
 
 /// Live vf465-autocomplete s13: "#w" + Tab takes #wall_thickness as typed text, the caret after it in Depth, and Undo

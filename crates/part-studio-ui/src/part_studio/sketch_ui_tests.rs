@@ -5785,6 +5785,10 @@ fn a_variable_expression_shows_its_result_until_edited(cx: &mut TestAppContext) 
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     let b = vcx.debug_bounds("pvar-result-3").expect("depth's result over its cell");
     assert!(vcx.debug_bounds("pvar-result-0").is_none(), "a plain value shows as typed");
+    // Read as shown (live vt469-value-expression s17: "20 mm" once committed).
+    let row = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["variables"]["tables"][0]["rows"][3].clone();
+    assert_eq!(row["value"], serde_json::json!("4.8 mm"), "{row}");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     vcx.simulate_click(b.center(), Modifiers::default());
     draw(cx, window);
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
@@ -5838,6 +5842,39 @@ fn a_variable_cell_selects_then_types_and_tab_commits(cx: &mut TestAppContext) {
     draw(cx, window);
     assert_eq!(focus(cx), ("none".to_string(), None), "a header press leaves the table");
     assert!(!cx.update(|cx| view.read(cx).related_features(cx).contains(&ids[0])), "nothing lit after the header press");
+}
+
+/// Live vt469-value-commit-keys s35, vt469-rename-used s20: a selected cell's variable and its users stay lit until a
+/// press in the graphics or a feature's edit leaves the table.
+#[gpui::test]
+fn a_graphics_press_or_an_edit_leaves_a_variable_cell(cx: &mut TestAppContext) {
+    let (window, view, ids) = rib_variables(cx, "vt-cell-leave");
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).related_features(cx).contains(&ids[0]));
+    let select = |cx: &mut TestAppContext| {
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("pvar-cell:pvar-value-{}", ids[0]).leak()).expect("rib_diameter's value").center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+        draw(cx, window);
+    };
+    select(cx);
+    assert!(lit(cx), "selected: rib_diameter lit");
+    // The pointer off the table (its hovered row lights too), over the graphics.
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(px(300.), px(300.)), None, Modifiers::default());
+    draw(cx, window);
+    assert!(lit(cx), "still selected: rib_diameter lit");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::Click { pick: None, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+    assert!(!lit(cx), "a press in the graphics: nothing lit");
+    select(cx);
+    assert!(lit(cx), "selected again");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(px(300.), px(300.)), None, Modifiers::default());
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ids[1], w, cx))).unwrap();
+    draw(cx, window);
+    assert!(!lit(cx), "another feature's edit: rib_diameter no longer lit");
 }
 
 /// Live vt469-type-select s13: a Variable type cell's open list is Onshape's select, read as a dropdown with the

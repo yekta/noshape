@@ -5356,6 +5356,13 @@ impl Render for FeatureDialog {
             // Tab / Shift+Tab walk the controls in paint (DOM) order; past
             // either end the focus leaves the dialog (live psb 10-19 h).
             .on_action(cx.listener(|this, _: &crate::actions::DialogTab, window, cx| {
+                // Under the Create variable popup, a field of the dialog keeps the keyboard (live vf465-bad-expr s41).
+                if let Some(c) = &this.create_var
+                    && !Self::create_var_inputs(c).into_iter().any(|(_, st, _)| st.read(cx).focus_handle(cx).is_focused(window))
+                    && this.inputs.values().any(|st| st.read(cx).focus_handle(cx).is_focused(window))
+                {
+                    return;
+                }
                 window.focus_next(cx);
                 if !this.focus.contains_focused(window, cx) {
                     cx.emit(DialogEvent::LeaveFocus { forward: true });
