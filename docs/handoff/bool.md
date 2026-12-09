@@ -25,6 +25,9 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
     Shell is tested from it).
   - 2732: unmerged_neighbours -> OCCT retry, Kept/back_to_kept keeps ours if it fails. 14 faces = live (each wall one
     face; OCCT's Boolean leaves the inner wall in two, 15).
+    GATE EXCEPTION (lead 11:0x): needs live's count: REQUESTS "bool 12-09 11:01: Shell of a notched disc" (files
+    live/bool/shell-2732-1209/); recipe: Top circle r17.93 New 13.1; Right offset 12.6, rect (5.8,2.19)-(16.23,16.24)
+    Remove Through All; Shell 1.3 the y=5.8 notch wall. Read the answer before the gate's diff list.
   - Tests (pass on the Mac): kernel shell::shell_on_sweep_seed_1223_keeps_its_edges_tight; ops bool_sweep::
     sweep_seed_1223_second_shell_hollows_the_part, sweep_seed_2732_shell_keeps_its_outer_wall_whole (== 14).
   - Mac runs: `cd bool-mt && NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/
@@ -36,7 +39,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   probe vibex9 ~/agents/bool-keep/rec.sh <doc> <tag> (records once, then tmp_decline_probe), bool-mt TMP probes
   (TMP_NM: TMPF face uv segs, TMPO on_free_surface, TMPG get_sedge, TMPS pair samples, TMPP unsettled on-face piece)
   uncommitted, never land them.
-- NOW: #4 SPEED (lead 12-09: go; full gate when vibex8 is back; report ms per doc vs live when each lands).
+- NOW: #4 SPEED (lead 12-09: go; bool-par current 11:0x: main has not touched brep/kernel since its base; full gate when vibex8 is back; report ms per doc vs live when each lands).
   Findings sent to lead: Surface Pattern 3's ~500 ms outside the kernel is FeatureScript (TICKETS SURFACE-PATTERN-FS-TIME,
   afe399fdee, core, lead routes). Boolean costs are diffuse; blend's fillets dominate impeller's gaps.
   bool-par = (1) 934883fc1c PAR FIX (par_map -> par_map_each for of_face pieces, crossings, classify; same results)
