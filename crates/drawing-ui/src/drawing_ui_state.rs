@@ -460,14 +460,12 @@ impl DrawingEditor {
                 _ => {}
             }
         }
-        // (The 11-15 recorder reads it VIEW, the whole view selected; older ones EDGE: live2 drw-insert-view-top-1to1
-        // s7 against the other Insert view takes. "+" marks what only the 11-15 recorder reads, "-" what only older
-        // ones do.)
+        // (Live's reader says EDGE, its edges lit, with every recorder since: dr441-insert-diagonal s9, bk471-drawing-view
+        // s253, tm446-tab-menu-empty-then-view s14; only live2 2026-11-15.4's drw-insert-view-top-1to1 s7 read VIEW.)
         if let Tool::Projected { parent: Some(p) } = &self.tool
             && self.projection_parent_lit
         {
-            selection.push(("EDGE-".into(), self.ui_view_name(*p)));
-            selection.push(("VIEW+".into(), self.ui_view_name(*p)));
+            selection.push(("EDGE".into(), self.ui_view_name(*p)));
         }
         // A 2 point centerline Esc left: still drawn lit once the pointer is off (live drw-centerline-2-point-cylinder-axis
         // s5, 11-20; edge to edge and circle ones aren't, -edge-to-edge-cylinder s5, -circle-2-point-small-hole-centres s5).

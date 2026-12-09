@@ -242,21 +242,21 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   block was handed out again (calloc zeroed it), so a double free elsewhere in parallel HLR. Not (only) HLR writing
   into a shape the views share (HLRTopoBRep_DSFiller UpdateVertex): HLR on a BRepBuilderAPI_Copy still crashed, 1 in
   14400. Next: an ASan OCCT run of the same tests.
-- [ ] P2 **DRW441-INSERT-THEN-PROJECT (skasm)** (dr441-insert-diagonal, -insert-above-below, -insert-esc-before-place): Escape before placing the first view ends Insert view with nothing on the sheet. After the base view is placed the tool becomes Projected view from it: a click up-right places an Isometric (parent Front), straight above places Top. The next click (right of / below the base) places nothing.
-- [ ] P2 **DRW441-PROJECTED-NAMES (skasm)** (dr441-projected-from-top): Projected view, click Top as the parent, then click left of it: a view named "Left" (kind projected, parent Top), snapped in line. The tool stays on until Escape.
-- [ ] P2 **DRW441-DELETE-PARENT-VIEW (skasm)** (dr441-view-delete-parent): right-click › Delete on a parent view: no dialog. Its children stay in place and lose the parent: projected children become base views, and the Isometric keeps kind isometric with parent none. Ctrl+Z restores the view and the parent links.
-- [ ] P2 **DRW441-DIM-VIEWS (skasm)** (dr441-dim-two-views, -dim-iso-edge, -dim-delete-undo):
+- [x] P2 **DRW441-INSERT-THEN-PROJECT (skasm)** (FIXED 12-09: the base view's edges read EDGE as the tool turns Projected (ours VIEW); past live's "Part 1 Drawing 2" tab and its lane copy's Part Studio list in the Insert picker (s3-s6, take artefacts) the three match; dr441-insert-diagonal, -insert-above-below, -insert-esc-before-place): Escape before placing the first view ends Insert view with nothing on the sheet. After the base view is placed the tool becomes Projected view from it: a click up-right places an Isometric (parent Front), straight above places Top. The next click (right of / below the base) places nothing.
+- [x] P2 **DRW441-PROJECTED-NAMES (skasm)** (= live (qa run-0750 12-07); dr441-projected-from-top): Projected view, click Top as the parent, then click left of it: a view named "Left" (kind projected, parent Top), snapped in line. The tool stays on until Escape.
+- [x] P2 **DRW441-DELETE-PARENT-VIEW (skasm)** (= live (skasm replay 12-09 15:25); dr441-view-delete-parent): right-click › Delete on a parent view: no dialog. Its children stay in place and lose the parent: projected children become base views, and the Isometric keeps kind isometric with parent none. Ctrl+Z restores the view and the parent links.
+- [x] P2 **DRW441-DIM-VIEWS (skasm)** (= live (all three; skasm replay 12-09, qa run-0750); dr441-dim-two-views, -dim-iso-edge, -dim-delete-undo):
   - The units are inches ("1.575" for the 40 mm edge).
   - After the first edge, a pick in a second view is ignored.
   - On the Isometric view the dimension is the projected length (1.286 = 1.575 x sqrt(2/3)).
   - The tool stays on after placing; one Escape ends it.
   - Delete removes a selected dimension with no dialog; Ctrl+Z / Ctrl+Y bring it back and remove it again.
-- [ ] P2 **DRW441-SECTION-PLACE (skasm)** (dr441-section-two-labels, -section-empty-click, -section-esc-before-place):
+- [x] P2 **DRW441-SECTION-PLACE (skasm)** (= live (all three, qa run-0750 12-07); dr441-section-two-labels, -section-empty-click, -section-esc-before-place):
   - The panel has Vertical / Horizontal / Angular, Section id "A", Show cut geometry only and Section depth.
   - Horizontal: one edge click sets the cut line and the next click places the view at once (name "Section", kind section, note "SECTION A - A"), and the tool ends by itself. The second section is "SECTION B - B".
   - Clicks on the empty sheet are cut-line points (the first starts the line, the second draws it, no view yet).
   - Escape before placing leaves nothing.
-- [ ] P2 **DRW441-EXPORT-REMEMBERS-FORMAT (skasm)** (dr441-export-dxf, -export-empty-drawing):
+- [x] P2 **DRW441-EXPORT-REMEMBERS-FORMAT (skasm)** (= live (export-dxf; export-empty-drawing past live's "Part 1 Drawing 2" tab name, a take artefact); dr441-export-dxf, -export-empty-drawing):
   - Export Drawing's PDF and DXF option lists are as in behaviours.
   - The format is remembered per account: after a DXF export the next Export… on any drawing opens on DXF.
   - Export closes the modal with no message, also on an empty sheet.
@@ -383,6 +383,15 @@ Take, first differing step, live / ours.
   skasm 12-09 14:30 live2 answers: glyph-click-line-tool-1209 (a Line tool click on a lit glyph selects it, starts no
   line; ours made B in sk547-trim-hover-selected: UI test a_line_tools_click_on_a_lit_glyph_selects_it_and_starts_no_line).
   FIXED 15:09: a drawing tool's press on a glyph it has lit selects it (unlit, as revolve-dialog-axis, it still draws).
+  TAKE SEED 12-09 17:5x: cd458-fillet-arc-end-drag s37 (and cd458-arc-end-hover s62, cd463-fillet-arc-end-*): live's account
+  has Show constraints on (since 12-06 at least, behaviours 53715); live2 12-08 18:53 (REQUESTS): with it on the tangent
+  point's glyph takes the press at the arc's end and the drag moves nothing; with it off the point hovers and the drag
+  moves the corner (30x20 -> 25.10x24.09), as ours. The four takes now start with config_files sketch-options.json
+  show_constraints true. STILL OPEN with it on: ours draws no glyph over the tangent point (the Tangent glyphs sit by the
+  lines, the shared-end Coincident up-left of the point), so ours still drags the corner; live's shot has a 20 px glyph
+  box centred on the point (x 1164-1183, y 437-456 in cd458-arc-end-hover-hover-cons-on). Glyph layout asked in
+  REQUESTS "skasm 12-09 17:5x"; test parked in skasm scratch (glyph-end-test.patch). Other takes since 12-06 replay
+  with ours' default (off): decision for the lead.
   extend-to-circle-refs-1209: the second HORIZONTAL is line.start to circle.center, only when the pointer rested on
   the rim at (29,15), on the centre's row, before Escape; rested at (40,40) or on the rim at (25,19) there is none (and
   after (40,40) the line is PARALLEL, not HORIZONTAL). Open: what keeps the centre woken; no change until a rule fits.

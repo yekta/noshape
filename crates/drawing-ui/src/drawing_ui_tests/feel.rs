@@ -2605,6 +2605,9 @@ fn insert_views_continuation_chains_from_the_view_placed(cx: &mut TestAppContext
         cx.update(|cx| editor.read(cx).pending_view().is_some())
     };
     assert!(cx.update(|cx| matches!(editor.read(cx).tool, Tool::Projected { parent: Some(_) })), "the continuation");
+    // Live dr441-insert-diagonal s9: the parent's edges lit, read as EDGE.
+    let read = cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["selection"].clone());
+    assert_eq!(read, serde_json::json!([{ "kind": "EDGE", "owner": "Front" }]), "the parent read as its edges");
     assert!(pending(cx, [base[0] + 150.0, base[1] - 95.0]), "a diagonal: the isometric view");
     assert!(pending(cx, [base[0], base[1] - 90.0]), "below: a projected view");
     click_sheet(cx, window, &editor, [base[0], base[1] - 90.0]);
