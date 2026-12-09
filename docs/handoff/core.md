@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 17:00 UTC). Lead 12-09: parity model differences, core groups worst first, land each fix with its
+RESUME HERE (12-09 18:29 UTC). Lead 12-09: parity model differences, core groups worst first, land each fix with its
  parity doc moving, report per group (<=5 lines). Order: 1 fillets, 2 curves (pipe Bridging curve first), 3 loft/sweep,
  4 fill/boundary/constrained, 6 one-offs (composite part gives a wire body, wrap, replace face, offset surface, enclose,
  flex PCB). Group 5 (Boolean counts) -> bool; sheet metal parked. Source: Mac parity run 12-09 11:52 (core-scratch/
@@ -8,19 +8,31 @@ RESUME HERE (12-09 17:00 UTC). Lead 12-09: parity model differences, core groups
  GROUP 1 state: knifehandle Fillet 1 = parked trimmed round (NOT a regression: 12-02 main ee28fec474 Mac release kept the
   handle unfilleted, raw 2/3/2; lead agreed, stays parked). Left: trunk-hanger 3.7, face-blend Face blend 1, body-draft
   Fillet 2 (pinch corner, native blend faces: parked?), hunting-knife Fillet 8, cf-setback-fillet; impeller parked.
- TRUNK-HANGER 3.7 (in progress): 28 of live's 34 faces match ours exactly (corners included; live capture
-  onshape-research/live/core/conic-fillet-corners-1201/fillet37.json). Differs only at the rounds' far ends near x -22:
-  live runs each round on and trims it by the slanted end face (SZCSD: bottom contact to x -23.314; SZCKD leans over
-  the round: bottom contact stops at x -20.767); ours (section blend, Extrusion faces) caps every round square at the
-  end vertex x -22.04 and leaves sliver planes (2.23, 1.63, 1.02, 0.58, 0.38 mm2) + wrong y=0 ridge face (15.4 vs 21.4).
-  A lone conic round into a leaning end face is already trimmed right (probe features_c::tmpdbg_conic_round_into_a_
-  slanted_end, uncommitted in core-mac: Top trapezoid lean +-7.28 over 20, extruded 30, edge (y20,z30): rounds 217.48 /
-  212.26 vs 214.87 square, 7 faces, no slivers). So trunk-hanger's square ends come from its NEIGHBOURS: next, cut the
-  real body down (brep after half-split via regen_profile::bodies_after_feature, fillet only the 4 rounds ending at
-  x -22 + the y=0 ridge rounds) to find which neighbour (ridge rounds SZCKB/SZCOB at z 26-29, tangent chains) makes
-  ball_tools / the run-on cap square, then fix in blend_section.rs. Probe: core-mac branch core-kh-probe (uncommitted regen_profile::
-  tmpdbg_faces_after_feature; .thm.sh/.thm2.sh on the Mac; saved doc ymini2 ~/noshape-host/tmp/core/th/; faces in
-  core-scratch/thf.txt). Mac runs: NOSHAPE_RB_HOST=ymini2 (lead: Mac slot free).
+ TRUNK-HANGER 3.7 (in progress, 12-09 18:29 UTC, nothing landed). LIVE (live2, live/core/trunk-hanger-37-ends-1209/
+  index.md): body 35 -> 69 faces, 34 new, all B-spline (CONIC rho 0.35, 3.5 mm): no rolling-ball faces, the far ends get no
+  extra blend face, each round runs on and is trimmed by the slanted end planes SZCSD (237.004 mm2, n .9397,0,-.342, meets 8
+  rounds, RZCa/RZCi to x -23.364), SZCKD/SZCGD (54.535, n .9397,0,.342), SZCCD (12.963). Ours (main): 83 faces, area 5296.85
+  vs live 5280.52, vol 12572.59 vs 12571.40.
+  PATH (NOSHAPE_BLEND_DEBUG on the Mac): 3.7's 29-edge chain (runs: 72, 7, 10, 74 alone; 69..60; 5..48; 75..76) has curved
+  supports -> section_blend's rolling_balls first; they fail "faces tangent" in ball_section_as (build, straight edge at a
+  junction, Newton det 0) for edges 22/23/4/6/3/70: at the x -7.5 face's corners two straight rounds meet and
+  tangency_ball returns a shared ball though their other faces meet at 90 deg, not tangent (its doc says tangent; no check).
+  Then sections(ball=false): general (lofted) path, one piece per edge (sharp joints). In that path ONLY chamfers run on
+  past a free end; a fillet's piece is capped square at the vertex -> the slanted end planes are left uncut (slivers).
+  TRIED (patch core-scratch/th37-runon-wip.patch, has TMPDBG prints; never land those): run on 2r at a free line end
+  (free_at: one chain edge at the vertex) unless a plane there is square to the edge (square_end). Fires only for the 4
+  slanted ends (72, 7, 10, 74 at x -22.04/-20.22), but 3.7 then gives 112 faces, area 5610.49, vol 12569.81: after the
+  section blend succeeds (boolean valid, 1 solid) a SECOND section_blend runs with a 0.274 m chain (detail.rs callers:
+  1015/1022/1031/1115/1172-1181 and detail.rs:93/109 concave_first; find which one retries: a check on the first result
+  fails) and that makes the 112 (Extrusion faces, 12.25 mm2 squares at the x -7.5 corners). NEXT: find that retry/check,
+  see why the run-on result is rejected (validity? face count? volume?), fix; then T1 (synthetic: two runs, one round
+  ending free on a 20 deg slanted plane plus a lofted (curved) edge in the chain, so the general path runs) and a Mac
+  parity run of all docs (no other fillet doc may move).
+  Probes (core-mac branch core-kh-probe, uncommitted): regen_profile::tmpdbg_faces_after_feature, features_c::tmpdbg_conic_
+  round_into_a_slanted_end; Mac scripts .thm3.sh (debug log ~/noshape-host/tmp/core/thd.log, ssh ymini2 grep it), .thm4.sh
+  (parity trunk-hanger + faces -> thf4.txt); saved doc ymini2 ~/noshape-host/tmp/core/th/. Old faces core-scratch/thf.txt.
+ FYI (lead 12-09): bool traced the v0.4.92 Draft slowdown to 79fd0736a1 (delete_faces -> rounds::fill_rounds when OCCT
+  hands the part back unchanged); bool adds delete_faces_filling_rounds used only by Modify fillet (detail_a.rs:1118).
  Old-commit Mac builds: run main's rb.sh (core-scratch/rb-main.sh); an old tree's rb.sh sources a gone env file.
  (1) crash957 149 vs 153: OURS, the x_t writer (live imported our x_t). OCCT splits the drafted plane's ellipses at
   4 hole cylinders' seams; fused_arcs (xt.cpp) fused circles only, and one piece of each was refit as a B-spline
