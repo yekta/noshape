@@ -2519,11 +2519,12 @@ impl AssemblyView {
         cx.notify();
     }
 
+    /// A menu's instances: the selection, plus the right-clicked instance when it isn't in it (the selection itself
+    /// stays as it is: live msa436-two-instance-rows s3 "Copy 2 items").
     fn targets(&self, id: Option<InstanceId>) -> Vec<InstanceId> {
-        match id {
-            Some(i) if !self.selected.contains(&i) => vec![i],
-            _ => self.selected.clone(),
-        }
+        let mut out = self.selected.clone();
+        out.extend(id.filter(|i| !self.selected.contains(i)));
+        out
     }
 
     fn set_fixed(&mut self, ids: Vec<InstanceId>, fixed: bool, cx: &mut Context<Self>) {
@@ -2533,6 +2534,7 @@ impl AssemblyView {
             return;
         }
         self.edit(noshape_ops::assembly::fix_description(fixed), cx, |a| noshape_ops::assembly::set_fixed(a, &ids, fixed));
+        self.selected.retain(|i| !ids.contains(i));
     }
 
     /// Instance menu "Use best available tessellation" / "Use automatic
@@ -2593,6 +2595,8 @@ impl AssemblyView {
 
     fn set_hidden(&mut self, ids: Vec<InstanceId>, hidden: bool, cx: &mut Context<Self>) {
         self.edit(noshape_ops::assembly::hide_description(hidden), cx, |a| noshape_ops::assembly::set_hidden(a, &ids, hidden));
+        // Hide and Fix leave the instances they took unselected (live asm418-hide-two-then-show-all s11, -two-rows-menu s13).
+        self.selected.retain(|i| !ids.contains(i));
     }
 
     fn set_suppressed(&mut self, ids: Vec<InstanceId>, s: bool, cx: &mut Context<Self>) {

@@ -1468,6 +1468,24 @@ fn a_connector_realigned_onto_another_instance_shows_its_error_flyout(cx: &mut T
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Mate connector 1 has error: Mate connector cannot be defined on multiple instances. On entity Realign Move"));
 }
 
+/// Live msa436-mate-connector-face s10: a click on a mate connector's row selects it, a FEATURE named as the row.
+#[gpui::test]
+fn a_connector_rows_click_selects_it_as_a_feature(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "mc-row-select", |ctx| {
+        let face = call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": "Part 1 <1>", "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        call(ctx, "assembly_mate_connector", json!({ "tab": "Assembly 1", "on": { "instance": "Part 1 <1>", "entity": face } }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let b = vcx.debug_bounds("amc-row Mate connector 1").expect("Mate connector 1's row");
+    vcx.simulate_click(b.center(), gpui_kit::Modifiers::none());
+    draw(cx, window);
+    let sel = cx.update(|cx| view.read(cx).ui_state(cx)["selection"].clone());
+    assert_eq!(sel["count"], 1, "{sel}");
+    assert_eq!((sel["items"][0]["kind"].as_str(), sel["items"][0]["owner"].as_str()), (Some("FEATURE"), Some("Mate connector 1")), "{sel}");
+}
+
 /// Live mistake-asm-replicate-features-nothing s5: with the instances picked, Match faces in features gives the scope's
 /// field the keyboard (with none picked it stays on the dropdown: live asm-replicate-match-features).
 #[gpui::test]
@@ -5211,6 +5229,10 @@ fn ctrl_click_opens_a_rows_menu_and_a_right_click_adds_its_row(cx: &mut TestAppC
     row_click(cx, window, "Part 2 <1>", gpui_kit::Modifiers::control());
     assert!(cx.read(crate::os_menu::is_open), "Ctrl+click: the menu");
     assert_eq!(selected_names(cx, &view), ["Part 1 <1>"], "the selection as it was");
+    // Live msa436-two-instance-rows s3: the menu is the selection's plus the clicked row's (no per-instance items).
+    let labels = cx.update(|cx| crate::os_menu::open_labels(cx));
+    assert!(labels.iter().any(|l| l == "Copy 2 items") && labels.iter().any(|l| l == "Clear selection"), "two items: {labels:?}");
+    assert_eq!(labels.first().map(String::as_str), Some("Hide"), "no Properties… for two: {labels:?}");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
     draw(cx, window);
     let at = row_at(cx, window, "Part 2 <1>");
@@ -5220,6 +5242,31 @@ fn ctrl_click_opens_a_rows_menu_and_a_right_click_adds_its_row(cx: &mut TestAppC
     draw(cx, window);
     assert_eq!(selected_names(cx, &view), ["Part 1 <1>", "Part 2 <1>"], "the right-clicked row joins");
     assert!(cx.read(crate::os_menu::is_open), "its menu");
+}
+
+/// Live asm418-hide-two-then-show-all s11, -two-rows-menu s13: the two-instance menu's Fix and Hide leave nothing
+/// selected.
+#[gpui::test]
+fn a_two_instance_menus_fix_and_hide_clear_the_selection(cx: &mut TestAppContext) {
+    let (window, view) = list_assembly(cx, "menu-clears");
+    draw(cx, window);
+    for label in ["Fix", "Hide"] {
+        row_click(cx, window, "Part 1 <1>", gpui_kit::Modifiers::none());
+        row_click(cx, window, "Part 2 <1>", gpui_kit::Modifiers::shift());
+        assert_eq!(selected_names(cx, &view).len(), 2, "{label}: two selected");
+        let act = cx.update(|cx| {
+            let v = view.read(cx);
+            let top = v.selected[1];
+            v.instance_menu(top, true, cx).into_iter().find_map(|e| match e {
+                super::behaviors::MenuEntry::Item { label: l, act, .. } if l == label => Some(act),
+                _ => None,
+            })
+        });
+        let act = act.unwrap_or_else(|| panic!("{label} in the menu"));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| act(v, w, cx))).unwrap();
+        draw(cx, window);
+        assert!(selected_names(cx, &view).is_empty(), "{label}: nothing selected");
+    }
 }
 
 /// Live2 fields.json: Shift+click adds the rows from the last clicked one; after a click that took a row off, the range

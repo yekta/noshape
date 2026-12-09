@@ -383,7 +383,9 @@ impl AssemblyView {
         // A mate held by Animate mate's or the Driving mate selector's field reads without an owner (live asm-mate-menu-animate,
         // asm-mate-menu-edit-driver-mate).
         let held: Vec<MateId> = self.anim.as_ref().map(|a| a.mate).into_iter().chain(self.ui.np_driver.iter().flat_map(|d| d.mates.iter().copied())).collect();
-        let mut items: Vec<Value> = mates_selected.filter(|id| !held.contains(id)).filter_map(|id| asm.mates.iter().find(|m| m.id == id)).map(|m| json!({ "kind": "FEATURE", "owner": m.name })).collect();
+        // (A mate connector's row selects it the same way: live msa436-mate-connector-face s10.)
+        let feature_name = |id: MateId| asm.mates.iter().find(|m| m.id == id).map(|m| m.name.clone()).or_else(|| asm.connectors.iter().find(|c| c.id == id).map(|c| c.name.clone()));
+        let mut items: Vec<Value> = mates_selected.filter(|id| !held.contains(id)).filter_map(feature_name).map(|name| json!({ "kind": "FEATURE", "owner": name })).collect();
         items.extend(held.iter().map(|_| json!({ "kind": "FEATURE", "owner": null })));
         // A clicked face, edge or vertex is selected itself, owned by its part (live asm-face-menu-clear-selection: FACE of
         // "Part 2"; the instance's row highlights); an instance only when picked whole.

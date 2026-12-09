@@ -254,9 +254,14 @@ Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already 
   ours "instance:Group 1 is not shown"; -insert-part1-twice s14 selection 0/1; -insert-cancel-x s6, -insert-two-parts s6 the inserted instance's
   x 47.07/60.0 and -2.93/10.0 (placement at the click). psui 12-08: the s9 tooltip again after the click and the group row
   as an instance row (s14) fixed; insert placement left.
+  psui 12-09 (d120 p4): -hide-two-then-show-all s11 and -two-rows-menu s13 fixed (the menu's Hide / Fix leave nothing selected).
 - [ ] P1 **ASM-MEASURE-436 (psui)**: msa436-cyl-cyl, -edge-edge-parallel, -face-face-facing s7 "Max dist:"/"Min dist:"; -circle-edges s7 "Edge of
   Part 1 <1>"/"Face of Part 1 <1>"; -after-revolute s19 "40.000"/"-40.000"; -mate-connector-face, -mate-connector-vertex s10 selection 1/0;
   -vertex-vertex s3 selection 2/0; -instance-row s4 selection INSTANCE/FACE; -two-instance-rows s3 context menu first row "Hide"/"Properties…".
+  psui 12-09 (d120 msa436@main, 6/12): fixed -two-instance-rows s3 (a right-click on an unselected row: the menu of the
+  selection plus that row) and -mate-connector-face/-vertex s10 (a connector row's click reads as its FEATURE). Left:
+  -cyl-cyl / -face-face-facing s7 Max dist X/Y/Z signs on mirrored ties (live's pair follows no coordinate rule, cf.
+  measure-matrix DISCRETE_TIE); -instance-row s4 selection order (live lists picks in click order; ours entities first).
 - [ ] P2 **ASM-MATE-DRAG-433 (core; lead to route if assembly is elsewhere)**: asm433-cyl-drag-spin s12, -cyl-limits-axial-down s28,
   -cyl-limits-axial-drag s28, -rev-drag-spin s12, -rev-drag-undo s12, -rev-two-drags-undo s12 the dragged instance's transform (rev 0.670/0.668,
   cyl 0.516/0.963); -rev-animate-play s13 undo false/true (animation adds an undo step in ours); -rev-limits-drag-undo s37 "Mate features (0)"/
