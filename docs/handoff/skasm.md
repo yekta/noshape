@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 00:33 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 00:43 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -23,14 +23,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     (/root/tmp/skasm/x8-psui2.log). TICKETS: mark UE470-LINE-PERPENDICULAR fixed in that land.
   - (D) live answered (live/skasm/fillet-radius-1208): refused with "A dimension cannot be created between these items."
     as ours; with Show constraints on, live showed no bubble (ours always does; not changed, cause unknown).
-  - SIGTRAP (DRAWING-HLR-SIGTRAP): libgmalloc 0/650 (hides it). Without it, MallocGuardEdges=1 MallocScribble=1:
-    RUST_TEST_THREADS=1 0/600, =3 4/600 (2 SIGTRAP, 2 rc 101). The trap is xzone freelist corruption detected at random
-    allocations (GPUI Window::new, render Uploader::upload_mesh_colo.., HLRTopoBRep_DSFiller::Insert,
-    GeomAdaptor_TransformedSurface): a cross-test-thread write. Ruled out: HLR on one shared box from 6 threads (0 in
-    540k). Next: find state shared between drawing-ui tests run in parallel (global caches of OcShape, unsafe Send/Sync
-    OcShape at kernel ffi.rs:1020; meshing that writes into a shared shape outside mesh_mutex; GPUI test globals); a
-    kernel stress of HLR + display mesh on one shape; read the rc 101 panic messages. Scripts /root/tmp/skasm/mac-tt.sh,
-    mac-hs2.sh (scratch test appended on the Mac copy only).
+  - SIGTRAP (DRAWING-HLR-SIGTRAP), 00:43: needs parallel tests (RUST_TEST_THREADS=1 0/600, =3 ~4/600 with
+    MallocGuardEdges=1 MallocScribble=1; libgmalloc 0/650 hides it). The trap is xzone freelist corruption detected at random
+    allocations (GPUI Window::new, render Uploader, HLRTopoBRep_DSFiller::Insert, GeomAdaptor): a cross-thread write.
+    Ruled out: HLR on one shared box from 6 threads (0 in 540k); NOSHAPE_MESH_CACHE=0 (2/600); model-core persist.rs
+    read_cache off (3/600). Also seen: rc 101 "no line on the first view" (drawing_ui_tests.rs:80), a view losing its HLR
+    data (as hlr.cpp's comment on views computed at once). RUNNING when compacted: /root/tmp/skasm/mac-hl.sh (log
+    mac-hl.log): 600 runs with a process-wide mutex at project_hlr's entry (patched on the Mac copy only, restored
+    after), then a 600-run baseline. If serialized = 0: OCCT HLR is not thread-safe across views -> fix in
+    crates/kernel/cpp/hlr.cpp (serialize Update, or find the shared state). If not: look for other shared state across
+    parallel drawing-ui tests (GPUI test globals, unsafe Send/Sync OcShape ffi.rs:1020, unlocked triangulation readers
+    such as BRepBndLib::Add(shape, box) with its default useTriangulation, common.cpp:1482/2257, geom.cpp:1745/1848).
+  - skasm-b454 (Split default, cd458 tiles, UE470-LINE-PERPENDICULAR) lands after 10f37099 is on main. part-studio-ui
+    full run with the inference change: /root/tmp/skasm/x8-psui2.log (vibex8), check it first.
   - ta466 p2 rerun still owed (run.py patch /root/tmp/skasm/run-py-ta466.patch).
 - 12-08 21:29 RESUME HERE (older).
   1. LAND P0s (6)(7a)(8): code uncommitted in skasm-b454 (on 2fb6a1b9, the queued stack; run.py's ta466 change is
