@@ -7,7 +7,24 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-09 08:1x)
+## RESUME HERE (12-09 10:28 UTC)
+- P0 v0.4.92 SPEED BISECT (tag held). Facts, vibex9, CI-built binaries, 2 alternate runs: CI v0.4.91 = CI 0.4.89 on all 3 docs (0.97-1.02x);
+  CI release/v0.4.92 4a6bdea173 vs 0.4.89: delete-crash 5.7->9.1 s (1.57x), fillet-hang 4.3->6.5 s (1.49x), draft-segv 9.0->16.0 s (1.76x).
+  Ruled out: OCCT 0041 (a5961307 vs pre0041 TopAlgo 1.00x), host load (same at load 7-17 and RAYON_NUM_THREADS=1), window 7eda2b2e..a5961307
+  (flat). qa Linux builds track CI (qa a5961307 = CI 4a6bdea173 on delete-crash/fillet-hang 0.99x); qa MAC builds do NOT (qa b1134a7e8b ~2.1 s
+  vs CI v0.4.91 1.2 s on fillet-hang): never bisect speed with qa Mac builds. Open: CI 4a6b draft-segv 16 s vs qa a5961307 9 s.
+- Units: qa-bis4a6b (confound: qa vibex9 build of 4a6bdea173 on draft-segv vs qa a5961307 and CI 4a6b; '4a6b' lines + QA4A6B-DONE in
+  /root/qa-scratch/speed/bis0492/results.txt; ~9 s = CI build gap, ~16 s = code). Then qa-bisx9 (bin/bisx9.sh): vibex9 search of the 48 crates
+  commits b1134a7e8b (v0.4.91 base)..4a6bdea173, all 3 docs per build, ratio >= 1.25 = slow; results /root/qa-scratch/speed/bis0492/bisx9.txt
+  ('FIRST SLOW <doc>: <sha> <author> <subject>' + BISX9-DONE). Report commit + feature per doc to the lead (<= 5 lines).
+- HELD for the bisect (lead 09:0x), restart after it: qa-hold-slot (ssh flock on vibex9 qa-slot.lock: systemctl stop it); qa-compat-loop
+  (stopped; 8ee39525 check dropped mid-build, rerun; restart cmd in resume.md); ui-parity suites part 15 (queued behind the hold);
+  qa-v-b472c verify (stopped; re-arm bin/v-b472c.sh); qa-depq (stopped; vibex8 rejects our key: run-0747 91 takes and run-0958 47 takes
+  scored 0 = not run, rerun both). vibex8: new host key + key rejected until the user restores it; qa-cut0492r waits on it.
+- Done today: cc4074a1 vibex9 sections: corpus same 6 DIFF rows as a5961307/36f203f0 (expected), no corpus model slower; authored ALL-SAME;
+  NETSTORE 7/7.
+
+## Earlier (12-09 08:1x)
 - P0 SPEED BISECT (lead 08:3x; v0.4.92 tag held on it): cli-delete-crash 5.8->9.2 s, cli-fillet-hang 4.0->6.3 s, cli-draft-segv 10.3->17.4 s since a5961307 (7eda2b2e flat). Unit qa-bis0492 (qa-scratch/bin/bis0492.sh) writes /root/qa-scratch/speed/bis0492/results.txt: Mac release CLIs of the 11 crates commits 7eda2b2e..a5961307, each timed vs 7eda2b2e (2 runs), then vibex9 a5961307 linked with /opt/occt vs the pre0041 libTKTopAlgo.a. On BIS-DONE name the commit + slowed feature to the lead.
 - v0.4.92 on cc4074a1: PARTIAL GO on rows (08:1x, vibex9 sections). vibex8 down since ~05:4x: qa-cut0492r reruns the full check (user docs) when it answers; qa-cx9-cc40 finishes corpus + network volume (compat/cc4074a1-x9.txt).
 - vibex8 down: uip-verify-d.sh now runs on vibex9 (UIPV_HOST; .bak-vibex8). Depth loop (uipparts.sh) still defaults to vibex8: run-0747 (91 takes on ea5130565) all not run, rerun when back.
