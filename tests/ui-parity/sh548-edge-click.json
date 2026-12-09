@@ -1,0 +1,62 @@
+{
+ "name": "sh548-edge-click",
+ "about": "block (40 x 30 x 10): Shell: click the front top edge (20,0,10): refused, or a face of it?. Live: Shell: a click on the front top edge adds the top face ('Face of Extrude 1'), and the face becomes selected. An edge click picks one of its faces.",
+ "area": "part-studio",
+ "source": "live: Fillet/Chamfer/Shell/Draft picks x hover/select, batch 548, 2026-12-09",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Shell"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

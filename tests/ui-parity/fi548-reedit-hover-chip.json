@@ -1,0 +1,158 @@
+{
+ "name": "fi548-reedit-hover-chip",
+ "about": "block (40 x 30 x 10): Fillet on the front top edge \u2713, re-edit: hover the edge chip (highlight on the filleted edge?), hover the fillet face in the viewport; Esc. Live: Fillet on the front top edge \u2713 with no errors. Re-edit: the dialog shows the edge chip, and the edge is selected in the rolled-back model. Hovering the chip changes nothing in sel. Hovering where the fillet face was hits the original edge (pre JHV), since the model shows the state before the fillet.",
+ "area": "part-studio",
+ "source": "live: Fillet/Chamfer/Shell/Draft picks x hover/select, batch 548, 2026-12-09",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Fillet 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reedit"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Entities to fillet",
+    "chip": 0
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-chip"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     0.6,
+     9.4
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-fillet-face"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

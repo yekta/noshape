@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-09 08:51-09:05 UTC, depth batch 548 (Fillet / Chamfer / Shell / Draft picks in combined states: picked vs neighbour hover, repeat clicks, face then its edge, preselection, vertex and edge clicks, chip hover, re-edit; Linux Chrome), start block, lanes 2 and 4; live2 batch 548 (block)",
+ "takes": {
+  "fi548-hover-picked-and-neighbour": "Fillet with the front top edge picked (selected). Hovering at (25,0,10) on the picked edge preselects nothing. Hovering the right top edge preselects it, and hovering the top face preselects the face (faces are fillet targets). Moving off clears the preselection; the pick stays.",
+  "fi548-face-then-its-edge": "Fillet: clicking the top face adds 'Face of Extrude 1' (status ok). Clicking its front edge then adds the edge as well: both the face and the edge are in the field and both are selected. The face does not absorb or remove its own edge.",
+  "fi548-presel-two-edges": "Front top and right top edges selected (sel holds both), then Fillet: the dialog opens with Entities to fillet empty (error), and the selection is cleared. Fillet does not take a preselection of these two edges. Enter leaves the dialog in error.",
+  "fi548-edge-toggle-off": "Fillet: the front top edge is clicked in. A second click at (25,0,10) gets no hover and the pick stays (one chip). Hovering the edge at (20,0,10) afterwards preselects the picked edge (pre and sel both JHV).",
+  "fi548-vertex-click": "Fillet: a click on the corner vertex (0,0,10) adds one edge (the front top edge, 'Edge of Extrude 1'), not the vertex or its three edges. Status ok.",
+  "fi548-empty-click-keeps": "Fillet with the front top edge picked: a click on empty space keeps the pick and the selection. ✓ commits with no feature errors.",
+  "ch548-hover-chip": "Chamfer with two edges picked (both chips read 'Edge of Extrude 1'). Hovering each chip changes neither the selection nor the preselection read by sel.js.",
+  "sh548-face-toggle": "Shell: the top face clicked in. Hovering it elsewhere preselects it (pre and sel both the face). Clicking it again removes it (field empty, error). The front face then goes in (status ok).",
+  "sh548-presel-face": "Top face selected, then Shell: the face goes into Faces to remove (status ok) and stays selected. ✓ commits with no feature errors. Shell takes a preselected face, where Fillet dropped preselected edges (fi548-presel-two-edges).",
+  "sh548-edge-click": "Shell: a click on the front top edge adds the top face ('Face of Extrude 1'), and the face becomes selected. An edge click picks one of its faces.",
+  "dr548-neutral-then-faces-hover": "Draft: the top face clicked goes into Neutral plane, and the field moves on to Entities to draft. Hovering the front face preselects it; hovering the top face (the neutral plane) also preselects it. Clicking the front face adds it, status ok.",
+  "fi548-reedit-hover-chip": "Fillet on the front top edge ✓ with no errors. Re-edit: the dialog shows the edge chip, and the edge is selected in the rolled-back model. Hovering the chip changes nothing in sel. Hovering where the fillet face was hits the original edge (pre JHV), since the model shows the state before the fillet."
+ }
+}

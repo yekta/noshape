@@ -1,0 +1,62 @@
+{
+ "name": "fi548-vertex-click",
+ "about": "block (40 x 30 x 10): Fillet: click the corner vertex (0,0,10): refused, or its three edges?. Live: Fillet: a click on the corner vertex (0,0,10) adds one edge (the front top edge, 'Edge of Extrude 1'), not the vertex or its three edges. Status ok.",
+ "area": "part-studio",
+ "source": "live: Fillet/Chamfer/Shell/Draft picks x hover/select, batch 548, 2026-12-09",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "vertex"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

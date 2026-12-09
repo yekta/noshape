@@ -1,0 +1,89 @@
+{
+ "name": "fi548-presel-two-edges",
+ "about": "block (40 x 30 x 10): front top edge and right top edge selected, then Fillet: both in the field? preview; Enter commits?. Live: Front top and right top edges selected (sel holds both), then Fillet: the dialog opens with Entities to fillet empty (error), and the selection is cleared. Fillet does not take a preselection of these two edges. Enter leaves the dialog in error.",
+ "area": "part-studio",
+ "source": "live: Fillet/Chamfer/Shell/Draft picks x hover/select, batch 548, 2026-12-09",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "presel"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "enter"
+  }
+ ]
+}
