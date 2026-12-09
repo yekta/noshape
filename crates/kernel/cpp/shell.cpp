@@ -275,6 +275,28 @@ bool valid_solid(const TopoDS_Shape& s)
   return !s.IsNull() && solid_count(s) > 0 && BRepCheck_Analyzer(s).IsValid();
 }
 
+// Two faces of `s` meeting along an edge on one plane or one cylinder: a unify that left them apart.
+bool unmerged_neighbours(const TopoDS_Shape& s)
+{
+  ShapeAncMap e2f;
+  TopExp::MapShapesAndAncestors(s, TopAbs_EDGE, TopAbs_FACE, e2f);
+  for (int i = 1; i <= e2f.Extent(); ++i)
+  {
+    const TopTools_ListOfShape& fs = e2f(i);
+    if (fs.Extent() != 2 || fs.First().IsSame(fs.Last()))
+      continue;
+    const BRepAdaptor_Surface a(TopoDS::Face(fs.First()), false), b(TopoDS::Face(fs.Last()), false);
+    if (a.GetType() != b.GetType())
+      continue;
+    if (a.GetType() == GeomAbs_Plane && a.Plane().Axis().IsParallel(b.Plane().Axis(), 1e-10) && a.Plane().Distance(b.Plane().Location()) < 1e-7)
+      return true;
+    if (a.GetType() == GeomAbs_Cylinder && std::abs(a.Cylinder().Radius() - b.Cylinder().Radius()) < 1e-7 && a.Cylinder().Axis().IsParallel(b.Cylinder().Axis(), 1e-10) &&
+        gp_Lin(a.Cylinder().Axis()).Distance(b.Cylinder().Location()) < 1e-7)
+      return true;
+  }
+  return false;
+}
+
 // A compound holding one solid -> that solid.
 TopoDS_Shape single_solid(const TopoDS_Shape& s)
 {
@@ -11620,6 +11642,27 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   // merge fails, a face is left as its cylinder's complement). Then OCCT's Boolean again, whose pieces unify.)
   HHist        hs;
   TopoDS_Shape split;
+  // Our Boolean's valid result whose pieces unify left apart: kept where OCCT's then fails (sweep seed 1223's first
+  // Shell, OCCT's common empty).
+  struct Kept
+  {
+    TopoDS_Shape r, split, union_;
+    HHist        hb, hu, hs;
+  };
+  std::optional<Kept> kept;
+  const auto          back_to_kept = [&] {
+    if (!kept)
+      return false;
+    r      = kept->r;
+    split  = kept->split;
+    union_ = kept->union_;
+    hb     = kept->hb;
+    hu     = kept->hu;
+    hs     = kept->hs;
+    if (dbg)
+      std::fprintf(stderr, "slabs: OCCT's Boolean failed: our Boolean's result kept\n");
+    return true;
+  };
   for (const QuickWhich which : {QuickWhich::Either, QuickWhich::Occt})
   {
     if (!pocket && tools.Extent() == 1)
@@ -11632,9 +11675,57 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       TopoDS_Shape fu_out;
       HHist        fu_hist;
       if (!quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, which))
+      {
+        if (back_to_kept())
+          break;
         return false;
+      }
+      // (OCCT's one fuse of them all can come back empty or turned inside out, smaller than its biggest slab (sweep
+      // seed 1223's second Shell, 64 slabs); two at a time, as op_boolean's tree, gave the union.)
+      double biggest = 0;
+      for (const TopoDS_Shape& x : tools)
+        biggest = std::max(biggest, volume_of(x));
+      if (solid_count(fu_out) == 0 || volume_of(fu_out) < biggest * (1 - 1e-6))
+      {
+        std::vector<TopoDS_Shape> all;
+        for (const TopoDS_Shape& x : tools)
+          all.push_back(x);
+        const bool tree = fuse_tree_scaled(all, bop_parallel(), fu_out, fu_hist);
+        if (dbg)
+          std::fprintf(stderr, "slabs: the fuse came back empty or too small; two at a time: %s\n", tree ? "done" : "failed");
+        if (!tree)
+        {
+          if (back_to_kept())
+            break;
+          return false;
+        }
+      }
       union_ = fu_out;
       hu = fu_hist;
+      // (OCCT's fuse can widen a vertex where slabs meet past anything a slab needs (0.38 mm on sweep seed 1223's
+      // 1.5 mm Shell, its slabs 1e-5): the part kept it and its next Shell failed. Put back to what its edges need,
+      // where the union shares nothing with the part.)
+      const auto widest = [](const TopoDS_Shape& x) {
+        double m = 0;
+        for (TopExp_Explorer v(x, TopAbs_VERTEX); v.More(); v.Next())
+          m = std::max(m, BRep_Tool::Tolerance(TopoDS::Vertex(v.Current())));
+        return m;
+      };
+      double slabs_tol = 0;
+      for (const TopoDS_Shape& x : tools)
+        slabs_tol = std::max(slabs_tol, widest(x));
+      if (widest(union_) > 10 * slabs_tol)
+      {
+        ShapeIMap part;
+        TopExp::MapShapes(solid, TopAbs_VERTEX, part);
+        bool shared = false;
+        for (TopExp_Explorer v(union_, TopAbs_VERTEX); v.More() && !shared; v.Next())
+          shared = part.Contains(v.Current());
+        if (!shared)
+          BRepLib::UpdateTolerances(union_, true);
+        if (dbg)
+          std::fprintf(stderr, "slabs: the fuse widened a vertex: %s\n", shared ? "shared, kept" : "put back");
+      }
     }
     lap("fuse");
     if (dbg)
@@ -11651,6 +11742,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       {
         if (dbg)
           std::fprintf(stderr, "slabs: common failed\n");
+        if (back_to_kept())
+          break;
         return false;
       }
       r = co_out;
@@ -11680,7 +11773,11 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       TopoDS_Shape cu_out;
       HHist        cu_hist;
       if (!quick_boolean(1, objs, tls, false, cu_out, cu_hist, false, which))
+      {
+        if (back_to_kept())
+          break;
         return false;
+      }
       r = cu_out;
       hb = cu_hist;
     }
@@ -11700,12 +11797,19 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     lap("unify");
     split = single_solid(r);
     r = single_solid(usd.Shape());
-    // OCCT's Boolean only where unify broke valid pieces, ours on one cylinder on two opposite axes among them: an
-    // invalid common stays invalid there and its fuse took ~0.5 s (cli-draft-segv Shell 7), ~2.5 s in cli-fillet-hang.
-    if (pocket || which == QuickWhich::Occt || !rust_boolean_on() || valid_solid(r) || !(valid_solid(split) || opposite))
+    // OCCT's Boolean where unify broke valid pieces, ours on one cylinder on two opposite axes among them (an invalid
+    // common stays invalid there and its fuse took ~0.5 s, cli-draft-segv Shell 7, ~2.5 s in cli-fillet-hang), or left
+    // pieces of one wall apart: sweep seed 2732's outer cylinder, our Boolean's pieces on three frames of it (the slabs'
+    // and two planar slabs' sides), 15 faces after unify where OCCT's union gave one.
+    const bool valid = valid_solid(r);
+    if (which == QuickWhich::Occt && !valid)
+      back_to_kept();
+    if (pocket || which == QuickWhich::Occt || !rust_boolean_on() || (valid ? !unmerged_neighbours(r) : !(valid_solid(split) || opposite)))
       break;
+    if (valid)
+      kept = Kept{r, split, union_, hb, hu, hs};
     if (dbg)
-      std::fprintf(stderr, "slabs: unify broke our Boolean's pieces: OCCT's Boolean\n");
+      std::fprintf(stderr, "slabs: unify broke or left apart our Boolean's pieces: OCCT's Boolean\n");
   }
   // Unify can break a valid result (qa5 P1-16 at 1 mm): keep the split one.
   if (!valid_solid(r) && valid_solid(split))

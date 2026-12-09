@@ -13667,6 +13667,30 @@ TopoDS_Shape rim_chain_seams_joined(const TopoDS_Shape& s, HHist& hist)
   return moved.IsSame(s) ? s : join_loop_pieces(moved, hist);
 }
 
+bool fuse_tree_scaled(const std::vector<TopoDS_Shape>& all, bool parallel, TopoDS_Shape& out, HHist& hist)
+{
+  BoolOpts opts{};
+  opts.parallel = parallel;
+  std::vector<TopoDS_Shape>     in = all;
+  std::unique_ptr<ScaledInputs> sc;
+  if (working_scale() != 1.0 && std::getenv("NOSHAPE_BOOL_NO_SCALE") == nullptr)
+  {
+    sc = std::make_unique<ScaledInputs>(working_scale());
+    for (TopoDS_Shape& x : in)
+      x = sc->scale(x);
+  }
+  if (!fuse_tree(in, opts, out, hist))
+    return false;
+  if (sc)
+  {
+    out        = sc->unscale(out, hist);
+    HHist whole = sc->hist;
+    whole->Merge(hist);
+    hist = whole;
+  }
+  return true;
+}
+
 TopoDS_Shape unify_shape(const TopoDS_Shape& s, HHist& hist)
 {
   return unify(s, hist);

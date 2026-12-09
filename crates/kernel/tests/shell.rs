@@ -1936,3 +1936,16 @@ fn a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order() {
         }
     }
 }
+
+/// Sweep seed 1223's part (tests/data/shell/seed1223-ours-input.brep, NOSHAPE_DUMP_OPS: metres), shelled 1.5 mm in
+/// from face 3. OCCT's fuse of the slabs widened a vertex to 0.38 mm, which the part kept and its next Shell failed on.
+#[test]
+fn shell_on_sweep_seed_1223_keeps_its_edges_tight() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("seed1223-ours-input.brep")).unwrap();
+    let r = shell_solid(&s, &[s.faces()[3].clone()], 0.0015, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    let v = vol(&r) * 1e9;
+    assert!(r.is_valid(), "invalid, {v} mm3");
+    assert!((v - 1891.88).abs() < 1.9, "{v} mm3");
+    assert!(r.max_edge_tolerance() < 1e-4, "edge tolerance {}", r.max_edge_tolerance());
+}
