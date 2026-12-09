@@ -49,7 +49,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - b459r replay (00:4x): 22/23, 741/746; the one diff tm460-regen-spinner s32 is live's take (a dropped js step set
   Instance count 150 between s31 and s32); sent to the lead for live. p4@main still waits for vibex9's slot
   (task log /root/psui-scratch/d120-b459r.log, score ~/tmp/psui/d120-p4/score.log).
-- NOW (01:0x): P1 ASM-MEASURE-436: d120 msa436@main on vibex8 (d120.sh + list copied to vibex8 ~/agents/psui-keep),
+- COMMITTED, NOT QUEUED (worktree psui, ae453c17 on top of 1ebe3e36, which is being checked since 02:09): land.sh it
+  once 1ebe3e36 lands (requeueing now would restart its check). Assembly: a menu on an unselected row takes the
+  selection too (targets()), a connector row reads as its FEATURE, Hide / Fix unselect their instances. Mac: assembly-ui
+  282 green + the 2 new tests. TICKETS notes on ASM-MEASURE-436 / ASM-INSERT-AND-ROWS-418 (what is left).
+- DONE (02:2x) P1 ASM-MEASURE-436 replay: d120 msa436@main on vibex8 (d120.sh + list copied to vibex8 ~/agents/psui-keep),
   log /root/psui-scratch/d120-msa436.log, score vibex8 ~/tmp/psui/d120-msa436/score.log. The B459 queue below is done
   (asm453 mate_drag on main); its two leftovers (pl230-drag-through s12) stay unproven.
 
