@@ -310,7 +310,7 @@ impl PickMap {
     /// Each face and edge pick id's body (its slot + 1, 0 for other ids), for [`noshape_render::PickBuffer::pick_reaching`].
     /// Each model vertex pick id's position; and whether the origin is among the picks (shown).
     pub fn vertex_point_fn(&self) -> Arc<dyn Fn(u32) -> Option<DVec3> + Send + Sync> {
-        let points: Vec<Option<DVec3>> = self.iter().map(|t| if t.kind == PickKind::Vertex { t.anchor } else { None }).collect();
+        let points: Vec<Option<DVec3>> = self.iter().map(|t| if matches!(t.kind, PickKind::Vertex | PickKind::SketchPoint) { t.anchor } else { None }).collect();
         Arc::new(move |id| points.get((id as usize).checked_sub(1)?).copied().flatten())
     }
     pub fn has_origin(&self) -> bool {
@@ -425,13 +425,15 @@ impl PickMap {
         self.priority_fn_with(allow)
     }
 
-    /// Each pick id's class: the viewport reaches edges further over a face (live reach-px-1119), and the curves of a
-    /// sketch not being edited by their distance (live workflow 36).
+    /// Each pick id's class: the viewport reaches edges further over a face (live reach-px-1119), the curves of a
+    /// sketch not being edited by their distance (live workflow 36) and its points in a vertex's square (live
+    /// hover-pick-1120 sk-along / sk-perp: -7 to +6 px of the point on both axes).
     pub fn class_fn(&self, editing: Option<FeatureId>) -> Arc<dyn Fn(u32) -> noshape_render::PickClass + Send + Sync> {
         let class: Vec<noshape_render::PickClass> = self
             .iter()
             .map(|t| match (t.kind, &t.reference) {
                 (PickKind::SketchCurve, Reference::SketchEntity { sketch, .. }) if Some(*sketch) != editing => noshape_render::PickClass::Line,
+                (PickKind::SketchPoint, Reference::SketchEntity { sketch, .. }) if Some(*sketch) != editing => noshape_render::PickClass::SketchPoint,
                 _ => pick_class(t.kind),
             })
             .collect();

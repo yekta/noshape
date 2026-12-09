@@ -145,15 +145,15 @@ fn sketch_hover_reach_and_priority_as_live(cx: &mut TestAppContext) {
 
 /// Live2 hover-p0 (ours-1118, qa FEEL-SKETCH-REACH-OUTSIDE) and live "feel (3D) retaken 11-18": outside sketch mode a
 /// shown sketch's line lights within 6.75 px of the pointer pixel's centre (live arc-reach-1203; 8: not) and stays lit
-/// to 10 px on the way out (12: not), a point to 9 px (qa 11-18 on f09f8eca: 10 lit, live's 9: 8.5 px here), and
-/// 8 px off a corner along its diagonal the corner point lights, not its lines, drawn as a disc.
+/// to 10 px on the way out (12: not), and a point in a vertex's square, drawn as a disc.
 #[gpui::test]
 fn a_shown_sketchs_line_and_point_reach_outside_sketch_mode_as_live(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view) = sketch_with(cx, "shown-sketch-reach", Tool::CornerRect);
-    click(cx, window, &view, (500., 300.));
-    click(cx, window, &view, (650., 400.));
+    // (A corner within a quarter pixel of a whole one: its rounded place the same in px and device px.)
+    click(cx, window, &view, (499.6, 299.6));
+    click(cx, window, &view, (649.6, 399.6));
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let feature = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().feature);
@@ -192,37 +192,32 @@ fn a_shown_sketchs_line_and_point_reach_outside_sketch_mode_as_live(cx: &mut Tes
     if !matches!(&got, Some(Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint }) if is_line(&Some((**on).clone()), id)) {
         wrong.push(format!("on line {id}'s middle: lit {got:?}, not its midpoint"));
     }
-    let corner = lines[0].1;
-    let out = (corner - centre).normalize();
-    for (d, want) in [(6.0, true), (8.0, true), (10.0, false), (11.0, false)] {
-        pointer.move_to(cx, &view, corner + out * d);
-        let got = hovered(cx, &view);
-        let point = cx.update(|cx| {
-            let v = view.read(cx);
-            let shown = v.display.sketches.iter().find(|s| s.feature == feature);
-            matches!(&got, Some(Reference::SketchEntity { sketch, entity }) if *sketch == feature && shown.is_some_and(|s| s.points.iter().any(|q| q.entity == *entity)))
-        });
-        if point != want {
-            wrong.push(format!("{d} px off a corner: lit {got:?}"));
-        }
-        // (Lit, its disc: live2 11-18 pt.png, ~10 px light orange; at rest a corner isn't drawn.)
-        if want && cx.update(|cx| view.read(cx).midpoint_overlay(cx).is_empty()) {
-            wrong.push(format!("{d} px off a corner: no disc"));
-        }
-    }
-    // Live hover-pick-1120 row 2: moving along a line toward its end the end point takes over 8 px before it (the line
-    // back at 9); ours 7 (the point's square): 6 px in the point, 10 px in the line.
-    let along = (b - a).normalize();
-    for (d, point) in [(10.0, false), (6.0, true)] {
-        pointer.move_to(cx, &view, a + along * d);
-        let got = hovered(cx, &view);
-        let is_point = cx.update(|cx| {
-            let shown = view.read(cx).display.sketches.iter().find(|s| s.feature == feature);
-            matches!(&got, Some(Reference::SketchEntity { sketch, entity }) if *sketch == feature && shown.is_some_and(|s| s.points.iter().any(|q| q.entity == *entity)))
-        });
-        let lit = if point { is_point } else { is_line(&got, id) };
-        if !lit {
-            wrong.push(format!("{d} px along line {id} from its end: lit {got:?}, want the {}", if point { "point" } else { "line" }));
+    // Live hover-pick-1120 sk-along / sk-perp: a point lights while the pointer's pixel is -7 to +6 px from its rounded
+    // place on both axes, as a part vertex (8 px along its line inward, 6 beyond the end), drawn as a disc.
+    let corner = cx.update(|cx| {
+        let v = view.read(cx);
+        let s = v.display.sketches.iter().find(|s| s.feature == feature).unwrap();
+        let vp = v.viewport.read(cx);
+        s.points.iter().filter_map(|q| vp.project(glam::DVec3::new(q.position[0] as f64, q.position[1] as f64, q.position[2] as f64))).min_by(|a, b| a.distance(lines[0].1).total_cmp(&b.distance(lines[0].1))).unwrap()
+    });
+    let place = corner;
+    let corner = corner.round();
+    for (step, want) in [(-7.0, true), (-8.0, false), (6.0, true), (7.0, false)] {
+        for axis in [DVec2::X, DVec2::Y] {
+            pointer.move_to(cx, &view, corner + (corner - centre).normalize() * 40.0);
+            pointer.move_to(cx, &view, corner + axis * step + DVec2::splat(0.5));
+            let got = hovered(cx, &view);
+            let point = cx.update(|cx| {
+                let shown = view.read(cx).display.sketches.iter().find(|s| s.feature == feature);
+                matches!(&got, Some(Reference::SketchEntity { sketch, entity }) if *sketch == feature && shown.is_some_and(|s| s.points.iter().any(|q| q.entity == *entity)))
+            });
+            if point != want {
+                wrong.push(format!("{step:+} px off a corner ({:.3}, {:.3}) along {axis}: lit {got:?}", place.x, place.y));
+            }
+            // (Lit, its disc: live2 11-18 pt.png, ~10 px light orange; at rest a corner isn't drawn.)
+            if want && cx.update(|cx| view.read(cx).midpoint_overlay(cx).is_empty()) {
+                wrong.push(format!("{step:+} px off a corner along {axis}: no disc"));
+            }
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
@@ -917,8 +912,9 @@ fn a_shown_circles_centre_and_region_go_dark_with_the_move_away(cx: &mut TestApp
     if !lit.is_empty() {
         wrong.push(format!("one move off the centre: lit {lit:?}"));
     }
-    // 7 px off: the point by its reach, the GPU's pick there the region, also once the view has moved.
-    pointer.move_to(cx, &view, centre + DVec2::new(7., 0.));
+    // 7 px off (in its square: live hover-pick-1120, -7 to +6): the point by its reach, the GPU's pick there the region,
+    // also once the view has moved.
+    pointer.move_to(cx, &view, centre.round() + DVec2::new(-6.5, 0.5));
     if !sketch_lit(cx, &view, feature).iter().any(|l| l.contains("SketchEntity")) {
         wrong.push("7 px off the centre: the centre point not lit".into());
     }

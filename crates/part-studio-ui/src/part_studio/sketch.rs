@@ -1224,13 +1224,12 @@ impl PartStudioView {
     }
 
     /// The GPU's hover pick outside sketch mode, held to live's reach for the shown sketches (live2 11-18 hover-p0
-    /// ours-1118, live "feel (3D) retaken 11-18"): a sketch point within 8.5 px of the pointer on screen wins (over its
+    /// ours-1118, live "feel (3D) retaken 11-18"): a sketch point in a part vertex's square round the pointer wins (over its
     /// lines at a corner too), a curve lights within 7 px and stays lit to 10 (the 5 px pick square reached a slanted
     /// line at 8–9). A curve out of reach gives way to what the pick finds without it. Faces and edges keep their own
     /// pick (a sketch point behind a part stays hidden). Curves measured from the pointer pixel's centre to the drawn
     /// polyline (live arc-reach-1203: a click takes a line 6.62 px off, not 6.85).
     pub(super) fn shown_sketch_hover_id(&self, id: Option<u32>, cx: &App) -> Option<u32> {
-        const POINT_REACH: f64 = 8.5;
         const CURVE_REACH: f64 = 6.75;
         const CURVE_HOLD: f64 = 10.5;
         // (Out of the graphics nothing lights by reach: the pointer's last place there is no longer under it.)
@@ -1276,9 +1275,11 @@ impl PartStudioView {
         let shown = || self.display.sketches.iter().filter(|s| !s.hidden && !s.on_flat);
         let point = shown()
             .flat_map(|s| s.points.iter().map(move |q| (s.feature, q)))
-            .filter_map(|(f, q)| Some((f, q.entity, screen(&q.position)?.distance(at))))
-            .filter(|(_, _, d)| takes_points && *d <= POINT_REACH)
-            .min_by(|a, b| a.2.total_cmp(&b.2))
+            .filter_map(|(f, q)| Some((f, q.entity, screen(&q.position)?)))
+            // The pointer's pixel -7 to +6 px from the point's rounded place on both axes (live hover-pick-1120 sk-along /
+            // sk-perp, as a vertex: vertex-reach-1209).
+            .filter(|(_, _, q)| takes_points && vp.pointer_in_vertex_square(*q))
+            .min_by(|a, b| a.2.distance(at).total_cmp(&b.2.distance(at)))
             .and_then(|(f, e, _)| built.picks.ids_for(&Reference::SketchEntity { sketch: f, entity: e }).first().copied());
         if point.is_some() {
             return point;

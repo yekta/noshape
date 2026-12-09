@@ -295,6 +295,8 @@ pub enum PickClass {
     Vertex,
     /// A Part Studio vertex: kept while `exact` puts the pointer in its square (`Some(0.0)`), whatever its disc's pixels.
     Point,
+    /// A shown sketch's point (not the edited sketch's): kept in the vertex's square, never under the origin's cover.
+    SketchPoint,
     Plane,
     Other,
 }
@@ -441,7 +443,7 @@ impl PickBuffer {
                     // (Live mc-infer-1122 reach-asm-corner: lit 6 px off, the edge at 10 along the diagonal.)
                     PickClass::Vertex => dx * dx + dy * dy <= radius * radius,
                     // (Live vertex-reach-1209: a 14 px square round the vertex, its corners 9.9 px off.)
-                    PickClass::Point => exact_of(id).map_or(dx.abs() <= radius && dy.abs() <= radius, |d| d <= 0.0),
+                    PickClass::Point | PickClass::SketchPoint => exact_of(id).map_or(dx.abs() <= radius && dy.abs() <= radius, |d| d <= 0.0),
                     _ => dx.abs() <= radius && dy.abs() <= radius,
                 };
                 if !kept {

@@ -90,18 +90,12 @@ impl PickRules {
         let at = ((local.x * self.scale) as i32, (local.y * self.scale) as i32);
         // A point under the glyph drawn over everything is out of the pick (`Viewport::pick_cover`).
         let cover = self.cover.and_then(|(at, r)| Some((project(at)?, r)));
-        let covered = |id| cover.is_some_and(|(c, r)| (self.point)(id).and_then(project).is_some_and(|q| q.distance(c) <= r));
+        let covered = |id| (self.class)(id) != noshape_render::PickClass::SketchPoint && cover.is_some_and(|(c, r)| (self.point)(id).and_then(project).is_some_and(|q| q.distance(c) <= r));
         let prio = |id| if skip(id) || covered(id) { i32::MIN } else { (self.prio)(id) };
         let centre = local.floor() + 0.5;
-        // A vertex lights while the pointer's pixel is -(r + 2) to r + 1 px from its rounded place on both axes, r the
-        // pick square's half (live vertex-reach-1209: -7 to +6 at 1x, clicks alike, with its edge lit too).
-        let (r, h) = (self.reach.0, (2.0 * self.scale).round() as i32);
-        let in_square = |q: DVec2| {
-            let d = (at.0 - (q.x * self.scale).round() as i32, at.1 - (q.y * self.scale).round() as i32);
-            (-(r + h)..r + h).contains(&d.0) && (-(r + h)..r + h).contains(&d.1)
-        };
+        let in_square = |q: DVec2| in_vertex_square(local, q, self.scale);
         let exact = |id| match (self.class)(id) {
-            noshape_render::PickClass::Point => (self.point)(id).and_then(project).map(|q| if in_square(q) { 0.0 } else { f64::INFINITY }),
+            noshape_render::PickClass::Point | noshape_render::PickClass::SketchPoint => (self.point)(id).and_then(project).map(|q| if in_square(q) { 0.0 } else { f64::INFINITY }),
             noshape_render::PickClass::Line => (self.edge)(id, centre, &project),
             _ => (self.edge)(id, local, &project),
         };
@@ -209,6 +203,15 @@ const CLICK_PICK_RETRIES: u32 = 30;
 const PICK_RADIUS: f64 = 5.0;
 
 /// The pick square's half size in device px: live's `_PX` rule, round(value × DPR) (5 at 1, 8 at 1.5, 10 at 2).
+/// Whether a vertex at `q` lights with the pointer at `local` (viewport px, `scale` device px a px): while the pointer's
+/// device pixel is -(r + 2) to r + 1 px from the vertex's rounded place on both axes, r the pick square's half (live
+/// vertex-reach-1209: -7 to +6 at 1x, clicks alike, with its edge lit too).
+pub fn in_vertex_square(local: DVec2, q: DVec2, scale: f64) -> bool {
+    let r = (PICK_RADIUS * scale).round() as i32 + (2.0 * scale).round() as i32;
+    let d = ((local.x * scale) as i32 - (q.x * scale).round() as i32, (local.y * scale) as i32 - (q.y * scale).round() as i32);
+    (-r..r).contains(&d.0) && (-r..r).contains(&d.1)
+}
+
 fn pick_radius_px(scale: f32) -> i32 {
     (PICK_RADIUS * f64::from(scale)).round() as i32
 }
@@ -1071,6 +1074,11 @@ impl Viewport {
     /// The pointer's last position over the viewport (logical px).
     pub fn pointer_position(&self) -> DVec2 {
         self.last_pos
+    }
+
+    /// Whether a vertex at viewport px `q` lights with the pointer where it is ([`in_vertex_square`]).
+    pub fn pointer_in_vertex_square(&self, q: DVec2) -> bool {
+        in_vertex_square(self.last_pos, q, f64::from(self.scale))
     }
 
     /// Where the pointer last moved inside the viewport (logical px).
@@ -3997,6 +4005,16 @@ mod prehighlight_tests {
         // A cached rectangle answers only where it holds all the pick reads: the line scan past the square.
         assert_eq!([1.0, 2.0, 1.5].map(super::pick_read_px), [7, 14, 11]);
         assert!([1.0, 2.0, 1.5].iter().all(|&s| f64::from(super::pick_read_px(s)) >= super::edge_reach_px(s)));
+    }
+
+    /// Live vertex-reach-1209: a vertex lights while the pointer's pixel is -7 to +6 px from its rounded place on both
+    /// axes; at 2x the same in device px (-14 to +13: half px).
+    #[::core::prelude::v1::test]
+    fn a_vertex_lights_in_its_square_as_live() {
+        let q = glam::DVec2::new(100.2, 50.9);
+        let lit = |dx: f64, dy: f64, scale: f64| super::in_vertex_square(glam::DVec2::new(100.5 + dx, 51.5 + dy), q, scale);
+        assert_eq!([-8.0, -7.0, 6.0, 7.0].map(|d| (lit(d, 0.0, 1.0), lit(0.0, d, 1.0))), [(false, false), (true, true), (true, true), (false, false)]);
+        assert_eq!([-8.0, -7.5, 6.0, 6.5].map(|d| (lit(d, 0.0, 2.0), lit(0.0, d, 2.0))), [(false, false), (true, true), (true, true), (false, false)]);
     }
 }
 
