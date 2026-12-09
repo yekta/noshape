@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 23:21 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 23:53 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,26 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-09 23:21 RESUME HERE (newest; older blocks in archive/skasm.md).
+- 12-09 23:53 RESUME HERE (newest; older blocks in archive/skasm.md).
+  - Windows CI tool-list P0 (lead): explained, no code change. Scheduled CI runs check out refs/tags/last-green; run
+    48408668816 tested baf59248 (pre-cut, limit 40000): Windows 40007 = Linux 39971 + 29 CRLF + 7 path. main a0a4a6f71e:
+    Linux 37592, CRLF-forced 37621 (< 38000). last-green = a0a4a6f71e since 23:01; 00:17 run should pass. Lead told.
+  - Symmetric fix 548fcc9cd2 on agent/skasm-glyph (stacked on queued c148361d): what_moves mirrors whichever pick lies
+    right of the axis (start->end), any pick order; fits cc153/cc192/cc206/cn163 x4/us201/cg573. Test in
+    constraints_on_curves_move_the_curve_live_moves. Mac: scene lib 410/410; psui lib + scene clippy running (skasm-mac
+    detached at 548fcc9cd2). Then land.sh from skasm-glyph (folds c148361d). skasm-glyph holds UNTRACKED take copies
+    (cg573-stack, -lines-z4-collision, -place-points, -place-curves, scenario + live): delete them by name before land.sh.
+  - vibex9: chunk 0 ticket cancelled (lead: qa's v0.4.92 compat first). Unit skasm-r9c requeues chunk 0 (before, after;
+    log s0.log) once a slot ticket for compat-remote9x shows in vibex9's ps or after 00:35. Unit skasm-r9b then (on EXIT
+    in s0.log) builds skasm-glyph (Symmetric) and replays cg573 place-points/-curves/stack/z4 + 8 Symmetric takes (r9b.log).
+    After chunk 0: land ae95c59f7d (skasm-seed), flips to the lead.
+  - vibe2: unit skasm-s2b runs seed chunks 1-3 (s2.log). skasm-v2 stopped (its ue470b part: 3 takes stop at s102, ours
+    no HORIZONTAL on the chain's last line onto the used edge even with c0c58b5bbe's fix: the scene test passes but the
+    app path doesn't; look at it next).
+  - dr463 s23: live2 dr582-balloon-three-picks (46353739): the Callout panel never closes by itself (650 s, closes on the
+    first Escape); ours staying open is right; leaders snap to the edge midpoint, numbers follow the part (1, 2, 1).
+  - place-curves s29 still waits on live2's tangent cut-off (live2's next item).
+- 12-09 23:21 block (superseded where the 23:53 block says so).
   - QUEUED 66db69e2 (skasm-occt: SQLite ARM race fix + MCP tool list cut) and c148361d (skasm-glyph, folds 130d450b:
     glyphs once per constraint, arc row 20 px out, hit squares; sk575 centre wake 171281d348; TICKETS). Fix forward
     in that worktree if one fails.
