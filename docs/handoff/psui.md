@@ -32,7 +32,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 14:45 (Yekta thread; read narrowly: sed -n / grep, never whole files or logs; hand off at 180k)
+## RESUME HERE 12-09 16:05 (Yekta thread; read narrowly; hand off at 180k; never end the turn only to wait)
+- WAITING (read in-turn, no polling loops ending the turn): replay units psui-replay-{p0,dep,b558,menus}-*.service, logs
+  /root/psui-scratch/replay-<tag>.log (REPLAY-DONE at the end); at 16:04 vibex9's slot ran dep (13:33), then b558,
+  bool's x9-time, menus. QUEUED land 244fc957. live2's sub-pixel vertex sweep (B558) and live's surface types
+  (es233) in REQUESTS. B557 waits for live batches 557/558 on main.
+- NEXT (lead 16:0x): the hover×state×context matrix rows of docs/parity/interaction-feel.md still open (≠ / ≈), worst
+  first, each by a unit or GPU feel test against live's takes as B558's (feel_tests.rs pattern: maker-plate start,
+  live camera rotation + mm/px, Pointer::move_to, read view.hover), fix, land. Pick-reach rows (38, 41, 43) wait for
+  the sweep.
+
 - QUEUED 244fc957 (9 commits, folds 783abd71): pref434, ARROW-DRAG-401-404, asm371, vt469 (eval_num_in names a wrong-kind
   value "Cannot use 0 deg (angle) as length." via format_quantity_exact + ° -> " deg"; Variable cell blur), 61 take seeds
   "remembered" (per take from live's first-open field, ~/tmp/psui/seed.py), TICKETS. Tests green (t-vt469b, t-rem logs).
