@@ -11686,17 +11686,19 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       std::fprintf(stderr, "slabs: common volume %.6g valid %d\n", volume_of(r), (int)valid_solid(r));
     // Merge the faces split up by the slab construction. (Planes 1e-10 rad apart too: pieces of one wall our Boolean
     // left 4.5e-12 apart stayed two faces at OCCT's 1e-12, shell-hang Shell 5's after our Shell 3.)
+    // (Before unify, which can turn the common's own edges into seams in place: `split` is checked after it.)
+    const bool opposite =
+      which == QuickWhich::Either && !pocket && rust_boolean_on() && opposite_axis_cylinders(r) && valid_solid(r);
     ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
     usd.SetLinearTolerance(1e-7);
     usd.SetAngularTolerance(1e-10);
     usd.Build();
     hs = usd.History();
     lap("unify");
-    const bool opposite = which == QuickWhich::Either && opposite_axis_cylinders(r);
     split = single_solid(r);
     r = single_solid(usd.Shape());
-    // OCCT's Boolean only where unify broke valid pieces or ours left one cylinder on two opposite axes: another
-    // invalid common stays invalid there and its fuse took ~0.5 s (cli-draft-segv Shell 7).
+    // OCCT's Boolean only where unify broke valid pieces, ours on one cylinder on two opposite axes among them: an
+    // invalid common stays invalid there and its fuse took ~0.5 s (cli-draft-segv Shell 7), ~2.5 s in cli-fillet-hang.
     if (pocket || which == QuickWhich::Occt || !rust_boolean_on() || valid_solid(r) || !(valid_solid(split) || opposite))
       break;
     if (dbg)
