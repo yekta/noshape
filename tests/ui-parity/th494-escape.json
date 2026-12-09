@@ -1,0 +1,136 @@
+{
+ "name": "th494-escape",
+ "about": "block (40 x 30 x 10): Thicken, the top face, New, Thickness 1 4, Escape: no feature, one part.. Live: Escape after New and Thickness 1 4 adds no feature: Part 1 only (12000 mm\u00b3)",
+ "area": "features",
+ "source": "live batch 494 (thin row: Thicken)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Thicken"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "New"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Thickness 1"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "4"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "shot",
+   "name": "set"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b88/topo.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b67/fep.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b84/ferr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
+   "do": "shot",
+   "name": "after-esc"
+  }
+ ]
+}

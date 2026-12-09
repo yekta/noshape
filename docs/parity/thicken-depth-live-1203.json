@@ -1,5 +1,5 @@
 {
- "source": "live batch 122 (standing approval: Thicken)",
+ "source": "live batch 122 (standing approval: Thicken); depth batch 494 live 2026-12-08 23:52-12-09 00:08 UTC (th494-*: block top face Thicken at the defaults, New, flipped, Remove and Intersect flipped, Mid plane, two thicknesses, two faces, Part 1 from the list refused, preselect, 0 mm, Escape, re-edit, the front face)",
  "start": "measure-matrix (tests/ui-parity/starts.json; its about gives every part and Sketch 10's entities). Picks: Part 2's cylinder at (85, -23.66, 10), Part 5's cone at (152.5, -4.33, 10), Part 6's sphere at (194.33, -7.5, 15), Part 7's torus at (231.73, -13, 12), Part 8's extruded spline side at (280, -12, 3), Part 9's elliptic side at (336, -15.196, 5). Each take types its own thicknesses; the flip is Thickness 1's Opposite direction button",
  "note": "measure-matrix (tests/ui-parity/starts.json; its about gives every part and Sketch 10's entities). Picks: Part 2's cylinder at (85, -23.66, 10), Part 5's cone at (152.5, -4.33, 10), Part 6's sphere at (194.33, -7.5, 15), Part 7's torus at (231.73, -13, 12), Part 8's extruded spline side at (280, -12, 3), Part 9's elliptic side at (336, -15.196, 5). Each take types its own thicknesses; the flip is Thickness 1's Opposite direction button. Thicken remembers nothing (batch 86). A face of a solid moves the dialog from New to Add with Merge scope set to the face's part (Merge with all off), and the flip moves it to Remove: thickening a part's own face grows or cuts that part, no new part. Inward thickness reaching the cylinder's axis fails with THICKEN_FAILED.",
  "takes": {
@@ -12224,6 +12224,48 @@
      "errors": {}
     }
    ]
+  },
+  "th494-top-default": {
+   "about": "block (40 x 30 x 10): Thicken, the top face, ✓ at the defaults: which tab (New/Add) opens, Thickness 1/2, merge scope; parts and volumes after.. Live: Thicken opens on Add with the top face as 'Face of Extrude 1', Mid plane, Thickness 1, Thickness 2, Keep tools, Merge with all and Merge scope 'Part 1'; ✓ at the defaults: OK, Part 1 grows to z 15 (6 faces, 18000 mm³), one part; row tooltip just 'Thicken 1'"
+  },
+  "th494-top-new": {
+   "about": "block (40 x 30 x 10): Thicken, the top face, New tab, Thickness 1 3 mm, ✓: Part 2 above the block? volumes.. Live: New hides Merge with all and Merge scope; Thickness 1 3 mm, ✓: OK, Part 2 z 10..13 (3600 mm³) on top of Part 1 (12000 mm³)"
+  },
+  "th494-top-flip": {
+   "about": "block (40 x 30 x 10): Thicken, the top face, New, Thickness 1 3 mm, the flip (into the block): overlapping new part? volumes.. Live: New, Thickness 1 3 mm with Opposite direction: OK, Part 2 z 7..10 (3600 mm³) inside Part 1, which stays 12000 mm³: two overlapping parts"
+  },
+  "th494-top-remove": {
+   "about": "block (40 x 30 x 10): Thicken, the top face, Remove tab, Thickness 1 3 mm, flipped into the block: the block 7 mm tall? status, volume.. Live: Remove plus Opposite direction (3 mm): the bubble 'Selected tools and targets do not intersect.' (× Close); ✓ leaves Thicken 1 at INFO and Part 1 unchanged (12000 mm³)"
+  },
+  "th494-top-intersect": {
+   "about": "block (40 x 30 x 10): Thicken, the top face, Intersect tab, Thickness 1 4 mm flipped: what remains? volume.. Live: Intersect plus Opposite direction (4 mm): the bubble 'The parts either do not intersect or are totally contained.' (× Close); ✓ leaves Thicken 1 at INFO and NO solid at all (only Sketch 1's region), Part 1 gone"
+  },
+  "th494-top-midplane": {
+   "about": "block (40 x 30 x 10): Thicken, the top face, New, Mid plane ticked, Thickness 6 mm: the new part z 7..13? volumes.. Live: Mid plane replaces Thickness 1, the flip and Thickness 2 with one Thickness; New, Thickness 6 mm, ✓: OK, Part 2 z 7..13 (7200 mm³), Part 1 12000 mm³"
+  },
+  "th494-two-thick": {
+   "about": "block (40 x 30 x 10): Thicken, the top face, New, Thickness 1 2 mm and Thickness 2 3 mm: a 5 mm slab z 7..12? volumes.. Live: New, Thickness 1 2 mm and Thickness 2 3 mm: OK, Part 2 z 7..12 (6000 mm³)"
+  },
+  "th494-two-faces": {
+   "about": "block (40 x 30 x 10): Thicken, the top and right faces, New, Thickness 1 2 mm: one part or two? volumes.. Live: the top and right faces (two chips), New, Thickness 1 2 mm: OK, one Part 2 (8 faces, bbox x 0..42, z 0..12, 3120 mm³)"
+  },
+  "th494-part": {
+   "about": "block (40 x 30 x 10): Thicken, Part 1 from the parts list (a solid): taken or refused? field state; Escape.. Live: Part 1 from the parts list is not taken: Faces and surfaces to thicken stays empty with the field in error and the title red"
+  },
+  "th494-presel": {
+   "about": "block (40 x 30 x 10): the top face selected first, then Thicken: Faces filled? New, ✓.. Live: the preselected top face fills the field; the dialog opens on Add (Merge scope 'Part 1'); New, ✓: OK, Part 2 z 10..15 (6000 mm³)"
+  },
+  "th494-zero": {
+   "about": "block (40 x 30 x 10): Thicken, the top face, New, Thickness 1 0 mm (Thickness 2 0): field error? status after ✓.. Live: Thickness 1 0 mm turns the title red before ✓; ✓ commits Thicken 1 with ERROR INVALID_INPUT, row tooltip 'Thicken 1 did not regenerate properly: Invalid input selections.'; Part 1 unchanged"
+  },
+  "th494-escape": {
+   "about": "block (40 x 30 x 10): Thicken, the top face, New, Thickness 1 4, Escape: no feature, one part.. Live: Escape after New and Thickness 1 4 adds no feature: Part 1 only (12000 mm³)"
+  },
+  "th494-reedit": {
+   "about": "block (40 x 30 x 10): Thicken, the top face, New, ✓; double-click the row, Thickness 1 8, ✓: the volume follows.. Live: New ✓ at the defaults gives Part 2 z 10..15 (6000 mm³); the double-click reopens on New; Thickness 1 8, ✓: Part 2 z 10..18 (9600 mm³)"
+  },
+  "th494-front-new": {
+   "about": "block (40 x 30 x 10): Thicken, the front face (a side face), New, Thickness 1 2 mm, ✓: Part 2 in front of the block (y -2..0)? volumes.. Live: the front face, New, Thickness 1 2 mm: OK, Part 2 y -2..0 (800 mm³) in front of Part 1"
   }
  }
 }
