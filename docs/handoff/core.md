@@ -1,8 +1,24 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 12:47 UTC). SPEED-CHAMFER-TANGENT-ARC (TICKETS ~1010): already matches live on main and is under
- the bar (Mac release 9346dc7a46, 5x fresh: median 42.7 ms vs live 7; 149 -> 152 edges, +1 face, 12121.4588 vs live
- 12121.452 mm3); close proposed to the lead, waiting for the next item. Repro: core-scratch/cta/r3.sh (Mac; doc
- ~/noshape-host/core-keep/gaps/c957.noshape = qa tickets/crash957-after-del-sk4).
+RESUME HERE (12-09 13:3x UTC). Lead 12-09 13:0x queue: (1) crash957 149 vs live 153 edges, (2) P2 LOFT-ANALYTIC-COAXIAL,
+ (3) P2 HELIX-439. SPEED-CHAMFER-TANGENT-ARC CLOSED (54a10c6b51).
+ (1) STATE: not a regeneration difference: pre-chamfer3.x_t was written by OUR XT writer (header APPL=Noshape); live never
+  rebuilt crash957. Our native body: 50 faces / 149 shown edges / 95 vertices (query_parts). Our own importer reads that
+  x_t (and a fresh export of the body) as 50 / 153 / 99, as live's import (153). So the writer leaves 4 edges split with
+  4 vertices that our shown topology joins (ShownTopology.joined: pieces OCCT split at a cylinder seam). kernel/cpp/xt.cpp
+  already fuses them (fused_arcs, ~line 1130: same circle, vertex with exactly 2 kept edges, both between the same two
+  faces); one condition fails here (guess: the faces differ, e.g. a cylinder face split at its seam joined by
+  seam_pieces_joined, so fa != fb). IN FLIGHT: core-mac has an UNCOMMITTED scratch test appended to
+  crates/kernel/tests/export.rs (scratch_xt_split_arcs, #[ignore]; never land it) + .scr.sh: reads
+  vibex9 ~/tmp/core/pre-chamfer3.step (our STEP of the same body), writes/reads XT, prints each new vertex and the
+  native edges/faces there. Run: tools/tiers/rb.sh bash .scr.sh (vibex9). Then fix xt.cpp (kernel C++: bool's gate +
+  a kernel export test), expect 149 edges on reimport.
+ (2) LOFT-ANALYTIC-COAXIAL is ALREADY FIXED by core e099b6b8af + ecf588ca0b (12-06, op_loft analytic step; T1
+  kernel_robustness a_loft_through_coaxial_circles_is_a_cylinder_or_cone): close its TICKETS row (~534); psui's
+  Section view menu row is psui's. (3) HELIX-439 (TICKETS ~385, take rh439-helix-circle-edge s4: Helix Cylinder/Cone
+  tab, click on the top circle edge (5,0,30) of an r5 x 30 cylinder: live takes 'Face of Extrude 1', title ok; ours
+  error). TICKETS ~559 says 'rh439-helix-circle-edge is skasm 45de25f8': check that commit first (may be done).
+ Repro tools: core-scratch/cta/r3.sh (Mac chamfer timing), r4/r5.sh (export+reimport counts). Linux release CLI of main
+  58b8ef9677: vibex9 ~/tmp/core/cta-base.
  Done before it: P0 stack QUEUED 11514f7f (core-p0; cli tool_list fix 3baccbf9fb). #5 closed (TICKETS
  DERIVED-SOURCE-TIME). v0.4.92 draft-segv slowdown not core's (Shell 7 ~1400 of ~1450 ms; lead sent it to bool).
  #1 step 2 closed without a land:
