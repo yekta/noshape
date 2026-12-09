@@ -1,4 +1,4 @@
-# live handoff (2026-12-09 13:20 UTC): RESUME HERE
+# live handoff (2026-12-09 13:28 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
@@ -44,6 +44,27 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   r5 partly under; Add + Merge with all; 1 mm Starting offset) Up to next always ERROR: tooltip "Up to next termination
   problem, consider switching it to up to part." (hover the feature + b61/js/tip.js, filter 'regenerate'). Live fails here.
 - Starting offset: ticking adds Blind + Depth (25 mm); with Up to next picked {"field":"Depth"} is the offset's depth.
+
+## In flight: B560 Trim hover timing by zoom (l24/b560)
+- tz560-trim-hover-fit / -zoom-in (8 wheel notches in at (15,10)) / -zoom-out (4 out): block top-face sketch, lines
+  (5,10)-(25,10) + (15,4)-(15,22), Trim, hover shots right (20,10) left (9,10) upper (15,18) lower (15,6), then onset
+  timings x3 each (CDP screencast, b442 method). Units live2-b560-l2 (fit, zoom-out) / -l4 (zoom-in), markers "B560 L2
+  DONE" / "B560 L4 DONE" in rt/run.log. When done: python3 l24/b560/an560.py (writes b560/timings560.json: first/settle ms
+  per tag trim-{right,left,upper}-{fit,in,out}-{1..3}); pixel-diff the hover shots vs base (~/tmp/live/pdiff.py,
+  /root/live-scratch/uipshots/<take>-<shot>.png: does the right piece light at each zoom? hs442 saw nothing at fit);
+  notes -> l24/b560/notes.json, apply.py, conv49, doc docs/parity/trim-hover-zoom-depth-live-1209.json, land, report.
+- Next after it: Escape with a dimension selected (not started; B553 saw no change on Escape): dimension clicked
+  (selected, lights), Escape, read state + pixel diff (sel.js can't see dimensions).
+
+## REQUESTS held (answer each in live/REQUESTS.md "→ ANSWERED live2 (<date -u>)", files under live/<agent>/<name>-1209/)
+- psui 12-09 13:01: Fillet/Chamfer/Draft open with the last value (Radius 12 / 1 mm / 6 deg since 12-08): read, set 7 mm,
+  reopen; new document; reload; then restore 5 mm / 5 mm / 3 deg; say where it is stored.
+- skasm 12-09 12:45 (sk550-extend-to-circle): circle (25,15) rim (29,15), Esc Esc, l, line (5,15)-(15,15): the second
+  HORIZONTAL's references; controls (a) rest at (40,40) 1 s before Escape, (b) rim (25,19).
+- skasm 12-09 12:19 (sk547): Line tool click on A's Horizontal glyph (15,3.5): does it start a line? control at (10,3.5).
+- bool 12-09 11:16 (seed 1223): block + boss, Shell 1 / Shell 2 statuses, volumes, face counts, r 3.87 and r 5.37 walls
+  one face each?, faces.txt, plus the bottom+boss-top Opposite variant; files live/bool/shell-1223-1209/ (REST-only build
+  as aud/sh2732b.js; /featurescript may be 429: use massproperties/bodydetails).
 
 ## REQUESTS
 - Answered 12-09: skasm 10:33 (B554), bool 11:01 Shell 2732 (live/bool/shell-2732-1209: OK 3757.4686, 13 faces, both walls
