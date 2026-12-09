@@ -10648,6 +10648,25 @@ TopoDS_Shape clip_behind_openings(const TopoDS_Shape& slab, const TopoDS_Face& f
   return r;
 }
 
+// Faces of `s` on one cylinder with opposite axis directions (our Boolean's slab pieces, sweep seed 195).
+bool opposite_axis_cylinders(const TopoDS_Shape& s)
+{
+  std::vector<gp_Cylinder> cs;
+  for (TopExp_Explorer x(s, TopAbs_FACE); x.More(); x.Next())
+  {
+    BRepAdaptor_Surface a(TopoDS::Face(x.Current()), false);
+    if (a.GetType() != GeomAbs_Cylinder)
+      continue;
+    const gp_Cylinder c = a.Cylinder();
+    for (const gp_Cylinder& o : cs)
+      if (std::abs(o.Radius() - c.Radius()) < 1e-7 && o.Axis().Direction().Dot(c.Axis().Direction()) < -1 + 1e-9
+          && gp_Lin(o.Axis()).Distance(c.Location()) < 1e-7)
+        return true;
+    cs.push_back(c);
+  }
+  return false;
+}
+
 bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t,
               double sign, Built& out)
 {
@@ -11673,9 +11692,12 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     usd.Build();
     hs = usd.History();
     lap("unify");
+    const bool opposite = which == QuickWhich::Either && opposite_axis_cylinders(r);
     split = single_solid(r);
     r = single_solid(usd.Shape());
-    if (pocket || which == QuickWhich::Occt || !rust_boolean_on() || valid_solid(r))
+    // OCCT's Boolean only where unify broke valid pieces or ours left one cylinder on two opposite axes: another
+    // invalid common stays invalid there and its fuse took ~0.5 s (cli-draft-segv Shell 7).
+    if (pocket || which == QuickWhich::Occt || !rust_boolean_on() || valid_solid(r) || !(valid_solid(split) || opposite))
       break;
     if (dbg)
       std::fprintf(stderr, "slabs: unify broke our Boolean's pieces: OCCT's Boolean\n");
