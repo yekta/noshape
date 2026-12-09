@@ -2040,9 +2040,11 @@ impl PartStudioView {
                     return true;
                 }
                 let skip_plane = |r: &Reference| self.dimension_skips_plane(r, *position, cx);
-                // Offset on a model face (live q-off): its outer loop, offset as one chain.
+                // Offset on a model face (live q-off): its outer loop, offset as one chain. With an offset pending the
+                // face is space: the click places it (live sk547-offset-tool-hover, the block's top under the click).
                 if hovered.is_none()
                     && tool_now == Some(Tool::Offset)
+                    && self.sketch.as_ref().is_some_and(|s| s.offset_pending.is_none())
                     && let Some(face) = self.hover.clone().and_then(|r| if matches!(r, Reference::Face(_)) { Some(r) } else { self.imprinted_face(&r, cx) })
                 {
                     let edges = match (self.context.clone(), self.sketch.as_ref().map(|s| s.frame)) {

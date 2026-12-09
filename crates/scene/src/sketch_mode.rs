@@ -3925,14 +3925,10 @@ impl SketchEditor {
     }
 
     /// Offset tool on a model face (live: accepted, its outer loop offset as one chain): `ids` the loop's reference
-    /// curves. With an offset already pending it isn't added (one chain at once).
+    /// curves. Not with an offset already pending: a click there places that one (live sk547-offset-tool-hover).
     pub fn offset_loop(&mut self, sk: &Sketch, ids: Vec<EntityId>) -> EditOutcome {
-        if ids.is_empty() || self.tool != Tool::Offset {
+        if ids.is_empty() || self.tool != Tool::Offset || self.offset_pending.is_some() {
             return EditOutcome::none();
-        }
-        if self.offset_pending.is_some() {
-            self.toast = Some("Can only offset a single chain at once.".into());
-            return EditOutcome::redraw();
         }
         self.start_offset(sk, ids);
         self.offset_out_of_face(sk);

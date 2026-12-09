@@ -10041,6 +10041,56 @@ fn offset_inside_the_own_face_reads_as_the_face(cx: &mut TestAppContext) {
     assert_eq!(measure["readout"][0]["name"], "Area", "{measure}");
 }
 
+/// Live sk547-offset-tool-hover: a line's offset pending, a click 5 mm off it on the face the sketch is on places the
+/// offset and opens its distance box (the face isn't offset, no "one chain" toast).
+#[gpui::test]
+fn a_click_on_the_own_face_places_a_pending_offset(cx: &mut TestAppContext) {
+    let (window, view, _, _, _, _) = sketch_on_top_face(cx, "offset-pending-face", Tool::Offset);
+    let c = block_centre(cx, &view);
+    // The click 5 mm off the line on the side away from the preview (live: previewed below, clicked above).
+    let at = cx
+        .update_window(window, |_, _, cx| {
+            view.update(cx, |v, cx| {
+                v.with_sketch(cx, |ed, data| {
+                    let l = data.sketch.add_line(c + DVec2::new(-0.005, 0.0), c + DVec2::new(0.005, 0.0));
+                    ed.offset_pending = Some(vec![l]);
+                    let copy = ed.offset_arrow(&data.sketch).expect("the preview's arrow").0;
+                    c - (copy - c).normalize() * 0.005
+                })
+            })
+        })
+        .unwrap()
+        .expect("the sketch edited");
+    draw(cx, window);
+    let p = on_screen(cx, &view, at);
+    let piece = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let shown = v.display.sketches.iter().find(|s| s.feature == ed.feature).expect("the sketch shown");
+        let r = shown.regions.iter().find(|r| r.imprinted).expect("the face's imprinted piece");
+        v.built.as_ref().unwrap().picks.ids_for(&Reference::SketchRegion { sketch: ed.feature, key: r.key.clone() }).first().copied().expect("the piece is pickable")
+    });
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(p));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: p, modifiers: Modifiers::default() }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(Some(piece)), w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: p, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: p, modifiers: Modifiers::default() }, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let (lines, boxed, toast) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let own = v.sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line && !e.external).count();
+        (own, ed.dim_edit.is_some(), ed.toast.clone())
+    });
+    assert_eq!((lines, boxed, toast), (2, true, None), "placed, its distance box open");
+}
+
 /// ui-parity maker-use-face-outline: a quick Use click inside the sketch's own face, before the GPU hover arrives,
 /// uses its outline too.
 #[gpui::test]
