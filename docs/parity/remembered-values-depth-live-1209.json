@@ -1,0 +1,23 @@
+{
+ "source": "; live batch 565 (lead 12-09 item 2, psui 12-09 13:57): which dialogs reopen with the last committed value, in the same Part Studio, a new Part Studio and another document; originals restored",
+ "takes": {
+  "rv565-orig-block": "Values the account's dialogs opened with before the survey: Extrude Solid New, Depth 25 mm; Revolve Solid New, Full; Shell 2.5 mm; Fillet 5 mm; Chamfer Equal distance 5 mm; Draft 3 deg; Hole Metric, Simple, Tapped M5x0.8, Up to next; Thicken New 5 mm / 0 mm; Offset surface 3 mm; Linear pattern 25 mm x 2; Circular pattern 360 deg x 4; Plane offset 25 mm.",
+  "rv565-orig-sketch": "The Sketch fillet tool's value box was not read in this first take (the radius only shows on the canvas until Enter opens the box); rv565-set-sketch reads it as 5 mm before any change.",
+  "rv565-set-block": "Each dialog committed with a changed value (Extrude Add 17 mm, Revolve 123 deg, Shell 3.3, Fillet 3.7, Chamfer 1.3, Draft 4 deg, Thicken Add 2.2, Offset surface 1.7, Linear pattern 13 mm x 4, Circular pattern 180 deg x 5, Plane 12 mm), then opened again in the same Part Studio. Fillet 3.7 mm, Chamfer 1.3 mm, Draft 4 deg and Offset surface 1.7 mm come back; Extrude (New, 25 mm), Revolve (Full), Shell (2.5), Thicken (New, 5 mm), both patterns (25 mm x 2, 360 deg x 4) and Plane (25 mm) open with their defaults.",
+  "rv565-set-hole": "Hole set to Inch, Counterbore, 1/4 (6.35 mm) and committed; a new Hole opens as Inch, Counterbore, 6.35 mm, counterbore 9.75 mm x 5 mm: standard, style and size are remembered.",
+  "rv565-set-sketch": "The Sketch fillet tool opens at 5 mm; after a fillet of 3.3 mm the next fillet in the same sketch and in a new sketch on the same page offers 3.3 mm.",
+  "rv565-new-studio-read": "In a new Part Studio (fresh page load): Fillet 3.7 mm, Chamfer 1.3 mm, Draft 4 deg, Offset surface 1.7 mm and the Hole's Inch Counterbore 6.35 mm come back; Extrude, Revolve, Shell, Thicken, both patterns and Plane open with defaults. The Sketch fillet offers 5 mm again: its value lasts only for the page.",
+  "rv565-other-doc-read": "In another document: the same as in a new Part Studio (Fillet 3.7, Chamfer 1.3, Draft 4 deg, Offset surface 1.7, Hole Inch Counterbore 6.35 mm remembered; the rest at defaults; Sketch fillet 5 mm). The remembered values belong to the account, not the document.",
+  "rv565-more-orig": "More dialogs before any change: Move face 5 mm; Boolean Union with Keep tools ticked; Helix Turns, start angle 0 deg, 4 revolutions; Face blend 2 mm, Circular, Walls; Sweep Thin 5 mm / 0 mm with Profile control None; Rib 2.5 mm.",
+  "rv565-more-set-block": "Move face committed at 4.2 mm reopens at 5 mm (not remembered); Face blend committed at 2.6 mm; Sweep committed as Solid with Keep profile orientation reopens as Solid with Keep profile orientation (remembered).",
+  "rv565-more-set-boolean": "Boolean committed with Keep tools cleared; the next Boolean opens with Keep tools cleared (remembered).",
+  "rv565-more-set-rib": "Rib committed at 3.3 mm reopens at 2.5 mm (not remembered).",
+  "rv565-more-set-helix": "Helix committed with 7 revolutions reopens with 4 (not remembered).",
+  "rv565-more-new-studio": "In a new Part Studio: Face blend 2.6 mm, Boolean Keep tools cleared and Sweep Solid with Keep profile orientation come back; Move face 5 mm, Helix 4 revolutions and Rib 2.5 mm are defaults.",
+  "rv565-restore-block": "Values put back as found before the survey, each committed and reread: Fillet 5 mm, Chamfer 5 mm, Draft 3 deg, Offset surface 3 mm, Face blend 2 mm, Sweep Thin 5 mm / 0 mm with Profile control None.",
+  "rv565-restore-hole": "Hole put back to Metric, Simple, Tapped M5x0.8, Up to next; a new Hole reopens that way.",
+  "rv565-restore-boolean": "Boolean put back to Keep tools ticked; a new Boolean reopens with it ticked.",
+  "rv565-restore-rib": "Rib committed at 2.5 mm; reopens at 2.5 mm (the default).",
+  "rv565-restore-helix": "Helix committed with 4 revolutions; reopens with 4 (the default)."
+ }
+}
