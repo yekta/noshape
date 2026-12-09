@@ -1,0 +1,99 @@
+{
+ "name": "rp517-reopen-mode",
+ "about": "assembly pin-block-holes (block Part 1 with holes at y 0, 20, 40; pin Part 2 <1> in the y 0 hole with Revolute 1): Match individual faces with the y 20 wall, \u2713; double-click Replicate 1: the mode and chips as reopened; Escape. Live: Match individual faces with the y 20 wall, \u2713, double-click Replicate 1: reopens on Match individual faces with its one 'Face of Part 1 <1>' chip; Escape keeps the one copy.",
+ "area": "assembly",
+ "source": "live batch 517 (depth: Replicate)",
+ "start": "pin-block-holes",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Replicate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     60,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Match individual faces"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -2.5,
+     24.33,
+     18
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Replicate 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "reopen"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

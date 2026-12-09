@@ -1,0 +1,119 @@
+{
+ "name": "rp517-repick-removes",
+ "about": "assembly pin-block-holes (block Part 1 with holes at y 0, 20, 40; pin Part 2 <1> in the y 0 hole with Revolute 1): Match individual faces, the y 20 and y 40 walls, then the y 20 wall again: its chip removed? \u2713: one copy. Live: Match individual faces, the y 20 and y 40 walls: two 'Face of Part 1 <1>' chips. Clicking the y 20 wall again hits the preview copy there and adds a red 'Face of Part 2 <2>' chip (no removal); \u2713 still makes two copies.",
+ "area": "assembly",
+ "source": "live batch 517 (depth: Replicate)",
+ "start": "pin-block-holes",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Replicate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     60,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Match individual faces"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -2.5,
+     24.33,
+     18
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -2.5,
+     44.33,
+     18
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -2.5,
+     24.33,
+     18
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "again"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}
