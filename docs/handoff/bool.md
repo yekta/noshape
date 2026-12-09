@@ -4,44 +4,44 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UTC.
 
-## RESUME HERE (12-09 02:0x UTC)
-- WAITERS (systemd, local; check `systemctl is-active <unit>` and the .out, never land.sh --status):
+## RESUME HERE (12-09 05:1x UTC)
+- WAITERS / GATES (systemd, local; `systemctl is-active <unit>` + the .out; never land.sh --status):
   - bool-land-p0c (/root/bool-scratch/land-p0.sh, out land-p0.out): waits for core's subject "a Remove missing by its
-    direction names oppositeDirection" on origin/main (core requeued as 2a6ea8c3, folds a6174d40), then
-    `git rebase --onto origin/main a6174d40` in bool-p0front, expects 3 commits, land.sh. Stack: 528100d7c3 (Front
-    Through all Remove: e2e asserts core's `hint`; TICKETS P0 + J open P2 REMOVE-GIVEN-DIRECTION-SCOPE), eb43a1bd58
-    (user P0 Union of parts apart, live union-apart-1208 K-O: basic.rs one_touching_group -> INFO NO_GEOMETRY_CHANGE
-    unless the parts touch as one group; feature.rs union_apart_hint `hint` {params.tools}; e2e
-    a_union_of_letters_apart_says_so_and_a_plate_under_them_joins_them; TICKETS UNION-APART-SILENT), 06efe8c848
-    (gate.sh keeper touches host targets every 10 min; lead also fixed stale-targets.sh). Mac T1 green. TODO: QUEUED
-    sha to lead.
-  - bool-land-345 (land-345.sh, out land-345.out): 345 7e439011 FAILED on a rebase conflict with skasm 8f0df266;
-    bool-345 pre-rebased onto origin/queue/skasm-mac-8f0df266 (clean); waits for skasm's subject "sketch_fillet,
-    sketch_text and part_set_appearance" on main, `rebase --onto origin/main HEAD~1`, expects 1 commit, land.sh.
-    (345 also updated kernel test a_slot_of_ellipses...: 9->7 faces as live motor-mount-jack JQC.) TODO: QUEUED sha.
-  - If a waiter prints REBASE FAILED / STACK NOT n: fix by hand, land.sh, report.
-- GATES (vibex8; outs /root/bool-scratch/gate-<n>.out): split (a898135f6e, unit bool-gate-split, waiting for
-  skasm's gate since 01:54) -> 1703 rerun (bf26c0fc5d, unit bool-gate-1703b, out gate-1703b.out; first run gave no
-  verdict: stale-targets deleted bool-gate-base mid-gate; crate tests passed). Clean (GATE DONE rc 3 = knurls only):
-  land.sh from bool-1703 / split (bool-mt on branch bool-split2 or a fresh worktree at a898135f6e), report.
-- LANDED/QUEUED: 1009 QUEUED e5bd1583 (22:2x).
-- Told core 9ab0414874 (edge_in_face cached spans) may land without knurls (identical results).
+    direction names oppositeDirection" on main (core 2a6ea8c3), then `git rebase --onto origin/main a6174d40` in
+    bool-p0front, expects 3 commits (528100d7c3 Front Remove `hint` e2e + TICKETS; eb43a1bd58 Union of parts apart
+    INFO + hint; 06efe8c848 gate.sh target keeper), land.sh. TODO: QUEUED sha to lead. REBASE FAILED / STACK NOT 3:
+    by hand (e2e.rs append conflicts so far: keep both tests), land.sh, report.
+  - bool-gate-chain2 (/root/bool-scratch/gate-chain2.sh): waits out qa's vibex8 timing hold (~/.slot-quiet), then
+    gates. Split done (clean). 1703 rerun bf26c0fc5d running since 04:59 (out gate-1703c.out). Clean (GATE DONE rc 3):
+    land.sh from bool-1703 (rebase by hand if e2e.rs conflicts), report QUEUED.
+- QUEUED this session: 345 f248d02e (04:2x), split names e0a10a62 (05:0x; a clippy type_complexity fixed with a
+  type alias), docs 184fe803f8 landed. Earlier: 1009 e5bd1583.
+- NOW: SHELL FACE ORDER (seeds 599, 1930; also 2732/1791/1223 likely). by_slabs (shell.cpp ~10651) gives a different
+  wall for the same solid with its faces in another order: 599 (notched cylinder r 20.33, back cap removed, 2.5 mm):
+  our-Boolean input 7099.034 (15 faces) vs OCCT-path input 10633.034 (13 faces; hand estimate ~10.4-11.8k, so 10633
+  right); 1930: 18249.665 vs 14091.821. Same volume, same picked face, only face order differs (fil harness listing).
+  Path "slabs" on both (offset/planes/quadrics fail). Dumps: Mac noshape-host/bool-keep/shd/{599,599r0,1930,1930r0}/
+  shell-0.{brep,txt} (local copies ~/tmp/bool/shd). Probe: bool-mt's bool_patterns.rs TMP tmp_shell_seed_probe
+  (uncommitted in bool-mt; NOSHAPE_SHELL_DEBUG=1 run via bool-keep/shprobe-mac.sh hung on the Mac at 04:1x, unit
+  stopped 05:15: rerun). Note set_rust_boolean is per thread: the slab Booleans run on workers; use the env var.
+  NEXT: read the slabs debug lines of 599 vs 599r0, find the order-dependent step, fix, e2e replaying seed 599 on
+  both Booleans (volume 10633.03), Mac T1, bool gate by sha, land.
+- SEED 18 DONE: TICKETS FILLET-CORNER-EDGE-ORDER (blend), not a Boolean bug.
+- J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after the P0 stack lands.
 - 1703 CLASS FIX bf26c0fc5d (bool-1703): boolean.cpp tools_within_args: each tool's vertices AND 4 points per edge
   IN/ON an arg, added to the glue == 4 recheck (OCCT's glued cut took a tool's whole volume when it poked out of the
   part, 1703, or into a hole already there, 2100). e2e ..._poking_out_of_the_part_cuts_only_the_part (3129.5589/13)
   and a_feature_pattern_of_a_hole_overlapping_it_cuts_only_the_lune (25347.874; FAILS without the edge points): PASS
   (Mac). Seeds 2100 / 714 / 2464 now agree ours = OCCT (sseedf). Watch the gate's speed lines.
-- SPLIT NAMES a898135f6e (bool-split2): live's id-order rule (lead yes): pieces of a part cut apart listed after the
+- SPLIT NAMES (QUEUED e0a10a62): live's id-order rule (lead yes): pieces of a part cut apart listed after the
   untouched parts; a user name passes to every piece (ctx name + part_source); a hole keeps the part's place. e2e
   a_part_cut_apart_follows_the_parts_left_alone_as_live (live D/E/F) + a_block_cut_apart_lists_its_pieces_as_live PASS.
 - SEED 897: QUEUED f005845f (20:15). LANDED: 195, 1984; 117 5072e538 queued (rm bool-117 + bool-117-gate once landed).
-- SEED 345: 3cec7831bd on bool-345 (merge_cylinder_groups: loops not round the axis = holes; seam pair moved to the
+- SEED 345 (QUEUED f248d02e) (merge_cylinder_groups: loops not round the axis = holes; seam pair moved to the
   widest hole-free angle; e2e rod_mirrored_onto_itself_is_one_face_on_both_booleans PASS).
 - 1703 note: the sweep's feature_add runs std extrudeEditLogic, which FLIPS a Remove with no oppositeDirection (same
   as the P0); live2's REST captures don't. Unflipped, ours = live.
 - DONE, no action: 2304 (face order); 2274/2991 (OCCT path keeps the chunk; ours right); 1473 (live = ours).
-- SEED 18 DONE (03:0x): not a Boolean bug; ours = OCCT geometry, only face order; OCCT's fillet corner flips with
-  edge order on ours (2524.196 vs 2529.417, live 2529.404): TICKETS FILLET-CORNER-EDGE-ORDER (blend).
 - ORDER: waiters + gates above; then J (feature_add runs the dialog's steps in order; after the P0 stack lands, it touches feature.rs), shell sweep.
 - SWEEP order after these: shell (44 seeds), large fillet/chamfer (942, 1073, 853, 575). compare
   ~/tmp/bool/sw1208/compare.txt; traces ~/tmp/bool/sseed/<seed>-{1,0}.{jsonl,txt} (sseed-mac.sh <seeds> on the Mac).
