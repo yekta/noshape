@@ -1,6 +1,6 @@
 {
  "scenario": "ch222-preselect-two",
- "recorded": "2026-12-05T18:05:07.422Z",
+ "recorded": "2026-12-09T12:19:36.672Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -9,15 +9,15 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "70cfdb343dd2592cb876651f",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "94fbc9c111381f67643cb992",
   "start": "block",
-  "startElement": "d0643b8ab31b96fd21acb45e",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -101,27 +101,27 @@
     "do": "click",
     "on": {
      "edge": [
-      20,
+      10,
       0,
       10
      ]
     }
    },
    "ok": true,
-   "ti": 29338,
-   "tmove": 29415,
-   "moves": 1,
+   "ti": 45278,
+   "tmove": 45397,
+   "moves": 2,
    "hover": [
     "JHV"
    ],
-   "tdown": 30873,
+   "tdown": 48220,
    "at": [
-    1145,
-    506
+    1114,
+    497
    ],
    "atExact": [
-    1145.4001500855486,
-    505.70763489509716
+    1113.9500751649864,
+    496.62878030475554
    ],
    "state": {
     "focus": {
@@ -135,10 +135,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -206,31 +205,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 32940,
-   "te": 32940
+   "t": 50724,
+   "te": 50724
   },
   {
    "step": 2,
@@ -240,7 +224,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 32940,
+   "ti": 50724,
    "state": {
     "focus": {
      "kind": "none"
@@ -253,10 +237,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -324,31 +307,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 35666,
-   "te": 35666
+   "t": 53682,
+   "te": 53682
   },
   {
    "step": 3,
@@ -356,27 +324,27 @@
     "do": "click",
     "on": {
      "edge": [
-      20,
+      10,
       30,
       10
      ]
     }
    },
    "ok": true,
-   "ti": 35666,
-   "tmove": 35710,
-   "moves": 1,
+   "ti": 53682,
+   "tmove": 53781,
+   "moves": 2,
    "hover": [
     "JHl"
    ],
-   "tdown": 37193,
+   "tdown": 55787,
    "at": [
-    1200,
-    459
+    1168,
+    449
    ],
    "atExact": [
-    1199.873277260962,
-    458.5325234668023
+    1168.4232023403997,
+    449.4536688764607
    ],
    "state": {
     "focus": {
@@ -390,16 +358,14 @@
      "count": 2,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       },
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHl",
-       "of": "EDGE"
+       "id": "JHl"
       }
      ]
     },
@@ -467,7 +433,7 @@
     "measure": {
      "readout": [
       {
-       "name": "Min dist",
+       "name": "Parallel dist",
        "value": "30.000",
        "units": "mm"
       }
@@ -475,8 +441,8 @@
      "panel": null
     }
    },
-   "t": 39265,
-   "te": 39265
+   "t": 58542,
+   "te": 58543
   },
   {
    "step": 4,
@@ -486,7 +452,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 39265,
+   "ti": 58543,
    "state": {
     "focus": {
      "kind": "none"
@@ -499,16 +465,14 @@
      "count": 2,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       },
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHl",
-       "of": "EDGE"
+       "id": "JHl"
       }
      ]
     },
@@ -576,7 +540,7 @@
     "measure": {
      "readout": [
       {
-       "name": "Min dist",
+       "name": "Parallel dist",
        "value": "30.000",
        "units": "mm"
       }
@@ -584,8 +548,8 @@
      "panel": null
     }
    },
-   "t": 42059,
-   "te": 42059
+   "t": 61479,
+   "te": 61479
   },
   {
    "step": 5,
@@ -596,10 +560,10 @@
     }
    },
    "ok": true,
-   "ti": 42059,
-   "tmove": 42116,
-   "moves": 1,
-   "tdown": 42573,
+   "ti": 61479,
+   "tmove": 61578,
+   "moves": 2,
+   "tdown": 64272,
    "at": [
     463,
     58
@@ -617,16 +581,19 @@
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -637,34 +604,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "1.9 mm",
+       "text": "1 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -675,21 +622,24 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -700,34 +650,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "1.9 mm",
+        "text": "1 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -738,14 +668,25 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -763,18 +704,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -819,8 +760,8 @@
     },
     "measure": null
    },
-   "t": 45021,
-   "te": 45021
+   "t": 69148,
+   "te": 69148
   },
   {
    "step": 6,
@@ -829,7 +770,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 45021,
+   "ti": 69148,
    "state": {
     "focus": {
      "kind": "field",
@@ -839,16 +780,19 @@
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -859,34 +803,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "1.9 mm",
+       "text": "1 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -897,21 +821,24 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -922,34 +849,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "1.9 mm",
+        "text": "1 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -960,14 +867,25 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -985,18 +903,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -1041,8 +959,8 @@
     },
     "measure": null
    },
-   "t": 49453,
-   "te": 49453
+   "t": 74392,
+   "te": 74392
   },
   {
    "step": 7,
@@ -1052,7 +970,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 49453,
+   "ti": 74392,
    "state": {
     "focus": {
      "kind": "field",
@@ -1062,16 +980,19 @@
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -1082,34 +1003,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "1.9 mm",
+       "text": "1 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -1120,21 +1021,24 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -1145,34 +1049,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "1.9 mm",
+        "text": "1 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -1183,14 +1067,25 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1208,18 +1103,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -1264,8 +1159,8 @@
     },
     "measure": null
    },
-   "t": 52237,
-   "te": 52237
+   "t": 77531,
+   "te": 77531
   },
   {
    "step": 8,
@@ -1274,7 +1169,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 52237,
+   "ti": 77531,
    "state": {
     "focus": {
      "kind": "field",
@@ -1284,16 +1179,19 @@
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -1304,34 +1202,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "1.9 mm",
+       "text": "1 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -1342,21 +1220,24 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -1367,34 +1248,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "1.9 mm",
+        "text": "1 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -1405,14 +1266,25 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1430,18 +1302,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -1486,8 +1358,8 @@
     },
     "measure": null
    },
-   "t": 56586,
-   "te": 56586
+   "t": 82220,
+   "te": 82220
   },
   {
    "step": 9,
@@ -1497,7 +1369,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 56586,
+   "ti": 82220,
    "state": {
     "focus": {
      "kind": "field",
@@ -1507,16 +1379,19 @@
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -1527,34 +1402,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "1.9 mm",
+       "text": "1 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -1565,21 +1420,24 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -1590,34 +1448,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "1.9 mm",
+        "text": "1 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -1628,14 +1466,25 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1653,18 +1502,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -1709,49 +1558,49 @@
     },
     "measure": null
    },
-   "t": 59621,
-   "te": 59621,
+   "t": 85582,
+   "te": 85582,
    "liveRead": [
     {
      "read": "dlgdom",
      "result": {
-      "text": "Chamfer 1 Entities to chamfer Measurement Offset Chamfer type Distance and angle Distance Angle Direction overrides Tangent propagation",
+      "text": "Chamfer 1 Entities to chamfer Edge of Extrude 1 \u00d7 Edge of Extrude 1 \u00d7 Measurement Offset Chamfer type Equal distance Distance Tangent propagation",
       "arr": [],
       "items": [
        [
         "div",
-        "ns-dialog-title-container has-regen-error",
+        "ns-dialog-title-container",
         "Chamfer 1"
        ],
        [
         "span",
-        "ns-dialog-title has-regen-error",
+        "ns-dialog-title",
         "Chamfer 1"
        ],
        [
         "div",
         "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "Entities to chamfer"
+        "Entities to chamfer Edge of Extrude 1 \u00d7 Edge of Extrude 1 \u00d7"
        ],
        [
         "osx-query-list-parameter",
         "ng-star-inserted",
-        "Entities to chamfer"
+        "Entities to chamfer Edge of Extrude 1 \u00d7 Edge of Extrude 1 \u00d7"
        ],
        [
         "div",
         "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "Entities to chamfer"
+        "Entities to chamfer Edge of Extrude 1 \u00d7 Edge of Extrude 1 \u00d7"
        ],
        [
         "div",
         "os-row os-grow ng-star-inserted",
-        "Entities to chamfer"
+        "Entities to chamfer Edge of Extrude 1 \u00d7 Edge of Extrude 1 \u00d7"
        ],
        [
         "div",
         "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
-        "Entities to chamfer"
+        "Entities to chamfer Edge of Extrude 1 \u00d7 Edge of Extrude 1 \u00d7"
        ],
        [
         "div",
@@ -1760,8 +1609,48 @@
        ],
        [
         "label",
-        "os-param-query-list-label os-grow",
+        "os-param-query-list-label os-grow os-param-query-list-small-label",
         "Entities to chamfer"
+       ],
+       [
+        "li",
+        "os-param-selection-list-entry ng-star-inserted",
+        "Edge of Extrude 1 \u00d7"
+       ],
+       [
+        "span",
+        "os-selection-item-line",
+        "Edge of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text",
+        "Edge of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
+       ],
+       [
+        "li",
+        "os-param-selection-list-entry ng-star-inserted",
+        "Edge of Extrude 1 \u00d7"
+       ],
+       [
+        "span",
+        "os-selection-item-line",
+        "Edge of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text",
+        "Edge of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
        ],
        [
         "div",
@@ -1826,17 +1715,17 @@
        [
         "div",
         "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Chamfer type Distance and angle"
+        "Chamfer type Equal distance"
        ],
        [
         "osx-enum-parameter",
         "ng-star-inserted",
-        "Chamfer type Distance and angle"
+        "Chamfer type Equal distance"
        ],
        [
         "span",
         "os-param-wrapper os-param-select ng-star-inserted",
-        "Chamfer type Distance and angle"
+        "Chamfer type Equal distance"
        ],
        [
         "label",
@@ -1851,37 +1740,37 @@
        [
         "div",
         "select-container-wrapper",
-        "Distance and angle"
+        "Equal distance"
        ],
        [
         "osx-select",
         "select-input",
-        "Distance and angle"
+        "Equal distance"
        ],
        [
         "div",
         "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
-        "Distance and angle"
+        "Equal distance"
        ],
        [
         "div",
         "osx-select-match os-select-match",
-        "Distance and angle"
+        "Equal distance"
        ],
        [
         "span",
         "btn btn-secondary form-control osx-select-toggle os-select-toggle",
-        "Distance and angle"
+        "Equal distance"
        ],
        [
         "span",
         "os-select-match-text float-start ng-star-inserted",
-        "Distance and angle"
+        "Equal distance"
        ],
        [
         "span",
         "",
-        "Distance and angle"
+        "Equal distance"
        ],
        [
         "div",
@@ -1902,61 +1791,6 @@
         "span",
         "",
         "Distance"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Angle"
-       ],
-       [
-        "osx-quantity-parameter",
-        "ng-star-inserted",
-        "Angle"
-       ],
-       [
-        "label",
-        "os-param-label ng-star-inserted",
-        "Angle"
-       ],
-       [
-        "span",
-        "",
-        "Angle"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "Direction overrides"
-       ],
-       [
-        "osx-query-list-parameter",
-        "ng-star-inserted",
-        "Direction overrides"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "Direction overrides"
-       ],
-       [
-        "div",
-        "os-row os-grow ng-star-inserted",
-        "Direction overrides"
-       ],
-       [
-        "div",
-        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize",
-        "Direction overrides"
-       ],
-       [
-        "div",
-        "os-param-query-list-header",
-        "Direction overrides"
-       ],
-       [
-        "label",
-        "os-param-query-list-label os-grow",
-        "Direction overrides"
        ],
        [
         "osx-parameter-group",
@@ -1994,48 +1828,8 @@
        "[object SVGAnimatedString]",
        "",
        "",
-       45,
-       121
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
        53,
        286
-      ],
-      [
-       "div",
-       "os-list-item edited selected ns-list-item-error ns-user-feature",
-       "Chamfer 1",
-       "",
-       40,
-       326
-      ],
-      [
-       "div",
-       "ns-dialog-title-container has-regen-error",
-       "Chamfer 1",
-       "",
-       246,
-       79
-      ],
-      [
-       "span",
-       "ns-dialog-title has-regen-error",
-       "Chamfer 1",
-       "",
-       246,
-       79
-      ],
-      [
-       "div",
-       "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
-       "Entities to chamfer",
-       "",
-       249,
-       113
       ]
      ]
     }
@@ -2048,7 +1842,7 @@
     "name": "open"
    },
    "ok": true,
-   "ti": 63327,
+   "ti": 89986,
    "shot": "/root/live-scratch/uipshots/ch222-preselect-two-open.png",
    "state": {
     "focus": {
@@ -2059,16 +1853,19 @@
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -2079,34 +1876,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "1.9 mm",
+       "text": "1 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -2117,21 +1894,24 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -2142,34 +1922,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "1.9 mm",
+        "text": "1 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -2180,14 +1940,25 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -2205,18 +1976,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -2261,8 +2032,8 @@
     },
     "measure": null
    },
-   "t": 65474,
-   "te": 65474
+   "t": 92445,
+   "te": 92445
   },
   {
    "step": 11,
@@ -2273,43 +2044,46 @@
     }
    },
    "ok": true,
-   "ti": 65474,
-   "tmove": 65554,
-   "moves": 1,
-   "tdown": 66089,
+   "ti": 92445,
+   "tmove": 92536,
+   "moves": 2,
+   "tdown": 95314,
    "at": [
     366,
-    234
+    274
    ],
    "atExact": [
     366.03125,
-    234.328125
+    274.328125
    ],
    "state": {
     "focus": {
      "kind": "field",
      "tag": "input",
      "label": "Distance",
-     "text": "1.9 mm",
+     "text": "1 mm",
      "selection": [
       0,
-      6
+      4
      ],
      "all": true,
      "dialog": "Chamfer 1"
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -2320,34 +2094,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "1.9 mm",
+       "text": "1 mm",
        "focused": true,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -2358,21 +2112,24 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -2383,34 +2140,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "1.9 mm",
+        "text": "1 mm",
         "focused": true,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -2421,14 +2158,25 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -2446,18 +2194,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -2502,8 +2250,8 @@
     },
     "measure": null
    },
-   "t": 68049,
-   "te": 68049
+   "t": 97567,
+   "te": 97567
   },
   {
    "step": 12,
@@ -2512,11 +2260,11 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 68049,
+   "ti": 97567,
    "pointer": {
     "at": [
      366,
-     234
+     274
     ],
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
@@ -2526,26 +2274,29 @@
      "kind": "field",
      "tag": "input",
      "label": "Distance",
-     "text": "1.9 mm",
+     "text": "1 mm",
      "selection": [
       0,
-      6
+      4
      ],
      "all": true,
      "dialog": "Chamfer 1"
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -2556,34 +2307,14 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
        "label": "Distance",
        "kind": "number",
-       "text": "1.9 mm",
+       "text": "1 mm",
        "focused": true,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -2594,21 +2325,24 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -2619,34 +2353,14 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
         "label": "Distance",
         "kind": "number",
-        "text": "1.9 mm",
+        "text": "1 mm",
         "focused": true,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -2657,14 +2371,25 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -2682,18 +2407,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -2738,8 +2463,8 @@
     },
     "measure": null
    },
-   "t": 69944,
-   "te": 69944
+   "t": 99765,
+   "te": 99765
   },
   {
    "step": 13,
@@ -2748,8 +2473,8 @@
     "text": "2"
    },
    "ok": true,
-   "ti": 69945,
-   "tdown": 69945,
+   "ti": 99766,
+   "tdown": 99766,
    "state": {
     "focus": {
      "kind": "field",
@@ -2765,16 +2490,19 @@
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -2785,7 +2513,7 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
@@ -2796,26 +2524,6 @@
        "state": "ok"
       },
       {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
        "label": "Tangent propagation",
        "kind": "boolean",
        "checked": true,
@@ -2823,21 +2531,24 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -2848,7 +2559,7 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
@@ -2859,26 +2570,6 @@
         "state": "ok"
        },
        {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
         "label": "Tangent propagation",
         "kind": "boolean",
         "checked": true,
@@ -2886,14 +2577,25 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -2911,18 +2613,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -2967,8 +2669,8 @@
     },
     "measure": null
    },
-   "t": 71891,
-   "te": 71891
+   "t": 101935,
+   "te": 101935
   },
   {
    "step": 14,
@@ -2977,16 +2679,16 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 71891,
+   "ti": 101936,
    "pointer": {
     "at": [
      366,
-     234
+     274
     ],
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 71897,
+   "tdown": 101947,
    "state": {
     "focus": {
      "kind": "field",
@@ -2996,16 +2698,19 @@
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -3016,7 +2721,7 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
@@ -3024,26 +2729,6 @@
        "kind": "number",
        "text": "2 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -3059,16 +2744,19 @@
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -3079,7 +2767,7 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
@@ -3087,26 +2775,6 @@
         "kind": "number",
         "text": "2 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -3123,8 +2791,19 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3142,18 +2821,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -3198,8 +2877,8 @@
     },
     "measure": null
    },
-   "t": 73810,
-   "te": 73810
+   "t": 104999,
+   "te": 104999
   },
   {
    "step": 15,
@@ -3209,7 +2888,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 73810,
+   "ti": 104999,
    "state": {
     "focus": {
      "kind": "field",
@@ -3219,16 +2898,19 @@
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -3239,7 +2921,7 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
@@ -3247,26 +2929,6 @@
        "kind": "number",
        "text": "2 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -3282,16 +2944,19 @@
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -3302,7 +2967,7 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
@@ -3310,26 +2975,6 @@
         "kind": "number",
         "text": "2 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -3346,8 +2991,19 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3365,18 +3021,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -3421,8 +3077,8 @@
     },
     "measure": null
    },
-   "t": 77481,
-   "te": 77481
+   "t": 108850,
+   "te": 108850
   },
   {
    "step": 16,
@@ -3431,7 +3087,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 77481,
+   "ti": 108850,
    "state": {
     "focus": {
      "kind": "field",
@@ -3441,16 +3097,19 @@
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -3461,7 +3120,7 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
@@ -3469,26 +3128,6 @@
        "kind": "number",
        "text": "2 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -3504,16 +3143,19 @@
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -3524,7 +3166,7 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
@@ -3532,26 +3174,6 @@
         "kind": "number",
         "text": "2 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -3568,8 +3190,19 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3587,18 +3220,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -3643,8 +3276,8 @@
     },
     "measure": null
    },
-   "t": 81865,
-   "te": 81865
+   "t": 113426,
+   "te": 113426
   },
   {
    "step": 17,
@@ -3654,7 +3287,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 81865,
+   "ti": 113426,
    "state": {
     "focus": {
      "kind": "field",
@@ -3664,16 +3297,19 @@
     },
     "dialog": {
      "title": "Chamfer 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [],
      "fields": [
       {
        "label": "Entities to chamfer",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Edge of Extrude 1",
+        "Edge of Extrude 1"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Measurement",
@@ -3684,7 +3320,7 @@
       {
        "label": "Chamfer type",
        "kind": "enum",
-       "text": "Distance and angle",
+       "text": "Equal distance",
        "state": "ok"
       },
       {
@@ -3692,26 +3328,6 @@
        "kind": "number",
        "text": "2 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Angle",
-       "kind": "number",
-       "text": "45 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction overrides",
-       "kind": "query",
-       "items": [],
-       "active": false,
        "state": "ok"
       },
       {
@@ -3727,16 +3343,19 @@
     "dialogs": [
      {
       "title": "Chamfer 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [],
       "fields": [
        {
         "label": "Entities to chamfer",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Edge of Extrude 1",
+         "Edge of Extrude 1"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Measurement",
@@ -3747,7 +3366,7 @@
        {
         "label": "Chamfer type",
         "kind": "enum",
-        "text": "Distance and angle",
+        "text": "Equal distance",
         "state": "ok"
        },
        {
@@ -3755,26 +3374,6 @@
         "kind": "number",
         "text": "2 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Angle",
-        "kind": "number",
-        "text": "45 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction overrides",
-        "kind": "query",
-        "items": [],
-        "active": false,
         "state": "ok"
        },
        {
@@ -3791,8 +3390,19 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 2,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHl"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3810,18 +3420,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -3866,8 +3476,8 @@
     },
     "measure": null
    },
-   "t": 85006,
-   "te": 85006
+   "t": 116583,
+   "te": 116583
   },
   {
    "step": 18,
@@ -3878,10 +3488,10 @@
     }
    },
    "ok": true,
-   "ti": 85006,
-   "tmove": 85086,
-   "moves": 1,
-   "tdown": 85448,
+   "ti": 116584,
+   "tmove": 116668,
+   "moves": 2,
+   "tdown": 118938,
    "at": [
     424,
     93
@@ -3924,12 +3534,12 @@
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -3974,8 +3584,8 @@
     },
     "measure": null
    },
-   "t": 87555,
-   "te": 87555
+   "t": 121492,
+   "te": 121492
   },
   {
    "step": 19,
@@ -3984,7 +3594,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 87555,
+   "ti": 121492,
    "state": {
     "focus": {
      "kind": "none"
@@ -4019,12 +3629,12 @@
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -4069,8 +3679,8 @@
     },
     "measure": null
    },
-   "t": 91890,
-   "te": 91890
+   "t": 126100,
+   "te": 126100
   },
   {
    "step": 20,
@@ -4080,7 +3690,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 91890,
+   "ti": 126100,
    "state": {
     "focus": {
      "kind": "none"
@@ -4115,12 +3725,12 @@
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -4165,49 +3775,13 @@
     },
     "measure": null
    },
-   "t": 95723,
-   "te": 95723,
+   "t": 130249,
+   "te": 130249,
    "liveRead": [
     {
      "read": "topo",
      "result": {
-      "bodies": [
-       {
-        "area": 1200,
-        "bbox": [
-         0,
-         0,
-         0,
-         40,
-         30,
-         0
-        ],
-        "edges": 4,
-        "faceTypes": {
-         "PLANE": 1
-        },
-        "faces": 1,
-        "solid": false
-       },
-       {
-        "bbox": [
-         0,
-         0,
-         0,
-         40,
-         30,
-         10
-        ],
-        "edges": 12,
-        "faceTypes": {
-         "PLANE": 6
-        },
-        "faces": 6,
-        "name": "Part 1",
-        "solid": true,
-        "volume": 12000
-       }
-      ]
+      "bodies": []
      }
     },
     {
@@ -4274,11 +3848,11 @@
        {
         "name": "Chamfer 1",
         "type": "chamfer",
-        "status": "ERROR",
+        "status": "OK",
         "params": {
-         "entities": "#0",
+         "entities": "#2",
          "chamferMethod": "FACE_OFFSET",
-         "chamferType": "OFFSET_ANGLE",
+         "chamferType": "EQUAL_OFFSETS",
          "width": "2 mm",
          "width1": "5 mm",
          "oppositeDirection": false,
@@ -4294,15 +3868,7 @@
     {
      "read": "ferr",
      "result": {
-      "notOk": [
-       {
-        "name": "Chamfer 1",
-        "status": "ERROR",
-        "keys": [
-         "CHAMFER_SELECT_EDGES"
-        ]
-       }
-      ]
+      "notOk": []
      }
     },
     {
@@ -4313,24 +3879,8 @@
        "[object SVGAnimatedString]",
        "",
        "",
-       45,
-       121
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
        53,
        286
-      ],
-      [
-       "div",
-       "os-list-item ns-list-item-error ns-user-feature",
-       "Chamfer 1",
-       "",
-       40,
-       326
       ]
      ]
     }
@@ -4343,7 +3893,7 @@
     "name": "ok"
    },
    "ok": true,
-   "ti": 104008,
+   "ti": 139564,
    "shot": "/root/live-scratch/uipshots/ch222-preselect-two-ok.png",
    "state": {
     "focus": {
@@ -4379,12 +3929,12 @@
       },
       {
        "name": "Chamfer 1",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Chamfer 1"
@@ -4429,9 +3979,9 @@
     },
     "measure": null
    },
-   "t": 106042,
-   "te": 106042
+   "t": 141968,
+   "te": 141968
   }
  ],
- "t0_epoch_ms": 1796493878262
+ "t0_epoch_ms": 1796818731575
 }

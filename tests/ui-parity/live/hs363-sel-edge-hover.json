@@ -1,6 +1,6 @@
 {
  "scenario": "hs363-sel-edge-hover",
- "recorded": "2026-12-06T03:23:46.857Z",
+ "recorded": "2026-12-09T12:22:18.880Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -9,15 +9,15 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "b1ca27a8633439ca921ffeaf",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "8f600371620c2098607c14de",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -102,7 +102,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 25673,
+   "ti": 44790,
    "pointer": {
     "at": [
      1000,
@@ -111,7 +111,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 25679,
+   "tdown": 44799,
    "state": {
     "focus": {
      "kind": "none"
@@ -187,8 +187,8 @@
     },
     "measure": null
    },
-   "t": 27557,
-   "te": 27558
+   "t": 46972,
+   "te": 46972
   },
   {
    "step": 2,
@@ -198,7 +198,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 27558,
+   "ti": 46972,
    "state": {
     "focus": {
      "kind": "none"
@@ -274,8 +274,8 @@
     },
     "measure": null
    },
-   "t": 30867,
-   "te": 30867
+   "t": 50444,
+   "te": 50444
   },
   {
    "step": 3,
@@ -283,27 +283,27 @@
     "do": "click",
     "on": {
      "edge": [
-      20,
+      10,
       0,
       10
      ]
     }
    },
    "ok": true,
-   "ti": 30867,
-   "tmove": 31084,
-   "moves": 1,
+   "ti": 50444,
+   "tmove": 50524,
+   "moves": 2,
    "hover": [
     "JHV"
    ],
-   "tdown": 32405,
+   "tdown": 53122,
    "at": [
-    1145,
-    506
+    1114,
+    497
    ],
    "atExact": [
-    1145.400148864212,
-    505.70762916571397
+    1113.9500739123655,
+    496.62877445023554
    ],
    "state": {
     "focus": {
@@ -317,10 +317,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -388,31 +387,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 34336,
-   "te": 34336
+   "t": 55442,
+   "te": 55442
   },
   {
    "step": 4,
@@ -422,7 +406,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 34336,
+   "ti": 55442,
    "state": {
     "focus": {
      "kind": "none"
@@ -435,10 +419,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -506,31 +489,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 37039,
-   "te": 37039
+   "t": 58318,
+   "te": 58318
   },
   {
    "step": 5,
@@ -542,8 +510,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 37039,
-   "tmove": 37076,
+   "ti": 58318,
+   "tmove": 58404,
    "moves": 1,
    "at": [
     1560,
@@ -565,10 +533,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -636,31 +603,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 40043,
-   "te": 40043
+   "t": 63463,
+   "te": 63463
   },
   {
    "step": 6,
@@ -670,7 +622,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 40043,
+   "ti": 63463,
    "state": {
     "focus": {
      "kind": "none"
@@ -683,10 +635,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -754,31 +705,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 42182,
-   "te": 42182
+   "t": 65930,
+   "te": 65930
   },
   {
    "step": 7,
@@ -787,7 +723,7 @@
     "name": "base"
    },
    "ok": true,
-   "ti": 42182,
+   "ti": 65930,
    "shot": "/root/live-scratch/uipshots/hs363-sel-edge-hover-base.png",
    "state": {
     "focus": {
@@ -801,10 +737,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -872,31 +807,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 44241,
-   "te": 44241
+   "t": 68336,
+   "te": 68336
   },
   {
    "step": 8,
@@ -904,7 +824,7 @@
     "do": "hover",
     "on": {
      "edge": [
-      20,
+      10,
       0,
       10
      ]
@@ -912,19 +832,19 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 44241,
-   "tmove": 44273,
+   "ti": 68336,
+   "tmove": 68430,
    "moves": 1,
    "hover": [
     "JHV"
    ],
    "at": [
-    1145,
-    506
+    1114,
+    497
    ],
    "atExact": [
-    1145.400148864212,
-    505.70762916571397
+    1113.9500739123655,
+    496.62877445023554
    ],
    "state": {
     "focus": {
@@ -938,10 +858,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -1009,31 +928,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 48113,
-   "te": 48113
+   "t": 73801,
+   "te": 73801
   },
   {
    "step": 9,
@@ -1043,7 +947,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 48113,
+   "ti": 73801,
    "state": {
     "focus": {
      "kind": "none"
@@ -1056,10 +960,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -1127,31 +1030,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 50232,
-   "te": 50232
+   "t": 76069,
+   "te": 76069
   },
   {
    "step": 10,
@@ -1160,7 +1048,7 @@
     "name": "sel-edge"
    },
    "ok": true,
-   "ti": 50232,
+   "ti": 76069,
    "shot": "/root/live-scratch/uipshots/hs363-sel-edge-hover-sel-edge.png",
    "state": {
     "focus": {
@@ -1174,10 +1062,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -1245,31 +1132,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 52234,
-   "te": 52234
+   "t": 78332,
+   "te": 78333
   },
   {
    "step": 11,
@@ -1285,8 +1157,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 52234,
-   "tmove": 52271,
+   "ti": 78333,
+   "tmove": 78416,
    "moves": 1,
    "hover": [
     "JHK"
@@ -1311,10 +1183,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -1382,31 +1253,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 56173,
-   "te": 56173
+   "t": 82914,
+   "te": 82914
   },
   {
    "step": 12,
@@ -1416,7 +1272,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 56173,
+   "ti": 82914,
    "state": {
     "focus": {
      "kind": "none"
@@ -1429,10 +1285,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -1500,31 +1355,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 58270,
-   "te": 58270
+   "t": 85199,
+   "te": 85199
   },
   {
    "step": 13,
@@ -1533,7 +1373,7 @@
     "name": "face"
    },
    "ok": true,
-   "ti": 58271,
+   "ti": 85199,
    "shot": "/root/live-scratch/uipshots/hs363-sel-edge-hover-face.png",
    "state": {
     "focus": {
@@ -1547,10 +1387,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -1618,31 +1457,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 60218,
-   "te": 60218
+   "t": 87410,
+   "te": 87410
   },
   {
    "step": 14,
@@ -1658,8 +1482,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 60218,
-   "tmove": 60256,
+   "ti": 87410,
+   "tmove": 87486,
    "moves": 1,
    "hover": [
     "JHM"
@@ -1684,10 +1508,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -1755,31 +1578,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 64097,
-   "te": 64097
+   "t": 91585,
+   "te": 91585
   },
   {
    "step": 15,
@@ -1789,7 +1597,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 64098,
+   "ti": 91585,
    "state": {
     "focus": {
      "kind": "none"
@@ -1802,10 +1610,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -1873,31 +1680,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 66218,
-   "te": 66218
+   "t": 93908,
+   "te": 93908
   },
   {
    "step": 16,
@@ -1906,7 +1698,7 @@
     "name": "vertex"
    },
    "ok": true,
-   "ti": 66218,
+   "ti": 93908,
    "shot": "/root/live-scratch/uipshots/hs363-sel-edge-hover-vertex.png",
    "state": {
     "focus": {
@@ -1920,10 +1712,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -1991,31 +1782,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 68199,
-   "te": 68199
+   "t": 96204,
+   "te": 96204
   },
   {
    "step": 17,
@@ -2031,8 +1807,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 68199,
-   "tmove": 68233,
+   "ti": 96204,
+   "tmove": 96298,
    "moves": 1,
    "hover": [
     "JHd"
@@ -2057,10 +1833,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -2128,31 +1903,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 72161,
-   "te": 72161
+   "t": 100837,
+   "te": 100837
   },
   {
    "step": 18,
@@ -2162,7 +1922,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 72161,
+   "ti": 100837,
    "state": {
     "focus": {
      "kind": "none"
@@ -2175,10 +1935,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -2246,31 +2005,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 74264,
-   "te": 74264
+   "t": 103221,
+   "te": 103221
   },
   {
    "step": 19,
@@ -2279,7 +2023,7 @@
     "name": "edge2"
    },
    "ok": true,
-   "ti": 74264,
+   "ti": 103221,
    "shot": "/root/live-scratch/uipshots/hs363-sel-edge-hover-edge2.png",
    "state": {
     "focus": {
@@ -2293,10 +2037,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -2364,31 +2107,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 76258,
-   "te": 76258
+   "t": 105518,
+   "te": 105518
   },
   {
    "step": 20,
@@ -2397,7 +2125,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 76258,
+   "ti": 105518,
    "pointer": {
     "at": [
      1235,
@@ -2408,7 +2136,7 @@
     ],
     "element": "canvas#canvas"
    },
-   "tdown": 76263,
+   "tdown": 105527,
    "state": {
     "focus": {
      "kind": "none"
@@ -2421,10 +2149,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -2492,31 +2219,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 79594,
-   "te": 79594
+   "t": 109069,
+   "te": 109069
   },
   {
    "step": 21,
@@ -2526,7 +2238,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 79594,
+   "ti": 109069,
    "state": {
     "focus": {
      "kind": "none"
@@ -2539,10 +2251,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHV",
-       "of": "EDGE"
+       "id": "JHV"
       }
      ]
     },
@@ -2610,32 +2321,17 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "20.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "0.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "10.000",
+       "name": "Length",
+       "value": "40.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 82112,
-   "te": 82112
+   "t": 111785,
+   "te": 111785
   }
  ],
- "t0_epoch_ms": 1796527401282
+ "t0_epoch_ms": 1796818894288
 }

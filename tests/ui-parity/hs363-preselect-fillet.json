@@ -1,8 +1,8 @@
 {
  "name": "hs363-preselect-fillet",
- "about": "block (40 x 30 x 10, Part 1), f: the top front edge selected, then Fillet (the edge taken into the field?): base, that edge (picked + hovered), another edge (40, 15, 10), the top face. Live: the preselected edge is dropped when Fillet opens: Entities to fillet empty (error), selection 0. Hovering that edge then lights it like any edge (623 px); the edge (40, 15, 10) lights (337 px); the top face lights (1046 px).",
+ "about": "block (40 x 30 x 10, Part 1), f: the top front edge selected, then Fillet (the edge taken into the field?): base, that edge (picked + hovered), another edge (40, 15, 10), the top face. Retaken 12-09 (batch 558) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click selects a point, not the edge). Live: The top front edge clicked at (10, 0, 10) is selected as an edge; Fillet opens with it in the field ('Edge of Extrude 1', title ok) and the selection kept. Hovering that edge changes nothing (0 px: it stays in its selection colour); the edge (40, 15, 10) lights along its length (317 px, 57 x 51 box); the top face lights (695 px). Escape clears the selection.",
  "area": "part-studio",
- "source": "live: hover x state batch 363, 2026-12-06",
+ "source": "live batch 558: preselected edges clicked off the midpoint (was [20, 0, 10]); live: hover x state batch 363, 2026-12-06",
  "start": "block",
  "studioOnly": true,
  "steps": [
@@ -19,7 +19,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]
@@ -65,7 +65,7 @@
    "do": "hover",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]

@@ -1,8 +1,8 @@
 {
  "name": "measure-r8-arc-edge",
- "about": "maker-plate: click an R8 arc on the top outline: the readout (radius, length)",
+ "about": "maker-plate: click an R8 arc on the top outline: the readout (radius, length). Live: The arc clicked at (4.619, 0.75, 10) (245 deg, 20 deg off its midpoint) selects the arc's midpoint, a point (POINT of JIJ), not the arc: at this zoom the arc is about 30 px long and the midpoint snap covers that spot, so the readout is the point's. The arc itself is picked only after zooming in (ms558-arc-pick-245-zoom30).",
  "area": "part-studio",
- "source": "live depth batch 8 (after modelling: export, measure, mass properties, section view; lead 11-27)",
+ "source": "live batch 558 note (12-09: the recorded selection is a point); live depth batch 8 (after modelling: export, measure, mass properties, section view; lead 11-27)",
  "start": "maker-plate",
  "steps": [
   {

@@ -1,8 +1,8 @@
 {
  "name": "ch222-preselect-two",
- "about": "block (40 x 30 x 10, Part 1): front top and back top edges clicked first, then Chamfer (the field holds both?), Distance 2, ✓. Live: Two edges clicked before Chamfer are dropped. The dialog opens with Entities to chamfer empty (red), Distance and angle, Distance 1.9 mm (remembered). On ✓ Chamfer 1 has status ERROR, CHAMFER_SELECT_EDGES, and Part 1 stays 12000 mm³.",
+ "about": "block (40 x 30 x 10, Part 1): front top and back top edges clicked first, then Chamfer (the field holds both?), Distance 2, \u2713. Retaken 12-09 (batch 558) with the edge clicked at (10, 0, 10) and (10, 30, 10), off its midpoint (a midpoint click selects a point, not the edge). Live: Front top edge at (10, 0, 10) and back top edge at (10, 30, 10) clicked before the tool: both are selected as edges (EDGE JHV, EDGE JHl). Chamfer opens with both in 'Entities to chamfer' (two 'Edge of Extrude 1' chips), title ok, the selection kept. Distance 2, Tab, \u2713: Chamfer 1 OK. (The midpoint clicks of the earlier take selected two points, which Chamfer dropped.)",
  "area": "part-studio",
- "source": "live: depth batch 222 (Chamfer interaction), 2026-12-05",
+ "source": "live batch 558: preselected edges clicked off the midpoint (was [20, 0, 10] and [20, 30, 10]); live: depth batch 222 (Chamfer interaction), 2026-12-05",
  "start": "block",
  "studioOnly": true,
  "steps": [
@@ -10,7 +10,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]
@@ -25,7 +25,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      30,
      10
     ]
@@ -115,16 +115,5 @@
    "do": "shot",
    "name": "ok"
   }
- ],
- "remembered": {
-  "chamfer": {
-   "": {
-    "chamferMethod": "FACE_OFFSET",
-    "chamferType": "OFFSET_ANGLE"
-   },
-   "length:Millimeter": {
-    "width": "1.9 mm"
-   }
-  }
- }
+ ]
 }

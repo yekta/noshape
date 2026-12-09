@@ -1,8 +1,8 @@
 {
  "name": "ex545-presel-edge",
- "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): click Part 2's top edge (50,15,15) (selected), then Extrude: where the edge goes (refused? Surface? dropped), the dialog state. Live: Part 2's top edge selected, then Extrude: the edge is dropped (the region field is empty, the dialog is in error) and the selection clears.",
+ "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): click Part 2's front top edge (36, 10, 15) (selected), then Extrude: where the edge goes (refused? Surface? dropped), the dialog state. Retaken 12-09 (batch 558) with the edge clicked at (36, 10, 15), off its midpoint (a midpoint click selects a point, not the edge). Live: Part 2's front top edge clicked at (36, 10, 15) is selected as an edge (EDGE JKV). Extrude then drops it: 'Faces and sketch regions' is empty, the dialog is in error, and the selection clears. Escape.",
  "area": "part-studio",
- "source": "live: Extrude/Boolean dialogs x hover/select, batch 545, 2026-12-09",
+ "source": "live batch 558: preselected edges clicked off the midpoint (was [50, 15, 15]); live: Extrude/Boolean dialogs x hover/select, batch 545, 2026-12-09",
  "start": "overlap",
  "studioOnly": true,
  "steps": [
@@ -10,8 +10,8 @@
    "do": "click",
    "on": {
     "edge": [
-     50,
-     15,
+     36,
+     10,
      15
     ]
    }

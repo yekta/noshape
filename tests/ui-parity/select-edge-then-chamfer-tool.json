@@ -1,15 +1,15 @@
 {
  "name": "select-edge-then-chamfer-tool",
- "about": "click the front top edge, the Chamfer tool: the edge is in it",
+ "about": "click the front top edge, the Chamfer tool: the edge is in it. Retaken 12-09 (batch 558) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click selects a point, not the edge). Live: The front top edge clicked at (10, 0, 10) is selected as an edge; the Chamfer tool opens with it in 'Entities to chamfer' ('Edge of Extrude 1'), title ok.",
  "area": "psui",
- "source": "everyday",
+ "source": "live batch 558: preselected edges clicked off the midpoint (was [20, 0, 10]); everyday",
  "start": "block",
  "steps": [
   {
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]

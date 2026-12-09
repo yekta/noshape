@@ -1,0 +1,74 @@
+{
+ "name": "ms558-arc-pick-245-zoom",
+ "about": "maker-plate: 10 wheel notches in at the bottom-left R8 arc, then the arc clicked at 245 deg (4.619, 0.75, 10) (20 deg off its midpoint), no tool open: the arc or a point?. Live: After 10 wheel notches in at the arc (the whole view changes), the click at 245 deg still selects the midpoint point (type 9, JIJ). Fillet opens empty (error).",
+ "area": "part-studio",
+ "source": "live batch 558: arc pick kind probe, 2026-12-09",
+ "start": "maker-plate",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wheel",
+   "on": {
+    "edge": [
+     4.619,
+     0.75,
+     10
+    ]
+   },
+   "dy": -120,
+   "times": 10
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     4.619,
+     0.75,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fillet"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

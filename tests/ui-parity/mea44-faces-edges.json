@@ -1,8 +1,8 @@
 {
  "name": "mea44-faces-edges",
- "about": "doc-pin-block (Part 1 block 40x40x20, Part 2 r5 pin at (60,0) z0..30): measure: pin side face; pin top circle edge; block top face; block top + pin top faces; block front + right faces; block top-front edge + pin top edge (panel texts per pick)",
+ "about": "doc-pin-block (Part 1 block 40x40x20, Part 2 r5 pin at (60,0) z0..30): measure: pin side face; pin top circle edge; block top face; block top + pin top faces; block front + right faces; block top-front edge + pin top edge (panel texts per pick). Retaken 12-09 (batch 558) with the edge clicked at (-10, -20, 20), off its midpoint (a midpoint click selects a point, not the edge). Live: Measure readouts per pick: pin side face Diameter 10.000 mm; pin top circle edge Diameter 10.000 mm; block top face Area 1600.000 mm2; block top + pin top faces Parallel dist 10.000 mm; block front + right faces Perp planes angle 90.000 deg; block top-front edge clicked at (-10, -20, 20) (now an edge, EDGE JHV) + pin top edge: Min dist 40.961 mm, Max dist 88.032 mm, Center dist 22.361 mm.",
  "area": "part-studio",
- "source": "live batch 44 (lead 11-30: the maker's output path: Export STL/3MF/STEP/Parasolid with the files, Import STEP/STL, Appearance, Part Studio Measure)",
+ "source": "live batch 558: preselected edges clicked off the midpoint (was [0, -20, 20]); live batch 44 (lead 11-30: the maker's output path: Export STL/3MF/STEP/Parasolid with the files, Import STEP/STL, Appearance, Part Studio Measure)",
  "start": "doc-pin-block",
  "steps": [
   {
@@ -225,7 +225,7 @@
    "do": "click",
    "on": {
     "edge": [
-     0,
+     -10,
      -20,
      20
     ]

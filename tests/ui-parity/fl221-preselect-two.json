@@ -1,8 +1,8 @@
 {
  "name": "fl221-preselect-two",
- "about": "block (40 x 30 x 10, Part 1): front top and back top edges clicked first, then Fillet (the field holds both?), Radius 2, \u2713. Live: Two edges clicked before Fillet are dropped. The dialog opens with Entities to fillet empty (red) and Measurement Radius, Radius 5 mm (the value the restore take before it left). On \u2713 Fillet 1 has status ERROR, FILLET_SELECT_EDGES, and Part 1 stays 12000 mm\u00b3.",
+ "about": "block (40 x 30 x 10, Part 1): front top and back top edges clicked first, then Fillet (the field holds both?), Radius 2, \u2713. Retaken 12-09 (batch 558) with the edge clicked at (10, 0, 10) and (10, 30, 10), off its midpoint (a midpoint click selects a point, not the edge). Live: Front top edge at (10, 0, 10) and back top edge at (10, 30, 10) clicked before the tool: both selected as edges. Fillet opens with both in 'Entities to fillet' (two chips), title ok. Radius 2, Tab, \u2713: Fillet 1 OK. (The midpoint clicks of the earlier take selected two points, which Fillet dropped.)",
  "area": "part-studio",
- "source": "live: depth batch 221 (Fillet interaction), 2026-12-05",
+ "source": "live batch 558: preselected edges clicked off the midpoint (was [20, 0, 10] and [20, 30, 10]); live: depth batch 221 (Fillet interaction), 2026-12-05",
  "start": "block",
  "studioOnly": true,
  "steps": [
@@ -10,7 +10,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]
@@ -25,7 +25,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      30,
      10
     ]

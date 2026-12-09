@@ -1,8 +1,8 @@
 {
  "name": "tb408-edge",
- "about": "block (40x30x10; Sketch 1, Extrude 1): top front edge (20,0,10) selected: toolbar and dropdown rows. Live: with an edge selected, the toolbar and dropdown rows are unchanged: only Undo and Redo are disabled.",
+ "about": "block (40x30x10; Sketch 1, Extrude 1): top front edge (10, 0, 10) selected: toolbar and dropdown rows. Retaken 12-09 (batch 558) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click selects a point, not the edge). Live: With the front top edge selected (clicked at (10, 0, 10), EDGE JHV): the toolbar and dropdown rows are unchanged: only Undo and Redo are disabled.",
  "area": "part-studio",
- "source": "live: Part Studio toolbar, batch 408, 2026-12-06",
+ "source": "live batch 558: preselected edges clicked off the midpoint (was [20, 0, 10]); live: Part Studio toolbar, batch 408, 2026-12-06",
  "start": "block",
  "studioOnly": true,
  "steps": [
@@ -10,7 +10,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]

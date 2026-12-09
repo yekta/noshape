@@ -1,6 +1,6 @@
 {
  "scenario": "ex545-presel-edge",
- "recorded": "2026-12-09T07:29:28.585Z",
+ "recorded": "2026-12-09T12:34:53.989Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -14,7 +14,7 @@
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "caed86e36270ef20ae5e4afe",
+  "element": "86673db26eb8555f7f047699",
   "start": "overlap",
   "startElement": "29a3da3e4876644e12ad56c9",
   "runner": "live2 .nstate-uip-2.json"
@@ -120,27 +120,27 @@
     "do": "click",
     "on": {
      "edge": [
-      50,
-      15,
+      36,
+      10,
       15
      ]
     }
    },
    "ok": true,
-   "ti": 28751,
-   "tmove": 28829,
+   "ti": 56169,
+   "tmove": 56356,
    "moves": 2,
    "hover": [
-    "JKd"
+    "JKV"
    ],
-   "tdown": 31104,
+   "tdown": 59789,
    "at": [
-    1267,
-    494
+    1214,
+    489
    ],
    "atExact": [
-    1266.9869385571542,
-    493.63160580920953
+    1213.8779791391316,
+    488.7837279541138
    ],
    "state": {
     "focus": {
@@ -154,10 +154,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 2",
-       "id": "JKd",
-       "of": "EDGE"
+       "id": "JKV"
       }
      ]
     },
@@ -244,31 +243,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "50.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "15.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "15.000",
+       "name": "Length",
+       "value": "20.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 33296,
-   "te": 33296
+   "t": 63104,
+   "te": 63105
   },
   {
    "step": 2,
@@ -278,7 +262,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 33296,
+   "ti": 63105,
    "state": {
     "focus": {
      "kind": "none"
@@ -291,10 +275,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 2",
-       "id": "JKd",
-       "of": "EDGE"
+       "id": "JKV"
       }
      ]
     },
@@ -381,31 +364,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "50.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "15.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "15.000",
+       "name": "Length",
+       "value": "20.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 36112,
-   "te": 36112,
+   "t": 66439,
+   "te": 66439,
    "liveRead": [
     {
      "read": "dlgdom",
@@ -417,11 +385,11 @@
       "pre": [],
       "sel": [
        {
-        "id": "JKd",
+        "id": "JKV",
         "ctor": "M",
-        "getType": "9",
-        "getEntityType": "0",
-        "type": 9,
+        "getType": "0",
+        "getEntityType": "1",
+        "type": 0,
         "name": "Part 2"
        }
       ],
@@ -463,7 +431,7 @@
     "name": "presel"
    },
    "ok": true,
-   "ti": 41812,
+   "ti": 75035,
    "shot": "/root/live-scratch/uipshots/ex545-presel-edge-presel.png",
    "state": {
     "focus": {
@@ -477,10 +445,9 @@
      "count": 1,
      "items": [
       {
-       "kind": "POINT",
+       "kind": "EDGE",
        "owner": "Part 2",
-       "id": "JKd",
-       "of": "EDGE"
+       "id": "JKV"
       }
      ]
     },
@@ -567,31 +534,16 @@
     "measure": {
      "readout": [
       {
-       "name": "Point",
-       "value": "",
-       "units": ""
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongX",
-       "value": "50.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongY",
-       "value": "15.000",
-       "units": "mm"
-      },
-      {
-       "name": "svg-icon-XYZ-Icons-AlongZ",
-       "value": "15.000",
+       "name": "Length",
+       "value": "20.000",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 43909,
-   "te": 43909
+   "t": 77658,
+   "te": 77658
   },
   {
    "step": 4,
@@ -602,10 +554,10 @@
     }
    },
    "ok": true,
-   "ti": 43909,
-   "tmove": 43949,
+   "ti": 77658,
+   "tmove": 77781,
    "moves": 2,
-   "tdown": 46389,
+   "tdown": 82939,
    "at": [
     219,
     58
@@ -910,8 +862,8 @@
     },
     "measure": null
    },
-   "t": 48694,
-   "te": 48694
+   "t": 88726,
+   "te": 88726
   },
   {
    "step": 5,
@@ -920,7 +872,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 48694,
+   "ti": 88727,
    "state": {
     "focus": {
      "kind": "field",
@@ -1217,8 +1169,8 @@
     },
     "measure": null
    },
-   "t": 53075,
-   "te": 53075
+   "t": 93754,
+   "te": 93754
   },
   {
    "step": 6,
@@ -1228,7 +1180,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 53075,
+   "ti": 93754,
    "state": {
     "focus": {
      "kind": "field",
@@ -1525,8 +1477,8 @@
     },
     "measure": null
    },
-   "t": 55869,
-   "te": 55869
+   "t": 97061,
+   "te": 97061
   },
   {
    "step": 7,
@@ -1535,7 +1487,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 55869,
+   "ti": 97061,
    "state": {
     "focus": {
      "kind": "field",
@@ -1832,8 +1784,8 @@
     },
     "measure": null
    },
-   "t": 60236,
-   "te": 60236
+   "t": 101967,
+   "te": 101967
   },
   {
    "step": 8,
@@ -1843,7 +1795,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 60236,
+   "ti": 101967,
    "state": {
     "focus": {
      "kind": "field",
@@ -2140,8 +2092,8 @@
     },
     "measure": null
    },
-   "t": 63947,
-   "te": 63947,
+   "t": 105602,
+   "te": 105602,
    "liveRead": [
     {
      "read": "dlgdom",
@@ -2535,7 +2487,7 @@
     "name": "open"
    },
    "ok": true,
-   "ti": 69896,
+   "ti": 112093,
    "shot": "/root/live-scratch/uipshots/ex545-presel-edge-open.png",
    "state": {
     "focus": {
@@ -2833,8 +2785,8 @@
     },
     "measure": null
    },
-   "t": 72103,
-   "te": 72103
+   "t": 114544,
+   "te": 114544
   },
   {
    "step": 10,
@@ -2843,7 +2795,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 72103,
+   "ti": 114544,
    "pointer": {
     "at": [
      218,
@@ -2852,7 +2804,7 @@
     "hover": [],
     "element": "use"
    },
-   "tdown": 72108,
+   "tdown": 114557,
    "state": {
     "focus": {
      "kind": "none"
@@ -2947,8 +2899,8 @@
     },
     "measure": null
    },
-   "t": 75688,
-   "te": 75688
+   "t": 118827,
+   "te": 118827
   },
   {
    "step": 11,
@@ -2958,7 +2910,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 75688,
+   "ti": 118827,
    "state": {
     "focus": {
      "kind": "none"
@@ -3053,9 +3005,9 @@
     },
     "measure": null
    },
-   "t": 78446,
-   "te": 78446
+   "t": 122039,
+   "te": 122039
   }
  ],
- "t0_epoch_ms": 1796801339940
+ "t0_epoch_ms": 1796819638091
 }

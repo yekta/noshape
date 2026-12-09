@@ -1,0 +1,57 @@
+{
+ "name": "ms558-arc-pick-mid",
+ "about": "maker-plate: the bottom-left R8 arc (centre (8, 8)) clicked at its midpoint (225 deg) (2.343, 2.343, 10) with no tool open: what is selected (the arc or a point)?. Live: At the default view the arc is small on screen (225 deg lands at (1094, 486) px, 260 deg at (1104, 493): about 30 px for the 90 deg arc). The click at its midpoint (225 deg) selects the midpoint, a point (sel type 9, POINT of JIJ), not the arc. Fillet then opens with the field empty (error) and the point dropped from the selection.",
+ "area": "part-studio",
+ "source": "live batch 558: arc pick kind probe, 2026-12-09",
+ "start": "maker-plate",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     2.343,
+     2.343,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fillet"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "name": "ms558-arc-pick-245-zoom30",
+ "about": "maker-plate: 30 wheel notches in at the bottom-left R8 arc (centre (8, 8)); hover its start (180 deg), midpoint (225), 245 and end (270) (screen positions); click at 245 deg (20 deg off the midpoint): the arc or a point? Fillet after. Live: After 30 wheel notches in at the arc it spans about 130 px (start (0, 8) at (1090, 407) px, midpoint at (1074, 470), 245 deg at (1098, 496), end (8, 0) at (1150, 520)); hovering 245 deg lights JIJ. The click at 245 deg, about 35 px from the midpoint, now selects the arc itself (EDGE JIJ), and Fillet opens with it in the field ('Edge of Fillet 1'): the midpoint snap reach is fixed in pixels, so a small arc can only be picked as an edge after zooming in.",
+ "area": "part-studio",
+ "source": "live batch 558: arc pick kind probe, 2026-12-09",
+ "start": "maker-plate",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wheel",
+   "on": {
+    "edge": [
+     4.619,
+     0.75,
+     10
+    ]
+   },
+   "dy": -120,
+   "times": 30
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     0.0,
+     8.0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     2.343,
+     2.343,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     4.619,
+     0.75,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     8.0,
+     0.0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     4.619,
+     0.75,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fillet"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

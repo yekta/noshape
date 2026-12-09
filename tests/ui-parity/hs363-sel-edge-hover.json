@@ -1,8 +1,8 @@
 {
  "name": "hs363-sel-edge-hover",
- "about": "block (40 x 30 x 10, Part 1), f: the top front edge selected; base, the same edge (selected + hovered), the top face beside it, the vertex at its end (40, 0, 10), another edge (40, 15, 10). Live: with the top front edge selected (selection 1): hovering that edge changes only a 10 x 10 patch at the pointer (100 px); the top face lights (1020 px, the selected edge staying in its selection colour); the vertex lights as a point (103 px); the other edge (40, 15, 10) changes only a 10 x 10 patch at the pointer (102 px), the whole edge does not light. Selection stays 1.",
+ "about": "block (40 x 30 x 10, Part 1), f: the top front edge selected; base, the same edge (selected + hovered), the top face beside it, the vertex at its end (40, 0, 10), another edge (40, 15, 10). Retaken 12-09 (batch 558) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click selects a point, not the edge). Live: With the top front edge selected (clicked at (10, 0, 10), EDGE JHV): hovering that edge changes only a 10 x 10 patch at the pointer (33 px); the top face lights (817 px); the vertex (40, 0, 10) lights as a point (72 px); hovering the edge (40, 15, 10) at its midpoint lights only a 12 x 12 spot (95 px: the midpoint point, not the edge). Escape keeps the selection in this take.",
  "area": "part-studio",
- "source": "live: hover x state batch 363, 2026-12-06",
+ "source": "live batch 558: preselected edges clicked off the midpoint (was [20, 0, 10]); live: hover x state batch 363, 2026-12-06",
  "start": "block",
  "studioOnly": true,
  "steps": [
@@ -19,7 +19,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]
@@ -50,7 +50,7 @@
    "do": "hover",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]
