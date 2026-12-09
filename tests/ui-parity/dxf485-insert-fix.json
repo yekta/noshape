@@ -1,9 +1,9 @@
 {
  "name": "dxf485-insert-fix",
- "about": "empty doc: a new sketch on Top, n, Show constraints on; Insert DXF or DWG: Import... dx-fix.dxf (ezdxf R2000, mm: lines (0,0)-(30,0) and (30,0)-(30,20) meeting at a corner, a lone line (0,15)-(15,25), circle (50,10) r 6, arc centre (50,30) r 8 0-180 deg), the dialog's fields, \u2713 with the defaults; constraints and colours; drag the lone line's end and the corner's end; Ctrl+A (selection read), then a left-to-right box over everything, Fix; colours sampled on screen before and after; constraints; drag both again. skasm 12-08 21:21 (P0).",
+ "about": "start dxf-fix-file (an empty Part Studio with dx-fix.dxf as a tab): a new sketch on Top, n, Show constraints on; Insert DXF or DWG: the dx-fix.dxf row, \u2713 with the defaults; constraints; drag the lone line's end (-14,6) 30,20 px and the corner (1,-19) 25,25 px (where live placed the insert in batch 485); Ctrl+A, then a box from (-45,32) to (45,-32), Fix; drag the moved end (-6.058,-25.747) again. Retaken (batch 508) with runner steps only. skasm 12-08 21:21 (P0). Live: The insert gives 5 entities (3 lines, 2 circles) and no constraints. The lone line's end dragged from (-14,6) lands on (-22.66,0) and a Horizontal constraint appears. The corner drag at (1,-19) moves only the bottom line's end, to (-6.16,-25.88): the DXF lines are not joined. Box over everything, Fix: 5 Fix constraints. Dragging that end again still moves it, to (-12.38,-24.00).",
  "area": "sketch",
  "source": "live batch 485 (skasm 12-08 21:21, P0)",
- "start": "empty",
+ "start": "dxf-fix-file",
  "steps": [
   {
    "do": "click",
@@ -64,16 +64,30 @@
    "name": "chooser"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b480/js/dxfpick.js"
+   "do": "click",
+   "on": {
+    "list_row": "dx-fix.dxf"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
   },
   {
    "do": "shot",
    "name": "dxf-dialog"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b480/js/dxfok.js"
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
   },
   {
    "do": "wait",
@@ -98,16 +112,44 @@
    "name": "inserted-n"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     -14,
+     6
+    ]
+   },
+   "to": {
+    "rel_px": [
+     30,
+     20
+    ]
+   }
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b480/js/dxfcol.js"
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b480/js/dxfdrag.js"
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     1,
+     -19
+    ]
+   },
+   "to": {
+    "rel_px": [
+     25,
+     25
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
   },
   {
    "do": "shot",
@@ -145,8 +187,24 @@
    "ms": 700
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b480/js/dxfbox.js"
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     -45,
+     32
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     45,
+     -32
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
   },
   {
    "do": "shot",
@@ -177,20 +235,28 @@
    "ms": 900
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b219/js/skall.js"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b480/js/dxfcol.js"
-  },
-  {
    "do": "shot",
    "name": "fixed-clear"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b480/js/dxfdrag.js"
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     -6.058,
+     -25.747
+    ]
+   },
+   "to": {
+    "rel_px": [
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
   },
   {
    "do": "shot",

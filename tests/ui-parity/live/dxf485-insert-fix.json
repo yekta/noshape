@@ -1,6 +1,6 @@
 {
  "scenario": "dxf485-insert-fix",
- "recorded": "2026-12-08T22:17:02.904Z",
+ "recorded": "2026-12-09T04:03:02.098Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "d5a249ffd409b076a431c1ad",
-  "start": "empty",
-  "startElement": "2490137255f656eeab93562a",
-  "runner": "live2 .nstate-uip-2.json"
+  "document": "27f1c6c4cf031921ad0752ed",
+  "workspace": "f5c3c0f762ad243ed9665468",
+  "element": "0b40d9fbd7425b29321672c7",
+  "start": "dxf-fix-file",
+  "startElement": "0b40d9fbd7425b29321672c7",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -62,16 +62,44 @@
     0
    ],
    "eye_mm": [
-    67.5,
-    -116.913,
-    77.942
+    68.58,
+    -118.784,
+    79.189
    ],
-   "width_mm": 460.686,
-   "height_mm": 243.974,
-   "mmPerPixel": 0.275365,
+   "width_mm": 468.057,
+   "height_mm": 247.877,
+   "mmPerPixel": 0.279771,
    "orthographic": true
   },
-  "measure": null
+  "measure": null,
+  "document": {
+   "workspace": "Main",
+   "history": null,
+   "compare": null,
+   "tabs": [
+    {
+     "name": "Part Studio 1",
+     "kind": "partstudio",
+     "active": true
+    },
+    {
+     "name": "Assembly 1",
+     "kind": "assembly",
+     "active": false
+    },
+    {
+     "name": "dx-fix.dxf",
+     "kind": "dxf-element",
+     "active": false
+    }
+   ],
+   "folder": null,
+   "renaming": null,
+   "panel": null,
+   "switcher": null
+  },
+  "variables": null,
+  "featurestudio": null
  },
  "steps": [
   {
@@ -83,10 +111,10 @@
     }
    },
    "ok": true,
-   "ti": 24869,
-   "tmove": 24954,
+   "ti": 21965,
+   "tmove": 22092,
    "moves": 3,
-   "tdown": 27246,
+   "tdown": 24817,
    "at": [
     155,
     58
@@ -204,15 +232,43 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 33624,
-   "te": 33624
+   "t": 31130,
+   "te": 31130
   },
   {
    "step": 2,
@@ -222,8 +278,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 33624,
-   "tmove": 36903,
+   "ti": 31130,
+   "tmove": 34413,
    "moves": 1,
    "state": {
     "focus": {
@@ -334,15 +390,43 @@
       -116.913,
       77.942
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 37387,
-   "te": 37387
+   "t": 34938,
+   "te": 34938
   },
   {
    "step": 3,
@@ -353,10 +437,10 @@
     }
    },
    "ok": true,
-   "ti": 37387,
-   "tmove": 37424,
+   "ti": 34938,
+   "tmove": 35008,
    "moves": 3,
-   "tdown": 39634,
+   "tdown": 37216,
    "at": [
     1083,
     568
@@ -474,19 +558,47 @@
       0
      ],
      "eye_mm": [
-      98.537,
-      -170.671,
-      113.781
+      99.869,
+      -172.978,
+      115.319
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 41615,
-   "te": 41615
+   "t": 39206,
+   "te": 39206
   },
   {
    "step": 4,
@@ -496,7 +608,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 41615,
+   "ti": 39206,
    "state": {
     "focus": {
      "kind": "none"
@@ -606,19 +718,47 @@
       0
      ],
      "eye_mm": [
-      98.537,
-      -170.671,
-      113.781
+      99.869,
+      -172.978,
+      115.319
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 44960,
-   "te": 44960
+   "t": 42599,
+   "te": 42600
   },
   {
    "step": 5,
@@ -627,7 +767,7 @@
     "key": "n"
    },
    "ok": true,
-   "ti": 44960,
+   "ti": 42600,
    "pointer": {
     "at": [
      1082,
@@ -636,7 +776,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 44966,
+   "tdown": 42606,
    "state": {
     "focus": {
      "kind": "none"
@@ -748,17 +888,45 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 46792,
-   "te": 46792
+   "t": 44512,
+   "te": 44512
   },
   {
    "step": 6,
@@ -768,7 +936,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 46792,
+   "ti": 44512,
    "state": {
     "focus": {
      "kind": "none"
@@ -880,17 +1048,45 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 49513,
-   "te": 49513
+   "t": 47328,
+   "te": 47328
   },
   {
    "step": 7,
@@ -902,7 +1098,7 @@
     }
    },
    "ok": true,
-   "ti": 49513,
+   "ti": 47328,
    "checked_before": true,
    "via": "already ticked: no click",
    "state": {
@@ -1016,16 +1212,44 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "te": 49607
+   "te": 47464
   },
   {
    "step": 8,
@@ -1035,7 +1259,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 49607,
+   "ti": 47464,
    "state": {
     "focus": {
      "kind": "none"
@@ -1147,17 +1371,45 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 52356,
-   "te": 52356
+   "t": 50244,
+   "te": 50244
   },
   {
    "step": 9,
@@ -1168,10 +1420,10 @@
     }
    },
    "ok": true,
-   "ti": 52356,
-   "tmove": 52397,
+   "ti": 50244,
+   "tmove": 50295,
    "moves": 2,
-   "tdown": 53667,
+   "tdown": 51569,
    "at": [
     914,
     58
@@ -1202,6 +1454,12 @@
        "label": "Search DXF or DWG files",
        "kind": "string",
        "text": ""
+      },
+      {
+       "label": "dx-fix.dxf",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
       }
      ],
      "error": null,
@@ -1239,7 +1497,7 @@
      {
       "id": "insert-dwg-container",
       "title": "Insert a DXF or DWG file",
-      "text": "Insert a DXF or DWG file / Current document / Other documents / noshape ui parity lane2-1127 / Main / No DXF or DWG files found. / Import\u2026 / Units / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Use file origin position",
+      "text": "Insert a DXF or DWG file / Current document / Other documents / live2 uip dxf-fix-file 2026-12-09T04:02:30 / Main / dx-fix.dxf / Import\u2026 / Units / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Use file origin position",
       "inputs": [
        {
         "placeholder": "Search DXF or DWG files",
@@ -1306,17 +1564,45 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 55860,
-   "te": 55860
+   "t": 53725,
+   "te": 53726
   },
   {
    "step": 10,
@@ -1326,7 +1612,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 55860,
+   "ti": 53726,
    "state": {
     "focus": {
      "kind": "none"
@@ -1349,6 +1635,12 @@
        "label": "Search DXF or DWG files",
        "kind": "string",
        "text": ""
+      },
+      {
+       "label": "dx-fix.dxf",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
       }
      ],
      "error": null,
@@ -1386,7 +1678,7 @@
      {
       "id": "insert-dwg-container",
       "title": "Insert a DXF or DWG file",
-      "text": "Insert a DXF or DWG file / Current document / Other documents / noshape ui parity lane2-1127 / Main / No DXF or DWG files found. / Import\u2026 / Units / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Use file origin position",
+      "text": "Insert a DXF or DWG file / Current document / Other documents / live2 uip dxf-fix-file 2026-12-09T04:02:30 / Main / dx-fix.dxf / Import\u2026 / Units / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Use file origin position",
       "inputs": [
        {
         "placeholder": "Search DXF or DWG files",
@@ -1453,17 +1745,45 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 60174,
-   "te": 60174
+   "t": 58097,
+   "te": 58097
   },
   {
    "step": 11,
@@ -1472,7 +1792,7 @@
     "name": "chooser"
    },
    "ok": true,
-   "ti": 60174,
+   "ti": 58097,
    "shot": "/root/live-scratch/uipshots/dxf485-insert-fix-chooser.png",
    "state": {
     "focus": {
@@ -1496,6 +1816,12 @@
        "label": "Search DXF or DWG files",
        "kind": "string",
        "text": ""
+      },
+      {
+       "label": "dx-fix.dxf",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
       }
      ],
      "error": null,
@@ -1533,7 +1859,7 @@
      {
       "id": "insert-dwg-container",
       "title": "Insert a DXF or DWG file",
-      "text": "Insert a DXF or DWG file / Current document / Other documents / noshape ui parity lane2-1127 / Main / No DXF or DWG files found. / Import\u2026 / Units / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Use file origin position",
+      "text": "Insert a DXF or DWG file / Current document / Other documents / live2 uip dxf-fix-file 2026-12-09T04:02:30 / Main / dx-fix.dxf / Import\u2026 / Units / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Use file origin position",
       "inputs": [
        {
         "placeholder": "Search DXF or DWG files",
@@ -1600,92 +1926,67 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 62146,
-   "te": 62146
+   "t": 60228,
+   "te": 60228
   },
   {
    "step": 12,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b480/js/dxfpick.js"
-   },
-   "ok": true,
-   "ti": 62146,
-   "tdown": 62180,
-   "tmove": 62180,
-   "moves": 2,
-   "js": {
-    "steps": [],
-    "items0": [],
-    "importBtn": [
-     937,
-     626,
-     "Import\u2026",
-     "SPAN"
-    ],
-    "chooser": true,
-    "importMs": 3017,
-    "items1": [
-     "dx-fix.dxf"
-    ],
-    "item": [
-     1048,
-     239
-    ],
-    "form": {
-     "selects": [
-      {
-       "cls": "ns-enum-value ng-pristine ng-untouched n",
-       "value": "Millimeter",
-       "options": [
-        "Centimeter",
-        "Foot",
-        "Inch",
-        "Meter",
-        "Millimeter",
-        "Yard"
-       ]
-      }
-     ],
-     "checkboxes": [
-      {
-       "checked": false,
-       "label": "Disable imprinting"
-      },
-      {
-       "checked": true,
-       "label": "Show constraints"
-      },
-      {
-       "checked": false,
-       "label": "Show expressions"
-      },
-      {
-       "checked": true,
-       "label": "Show errors"
-      },
-      {
-       "checked": false,
-       "label": null
-      }
-     ],
-     "dialogs": [
-      "Features (5)",
-      "",
-      "Sketch 1 Sketch plane Top plane \u00d7 Disable imprinting Show constraints Show expressions Show errors",
-      "Sketch 1 Sketch plane Top plane \u00d7 Disable imprinting Show constraints Show expressions Show errors"
-     ]
+    "do": "click",
+    "on": {
+     "list_row": "dx-fix.dxf"
     }
    },
+   "ok": true,
+   "ti": 60228,
+   "tmove": 60307,
+   "moves": 2,
+   "tdown": 60937,
+   "at": [
+    1002,
+    239
+   ],
+   "atExact": [
+    1001.53125,
+    238.9921875
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -1751,7 +2052,7 @@
      {
       "id": "insert-dwg-container",
       "title": "Insert a DXF or DWG file",
-      "text": "Insert a DXF or DWG file / Current document / Other documents / noshape ui parity lane2-1127 / Main / dx-fix.dxf / Import\u2026 / Units / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Use file origin position",
+      "text": "Insert a DXF or DWG file / Current document / Other documents / live2 uip dxf-fix-file 2026-12-09T04:02:30 / Main / dx-fix.dxf / Import\u2026 / Units / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Use file origin position",
       "inputs": [
        {
         "placeholder": "Search DXF or DWG files",
@@ -1789,7 +2090,7 @@
      "undo": true,
      "redo": false
     },
-    "message": "dx-fix.dxf has been imported. Open document \u00d7 Close",
+    "message": null,
     "tooltip": null,
     "sketch": {
      "tool": "Insert DXF or DWG",
@@ -1818,26 +2119,235 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 71035,
-   "te": 71035
+   "t": 62834,
+   "te": 62834
   },
   {
    "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 62834,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Current document",
+       "selected": true
+      },
+      {
+       "label": "Other documents",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Search DXF or DWG files",
+       "kind": "string",
+       "text": ""
+      },
+      {
+       "label": "dx-fix.dxf",
+       "kind": "boolean",
+       "checked": true,
+       "child": false
+      }
+     ],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": [
+     {
+      "id": "insert-dwg-container",
+      "title": "Insert a DXF or DWG file",
+      "text": "Insert a DXF or DWG file / Current document / Other documents / live2 uip dxf-fix-file 2026-12-09T04:02:30 / Main / dx-fix.dxf / Import\u2026 / Units / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Use file origin position",
+      "inputs": [
+       {
+        "placeholder": "Search DXF or DWG files",
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Insert DXF or DWG",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      230.637
+     ],
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 66225,
+   "te": 66225
+  },
+  {
+   "step": 14,
    "do": {
     "do": "shot",
     "name": "dxf-dialog"
    },
    "ok": true,
-   "ti": 71035,
+   "ti": 66225,
    "shot": "/root/live-scratch/uipshots/dxf485-insert-fix-dxf-dialog.png",
    "state": {
     "focus": {
@@ -1904,7 +2414,7 @@
      {
       "id": "insert-dwg-container",
       "title": "Insert a DXF or DWG file",
-      "text": "Insert a DXF or DWG file / Current document / Other documents / noshape ui parity lane2-1127 / Main / dx-fix.dxf / Import\u2026 / Units / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Use file origin position",
+      "text": "Insert a DXF or DWG file / Current document / Other documents / live2 uip dxf-fix-file 2026-12-09T04:02:30 / Main / dx-fix.dxf / Import\u2026 / Units / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Use file origin position",
       "inputs": [
        {
         "placeholder": "Search DXF or DWG files",
@@ -1942,7 +2452,7 @@
      "undo": true,
      "redo": false
     },
-    "message": "dx-fix.dxf has been imported. Open document \u00d7 Close",
+    "message": null,
     "tooltip": null,
     "sketch": {
      "tool": "Insert DXF or DWG",
@@ -1971,144 +2481,67 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 73120,
-   "te": 73120
+   "t": 68287,
+   "te": 68287
   },
   {
-   "step": 14,
+   "step": 15,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b480/js/dxfok.js"
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
    },
    "ok": true,
-   "ti": 73120,
-   "tdown": 73163,
-   "tmove": 73163,
-   "moves": 1,
-   "js": {
-    "found": true,
-    "head": [
-     898,
-     79,
-     244
-    ],
-    "text": "Insert a DXF or DWG file Current document Other documents noshape ui parity lane2-1127 Main dx-fix.dxf Import\u2026 Units Centimeter Foot Inch Meter Millimeter Yard Use file origin position",
-    "btns": [
-     {
-      "tag": "DIV",
-      "cls": "ns-dialog-button-ok",
-      "tip": "",
-      "text": "",
-      "c": [
-       1156,
-       93
-      ],
-      "w": 28
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "os-button document-version-picker-create-version-button",
-      "tip": "Create version\u2026",
-      "text": "",
-      "c": [
-       1142,
-       156
-      ],
-      "w": 30
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "os-button document-version-picker-version-button",
-      "tip": "Version graph",
-      "text": "",
-      "c": [
-       1178,
-       156
-      ],
-      "w": 30
-     },
-     {
-      "tag": "BUTTON",
-      "cls": "dropdown-toggle os-button os-clear sort-button default-sort-",
-      "tip": "",
-      "text": "",
-      "c": [
-       1181,
-       197
-      ],
-      "w": 28
-     },
-     {
-      "tag": "DIV",
-      "cls": "insert-dwg-checkbox-list",
-      "tip": "",
-      "text": "Use file origin posi",
-      "c": [
-       1048,
-       688
-      ],
-      "w": 300
-     },
-     {
-      "tag": "DIV",
-      "cls": "os-insert-dialog-checkbox ns-feature-parameter ns-boolean-va",
-      "tip": "",
-      "text": "Use file origin posi",
-      "c": [
-       974,
-       688
-      ],
-      "w": 152
-     },
-     {
-      "tag": "INPUT",
-      "cls": "ns-parameter-checkbox has-mask ng-pristine ng-untouched ng-v",
-      "tip": "",
-      "text": "",
-      "c": [
-       914,
-       -9913
-      ],
-      "w": 13
-     },
-     {
-      "tag": "LABEL",
-      "cls": "os-checkbox",
-      "tip": "",
-      "text": "",
-      "c": [
-       911,
-       687
-      ],
-      "w": 12
-     }
-    ],
-    "labels": [
-     "Insert a DXF or DWG file",
-     "noshape ui parity lane2-1127",
-     "Main",
-     "dx-fix.dxf",
-     "Import\u2026",
-     "Units",
-     "Use file origin position"
-    ],
-    "cbs": [
-     false
-    ],
-    "clicked": [
-     1156,
-     93
-    ]
-   },
+   "ti": 68287,
+   "tmove": 68344,
+   "moves": 2,
+   "tdown": 69130,
+   "at": [
+    1156,
+    93
+   ],
+   "atExact": [
+    1156,
+    93
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -2286,27 +2719,281 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 79476,
-   "te": 79476
+   "t": 71276,
+   "te": 71276
   },
   {
-   "step": 15,
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 4000
+   },
+   "ok": true,
+   "ti": 71276,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "circle",
+      "circle",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -19
+        ],
+        [
+         1,
+         -19
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         1,
+         -19
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -4
+        ],
+        [
+         -14,
+         6
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         -9
+        ]
+       ],
+       "radius": 6
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         11
+        ]
+       ],
+       "radius": 8
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      230.637
+     ],
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 77226,
+   "te": 77226
+  },
+  {
+   "step": 17,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 79476,
+   "ti": 77226,
    "state": {
     "focus": {
      "kind": "none"
@@ -2484,26 +3171,54 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 82800,
-   "te": 82800
+   "t": 80682,
+   "te": 80683
   },
   {
-   "step": 16,
+   "step": 18,
    "do": {
     "do": "shot",
     "name": "inserted"
    },
    "ok": true,
-   "ti": 82800,
+   "ti": 80683,
    "shot": "/root/live-scratch/uipshots/dxf485-insert-fix-inserted.png",
    "state": {
     "focus": {
@@ -2682,26 +3397,54 @@
      "eye_mm": [
       0,
       0,
-      227.562
+      230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 84864,
-   "te": 84864
+   "t": 82849,
+   "te": 82849
   },
   {
-   "step": 17,
+   "step": 19,
    "do": {
     "do": "key",
     "key": "n"
    },
    "ok": true,
-   "ti": 84864,
+   "ti": 82849,
    "pointer": {
     "at": [
      1156,
@@ -2710,7 +3453,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 84871,
+   "tdown": 82862,
    "state": {
     "focus": {
      "kind": "none"
@@ -2888,27 +3631,55 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 86737,
-   "te": 86737
+   "t": 84983,
+   "te": 84983
   },
   {
-   "step": 18,
+   "step": 20,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 86737,
+   "ti": 84983,
    "state": {
     "focus": {
      "kind": "none"
@@ -3086,26 +3857,54 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 90038,
-   "te": 90038
+   "t": 88311,
+   "te": 88311
   },
   {
-   "step": 19,
+   "step": 21,
    "do": {
     "do": "shot",
     "name": "inserted-n"
    },
    "ok": true,
-   "ti": 90038,
+   "ti": 88311,
    "shot": "/root/live-scratch/uipshots/dxf485-insert-fix-inserted-n.png",
    "state": {
     "focus": {
@@ -3284,658 +4083,193 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
-   },
-   "t": 91996,
-   "te": 91996
-  },
-  {
-   "step": 20,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b219/js/skall.js"
-   },
-   "ok": true,
-   "ti": 91996,
-   "js": {
-    "sid": "FfCQyHCT6goPLyR_0",
-    "ents": [
-     {
-      "id": "ih5maxCCyXjg",
-      "start": null,
-      "end": null,
-      "line": [
-       [
-        -29,
-        -19
-       ],
-       [
-        1,
-        -19
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "NEIK1dLUv5Q0",
-      "start": null,
-      "end": null,
-      "line": [
-       [
-        1,
-        -19
-       ],
-       [
-        1,
-        1
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "kAigZ9uArdMK",
-      "start": null,
-      "end": null,
-      "line": [
-       [
-        -29,
-        -4
-       ],
-       [
-        -14,
-        6
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "ebFjE4IRYLkS",
-      "start": null,
-      "end": null,
-      "g": {
-       "_serializedByteLength": 0,
-       "radius": 0.006,
-       "xCenter": 0.021,
-       "yCenter": -0.009,
-       "xDir": 1,
-       "yDir": 0
-      },
-      "kind": "XE",
-      "c_isConstruction": false
-     },
-     {
-      "id": "pRSUKDUbSi4W",
-      "start": null,
-      "end": null,
-      "g": {
-       "_serializedByteLength": 0,
-       "radius": 0.008,
-       "xCenter": 0.021,
-       "yCenter": 0.011,
-       "xDir": 1,
-       "yDir": 0
-      },
-      "kind": "qE",
-      "params": [
-       0,
-       3.141592653589793
-      ],
-      "c_isConstruction": false
-     }
-    ],
-    "cons": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
       {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
       },
       {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
       }
      ],
-     "error": null,
-     "ok": "enabled"
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
     },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 90336,
+   "te": 90336,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FNM5uOz27lX2aB8_0",
+      "ents": [
        {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
+        "id": "L9kkosDVizp1",
+        "start": null,
+        "end": null,
+        "line": [
+         [
+          -29,
+          -19
+         ],
+         [
+          1,
+          -19
+         ]
         ],
-        "active": false,
-        "state": "ok"
+        "c_isConstruction": false
        },
        {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "circle",
-      "circle",
-      "line",
-      "line",
-      "line"
-     ],
-     "constraints": [],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         -29,
-         -19
+        "id": "YfE9xYh3q5sx",
+        "start": null,
+        "end": null,
+        "line": [
+         [
+          1,
+          -19
+         ],
+         [
+          1,
+          1
+         ]
         ],
-        [
-         1,
-         -19
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         1,
-         -19
-        ],
-        [
-         1,
-         1
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         -29,
-         -4
-        ],
-        [
-         -14,
-         6
-        ]
-       ]
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         21,
-         -9
-        ]
-       ],
-       "radius": 6
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         21,
-         11
-        ]
-       ],
-       "radius": 8
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      -227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 93814,
-   "te": 93814
-  },
-  {
-   "step": 21,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b480/js/dxfcol.js"
-   },
-   "ok": true,
-   "ti": 93814,
-   "tmove": 93815,
-   "moves": 1,
-   "js": {
-    "cols": [
-     [
-      "ih5maxCCyXjg",
-      "#2627d6"
-     ],
-     [
-      "NEIK1dLUv5Q0",
-      "#1616d3"
-     ],
-     [
-      "kAigZ9uArdMK",
-      "#0203d1"
-     ],
-     [
-      "ebFjE4IRYLkS",
-      "#1919d5"
-     ],
-     [
-      "pRSUKDUbSi4W",
-      "#1111d3"
-     ]
-    ],
-    "cons": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
+        "c_isConstruction": false
        },
        {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "id": "wplr9Q4jZO9J",
+        "start": null,
+        "end": null,
+        "line": [
+         [
+          -29,
+          -4
+         ],
+         [
+          -14,
+          6
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "zMS8tkgCxvdG",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.006,
+         "xCenter": 0.021,
+         "yCenter": -0.009,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "XE",
+        "c_isConstruction": false
+       },
+       {
+        "id": "kW7vxKAafaRS",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.008,
+         "xCenter": 0.021,
+         "yCenter": 0.011,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "qE",
+        "params": [
+         0,
+         3.141592653589793
+        ],
+        "c_isConstruction": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "cons": []
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "circle",
-      "circle",
-      "line",
-      "line",
-      "line"
-     ],
-     "constraints": [],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         -29,
-         -19
-        ],
-        [
-         1,
-         -19
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         1,
-         -19
-        ],
-        [
-         1,
-         1
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         -29,
-         -4
-        ],
-        [
-         -14,
-         6
-        ]
-       ]
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         21,
-         -9
-        ]
-       ],
-       "radius": 6
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         21,
-         11
-        ]
-       ],
-       "radius": 8
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      -227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 99039,
-   "te": 99039
+    }
+   ]
   },
   {
    "step": 22,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b480/js/dxfdrag.js"
+    "do": "drag",
+    "from": {
+     "sketch_point": [
+      -14,
+      6
+     ]
+    },
+    "to": {
+     "rel_px": [
+      30,
+      20
+     ]
+    }
    },
    "ok": true,
-   "ti": 99039,
-   "tmove": 99093,
-   "moves": 20,
-   "tdown": 101144,
-   "tup": 110830,
-   "js": {
-    "lone": [
-     "kAigZ9uArdMK",
-     [
-      [
-       -29,
-       -4
-      ],
-      [
-       -14,
-       6
-      ]
-     ]
+   "ti": 92242,
+   "dragPx": [
+    [
+     1133,
+     498,
+     "canvas"
     ],
-    "corner": "1.000,-19.000",
-    "dragLone": {
-     "px": [
-      1133,
-      497
-     ],
-     "hov": [
-      "JFU"
-     ]
-    },
-    "afterLone": [
-     [
-      "ih5maxCCyXjg",
-      [
-       [
-        -29,
-        -19
-       ],
-       [
-        1,
-        -19
-       ]
-      ]
-     ],
-     [
-      "NEIK1dLUv5Q0",
-      [
-       [
-        1,
-        -19
-       ],
-       [
-        1,
-        1
-       ]
-      ]
-     ],
-     [
-      "kAigZ9uArdMK",
-      [
-       [
-        -29,
-        -4
-       ],
-       [
-        -22.3046,
-        0
-       ]
-      ]
-     ]
-    ],
-    "dragCorner": {
-     "px": [
-      1079,
-      588
-     ],
-     "hov": [
-      "JFE"
-     ]
-    },
-    "afterCorner": [
-     [
-      "ih5maxCCyXjg",
-      [
-       [
-        -29,
-        -19
-       ],
-       [
-        -6.058,
-        -25.7466
-       ]
-      ]
-     ],
-     [
-      "NEIK1dLUv5Q0",
-      [
-       [
-        1,
-        -19
-       ],
-       [
-        1,
-        1
-       ]
-      ]
-     ],
-     [
-      "kAigZ9uArdMK",
-      [
-       [
-        -29,
-        -4
-       ],
-       [
-        -22.3046,
-        0
-       ]
-      ]
-     ]
-    ],
-    "cons": [
-     "HORIZONTAL"
+    [
+     1163,
+     518
     ]
-   },
+   ],
+   "tmove": 92287,
+   "moves": 16,
+   "tdown": 93262,
+   "tup": 97299,
+   "at": [
+    [
+     1133,
+     498
+    ],
+    [
+     1163,
+     518
+    ]
+   ],
+   "atExact": [
+    [
+     1133,
+     498
+    ],
+    [
+     1163,
+     518
+    ]
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -4042,8 +4376,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         1,
+         -19
         ]
        ]
       },
@@ -4068,7 +4402,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -4115,26 +4449,995 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 116035,
-   "te": 116035
+   "t": 99205,
+   "te": 99205
   },
   {
    "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 99205,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "circle",
+      "circle",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -19
+        ],
+        [
+         1,
+         -19
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         1,
+         -19
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -4
+        ],
+        [
+         -22.6614,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         -9
+        ]
+       ],
+       "radius": 6
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         11
+        ]
+       ],
+       "radius": 8
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      -230.637
+     ],
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 102598,
+   "te": 102598,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FNM5uOz27lX2aB8_0",
+      "ents": [
+       {
+        "id": "L9kkosDVizp1",
+        "start": null,
+        "end": null,
+        "line": [
+         [
+          -29,
+          -19
+         ],
+         [
+          1,
+          -19
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "YfE9xYh3q5sx",
+        "start": null,
+        "end": null,
+        "line": [
+         [
+          1,
+          -19
+         ],
+         [
+          1,
+          1
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "wplr9Q4jZO9J",
+        "start": "wplr9Q4jZO9J.start",
+        "end": "wplr9Q4jZO9J.end",
+        "line": [
+         [
+          -29,
+          -4
+         ],
+         [
+          -22.6614,
+          0
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "zMS8tkgCxvdG",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.006,
+         "xCenter": 0.021,
+         "yCenter": -0.009,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "XE",
+        "c_isConstruction": false
+       },
+       {
+        "id": "kW7vxKAafaRS",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.008,
+         "xCenter": 0.021,
+         "yCenter": 0.011,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "qE",
+        "params": [
+         0,
+         3.141592653589793
+        ],
+        "c_isConstruction": false
+       }
+      ],
+      "cons": [
+       {
+        "name": "HORIZONTAL",
+        "id": "5a2H3DBZSKzH0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "5a2H3DBZSKzH0",
+         "entityId": "5a2H3DBZSKzH0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "drag",
+    "from": {
+     "sketch_point": [
+      1,
+      -19
+     ]
+    },
+    "to": {
+     "rel_px": [
+      25,
+      25
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 104455,
+   "dragPx": [
+    [
+     1079,
+     587,
+     "canvas"
+    ],
+    [
+     1104,
+     612
+    ]
+   ],
+   "tmove": 104496,
+   "moves": 16,
+   "tdown": 104995,
+   "tup": 108344,
+   "at": [
+    [
+     1079,
+     587
+    ],
+    [
+     1104,
+     612
+    ]
+   ],
+   "atExact": [
+    [
+     1079,
+     587
+    ],
+    [
+     1104,
+     612
+    ]
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "circle",
+      "circle",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -19
+        ],
+        [
+         -6.155,
+         -25.8788
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         1,
+         -19
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -4
+        ],
+        [
+         -22.6614,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         -9
+        ]
+       ],
+       "radius": 6
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         11
+        ]
+       ],
+       "radius": 8
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      -230.637
+     ],
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 110256,
+   "te": 110256
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 110256,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "circle",
+      "circle",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -19
+        ],
+        [
+         -6.155,
+         -25.8788
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         1,
+         -19
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -4
+        ],
+        [
+         -22.6614,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         -9
+        ]
+       ],
+       "radius": 6
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         11
+        ]
+       ],
+       "radius": 8
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      -230.637
+     ],
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 113623,
+   "te": 113623,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FNM5uOz27lX2aB8_0",
+      "ents": [
+       {
+        "id": "L9kkosDVizp1",
+        "start": "L9kkosDVizp1.start",
+        "end": "L9kkosDVizp1.end",
+        "line": [
+         [
+          -29,
+          -19
+         ],
+         [
+          -6.155,
+          -25.8788
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "YfE9xYh3q5sx",
+        "start": null,
+        "end": null,
+        "line": [
+         [
+          1,
+          -19
+         ],
+         [
+          1,
+          1
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "wplr9Q4jZO9J",
+        "start": "wplr9Q4jZO9J.start",
+        "end": "wplr9Q4jZO9J.end",
+        "line": [
+         [
+          -29,
+          -4
+         ],
+         [
+          -22.6614,
+          0
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "zMS8tkgCxvdG",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.006,
+         "xCenter": 0.021,
+         "yCenter": -0.009,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "XE",
+        "c_isConstruction": false
+       },
+       {
+        "id": "kW7vxKAafaRS",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.008,
+         "xCenter": 0.021,
+         "yCenter": 0.011,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "qE",
+        "params": [
+         0,
+         3.141592653589793
+        ],
+        "c_isConstruction": false
+       }
+      ],
+      "cons": [
+       {
+        "name": "HORIZONTAL",
+        "id": "5a2H3DBZSKzH0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "5a2H3DBZSKzH0",
+         "entityId": "5a2H3DBZSKzH0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 26,
    "do": {
     "do": "shot",
     "name": "dragged"
    },
    "ok": true,
-   "ti": 116035,
+   "ti": 115508,
    "shot": "/root/live-scratch/uipshots/dxf485-insert-fix-dragged.png",
    "state": {
     "focus": {
@@ -4242,8 +5545,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -4268,7 +5571,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -4315,35 +5618,65 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 118009,
-   "te": 118009
+   "t": 117562,
+   "te": 117562
   },
   {
-   "step": 24,
+   "step": 27,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 118009,
+   "ti": 117562,
    "pointer": {
     "at": [
-     417,
-     990
+     1104,
+     612
     ],
-    "hover": [],
-    "element": "tab-list.os-tab-bar-tablist"
+    "hover": [
+     "JFE"
+    ],
+    "element": "canvas#canvas"
    },
-   "tdown": 118014,
+   "tdown": 117569,
    "state": {
     "focus": {
      "kind": "none"
@@ -4450,8 +5783,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -4476,7 +5809,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -4523,27 +5856,55 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 121397,
-   "te": 121397
+   "t": 121126,
+   "te": 121126
   },
   {
-   "step": 25,
+   "step": 28,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 700
    },
    "ok": true,
-   "ti": 121398,
+   "ti": 121126,
    "state": {
     "focus": {
      "kind": "none"
@@ -4650,8 +6011,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -4676,7 +6037,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -4723,33 +6084,63 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 124033,
-   "te": 124033
+   "t": 123677,
+   "te": 123677
   },
   {
-   "step": 26,
+   "step": 29,
    "do": {
     "do": "key",
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 124033,
+   "ti": 123677,
    "pointer": {
     "at": [
-     417,
-     990
+     1104,
+     612
     ],
-    "hover": [],
-    "element": "tab-list.os-tab-bar-tablist"
+    "hover": [
+     "JFE"
+    ],
+    "element": "canvas#canvas"
    },
    "state": {
     "focus": {
@@ -4857,8 +6248,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -4883,7 +6274,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -4930,27 +6321,55 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 125900,
-   "te": 125900
+   "t": 125548,
+   "te": 125548
   },
   {
-   "step": 27,
+   "step": 30,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 125900,
+   "ti": 125548,
    "state": {
     "focus": {
      "kind": "none"
@@ -5057,8 +6476,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -5083,7 +6502,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -5130,26 +6549,54 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 129232,
-   "te": 129232
+   "t": 128881,
+   "te": 128881
   },
   {
-   "step": 28,
+   "step": 31,
    "do": {
     "do": "shot",
     "name": "ctrl-a"
    },
    "ok": true,
-   "ti": 129232,
+   "ti": 128881,
    "shot": "/root/live-scratch/uipshots/dxf485-insert-fix-ctrl-a.png",
    "state": {
     "focus": {
@@ -5257,8 +6704,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -5283,7 +6730,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -5330,35 +6777,65 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 131222,
-   "te": 131222
+   "t": 130914,
+   "te": 130914
   },
   {
-   "step": 29,
+   "step": 32,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 131222,
+   "ti": 130914,
    "pointer": {
     "at": [
-     417,
-     990
+     1104,
+     612
     ],
-    "hover": [],
-    "element": "tab-list.os-tab-bar-tablist"
+    "hover": [
+     "JFE"
+    ],
+    "element": "canvas#canvas"
    },
-   "tdown": 131226,
+   "tdown": 130920,
    "state": {
     "focus": {
      "kind": "none"
@@ -5465,8 +6942,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -5491,7 +6968,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -5538,27 +7015,55 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 134544,
-   "te": 134544
+   "t": 134265,
+   "te": 134265
   },
   {
-   "step": 30,
+   "step": 33,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 700
    },
    "ok": true,
-   "ti": 134544,
+   "ti": 134265,
    "state": {
     "focus": {
      "kind": "none"
@@ -5665,8 +7170,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -5691,7 +7196,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -5738,77 +7243,101 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 137027,
-   "te": 137027
+   "t": 136819,
+   "te": 136819
   },
   {
-   "step": 31,
+   "step": 34,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b480/js/dxfbox.js"
-   },
-   "ok": true,
-   "ti": 137027,
-   "tmove": 137080,
-   "moves": 11,
-   "tdown": 139106,
-   "tup": 140475,
-   "js": {
-    "box": [
-     [
-      1246,
-      403
-     ],
-     [
-      919,
-      635
+    "do": "drag",
+    "from": {
+     "sketch_point": [
+      -45,
+      32
      ]
-    ],
-    "selection": {
-     "count": 5,
-     "items": [
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": null,
-       "id": "JFB",
-       "fid": "FfCQyHCT6goPLyR_0"
-      },
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": null,
-       "id": "JFR",
-       "fid": "FfCQyHCT6goPLyR_0"
-      },
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": null,
-       "id": "JFN",
-       "fid": "FfCQyHCT6goPLyR_0"
-      },
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": null,
-       "id": "JFF",
-       "fid": "FfCQyHCT6goPLyR_0"
-      },
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": null,
-       "id": "JFJ",
-       "fid": "FfCQyHCT6goPLyR_0"
-      }
+    },
+    "to": {
+     "sketch_point": [
+      45,
+      -32
      ]
     }
    },
+   "ok": true,
+   "ti": 136819,
+   "dragPx": [
+    [
+     1243,
+     405,
+     "canvas"
+    ],
+    [
+     922,
+     633,
+     "canvas"
+    ]
+   ],
+   "tmove": 136905,
+   "moves": 16,
+   "tdown": 137826,
+   "tup": 139919,
+   "at": [
+    [
+     1243,
+     405
+    ],
+    [
+     922,
+     633
+    ]
+   ],
+   "atExact": [
+    [
+     1243,
+     405
+    ],
+    [
+     922,
+     633
+    ]
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -5941,8 +7470,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -5967,7 +7496,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -6014,26 +7543,308 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 143751,
-   "te": 143751
+   "t": 142569,
+   "te": 142569
   },
   {
-   "step": 32,
+   "step": 35,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 142569,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 5,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFB"
+      },
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFR"
+      },
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFN"
+      },
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFF"
+      },
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFJ"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "circle",
+      "circle",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -19
+        ],
+        [
+         -6.155,
+         -25.8788
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         1,
+         -19
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -4
+        ],
+        [
+         -22.6614,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         -9
+        ]
+       ],
+       "radius": 6
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         11
+        ]
+       ],
+       "radius": 8
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      -230.637
+     ],
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 145914,
+   "te": 145914
+  },
+  {
+   "step": 36,
    "do": {
     "do": "shot",
     "name": "box-select"
    },
    "ok": true,
-   "ti": 143751,
+   "ti": 145914,
    "shot": "/root/live-scratch/uipshots/dxf485-insert-fix-box-select.png",
    "state": {
     "focus": {
@@ -6167,8 +7978,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -6193,7 +8004,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -6240,20 +8051,48 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 145946,
-   "te": 145946
+   "t": 148197,
+   "te": 148197
   },
   {
-   "step": 33,
+   "step": 37,
    "do": {
     "do": "click",
     "on": {
@@ -6261,10 +8100,10 @@
     }
    },
    "ok": true,
-   "ti": 145946,
-   "tmove": 145975,
+   "ti": 148197,
+   "tmove": 148244,
    "moves": 2,
-   "tdown": 147610,
+   "tdown": 149815,
    "at": [
     1416,
     58
@@ -6384,8 +8223,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -6410,7 +8249,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -6457,27 +8296,55 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 149544,
-   "te": 149544
+   "t": 151866,
+   "te": 151866
   },
   {
-   "step": 34,
+   "step": 38,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 2500
    },
    "ok": true,
-   "ti": 149544,
+   "ti": 151866,
    "state": {
     "focus": {
      "kind": "none"
@@ -6589,8 +8456,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -6615,7 +8482,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -6662,26 +8529,54 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 153829,
-   "te": 153829
+   "t": 156311,
+   "te": 156312
   },
   {
-   "step": 35,
+   "step": 39,
    "do": {
     "do": "shot",
     "name": "fixed"
    },
    "ok": true,
-   "ti": 153829,
+   "ti": 156312,
    "shot": "/root/live-scratch/uipshots/dxf485-insert-fix-fixed.png",
    "state": {
     "focus": {
@@ -6794,8 +8689,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -6820,7 +8715,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -6867,26 +8762,54 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 155799,
-   "te": 155799
+   "t": 158452,
+   "te": 158452
   },
   {
-   "step": 36,
+   "step": 40,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 155799,
+   "ti": 158452,
    "pointer": {
     "at": [
      1416,
@@ -6895,7 +8818,7 @@
     "hover": [],
     "element": "use"
    },
-   "tdown": 155801,
+   "tdown": 158456,
    "state": {
     "focus": {
      "kind": "none"
@@ -7007,8 +8930,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -7033,7 +8956,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -7080,27 +9003,55 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 159132,
-   "te": 159132
+   "t": 161860,
+   "te": 161860
   },
   {
-   "step": 37,
+   "step": 41,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 159132,
+   "ti": 161860,
    "state": {
     "focus": {
      "kind": "none"
@@ -7212,8 +9163,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -7238,7 +9189,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -7285,629 +9236,220 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
-   },
-   "t": 161829,
-   "te": 161829
-  },
-  {
-   "step": 38,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b219/js/skall.js"
-   },
-   "ok": true,
-   "ti": 161829,
-   "js": {
-    "sid": "FfCQyHCT6goPLyR_0",
-    "ents": [
-     {
-      "id": "ih5maxCCyXjg",
-      "start": "ih5maxCCyXjg.start",
-      "end": "ih5maxCCyXjg.end",
-      "line": [
-       [
-        -29,
-        -19
-       ],
-       [
-        -6.058,
-        -25.7466
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "NEIK1dLUv5Q0",
-      "start": null,
-      "end": null,
-      "line": [
-       [
-        1,
-        -19
-       ],
-       [
-        1,
-        1
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "kAigZ9uArdMK",
-      "start": "kAigZ9uArdMK.start",
-      "end": "kAigZ9uArdMK.end",
-      "line": [
-       [
-        -29,
-        -4
-       ],
-       [
-        -22.3046,
-        0
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "ebFjE4IRYLkS",
-      "start": null,
-      "end": null,
-      "g": {
-       "_serializedByteLength": 0,
-       "radius": 0.006,
-       "xCenter": 0.021,
-       "yCenter": -0.009,
-       "xDir": 1,
-       "yDir": 0
-      },
-      "kind": "XE",
-      "c_isConstruction": false
-     },
-     {
-      "id": "pRSUKDUbSi4W",
-      "start": null,
-      "end": null,
-      "g": {
-       "_serializedByteLength": 0,
-       "radius": 0.008,
-       "xCenter": 0.021,
-       "yCenter": 0.011,
-       "xDir": 1,
-       "yDir": 0
-      },
-      "kind": "qE",
-      "params": [
-       0,
-       3.141592653589793
-      ],
-      "c_isConstruction": false
-     }
-    ],
-    "cons": [
-     {
-      "name": "HORIZONTAL",
-      "id": "ZnayelJHPRYX0",
-      "props": {
-       "constraintType": 4,
-       "direction": 0,
-       "id": "ZnayelJHPRYX0",
-       "entityId": "ZnayelJHPRYX0",
-       "name": "HORIZONTAL",
-       "value": null
-      }
-     },
-     {
-      "name": "FIX",
-      "id": "TiAJVTLIIFOs.0",
-      "props": {
-       "constraintType": 16,
-       "direction": 0,
-       "id": "TiAJVTLIIFOs.0",
-       "entityId": "TiAJVTLIIFOs.0",
-       "name": "FIX",
-       "value": null
-      }
-     },
-     {
-      "name": "FIX",
-      "id": "TiAJVTLIIFOs.1",
-      "props": {
-       "constraintType": 16,
-       "direction": 0,
-       "id": "TiAJVTLIIFOs.1",
-       "entityId": "TiAJVTLIIFOs.1",
-       "name": "FIX",
-       "value": null
-      }
-     },
-     {
-      "name": "FIX",
-      "id": "TiAJVTLIIFOs.2",
-      "props": {
-       "constraintType": 16,
-       "direction": 0,
-       "id": "TiAJVTLIIFOs.2",
-       "entityId": "TiAJVTLIIFOs.2",
-       "name": "FIX",
-       "value": null
-      }
-     },
-     {
-      "name": "FIX",
-      "id": "TiAJVTLIIFOs.3",
-      "props": {
-       "constraintType": 16,
-       "direction": 0,
-       "id": "TiAJVTLIIFOs.3",
-       "entityId": "TiAJVTLIIFOs.3",
-       "name": "FIX",
-       "value": null
-      }
-     },
-     {
-      "name": "FIX",
-      "id": "TiAJVTLIIFOs.4",
-      "props": {
-       "constraintType": 16,
-       "direction": 0,
-       "id": "TiAJVTLIIFOs.4",
-       "entityId": "TiAJVTLIIFOs.4",
-       "name": "FIX",
-       "value": null
-      }
-     }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
       {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
       },
       {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
       }
      ],
-     "error": null,
-     "ok": "enabled"
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
     },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 164602,
+   "te": 164602,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FNM5uOz27lX2aB8_0",
+      "ents": [
        {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
+        "id": "L9kkosDVizp1",
+        "start": "L9kkosDVizp1.start",
+        "end": "L9kkosDVizp1.end",
+        "line": [
+         [
+          -29,
+          -19
+         ],
+         [
+          -6.155,
+          -25.8788
+         ]
         ],
-        "active": false,
-        "state": "ok"
+        "c_isConstruction": false
        },
        {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "circle",
-      "circle",
-      "line",
-      "line",
-      "line"
-     ],
-     "constraints": [
-      "FIX",
-      "FIX",
-      "FIX",
-      "FIX",
-      "FIX",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         -29,
-         -19
+        "id": "YfE9xYh3q5sx",
+        "start": null,
+        "end": null,
+        "line": [
+         [
+          1,
+          -19
+         ],
+         [
+          1,
+          1
+         ]
         ],
-        [
-         -6.058,
-         -25.7466
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         1,
-         -19
-        ],
-        [
-         1,
-         1
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         -29,
-         -4
-        ],
-        [
-         -22.3046,
-         0
-        ]
-       ]
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         21,
-         -9
-        ]
-       ],
-       "radius": 6
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         21,
-         11
-        ]
-       ],
-       "radius": 8
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      -227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 163682,
-   "te": 163682
-  },
-  {
-   "step": 39,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b480/js/dxfcol.js"
-   },
-   "ok": true,
-   "ti": 163682,
-   "tmove": 163683,
-   "moves": 1,
-   "js": {
-    "cols": [
-     [
-      "ih5maxCCyXjg",
-      "#010101"
-     ],
-     [
-      "NEIK1dLUv5Q0",
-      "#161616"
-     ],
-     [
-      "kAigZ9uArdMK",
-      "#000000"
-     ],
-     [
-      "ebFjE4IRYLkS",
-      "#19191a"
-     ],
-     [
-      "pRSUKDUbSi4W",
-      "#111111"
-     ]
-    ],
-    "cons": [
-     "HORIZONTAL",
-     "FIX",
-     "FIX",
-     "FIX",
-     "FIX",
-     "FIX"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
+        "c_isConstruction": false
        },
        {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "id": "wplr9Q4jZO9J",
+        "start": "wplr9Q4jZO9J.start",
+        "end": "wplr9Q4jZO9J.end",
+        "line": [
+         [
+          -29,
+          -4
+         ],
+         [
+          -22.6614,
+          0
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "zMS8tkgCxvdG",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.006,
+         "xCenter": 0.021,
+         "yCenter": -0.009,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "XE",
+        "c_isConstruction": false
+       },
+       {
+        "id": "kW7vxKAafaRS",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.008,
+         "xCenter": 0.021,
+         "yCenter": 0.011,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "qE",
+        "params": [
+         0,
+         3.141592653589793
+        ],
+        "c_isConstruction": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "cons": [
+       {
+        "name": "HORIZONTAL",
+        "id": "5a2H3DBZSKzH0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "5a2H3DBZSKzH0",
+         "entityId": "5a2H3DBZSKzH0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "FIX",
+        "id": "MxngUAOwPpl9.0",
+        "props": {
+         "constraintType": 16,
+         "direction": 0,
+         "id": "MxngUAOwPpl9.0",
+         "entityId": "MxngUAOwPpl9.0",
+         "name": "FIX",
+         "value": null
+        }
+       },
+       {
+        "name": "FIX",
+        "id": "MxngUAOwPpl9.1",
+        "props": {
+         "constraintType": 16,
+         "direction": 0,
+         "id": "MxngUAOwPpl9.1",
+         "entityId": "MxngUAOwPpl9.1",
+         "name": "FIX",
+         "value": null
+        }
+       },
+       {
+        "name": "FIX",
+        "id": "MxngUAOwPpl9.2",
+        "props": {
+         "constraintType": 16,
+         "direction": 0,
+         "id": "MxngUAOwPpl9.2",
+         "entityId": "MxngUAOwPpl9.2",
+         "name": "FIX",
+         "value": null
+        }
+       },
+       {
+        "name": "FIX",
+        "id": "MxngUAOwPpl9.3",
+        "props": {
+         "constraintType": 16,
+         "direction": 0,
+         "id": "MxngUAOwPpl9.3",
+         "entityId": "MxngUAOwPpl9.3",
+         "name": "FIX",
+         "value": null
+        }
+       },
+       {
+        "name": "FIX",
+        "id": "MxngUAOwPpl9.4",
+        "props": {
+         "constraintType": 16,
+         "direction": 0,
+         "id": "MxngUAOwPpl9.4",
+         "entityId": "MxngUAOwPpl9.4",
+         "name": "FIX",
+         "value": null
+        }
+       }
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "circle",
-      "circle",
-      "line",
-      "line",
-      "line"
-     ],
-     "constraints": [
-      "FIX",
-      "FIX",
-      "FIX",
-      "FIX",
-      "FIX",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         -29,
-         -19
-        ],
-        [
-         -6.058,
-         -25.7466
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         1,
-         -19
-        ],
-        [
-         1,
-         1
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         -29,
-         -4
-        ],
-        [
-         -22.3046,
-         0
-        ]
-       ]
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         21,
-         -9
-        ]
-       ],
-       "radius": 6
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         21,
-         11
-        ]
-       ],
-       "radius": 8
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      -227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 169166,
-   "te": 169166
+    }
+   ]
   },
   {
-   "step": 40,
+   "step": 42,
    "do": {
     "do": "shot",
     "name": "fixed-clear"
    },
    "ok": true,
-   "ti": 169166,
+   "ti": 166458,
    "shot": "/root/live-scratch/uipshots/dxf485-insert-fix-fixed-clear.png",
    "state": {
     "focus": {
@@ -8020,8 +9562,8 @@
          -19
         ],
         [
-         -6.058,
-         -25.7466
+         -6.155,
+         -25.8788
         ]
        ]
       },
@@ -8046,7 +9588,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -8093,96 +9635,100 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 171177,
-   "te": 171177
+   "t": 168465,
+   "te": 168465
   },
   {
-   "step": 41,
+   "step": 43,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b480/js/dxfdrag.js"
-   },
-   "ok": true,
-   "ti": 171177,
-   "tmove": 171233,
-   "moves": 10,
-   "tdown": 173127,
-   "tup": 174846,
-   "js": {
-    "lone": [
-     "ih5maxCCyXjg",
-     [
-      [
-       -29,
-       -19
-      ],
-      [
-       -6.058,
-       -25.7466
-      ]
-     ]
-    ],
-    "corner": null,
-    "dragLone": {
-     "px": [
-      1104,
-      612
-     ],
-     "hov": [
-      "JFE"
+    "do": "drag",
+    "from": {
+     "sketch_point": [
+      -6.058,
+      -25.747
      ]
     },
-    "afterLone": [
-     [
-      "ih5maxCCyXjg",
-      [
-       [
-        -29,
-        -19
-       ],
-       [
-        -12.2453,
-        -23.9271
-       ]
-      ]
-     ],
-     [
-      "NEIK1dLUv5Q0",
-      [
-       [
-        1,
-        -19
-       ],
-       [
-        1,
-        1
-       ]
-      ]
-     ],
-     [
-      "kAigZ9uArdMK",
-      [
-       [
-        -29,
-        -4
-       ],
-       [
-        -22.3046,
-        0
-       ]
-      ]
+    "to": {
+     "rel_px": [
+      30,
+      20
      ]
-    ]
+    }
    },
+   "ok": true,
+   "ti": 168465,
+   "dragPx": [
+    [
+     1104,
+     611,
+     "canvas"
+    ],
+    [
+     1134,
+     631
+    ]
+   ],
+   "tmove": 168506,
+   "moves": 16,
+   "tdown": 170030,
+   "tup": 173631,
+   "at": [
+    [
+     1104,
+     611
+    ],
+    [
+     1134,
+     631
+    ]
+   ],
+   "atExact": [
+    [
+     1104,
+     611
+    ],
+    [
+     1134,
+     631
+    ]
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -8294,8 +9840,8 @@
          -19
         ],
         [
-         -12.2453,
-         -23.9271
+         -12.3829,
+         -24.0035
         ]
        ]
       },
@@ -8320,7 +9866,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -8367,26 +9913,453 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 180164,
-   "te": 180164
+   "t": 175732,
+   "te": 175732
   },
   {
-   "step": 42,
+   "step": 44,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 175732,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "circle",
+      "circle",
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "FIX",
+      "FIX",
+      "FIX",
+      "FIX",
+      "FIX",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -19
+        ],
+        [
+         -12.3829,
+         -24.0035
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         1,
+         -19
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         -29,
+         -4
+        ],
+        [
+         -22.6614,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         -9
+        ]
+       ],
+       "radius": 6
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         21,
+         11
+        ]
+       ],
+       "radius": 8
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      -230.637
+     ],
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 179105,
+   "te": 179105,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FNM5uOz27lX2aB8_0",
+      "ents": [
+       {
+        "id": "L9kkosDVizp1",
+        "start": "L9kkosDVizp1.start",
+        "end": "L9kkosDVizp1.end",
+        "line": [
+         [
+          -29,
+          -19
+         ],
+         [
+          -12.3829,
+          -24.0035
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "YfE9xYh3q5sx",
+        "start": null,
+        "end": null,
+        "line": [
+         [
+          1,
+          -19
+         ],
+         [
+          1,
+          1
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "wplr9Q4jZO9J",
+        "start": "wplr9Q4jZO9J.start",
+        "end": "wplr9Q4jZO9J.end",
+        "line": [
+         [
+          -29,
+          -4
+         ],
+         [
+          -22.6614,
+          0
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "zMS8tkgCxvdG",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.006,
+         "xCenter": 0.021,
+         "yCenter": -0.009,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "XE",
+        "c_isConstruction": false
+       },
+       {
+        "id": "kW7vxKAafaRS",
+        "start": null,
+        "end": null,
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.008,
+         "xCenter": 0.021,
+         "yCenter": 0.011,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "qE",
+        "params": [
+         0,
+         3.141592653589793
+        ],
+        "c_isConstruction": false
+       }
+      ],
+      "cons": [
+       {
+        "name": "HORIZONTAL",
+        "id": "5a2H3DBZSKzH0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "5a2H3DBZSKzH0",
+         "entityId": "5a2H3DBZSKzH0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "FIX",
+        "id": "MxngUAOwPpl9.0",
+        "props": {
+         "constraintType": 16,
+         "direction": 0,
+         "id": "MxngUAOwPpl9.0",
+         "entityId": "MxngUAOwPpl9.0",
+         "name": "FIX",
+         "value": null
+        }
+       },
+       {
+        "name": "FIX",
+        "id": "MxngUAOwPpl9.1",
+        "props": {
+         "constraintType": 16,
+         "direction": 0,
+         "id": "MxngUAOwPpl9.1",
+         "entityId": "MxngUAOwPpl9.1",
+         "name": "FIX",
+         "value": null
+        }
+       },
+       {
+        "name": "FIX",
+        "id": "MxngUAOwPpl9.2",
+        "props": {
+         "constraintType": 16,
+         "direction": 0,
+         "id": "MxngUAOwPpl9.2",
+         "entityId": "MxngUAOwPpl9.2",
+         "name": "FIX",
+         "value": null
+        }
+       },
+       {
+        "name": "FIX",
+        "id": "MxngUAOwPpl9.3",
+        "props": {
+         "constraintType": 16,
+         "direction": 0,
+         "id": "MxngUAOwPpl9.3",
+         "entityId": "MxngUAOwPpl9.3",
+         "name": "FIX",
+         "value": null
+        }
+       },
+       {
+        "name": "FIX",
+        "id": "MxngUAOwPpl9.4",
+        "props": {
+         "constraintType": 16,
+         "direction": 0,
+         "id": "MxngUAOwPpl9.4",
+         "entityId": "MxngUAOwPpl9.4",
+         "name": "FIX",
+         "value": null
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "step": 45,
    "do": {
     "do": "shot",
     "name": "dragged-after-fix"
    },
    "ok": true,
-   "ti": 180164,
+   "ti": 181019,
    "shot": "/root/live-scratch/uipshots/dxf485-insert-fix-dragged-after-fix.png",
    "state": {
     "focus": {
@@ -8499,8 +10472,8 @@
          -19
         ],
         [
-         -12.2453,
-         -23.9271
+         -12.3829,
+         -24.0035
         ]
        ]
       },
@@ -8525,7 +10498,7 @@
          -4
         ],
         [
-         -22.3046,
+         -22.6614,
          0
         ]
        ]
@@ -8572,18 +10545,46 @@
      "eye_mm": [
       0,
       0,
-      -227.562
+      -230.637
      ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
+     "width_mm": 468.057,
+     "height_mm": 247.877,
+     "mmPerPixel": 0.279771,
      "orthographic": true
     },
-    "measure": null
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "dx-fix.dxf",
+       "kind": "dxf-element",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
    },
-   "t": 182132,
-   "te": 182132
+   "t": 183114,
+   "te": 183114
   }
  ],
- "t0_epoch_ms": 1796768198174
+ "t0_epoch_ms": 1796788960353
 }
