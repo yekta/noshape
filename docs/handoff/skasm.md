@@ -32,6 +32,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     Log lines "before K name: ..." / "after K name: ..." + score. Flip list = names whose verdict differs.
   - IN FLIGHT: systemd skasm-rp7 (3 tickets ue470a/ue470b/dep7, log /root/tmp/skasm/rp7.log ends "EXIT"). vibex9's slot
     at 18:0x: qa's Xvfb :478 job held it 1h43 (past 90 min), psui d120 x2 + qa exchange/parity ahead of ours.
+  - LEAD 12-09 18:0x: don't idle on vibex9's slot: work code items on ymini2 meanwhile (DRW441 rows are all closed;
+    candidates: dr463-balloon-second-pick s20 balloon live "1"/ours "----" (DEPTH-0157), cp465-paste-constraints s60,
+    sp466-handle-shorten s34 message, DRAWING-UI-RARE-SIGSEGV). Waiters: grep anchored "^EXIT"/"^PARTDONE" (the slot
+    queue line contains "trap cl EXIT", which fooled an unanchored grep).
   - NEXT: (1) land cb51802c46 after 4434c939 resolves, report the QUEUED sha; (2) seedrun chunk 0 sane → land.sh
     c5d03681db from skasm-seed, report; all 4 chunks → flip list to the lead, ticket real gaps; (3) rp7 results;
     (4) the fillet glyph layout once live answers; (5) extend-to-circle-refs follow-up (REQUESTS 17:38).
