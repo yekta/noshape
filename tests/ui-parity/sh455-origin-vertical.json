@@ -1,11 +1,10 @@
 {
  "name": "sh455-origin-vertical",
- "about": "Top sketch, n, Show constraints on, Circle tool, no geometry: the origin's vertical 85 px below the origin (x 0, y about -23.4 mm). (1) one jump from 40 px to 6/7/8/9 px off: lit or not; (2) rest ON it 700 ms, then 1 px steps 30 ms apart straight out: where it lets go (3 runs); (3) the recorder's 3-step move from resting on it to 7/8/9 px, 700 ms rest, then a circle there: the centre's constraint (skasm 12-07 09:27). Live: No hysteresis: one jump lights VERTICAL at 3, 4, 5 px and never at 6-9; resting on it then 1 px steps out lets go at 6 px (3 of 3). The recorder's steps:3 move to 7/8/9 px is lit at the first step and unlit on arrival; the centre click lands free (x 2.006 / 2.257 / 2.507 mm), no constraint added.",
+ "about": "Top sketch, n, Show constraints on, Circle tool (c) active, no geometry, at the end shot. Retaken 12-09 (skasm 10:33) with no probe steps between shots, so every step records undo/redo. Live: No geometry; Circle tool active at the end shot. Undo turns true at the Top-plane click and stays true; redo is false at every step. The snap-hold probe results from 12-07 are in live/skasm/snap-hold-1207.",
  "area": "sketch",
- "source": "live: skasm 12-07 09:27 (snap-hold-1207)",
+ "source": "live batch 554: retake of live: skasm 12-07 09:27 (snap-hold-1207) without the probe scripts (skasm 12-09 10:33)",
  "start": "empty",
  "studioOnly": true,
- "live_defects": [{"steps": [[11, 15]], "keys": ["undo.redo"], "why": "Redo turns on at the end shot with no undo before it: the recorder's 71 s of hold probes there (snap-hold-1207) left a redo; no other live take does this"}],
  "steps": [
   {
    "do": "click",

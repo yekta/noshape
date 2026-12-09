@@ -1,11 +1,10 @@
 {
  "name": "sh455-line",
- "about": "Top sketch, n, Show constraints on, a line (0,-10)-(0,30), Circle tool: the same three tests on the line at (0,15) (on-line) and at its end (0,-10) (skasm 12-07 09:27). Live: Line (0,-10)-(0,30): Coincident to the line at 3-5 px on a jump, never 6-9; lets go at 6 px stepping out (3 of 3); the steps:3 move to 7 px is unlit on arrival. The d7 circle did not form and its undo removed the line, so the later rows (8/9 px, the line end) lit the origin's vertical instead (the line lay on x = 0).",
+ "about": "Top sketch, n, Show constraints on, a line (0,-10)-(0,30), then the Circle tool (c) active at the shot, no circle drawn. Retaken 12-09 (skasm 10:33) with no probe steps between shots, so every step records undo/redo. Live: Line (0,-10)-(0,30) drawn, Circle tool active at the end shot. Undo turns true at the Top-plane click (the sketch is created) and stays true; redo is false at every step and never turns true. The snap-hold probe results from 12-07 are in live/skasm/snap-hold-1207.",
  "area": "sketch",
- "source": "live: skasm 12-07 09:27 (snap-hold-1207)",
+ "source": "live batch 554: retake of live: skasm 12-07 09:27 (snap-hold-1207) without the probe scripts (skasm 12-09 10:33)",
  "start": "empty",
  "studioOnly": true,
- "live_defects": [{"from_step": 21, "why": "At the end shot live's line is gone and Redo is on: the recorder's 96 s of hold probes there (snap-hold-1207) undid it; no other live take does this"}],
  "steps": [
   {
    "do": "click",
