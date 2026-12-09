@@ -1044,6 +1044,19 @@ impl AssemblyView {
                 None => asm.mates.push(m),
             }
         }
+        // A mate left incomplete (a chip's ×, both ends on one instance) leaves the parts where its preview had them
+        // (live asm371-chip-x-repick s8: the pin stays at its preview pose).
+        if let Some(s) = &self.mate
+            && s.dialog.read(cx).to_mate(cx).is_none()
+        {
+            for (id, p) in &self.result.solved.placements {
+                if s.opened_at.get(id) != Some(p)
+                    && let Some(i) = asm.instance_mut(*id)
+                {
+                    i.placement = *p;
+                }
+            }
+        }
         // The open Group dialog's group: its errors show as it opens (live2 asm-dialogs-1119 grp: "Mate cannot be added
         // between member of same group." on Revolute 1 at once).
         if let Some((editing, ids)) = self.ui.group.clone()

@@ -277,6 +277,35 @@ fn a_complete_new_mate_keeps_its_check_after_a_chip_x(cx: &mut TestAppContext) {
     .unwrap();
 }
 
+/// Live asm371-chip-x-repick s8: the × on one chip of a new Fastened's two leaves the moved part at its preview pose;
+/// ✗ then puts it back.
+#[gpui::test]
+fn a_chip_x_leaves_the_mates_preview_pose(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "mate-chip-x-pose");
+    let poses = |cx: &mut TestAppContext| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(100));
+        cx.run_until_parked();
+        cx.update(|cx| view.read(cx).ui_state(cx)["assembly"]["instances"].as_array().unwrap().iter().map(|i| i["transform"].clone()).collect::<Vec<_>>())
+    };
+    let before = poses(cx);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Fastened, w, cx);
+            let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+        })
+    })
+    .unwrap();
+    let preview = poses(cx);
+    assert_ne!(preview, before, "the preview moves a part");
+    let dialog = cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone());
+    dialog.update(cx, |d, cx| d.clear_slot(0, cx));
+    assert_eq!(poses(cx), preview, "after the ×: where the preview had it");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_mate(w, cx))).unwrap();
+    assert_eq!(poses(cx), before, "✗ puts it back");
+}
+
 /// Live B373 hs373-asm-preselected: the pin clicked, then Fastened opened: the selection goes (0) and the dialog opens
 /// empty, the instance not taken as a pick.
 #[gpui::test]
