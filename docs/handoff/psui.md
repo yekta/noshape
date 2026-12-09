@@ -49,8 +49,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - b459r replay (00:4x): 22/23, 741/746; the one diff tm460-regen-spinner s32 is live's take (a dropped js step set
   Instance count 150 between s31 and s32); sent to the lead for live. p4@main still waits for vibex9's slot
   (task log /root/psui-scratch/d120-b459r.log, score ~/tmp/psui/d120-p4/score.log).
-- COMMITTED, NOT QUEUED (worktree psui, ae453c17 on top of 1ebe3e36, which is being checked since 02:09): land.sh it
-  once 1ebe3e36 lands (requeueing now would restart its check). Assembly: a menu on an unselected row takes the
+- NEXT (lead 12-09 02:3x): the top psui TICKETS rows, qa's DEPTH rows first (P1 DEPTH-0625-VARIABLE-DIALOG-OK: tick
+  if 5ad4063a landed it, else replay vd469; P1 DEPTH-0625-VARIABLE-TABLE-CELLS: replay vt469 x6, 2ca15f40 + 3dd05498
+  may have fixed it; then P2 DEPTH-0625-CONFIG-TIPS, DEPTH-0404-FILLET-FOCUS, DEPTH-0252-OUTPUT, DEPTH-0157-HOLE,
+  DEPTH-0157-PSUI, DEPTH-2021-PSUI), then the interaction-feel hover x state matrix (docs/parity/interaction-feel.md).
+- WAITER ARMED (02:3x): systemd unit psui-land-after (/root/psui-scratch/bin/land-after.sh, log
+  /root/psui-scratch/land-after.log) runs land.sh in worktree psui once 1ebe3e36's subject is on origin/main (checks
+  every 5 min, gives up after 8 h). Read the log for the QUEUED sha and send it to the lead.
+- COMMITTED (worktree psui, ae453c17 on top of 1ebe3e36), queued by the waiter above. Assembly: a menu on an unselected row takes the
   selection too (targets()), a connector row reads as its FEATURE, Hide / Fix unselect their instances. Mac: assembly-ui
   282 green + the 2 new tests. TICKETS notes on ASM-MEASURE-436 / ASM-INSERT-AND-ROWS-418 (what is left).
 - DONE (02:2x) P1 ASM-MEASURE-436 replay: d120 msa436@main on vibex8 (d120.sh + list copied to vibex8 ~/agents/psui-keep),
