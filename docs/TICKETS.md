@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## bool 12-09 07:4x: Surface Pattern 3's time outside the kernel (regen gaps #4); for core, lead routes
+- [ ] P2 **SURFACE-PATTERN-FS-TIME (core)**: cf-surface-pattern's Surface Pattern 3 (custom feature
+  custom:21420694ee95ec3e:surfacePattern, 85 dimples on a B-spline face) takes 1060 ms in ours (release CLI, median;
+  /root/core-scratch/gaps/fg-1209.jsonl), live 497. Mac release kernel profile (NOSHAPE_KERNEL_PROFILE,
+  core-scratch/gaps/kpd/cf-surface-pattern.err): kernel 562 ms = op_boolean 487 (our Boolean 395 + unify.usd 88),
+  shape_inside_out 42, the rest under 15 each. So ~500 ms is outside the kernel: the FeatureScript custom feature's own
+  evaluation, about live's whole time. Bool's Boolean share has no hotspot (3036 section parts at ~0.09 ms, 92 faces at
+  ~2 ms); bool's thread fix takes ~26 ms off it. Surface Pattern 4 (196 dimples) is already faster than live (1477 vs 3326).
+
 ## bool 12-09 06:0x: a round merged into the body by a general Boolean (core's regen gaps #3); for core
 - [ ] P2 **ROUND-DIRECT-MERGE (core)**: fillets whose round has torus/B-spline faces go through a general Boolean
   into the body: ours builds them and declines late, then OCCT's. Bool's classification (12-09, recorded cases,
