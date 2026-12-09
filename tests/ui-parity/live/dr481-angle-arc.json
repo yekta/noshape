@@ -1,6 +1,6 @@
 {
  "scenario": "dr481-angle-arc",
- "recorded": "2026-12-08T22:07:16.172Z",
+ "recorded": "2026-12-09T02:44:10.198Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "ec16e5d5d14e455fb15a7f14",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "d29f971979587d3faab7c227",
   "start": "block",
-  "startElement": "d0643b8ab31b96fd21acb45e",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -102,7 +102,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 32389,
+   "ti": 28044,
    "pointer": {
     "at": [
      1000,
@@ -111,7 +111,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 32402,
+   "tdown": 28051,
    "state": {
     "focus": {
      "kind": "none"
@@ -187,8 +187,8 @@
     },
     "measure": null
    },
-   "t": 34472,
-   "te": 34473
+   "t": 30046,
+   "te": 30046
   },
   {
    "step": 2,
@@ -198,7 +198,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 34473,
+   "ti": 30046,
    "state": {
     "focus": {
      "kind": "none"
@@ -274,107 +274,11 @@
     },
     "measure": null
    },
-   "t": 37897,
-   "te": 37897
+   "t": 33468,
+   "te": 33468
   },
   {
    "step": 3,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b481/js/s0.js"
-   },
-   "ok": true,
-   "ti": 37897,
-   "tmove": 37898,
-   "moves": 1,
-   "js": {
-    "cv": {
-     "x": 246,
-     "y": 76,
-     "width": 1673,
-     "height": 886
-    }
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 43192,
-   "te": 43192
-  },
-  {
-   "step": 4,
    "do": {
     "do": "click",
     "on": {
@@ -382,10 +286,10 @@
     }
    },
    "ok": true,
-   "ti": 43192,
-   "tmove": 43240,
+   "ti": 33468,
+   "tmove": 33553,
    "moves": 2,
-   "tdown": 45129,
+   "tdown": 35206,
    "at": [
     497,
     58
@@ -597,17 +501,17 @@
     },
     "measure": null
    },
-   "t": 48038,
-   "te": 48038
+   "t": 38743,
+   "te": 38743
   },
   {
-   "step": 5,
+   "step": 4,
    "do": {
     "do": "wait",
     "until": "dialog"
    },
    "ok": true,
-   "ti": 48038,
+   "ti": 38743,
    "state": {
     "focus": {
      "kind": "field",
@@ -811,18 +715,18 @@
     },
     "measure": null
    },
-   "t": 52501,
-   "te": 52501
+   "t": 43182,
+   "te": 43182
   },
   {
-   "step": 6,
+   "step": 5,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 52501,
+   "ti": 43182,
    "state": {
     "focus": {
      "kind": "field",
@@ -1026,11 +930,11 @@
     },
     "measure": null
    },
-   "t": 55270,
-   "te": 55270
+   "t": 45919,
+   "te": 45919
   },
   {
-   "step": 7,
+   "step": 6,
    "do": {
     "do": "click",
     "on": {
@@ -1042,13 +946,13 @@
     }
    },
    "ok": true,
-   "ti": 55270,
-   "tmove": 55326,
+   "ti": 45919,
+   "tmove": 45957,
    "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 58069,
+   "tdown": 48713,
    "at": [
     1173,
     482
@@ -1264,18 +1168,18 @@
     },
     "measure": null
    },
-   "t": 60775,
-   "te": 60775
+   "t": 50840,
+   "te": 50840
   },
   {
-   "step": 8,
+   "step": 7,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 60775,
+   "ti": 50840,
    "state": {
     "focus": {
      "kind": "field",
@@ -1483,11 +1387,11 @@
     },
     "measure": null
    },
-   "t": 63577,
-   "te": 63577
+   "t": 53635,
+   "te": 53635
   },
   {
-   "step": 9,
+   "step": 8,
    "do": {
     "do": "click",
     "on": {
@@ -1495,10 +1399,10 @@
     }
    },
    "ok": true,
-   "ti": 63577,
-   "tmove": 63633,
+   "ti": 53635,
+   "tmove": 53695,
    "moves": 2,
-   "tdown": 66791,
+   "tdown": 56207,
    "at": [
     356,
     201
@@ -1714,18 +1618,18 @@
     },
     "measure": null
    },
-   "t": 68864,
-   "te": 68864
+   "t": 58153,
+   "te": 58153
   },
   {
-   "step": 10,
+   "step": 9,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 68864,
+   "ti": 58153,
    "state": {
     "focus": {
      "kind": "field",
@@ -1933,11 +1837,11 @@
     },
     "measure": null
    },
-   "t": 71770,
-   "te": 71770
+   "t": 60934,
+   "te": 60934
   },
   {
-   "step": 11,
+   "step": 10,
    "do": {
     "do": "click",
     "on": {
@@ -1949,13 +1853,13 @@
     }
    },
    "ok": true,
-   "ti": 71770,
-   "tmove": 71861,
+   "ti": 60934,
+   "tmove": 60981,
    "moves": 2,
    "hover": [
     "JHC"
    ],
-   "tdown": 75045,
+   "tdown": 63926,
    "at": [
     1145,
     521
@@ -2178,18 +2082,18 @@
     },
     "measure": null
    },
-   "t": 78504,
-   "te": 78504
+   "t": 65983,
+   "te": 65983
   },
   {
-   "step": 12,
+   "step": 11,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 78504,
+   "ti": 65983,
    "state": {
     "focus": {
      "kind": "none"
@@ -2404,4033 +2308,44 @@
     },
     "measure": null
    },
-   "t": 81563,
-   "te": 81563
-  },
-  {
-   "step": 13,
-   "do": {
-    "do": "shot",
-    "name": "filled"
-   },
-   "ok": true,
-   "ti": 81563,
-   "shot": "/root/live-scratch/uipshots/dr481-angle-arc-filled.png",
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Draft 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Neutral plane",
-       "selected": true
-      },
-      {
-       "label": "Parting line",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Neutral plane",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to draft",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Draft angle",
-       "kind": "number",
-       "text": "6 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-rotation-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tangent propagation",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Draft 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Neutral plane",
-        "selected": true
-       },
-       {
-        "label": "Parting line",
-        "selected": false
-       }
-      ],
+   "t": 68724,
+   "te": 68724,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Draft 1 Neutral plane Parting line Neutral plane Face of Extrude 1 \u00d7 Entities to draft Face of Extrude 1 \u00d7 Draft angle Tangent propagation Reapply fillet",
       "fields": [
        {
-        "label": "Neutral plane",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to draft",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
         "label": "Draft angle",
-        "kind": "number",
-        "text": "6 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-rotation-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
+        "type": "text",
+        "value": "6 deg",
+        "focused": false
        },
        {
         "label": "Tangent propagation",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
+        "type": "checkbox",
+        "value": true,
+        "focused": false
        },
        {
         "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Neutral plane",
+       "Entities to draft Face of Extrude 1 \u00d7"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Draft 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Draft 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 84006,
-   "te": 84006
+    }
+   ]
   },
   {
-   "step": 14,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b481/js/mfind.js"
-   },
-   "ok": true,
-   "ti": 84006,
-   "tmove": 84009,
-   "moves": 429,
-   "js": {
-    "cv": {
-     "x": 246,
-     "y": 76,
-     "width": 1673,
-     "height": 886
-    },
-    "comps": [
-     {
-      "box": [
-       246,
-       79,
-       466,
-       346
-      ],
-      "n": 2844,
-      "fill": 0.048,
-      "rgb": [
-       149,
-       192,
-       162
-      ]
-     },
-     {
-      "box": [
-       1080,
-       487,
-       1211,
-       592
-      ],
-      "n": 1666,
-      "fill": 0.119,
-      "rgb": [
-       204,
-       169,
-       98
-      ]
-     },
-     {
-      "box": [
-       249,
-       188,
-       462,
-       230
-      ],
-      "n": 514,
-      "fill": 0.056,
-      "rgb": [
-       24,
-       83,
-       176
-      ]
-     },
-     {
-      "box": [
-       249,
-       141,
-       436,
-       182
-      ],
-      "n": 452,
-      "fill": 0.057,
-      "rgb": [
-       215,
-       215,
-       215
-      ]
-     },
-     {
-      "box": [
-       318,
-       271,
-       386,
-       283
-      ],
-      "n": 344,
-      "fill": 0.384,
-      "rgb": [
-       156,
-       156,
-       156
-      ]
-     },
-     {
-      "box": [
-       253,
-       325,
-       364,
-       337
-      ],
-      "n": 278,
-      "fill": 0.191,
-      "rgb": [
-       138,
-       138,
-       138
-      ]
-     },
-     {
-      "box": [
-       267,
-       298,
-       313,
-       310
-      ],
-      "n": 246,
-      "fill": 0.403,
-      "rgb": [
-       153,
-       153,
-       153
-      ]
-     },
-     {
-      "box": [
-       302,
-       213,
-       346,
-       222
-      ],
-      "n": 240,
-      "fill": 0.533,
-      "rgb": [
-       140,
-       147,
-       152
-      ]
-     },
-     {
-      "box": [
-       266,
-       271,
-       313,
-       283
-      ],
-      "n": 222,
-      "fill": 0.356,
-      "rgb": [
-       153,
-       153,
-       153
-      ]
-     },
-     {
-      "box": [
-       302,
-       165,
-       346,
-       174
-      ],
-      "n": 219,
-      "fill": 0.487,
-      "rgb": [
-       155,
-       155,
-       155
-      ]
-     },
-     {
-      "box": [
-       1889,
-       941,
-       1908,
-       954
-      ],
-      "n": 210,
-      "fill": 0.75,
-      "rgb": [
-       170,
-       170,
-       170
-      ]
-     },
-     {
-      "box": [
-       268,
-       117,
-       308,
-       124
-      ],
-      "n": 193,
-      "fill": 0.588,
-      "rgb": [
-       90,
-       131,
-       199
-      ]
-     }
-    ],
-    "hov": [
-     [
-      422,
-      91,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      466,
-      203,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      464,
-      343,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      359,
-      346,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      254,
-      346,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      380,
-      343,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      449,
-      341,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      421,
-      341,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      393,
-      341,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      365,
-      341,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      337,
-      341,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      309,
-      341,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      281,
-      341,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      251,
-      342,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      272,
-      344,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      302,
-      344,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      332,
-      344,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      362,
-      344,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      392,
-      344,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      422,
-      344,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      452,
-      344,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      466,
-      268,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      462,
-      133,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      357,
-      133,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      252,
-      133,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      295,
-      132,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      348,
-      132,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      466,
-      104,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      377,
-      107,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      272,
-      107,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      403,
-      107,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      412,
-      88,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      412,
-      101,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      411,
-      103,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      437,
-      99,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      416,
-      79,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      427,
-      81,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      434,
-      87,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      436,
-      101,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      424,
-      97,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1082,
-      499,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1138,
-      537,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1140,
-      585,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1143,
-      546,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1137,
-      578,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1134,
-      577,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1120,
-      585,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1125,
-      588,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1129,
-      591,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1137,
-      577,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1142,
-      559,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1142,
-      574,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1141,
-      590,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1145,
-      579,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1145,
-      565,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1145,
-      551,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1164,
-      545,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1199,
-      552,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1147,
-      537,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1173,
-      514,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1206,
-      545,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1206,
-      531,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1197,
-      520,
-      [
-       {
-        "id": "JHK",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1180,
-      515,
-      [
-       {
-        "id": "JHK",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1162,
-      511,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1142,
-      505,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1090,
-      490,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1102,
-      493,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1120,
-      498,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1137,
-      503,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1145,
-      517,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1131,
-      532,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1115,
-      528,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1157,
-      539,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1208,
-      551,
-      [
-       {
-        "id": "JHO",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1198,
-      553,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1186,
-      550,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1173,
-      547,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1162,
-      543,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1149,
-      540,
-      [
-       {
-        "id": "JHC",
-        "ctor": "M"
-       }
-      ],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      249,
-      200,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      249,
-      214,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      249,
-      228,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      263,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      277,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      291,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      305,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      319,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      333,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      347,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      361,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      375,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      389,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      403,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      417,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      431,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      445,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      459,
-      230,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      462,
-      223,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      462,
-      212,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      462,
-      202,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      462,
-      191,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      455,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      444,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      434,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      423,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      413,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      402,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      392,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      381,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      371,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      360,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      350,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      339,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      329,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      318,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      308,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      297,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      287,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      276,
-      188,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      249,
-      153,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      249,
-      167,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      249,
-      181,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      263,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      277,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      291,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      305,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      319,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      333,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      347,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      361,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      375,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      389,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      403,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      417,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      431,
-      182,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      436,
-      175,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      436,
-      164,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      436,
-      154,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      436,
-      143,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      427,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      417,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      406,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      396,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      385,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      375,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      364,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      354,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      343,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      333,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      322,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      312,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      301,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      291,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      280,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      270,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      259,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      260,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      281,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      302,
-      141,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      378,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      384,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      385,
-      278,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      383,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      378,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      382,
-      278,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      377,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      371,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      360,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      353,
-      282,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      364,
-      276,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      366,
-      273,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      361,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      362,
-      275,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      353,
-      276,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      344,
-      279,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      338,
-      281,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      347,
-      277,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      347,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      342,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      334,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      332,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      325,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      318,
-      282,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      319,
-      276,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      323,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      319,
-      275,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      321,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      324,
-      278,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      326,
-      275,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      331,
-      275,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      334,
-      279,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      341,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      339,
-      277,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      339,
-      279,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      343,
-      278,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      346,
-      279,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      349,
-      278,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      352,
-      276,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      356,
-      276,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      330,
-      337,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      340,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      354,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      364,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      359,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      353,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      350,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      345,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      339,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      332,
-      325,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      334,
-      329,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      335,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      334,
-      333,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      331,
-      337,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      329,
-      336,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      327,
-      334,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      319,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      309,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      298,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      288,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      277,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      267,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      256,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      256,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      260,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      267,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      272,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      277,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      281,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      288,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      293,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      298,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      302,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      309,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      314,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      319,
-      330,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      323,
-      331,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      325,
-      328,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      329,
-      326,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      275,
-      306,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      287,
-      307,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      296,
-      309,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      304,
-      307,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      308,
-      310,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      313,
-      301,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      310,
-      306,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      307,
-      301,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      297,
-      303,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      292,
-      301,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      283,
-      304,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      273,
-      302,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      273,
-      300,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      277,
-      301,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      280,
-      302,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      282,
-      302,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      289,
-      303,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      294,
-      303,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      298,
-      301,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      304,
-      300,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      305,
-      301,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      305,
-      307,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      301,
-      304,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      301,
-      305,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      296,
-      306,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      294,
-      305,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      289,
-      307,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      286,
-      305,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      278,
-      307,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      276,
-      304,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      268,
-      307,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      271,
-      304,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      267,
-      304,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      267,
-      301,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      269,
-      298,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      308,
-      222,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      321,
-      222,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      328,
-      220,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      341,
-      222,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      345,
-      216,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      336,
-      217,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      331,
-      216,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      334,
-      218,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      338,
-      213,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      338,
-      215,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      341,
-      218,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      345,
-      218,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      345,
-      221,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      341,
-      220,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      335,
-      222,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      331,
-      222,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      327,
-      222,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      328,
-      219,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      327,
-      217,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      320,
-      216,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      311,
-      218,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      306,
-      214,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      313,
-      217,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      317,
-      216,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      321,
-      216,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      321,
-      219,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      319,
-      221,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      314,
-      221,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      312,
-      220,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      302,
-      222,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      303,
-      220,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      304,
-      218,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      303,
-      216,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      302,
-      214,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      269,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      270,
-      275,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      277,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      283,
-      276,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      292,
-      283,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      298,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      304,
-      276,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      307,
-      279,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      313,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      312,
-      277,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      311,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      307,
-      275,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      301,
-      277,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      293,
-      276,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      292,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      299,
-      277,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      303,
-      276,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      303,
-      278,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      297,
-      278,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      294,
-      279,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      292,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      286,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      287,
-      278,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      289,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      282,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      283,
-      278,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      279,
-      274,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      276,
-      280,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      275,
-      277,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      271,
-      271,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      270,
-      271,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      308,
-      174,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      321,
-      174,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      327,
-      172,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      339,
-      174,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      346,
-      170,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      338,
-      170,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      331,
-      168,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      335,
-      168,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      338,
-      166,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      342,
-      169,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      345,
-      169,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      343,
-      173,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      341,
-      172,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      335,
-      174,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      330,
-      174,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      327,
-      173,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      326,
-      168,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      318,
-      171,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      308,
-      166,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      311,
-      168,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      317,
-      170,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      318,
-      166,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      321,
-      169,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      318,
-      174,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      314,
-      173,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      312,
-      172,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      302,
-      174,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      303,
-      172,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      304,
-      170,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      303,
-      168,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      302,
-      166,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1905,
-      953,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1907,
-      947,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1902,
-      942,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1901,
-      941,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1903,
-      945,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1903,
-      946,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1907,
-      948,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1908,
-      952,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1906,
-      951,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1896,
-      953,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1890,
-      951,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1896,
-      949,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1893,
-      944,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1893,
-      945,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1894,
-      948,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1889,
-      950,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1890,
-      952,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1892,
-      952,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1895,
-      952,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1898,
-      952,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1902,
-      952,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1902,
-      951,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1900,
-      950,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1902,
-      947,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1901,
-      946,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1899,
-      946,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1896,
-      945,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1898,
-      943,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1894,
-      943,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      1895,
-      941,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      279,
-      124,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      292,
-      124,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      301,
-      124,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      306,
-      121,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      302,
-      121,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      305,
-      120,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      305,
-      122,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      299,
-      124,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      300,
-      120,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      294,
-      120,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      287,
-      120,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      290,
-      119,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      295,
-      119,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      292,
-      123,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      286,
-      124,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      278,
-      121,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      274,
-      118,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      278,
-      119,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      281,
-      119,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      285,
-      123,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      280,
-      123,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      273,
-      124,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      273,
-      123,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      274,
-      120,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      268,
-      124,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      271,
-      120,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ],
-     [
-      270,
-      118,
-      [],
-      "url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto"
-     ]
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Draft 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Neutral plane",
-       "selected": true
-      },
-      {
-       "label": "Parting line",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Neutral plane",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to draft",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Draft angle",
-       "kind": "number",
-       "text": "6 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-rotation-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tangent propagation",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Draft 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Neutral plane",
-        "selected": true
-       },
-       {
-        "label": "Parting line",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Neutral plane",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to draft",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Draft angle",
-        "kind": "number",
-        "text": "6 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-rotation-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Tangent propagation",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Draft 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Draft 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 246307,
-   "te": 246307
-  },
-  {
-   "step": 15,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b481/js/mdrag.js"
-   },
-   "ok": true,
-   "ti": 246307,
-   "tmove": 246318,
-   "moves": 1,
-   "js": {
-    "cands": 0,
-    "f0": [
-     [
-      "Draft angle",
-      "6 deg"
-     ]
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Draft 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Neutral plane",
-       "selected": true
-      },
-      {
-       "label": "Parting line",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Neutral plane",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to draft",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Draft angle",
-       "kind": "number",
-       "text": "6 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-rotation-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tangent propagation",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Draft 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Neutral plane",
-        "selected": true
-       },
-       {
-        "label": "Parting line",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Neutral plane",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to draft",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Draft angle",
-        "kind": "number",
-        "text": "6 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-rotation-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Tangent propagation",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Draft 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Draft 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 248859,
-   "te": 248859
-  },
-  {
-   "step": 16,
-   "do": {
-    "do": "shot",
-    "name": "head-dragged"
-   },
-   "ok": true,
-   "ti": 248859,
-   "shot": "/root/live-scratch/uipshots/dr481-angle-arc-head-dragged.png",
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Draft 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Neutral plane",
-       "selected": true
-      },
-      {
-       "label": "Parting line",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Neutral plane",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to draft",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Draft angle",
-       "kind": "number",
-       "text": "6 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-rotation-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tangent propagation",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Draft 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Neutral plane",
-        "selected": true
-       },
-       {
-        "label": "Parting line",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Neutral plane",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to draft",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Draft angle",
-        "kind": "number",
-        "text": "6 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-rotation-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Tangent propagation",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Draft 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Draft 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 251425,
-   "te": 251425
-  },
-  {
-   "step": 17,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b84/ferr.js"
-   },
-   "ok": true,
-   "ti": 251425,
-   "js": {
-    "notOk": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Draft 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Neutral plane",
-       "selected": true
-      },
-      {
-       "label": "Parting line",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Neutral plane",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to draft",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Draft angle",
-       "kind": "number",
-       "text": "6 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-rotation-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tangent propagation",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Draft 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Neutral plane",
-        "selected": true
-       },
-       {
-        "label": "Parting line",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Neutral plane",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to draft",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Draft angle",
-        "kind": "number",
-        "text": "6 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-rotation-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Tangent propagation",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Draft 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Draft 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 253958,
-   "te": 253958
-  },
-  {
-   "step": 18,
+   "step": 12,
    "do": {
     "do": "drag",
     "from": {
@@ -6449,7 +2364,7 @@
     "hold": true
    },
    "ok": true,
-   "ti": 253958,
+   "ti": 70541,
    "dragPx": [
     [
      1145.4001488339984,
@@ -6461,9 +2376,9 @@
      461.4326664117847
     ]
    ],
-   "tmove": 254075,
+   "tmove": 70568,
    "moves": 16,
-   "tdown": 256926,
+   "tdown": 70945,
    "hold": true,
    "at": [
     [
@@ -6699,18 +2614,18 @@
     },
     "measure": null
    },
-   "t": 267761,
-   "te": 267761
+   "t": 75416,
+   "te": 75416
   },
   {
-   "step": 19,
+   "step": 13,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 700
    },
    "ok": true,
-   "ti": 267761,
+   "ti": 75416,
    "state": {
     "focus": {
      "kind": "none"
@@ -6925,253 +2840,50 @@
     },
     "measure": null
    },
-   "t": 270394,
-   "te": 270394
-  },
-  {
-   "step": 20,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b481/js/mdrag.js"
-   },
-   "ok": true,
-   "ti": 270394,
-   "tmove": 270421,
-   "moves": 1,
-   "js": {
-    "cands": 0,
-    "f0": [
-     [
-      "Draft angle",
-      "6 deg"
-     ]
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Draft 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Neutral plane",
-       "selected": true
-      },
-      {
-       "label": "Parting line",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Neutral plane",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to draft",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Draft angle",
-       "kind": "number",
-       "text": "6 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-rotation-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tangent propagation",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Draft 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Neutral plane",
-        "selected": true
-       },
-       {
-        "label": "Parting line",
-        "selected": false
-       }
-      ],
+   "t": 77961,
+   "te": 77961,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Draft 1 Neutral plane Parting line Neutral plane Face of Extrude 1 \u00d7 Entities to draft Face of Extrude 1 \u00d7 Draft angle Tangent propagation Reapply fillet",
       "fields": [
        {
-        "label": "Neutral plane",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to draft",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
         "label": "Draft angle",
-        "kind": "number",
-        "text": "6 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-rotation-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
+        "type": "text",
+        "value": "6 deg",
+        "focused": false
        },
        {
         "label": "Tangent propagation",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
+        "type": "checkbox",
+        "value": true,
+        "focused": false
        },
        {
         "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Neutral plane",
+       "Entities to draft Face of Extrude 1 \u00d7"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Draft 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Draft 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 273030,
-   "te": 273030
+    }
+   ]
   },
   {
-   "step": 21,
+   "step": 14,
    "do": {
     "do": "shot",
     "name": "face-held"
    },
    "ok": true,
-   "ti": 273030,
+   "ti": 79987,
    "shot": "/root/live-scratch/uipshots/dr481-angle-arc-face-held.png",
    "state": {
     "focus": {
@@ -7387,27 +3099,24 @@
     },
     "measure": null
    },
-   "t": 275367,
-   "te": 275367
+   "t": 82365,
+   "te": 82365
   },
   {
-   "step": 22,
+   "step": 15,
    "do": {
     "do": "release"
    },
    "ok": true,
-   "ti": 275367,
-   "tup": 275367,
+   "ti": 82365,
+   "tup": 82365,
    "state": {
     "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to draft",
-     "dialog": "Draft 1"
+     "kind": "none"
     },
     "dialog": {
      "title": "Draft 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -7433,7 +3142,6 @@
        "label": "Entities to draft",
        "kind": "query",
        "items": [
-        "Face of Extrude 1",
         "Face of Extrude 1"
        ],
        "active": true,
@@ -7471,7 +3179,7 @@
     "dialogs": [
      {
       "title": "Draft 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -7497,7 +3205,6 @@
         "label": "Entities to draft",
         "kind": "query",
         "items": [
-         "Face of Extrude 1",
          "Face of Extrude 1"
         ],
         "active": true,
@@ -7536,17 +3243,12 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
        "kind": "FACE",
        "owner": "Part 1",
        "id": "JHC"
-      },
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHG"
       }
      ]
     },
@@ -7572,12 +3274,12 @@
       },
       {
        "name": "Draft 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Draft 1"
@@ -7622,28 +3324,25 @@
     },
     "measure": null
    },
-   "t": 279650,
-   "te": 279650
+   "t": 84779,
+   "te": 84779
   },
   {
-   "step": 23,
+   "step": 16,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 279650,
+   "ti": 84779,
    "state": {
     "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to draft",
-     "dialog": "Draft 1"
+     "kind": "none"
     },
     "dialog": {
      "title": "Draft 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -7669,7 +3368,6 @@
        "label": "Entities to draft",
        "kind": "query",
        "items": [
-        "Face of Extrude 1",
         "Face of Extrude 1"
        ],
        "active": true,
@@ -7707,7 +3405,7 @@
     "dialogs": [
      {
       "title": "Draft 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -7733,7 +3431,6 @@
         "label": "Entities to draft",
         "kind": "query",
         "items": [
-         "Face of Extrude 1",
          "Face of Extrude 1"
         ],
         "active": true,
@@ -7772,17 +3469,12 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
        "kind": "FACE",
        "owner": "Part 1",
        "id": "JHC"
-      },
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHG"
       }
      ]
     },
@@ -7808,12 +3500,12 @@
       },
       {
        "name": "Draft 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Draft 1"
@@ -7858,28 +3550,58 @@
     },
     "measure": null
    },
-   "t": 283216,
-   "te": 283216
+   "t": 88164,
+   "te": 88164,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Draft 1 Neutral plane Parting line Neutral plane Face of Extrude 1 \u00d7 Entities to draft Face of Extrude 1 \u00d7 Draft angle Tangent propagation Reapply fillet",
+      "fields": [
+       {
+        "label": "Draft angle",
+        "type": "text",
+        "value": "6 deg",
+        "focused": false
+       },
+       {
+        "label": "Tangent propagation",
+        "type": "checkbox",
+        "value": true,
+        "focused": false
+       },
+       {
+        "label": "Reapply fillet",
+        "type": "checkbox",
+        "value": false,
+        "focused": false
+       }
+      ],
+      "active": [
+       "Neutral plane",
+       "Entities to draft Face of Extrude 1 \u00d7"
+      ]
+     }
+    }
+   ]
   },
   {
-   "step": 24,
+   "step": 17,
    "do": {
     "do": "shot",
     "name": "face-released"
    },
    "ok": true,
-   "ti": 283216,
+   "ti": 90122,
    "shot": "/root/live-scratch/uipshots/dr481-angle-arc-face-released.png",
    "state": {
     "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to draft",
-     "dialog": "Draft 1"
+     "kind": "none"
     },
     "dialog": {
      "title": "Draft 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -7905,7 +3627,6 @@
        "label": "Entities to draft",
        "kind": "query",
        "items": [
-        "Face of Extrude 1",
         "Face of Extrude 1"
        ],
        "active": true,
@@ -7943,7 +3664,7 @@
     "dialogs": [
      {
       "title": "Draft 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -7969,7 +3690,6 @@
         "label": "Entities to draft",
         "kind": "query",
         "items": [
-         "Face of Extrude 1",
          "Face of Extrude 1"
         ],
         "active": true,
@@ -8008,17 +3728,12 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
        "kind": "FACE",
        "owner": "Part 1",
        "id": "JHC"
-      },
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHG"
       }
      ]
     },
@@ -8044,12 +3759,12 @@
       },
       {
        "name": "Draft 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Draft 1"
@@ -8094,26 +3809,28 @@
     },
     "measure": null
    },
-   "t": 285616,
-   "te": 285616
+   "t": 92366,
+   "te": 92366
   },
   {
-   "step": 25,
+   "step": 18,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 285616,
+   "ti": 92366,
    "pointer": {
     "at": [
-     400,
-     1000
+     1145,
+     461
     ],
-    "hover": [],
-    "element": null
+    "hover": [
+     "JHK"
+    ],
+    "element": "canvas#canvas"
    },
-   "tdown": 285626,
+   "tdown": 92371,
    "state": {
     "focus": {
      "kind": "none"
@@ -8189,18 +3906,18 @@
     },
     "measure": null
    },
-   "t": 289397,
-   "te": 289397
+   "t": 95849,
+   "te": 95849
   },
   {
-   "step": 26,
+   "step": 19,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 289397,
+   "ti": 95849,
    "state": {
     "focus": {
      "kind": "none"
@@ -8276,9 +3993,9 @@
     },
     "measure": null
    },
-   "t": 292366,
-   "te": 292366
+   "t": 98595,
+   "te": 98595
   }
  ],
- "t0_epoch_ms": 1796767603937
+ "t0_epoch_ms": 1796784222251
 }

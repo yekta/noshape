@@ -1,6 +1,6 @@
 {
  "scenario": "dr483-angle-map",
- "recorded": "2026-12-08T22:20:43.971Z",
+ "recorded": "2026-12-09T02:45:56.855Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "36af7e9fc941c2a7f9b1a700",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "e1f71263c014d1184b5f8ea6",
   "start": "block",
-  "startElement": "d0643b8ab31b96fd21acb45e",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -102,7 +102,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 29184,
+   "ti": 30361,
    "pointer": {
     "at": [
      1000,
@@ -111,7 +111,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 29189,
+   "tdown": 30367,
    "state": {
     "focus": {
      "kind": "none"
@@ -187,8 +187,8 @@
     },
     "measure": null
    },
-   "t": 31023,
-   "te": 31023
+   "t": 32273,
+   "te": 32273
   },
   {
    "step": 2,
@@ -198,7 +198,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 31023,
+   "ti": 32273,
    "state": {
     "focus": {
      "kind": "none"
@@ -274,107 +274,11 @@
     },
     "measure": null
    },
-   "t": 34423,
-   "te": 34423
+   "t": 35834,
+   "te": 35834
   },
   {
    "step": 3,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b481/js/s0.js"
-   },
-   "ok": true,
-   "ti": 34423,
-   "tmove": 34423,
-   "moves": 1,
-   "js": {
-    "cv": {
-     "x": 246,
-     "y": 76,
-     "width": 1673,
-     "height": 886
-    }
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 39335,
-   "te": 39335
-  },
-  {
-   "step": 4,
    "do": {
     "do": "click",
     "on": {
@@ -382,10 +286,10 @@
     }
    },
    "ok": true,
-   "ti": 39336,
-   "tmove": 39373,
+   "ti": 35834,
+   "tmove": 35938,
    "moves": 2,
-   "tdown": 41238,
+   "tdown": 38060,
    "at": [
     497,
     58
@@ -597,17 +501,17 @@
     },
     "measure": null
    },
-   "t": 43868,
-   "te": 43868
+   "t": 40954,
+   "te": 40954
   },
   {
-   "step": 5,
+   "step": 4,
    "do": {
     "do": "wait",
     "until": "dialog"
    },
    "ok": true,
-   "ti": 43868,
+   "ti": 40954,
    "state": {
     "focus": {
      "kind": "field",
@@ -811,18 +715,18 @@
     },
     "measure": null
    },
-   "t": 48220,
-   "te": 48220
+   "t": 45476,
+   "te": 45476
   },
   {
-   "step": 6,
+   "step": 5,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 48220,
+   "ti": 45476,
    "state": {
     "focus": {
      "kind": "field",
@@ -1026,11 +930,11 @@
     },
     "measure": null
    },
-   "t": 50930,
-   "te": 50930
+   "t": 48280,
+   "te": 48280
   },
   {
-   "step": 7,
+   "step": 6,
    "do": {
     "do": "click",
     "on": {
@@ -1042,13 +946,13 @@
     }
    },
    "ok": true,
-   "ti": 50930,
-   "tmove": 50965,
+   "ti": 48280,
+   "tmove": 48356,
    "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 53671,
+   "tdown": 51196,
    "at": [
     1173,
     482
@@ -1264,18 +1168,18 @@
     },
     "measure": null
    },
-   "t": 55658,
-   "te": 55658
+   "t": 53575,
+   "te": 53575
   },
   {
-   "step": 8,
+   "step": 7,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 55658,
+   "ti": 53575,
    "state": {
     "focus": {
      "kind": "field",
@@ -1483,11 +1387,11 @@
     },
     "measure": null
    },
-   "t": 58357,
-   "te": 58357
+   "t": 56354,
+   "te": 56354
   },
   {
-   "step": 9,
+   "step": 8,
    "do": {
     "do": "click",
     "on": {
@@ -1495,10 +1399,10 @@
     }
    },
    "ok": true,
-   "ti": 58357,
-   "tmove": 58390,
+   "ti": 56354,
+   "tmove": 56406,
    "moves": 2,
-   "tdown": 60557,
+   "tdown": 58787,
    "at": [
     356,
     201
@@ -1714,18 +1618,18 @@
     },
     "measure": null
    },
-   "t": 62440,
-   "te": 62440
+   "t": 60704,
+   "te": 60704
   },
   {
-   "step": 10,
+   "step": 9,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 62440,
+   "ti": 60704,
    "state": {
     "focus": {
      "kind": "field",
@@ -1933,11 +1837,11 @@
     },
     "measure": null
    },
-   "t": 65148,
-   "te": 65148
+   "t": 63440,
+   "te": 63440
   },
   {
-   "step": 11,
+   "step": 10,
    "do": {
     "do": "click",
     "on": {
@@ -1949,13 +1853,13 @@
     }
    },
    "ok": true,
-   "ti": 65148,
-   "tmove": 65182,
+   "ti": 63440,
+   "tmove": 63479,
    "moves": 2,
    "hover": [
     "JHC"
    ],
-   "tdown": 68038,
+   "tdown": 66419,
    "at": [
     1145,
     521
@@ -2178,18 +2082,18 @@
     },
     "measure": null
    },
-   "t": 70027,
-   "te": 70027
+   "t": 69004,
+   "te": 69004
   },
   {
-   "step": 12,
+   "step": 11,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 70027,
+   "ti": 69004,
    "state": {
     "focus": {
      "kind": "none"
@@ -2404,586 +2308,44 @@
     },
     "measure": null
    },
-   "t": 72784,
-   "te": 72784
-  },
-  {
-   "step": 13,
-   "do": {
-    "do": "shot",
-    "name": "filled"
-   },
-   "ok": true,
-   "ti": 72785,
-   "shot": "/root/live-scratch/uipshots/dr483-angle-map-filled.png",
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Draft 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Neutral plane",
-       "selected": true
-      },
-      {
-       "label": "Parting line",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Neutral plane",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to draft",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Draft angle",
-       "kind": "number",
-       "text": "6 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-rotation-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tangent propagation",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Draft 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Neutral plane",
-        "selected": true
-       },
-       {
-        "label": "Parting line",
-        "selected": false
-       }
-      ],
+   "t": 71813,
+   "te": 71813,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Draft 1 Neutral plane Parting line Neutral plane Face of Extrude 1 \u00d7 Entities to draft Face of Extrude 1 \u00d7 Draft angle Tangent propagation Reapply fillet",
       "fields": [
        {
-        "label": "Neutral plane",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to draft",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
         "label": "Draft angle",
-        "kind": "number",
-        "text": "6 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-rotation-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
+        "type": "text",
+        "value": "6 deg",
+        "focused": false
        },
        {
         "label": "Tangent propagation",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
+        "type": "checkbox",
+        "value": true,
+        "focused": false
        },
        {
         "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Neutral plane",
+       "Entities to draft Face of Extrude 1 \u00d7"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Draft 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Draft 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 74857,
-   "te": 74857
+    }
+   ]
   },
   {
-   "step": 14,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b481/js/mmap.js"
-   },
-   "ok": true,
-   "ti": 74857,
-   "tmove": 74858,
-   "moves": 1,
-   "js": {
-    "P": {
-     "M": [
-      1145,
-      521
-     ],
-     "A": [
-      1145,
-      506
-     ],
-     "a": [
-      1082,
-      488
-     ],
-     "b": [
-      1208,
-      524
-     ],
-     "c": [
-      1082,
-      519
-     ],
-     "d": [
-      1208,
-      555
-     ]
-    },
-    "step": 2,
-    "map": [
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "....................................b......................................................",
-     "...........................................................#...............................",
-     "..............................................................b............................",
-     "..................................................................#........................",
-     "...........................................................................................",
-     ".........................................................................#.................",
-     "...........................................................................................",
-     "............................b...................................................#..........",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     ".....................b.....................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     ".............aao...........................................................................",
-     ".............aaooooo.......................................................................",
-     ".............o.....oooo....................................................................",
-     ".............o........ooooo................................................................",
-     ".............o............oooo.............................................................",
-     ".............o...............oooo..........................................................",
-     ".............o..................ooooo......................................................",
-     ".............o......................oooo...................................................",
-     ".............o.........................ooooo...............................................",
-     ".............o.............................ooAo............................................",
-     ".............o...............................Aooooo........................................",
-     ".............o...............................#....oooo.....................................",
-     ".............o...............................#.......ooooo.................................",
-     ".............o...............................#...........oooo..............................",
-     ".............o#k.............................#..............ooooo..........................",
-     ".............o..#............................#..................oooo.......................",
-     ".............ccoo............................#.....................ooooo...................",
-     "................ooooo........................M.........................oooo................",
-     "................####oooo.....................#............................oobb.............",
-     "....................###oooo.................##..............................bb.............",
-     ".......................###ooooo.............##..............................o..............",
-     "..........................####oooo..........##..............................o..............",
-     "..............................###ooooo......##..............................o..............",
-     ".................................####oooo...##..............................o..............",
-     ".....................................###oooo##..............................o..............",
-     "........................................######oo............................o..............",
-     "...........................................####ooooo........................o........#.....",
-     "...........................................###.####oooo.....................o.......#......",
-     "...........................................###.....###ooooo.................o..............",
-     "...........................................###........####oooo..............o..............",
-     "...........................................###............###ooooo..........o..............",
-     "...........................................###...............####oooo.......o..............",
-     "...........................................###...................###ooooo..#o.#............",
-     "...........................................###......................####ooooo..............",
-     "...........................................###.........................####odd.............",
-     "...........................................###.............................#...............",
-     "...........................................###.............................................",
-     "...........................................###.............................................",
-     "...........................................###.............................................",
-     "...........................................###.............................................",
-     "...........................................###.............................................",
-     "...........................................###.............................................",
-     "...........................................###.............................................",
-     "..........................................#.##.............................................",
-     "........................................##.###.............................................",
-     "..................................#....#.#####.............................................",
-     "................................#..#.##.#.####.............................................",
-     "................................#####.##..####.............................................",
-     "...............................#.#.#.#....####.............................................",
-     "...............................##..#.#....####.............................................",
-     "..............................#.#...#.#...####.............................................",
-     "..............................#.#######...##...............................................",
-     "...............................#######....##...............................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "...........................................................................................",
-     "..........................................................................................."
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Draft 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Neutral plane",
-       "selected": true
-      },
-      {
-       "label": "Parting line",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Neutral plane",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to draft",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Draft angle",
-       "kind": "number",
-       "text": "6 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-rotation-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tangent propagation",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Draft 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Neutral plane",
-        "selected": true
-       },
-       {
-        "label": "Parting line",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Neutral plane",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to draft",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Draft angle",
-        "kind": "number",
-        "text": "6 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-rotation-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Tangent propagation",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Draft 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Draft 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 80059,
-   "te": 80059
-  },
-  {
-   "step": 15,
+   "step": 12,
    "do": {
     "do": "drag",
     "from": {
@@ -3002,7 +2364,7 @@
     "hold": true
    },
    "ok": true,
-   "ti": 80060,
+   "ti": 73841,
    "dragPx": [
     [
      1145.4001488339984,
@@ -3014,9 +2376,9 @@
      481.4326664117847
     ]
    ],
-   "tmove": 80100,
+   "tmove": 73929,
    "moves": 16,
-   "tdown": 81866,
+   "tdown": 74350,
    "hold": true,
    "at": [
     [
@@ -3252,18 +2614,18 @@
     },
     "measure": null
    },
-   "t": 86105,
-   "te": 86105
+   "t": 80483,
+   "te": 80483
   },
   {
-   "step": 16,
+   "step": 13,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 700
    },
    "ok": true,
-   "ti": 86105,
+   "ti": 80483,
    "state": {
     "focus": {
      "kind": "none"
@@ -3478,253 +2840,50 @@
     },
     "measure": null
    },
-   "t": 88705,
-   "te": 88705
-  },
-  {
-   "step": 17,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b481/js/mdrag.js"
-   },
-   "ok": true,
-   "ti": 88705,
-   "tmove": 88715,
-   "moves": 1,
-   "js": {
-    "cands": 0,
-    "f0": [
-     [
-      "Draft angle",
-      "6 deg"
-     ]
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Draft 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Neutral plane",
-       "selected": true
-      },
-      {
-       "label": "Parting line",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Neutral plane",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Entities to draft",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Draft angle",
-       "kind": "number",
-       "text": "6 deg",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-rotation-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Tangent propagation",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Draft 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Neutral plane",
-        "selected": true
-       },
-       {
-        "label": "Parting line",
-        "selected": false
-       }
-      ],
+   "t": 83037,
+   "te": 83037,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Draft 1 Neutral plane Parting line Neutral plane Face of Extrude 1 \u00d7 Entities to draft Face of Extrude 1 \u00d7 Draft angle Tangent propagation Reapply fillet",
       "fields": [
        {
-        "label": "Neutral plane",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Entities to draft",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
         "label": "Draft angle",
-        "kind": "number",
-        "text": "6 deg",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-rotation-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
+        "type": "text",
+        "value": "6 deg",
+        "focused": false
        },
        {
         "label": "Tangent propagation",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
+        "type": "checkbox",
+        "value": true,
+        "focused": false
        },
        {
         "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Neutral plane",
+       "Entities to draft Face of Extrude 1 \u00d7"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Draft 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Draft 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 90921,
-   "te": 90922
+    }
+   ]
   },
   {
-   "step": 18,
+   "step": 14,
    "do": {
     "do": "shot",
     "name": "mid-held"
    },
    "ok": true,
-   "ti": 90922,
+   "ti": 84960,
    "shot": "/root/live-scratch/uipshots/dr483-angle-map-mid-held.png",
    "state": {
     "focus": {
@@ -3940,27 +3099,24 @@
     },
     "measure": null
    },
-   "t": 92923,
-   "te": 92923
+   "t": 87051,
+   "te": 87051
   },
   {
-   "step": 19,
+   "step": 15,
    "do": {
     "do": "release"
    },
    "ok": true,
-   "ti": 92923,
-   "tup": 92923,
+   "ti": 87051,
+   "tup": 87051,
    "state": {
     "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to draft",
-     "dialog": "Draft 1"
+     "kind": "none"
     },
     "dialog": {
      "title": "Draft 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -3986,7 +3142,6 @@
        "label": "Entities to draft",
        "kind": "query",
        "items": [
-        "Face of Extrude 1",
         "Face of Extrude 1"
        ],
        "active": true,
@@ -4024,7 +3179,7 @@
     "dialogs": [
      {
       "title": "Draft 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -4050,7 +3205,6 @@
         "label": "Entities to draft",
         "kind": "query",
         "items": [
-         "Face of Extrude 1",
          "Face of Extrude 1"
         ],
         "active": true,
@@ -4089,17 +3243,12 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
        "kind": "FACE",
        "owner": "Part 1",
        "id": "JHC"
-      },
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHG"
       }
      ]
     },
@@ -4125,12 +3274,12 @@
       },
       {
        "name": "Draft 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Draft 1"
@@ -4175,28 +3324,25 @@
     },
     "measure": null
    },
-   "t": 95392,
-   "te": 95392
+   "t": 89313,
+   "te": 89313
   },
   {
-   "step": 20,
+   "step": 16,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 95392,
+   "ti": 89313,
    "state": {
     "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to draft",
-     "dialog": "Draft 1"
+     "kind": "none"
     },
     "dialog": {
      "title": "Draft 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -4222,7 +3368,6 @@
        "label": "Entities to draft",
        "kind": "query",
        "items": [
-        "Face of Extrude 1",
         "Face of Extrude 1"
        ],
        "active": true,
@@ -4260,7 +3405,7 @@
     "dialogs": [
      {
       "title": "Draft 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -4286,7 +3431,6 @@
         "label": "Entities to draft",
         "kind": "query",
         "items": [
-         "Face of Extrude 1",
          "Face of Extrude 1"
         ],
         "active": true,
@@ -4325,17 +3469,12 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
        "kind": "FACE",
        "owner": "Part 1",
        "id": "JHC"
-      },
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHG"
       }
      ]
     },
@@ -4361,12 +3500,12 @@
       },
       {
        "name": "Draft 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Draft 1"
@@ -4411,38 +3550,58 @@
     },
     "measure": null
    },
-   "t": 98691,
-   "te": 98691
+   "t": 92681,
+   "te": 92681,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Draft 1 Neutral plane Parting line Neutral plane Face of Extrude 1 \u00d7 Entities to draft Face of Extrude 1 \u00d7 Draft angle Tangent propagation Reapply fillet",
+      "fields": [
+       {
+        "label": "Draft angle",
+        "type": "text",
+        "value": "6 deg",
+        "focused": false
+       },
+       {
+        "label": "Tangent propagation",
+        "type": "checkbox",
+        "value": true,
+        "focused": false
+       },
+       {
+        "label": "Reapply fillet",
+        "type": "checkbox",
+        "value": false,
+        "focused": false
+       }
+      ],
+      "active": [
+       "Neutral plane",
+       "Entities to draft Face of Extrude 1 \u00d7"
+      ]
+     }
+    }
+   ]
   },
   {
-   "step": 21,
+   "step": 17,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b481/js/mdrag.js"
+    "do": "shot",
+    "name": "mid-released"
    },
    "ok": true,
-   "ti": 98691,
-   "tmove": 98698,
-   "moves": 1,
-   "js": {
-    "cands": 0,
-    "f0": [
-     [
-      "Draft angle",
-      "6 deg"
-     ]
-    ]
-   },
+   "ti": 94579,
+   "shot": "/root/live-scratch/uipshots/dr483-angle-map-mid-released.png",
    "state": {
     "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to draft",
-     "dialog": "Draft 1"
+     "kind": "none"
     },
     "dialog": {
      "title": "Draft 1",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -4468,7 +3627,6 @@
        "label": "Entities to draft",
        "kind": "query",
        "items": [
-        "Face of Extrude 1",
         "Face of Extrude 1"
        ],
        "active": true,
@@ -4506,7 +3664,7 @@
     "dialogs": [
      {
       "title": "Draft 1",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -4532,7 +3690,6 @@
         "label": "Entities to draft",
         "kind": "query",
         "items": [
-         "Face of Extrude 1",
          "Face of Extrude 1"
         ],
         "active": true,
@@ -4571,17 +3728,12 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
        "kind": "FACE",
        "owner": "Part 1",
        "id": "JHC"
-      },
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHG"
       }
      ]
     },
@@ -4607,12 +3759,12 @@
       },
       {
        "name": "Draft 1",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Draft 1"
@@ -4657,26 +3809,28 @@
     },
     "measure": null
    },
-   "t": 100846,
-   "te": 100846
+   "t": 96768,
+   "te": 96768
   },
   {
-   "step": 22,
+   "step": 18,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 100846,
+   "ti": 96768,
    "pointer": {
     "at": [
-     400,
-     1000
+     1145,
+     481
     ],
-    "hover": [],
-    "element": null
+    "hover": [
+     "JHK"
+    ],
+    "element": "canvas#canvas"
    },
-   "tdown": 100851,
+   "tdown": 96776,
    "state": {
     "focus": {
      "kind": "none"
@@ -4752,18 +3906,18 @@
     },
     "measure": null
    },
-   "t": 104323,
-   "te": 104323
+   "t": 100344,
+   "te": 100344
   },
   {
-   "step": 23,
+   "step": 19,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 104323,
+   "ti": 100344,
    "state": {
     "focus": {
      "kind": "none"
@@ -4839,9 +3993,9 @@
     },
     "measure": null
    },
-   "t": 107020,
-   "te": 107020
+   "t": 103154,
+   "te": 103154
   }
  ],
- "t0_epoch_ms": 1796768414890
+ "t0_epoch_ms": 1796784326642
 }

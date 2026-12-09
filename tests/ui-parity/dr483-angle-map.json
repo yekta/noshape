@@ -1,6 +1,6 @@
 {
  "name": "dr483-angle-map",
- "about": "block (40 x 30 x 10), f, Draft: Neutral plane the top face, Entities to draft the front face. With the dialog filled: an ASCII map of the graphics diff against before the dialog, 180 px round the face middle (20,0,5), marking M = (20,0,5), A = (20,0,10) (std's manipulator axis origin), the face corners a b c d; colours o orange, b blue, k dark. Then a press-drag from the exact pixel of (20,0,5), 40 px up, held and released: the Draft angle. psui 12-08 21:37.",
+ "about": "block (40 x 30 x 10), f, Draft: Neutral plane the top face, Entities to draft the front face (as dr359-drag-face); the Draft angle field read before, held and after each drag: a press-drag from the face middle (world (20,0,5)) 40 px up, held, then released. Runner steps only (batch 506). Live: Draft angle 6 deg. A press-drag from the face middle (20,0,5) 40 px up, held and released: stays 6 deg.",
  "area": "features",
  "source": "live batch 483 (psui 12-08 21:37)",
  "start": "block",
@@ -13,10 +13,6 @@
    "do": "wait",
    "until": "ms",
    "ms": 1500
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b481/js/s0.js"
   },
   {
    "do": "click",
@@ -75,14 +71,6 @@
    "ms": 900
   },
   {
-   "do": "shot",
-   "name": "filled"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b481/js/mmap.js"
-  },
-  {
    "do": "drag",
    "from": {
     "world": [
@@ -105,10 +93,6 @@
    "ms": 700
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b481/js/mdrag.js"
-  },
-  {
    "do": "shot",
    "name": "mid-held"
   },
@@ -121,8 +105,8 @@
    "ms": 1500
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b481/js/mdrag.js"
+   "do": "shot",
+   "name": "mid-released"
   },
   {
    "do": "key",

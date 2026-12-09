@@ -1,5 +1,5 @@
 {
- "source": "live batch 99 (standing approval: Draft); live depth batch 359 (picks twice, auto-advance, preselect, drag, undo, Escape, re-edit, edge as neutral, hover, tab switch)",
+ "source": "live batch 99 (standing approval: Draft); live depth batch 359 (picks twice, auto-advance, preselect, drag, undo, Escape, re-edit, edge as neutral, hover, tab switch); batch 506 (dr481/483/487: the angle arc: a face drag never grabs it, the head drag sets 60 deg)",
  "start": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10), the front face (20, 0, 5), the right face (40, 15, 5); edges bottom front (20, 0, 0), top front (20, 0, 10); Top in the feature list.",
  "note": "block: Part 1 a 40 x 30 x 10 block (x 0..40, y 0..30, z 0..10; Extrude 1): 12000 mm³, 6 faces, 12 edges; the topology read also lists an unnamed one-face body, 1200 mm² at z 0. Picks: the top face (20, 15, 10), the front face (20, 0, 5), the right face (40, 15, 5); edges bottom front (20, 0, 0), top front (20, 0, 10); Top in the feature list. Draft remembers its Draft angle (the last ✓'s) but not its tab: before the batch it opened at 6 deg (the default second angle reads 3 deg); after a ✓ at 5 deg on the Neutral plane tab it opened at 5 deg, after a ✓ on the Parting line tab it opened on Neutral plane. Every take opened at 6 deg except as noted; restored to 6 deg after dr99-angle (a ✓ at 6 deg, then a peek at 6 deg).",
  "takes": {
@@ -2848,6 +2848,15 @@
   },
   "dr359-tab-switch": {
    "about": "block (40 x 30 x 10, Part 1), f, Draft (Draft angle 6 deg remembered): Neutral plane the top face, Entities the front face, then the Parting line tab, then back to Neutral plane: are the picks kept on each tab?. Live: the Parting line tab has its own fields: Pull direction (empty, red), Parting edges (empty), One sided. Back on Neutral plane, the top face and front face are still filled."
+  },
+  "dr481-angle-arc": {
+   "about": "block (40 x 30 x 10), f, Draft: Neutral plane the top face, Entities to draft the front face (as dr359-drag-face); the Draft angle field read before, held and after each drag: a press-drag from the front face (20,0,5) 60 px up, held, then released. Runner steps only (batch 506). Live: Draft, top face neutral, front face drafted: Draft angle 6 deg. A press-drag from the face middle 60 px up, held and released: the angle stays 6 deg (the face does not grab the arc)."
+  },
+  "dr483-angle-map": {
+   "about": "block (40 x 30 x 10), f, Draft: Neutral plane the top face, Entities to draft the front face (as dr359-drag-face); the Draft angle field read before, held and after each drag: a press-drag from the face middle (world (20,0,5)) 40 px up, held, then released. Runner steps only (batch 506). Live: Draft angle 6 deg. A press-drag from the face middle (20,0,5) 40 px up, held and released: stays 6 deg."
+  },
+  "dr487-angle-head": {
+   "about": "block (40 x 30 x 10), f, Draft: Neutral plane the top face, Entities to draft the front face (as dr359-drag-face); the Draft angle field read before, held and after each drag: the arc's head at world (16.8, 0, -16.4) (about 79 px below the pivot A (20,0,10) in live's view) hovered, then press-dragged 40 px left, held, then released. Runner steps only (batch 506). Live: Draft angle 6 deg. Hovering the arc head (16.8,0,-16.4): no preselection. A press-drag from it 40 px left: 60 deg held, 60 deg after release."
   }
  }
 }

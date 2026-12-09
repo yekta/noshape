@@ -1,5 +1,5 @@
 {
- "source": "live Onshape 12-03 14:31-15:03 UTC, depth batch 128 (standing approval), start measure-matrix, lanes 2 and 4; volumes mm³ from FeatureScript; depth batch 229 (Boolean interaction feel, start overlap), 12-05 21:18-21:30 UTC; batch 503 (bu488/bu489: Union of separate, face-touching and edge-touching parts, starts apart-l/apart-o)",
+ "source": "live Onshape 12-03 14:31-15:03 UTC, depth batch 128 (standing approval), start measure-matrix, lanes 2 and 4; volumes mm³ from FeatureScript; depth batch 229 (Boolean interaction feel, start overlap), 12-05 21:18-21:30 UTC; batch 503 (bu488/bu489: Union of separate, face-touching and edge-touching parts, starts apart-l/apart-o); batch 504 (bu486/bu488 k/m/n: Union of 15 separate squares, the same on a plate, the first and last; starts apart-k/apart-m)",
  "takes": {
   "bo128-peek1": "measure-matrix's parts are all apart (Part 3, the r 4 pin, only touches Part 2's bottom at z 0). Boolean opens on Union (Tools, Keep tools off); Subtract shows Tools, Targets, Offset, Keep tools.",
   "bo128-pin-sub": "Tool r 4.036 (rim click), coaxial at (80, -15), z 10..20 (511.834). Subtract from Part 2: a blind hole, Part 2 5771.351, 5 faces (2 cylinders, 3 planes), 4 edges; the tool is consumed.",
@@ -26,6 +26,11 @@
   "bo229-union-one": "Union with only Part 1 in Tools stays in the error state. On ✓ the feature is created in error, BOOLEAN_BAD_INPUT, and both parts are unchanged.",
   "bo229-type-switch": "Switching from Union to Subtract keeps both parts in Tools and adds Targets, empty and red; Intersect keeps Tools and removes Targets and Offset; back on Union Tools still holds both. On ✓ (Union) Part 1 is x 0..50, z 0..15, 14000 mm³.",
   "bu488-union-apart-l": "Keep tools unticked; Parts 1-4 from the Parts list: no bubble. ✓: Boolean 1 OK, 3 parts: Part 1 = 600 mm³ (the touching pair merged), Parts 2 and 3 = 300 mm³.",
-  "bu489-union-apart-o": "Keep tools unticked; Parts 1-3 from the Parts list: bubble 'Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.' ✓: INFO, 3 parts of 300 mm³ unchanged (an edge-only contact is not merged)."
+  "bu489-union-apart-o": "Keep tools unticked; Parts 1-3 from the Parts list: bubble 'Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.' ✓: INFO, 3 parts of 300 mm³ unchanged (an edge-only contact is not merged).",
+  "bu488-union-apart-k": "Keep tools unticked; Parts 1-15 from the Parts list: bubble 'Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.' ✓: INFO, 15 parts of 300 mm³ unchanged.",
+  "bu488-union-apart-m": "Keep tools unticked; Parts 1-16 (the squares and the plate): no bubble. ✓: Boolean 1 OK, one part of 13500 mm³ (plate 9000 + 15 × 300).",
+  "bu488-union-apart-n": "Keep tools unticked; Part 1 and Part 15 (the first and last squares): bubble 'Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.' ✓: INFO, 15 parts unchanged.",
+  "bu486-union-apart-m": "Keep tools ticked; Parts 1-16: no bubble. ✓: Boolean 1 OK, 17 parts: the 16 originals kept and a new merged part of 13500 mm³.",
+  "bu486-union-apart-n": "Keep tools ticked; Part 1 and Part 15: bubble 'Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.' ✓: INFO, 15 parts unchanged."
  }
 }

@@ -1,19 +1,10 @@
 {
  "name": "bu486-union-apart-n",
- "about": "(N) as K but Tools = the first and the last part only; the bubble before \u2713, the status after \u2713 (row + REST), the row tooltip, the Parts list. bool 12-08 22:21 (P0).",
+ "about": "(N) start apart-k: fifteen separate 10 mm squares in a row on Top (x 15i..15i+10, 5 mm gaps), one New 3 mm extrude; Boolean Union (Keep tools ticked), Tools = Part 1 and Part 15 only; the bubble before \u2713, the status after \u2713 (row + REST), the row tooltip, the Parts list. Replaces the extruded-text cases (lead: the takes test Union, not text). bool 12-08 22:21 (P0). Live: Keep tools ticked; Part 1 and Part 15: bubble 'Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.' \u2713: INFO, 15 parts unchanged.",
  "area": "features",
  "source": "live batch 486 (bool 12-08 22:21, P0)",
- "start": "empty",
+ "start": "apart-k",
  "steps": [
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b486/js/build.js"
-  },
-  {
-   "do": "wait",
-   "until": "ms",
-   "ms": 3000
-  },
   {
    "do": "key",
    "key": "f"
@@ -26,10 +17,6 @@
   {
    "do": "shot",
    "name": "built"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b46/js/geom.js"
   },
   {
    "do": "click",
@@ -47,21 +34,48 @@
    "ms": 1200
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": true
+   }
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b486/js/pick.js"
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 15"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
   },
   {
    "do": "wait",
    "until": "ms",
    "ms": 2500
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
   },
   {
    "do": "shot",
@@ -79,14 +93,6 @@
    "ms": 4000
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b46/js/geom.js"
-  },
-  {
    "do": "shot",
    "name": "after-ok"
   },
@@ -96,10 +102,6 @@
     "feature": "Boolean 1"
    },
    "ms": 1500
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b61/js/tip.js"
   },
   {
    "do": "shot",

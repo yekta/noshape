@@ -1,6 +1,6 @@
 {
  "name": "dr481-angle-arc",
- "about": "block (40 x 30 x 10), f, Draft: Neutral plane the top face, Entities to draft the front face (as dr359-drag-face). With the dialog filled: the graphics diff against before the dialog (preview + manipulator components: box, px, fill, colour), a hover probe along the thin components (preselection + cursor) to find the angle manipulator, a press-drag of 50 px from it (the Draft angle before / held / after), then the dr359 face drag. psui 12-08 21:37.",
+ "about": "block (40 x 30 x 10), f, Draft: Neutral plane the top face, Entities to draft the front face (as dr359-drag-face); the Draft angle field read before, held and after each drag: a press-drag from the front face (20,0,5) 60 px up, held, then released. Runner steps only (batch 506). Live: Draft, top face neutral, front face drafted: Draft angle 6 deg. A press-drag from the face middle 60 px up, held and released: the angle stays 6 deg (the face does not grab the arc).",
  "area": "features",
  "source": "live batch 481 (psui 12-08 21:37)",
  "start": "block",
@@ -13,10 +13,6 @@
    "do": "wait",
    "until": "ms",
    "ms": 1500
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b481/js/s0.js"
   },
   {
    "do": "click",
@@ -75,26 +71,6 @@
    "ms": 900
   },
   {
-   "do": "shot",
-   "name": "filled"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b481/js/mfind.js"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b481/js/mdrag.js"
-  },
-  {
-   "do": "shot",
-   "name": "head-dragged"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b84/ferr.js"
-  },
-  {
    "do": "drag",
    "from": {
     "face": [
@@ -115,10 +91,6 @@
    "do": "wait",
    "until": "ms",
    "ms": 700
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b481/js/mdrag.js"
   },
   {
    "do": "shot",
