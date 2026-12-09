@@ -32,27 +32,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 11:2x (Yekta thread; land.sh --status once; fix forward from the SAME worktree)
-- LANDED: d7321d1794 (ed465 + vf465-autocomplete), 8d0a33043b, 96a8a54495 (dep3's 7 ap/ex/pp467 diffs), d94fe9d427
-  (render_image core brief names view_direction/up; API-FREE-CAMERA ticked; worktree psui-cam can go).
-- QUEUED 626d2248 (worktree psui): tests only, B549 Draft/Shell preselection + B552 (Up to face takes the start face,
-  red; Up to vertex no face; Remove-time part click -> Faces). B552 all matched live, no code change.
-- B548/549 "Fillet/Chamfer drop preselected edges" = live2 clicked edge MIDPOINTS (POINT of EDGE): ours matches
-  (a_preselected_edge_carries_into_fillet_its_midpoint_does_not); told lead.
-- REPLAYS run as LOCAL systemd units (survive session ends): /root/psui-scratch/replay-unit.sh <tag> <list@main>...,
-  logs /root/psui-scratch/replay-{p0,fp,dep}.log, each ends "REPLAY-DONE". p0 = hos (B540 hs540 x12), sel (B543 hs543
-  x12), ex538 x13, b545 (bo545/ex545 x12); fp = fp548 (B548/549 x20); dep = dep1, dep2, dragf, msa. Scores on vibex9
-  ~/tmp/psui/d120-<list>/score.log. vibex9 slot held by qa's bisect (~2 h from 10:30). vibex8: ssh host key changed,
-  unusable (lead told). If a unit died: `systemctl status psui-replay-*`, restart with replay-unit.sh.
-  On results: fix diffs (P0), update docs/parity/interaction-feel.md, resolve the '?' cell (:1080, mate preview);
-  tick DEPTH-0625-VARIABLE-DIALOG-OK/-CONFIG-TIPS/-VARIABLE-TABLE-CELLS (dep1), DEPTH-2021-PSUI, DEPTH-0157-HOLE/-PSUI
-  (dep2), DRAG-FOCUS-224-232 (dragf), ASM-MEASURE-436 (msa); dep3 re-replay -> DEPTH-0252-OUTPUT.
-- NEXT (lead 11:2x, P0): leftover interaction-feel tickets, worst first, unit-test or Mac-probe, fix, land:
-  1. dg393 x3: a press on a feature dialog's header / empty body: live focus none, ours the active query field
-     (capture_any_mouse_down keyboard_left=false, feature_dialog.rs ~5326); an input keeps focus there.
-  2. vs418 x3 open (p2), asm418 tooltip/group rows (needs GPUI test + p4 rerun), pref434 x8 camera after a
-     preference change (VIEW-PREFS-434), b459x diffs (asm371-chip-x-repick, cd458-fillet-arc-end-drag, cd463 x2,
-     dr463-balloon-second-pick), left-open list below.
+## RESUME HERE 12-09 12:27 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
+- QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
+  gets "(expr) mm"; an expression's result in the document's unit) + c200e82a (B555/B556 tests: Up to face offset
+  25 mm back toward the start, 3 ok / 8 red; Merge scope chip click activates the field, its x empties it) + d4b5ea58
+  (pref434 takes seed config_files mouse-controls.json; TICKETS VIEW-PREFS-434 note). Lead told of 61aa3e67.
+  Test note: FeatureDialog::set_value on a Num field applies one change late in GPUI tests (shown_feature keeps the
+  input's text); type into the field (focus_field_selected + keys) instead.
+- dg393 had landed (24585843). asm418 landed (bb093789, d7034285). Worktree psui-cam can go (by exact name).
+- REPLAYS as LOCAL systemd units psui-replay-{p0,fp,dep}-1030 (logs /root/psui-scratch/replay-*.log, end "REPLAY-DONE"),
+  all still waiting on vibex9's slot (qa holds it). p0 = hos, sel, ex538, b545; fp = fp548; dep = dep1, dep2, dragf, msa.
+  On results: fix diffs (P0), docs/parity/interaction-feel.md, the '?' cell (:1080); tick DEPTH-0625-VARIABLE-DIALOG-OK/
+  -CONFIG-TIPS/-VARIABLE-TABLE-CELLS (dep1), DEPTH-2021-PSUI, DEPTH-0157-HOLE/-PSUI (dep2), DRAG-FOCUS-224-232 (dragf),
+  ASM-MEASURE-436 (msa); dep3 re-replay -> DEPTH-0252-OUTPUT.
+- B557 (live2 628cdf74, not on main at 12:2x): list ~/agents/psui-keep/list-b557.txt on vibex9 (10 takes). Once it is on
+  main and 61aa3e67 lands: `git -C ../psui-handoff checkout -B psui-handoff origin/main`, then
+  systemd-run --unit psui-replay-b557-HHMM -E HOME=/root -E PATH=$PATH /root/psui-scratch/replay-unit.sh b557 b557@main
+  Also replay p2-left (vs418 x3, dg393 x3) and pref434 x8 then, to tick VARIABLES-418, FOCUS-393-419, VIEW-PREFS-434.
+- NEXT feel tickets:
+  1. asm371-chip-x-repick s8: live keeps the pin at its preview pose (-60) after x empties one Mate connectors chip of a
+     new Fastened; ours goes back to 0. assembly_view.rs ~1000 (eval with the dialog's mate: to_mate None -> the asm's
+     stored placements) and assembly_ui_state.rs ~321 (a Fastened shows opened_at until ✓). Check which index differs
+     first (live lists Part 2 <1> first), GPUI test, fix.
+  2. pref434: -onshape-constrained-alt s8 (Alt+right-drag 100 px: live 52.46°, ours 52.11°; vertical live 51.90°);
+     -perspective-reload/-orient-normal-reload need a "reload" ui_script step (reopen at the document's view,
+     perspective off, orient-normal kept) and the takes' reload wait turned into it.
+  3. cd458/cd463 (skasm's sketch rows) and dr463-balloon (DRW454-BALLOON) are not psui's.
 
 ## RESUME HERE (12-08 21:55, Yekta thread): QUEUED 612d1529 + 25a01d59 + 5ad4063a; replays p3/p4 on vibex9
 
