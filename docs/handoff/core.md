@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 15:13 UTC). Lead 12-09 queue done except the x_t land; then queue empty (asked the lead for next).
+RESUME HERE (12-09 15:11 UTC). Lead 12-09 queue done except the x_t land; then queue empty (asked the lead for next).
  (1) crash957 149 vs 153: OURS, the x_t writer (live imported our x_t). OCCT splits the drafted plane's ellipses at
   4 hole cylinders' seams; fused_arcs (xt.cpp) fused circles only, and one piece of each was refit as a B-spline
   (deviation > kPrecision: refit), read back as its own edge. FIX: branch core-xt-ellipse 2f1547e236 in core-mac
