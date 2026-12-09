@@ -1,4 +1,4 @@
-# live handoff (2026-12-09 11:59 UTC): RESUME HERE
+# live handoff (2026-12-09 12:13 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
@@ -7,7 +7,8 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
 ## Queued to land (worktree /root/.local/share/motile/worktrees/noshape/776dfea9, branch live-takes3-1126)
 - Batches 537-552, b651f3cc63 (548/549 notes), 12919ffa31 (B550), 323285d16c (B552), ffa5dba0ee (B553+B553b), a10c3a1fc1
   (B554 sh455 retake, skasm told), 652d4a5c (B555+B556, docs/parity/extrude-offset-scope-boxselect-depth-live-1209.json,
-  lead told). The lead reports lands; a failed land is the next task. Never poll land.sh --status.
+  lead told), 628cdf74f7 (B557, 10 midpoint retakes,
+  docs/parity/midpoint-retake-depth-live-1209.json). The lead reports lands; a failed land is the next task. Never poll land.sh --status.
 
 ## Findings to keep
 - Drag-trim needs a SLOW held drag (60 moves); Extend = two clicks. sel.js can't see dimensions/glyphs: use pixel diffs
@@ -18,19 +19,15 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   The recorded state (out json steps[i].state.dialog.fields) has every field's value/checked/active: read that first.
 - Sketch box select picks the line, never the dimension or glyph.
 
-## In flight: B557 midpoint-click audit retake
-- Audit (l24/b557/audit.py over tests/ui-parity/live/*.json; list /root/onshape-research/live/midpoint-audit-1209.txt): 22
-  edge clicks with a dialog open that added nothing to the active field, in 18 takes. 11 are midpoint clicks, retaken in
-  place (same names, edge moved off the midpoint, about rewritten, originals in l24/b557/<name>.orig.json): ex220-surface-edge,
-  feat19-fillet-pick-flow, feat19-timings-fillet-shell, fl221-edge-twice, fl221-face-then-edge, rh439-proj-model-edge,
-  mf132-translate-inplane, fi548-edge-toggle-off ([20,0,10]->[10,0,10]), feat20-moveface-translate ([0,15,0]->[0,8,0]),
-  mf492-translate-up ([40,0,5]->[40,0,3]), dp120-sketch-line ([30,-60,0]->[25,-60,0]).
-- Units live2-b557-l2/l4, markers "B557 L2 DONE" / "B557 L4 DONE" (background wait armed; else check run.log).
-- When done: read with b539/sum.py + state.dialog.fields; write l24/b557/notes.json (full notes: the sc abouts have NO
-  " Live: " part now; check apply.py appends it, else add it by hand), conv49 the 11, one doc
-  (docs/parity/midpoint-retake-depth-live-1209.json), commit, land, report to the lead.
-- Left as is (not midpoints / real behaviour): ahc68 x2, oc125, ec499, trim-curve-new-edit-reedit, sel27 (chained edge
-  covered by propagation); tc114-solid-edge [20,0,15] on curves-fillet unchecked (block size unknown).
+## B557 midpoint-click audit (queued 628cdf74f7)
+- Audit l24/b557/audit.py (list /root/onshape-research/live/midpoint-audit-1209.txt). 10 takes retaken in place, originals in
+  l24/b557/<name>.orig.json. Real misses fixed: feat19 x2, fl221 x2, rh439 (the edge now goes in; a second click at the same
+  spot removes it). fi548: a second click at another spot (25,0,10) leaves the edge in. ex220 (Surface Sketch curves) and
+  dp120 (Delete part) take no model edge / sketch line even off the midpoint (real).
+- Audit false positives: single-item Direction fields (feat20, mf132, mf492) where the edge replaced the auto face. feat20 was
+  NOT retaken (its (0,8,0) click hit the front face JHC; rt/sc restored from orig); mf132/mf492 retakes match the old result.
+- Left as is: ahc68 x2, oc125, ec499, trim-curve-new-edit-reedit, sel27; tc114-solid-edge unchecked. Preselection (no dialog)
+  midpoint clicks not audited yet: next item.
 
 ## REQUESTS
 - Answered 12-09: skasm 10:33 (B554), bool 11:01 Shell 2732 (live/bool/shell-2732-1209: OK 3757.4686, 13 faces, both walls
