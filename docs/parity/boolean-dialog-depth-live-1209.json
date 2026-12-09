@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-09 05:36-05:50 UTC, depth batch 539 (Boolean dialogs: pick toggling, chip and Parts-list hover, hover on picked parts, Enter, Offset, re-edit, preselection), start overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20), lanes 2 and 4; live2 batch 539 (overlap)",
+ "takes": {
+  "bo539-toggle-off-tool": "Clicking Part 2 once puts it in Tools; clicking it again (another spot on the same top face) removes it: Tools empty and red, Targets inactive, nothing selected. Clicking Part 2's side face then adds it back.",
+  "bo539-chip-hover": "Tools = Part 2, Targets = Part 1. Hovering a chip highlights that part in the viewport in yellow-green (about #d0e080): the Tools chip over Part 2, the Targets chip over Part 1, which turns from its orange target colour (#f0c040) to yellow-green. The chip itself lightens (#d0d0e0). The viewport preselection stays empty.",
+  "bo539-hover-picked-tool": "Subtract with Tools = Part 2 and Targets still empty: hovering Part 2 (already a tool) changes nothing on screen and preselects nothing; hovering the unpicked Part 1 preselects it and draws an orange (#f0c080) hover over its face (about 1100 px).",
+  "bo539-hover-target-tools-active": "Tools = Part 2, Targets = Part 1, then a click on the Tools field makes it active (the viewport selection switches to Part 2). Hovering Part 1 or Part 2 preselects it. Clicking Part 1 adds it to Tools as well, so Part 1 is in both Tools and Targets and the title stays OK.",
+  "bo539-enter-commits": "Union with Tools = Part 1 + Part 2: Enter with the pointer over the canvas commits Boolean 1 and closes the dialog with no error.",
+  "bo539-partslist-pick": "Union with Tools active: clicking the Parts-list rows 'Part 1' then 'Part 2' adds both as tools (chips, OK title). Hovering the Part 1 row while the dialog is open changes only the list row; the viewport has no highlight. ✓ commits.",
+  "bo539-offset": "Subtract with Tools = Part 2 and Targets = Part 1, then ticking Offset shows 'Offset all', an active 'Faces to offset' field (empty), 'Offset distance' and 'Reapply fillet'. The title turns red with nothing in Faces to offset, and ✓ commits Boolean 1 in error.",
+  "bo539-reedit": "Subtract (Tools = Part 2, Targets = Part 1) ✓, then double-click Boolean 1: it opens on Subtract with the Tools field active and Part 2 selected; Offset is unticked and Keep tools shows. Hovering where Part 2 was preselects Part 2. Esc closes the dialog with the feature OK.",
+  "bo539-undo-redo": "Subtract ✓, then Ctrl+Z and Ctrl+Y: neither leaves an errored feature.",
+  "bo539-preselect-subtract": "Part 2's top face selected before opening: Boolean opens on Union with Part 2 (the part, not the face) in Tools. Switching to Subtract keeps Part 2 in Tools and makes the empty Targets field active and red.",
+  "bo539-keep-tools-reedit": "Subtract with Keep tools ticked ✓ commits OK. On re-edit the Tools field is active with Part 2 selected; unticking Keep tools keeps the title OK and ✓ commits with no error.",
+  "bo539-edge-vertex-pick": "Union with Tools active: clicking Part 2's edge adds Part 2, and clicking Part 1's top corner adds Part 1. Edge and vertex clicks pick the owning part; the chips show the part names and the title turns OK."
+ }
+}
