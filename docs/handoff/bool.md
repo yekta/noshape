@@ -29,22 +29,17 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   probe vibex9 ~/agents/bool-keep/rec.sh <doc> <tag> (records once, then tmp_decline_probe), bool-mt TMP probes
   (TMP_NM: TMPF face uv segs, TMPO on_free_surface, TMPG get_sedge, TMPS pair samples, TMPP unsettled on-face piece)
   uncommitted, never land them.
-- NOW: #4 PROFILES (lead: top causes to the lead BEFORE coding; the Mac slot is free after compaction: use it).
-  Gaps (core-scratch/gaps/fg-1209.jsonl, >=100 ms and 2x) with Mac release kernel profiles (core-scratch/gaps/kpd/*.err;
-  summary script /root/bool-scratch/p4.py): our Boolean (boolean.rust) per feature: impeller ~1.2 s total (Fillet
-  Stevenrohr 353 = brep 299 incl. sections_ahead 112; Fillet 3 239; Boolean Flansch+Gehaeuse 203 = sections_ahead 117;
-  Fillet 4 106; Move face 1 90; Boolean 1 64; Chamfer 62; Extrude 3 59); cf-surface-pattern Surface Pattern 3 395 =
-  brep 372 of which only sections_ahead 80 + sections 15 + build 15 + check 9 are named (~250 ms inside crates/brep
-  unattributed) + unify.usd 88; curve-pattern Auto Boolean 135 (build 53); loft-paths Loft 5 92 (sections_ahead 86),
-  Mirror 1 118 (sections_ahead 58); hunting-knife Extrude 8 49, Chamfer 41; parting-line Split 3's split.ours (build 63,
-  check 34, brep 66). So far: OCCT's sections ahead (sections_ahead) and brep's own phases are the two big shares.
-  In flight: unit bool-p4 (local; out /root/bool-scratch/p4.out) runs vibex9 ~/agents/bool-keep/p4.sh: records the 6
-  docs' Booleans (dev CLI) into ~/agents/bool-keep/c4-<doc>, then replays each corpus in release with TMP_PHASE=1
-  (bool-mt TMP marks tmp_mark("setup"/"faces"/"pairs_sections"/"places"/"split_edges"/"pieces"/"classify"/
-  "coincident"/"output") in boolean_in, TMPC per case in bool_replay tmp_decline_probe) -> ~/tmp/bool/p4-<doc>-2.log;
-  summarise with `python3 ~/agents/bool-keep/p4sum.py` on vibex9. vibex9 load ~17: shares only; redo the timing on the
-  Mac slot (bool-mt tree there, ~/noshape-host) if the shares are unclear. bool-mt diff saved
-  /root/bool-scratch/mt-probe-p4.diff (all TMP probes; never land). Then send the lead the per-doc top causes.
+- NOW: #4 SPEED (lead 12-09 07:3x: GO). Order: (1) cf-surface-pattern's places/classify (pure Rust), (2) fewer OCCT-ahead
+  pairs for impeller/parting-line. Mac release A/B from the same base; full gate (every corpus + parity56 at 0 OCCT
+  differences) when vibex8 is back; report ms per doc vs live when each lands.
+  Profiles (Mac release replay, TMP_PHASE timers in boolean_in): impeller 1723 ms (ahead_occt 471, pairs after 250,
+  ~590 outside boolean_in = C++ convert/build/check); surface-pattern 1037 (places 217, classify 188, pieces 116,
+  split_edges 82; case b6a930094ac97158 4318 faces 542 ms, b4a465dd6f004398 92 faces 479); parting-line 708
+  (ahead_occt 199, pairs 125, edges_trial 70); loft-paths 162 (ahead_occt 100); hunting-knife 180 (ahead_occt 67).
+  Corpora: Mac ~/noshape-host/bool-keep/c4/c4-<doc> (copy /root/bool-scratch/c4, vibex9 ~/agents/bool-keep/c4-<doc>).
+  Run: unit -> `NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/bool-keep/p4-mac.sh`
+  from bool-mt; logs Mac bool-keep/p4/<doc>-<k>.log; rsync to /root/bool-scratch/p4m; `python3 /root/bool-scratch/p4sum-mac.py`.
+  TMP probes (never land) saved /root/bool-scratch/mt-probe-p4.diff.
 - SEED 18 DONE: TICKETS FILLET-CORNER-EDGE-ORDER (blend), not a Boolean bug.
 - J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after the P0 stack lands.
 - 1703 CLASS FIX QUEUED 32cf9f42 (glued cut: tool vertices + 4 points per edge IN/ON an arg).
