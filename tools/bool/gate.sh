@@ -112,6 +112,12 @@ hname=$(ssh -o BatchMode=yes -o ConnectTimeout=20 "$host" hostname -s) || { say 
 lock=/root/projects/noshape-wt/.bool-gate-$hname.lock
 exec 9> "$lock"
 flock -n 9 || { say "waiting for another gate on $host"; flock 9; }
+# The gate's target dirs on the host kept fresh while it runs: the lead's stale-targets.sh deletes a target untouched
+# for 24 h, and a cached main builds nothing (12-09: main's binary went from under the 1703 gate's speed step).
+keep_targets() { ssh -o BatchMode=yes "$host" "for t in ~/agents/bool-gate-base/target ~/agents/$caller-gate/target; do [ -d \$t ] && touch \$t; done" 2>/dev/null; }
+keep_targets
+( exec 9>&-; while sleep 600 && kill -0 $$ 2>/dev/null; do keep_targets; done ) & keeper=$!
+trap 'kill $keeper 2>/dev/null; ssh -o BatchMode=yes "$host" "rm -rf ~/$snap" 2>/dev/null' EXIT
 
 # Main alone, cached ahead of gates.
 if [ $mainonly = 1 ]; then
