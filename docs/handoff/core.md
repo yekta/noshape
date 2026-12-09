@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 13:3x UTC). Lead 12-09 13:0x queue: (1) crash957 149 vs live 153 edges, (2) P2 LOFT-ANALYTIC-COAXIAL,
+RESUME HERE (12-09 12:58 UTC). Lead 12-09 12:5x queue: (1) crash957 149 vs live 153 edges, (2) P2 LOFT-ANALYTIC-COAXIAL,
  (3) P2 HELIX-439. SPEED-CHAMFER-TANGENT-ARC CLOSED (54a10c6b51).
  (1) STATE: not a regeneration difference: pre-chamfer3.x_t was written by OUR XT writer (header APPL=Noshape); live never
   rebuilt crash957. Our native body: 50 faces / 149 shown edges / 95 vertices (query_parts). Our own importer reads that
