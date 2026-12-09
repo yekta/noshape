@@ -24,23 +24,34 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   Live 2732 = 13 faces (live/bool/shell-2732-1209); ours 14, OCCT 15. TICKETS (8d081da089): UNIFY-OPPOSITE-CYLINDER-
   FRAMES (PARKED by lead; 1223's walls on +z/-z frames; REQUESTS "bool 12-09 11:16" asks live for 1223) and
   SHELL-SLAB-SHORT-OF-OPENING (2732's 4.27 mm2 flat strip at the inner wall's end).
-- NOW: BOOLEAN RESTARTS (lead 12-09 go, SURFACE-PATTERN-FS-TIME (a)): find the vertex merges once, not by restarting
-  boolean_in. Results identical (full brep gate, 0 OCCT differences) and lands only through the gate when vibex8 returns;
-  Mac A/B on SP3/SP4 + the 14 Rust-Boolean gap docs. Then (b) as a separate commit.
-  - Step 1 (running): count restarts over the corpora: unit bool-rounds, rounds-mac.sh (TMP NOSHAPE_TMP_ROUNDS prints
-    TMPCASE/TMPROUND per boolean_with round; out /root/bool-scratch/rounds.out, logs ymini2 bool-keep/rounds.tgz).
-    Corpora copied from /root/bool-scratch/restore/corpora (no knurls/shfall: vibex8 only) to bool-keep/corpora.
-  - SP3 attribution (sp3n-mac.sh, TMP NOSHAPE_TMP_TOOLS=N keeps the first N tools, NOSHAPE_TMP_STAGES stage marks in
-    boolean_in): linear, ~10 ms CPU per tool (1 thread 5/10/20/40/85 tools: 28/96/255/387/865 ms; 12 threads 22/65/
-    123/184/373). Wall 373 at 85 tools: (a) 3 rounds; rounds 1-2 end at the 'vertices to merge first' check (~line
-    7184) after sections/places/crossings/split edges: 134 ms (36%); round 1's sections 71 (OCCT ahead inside), later
-    rounds' 11 (cached). (b) ~115 ms serial outside boolean_in (same at 1 and 12 threads: Body in/out?). (c) last round:
-    pieces 38 (arrange::regions), classification 39 (ray_state vs NURBS), places 14, crossings 11, sections 11.
-  - Merges are found by Pool::find_tol (a section end near two vertices) and split_params (two split points closer than
-    the band; a NURBS section end near a vertex): both need the sections, so "before the sections" means: keep round 1's
-    sections/places, or find round 2's cascade in round 1. Read why round 2 finds new groups first.
-  - Mac tree bool-mt carries TMP probes (stage marks, TMP_TOOLS, TMP_ROUNDS, TMP_FACES): NEVER land; strip before
-    committing (git diff crates/brep crates/kernel/tests/brep_replay.rs).
+- RESUME HERE (12-09, compacted at 254k). Order: 1 e0a10a62 reland, 2 v0.4.92 P0 check, 3 SHELL-SLAB-SHORT-OF-OPENING.
+- 1 SPLIT NAMES RELAND (lead: e0a10a62 FAILED rebase in the land queue 05:16, never landed): rebased by hand in
+  bool-splitg, branch bool-splitg = c363e92586 on b00f0376b9 (conflict at e2e.rs's end: both tests kept, rod_mirrored's
+  then mine). model-core tests pass (Mac). BLOCKER: e2e::remove_up_to_next_outward_from_a_face_misses_on_both_booleans
+  FAILS with c363 (run alone, Mac): rust false -> "Error: Up to next termination problem" not Info; passes on bare
+  b00f0376b9. My change only acts when a Boolean leaves >1 piece (eval.rs pieces reorder + `apart` moved to the list's
+  end; split.rs first_kept_face_order / sides_round_the_profile). Find which feature of that test (seed 2276) gets >1
+  piece on the OCCT path (a sliver?) and why the reorder/apart breaks Up to next (next_parts/next_meets_all in
+  extrude.rs read ctx.bodies). Fix, rerun model-core + ops e2e, land.sh from bool-splitg, tell lead QUEUED sha.
+  Mac runs from bool-mt only: /root/bool-scratch/splitg-run.sh / mine-run.sh pattern (WIP-commit bool-mt, checkout
+  --detach <sha>, rb-main run, checkout --detach WIP, reset --soft HEAD~1, reset); sha in bool-mt-wip.sha.
+- 2 v0.4.92 P0 (lead, ahead of 3): qa's vibex9 bisect: fillet-hang + delete-crash ~1.5x slower between 7fe0ff1cfc
+  and 6792409683 (mine: 1eeff709d0 Hollow Shell merges opposite-axis wall pieces, 6792409683 Remove "do not
+  intersect"; 3 UI commits); draft-segv slower between 6792409683 and ffde2a0ef4 (mine 11d7378200 Shell fills
+  corners; core 5228bc8d55). Check READ-ONLY whether my commits' paths run in those docs' regens and what they cost;
+  have a fix ready when qa names the commit.
+- 3 SHELL-SLAB-SHORT-OF-OPENING (lead: fix the slab to reach the opening, stack on 469a49ce5e for the gate, 2732 test
+  == 13). bool-shellorder (on 469a49ce5e) UNCOMMITTED: shell.cpp round_run_on + run_on_round (a kept cylinder piece's
+  slab grown by an angle past a convex axis-line edge on a removed plane, the grown wedge past the plane cut off; the
+  edge's tangent filler skipped via ShapeIMap ran_round) + bool_sweep.rs 2732 test == 13 and |v-3757.4686|<0.004.
+  First try (separate band filler, slab()) gave v 3757.469 (= live) but 16 faces: the band's revolved frame (z2.19 +z)
+  differs from the wall pieces' (z0 +z / z13.1 -z; unify needs equal directions) and it missed the run-on below
+  z2.19 (0.4 mm2 piece). The run_on_round version is NOT yet built/tested. bool-mt still has the OLD try applied
+  (/root/bool-scratch/roundfill.diff): `git apply -R roundfill.diff` then `git apply roundfill2.diff` (regenerate it:
+  git -C ../bool-shellorder diff HEAD -- crates/kernel/cpp/shell.cpp), then run rf2-mac.sh via rb-main (sweep 2732/
+  1223 tests, kernel shell:: tests (41 passed before), TMP_FACES listing both modes).
+- SURFACE-PATTERN-FS-TIME: DROPPED by lead (attribution in TICKETS 2dc4cf2f8f; (a) restarts only if sp-cut 990256f0's
+  doc is >=2x and >=100 ms behind live). bool-mt TMP probes (stage marks, TMP_TOOLS, TMP_ROUNDS, TMP_FACES): never land.
 - SEED 18 DONE: TICKETS FILLET-CORNER-EDGE-ORDER (blend), not a Boolean bug.
 - J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after the P0 stack lands.
 - 1703 CLASS FIX QUEUED 32cf9f42 (glued cut: tool vertices + 4 points per edge IN/ON an arg).
