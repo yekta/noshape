@@ -2,64 +2,39 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 15:15 UTC.
 
-## RESUME HERE (12-09 11:5x UTC)
-- HOSTS: vibex8 DOWN since ~05:40. Shell/par gates WAIT for vibex8. All kernel debugging/tests/profiles on the Mac slot
-  (bool-mt via `cd bool-mt && NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/
-  bool-keep/<script>` as systemd units), not vibex9 (qa's P0 bisect). qa's v0.4.92 bisect landing on one of my commits
-  (773f13d8ad is in its window) goes FIRST.
-- WAITERS (systemd, local; never land.sh --status):
-  - bool-land-p0c (land-p0.sh, out land-p0.out): waits for core's "a Remove missing by its direction names
-    oppositeDirection" on main, rebases bool-p0front (3 commits), land.sh. TODO: QUEUED sha to lead; failure -> by hand.
-  - bool-gate-shellorder: gate-chain3.sh bool-shellorder 469a49ce5e (AMENDED from 6761d978f6: 2732 test faces <= 14,
-    message cites live 13). Clean (GATE DONE rc 3) -> land.sh from bool-shellorder, QUEUED sha to lead.
-  - bool-gate-par: chains after it, gates bool-par 8408acc9c5 (par fix + sphere prune); clean -> land.sh, report ms per
-    doc vs live. Mac A/B (par off/on, median of 3, ms): impeller 1627->1570, surface-pattern 1071->1045 (SP3 cut
-    487->456), parting-line 682->640, curve-pattern 169->168, loft-paths 145->142, hunting-knife 178->174. Main hasn't
-    touched brep/kernel since its base. Live regen sums: impeller 2506, hunting-knife 604 (behaviours.md 43257/43310).
-- J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after p0c lands.
-- SHELL (469a49ce5e, one commit): 1223 fuse empty/inside-out -> fuse_tree_scaled, vertex tolerance put back; 2732
-  unmerged neighbours -> OCCT retry, Kept/back_to_kept. Sweep 1223 = 1491.504 (OCCT mode too). Tests pass on the Mac.
-  Live 2732 = 13 faces (live/bool/shell-2732-1209); ours 14, OCCT 15. TICKETS (8d081da089): UNIFY-OPPOSITE-CYLINDER-
-  FRAMES (PARKED by lead; 1223's walls on +z/-z frames; REQUESTS "bool 12-09 11:16" asks live for 1223) and
-  SHELL-SLAB-SHORT-OF-OPENING (2732's 4.27 mm2 flat strip at the inner wall's end).
-- RESUME HERE (12-09 13:27 UTC, compacted again). Order: A v0.4.92 retry fix, B SHELL-SLAB-SHORT-OF-OPENING.
-- SPLIT NAMES RELANDED: QUEUED e95ae9ae (bool-splitg 8a7ec90c3b). The e2e failure was my rebase: the e2e.rs conflict
-  brought back old `symmetric: true` lines in two of main's tests; main's lines restored, 363 ops e2e pass (Mac).
-- A v0.4.92 P0 = 1eeff709d0's OCCT retry in by_slabs (the loop `for which : {Either, Occt}`: when unify leaves an
-  invalid solid on our Boolean's pieces, fuse + common again on OCCT's). Mac release CLI, draft-segv Shell 7:
-  1338-1393 ms with it, 813-907 without, same Error (its common is invalid before unify on both Booleans; OCCT fuse
-  523-767 ms). 11d7378200 (into_face convexity) only switches the retry on there (old test, no retry 1133-1242).
-  delete-crash / fillet-hang never reach the retry on the Mac (no change with either toggle).
-  FIX v1 e28a731e1f (worktree bool-retry, branch bool-retry): retry only if `valid_solid(split)`. Shell 7 783-795 ms,
-  kernel shell tests 49 pass, BUT e2e hollow_shell_of_a_copied_rounded_disc_merges_its_faces_on_both_booleans FAILS
-  (33 faces, want 20): seed 195 IS an invalid-before-unify common that OCCT's retry repairs. NOT landed.
-  FIX v2 (lead agreed): retry when valid before unify OR our pieces left one cylinder on two opposite axes (seed 195).
-  Edit script ready: `cd bool-retry && python3 /root/bool-scratch/retry2-edit.py` (helper opposite_axis_cylinders(r)
-  before by_slabs; `const bool opposite = which == QuickWhich::Either && opposite_axis_cylinders(r);` before
-  `split = single_solid(r)`; break unless `valid_solid(split) || opposite`). Apply ONLY after the bool-x9 unit has
-  built cli-fix (it checks bool-retry out at the parent, then back to the branch). Amend into e28a731e1f, then Mac:
-  retry-mac.sh pattern (ops e2e:: + kernel shell + draft-segv timing; runner from probe-run.sh with the sha), then
-  vibex9 timing (x9-run.sh/x9-time.sh) and land.sh from bool-retry; report QUEUED sha + whether fillet-hang /
-  delete-crash come back on vibex9 (lead). Note it in the gate list for vibex8.
-  IN FLIGHT: (1) unit bool-x9 (/root/bool-scratch/x9.out): vibex9 release CLIs ~/tmp/bool/x9/cli-base (parent, built)
-  and cli-fix (v1), then `~/bin/slot bash ~/agents/bool-keep/x9-time.sh`: fillet-hang + delete-crash 2 alternating
-  runs each + one NOSHAPE_SHELL_DEBUG run (does the retry fire on Linux?). v1 timing = upper bound of v2's gain.
-  (2) DONE Mac 236 parity models (probe 81b119dfd7, old retry vs v1): TMPRETRY 0 in both: the retry never fires
-  there, so neither fix changes a parity model. (The 2535 replay cases are single Booleans: they can't see it.)
-  TMP commits (never land): 4f0648b5e5 probe, c34815a1eb / fb99700807 toggles, 81b119dfd7 retry probe.
-  NEVER `~/bin/slot --help` (it queues "--help" as a job).
-- 3 SHELL-SLAB-SHORT-OF-OPENING (lead: fix the slab to reach the opening, stack on 469a49ce5e for the gate, 2732 test
-  == 13). bool-shellorder (on 469a49ce5e) UNCOMMITTED: shell.cpp round_run_on + run_on_round (a kept cylinder piece's
-  slab grown by an angle past a convex axis-line edge on a removed plane, the grown wedge past the plane cut off; the
-  edge's tangent filler skipped via ShapeIMap ran_round) + bool_sweep.rs 2732 test == 13 and |v-3757.4686|<0.004.
-  First try (separate band filler, slab()) gave v 3757.469 (= live) but 16 faces: the band's revolved frame (z2.19 +z)
-  differs from the wall pieces' (z0 +z / z13.1 -z; unify needs equal directions) and it missed the run-on below
-  z2.19 (0.4 mm2 piece). The run_on_round version is NOT yet built/tested. bool-mt still has the OLD try applied
-  (/root/bool-scratch/roundfill.diff): `git apply -R roundfill.diff` then `git apply roundfill2.diff` (regenerate it:
-  git -C ../bool-shellorder diff HEAD -- crates/kernel/cpp/shell.cpp), then run rf2-mac.sh via rb-main (sweep 2732/
-  1223 tests, kernel shell:: tests (41 passed before), TMP_FACES listing both modes).
+## RESUME HERE (12-09 15:15 UTC)
+- HOSTS: vibex8 DOWN (bool gates wait for it). Kernel tests/probes on the Mac slot (bool-mt via `cd bool-mt &&
+  NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/bool-keep/<script>`, systemd
+  units; other shas via the WIP dance, runner = `sed -e 's/4f0648b5e5/<sha>/' -e 's/probe-mac.sh/<script>/'
+  probe-run.sh`). vibex9: release CLIs ~/tmp/bool/x9/cli-{base,fix,v2,v3} (x9-build.sh <name> via rb.sh), docs
+  fillet-hang/delete-crash/draft-segv there. NEVER `~/bin/slot --help`.
+- QUEUED (lead reports results; never poll): split names 002d696b (bool-splitg c0c60a1276: tests moved mid-e2e.rs
+  after views_and_split_take_planes_and_sketches_by_name, away from the queue's end-of-file appends); SHELL-SPEED-0492
+  fix 60d465a3 (bool-retry: 4ce7a180a8 v2 + 019af709ca v3). Remove bool-retry/bool-splitg trees once landed.
+- SHELL-SPEED-0492 (P0, v0.4.92 tag): 1eeff709d0's OCCT retry. Unify turns the slab common's own edges into seams IN
+  PLACE, so `split` (read after unify) is not the common any more: v1 (`valid_solid(split)`) lost seed 195, v2 (its
+  cylinder test after unify) retried fillet-hang's invalid common (~2.5 s wasted). v3: `opposite` = opposite-axis
+  cylinder pair AND valid_solid(r), both read BEFORE unify. vibex9 cli-v3: fillet-hang 4.53/4.59 s, no retry
+  (v0.4.91 4.35-4.86); qa's cli-v2 runs: draft-segv 0.97x, delete-crash 0.96x. qa times cli-v3 vs v0.4.91.
+  Mac: e2e 361/361 (195 at 20 faces), kernel shell 49/49. For the vibex8 gate list: 60d465a3.
+- SEED 1223 (live/bool/shell-1223-1209, REQUESTS "bool 12-09 11:16" + "14:32"): the sweep's first pick is the part
+  pick. Live: up-to-face Extrude and the 2-face Opposite Shell (r 5.37 cyl + top) ERROR in live too (ours the same).
+  Shell 1 (top z 7.44, 1.5 in): live 1904.1012 / 18 faces, r 5.37 wall 594.15. Shell 2 (side y -5.88 + r 5.37 cyl,
+  0.8467 in): live 1814.3143 / 23. Ours was 1891.88/28 then 1491.50/50.
+  FIX in bool-shellorder 91a66d8c5f (clip_behind_openings: grow past the outline only where the kept face doesn't run
+  on past it; mouth = the removed face itself when nothing grows): Shell 1 1903.88 / 21 faces, r 5.37 594.147. Left:
+  0.22 mm3, the void r 3.87 in two frames (UNIFY-OPPOSITE-CYLINDER-FRAMES) + 2 flat faces z 6..7.44 at (3.67, 4.73)
+  and (0.78, -0.90) near where the void meets the cavity walls. Shell 2 now 1482.52 / 51 (live 1814.31 / 23): NEXT.
+  91a66d8c5f's kernel test asserts live exactly (1904.1012 +-0.01, 18 faces) and FAILS; the sweep 1223 test (1491.504
+  in 469a49ce5e) fails too: settle both before re-arming the gate. Probe: sh1223-mac.sh (TMP_FACES on the kernel
+  test) in bool-mt, which has clip2.diff applied on its WIP.
+- SHELL-SLAB-SHORT-OF-OPENING DONE as bc288bb408 (run_on_round; 2732 = 13 faces at live's volume, Mac tests pass).
+  Gate unit bool-gate-shellorder re-armed on bc288bb408 (stack 469a49ce5e + bc288bb408); re-arm on the top of the
+  stack once 1223's tests pass. bool-gate-par (8408acc9c5) chains after it.
+- bool-land-p0c (land-p0.sh) still waits for core's oppositeDirection commit (its fetch errors are transient).
+- TMP commits (never land): 4f0648b5e5, c34815a1eb, fb99700807, 81b119dfd7, 9ede5db9d9 (TMPCHK BRepCheck probe).
 - SURFACE-PATTERN-FS-TIME: DROPPED by lead (attribution in TICKETS 2dc4cf2f8f; (a) restarts only if sp-cut 990256f0's
   doc is >=2x and >=100 ms behind live). bool-mt TMP probes (stage marks, TMP_TOOLS, TMP_ROUNDS, TMP_FACES): never land.
 - SEED 18 DONE: TICKETS FILLET-CORNER-EDGE-ORDER (blend), not a Boolean bug.
