@@ -4,12 +4,18 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 15:15 UTC.
 
-## RESUME HERE (12-09 15:14 UTC)
+## RESUME HERE (12-09 16:10 UTC)
 - HOSTS: vibex8 DOWN (bool gates wait for it). Kernel tests/probes on the Mac slot (bool-mt via `cd bool-mt &&
   NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/bool-keep/<script>`, systemd
   units; other shas via the WIP dance, runner = `sed -e 's/4f0648b5e5/<sha>/' -e 's/probe-mac.sh/<script>/'
   probe-run.sh`). vibex9: release CLIs ~/tmp/bool/x9/cli-{base,fix,v2,v3} (x9-build.sh <name> via rb.sh), docs
   fillet-hang/delete-crash/draft-segv there. NEVER `~/bin/slot --help`.
+- QUEUED: P0 front stack bcfbca3b (bool-p0front, rebased past core's a6174d40 at 15:2x: its fix_hint replaced my
+  direction_hint, union_apart_hint chained after it; ops e2e 371/371 on vibex9). qa: cli-v3 GO (draft-segv 0.94x,
+  delete-crash 0.99x, fillet-hang 1.05x); lead re-cuts v0.4.92 once 60d465a3 lands.
+- NEXT after 1223 (lead 16:0x): core's parity run, Boolean/merge count diffs in 6 docs (16 features lost downstream),
+  worst first: fan-blade Boolean 2; gamma + wire-clip Boolean 2 (+1 edge); rocker Extrude 11; cf-surface-pattern;
+  curve-pattern (0.016 mm3). First difference against live per doc, fix ours.
 - QUEUED (lead reports results; never poll): split names 002d696b (bool-splitg c0c60a1276: tests moved mid-e2e.rs
   after views_and_split_take_planes_and_sketches_by_name, away from the queue's end-of-file appends); SHELL-SPEED-0492
   fix 60d465a3 (bool-retry: 4ce7a180a8 v2 + 019af709ca v3). Remove bool-retry/bool-splitg trees once landed.
@@ -30,6 +36,16 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 15:15 UT
   KEEPS the removed r 5.37 wall whole (594.15, faces-1432-C.txt) and only pockets the side y -5.88 (floor y -5.23, rim
   0.85, ~89.3 mm3 = all it removes); ours also cuts a band r 4.72-5.37 from the boss's 1.5 wall. Rule unknown: REQUESTS
   "bool 12-09 15:13" asks (d) cylinder alone, (e) at 0.5 mm, (f) boss top alone, (g) two plane walls. NEXT when answered.
+  1223 SHELL 1 ROOT CAUSE (16:00): the 0.22 mm3 + the 2 flat faces = the concave fillers at the boss/side edges
+  (cylinder x y 5.88 and x 0, z 4.5..7.44) left on their tangent mitre: "concave filler on the offsets: failed",
+  because extended_slab of the CLOSED r 5.37 face (du >= pi) is one seamed face, slab() gives null. WIP fix
+  (/root/bool-scratch/fill-round-wip.diff, whole bool-mt diff; the new parts: extended_slab all round = two halves'
+  slabs fused; cylinders_on_one_frame + round_halves_apart before unify, both turned out NOT needed, drop them): the
+  common is then 1904.0998 valid = live. BUT unify then breaks the OUTER r 5.37 wall: its z 6..21.63 band merged into
+  one face with u -1.54..7.89 (1.5 turns), 1 wire, 5 edges, a BSpline split edge at (0.38, 8.36); UnorientableShape;
+  fallback `split` is corrupted in place (same mechanism as SHELL-SPEED) -> result invalid 2562. Next: why the
+  r 5.37 pieces' pcurves span > 2pi (pieces cut by the new filler faces?) or normalise them before unify; else
+  unify on a copy (BRepBuilderAPI_Copy) when it breaks. Probe sh1223c-mac.sh (TMP_COPY/TMP_FACES/TMPBAD).
   91a66d8c5f's kernel test asserts live exactly (1904.1012 +-0.01, 18 faces) and FAILS; the sweep 1223 test (1491.504
   in 469a49ce5e) fails too: settle both before re-arming the gate. Probe: sh1223-mac.sh (TMP_FACES on the kernel
   test) in bool-mt, which has clip2.diff applied on its WIP.
