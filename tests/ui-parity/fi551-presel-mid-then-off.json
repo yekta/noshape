@@ -1,0 +1,99 @@
+{
+ "name": "fi551-presel-mid-then-off",
+ "about": "block (40 x 30 x 10): control: front top edge clicked at its midpoint (20,0,10), read the selection, Escape; clicked at (10,0,10), read the selection; then Fillet: the second pick in the field?. Live: A click on the front top edge at its midpoint (20,0,10) selects the midpoint, a point (sel type 9, entity type 0), not the edge. Escape does not clear it in this take. A click at (10,0,10) then adds the edge (type 0), so sel holds the point and the edge. Fillet opens with only 'Edge of Extrude 1' in the field (status ok), and the point is dropped from the selection: Fillet takes the edge and no points.",
+ "area": "part-studio",
+ "source": "live: edge preselection into Fillet/Chamfer away from midpoints, batch 551, 2026-12-09",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "mid"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     10,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "off"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

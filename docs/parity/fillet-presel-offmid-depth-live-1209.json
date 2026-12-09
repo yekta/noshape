@@ -1,0 +1,10 @@
+{
+ "source": "live Onshape 12-09 09:18-09:23 UTC, depth batch 551 (edge preselection into Fillet / Chamfer with the edges clicked away from their midpoints: one and two edges; a midpoint-then-off control; retake of batches 548/549, which clicked midpoints; Linux Chrome), start block, lanes 2 and 4; live2 batch 551 (block)",
+ "takes": {
+  "fi551-presel-one-edge-off-mid": "The front top edge clicked at (10,0,10), away from its midpoint: sel holds the edge (type 0, entity type 1). Clicking Fillet opens the dialog with 'Edge of Extrude 1' in 'Entities to fillet' (status ok) and the edge stays selected. A preselected edge carries into Fillet.",
+  "fi551-presel-two-edges-off-mid": "Front top edge at (10,0,10) and right top edge at (40,8,10) selected, away from their midpoints (both edges, type 0). After 2 s, Fillet opens with both in 'Entities to fillet' (two 'Edge of Extrude 1' chips, status ok) and both stay selected.",
+  "ch551-presel-one-edge-off-mid": "The front top edge clicked at (10,0,10) (an edge, type 0), then Chamfer: 'Edge of Extrude 1' is in 'Entities to chamfer' (status ok) and the edge stays selected.",
+  "ch551-presel-two-edges-off-mid": "Front top edge at (10,0,10) and right top edge at (40,8,10) selected (both edges), then Chamfer: both are in 'Entities to chamfer' (two chips, status ok) and both stay selected.",
+  "fi551-presel-mid-then-off": "A click on the front top edge at its midpoint (20,0,10) selects the midpoint, a point (sel type 9, entity type 0), not the edge. Escape does not clear it in this take. A click at (10,0,10) then adds the edge (type 0), so sel holds the point and the edge. Fillet opens with only 'Edge of Extrude 1' in the field (status ok), and the point is dropped from the selection: Fillet takes the edge and no points."
+ }
+}
