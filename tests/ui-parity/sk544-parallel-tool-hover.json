@@ -1,6 +1,6 @@
 {
  "name": "sk544-parallel-tool-hover",
- "about": "block, Sketch on the top face, n, f, Show constraints on: line A (5,5)-(25,8), line B (5,15)-(25,22); Parallel tool, A hovered (shot), A clicked, B hovered (shot), B clicked: the hover look with the tool active and with A picked; which line rotates?. Live: Parallel tool active: hovering line A gives it the hover look (preselection); after clicking A, A is selected and hovering B gives B the hover look. Clicking B applies PARALLEL: B (5,15)-(25,22) rotates about its middle to (4.66,16.99)-(25.56,20.16), and A does not move. The second pick rotates.",
+ "about": "block, Sketch on the top face, n, f, Show constraints on: line A (5,5)-(25,8), line B (5,15)-(25,22); Parallel tool, A hovered (shot), A clicked, B hovered (shot), B clicked: the hover look with the tool active and with A picked; which line rotates?. Live: Parallel tool active: hovering line A gives it the hover look (preselection); after clicking A, A is selected and hovering B gives B the hover look. Clicking B applies PARALLEL: B (5,15)-(25,22) rotates about its middle to (4.66,16.99)-(25.56,20.16), and A does not move. B is both the second pick and the later-drawn line. (B546 reversed the pick order for Perpendicular, Tangent and Equal and the same entity changed: the pick order does not decide which entity moves; here the later-drawn one did.)",
  "area": "sketch",
  "source": "live batch 544 (sketch dimension edits and constraint tools in combined states)",
  "start": "block",

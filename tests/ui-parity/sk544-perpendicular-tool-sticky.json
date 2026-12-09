@@ -1,6 +1,6 @@
 {
  "name": "sk544-perpendicular-tool-sticky",
- "about": "block, Sketch on the top face, n, f, Show constraints on: lines A (5,5)-(20,8), B (22,5)-(25,20), C (5,15)-(18,22), D (28,10)-(35,24); Perpendicular tool, A then B, then C then D: does the tool stay active for the second pair?. Live: Perpendicular tool: A then B gives PERPENDICULAR (B rotates). Then C and D without picking the tool again gives a second PERPENDICULAR: the tool stays active. D moves a long way: (28,10)-(35,24) becomes (52.85,10.57)-(45.32,24.31).",
+ "about": "block, Sketch on the top face, n, f, Show constraints on: lines A (5,5)-(20,8), B (22,5)-(25,20), C (5,15)-(18,22), D (28,10)-(35,24); Perpendicular tool, A then B, then C then D: does the tool stay active for the second pair?. Live: Perpendicular tool: A then B gives PERPENDICULAR (B rotates). Then C and D without picking the tool again gives a second PERPENDICULAR: the tool stays active. D moves a long way: (28,10)-(35,24) becomes (52.85,10.57)-(45.32,24.31). (B546 reversed the pick order for Perpendicular, Tangent and Equal and the same entity changed: the pick order does not decide which entity moves; here the later-drawn one did.)",
  "area": "sketch",
  "source": "live batch 544 (sketch dimension edits and constraint tools in combined states)",
  "start": "block",

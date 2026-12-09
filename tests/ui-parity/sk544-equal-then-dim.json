@@ -1,6 +1,6 @@
 {
  "name": "sk544-equal-then-dim",
- "about": "block, Sketch on the top face, n, f, Show constraints on: lines A (5,5)-(20,5), B (5,15)-(12,22); Equal on A then B, then A dimensioned 25: B follows to 25?. Live: Equal tool, A (15 long) then B (9.9 long): A shrinks to B's length (9.93); B stays. The first pick changes, unlike Horizontal, Coincident and Parallel, where the second moves. Dimensioning A to 25 then makes both A and B 25, and both lines move (A to (-2.38,-7.88)-(22.62,-7.88)).",
+ "about": "block, Sketch on the top face, n, f, Show constraints on: lines A (5,5)-(20,5), B (5,15)-(12,22); Equal on A then B, then A dimensioned 25: B follows to 25?. Live: Equal tool, A (15 long, drawn first) then B (9.9 long): A shrinks to B's length (9.93) and B stays. sk546-drag-equal-end picked B first, and A still changed, so the pick order does not decide which line changes. Dimensioning A to 25 then makes both A and B 25, and both lines move (A to (-2.38,-7.88)-(22.62,-7.88)).",
  "area": "sketch",
  "source": "live batch 544 (sketch dimension edits and constraint tools in combined states)",
  "start": "block",

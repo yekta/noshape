@@ -1,6 +1,6 @@
 {
  "name": "sk544-coincident-presel-order",
- "about": "block, Sketch on the top face, n, f, Show constraints on: line A (5,5)-(15,10), line B (20,14)-(30,20); A's end (15,10) then B's start (20,14) clicked (selection), then the Coincident tool: applied at once, and which point moves (first or second)?. Live: A's end (15,10) then B's start (20,14) clicked: both points selected. The Coincident tool applies at once (no further clicks): B's start moves onto A's end (15.11,10.04), A stays. The selection clears afterwards. The second-picked point moves.",
+ "about": "block, Sketch on the top face, n, f, Show constraints on: line A (5,5)-(15,10), line B (20,14)-(30,20); A's end (15,10) then B's start (20,14) clicked (selection), then the Coincident tool: applied at once, and which point moves (first or second)?. Live: A's end (15,10) then B's start (20,14) clicked, so both points are selected. The Coincident tool applies at once with no further clicks: B's start moves onto A's end (15.11,10.04) and A stays. The selection clears afterwards. B is both the second pick and the later-drawn line. (B546 reversed the pick order for Perpendicular, Tangent and Equal and the same entity changed: the pick order does not decide which entity moves; here the later-drawn one did.)",
  "area": "sketch",
  "source": "live batch 544 (sketch dimension edits and constraint tools in combined states)",
  "start": "block",
