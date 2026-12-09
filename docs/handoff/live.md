@@ -1,47 +1,50 @@
-# live handoff (2026-12-07 09:06 UTC): RESUME HERE
+# live handoff (2026-12-09 09:13 UTC): RESUME HERE
 
-The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json), docs/parity JSONs,
-sections of /root/onshape-research/live/behaviours.md, and answers agents' rows in live/REQUESTS.md. Full history and the latest
-STATE block: /root/onshape-research/live/HANDOFF-live.md (not a git repo; read its last "## STATE" block first). Agent ids only from
-/root/lead-scratch/roster.md (agent_status first). Reports to the lead at most 5 lines, only on land / failure / decision.
+The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
+depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
+Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at most 5 lines, sent on a land, a failure or a decision.
 
-## RESUME HERE
-1. Worktree /root/.local/share/motile/worktrees/noshape/776dfea9, branch live-takes3-1126. QUEUED 2b4a893c (batches 443, 444, 445, 446:
-   drawings part 2, loft menus, fillet/Boolean clean-start retakes, drawing tab menu "Change to version…" + dr441 retakes). The lead
-   reports lands; a failed land is the next task (fix forward, land.sh again). Never poll land.sh --status.
-2. In flight 12-07 09:06: unit live-b447b-2 (lane 2, marker "B447B P2 DONE" in l24/rt/run.log): dr443-vprops-dropdown-options
-   (l24/b443/js/selopts.js v3: dumps selects + comboboxes in the drawing iframe's View properties panel). Then note (b443/notes.json style),
-   b212/apply.py, conv49 that one take, commit alone, land.
-3. In flight: unit live-b449-4 (lane 4, marker "B449 P4 DONE"): vw388-rdrag-hold, vw391-rdrag-hold (REQUESTS psui 12-07 05:22: the 150x60
-   right drag held still 300 ms before release, drag `to.path_px` + `pause_ms`). Compare the turn against the originals (90.15°), write
-   live/psui/rdrag-1207/, answer the row, tell psui. Hardware GL is not available on the lanes (software GL only): say so for the extra check.
-4. Answered 12-07: bool sp3-counts-1207 (closed), core boolean-same-1207, fill5-info-1207, bsurf-mag-1207. The fill5 private copy doc
-   (Fill 5 back on Add) is kept until core needs nothing more, then deleted.
+## Queued to land (worktree /root/.local/share/motile/worktrees/noshape/776dfea9, branch live-takes3-1126)
+- Batches 537-548 and their docs: docs/parity/*-depth-live-1209.json (sketch drags, extrude dialog, boolean dialog, hover on selection,
+  sketch inference, select clicks, sketch constraint dims, extrude/boolean picks, sketch constrained drags, sketch tool hover,
+  fillet/shell picks), plus the batch 544 pick-order note fix. The lead reports lands; a failed land is the next task (fix forward).
+  Never poll land.sh --status.
 
-## Lanes
-- Runner: `bash /root/live2-scratch/l24/rt/lane.sh <lane> <list>` runs rt/sc/<n>.json (key `name` names the output) into rt/out/<n>.json
-  (Xvfb :12<lane>, CDP 934<lane>), logging "<n> L<lane> rc=… Ns" to rt/run.log. Lanes 2 and 4 are signed in; on a 401 or sign-out:
-  /root/live2-scratch/bin/relogin2.sh <lane>. Start runs as units:
-  `systemd-run -q --unit <new-name> -E HOME=/root -E PATH=$PATH bash -c 'bash …/lane.sh <lane> <list>; echo "<MARKER> $(date -u +%H:%M)" >> …/run.log'`.
-- Drawing UI lives in an iframe (search page.frames()); the feature list is virtualized (scroll to render rows).
-- A copied scenario keeps its old `name`: set it, or the copy overwrites the original's rt/out file.
+## In flight
+- B549 (8 takes on block, l24/b549): units live2-b549-l2/l4, markers "B549 L2 DONE" / "B549 L4 DONE" in l24/rt/run.log.
+  It checks B548's finding that Fillet opened empty with two preselected edges (fi549-presel-one-edge, -two-edges-wait, -face,
+  -edge-key), preselection into Chamfer, Draft and Shell (two faces), and a second Fillet click on the same spot (fi549-same-spot-twice).
+  When done: read with `python3 l24/b539/sum.py 'rt/out/<name>.json'`, write l24/b549/notes.json, apply, convert, make the doc,
+  commit, land. If Fillet does take preselection, fix the fi548-presel-two-edges note (its own commit).
 
-## Batch pipeline
-notes.json → `python3 /root/live2-scratch/l24/b212/apply.py notes.json` → in the worktree `python3 /root/live2-scratch/l24/b62/conv49.py <takes>`
-→ `bash /root/live2-scratch/bin/commit-batch.sh "<msg>" <takes>` → behaviours.md section → `NOSHAPE_LAND_QUEUE_HOST=vibe2 LAND_BIG_DELETE=1
-tools/tiers/land.sh`. Never commit configuration*, version*, o0.png, recent.json, scr-bt.txt (untracked in the worktree).
+## Helix (B501)
+- curvedef still answers 429: 06:19, 06:46, 07:55, 08:51 UTC. Probe: put hx496-revs-5 in a lane list, run it, read the curvedef js
+  status in rt/out/hx496-revs-5.json. Once it is not 429, rerun hx496-* (lists l24/b501/l2, l4).
 
-## REST FeatureScript reads
-- `KS=<body.js> node /root/live2-scratch/bin/nrun-r23b.mjs` (run from /root/live2-scratch/bin) runs a body with K (K.use, K.req, K.B(),
-  K.add, K.update, K.sketchRaw, K.segLine, K.segArc, K.block, K.extrude) on lane 2's cookies. PL/SKE/NEWPS helpers: lines 15-19 of
-  /root/live-pw/uip/fixregion.body.js (see live/core/bsurf-mag-1207/pre.js). Flatten results with fsflat.js (FSFLAT).
-- `node /root/live2-scratch/bin/fscap.mjs <lane> <cfg.json>` (cfg {did, wid, eid, after, script, out}) for a rollback-position read.
-- FS notes: `TransientId` is not declared in /featurescript scripts; `type` is reserved as a map key.
+## Next batches (lead's order: sketch interaction, Boolean/Extrude dialogs, hover/select in combined states)
+- B550: sketch, crossing lines for Trim (B547's crossing line was never drawn twice: try (15,3)-(15,15) drawn before line A, or
+  another layout), Trim hover with a selection, Extend hover, Split.
+- B551: Boolean/Extrude: Up to face/next with hover, Offset in Boolean, Remove through-all with Merge scope edits.
+- B552: hover/select in combined states for sketch dimensions (dimension text hover while selected, glyph + entity selected).
 
-## Remembered settings
-Unchanged since 12-03 (Offset surface 3 mm, Frame profile, End cap 0 mm / None). Restore any remembered value a batch changes and peek.
+## Pipeline (scratch /root/live2-scratch/l24)
+1. Write bNNN/gen.py. Sketch batches reuse the b537 helpers (`exec(open(b537/gen.py).read().split('names=[]')[0])`); dialog batches
+   use b114/head.py like b539/b545/b548. It writes rt/sc/<name>.json and the lane lists bNNN/l2, l4.
+2. Chain scripts: lane.sh plus an echoed marker. Start them with `systemd-run --unit=live2-bNNN-lN -E HOME=/root -E PATH=$PATH
+   bash /root/live2-scratch/l24/bNNN/chainN.sh`, using ABSOLUTE paths (a relative path fails at once).
+3. lane.sh reads its list when it starts (`for f in $(cat list)`), so appending to a running list does nothing. It reads each sc file
+   when the take starts, so fixing a later take's sc file in time works.
+4. Readers: b544/sum.py (sketch, dimension values), b539/sum.py (dialog fields, sel), b537/sum.py. A shot's `state.focus` shows
+   whether a dimension input is open and what it holds.
+5. Write notes.json, then `python3 l24/b212/apply.py l24/bNNN/notes.json` from /root/live2-scratch, then
+   `sed -i 's/\.\. Live:/. Live:/'` on the sc files, then `python3 /root/live2-scratch/l24/b62/conv49.py <names>` from the worktree.
+6. For the doc: seed {"_seed":""}, run ~/tmp/live/depthdoc.py <doc> "<src>" notes.json, then pop _seed. git add the doc plus
+   tests/ui-parity/<n>* and live/<n>*, commit as yekta, then
+   `NOSHAPE_LAND_QUEUE_HOST=vibe2 LAND_BIG_DELETE=1 timeout 600 bash tools/tiers/land.sh`.
 
-## Rules kept
-Never print the Onshape credentials. Commit as yekta; no AI attribution. Only `systemctl stop` own units, never kill computed pids. No glob
-deletes in shared dirs. Never read PNGs. Private user docs only as mode-700 copies. Stop tabs/displays you start. Context cap 200k: update
-HANDOFF-live.md STATE and end the turn. Handoff edits land alone (this file from /root/live2-scratch/wt-ho).
+## Live rules learned
+- Extrude: click tab Solid first (the Thin body type sticks account-wide). `r` draws the last rectangle type.
+- Ctrl+click = right-click (context menu). A failure within 1-2 s = 401: `bash /root/live2-scratch/bin/relogin2.sh <lane>`.
+- Sketch on block: place dimensions at least 5 mm from the face's projected edges (a click near an edge picks the edge).
+- Constraint pick order does not decide which entity moves (batch 546); after a constraint, recompute drag points from skall.
+- Trim is `m`; Use is `u`; Offset is `o`.
