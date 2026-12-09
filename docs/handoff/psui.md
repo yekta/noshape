@@ -32,25 +32,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 13:13 (Yekta thread; read narrowly: sed -n / grep, never whole files or logs; hand off at 180k)
-- QUEUED 783abd71 (6 commits, folds d4b5ea58 + 61aa3e67 + a96e60d0): pref434 (ui_script drag_move whole pixels as
-  Chrome; Workspace::reload on a wait step "reload": true; Orient normal to sketch on edit kept per user =
-  SketchOptions.auto_normal_view), ARROW-DRAG-401-404 (dead-zone move = no click), asm371 (chip x keeps the mate preview
-  pose). Tests green (t-pref434.log). Fail -> fix forward from worktree psui (branch psui-dg).
-- IN WORKTREE psui (uncommitted on 783abd71), tests running -> /root/psui-scratch/t-vt469.log (script t-vt469.sh, ends
-  rc=). Green -> commit (a) vt469 code: model-core eval.rs eval_num_in names a wrong-kind value ("Cannot use 0 deg (angle)
-  as length.", variable_value folded into it, basic.rs uses ev.length/angle/real), features_c test
-  a_depth_given_an_angle_variable_names_its_value_as_live; config_panel.rs a cell's blur keeps it selected only on Enter
-  or to panel_row_focus (Tab), sketch_ui_tests a_graphics_press_or_an_edit_leaves_a_variable_cell extended; (b) 61 take
-  seeds "remembered" (fillet 12 mm / chamfer 1 mm / draft 6 deg, script ~/tmp/psui/seed.py) for takes recorded since 12-08
-  (live's account remembers them; REQUESTS "psui 12-09 13:0x" asks live to check + reset); (c) TICKETS notes
-  (VT469-DEPTH, TAKES-1208-REMEMBERED, MENUS, FIELD-ESCAPE). Then land.sh.
+## RESUME HERE 12-09 14:45 (Yekta thread; read narrowly: sed -n / grep, never whole files or logs; hand off at 180k)
+- QUEUED 244fc957 (9 commits, folds 783abd71): pref434, ARROW-DRAG-401-404, asm371, vt469 (eval_num_in names a wrong-kind
+  value "Cannot use 0 deg (angle) as length." via format_quantity_exact + ° -> " deg"; Variable cell blur), 61 take seeds
+  "remembered" (per take from live's first-open field, ~/tmp/psui/seed.py), TICKETS. Tests green (t-vt469b, t-rem logs).
+  Fail -> fix forward from worktree psui (branch psui-dg).
+- B561 (lead, after vt469): live2 field-defaults-1209: last ✓ value kept per user on the server, any doc, reload, errored
+  Draft too; restored 5/5/3 at 13:55. Ours: app-core feature_settings.json from std's REMEMBER_PREVIOUS_VALUE hints;
+  tests only_radius_and_measurement_carry… (Fillet), a_chamfer_opens_with_the_last_committed_distance,
+  a_draft_opens_with_the_last_committed_angle_even_an_errored_one (in 244fc957). REQUESTS "psui 12-09 13:57" asks live
+  which other dialogs carry (Extrude, Revolve, Shell, Thicken, patterns, Hole, Move face, Rib, Helix…): match its answer.
 - REPLAYS (units from psui-handoff = origin/main; logs /root/psui-scratch/replay-<tag>.log, REPLAY-DONE at the end):
   - done: fp548, hos, dep1: only diffs the 12 mm/1 mm/6 deg defaults (now seeded) + the 2 vt469 (fixed above).
   - running: p0 (sel, ex538, b545), dep (dep2, dragf, msa), b558 (15 takes of live fab38179 staged in vibex9
     ~/tmp/psui/b558x, list-b558: 7 ms558 arc picks + 8 retaken presel takes). fab38179 not on main yet.
-  - to start after t-vt469 (from worktree psui, so with the fixes): list-menus (es233-loft3-face, msr400-sphere-revolve,
-    rh439 x2, vt469 x2): copy replay-unit.sh to cd worktree psui.
+  - menus: unit psui-replay-menus-1444 (replay-unit-psui.sh, worktree psui): list-menus (es233-loft3-face, msr400-sphere-revolve,
+    rh439 x2, vt469 x2), log replay-menus.log.
 - B558 (lead): live's midpoint reach on maker-plate's R8 arc at the default view: 245/252 deg (7-9.5 px off) pick the
   midpoint POINT, 256/260 deg the end VERTEX; 30 notches in, 245 deg (35 px off) picks the arc. Ours: MIDPOINT_WINDOW_PX 9
   (±9 px square, behaviors.rs ~5822), vertex 7 px: check ms558 replay; a vertex winning at 252 deg would be ours' diff.
