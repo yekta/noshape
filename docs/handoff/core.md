@@ -1,36 +1,32 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 18:29 UTC). Lead 12-09: parity model differences, core groups worst first, land each fix with its
+RESUME HERE (12-09 20:54 UTC). Lead 12-09: parity model differences, core groups worst first, land each fix with its
  parity doc moving, report per group (<=5 lines). Order: 1 fillets, 2 curves (pipe Bridging curve first), 3 loft/sweep,
  4 fill/boundary/constrained, 6 one-offs (composite part gives a wire body, wrap, replace face, offset surface, enclose,
- flex PCB). Group 5 (Boolean counts) -> bool; sheet metal parked. Source: Mac parity run 12-09 11:52 (core-scratch/
+ flex PCB). Group 5 (Boolean counts) -> bool; sheet metal parked. Baseline: Mac parity run 12-09 11:52 (core-scratch/
  st2-old.log: 151/189 docs, 2487/2681 feats). After group 1: give the lead the trimmed round's size (docs/features back,
- days, risk) for an unpark decision.
- GROUP 1 state: knifehandle Fillet 1 = parked trimmed round (NOT a regression: 12-02 main ee28fec474 Mac release kept the
-  handle unfilleted, raw 2/3/2; lead agreed, stays parked). Left: trunk-hanger 3.7, face-blend Face blend 1, body-draft
-  Fillet 2 (pinch corner, native blend faces: parked?), hunting-knife Fillet 8, cf-setback-fillet; impeller parked.
- TRUNK-HANGER 3.7 (in progress, 12-09 18:29 UTC, nothing landed). LIVE (live2, live/core/trunk-hanger-37-ends-1209/
-  index.md): body 35 -> 69 faces, 34 new, all B-spline (CONIC rho 0.35, 3.5 mm): no rolling-ball faces, the far ends get no
-  extra blend face, each round runs on and is trimmed by the slanted end planes SZCSD (237.004 mm2, n .9397,0,-.342, meets 8
-  rounds, RZCa/RZCi to x -23.364), SZCKD/SZCGD (54.535, n .9397,0,.342), SZCCD (12.963). Ours (main): 83 faces, area 5296.85
-  vs live 5280.52, vol 12572.59 vs 12571.40.
-  PATH (NOSHAPE_BLEND_DEBUG on the Mac): 3.7's 29-edge chain (runs: 72, 7, 10, 74 alone; 69..60; 5..48; 75..76) has curved
-  supports -> section_blend's rolling_balls first; they fail "faces tangent" in ball_section_as (build, straight edge at a
-  junction, Newton det 0) for edges 22/23/4/6/3/70: at the x -7.5 face's corners two straight rounds meet and
-  tangency_ball returns a shared ball though their other faces meet at 90 deg, not tangent (its doc says tangent; no check).
-  Then sections(ball=false): general (lofted) path, one piece per edge (sharp joints). In that path ONLY chamfers run on
-  past a free end; a fillet's piece is capped square at the vertex -> the slanted end planes are left uncut (slivers).
-  TRIED (patch core-scratch/th37-runon-wip.patch, has TMPDBG prints; never land those): run on 2r at a free line end
-  (free_at: one chain edge at the vertex) unless a plane there is square to the edge (square_end). Fires only for the 4
-  slanted ends (72, 7, 10, 74 at x -22.04/-20.22), but 3.7 then gives 112 faces, area 5610.49, vol 12569.81: after the
-  section blend succeeds (boolean valid, 1 solid) a SECOND section_blend runs with a 0.274 m chain (detail.rs callers:
-  1015/1022/1031/1115/1172-1181 and detail.rs:93/109 concave_first; find which one retries: a check on the first result
-  fails) and that makes the 112 (Extrusion faces, 12.25 mm2 squares at the x -7.5 corners). NEXT: find that retry/check,
-  see why the run-on result is rejected (validity? face count? volume?), fix; then T1 (synthetic: two runs, one round
-  ending free on a 20 deg slanted plane plus a lofted (curved) edge in the chain, so the general path runs) and a Mac
-  parity run of all docs (no other fillet doc may move).
-  Probes (core-mac branch core-kh-probe, uncommitted): regen_profile::tmpdbg_faces_after_feature, features_c::tmpdbg_conic_
-  round_into_a_slanted_end; Mac scripts .thm3.sh (debug log ~/noshape-host/tmp/core/thd.log, ssh ymini2 grep it), .thm4.sh
-  (parity trunk-hanger + faces -> thf4.txt); saved doc ymini2 ~/noshape-host/tmp/core/th/. Old faces core-scratch/thf.txt.
+ days, risk) for an unpark decision. QUEUED AFTER 3.7 (lead): TICKETS MENUS-399-416 (es233-loft3: a ruled loft between
+ two coaxial circles must give a cone face, r30 9.46 deg as live2 B568, so Section view is offered; psui found it).
+ GROUP 1 state: knifehandle Fillet 1 = parked trimmed round (not a regression; lead agreed). Left: trunk-hanger 3.7 rest,
+  face-blend Face blend 1, body-draft Fillet 2 (pinch corner, native blend faces: parked?), hunting-knife Fillet 8,
+  cf-setback-fillet; impeller parked.
+ TRUNK-HANGER 3.7: QUEUED 37bf141b (core-th37 worktree): 83 -> 75 faces, area 5296.85 -> 5287.40, vol 12572.59 ->
+  12572.53 (live 69 / 5280.52 / 12571.40). Mac full parity: no other doc moved (151/190, 2487/2681 same; per-doc first
+  differences identical). T1 features_c::a_concave_round_ending_in_a_slanted_face_runs_into_it. What it does:
+  (1) split_at_support_seams: split_on Err ("an edge on none of the faces") -> Ok(None) (it failed concave_first's 2nd
+  pass, so 3.7 went down the whole-chain pass = the 112 faces); (2) Line path ext_at: a concave line round ending free
+  (incl. a "gap" end no other picked edge meets) on only slanted planes runs on r_ext through trimmed_run_on (end face
+  grows over it, live SZCKD); (3) general loft path: a convex line piece ending free on a non-square face runs on 2r.
+  LIVE: live/core/trunk-hanger-37-ends-1209/index.md (34 B-spline faces, ends trimmed by slanted planes SZCSD/SZCKD/
+  SZCGD/SZCCD). Our blend faces = 34 now; the 6 extra faces are small planes 0.5746/1.0157/1.6342 x2 at x -18.65..
+  -20.8, y +-1.6..2.3, z ~27: the convex chain's sharp joints at edges 75-32-33-34-76 (top end chamfer x -20.22 ->
+  -20.9). Live covers them with blend faces SZCKB 16.296 / SZCOB 21.385 / SZCSB 16.294 (ours 16.62 x2 + 15.43).
+  Rolling balls fail there ("faces tangent": tangency_ball has no tangency check, 90 deg corners at x -7.5), the
+  general loft path builds per-edge pieces with sharp-joint gaps. NEXT: make those joint pieces meet (or fix
+  tangency_ball so the ball path runs), compare to live's 3 faces.
+ Probe (core-mac, branch core-kh-probe, uncommitted, never land): regen_profile::tmpdbg_faces_after_feature;
+  .thm3.sh = NOSHAPE_BLEND_DEBUG run of 3.7 on the saved doc (ymini2 ~/noshape-host/tmp/core/thd.log; grep "TMPDBG
+  after face"); .p1.sh <tag> = T1 + full release parity on the Mac (pall-<tag>.log; diff vs st2-old.log normalized to
+  doc/match/first-difference). Last faces: core-scratch/thf6.txt. ymini/ymini2 slots often held by skasm: rb.sh waits.
  FYI (lead 12-09): bool traced the v0.4.92 Draft slowdown to 79fd0736a1 (delete_faces -> rounds::fill_rounds when OCCT
   hands the part back unchanged); bool adds delete_faces_filling_rounds used only by Modify fillet (detail_a.rs:1118).
  Old-commit Mac builds: run main's rb.sh (core-scratch/rb-main.sh); an old tree's rb.sh sources a gone env file.
