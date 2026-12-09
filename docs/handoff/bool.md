@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UTC.
 
-## RESUME HERE (12-09 07:2x UTC)
+## RESUME HERE (12-09 10:3x UTC)
 - HOSTS: vibex8 DOWN since ~05:40 (user knows). Lead 06:5x: the Shell gate WAITS for vibex8 (the gate's corpora
   ~/agents/bool-corpora exist only there; no partial gate on vibex9). Tests via rb.sh on vibex9, heavy runs ~/bin/slot.
 - WAITERS / GATES (systemd, local; `systemctl is-active <unit>` + the .out; never land.sh --status):
@@ -16,36 +16,27 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   - bool-gate-shellorder (/root/bool-scratch/gate-chain3.sh, out gate-shellorder.out): waits for vibex8 up and no
     ~/.slot-quiet, then gates e9ebc846f6 (worktree bool-shellorder). Clean (GATE DONE rc 3) -> land.sh from
     bool-shellorder (e2e/tests conflicts by hand), QUEUED sha to lead.
-- QUEUED this session: 1703 32cf9f42 (05:3x, hand rebase of e2e.rs), 345 f248d02e, split names e0a10a62.
-- SHELL FACE ORDER DONE (e9ebc846f6, gate pending): not face order: the two inputs' cylinders have different seams, and
-  one order's split half is invalid; by_slabs' piece fix tested validity AFTER slab(), whose simple offset widens the
-  piece's edges' tolerances, so it passed as valid and lost its wall. Validity now taken before. 599 ours 10632.785 /
-  occt 10633.034; 1930 both 18249.665 (OCCT order had lost the wall: 14091.8). T1 kernel shell:: 40 pass (vibex9);
-  test shell.rs a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order, fixtures data/shell/seed*-input.brep.
-  RERUN 12-09 08:0x on e9ebc846f6 (Mac sseed-mac.sh, out ~/tmp/bool/sseed3): 1791 FIXED (all steps = OCCT). 2732: same
-  volume, ours 27/70/45 vs 15/35/22 after the shell (kernel Shell on either dumped input gives 15 faces, so the extra
-  faces come from elsewhere in the rust-mode regen: not looked at yet). 1223: 2nd shell (0.847 mm, faces 0,22) ours
-  Error, OCCT 1491.504. Dumps (NOSHAPE_DUMP_OPS, sdump-mac.sh) ~/tmp/bool/sdump/<seed>-<rust>/shell-<n>.brep.
-  1223 CAUSE 1: the 1st shell (1.5 mm) on ours' face order: Shell's slab fuse (ours declines "a piece's point near its
-  face's boundary", OCCT's fuse) widens a vertex to 0.384 mm (tools 1e-5); the part keeps it. FIX uncommitted in
-  bool-shellorder (diff /root/bool-scratch/shell-fuse-tol.diff): after the fuse, where the union's widest vertex >
-  10x the slabs' and it shares nothing with the part, BRepLib::UpdateTolerances(union_) -> 1e-5, result valid, same
-  volume. Needs a test (fixture = sdump/1223-1/shell-1.brep, face 3, 1.5 mm; no vertex-tolerance API: maybe check via
-  the 2nd shell once CAUSE 2 is fixed).
-  CAUSE 2 (open): the 2nd shell fails with Rust on or off: quick_boolean's OCCT fuse of the 64 slab tools returns an
-  EMPTY shape, warning BOPAlgo_AlertBadPositioning (TMP_QB_DIR dump). The same tools dumped AT the fuse call
-  (TMP_FUSE_DIR, Mac bool-keep/tools1223c) fuse to 1516.7 via kernel boolean() (op_boolean_built), plain or scaled.
-  Ruled out in Shell: tool copies, BRep round trip (at tools and at the fuse call), NOSHAPE_BOOL_NO_SCALE,
-  SetNonDestructive, skipping the tools' UpdateTolerances, our Boolean (off); TMP_GROUP (group_disjoint) gives
-  SelfInterferingShape instead. So op_boolean_built must succeed through a RETRY: unit bool-fuse5 (in flight) prints
-  last_boolean_path() for that fuse -> /root/bool-scratch/fuse5.out. Then give Shell's slab fuse the same fallback
-  (or call op_boolean's path) when OCCT returns empty / a union below its largest tool.
-  Probe tree bool-mt: detached e9ebc846f6 + /root/bool-scratch/mt-probe-1223.diff (TMP_SH/TMP_FUSE tests in
-  kernel tests/shell.rs; TMP_* hooks in shell.cpp, rust_boolean.cpp TMP_ND/TMP_QB_DIR, boolean.cpp group_disjoint
-  made non-static, brep TMPNEAR). Mac scripts bool-keep/tmp*.sh; specs /root/bool-scratch/sh1223?.spec (f = 2nd shell
-  on the fixed 1st shell's result, Mac bool-keep/shchain). Run Mac probes as systemd units (a foreground one was
-  killed, 137). bool-mt's #4 probes: /root/bool-scratch/mt-probe-p4.diff (on bool-par's base).
-  Then re-arm bool-gate-shellorder with the new top sha (bool-gate-par chains after it).
+- SHELL STACK bool-shellorder (base e9ebc846f6, UNCOMMITTED, diff /root/bool-scratch/shellorder-wip.diff; same diff
+  applied in Mac tree bool-mt, whose old TMP probes are saved in /root/bool-scratch/mt-probe-2732.diff):
+  - 1223 CAUSE 1 (vertex widened to 0.38 mm by the slab fuse): UpdateTolerances on the union (shell.cpp).
+  - 1223 CAUSE 2 (64-slab OCCT fuse EMPTY, BadPositioning): op_boolean succeeds via fuse_tree ("occt_tree"). New
+    fuse_tree_scaled() (boolean.cpp, outside the anon namespace; internal.hpp) used by by_slabs when the fuse has no
+    solid.
+  - 2732 (ours 27 faces vs OCCT 15, same volume): our slab union leaves the outer r17.93 cylinder on 3 frames (-z at
+    13.1, +z at 13.1 and 2.19: planar slabs' prism sides), unify can't merge them. Fix: unmerged_neighbours(r) (two
+    faces on one plane/cylinder sharing an edge) -> the existing OCCT retry; struct Kept + back_to_kept() keep our
+    result when OCCT's retry fails (1223's 1st shell: OCCT common empty on Linux).
+  - Tests: kernel shell::shell_twice_on_sweep_seed_1223 (fixture data/shell/seed1223-ours-input.brep; still only
+    PRINTS: first 1891.88 edge tol 1e-5, second 1512.75 valid 53 faces) and ops bool_sweep::sweep_seed_2732_shell_
+    keeps_its_outer_wall_whole (faces <= 15; Linux gives 14). Both PASS on vibex9 (t2.out).
+  - OPEN: 2nd 1223 shell 1512.75 / 53 faces vs OCCT mode 1491.504 / 49 (sweep 1223-0). Unit bool-dbg1223m (Mac,
+    lead 12-09: Mac slot, not vibex9) -> /root/bool-scratch/dbg1223m.out (ends DBG-DONE): slab debug, rust on then off.
+    Find why ours differs (tree fuse vs OCCT's one fuse? kept path?), fix, then add asserts to the 1223 test (volume
+    within live's band vs 1491.504, valid), commit (two commits: 1223, 2732), re-arm bool-gate-shellorder with the new
+    sha (bool-gate-par chains after it), tell the lead.
+  - Mac runs: `cd bool-mt && NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/
+    bool-keep/<script>` as systemd units; scripts dbg1223.sh, sdbg-mac.sh/sdbg2-mac.sh (sweep seed + SHELL_DEBUG).
+- QUEUED this session: 1703 32cf9f42, 345 f248d02e, split names e0a10a62.
 - #3 CLOSED (lead 07:xx, option b): the 3 docs' late declines are one class, the round touching the body
   tangentially; our decline is right and stays (no partial-on-face path). Numbers + causes in TICKETS
   ROUND-DIRECT-MERGE (core), which is the fix. Recorded cases on vibex9 ~/agents/bool-keep/{khc,c-pipe,c-brita};
