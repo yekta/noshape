@@ -5,6 +5,13 @@ RESUME HERE (12-09 04:40 UTC). QUEUED (all reported): core-p0 2a6ea8c3 (rebased 
  NOW (lead 12-09): widest regen gaps: from the latest release parity speed data (SCORE / qa's 12-09 nightly on vibex8),
  features ours >=100 ms and >=2x live, grouped by shared cause (Mac profiles of the top ones); top-5 to the lead
  BEFORE coding, then attack the cause with the most docs x ms.
+ GAPS DATA (12-09 05:xx, v0.4.91 release CLI on vibex8, 3 runs, 189 saved parity docs vs live per_feature_ms;
+ core-scratch/gaps/featgap.py, result core-scratch/gaps/fg-1209.jsonl): 84 features >=100 ms and >=2x, 40.8 s excess;
+ fillet 23 in 12 docs = 29.6 s (britatap Fillet 1 6116/39, impeller Stevenrohr zum Halter 4834/54, Ansaugflansch
+ 4806/319, Flansch zum Stroemungskanal 4485/65, Fillet 3 3116/100, knifehandle Fillet 1 2209/204, Fillet 2 1309/416,
+ Fillet 3 676/11, genesis Fillet 1 668/116), importDerived 7 docs 1.5 s (c2-surf-intro-* Derived 1 ~320/66),
+ booleanBodies 8/5 docs 1.1 s, chamfer 4 1.1 s, shell 3 1.1 s, extrude 8 0.9 s, splitPart 7 0.9 s. NEXT: Mac profiles
+ of the top fillets (britatap F1, impeller Stevenrohr/Flansch) -> group by cause -> top-5 to the lead before coding.
  PARKED (lead 12-09): RUN-ON REDESIGN (TICKETS FILLET-RUN-ON-CLOSE-DIRECT). Reach (release parity_models, vibex8,
  timer patch core-scratch/runon-timer.patch, RUNON_TIME=1): 7 closed_run_on calls in 234 docs, 4 fillets in 3 docs:
  c2-impeller-loft Fillet 3 1044-1671 ms (Mac ~350 of its ~915), c2-surf-workshop-knifehandle 600-640 + ~185 ms,
