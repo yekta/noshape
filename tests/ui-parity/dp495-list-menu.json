@@ -1,0 +1,52 @@
+{
+ "name": "dp495-list-menu",
+ "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): right-click Part 2 in the parts list: the menu rows; then Delete: what is added (feature list), parts list.. Live: right-click Part 2 in the parts list, Delete: the same as the Delete key: the Delete part dialog opens as 'Delete part 1' with 'Part 2' in it, open until \u2713.",
+ "area": "features",
+ "source": "live batch 498 (thin row: Delete part; retake of batch 495 on a Part Studio start)",
+ "start": "two-blocks-disc",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "after-menu"
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

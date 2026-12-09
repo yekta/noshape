@@ -1,5 +1,5 @@
 {
- "source": "live batch 120 (standing approval: Delete part)",
+ "source": "live batch 120 (standing approval: Delete part); live batches 495/498 (2026-12-09): two-blocks-disc and overlap",
  "start": "measure-matrix (tests/ui-parity/starts.json; its about gives every part and Sketch 10's entities): Part 1 23570.7963, Part 2 6283.1853, Part 3 1005.3096, Part 4 2261.9467, Part 5 2094.3951, Part 6 4188.7902, Part 7 3158.2734, Part 8 12545.3214, Part 9 2262.0079 mm³. Picks: Part 1's top (30, -15, 20), Part 2's cylinder (85, -23.66, 10), Part 3's r 4 cylinder (82, -18.464, -10), Part 4's cylinder about y (120, -10, 16), Part 5's cone (152.5, -4.33, 10), Part 6's sphere (194.33, -7.5, 15), Part 7's torus (231.73, -13, 12), Part 8's spline side (280, -12, 3), Part 9's elliptic side (336, -15.196, 5) and ellipse edge (336, -15.196, 10)",
  "note": "measure-matrix (tests/ui-parity/starts.json; its about gives every part and Sketch 10's entities): Part 1 23570.7963, Part 2 6283.1853, Part 3 1005.3096, Part 4 2261.9467, Part 5 2094.3951, Part 6 4188.7902, Part 7 3158.2734, Part 8 12545.3214, Part 9 2262.0079 mm³. Picks: Part 1's top (30, -15, 20), Part 2's cylinder (85, -23.66, 10), Part 3's r 4 cylinder (82, -18.464, -10), Part 4's cylinder about y (120, -10, 16), Part 5's cone (152.5, -4.33, 10), Part 6's sphere (194.33, -7.5, 15), Part 7's torus (231.73, -13, 12), Part 8's spline side (280, -12, 3), Part 9's elliptic side (336, -15.196, 5) and ellipse edge (336, -15.196, 10). Delete part remembers nothing (batch 59). Parts are named by their order among the parts left: the preview's Parts list and the result rename every later part down, while the dialog's chips keep each part's name from before the feature (also on a re-edit). Sketch entities, mate connectors and planes are not taken.",
  "takes": {
@@ -12360,6 +12360,51 @@
      "errors": {}
     }
    ]
+  },
+  "dp495-p2": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part, Part 2's top face, ✓: chip, parts list after, row tooltip.. Live: Delete part opens as 'Delete part 1' with 'Entities to delete' red (the title in error while empty) and 'Delete composite parts'; parts list Parts (2). Part 2's top face: chip 'Part 2', the preview already drops it from the parts list (Parts (1)). ✓: Delete part 1 OK, Part 1 left; the row tooltip is just 'Delete part 1'."
+  },
+  "dp495-p1": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part, Part 1's top face, ✓: does Part 2 keep its name? parts list.. Live: Part 1's top face: chip 'Part 1'. ✓: OK, Parts (1) with Part 2 keeping its name (no renumbering)."
+  },
+  "dp495-both": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part, both parts' top faces, ✓: an empty Part Studio? parts list, row tooltip.. Live: both top faces: chips 'Part 1' and 'Part 2', Parts (0) in the preview. ✓: OK (no error or info), an empty Part Studio: Parts (0), Sketch 3 still there."
+  },
+  "dp495-list-row": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part, Part 2 clicked in the parts list: taken? ✓.. Live: Part 2 clicked in the parts list with the dialog open: chip 'Part 2' (Parts (1) in the preview). ✓: OK, Part 1 left."
+  },
+  "dp495-edge": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part, Part 2's top front edge clicked: the owner part taken? ✓.. Live: Part 2's top front edge: the owner part is taken (chip 'Part 2'). ✓: OK, Part 1 left."
+  },
+  "dp495-pick-twice": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part, Part 2's face clicked twice: the second click takes it out? Escape.. Live: Part 2's face once: chip 'Part 2'; the same face again takes it out: the field is empty and red again, the title in error, Parts (2). Escape: no feature."
+  },
+  "dp495-presel": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Part 2's top face selected, then Delete part: Entities to delete filled? ✓.. Live: Part 2's top face selected first, then Delete part: Entities to delete opens with 'Part 2' already in it. ✓: OK, Part 1 left."
+  },
+  "dp495-none": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part with nothing picked: field and ✓ state; ✓ clicked; Escape.. Live: nothing picked: Entities to delete red, the title in error. ✓ does nothing: the dialog stays open as it was, Parts (2). Escape: no feature, both parts kept."
+  },
+  "dp495-escape": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part, Part 2 picked, Escape: no feature, both parts kept.. Live: Part 2 picked, Escape: the dialog closes with no feature; Parts (2), both parts back."
+  },
+  "dp495-undo": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part Part 2, ✓; Ctrl+Z: the feature and Part 2 back?. Live: Delete part 1 made (Parts (1)); Escape, Ctrl+Z: the feature is gone and Part 2 is back (Parts (2))."
+  },
+  "dp495-list-delete-key": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Part 2 selected in the parts list, then the Delete key: a Delete part feature made? dialog? parts list.. Live: Part 2 selected in the parts list, then the Delete key: no direct delete; the Delete part dialog opens as 'Delete part 1' with 'Part 2' in Entities to delete (the preview shows Parts (1)), and stays open waiting for ✓."
+  },
+  "dp495-list-menu": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): right-click Part 2 in the parts list: the menu rows; then Delete: what is added (feature list), parts list.. Live: right-click Part 2 in the parts list, Delete: the same as the Delete key: the Delete part dialog opens as 'Delete part 1' with 'Part 2' in it, open until ✓."
+  },
+  "dp495-reedit-add": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part Part 2, ✓; double-click the row, Part 1's face added, ✓: parts list.. Live: Delete part 1 of Part 2 made; double-click the row: the dialog reopens with the chip 'Part 2' (Parts (1)); Part 1's face added: chips 'Part 2', 'Part 1', Parts (0). ✓: OK, Parts (0)."
+  },
+  "dp495-suppress": {
+   "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part Part 2, ✓; Suppress from the row's menu: Part 2 back.. Live: Delete part 1 made; Suppress from its row menu: the row reads suppressed and Part 2 is back (Parts (2))."
+  },
+  "dp495-overlap-p2": {
+   "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over its right edge): Delete part, Part 2's top face (40,15,15), ✓: Part 1 whole again (12000 mm³)?. Live: Part 2 (the overlapping block) picked: chip 'Part 2'. ✓: OK, Part 1 is whole again: 40 x 30 x 10, 12000 mm³ (the overlap was never merged)."
   }
  }
 }

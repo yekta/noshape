@@ -1,0 +1,78 @@
+{
+ "name": "dp495-edge",
+ "about": "two-blocks-disc (Part 1 50 x 40 x 10 at the origin, Part 2 50 x 40 x 10 at x 70..120, a circle sketch between them): Delete part, Part 2's top front edge clicked: the owner part taken? \u2713.. Live: Part 2's top front edge: the owner part is taken (chip 'Part 2'). \u2713: OK, Part 1 left.",
+ "area": "features",
+ "source": "live batch 498 (thin row: Delete part; retake of batch 495 on a Part Studio start)",
+ "start": "two-blocks-disc",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Delete part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     95,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Delete part 1"
+   },
+   "ms": 1500
+  }
+ ]
+}
