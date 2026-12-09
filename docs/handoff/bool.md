@@ -15,7 +15,10 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   - bool-gate-shellorder: gate-chain3.sh bool-shellorder 469a49ce5e (AMENDED from 6761d978f6: 2732 test faces <= 14,
     message cites live 13). Clean (GATE DONE rc 3) -> land.sh from bool-shellorder, QUEUED sha to lead.
   - bool-gate-par: chains after it, gates bool-par 8408acc9c5 (par fix + sphere prune); clean -> land.sh, report ms per
-    doc vs live (Mac A/B in the #4 notes below).
+    doc vs live. Mac A/B (par off/on, median of 3, ms): impeller 1627->1570, surface-pattern 1071->1045 (SP3 cut
+    487->456), parting-line 682->640, curve-pattern 169->168, loft-paths 145->142, hunting-knife 178->174. Main hasn't
+    touched brep/kernel since its base. Live regen sums: impeller 2506, hunting-knife 604 (behaviours.md 43257/43310).
+- J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after p0c lands.
 - SHELL (469a49ce5e, one commit): 1223 fuse empty/inside-out -> fuse_tree_scaled, vertex tolerance put back; 2732
   unmerged neighbours -> OCCT retry, Kept/back_to_kept. Sweep 1223 = 1491.504 (OCCT mode too). Tests pass on the Mac.
   Live 2732 = 13 faces (live/bool/shell-2732-1209); ours 14, OCCT 15. TICKETS (8d081da089): UNIFY-OPPOSITE-CYLINDER-
