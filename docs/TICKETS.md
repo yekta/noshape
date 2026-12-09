@@ -92,10 +92,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   name the forms. e2e views_and_split_take_planes_and_sketches_by_name. Open: a whole sketch as Split (Face)'s tool
   leaves "Use sketch plane direction" off (std edit logic sees no sketch edges); live's pick asked (REQUESTS skasm 12-08 22:15).
 ## lead 12-08 22:2x: agent API free camera (user P0); owner psui
-- [ ] P0 **API-FREE-CAMERA (psui)**: render_image and view_camera took only standard / named views (no isometric
+- [x] P0 **API-FREE-CAMERA (psui)**: render_image and view_camera took only standard / named views (no isometric
   from below). Both now take `view_direction` [x, y, z] and `up` (default world Z; along Z the Top / Bottom view's),
   zoomed to fit through the app's look rotation (`Camera::look_rotation`, as the standard views'), named views kept;
-  e2e `free_camera_view_direction`. Tick with the land.
+  e2e `free_camera_view_direction`. Landed b48e1e2825; render_image's core `view` brief names both.
   name the forms. e2e views_and_split_take_planes_and_sketches_by_name. A whole sketch as Split (Face)'s tool is
   its edges ("Edges of Cut lines", live REQUESTS 22:39), so "Use sketch plane direction" is ticked from the start.
 
