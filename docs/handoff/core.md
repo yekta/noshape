@@ -1,19 +1,16 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-08 23:13 UTC). QUEUED: 0afb95d3 (core-p0: P0 batch 1 a6174d40 + batch 2; reported to the lead),
- cfb8e559 (core-mac f61ea0dcc0, Fillet 3 tight-box cache; reported). P0 BATCH 2 DONE (TICKETS "lead 12-08 22:41"):
- (7) a given booleanScope turns defaultScope off on add + edit (feature.rs scope_picks_parts); (8) no live inference
- of Reapply: the reply's `hint` names params.fullFeaturePattern when reapply fixes it (fix_hint, shared with the
- oppositeDirection hint); (9) FEATURE-filter selections take a feature's name / bare id (feature_picks); (2) = batch 1.
- IN FLIGHT (1): brep edge_in_face speedup 9ab0414874 (core-mac, on cfb8e559): beyond_face / past_face / the past
- count use the face's bound_spans (kept sample points + boxes) instead of the uncached inside2/distance2
- (bit-identical by construction). Restarted after the session end: bool's gate `tools/bool/gate.sh 9ab0414874`
- (from core-p0; queued behind bool-345's gate on vibex8) -> core-scratch/gate-eif.out; Mac A/B second half
- core-scratch/f3gate-new.sh 9ab0414874 t11 (base done: mac-base/par-base) -> mac-ab.out / par-t11.out: DONE 23:1x, parity = base (117/148);
- Mac means in mac-ab.out (lead gets them with the gate verdict).
- PASS + faster: diff to bool for a read, then land.sh from core-mac, report the Mac numbers. Check the host first
- (rb.sh runs outlive a stopped local task); never run two gates.
- QUEUED 23:32 (core-p0 6afa22e2db, on 0afb95d3; reported): FILLET-DRAG-221 fl221-two-edges-drag s20: a box into
- an edge-taking field takes no faces (behaviors.rs box_field_picks; live arrow on the LAST edge, so the drag is a box).
+RESUME HERE (12-09 00:29 UTC). QUEUED (all reported): core-p0 0afb95d3 (P0 batches 1+2), 6afa22e2db
+ (FILLET-DRAG-221 box), 5bfca69c46 (live 491 (b)(c): already as live, e2e + part-studio-ui test, TICKETS
+ LIVE-491-FEATURE-TYPE-AND-SCOPE); core-mac ed5a9962 = cfb8e559 tight-box cache + edge_in_face (bool OK'd, gate clean).
+ NOW: FILLET 3 SPEED (lead: biggest share, not trims; ours ~900 ms, live ~100). Mac sample (core-mac .f3s.sh <tag> 1:
+ one open per process, sample from 50 ms; fetched to core-scratch/prof/f3s-{1,2,3}.sample; read with
+ skasm-scratch/bin/sample_children.py <file> <sym> [levels]): fillet ~840 samples: blend_section::sections 732 =
+ closed_run_on 412 (k::split 162, per-face touch threads + closure ~190, boolean 42, bounding boxes 87),
+ bool_named_with 125, ball_tools 63, reface_on 40, merge_on_surfaces 25, mark_kept_edges 22; cliff_end_round 96.
+ closed_run_on (blend_section.rs ~869-1133) cuts each run-on piece by every face it meets in turn: extend_face* +
+ k::split per face. Plan: one cut per run-on (all walls in one split, or the first closing face found from the
+ cheap distances before any split). Time with core-mac .f3mac.sh ab <base> <new> 6 (build tags via .f3mac.sh build).
+ fp491/mg491 takes need a starts.json start before ours can replay them (told the lead).
  UE470: my uip/outg replays were of the old takes (inch seeds); every first difference is already filed by qa
  (skasm s25 plane pick; Hole seed now METRIC). Nothing to send; qa's uipv-ue470c rescore pending.
  THEN: qa P2 UE470-HOLE-DEPTH-FROM-VERTEX after qa's rescore (s121 vertex (0,5,15): live "15 mm", ours 12; may follow
