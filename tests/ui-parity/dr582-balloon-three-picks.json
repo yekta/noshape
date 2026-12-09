@@ -1,0 +1,177 @@
+{
+ "name": "dr582-balloon-three-picks",
+ "about": "Assembly drawing: BOM table at (200,190), Escape twice; Callout tool; balloon 1 on the block's right edge in Front (20,-20,10) placed at (40,-20,30); balloon 2 on the pin's top edge (0,-5,25) placed at (-35,-5,40); balloon 3 on the block's left edge (-20,-20,10) placed at (-45,-20,5). After each pick and placement the panel is polled every 500 ms (5 s after a pick, 15-20 s after a placement; live-only js), then the raw annotation reader (rawann.js), 5 s, Escape twice. Does the Callout tool end by itself after a balloon (which one), or was dr463's close the slow step?. Live: the Callout panel never closes on its own. After the Callout tool click (530.9 s) it stays open (title Callout, fields Border shape, Border size) through three edge pick + placement pairs and every idle gap between them (each step is ~30 s of state reads with no input; the 5-20 s 500 ms polls after each pick and placement saw no change at all), ~650 s in all, and closes only on the first Escape (1180.2 s); the second Escape changes nothing. The s23 close of dr463 does not reproduce. Three callouts are made, all Circle, border size 2, text height 0.12, not dangling, each leader snapped to the picked edge's midpoint (snapPointType ModeMid): edge (20,-20,10) -> contents 1 at sheet (4.750, 3.987); edge (0,-5,25) -> contents 2 at (1.801, 4.380); edge (-20,-20,10) -> contents 1 at (1.409, 3.001). The item number follows the part the edge belongs to (part 1 twice), not the pick order.",
+ "area": "drawing",
+ "source": "live batch 582 (skasm 12-09 22:27: why the Callout panel closed in dr463-balloon-second-pick), 2026-12-09",
+ "start": "pin-block-asm-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "BOM table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     200,
+     190
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Callout"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      -20,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      40,
+      -20,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      0,
+      -5,
+      25
+     ]
+    }
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      -35,
+      -5,
+      40
+     ]
+    }
+   }
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      -20,
+      -20,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      -45,
+      -20,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "do": "shot",
+   "name": "three"
+  },
+  {
+   "do": "shot",
+   "name": "after-rawann"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}
