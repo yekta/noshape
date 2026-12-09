@@ -7714,3 +7714,57 @@ fn a_top_rim_blend_past_the_sides_runs_on_and_meets_in_ridges() {
         assert!(near(volume(&s.regen(), 0) * 1e9, 12000.0, 1e-6), "{kind} with the back face: the block stays");
     }
 }
+
+/// A concave round ending in a slanted end face runs into it, the end face growing over the round's section, as live's
+/// (c2-genesis-trunk-hanger's "3.7": the grooves' conic rounds trimmed by the 20° end planes, no caps at their ends).
+#[test]
+fn a_concave_round_ending_in_a_slanted_face_runs_into_it() {
+    let mut grown = Vec::new();
+    for lean in [0.0, 7.28, -7.28] {
+        let mut s = Studio::new();
+        // Two blocks on Top, 30 and 40 mm high, their ends on one line leaning `lean` mm over 20: a step whose concave
+        // edge (y 10, z 30) ends in the slanted end face.
+        for (pts, depth, op) in [(vec![(lean * 0.5, 10.0), (40.0, 10.0), (40.0, 20.0), (0.0, 20.0)], "30 mm", "NEW"), (vec![(lean, 0.0), (40.0, 0.0), (40.0, 10.0), (lean * 0.5, 10.0)], "40 mm", "ADD")] {
+            let mut sk = noshape_sketch::Sketch::new();
+            polyline(&mut sk, &pts, true);
+            let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+            let region = s.region(sid);
+            s.add("extrude", move |p| {
+                p.set("entities", q(region));
+                p.set("operationType", en(op));
+                p.set("defaultScope", ParamValue::Bool(true));
+                p.set("depth", expr(depth));
+            });
+        }
+        let r = s.ok();
+        let slant = DVec3::new(-20.0, -lean, 0.0).normalize();
+        let end_area = |r: &RegenResult| -> f64 {
+            let shape = &r.context.bodies[0].shape;
+            shape.faces().iter().filter(|f| f.is_planar() && f.centroid().is_ok_and(|c| f.normal_at_point(c).is_ok_and(|n| n.normalize().dot(slant) > 1.0 - 1e-9))).map(|f| f.area().unwrap()).sum()
+        };
+        let (a0, v0) = (end_area(&r), volume(&r, 0));
+        assert_eq!(r.context.bodies.len(), 1, "lean {lean}: one part");
+        let edge = edge_near(&r, 0, DVec3::new(mm(20.0), mm(10.0), mm(30.0)));
+        s.add("fillet", move |p| {
+            p.set("entities", q(edge));
+            p.set("crossSection", en("CONIC"));
+            p.set("nonCircularRadius", expr("3.5 mm"));
+            p.set("rho", expr("0.35"));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid() && shape.count(noshape_kernel::ShapeType::Solid) == 1, "lean {lean}: one valid solid");
+        // No cap where the round's tool ended square at the edge's end.
+        let capped = shape.faces().iter().any(|f| f.is_planar() && f.centroid().is_ok_and(|c| f.normal_at_point(c).is_ok_and(|n| n.normalize().x.abs() > 1.0 - 1e-9 && n.normalize().dot(slant) < 1.0 - 1e-9) && c.x < mm(20.0)));
+        assert!(!capped, "lean {lean}: no square cap at the slanted end");
+        grown.push((lean, end_area(&r) - a0, (volume(&r, 0) - v0) / mm(40.0)));
+    }
+    // The end face grows by the round's section seen along the edge (its area, from the square end's volume over the
+    // 40 mm edge), over the slant.
+    let section = grown[0].2;
+    assert!(section > 0.0);
+    for (lean, da, _) in grown {
+        let expected = section * (400.0 + lean * lean).sqrt() / 20.0;
+        assert!(near(da, expected, expected * 1e-4), "lean {lean}: the end face grew {:.6} mm², not {:.6}", da * 1e6, expected * 1e6);
+    }
+}

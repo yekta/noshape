@@ -1776,6 +1776,18 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     eprintln!("section blend: folding piece {pi}'s corner {pinched:?}");
                 }
             }
+            // A plane at the vertex `q` of chain edge `ci`, not one of its faces, square to `out`.
+            let square_end = |ci: usize, q: DVec3, out: DVec3| {
+                let own = ef.get(chain[ci].index).cloned().unwrap_or_default();
+                faces.iter().enumerate().any(|(i, f)| {
+                    !own.contains(&(i as u32))
+                        && f.is_planar()
+                        && f.vertices().iter().any(|v| v.vertex_point().is_ok_and(|x| (x - q).length() <= scale * 1e-7))
+                        && f.normal_at_point(q).is_ok_and(|n| n.normalize().dot(out).abs() > 1.0 - 1e-9)
+                })
+            };
+            // A point at a vertex of only one chain edge.
+            let free_at = |q: DVec3| chain.iter().filter(|o| (o.start - q).length() <= scale * 1e-7 || (o.end - q).length() <= scale * 1e-7).count() == 1;
             // A piece ending at a sharp corner of its chain (no gap there).
             let joint = |q: usize| q > 0 && (chain[q - 1].end - chain[q].start).length() <= 1e-9 && apart(q - 1);
             let (sharp_start, sharp_end) = (pi > 0 && joint(ci), pi < last_piece && joint(pieces[pi + 1].2));
@@ -1828,6 +1840,15 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                         let e = 2.0 * here.r1.max(here.r2);
                         let probe = p + out * e + (fr.u[0] + fr.u[1]) * (0.1 * e);
                         (shape.classify_point(probe, scale * 1e-9)? == k::PointClass::Outside).then_some(out * e)
+                    }
+                    // A round's line ending free (no other chain edge there) on a face not square to it runs on while that's
+                    // off the part, as a line's round alone does: that face trims it (c2-genesis-trunk-hanger's 3.7 rounds into
+                    // the slanted end planes; capped square at the vertex they left slivers of them).
+                    None if spec.reference.is_none() && convex && !held && !closed && folds[pi].is_none() && line && (k == 0 || k == n) && free_at(p) && !square_end(ci, p, if k == 0 { -tangent } else { tangent }) => {
+                        let out = if k == 0 { -tangent } else { tangent };
+                        let e = 2.0 * here.r1.max(here.r2);
+                        let probe = p + out * e + (fr.u[0] + fr.u[1]) * (0.1 * e);
+                        (!tangent_continues(shape, p, out, usize::MAX) && shape.classify_point(probe, scale * 1e-9)? == k::PointClass::Outside).then_some(out * e)
                     }
                     r => r,
                 };
@@ -1973,16 +1994,27 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         let info = c.shape.edge_info()?;
         let ename = body.edges[c.index].clone();
         let r_ext = 2.0 * spec.r1.max(spec.r2).max(spec.width.unwrap_or(0.0));
-        // How far to run on past a bound: only at the chain's ends, not at partial bounds.
-        let ext_at = |is_start: bool| -> FResult<f64> {
+        // Only planes slanted to the edge at its free end `p` besides its own faces: a concave round runs into them,
+        // trimmed (c2-genesis-trunk-hanger's "3.7": the grooves' rounds end where two 20° end planes meet, as live's).
+        let slanted_end = |p: DVec3, out: DVec3| {
+            let mut at = faces.iter().enumerate().filter(|(i, f)| !fs.contains(&(*i as u32)) && f.vertices().iter().any(|v| v.vertex_point().is_ok_and(|x| (x - p).length() <= scale * 1e-7))).peekable();
+            at.peek().is_some() && at.all(|(_, f)| f.is_planar() && f.normal_at_point(p).is_ok_and(|n| (0.1..1.0 - 1e-9).contains(&n.normalize().dot(out).abs())))
+        };
+        // How far to run on past a bound: only at the chain's ends, not at partial bounds; and whether that run-on is
+        // a concave round's, trimmed where it meets the faces beyond.
+        let ext_at = |is_start: bool| -> FResult<(f64, bool)> {
             let (end_of_chain, at_bound) = if is_start { (free_start(ci), partial && a > 1e-12) } else { (free_end(ci), partial && b < c.length - 1e-12) };
+            // (An end no other picked edge meets, between the chain's ends: only a concave round into slanted planes runs
+            // on there.)
+            let q = if is_start { c.start } else { c.end };
+            let gap = !end_of_chain && chain.iter().filter(|o| (o.start - q).length() <= scale * 1e-7 || (o.end - q).length() <= scale * 1e-7).count() == 1;
             // A closed edge has no free end.
-            if !end_of_chain || at_bound || (c.start - c.end).length() < 1e-9 {
-                return Ok(0.0);
+            if !(end_of_chain || gap) || at_bound || (c.start - c.end).length() < 1e-9 {
+                return Ok((0.0, false));
             }
             let (p, out) = if is_start { (c.start, -tangent_dir(c, true)?) } else { (c.end, tangent_dir(c, false)?) };
             if tangent_continues(shape, p, out, c.index) {
-                return Ok(if spec.run_on { r_ext } else { 0.0 });
+                return Ok((if spec.run_on && !gap { r_ext } else { 0.0 }, false));
             }
             // Past a free end there's nothing to cut: run on so the tool ends outside.
             let mid_prm = (info.first_param + info.last_param) / 2.0;
@@ -1991,12 +2023,16 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             // A concave edge's section is added: running on past the part's
             // end would stick out of it (with overflow, what does is trimmed).
             if fr.u[0].dot(fr.m[1]) <= 0.0 {
-                return Ok(if spec.overflow && matches!(info.curve, k::Curve::Line { .. }) { r_ext } else { 0.0 });
+                let trim = matches!(info.curve, k::Curve::Line { .. }) && ((spec.overflow && !gap) || slanted_end(p, out));
+                return Ok(if trim { (r_ext, true) } else { (0.0, false) });
+            }
+            if gap {
+                return Ok((0.0, false));
             }
             let probe = p + out * (r_ext * 0.5) + (fr.u[0] + fr.u[1]) * (r_ext * 0.05);
-            Ok(if shape.classify_point(probe, scale * 1e-9)? == k::PointClass::Outside { r_ext } else { 0.0 })
+            Ok((if shape.classify_point(probe, scale * 1e-9)? == k::PointClass::Outside { r_ext } else { 0.0 }, false))
         };
-        let (e0, e1) = (ext_at(true)?, ext_at(false)?);
+        let ((e0, trim0), (e1, trim1)) = (ext_at(true)?, ext_at(false)?);
         let (tool, names, convex) = match &info.curve {
             k::Curve::Line { .. } => {
                 let d = (c.end - c.start).normalize();
@@ -2046,7 +2082,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 }
                 let tool = k::extrude(&face, d * (b - a + e0 + e1))?;
                 let names = tool_names(feature, &tool, &face, &edges3[1], &ename);
-                if spec.overflow && !convex && e0 + e1 > 0.0 {
+                if !convex && ((spec.overflow && e0 + e1 > 0.0) || trim0 || trim1) {
                     let run_on = [(c.start + d * (a - e0), e0), (c.start + d * b, e1)]
                         .into_iter()
                         .filter(|(_, e)| *e > 0.0)
@@ -2466,7 +2502,8 @@ fn split_at_support_seams(shape: &Shape, names: &[Arc<TopoName>], feature: crate
     if cuts.is_empty() {
         return Ok(None);
     }
-    let res = k::split_on(shape, &cuts, tol)?;
+    // (Where a cut misses the shape's faces, the round as it is.)
+    let Ok(res) = k::split_on(shape, &cuts, tol) else { return Ok(None) };
     Ok(Some((res, cuts, faces[rounds[0] as usize].clone())))
 }
 
