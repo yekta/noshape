@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 12:27 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
+## RESUME HERE 12-09 12:5x (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
 - QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
   gets "(expr) mm"; an expression's result in the document's unit) + c200e82a (B555/B556 tests: Up to face offset
   25 mm back toward the start, 3 ok / 8 red; Merge scope chip click activates the field, its x empties it) + d4b5ea58
@@ -49,8 +49,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
   main and 61aa3e67 lands: `git -C ../psui-handoff checkout -B psui-handoff origin/main`, then
   systemd-run --unit psui-replay-b557-HHMM -E HOME=/root -E PATH=$PATH /root/psui-scratch/replay-unit.sh b557 b557@main
   Also replay p2-left (vs418 x3, dg393 x3) and pref434 x8 then, to tick VARIABLES-418, FOCUS-393-419, VIEW-PREFS-434.
+- IN WORKTREE psui (uncommitted, on d4b5ea58): asm371 fix in assembly_view.rs (eval input ~1046: while the dialog's mate
+  is incomplete, instances keep result.solved.placements that differ from opened_at) + test
+  a_chip_x_leaves_the_mates_preview_pose (assembly_ui_tests.rs ~285). Test FAILS at its first assert (304: "the preview
+  moves a part"): run_until_parked + draw doesn't bring the preview eval in this setup; find how other tests wait for
+  a mate preview (or check v.ui_state(cx) transforms), then verify the fix, commit, land.sh. Run:
+  tools/tiers/rb.sh cargo test -p noshape-assembly-ui --lib -- chip_x a_complete_new_mate undoing_a_fastened
+- 61aa3e67 = the queued stack's job id (626d2248 + 02a0e8e0 + c200e82a); d4b5ea58 (pref434 seeds) queued on top, one result.
+- pref434 state: seeds landed with d4b5ea58 (constrained-default, preset-acad/-creo/-nx/-sw, reverse-wheel now get our
+  mouse-controls.json; bindings already as live). Open: -onshape-constrained-alt s8 (0.35° short per 100 px Alt drag),
+  -perspective-reload/-orient-normal-reload need a ui_script "reload" step. Replay all 11 after d4b5ea58 lands.
 - NEXT feel tickets:
-  1. asm371-chip-x-repick s8: live keeps the pin at its preview pose (-60) after x empties one Mate connectors chip of a
+  1. asm371-chip-x-repick s8 (fix in the tree, above): live keeps the pin at its preview pose (-60) after x empties one Mate connectors chip of a
      new Fastened; ours goes back to 0. assembly_view.rs ~1000 (eval with the dialog's mate: to_mate None -> the asm's
      stored placements) and assembly_ui_state.rs ~321 (a Fastened shows opened_at until ✓). Check which index differs
      first (live lists Part 2 <1> first), GPUI test, fix.
