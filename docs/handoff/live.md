@@ -1,4 +1,4 @@
-# live handoff (2026-12-09 14:29 UTC): RESUME HERE
+# live handoff (2026-12-09 14:40 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
@@ -11,7 +11,8 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   docs/parity/midpoint-retake-depth-live-1209.json), fab38179 (B558, 15 takes,
   docs/parity/presel-midpoint-arc-depth-live-1209.json), c08860d7d0 (B559, Up to next across a gap, 5 takes,
   docs/parity/extrude-up-to-next-gap-depth-live-1209.json), 8541437350 (B560 Trim hover by zoom, 3 takes,
-  docs/parity/trim-hover-zoom-depth-live-1209.json). The lead reports lands; a failed land is the next task. Never poll land.sh --status.
+  docs/parity/trim-hover-zoom-depth-live-1209.json), 917bde328b (B564 Escape with a sketch selection, 4 takes,
+  docs/parity/sketch-escape-selection-depth-live-1209.json). The lead reports lands; a failed land is the next task. Never poll land.sh --status.
 
 ## Findings to keep
 - Drag-trim needs a SLOW held drag (60 moves); Extend = two clicks. sel.js can't see dimensions/glyphs: use pixel diffs
@@ -52,9 +53,13 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
 - Each hover lights only its piece (crossing to line end) at fit, 8 notches in, 4 out; zoomed out the right piece's spot
   (23,10) is on a constraint glyph: the glyph lights yellow and the whole vertical orange, no trim piece. Onset ~100-250 ms.
 
+## B564 Escape with a sketch selection (queued 917bde328b)
+- With no tool active, Escape keeps a selected dimension or line in the sketch: three Escapes change nothing and the sketch
+  stays open, whether or not the pointer is moved off first. A click on empty space over the face deselects the dimension and
+  selects the face.
+
 ## Next
-- Escape with a dimension selected (not started; B553 saw no change on Escape): dimension clicked (selected, lights),
-  Escape, read state + pixel diff (sel.js can't see dimensions).
+- Queue empty (both lead-listed items done 12-09). Ask the lead for the next batch.
 - Takes reset the studio after each run: to read sketch constraint references, commit with ✓ and run
   l24/b563/js/featcons.js in the same take (REST from the page, unwraps the old message format).
 
@@ -76,7 +81,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   status in rt/out/hx496-revs-5.json. Once not 429, rerun hx496-* (lists l24/b501/l2, l4).
 
 ## Next batches (lead's order: sketch interaction, Boolean/Extrude dialogs, hover/select in combined states)
-- Trim hover timing at a zoom where glyphs are small; Escape with a dimension selected (B553 saw no change).
+- Done: B560 (Trim hover by zoom), B564 (Escape with a selection).
 
 ## Pipeline (scratch /root/live2-scratch/l24)
 1. Write bNNN/gen.py. Sketch batches reuse the b537 helpers (`exec(open(b537/gen.py).read().split('names=[]')[0])`); dialog batches
