@@ -1015,3 +1015,38 @@ fn measures_close_keeps_the_selection(cx: &mut TestAppContext) {
     let state = cx.update(|cx| (b.view.read(cx).ui.measure_pinned, b.view.read(cx).selection.clone()));
     assert_eq!(state, (false, vec![edge]), "(Measure open, selected) after its ×");
 }
+
+/// Live2 hover-dialog-1209: a feature's dialog (Fillet, Extrude) closes the Measure panel, and `[` inside it doesn't
+/// open it again; nor is it back once the dialog closes.
+#[gpui::test]
+fn a_feature_dialog_closes_measure(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "measure-dialog", 1.0);
+    let focus = cx.update(|cx| b.view.read(cx).focus.clone());
+    let mut wrong = Vec::new();
+    for tool in ["fillet", "extrude"] {
+        cx.update_window(b.window, |_, w, cx| w.focus(&focus, cx)).unwrap();
+        gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_keystrokes("[");
+        draw(cx, b.window);
+        if !cx.update(|cx| b.view.read(cx).ui.measure_pinned) {
+            wrong.push(format!("{tool}: [ didn't open Measure"));
+        }
+        cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| v.start_feature(tool, w, cx))).unwrap();
+        draw(cx, b.window);
+        let open = |cx: &mut TestAppContext| cx.update(|cx| (b.view.read(cx).edit.is_some(), b.view.read(cx).ui.measure_pinned));
+        if open(cx) != (true, false) {
+            wrong.push(format!("{tool} opened: (dialog, Measure) {:?}", open(cx)));
+        }
+        cx.update_window(b.window, |_, w, cx| w.focus(&focus, cx)).unwrap();
+        gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_keystrokes("[");
+        draw(cx, b.window);
+        if open(cx) != (true, false) {
+            wrong.push(format!("{tool}, [ inside: (dialog, Measure) {:?}", open(cx)));
+        }
+        cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        draw(cx, b.window);
+        if open(cx) != (false, false) {
+            wrong.push(format!("{tool} closed: (dialog, Measure) {:?}", open(cx)));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

@@ -3427,6 +3427,10 @@ impl PartStudioView {
         // Live 10-27 (SECTION-DIALOG-STACK): an open Section view dialog
         // closes as with ✓, the section staying on.
         self.end_section_dialog(true, window, cx);
+        // A feature's dialog closes the Measure panel (live2 hover-dialog-1209: Fillet, Extrude).
+        if type_id != "sketch" {
+            self.ui.measure_pinned = false;
+        }
         let units = self.doc.read(cx).session.doc.settings.units;
         let Some(studio) = self.studio(cx) else { return };
         let Some(mut feature) = studio.new_feature(type_id, &units) else { return };
@@ -9230,6 +9234,10 @@ impl Render for PartStudioView {
             .on_action(cx.listener(|this, _: &SelectOther, _, cx| this.select_other(false, cx)))
             .on_action(cx.listener(|this, _: &SelectOtherPrevious, _, cx| this.select_other(true, cx)))
             .on_action(cx.listener(|this, _: &MeasureTool, _, cx| {
+                // In a feature's dialog `[` opens nothing (live2 hover-dialog-1209).
+                if this.edit.is_some() && this.sketch.is_none() {
+                    return;
+                }
                 // Live (measure-mass-1118): over the Mass properties panel `[` closes it and opens Measure empty, the
                 // measured parts deselected.
                 if this.show_mass {

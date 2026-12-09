@@ -169,6 +169,32 @@ fn a_preselected_edge_carries_into_fillet_its_midpoint_does_not(cx: &mut TestApp
     assert_eq!(got, [(true, true), (false, false)], "(edge in Entities to fillet, edge still lit): edge picked off its midpoint, at it");
 }
 
+/// Live2 hover-dialog-1209 / fillet580-preselect-recheck: a face, an edge and a vertex preselected, Fillet's Entities to
+/// fillet keeps the face and the edge (the vertex drops), Extrude's Faces and sketch regions only the face.
+#[gpui::test]
+fn fillet_keeps_preselected_faces_and_edges_extrude_faces(cx: &mut TestAppContext) {
+    let mut wrong = Vec::new();
+    for tool in ["fillet", "extrude"] {
+        let (window, view, _, _) = block_part(cx, &format!("presel-mixed-{tool}"));
+        let (face, edge, vertex) = cx.update(|cx| {
+            let v = view.read(cx);
+            let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+            let edge = b.edge_refs.iter().find(|e| v.edge_midpoint(e).is_some()).expect("an edge with ends").clone();
+            (b.face_refs[0].clone(), edge, b.vertex_refs[0].clone())
+        });
+        view.update(cx, |v, _| v.selection = vec![face.clone(), edge.clone(), vertex.clone()]);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(tool, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+        let want = if tool == "fillet" { vec![face.clone(), edge.clone()] } else { vec![face.clone()] };
+        let got = picks(cx, &d, "entities");
+        if got != want {
+            wrong.push(format!("{tool}: {got:?}, want {want:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live dr549-presel-face / sh549-presel-two-faces: a preselected face goes into Draft's Neutral plane (Entities to
 /// draft stays empty, the face no longer lit); two go into Shell's Faces to remove and stay lit as its picks.
 #[gpui::test]
