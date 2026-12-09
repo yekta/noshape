@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 11:55 UTC). #1 step 1 LANDED a12d52ca9e. #1 STEP 2 CLOSED, NOTHING LANDED (reported to the lead).
+RESUME HERE (12-09 11:57 UTC). #1 step 1 LANDED a12d52ca9e. #1 STEP 2 CLOSED, NOTHING LANDED (reported to the lead).
  PROFILE (Mac f3-sgn, core-scratch/s2/*.sample, wall ms/open): impeller face_reach 228, frame_at 168, touches 125
  (closed_run_on, parked); knifehandle touches 127, frame_at 23; trunk-hanger touches 57, frame_at 10; mutualtrim <=4.
  TRIED (patches core-scratch/st2-full.patch, st2-sides.patch): (a) face_reach halving once guesses stall (Stevenrohr's
@@ -10,8 +10,12 @@ RESUME HERE (12-09 11:55 UTC). #1 step 1 LANDED a12d52ca9e. #1 STEP 2 CLOSED, NO
  LEFT: impeller face_reach ~230 ms needs a per-face cached vertex-face distance (C++ BRepExtrema_DistShapeShape
  equivalent, kernel change, bool's gate) to keep answers identical; everything else outside parked closed_run_on is
  <100 ms/doc on the Mac.
- NEXT: #5 Derived 1 (c2-surf-intro-* 7 docs, Mac 170-215 ms vs live 66). Lead: DocStudios::context
- (crates/ops/src/derived.rs) regenerates the source studio on a cold Regenerator per Derived eval; sample it on the Mac.
+ #5 DERIVED 1 (12-09, reported, decision with the lead): no gap of its own. Mac sample (core-scratch/s2/s2-c2-surf-intro-
+ mutualtrim.sample, gaps/under.py 14import_derived): all of Derived 1 is DocStudios::context (crates/ops/src/derived.rs)
+ regenerating the source studio cold (OCCT fillet, extrude, isocline, volume props); copying the parts ~0. Live's 66 ms
+ has the source cached. Whole docs beat live on the Mac (mutualtrim 250 vs 451 ms, boundary 212/395, ruled 221/422,
+ fill 282/1015, offset 211/332). Options put to the lead: close as attribution, or have parity time Derived with the
+ source warm. Context-only source regens skip the result store (regen/mod.rs `!opts.context_only`).
  CLOSED: #2 dropped (TICKETS FILLET-RETRY-SKIP). SP3 not a gap on the Mac (TICKETS SURFACE-PATTERN-FS-TIME, owner bool).
  ROUND-DIRECT-MERGE parked.
  Mac binaries ~/noshape-host/tmp/core: f3-sgn (step 1), f3-sd (sides_frame + FRAME_CHECK/FRAME_OLD env).
