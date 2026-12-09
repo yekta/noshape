@@ -4,6 +4,14 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-09 13:23: Up to next toward a body above a gap (live B559, c08860d7d0, docs/parity/extrude-up-to-next-gap-depth-live-1209.json); owner core
+- [ ] P2 **UPTO-NEXT-ACROSS-GAP (core)**: start up-to-next (block 40x30x10; Sketch 2 r12 at (20,15) on Plane 1 extruded 5 mm: a disc part z 30..35). Extrude of a
+  profile on the block's top face, Up to next: live fails every way ("Up to next termination problem, consider switching it
+  to up to part": profile fully under the disc, as New or Add + Merge with all, or with a 1 mm starting offset). Live's
+  failure is not a target (lead 12-09): extrude to the disc's underside (r5 at (20,15): z 10..30, 1570.80 mm³). Refusal
+  stays only where it is a defined rule: a profile partly outside the disc (un559-next-above-partial / -face) keeps
+  dc28c045ef's EXTRUDE_UPTO_NEXT_NO_DIVISION.
+
 ## bool 12-09 11:2x: Shell walls left in pieces or short of an opening (sweep seeds 1223, 2732); parked (lead 12-09)
 - [ ] P3 **UNIFY-OPPOSITE-CYLINDER-FRAMES (bool)** (PARKED, lead 12-09: changes face counts in both modes and the
   persistent names downstream features use; needs live captures and the full gate): Shell's slab results keep one
@@ -382,7 +390,7 @@ Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already 
   drw431-dim-edge-frame and -dim-vertex-frame VERIFIED. Left: drw431-dim-frame-edge s10 annotations live 0 / ours 1 (steps 8-9 skipped as
   live's defect; at s10 live still lists none). Was: cp415 s41 point x 27.58/35.10; edge-frame s6 annotations 0/1, frame-edge s6 selection 0/1,
   vertex-frame s3 selection 1/0.
-- [ ] P2 **HELIX-439 (core)**: rh439-helix-circle-edge s4 Helix on a circle edge: title ok/error.
+- [x] P2 **HELIX-439 (core)**: rh439-helix-circle-edge s4 Helix on a circle edge: title ok/error. CLOSED 12-09: landed as 4831942be9 (skasm) and c49e814545 (core): a circle edge in the face field takes its cylinder.
 
 ## qa 12-07 07:3x: depth run-2148 (qa-depq, 323 takes on green 960416060: the 189 recovered recordings + batches 399-416; suites/uipdepq-1204/run-2148): 201/323 scenarios, 6401/7467 states
 
@@ -531,7 +539,7 @@ replay once landed. Of the 125 scored, 89 match. Take, first differing step, liv
   s5 "30.000"/"-30.000"; msp372-reclick-drop s11 "40.000"/"-40.000": the X/Y/Z deltas carry the opposite sign (pick order);
   msp372-chip-x s8: after the chip's x live's panel reads "Measure type:", ours still "Face of Extrude 1"; msp372-order-swap s8 live
   "Edge point", ours "Vertex of Extrude 1"; msp372-close-x s8 focus none/field).
-- [ ] P2 **LOFT-ANALYTIC-COAXIAL (core)** (msr391-loft-noguides: a Loft of two coaxial circles, r30 at z0 and r20 at z60. Live's
+- [x] P2 **LOFT-ANALYTIC-COAXIAL (core)** CLOSED 12-09: already analytic (op_loft, e099b6b8af + ecf588ca0b; T1 kernel_robustness a_loft_through_coaxial_circles_is_a_cylinder_or_cone); psui's "Section view…" row is unblocked. (msr391-loft-noguides: a Loft of two coaxial circles, r30 at z0 and r20 at z60. Live's
   side face is analytic: its menu has "Curve/surface analysis…" and "Section view…", as a cylinder's face has, while a spline face
   (appearance-spline-face) has no "Section view…". Ours is a B-spline: op_loft / loft_impl (kernel/cpp/features.cpp) has no
   analytic step. Measure, mates and face types follow from it. psui's menu row waits on this: the gate (part-studio-ui menus.rs
