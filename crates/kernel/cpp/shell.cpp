@@ -10767,10 +10767,17 @@ TopoDS_Shape clip_behind_openings(const TopoDS_Shape& slab, const TopoDS_Face& f
           if (fe.Current().IsSame(re.Current()))
             BRep_Builder().Add(common_edges, fe.Current());
       const std::array<double, 4> eb  = box2(common_edges);
+      // (Not where this face runs on past the opening's outline: sweep seed 1223's boss over the block's edge keeps
+      // its wall below the opening there, as live.)
+      const std::array<double, 4> fb  = box2(f);
       const double                tol = 1e-6 * (1 + size);
-      const double                u0  = rb[0] - (eb[0] < rb[0] + tol ? t : 0), u1 = rb[1] + (eb[1] > rb[1] - tol ? t : 0);
-      const double                v0  = rb[2] - (eb[2] < rb[2] + tol ? t : 0), v1 = rb[3] + (eb[3] > rb[3] - tol ? t : 0);
-      TopoDS_Face                 mouth = BRepBuilderAPI_MakeFace(gp_Pln(ax), u0, u1, v0, v1).Face();
+      const double u0 = rb[0] - (eb[0] < rb[0] + tol && fb[0] > rb[0] - tol ? t : 0),
+                   u1 = rb[1] + (eb[1] > rb[1] - tol && fb[1] < rb[1] + tol ? t : 0);
+      const double v0 = rb[2] - (eb[2] < rb[2] + tol && fb[2] > rb[2] - tol ? t : 0),
+                   v1 = rb[3] + (eb[3] > rb[3] - tol && fb[3] < rb[3] + tol ? t : 0);
+      // (The opening's own outline where nothing grows past it: seed 1223's notch round the boss is not behind it.)
+      const bool  grown = u0 < rb[0] || u1 > rb[1] || v0 < rb[2] || v1 > rb[3];
+      TopoDS_Face mouth = grown ? BRepBuilderAPI_MakeFace(gp_Pln(ax), u0, u1, v0, v1).Face() : rf;
       TopoDS_Shape behind = BRepPrimAPI_MakePrism(mouth, gp_Vec(n) * -t).Shape();
       BRepAlgoAPI_Cut cm(r, behind);
       if (!cm.IsDone() || solid_count(cm.Shape()) != 1)
