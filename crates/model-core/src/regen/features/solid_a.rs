@@ -463,12 +463,40 @@ const LOFT_GUIDE_MISS: &str = "All guides should intersect each profile boundary
 /// blending through the guides elsewhere (within 0.2 mm³ of live).
 fn loft_guided(shapes: &[Shape], guides: &[Shape], solid: bool) -> FResult<Shape> {
     match shapes {
-        [a, b] => k::loft_guided_curved(a, b, guides, solid).map_err(guided_error),
+        [a, b] => match loft_along_guide_rulings(a, b, guides, solid) {
+            Some(shape) => Ok(shape),
+            None => k::loft_guided_curved(a, b, guides, solid).map_err(guided_error),
+        },
         // A surface through more profiles: one face (c2-surf-workshop-knifehandle's Loft 1: six closed profiles to a
         // point between two guides, live one face).
         _ if !solid && guides.len() >= 2 => k::loft_guided_multi(shapes, guides).map_err(guided_error),
         _ => err("Loft guides with more than two profiles are not supported yet"),
     }
+}
+
+/// The loft of two coaxial circles is a cone (or cylinder); straight guides lying on it from one profile to the other
+/// don't change it (live batch 568, es233-loft3: r 30 to r 20 over 60 mm, one cone face, 9.46°, 9554.78 mm²).
+fn loft_along_guide_rulings(a: &Shape, b: &Shape, guides: &[Shape], solid: bool) -> Option<Shape> {
+    let lines: Vec<(DVec3, DVec3)> = guides.iter().flat_map(|g| g.edges()).map(|e| match e.edge_curve() {
+        Ok(k::Curve::Line { .. }) => e.endpoints().ok(),
+        _ => None,
+    }).collect::<Option<_>>()?;
+    if lines.is_empty() {
+        return None;
+    }
+    let shape = k::loft(&[a.clone(), b.clone()], &k::LoftOptions { solid, ..Default::default() }).ok()?.shape;
+    let sides: Vec<Shape> = shape.faces().into_iter().filter(|f| !matches!(f.face_surface(), Ok(k::Surface::Plane(_)))).collect();
+    if sides.is_empty() || !sides.iter().all(|f| matches!(f.face_surface(), Ok(k::Surface::Cone { .. } | k::Surface::Cylinder { .. }))) {
+        return None;
+    }
+    let near = |s: &Shape, p: DVec3| k::make_vertex(p).and_then(|v| k::distance(s, &v)).is_ok_and(|d| d.distance < 1e-7);
+    let on_sides = |p: DVec3| sides.iter().any(|f| near(f, p));
+    // (A line meeting a quadric in three points lies on it.)
+    let ruling = |&(p, q): &(DVec3, DVec3)| {
+        let ends = (near(a, p) && near(b, q)) || (near(a, q) && near(b, p));
+        ends && [p, (p + q) / 2.0, q].into_iter().all(on_sides)
+    };
+    lines.iter().all(ruling).then_some(shape)
 }
 
 fn guided_error(e: k::KernelError) -> crate::regen::eval::FeatureError {
@@ -2729,6 +2757,25 @@ mod tests {
         let mut areas: Vec<f64> = r.faces().iter().map(|f| f.area().unwrap() * 1e6).collect();
         areas.sort_by(f64::total_cmp);
         assert!((areas[5] - 454.5765529).abs() < 0.05 && (areas[1] - 298.9130792).abs() < 0.005, "{areas:?}");
+    }
+
+    /// Live batch 568 (es233-loft3): circles r 30 at z 0 and r 20 at z 60 guided by the lines (±30, 0, 0)-(±20, 0, 60)
+    /// on their cone: the cone, r 30, half angle 9.46°, 9554.78 mm², 3 faces. A guide off it still shapes the loft.
+    #[test]
+    fn guides_along_the_cone_of_two_coaxial_circles_leave_it_a_cone() {
+        let circle = |r: f64, z: f64| k::make_face_from_wire(&k::make_wire(&[k::make_circle(DVec3::new(0.0, 0.0, z), DVec3::Z, r).unwrap()]).unwrap(), true).unwrap();
+        let shapes = [circle(0.03, 0.0), circle(0.02, 0.06)];
+        let line = |x0: f64, x1: f64| k::make_wire(&[k::make_line(DVec3::new(x0, 0.0, 0.0), DVec3::new(x1, 0.0, 0.06)).unwrap()]).unwrap();
+        let r = loft_guided(&shapes, &[line(0.03, 0.02), line(-0.03, -0.02)], true).unwrap();
+        assert_eq!(r.faces().len(), 3);
+        let side = r.faces().into_iter().find(|f| !f.is_planar()).unwrap();
+        let Ok(k::Surface::Cone { half_angle, .. }) = side.face_surface() else { panic!("{:?}", side.face_surface()) };
+        assert!((half_angle.abs().to_degrees() - 9.46).abs() < 0.005, "{half_angle}");
+        let area = side.area().unwrap() * 1e6;
+        assert!((area - 9554.78).abs() < 0.01, "{area}");
+        let bent = k::make_wire(&[k::make_arc_3pts(DVec3::new(0.03, 0.0, 0.0), DVec3::new(0.03, 0.0, 0.03), DVec3::new(0.02, 0.0, 0.06)).unwrap()]).unwrap();
+        let r = loft_guided(&shapes, &[bent], true).unwrap();
+        assert!(r.faces().iter().any(|f| !matches!(f.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cone { .. }))));
     }
 }
 

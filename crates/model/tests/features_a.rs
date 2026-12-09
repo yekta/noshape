@@ -339,6 +339,41 @@ fn a_loft_from_a_parts_face_to_a_point_tangent_to_its_plane() {
     assert_eq!((res.context.bodies[0].faces.len(), count(&shown.edges), count(&shown.vertices)), (3, 2, 1), "live 3/2/1: the dome's apex is a vertex");
 }
 
+/// The loft-guides start lofted with its two guide lines on Front (live batch 568, es233-loft3): they lie on the cone
+/// between the r 30 and r 20 circles, so the loft is that cone (r 30, 9.46°, 9554.78 mm²), 3 faces, and offers Section
+/// view.
+#[test]
+fn a_loft_of_coaxial_circles_guided_along_its_cone_is_a_cone() {
+    let mut t = T::new();
+    let circle = |t: &mut T, plane: Reference, r: f64| {
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(DVec2::ZERO, r);
+        let s = t.sketch(plane, sk);
+        t.regions(s)[0].clone()
+    };
+    let r1 = circle(&mut t, Reference::Plane(DatumPlane::Top), 0.03);
+    let pl = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("60 mm"))]);
+    let r2 = circle(&mut t, Reference::FeaturePlane(pl), 0.02);
+    let mut sk = noshape_sketch::Sketch::new();
+    let lines = [sk.add_line(DVec2::new(0.03, 0.0), DVec2::new(0.02, 0.06)), sk.add_line(DVec2::new(-0.03, 0.0), DVec2::new(-0.02, 0.06))];
+    let s3 = t.sketch(Reference::Plane(DatumPlane::Front), sk);
+    let item = |key: &str, r: Reference| {
+        let mut v = ParamValues::default();
+        v.set(key, q(vec![r]));
+        v
+    };
+    let guides = lines.iter().map(|l| item("guideEntities", Reference::SketchEntity { sketch: s3, entity: l.0 })).collect();
+    let profiles = vec![item("sheetProfileEntities", r1), item("sheetProfileEntities", r2)];
+    t.add("loft", &[("sheetProfilesArray", ParamValue::Array(profiles)), ("addGuides", b(true)), ("guidesArray", ParamValue::Array(guides))]);
+    let res = t.ok();
+    let body = &res.context.bodies[0];
+    assert_eq!(body.faces.len(), 3);
+    let side = body.shape.faces().into_iter().find(|f| !f.is_planar()).unwrap();
+    assert!(matches!(side.face_surface(), Ok(noshape_kernel::Surface::Cone { .. })), "{:?}", side.face_surface());
+    let area = side.area().unwrap() * 1e6;
+    assert!((area - 9554.78).abs() < 0.01, "{area}");
+}
+
 #[test]
 fn loft_between_squares() {
     let mut t = T::new();
