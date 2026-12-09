@@ -32,48 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 07:58 (Yekta thread; land.sh --status once; fix forward from the SAME worktree)
-- a46a0e57 (worktree psui-cam, free camera P0): tick TICKETS API-FREE-CAMERA on land, remove worktree psui-cam.
-  FOLLOW-UP after skasm's 10f37099 lands: add ("view_direction", ""), ("up", "") after ("view", "") on core_tools.rs's
-  render_image line.
-- QUEUED (worktree psui) 009a4eb1, carries 4a6d066b (= 296b49f7 vt469/vf465-bad-expr/hole452 seeds + 9e663ed2 asm
-  menus): 009a4eb1 = vf465-autocomplete s35 (accept_completion points Esc at the committed text: set_escape_text) +
-  ed465-dblclick-graphics s12 (mod.rs Click: a pick of a sketch hidden since its frame is re-picked without it).
-- QUEUED (worktree psui-handoff) eca7c295: TICKETS P2 DRW-INSERT-VIEW-DOC-PICKER (lead: parked) + tm446 "excluded"
-  from step 8.
-- UNCOMMITTED in worktree psui (tests running when compacted: dialogs_feel_tests:: then appearance; rerun
-  `cargo test -p noshape-part-studio-ui --lib -- dialogs_feel_tests:: a_features_appearance_opens_as_live`, commit,
-  land.sh -> refolds 009a4eb1):
-  - tools/ui-parity/run.py normalize_live Properties: no longer drops live's Description, Override+Mass kept (ours
-    emits both now). pp467 x5 re-scored locally: 3 match + the 2 below.
-  - pp467-escape-unsaved s9: app-core properties_dialog.rs text inputs revert_on_escape(false) (Esc keeps "Lid" and
-    the caret); dialogs_feel_tests row "Properties / Enter and Esc do nothing" extended.
-  - pp467-where-shows s34-44: reader_artefacts selection.items (live's reader keeps the old part name) -> matches.
-  - ap467-feature-then-fillet s26/27: os_select.rs: no match = no list (note_list None), DialogTab/DialogTabPrev
-    capture closes the open list (actions run before key listeners), search_text() read by feature_dialog ui_state
-    focus. New row "keys / a dropdown's text matching nothing, then Tab".
-  - ap467-feature-edit s23: appearance.rs edit_appearance Faces target moves Reference::Feature into
-    selected_features (row selected, not related). Test: a_features_appearance_opens_as_live extended.
-- DEPTH rows: dep1 (vd469 x8, cf469 x2 match; vt469 x4 fixed in 4a6d066b) -> after the land re-replay dep1, tick
-  DEPTH-0625-VARIABLE-DIALOG-OK, -CONFIG-TIPS, -VARIABLE-TABLE-CELLS. dep2: sec456/tm460/fl464/gd457 match, hole452 x8
-  seeds + ed465 + vf465 x2 fixed -> re-replay dep2, tick DEPTH-2021-PSUI, DEPTH-0157-HOLE/-PSUI. dep3 (vibex9 07:17):
-  23/30, ex467 x16 match; the 7 diffs fixed above -> re-replay dep3, tick DEPTH-0252-OUTPUT. DEPTH-0404 done.
-- Replays (vibex9 only: vibex8 unreachable since ~05:20; lists in vibex9 ~/agents/psui-keep: dep1, dep3, dragf, msa):
-  `cd worktree; NOSHAPE_RB_HOST=vibex9 timeout 7000 tools/tiers/rb.sh bash ~ngyekta/agents/psui-keep/d120.sh
-  dep1@main ...` (run_in_background, timeout 7200000). vibex9's slot is busy with qa (2 h waits): split lists.
-  Queue: dragf (DRAG-FOCUS-224-232 tick; timed out 07:3x unrun), msa (ASM-MEASURE-436 P1), dep1/dep2/dep3 after lands.
-  No list-dep2 on vibex9 yet (copy names from /root/psui-scratch/list-dep2.txt).
-- LIVE BATCHES (lead 12-09, P0 interaction feel): B540 hover-on-selection (docs/parity/hover-on-selection-depth-live-
-  1209.json, 12 takes), B538 extrude dialog (Enter in Depth doesn't commit; Depth 0 / Thin / Up to own face commit in
-  error), B543 select clicks (docs/parity/select-clicks-depth-live-1209.json: plain clicks add, click on selected
-  toggles off, Shift = plain, Ctrl+click on Linux = context menu, no select (check it's Onshape's handler, not Chrome's,
-  keep per-OS keys), Esc keeps the selection (ours already), empty click clears, double click nets nothing,
-  right-click on another face: "2 parts" menu without adding), B545 (lead named it; see its commit). None on main at
-  07:58; a waiter (local loop on psui-handoff origin/main for the B540 json) dies with the session: re-check with
-  `git log origin/main --oneline | grep -E "batch 54[0-9]"`. On land: make a list of their takes, replay on vibex9,
-  fix the diffs, update docs/parity/interaction-feel.md; B540 should settle the matrix's '?' cell
-  (interaction-feel.md:1080, mate preview, the part under it).
-- NEXT after the above: leftover interaction-feel tickets.
+## RESUME HERE 12-09 11:2x (Yekta thread; land.sh --status once; fix forward from the SAME worktree)
+- LANDED: d7321d1794 (ed465 + vf465-autocomplete), 8d0a33043b, 96a8a54495 (dep3's 7 ap/ex/pp467 diffs), d94fe9d427
+  (render_image core brief names view_direction/up; API-FREE-CAMERA ticked; worktree psui-cam can go).
+- QUEUED 626d2248 (worktree psui): tests only, B549 Draft/Shell preselection + B552 (Up to face takes the start face,
+  red; Up to vertex no face; Remove-time part click -> Faces). B552 all matched live, no code change.
+- B548/549 "Fillet/Chamfer drop preselected edges" = live2 clicked edge MIDPOINTS (POINT of EDGE): ours matches
+  (a_preselected_edge_carries_into_fillet_its_midpoint_does_not); told lead.
+- REPLAYS run as LOCAL systemd units (survive session ends): /root/psui-scratch/replay-unit.sh <tag> <list@main>...,
+  logs /root/psui-scratch/replay-{p0,fp,dep}.log, each ends "REPLAY-DONE". p0 = hos (B540 hs540 x12), sel (B543 hs543
+  x12), ex538 x13, b545 (bo545/ex545 x12); fp = fp548 (B548/549 x20); dep = dep1, dep2, dragf, msa. Scores on vibex9
+  ~/tmp/psui/d120-<list>/score.log. vibex9 slot held by qa's bisect (~2 h from 10:30). vibex8: ssh host key changed,
+  unusable (lead told). If a unit died: `systemctl status psui-replay-*`, restart with replay-unit.sh.
+  On results: fix diffs (P0), update docs/parity/interaction-feel.md, resolve the '?' cell (:1080, mate preview);
+  tick DEPTH-0625-VARIABLE-DIALOG-OK/-CONFIG-TIPS/-VARIABLE-TABLE-CELLS (dep1), DEPTH-2021-PSUI, DEPTH-0157-HOLE/-PSUI
+  (dep2), DRAG-FOCUS-224-232 (dragf), ASM-MEASURE-436 (msa); dep3 re-replay -> DEPTH-0252-OUTPUT.
+- NEXT (lead 11:2x, P0): leftover interaction-feel tickets, worst first, unit-test or Mac-probe, fix, land:
+  1. dg393 x3: a press on a feature dialog's header / empty body: live focus none, ours the active query field
+     (capture_any_mouse_down keyboard_left=false, feature_dialog.rs ~5326); an input keeps focus there.
+  2. vs418 x3 open (p2), asm418 tooltip/group rows (needs GPUI test + p4 rerun), pref434 x8 camera after a
+     preference change (VIEW-PREFS-434), b459x diffs (asm371-chip-x-repick, cd458-fillet-arc-end-drag, cd463 x2,
+     dr463-balloon-second-pick), left-open list below.
 
 ## RESUME HERE (12-08 21:55, Yekta thread): QUEUED 612d1529 + 25a01d59 + 5ad4063a; replays p3/p4 on vibex9
 
