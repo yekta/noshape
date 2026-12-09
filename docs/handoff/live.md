@@ -1,4 +1,4 @@
-# live handoff (2026-12-09 17:55 UTC): RESUME HERE
+# live handoff (2026-12-09 18:01 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
@@ -8,6 +8,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
 - Nothing from B555 on has landed yet: B555/556, B557, B558, B559, B560, B564, B566 were checking in the queue at 16:03 (the
   queue carries them all with the latest job). Queued after them: B565 remembered values (f7e73577, 18 takes, doc
   remembered-values-depth-live-1209.json) and B569 Hole depth (4 takes, doc hole-depth-remembered-depth-live-1209.json).
+- Also queued: B570 double-click (3 takes).
 - Not landed as takes (data only, in live/psui/): B567 vertex reach, B568 surface types. B566's doc "source" starts "; " (cosmetic).
 
 ## Findings to keep
@@ -54,7 +55,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   stays open, whether or not the pointer is moved off first. A click on empty space over the face deselects the dimension and
   selects the face.
 
-## State (12-09 17:55 UTC): queue empty apart from Helix; both lanes idle
+## State (12-09 18:01 UTC): both lanes idle; lead items (1) and (2) done, (3) Helix waits on 429
 - Done this session, all answered in REQUESTS: psui 13:57 remembered values (B565; restores reread: every value as found,
   incl. Sweep Thin + Profile None and Boolean Keep tools ticked, which were the account's state before); psui 15:29 vertex reach
   (B567: vertex hovers iff -7 <= pointer - round(vertex) <= +6 px on both axes, 14x14 square, all 672 rows at 2 zooms x 2
@@ -69,7 +70,12 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   Drilled sizes read "5", "6"; Tapped "M5". Switching back to Tapped resets Fastener fit to None.
 - Vertex sweep: one sweep (8 directions x 21 steps + clicks + edge passes) takes ~17 min; keep one sweep per take (1500 s limit).
 - Helix curvedef still 429 at 16:57 (hx496-revs-5). Retry later (lists l24/b501/l2, l4).
-- Next: ask the lead for the next items (sketch interaction / Boolean-Extrude dialogs / combined hover states per the lead's order).
+- Lead 12-09 ~17:57 items: (1) double-click on edges for psui hs543: DONE, B570 queued (doc double-click-depth-live-1209.json,
+  live/psui/double-click-1209): a double-click is two clicks (select, toggle off) everywhere; no chain/loop/face; timing-free.
+  (2) core trunk-hanger 3.7 ends: DONE (live/core/trunk-hanger-37-ends-1209, bodydetails at rollback 63; core told): 34 B-spline
+  faces (CONIC), ends trimmed by slanted planes, no rolling-ball. (3) Helix: retry hx496-revs-5 when not 429.
+- Possible follow-up for (1) if psui wants it: the first click's selection inside a CDP double-click was not read separately
+  (pair mode reads it: the edge is selected after press 1). Next: ask the lead.
 
 - Takes reset the studio after each run: to read sketch constraint references, commit with the check mark and run
   l24/b563/js/featcons.js in the same take (REST from the page, unwraps the old message format).
