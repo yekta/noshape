@@ -1,0 +1,70 @@
+{
+ "name": "hx496-flat-face",
+ "about": "pin (the r5 pin's cylindrical face): Helix, the pin's flat top face (0,0,30) on the Cylinder/Cone tab: taken or refused? Escape.. Live: the pin's flat top face on the Cylinder/Cone tab is refused: the field stays empty and red, the title in error. Escape: no feature.",
+ "area": "features",
+ "source": "live batch 496 (thin row: Helix)",
+ "start": "pin",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     0,
+     0,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "flat"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

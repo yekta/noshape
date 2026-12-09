@@ -1,5 +1,5 @@
 {
- "source": "live batch 116 (standing approval: Edit curve)",
+ "source": "live batch 116 (standing approval: Edit curve); live batch 499 (2026-12-09): measure-matrix; curve geometry not captured (FeatureScript read 429)",
  "start": "measure-matrix (tests/ui-parity/starts.json; its about gives every part and Sketch 10's entities). Picks: Sketch 10's r 6 circle at (96, -67, 0), line at (25, -60, 0), arc at (75.392, -64, 0) after 20 wheel notches, spline at (116, -60.13, 0) after 30 notches (then f); Part 9's top elliptic edge at (336, -15.196, 10), Part 8's top spline edge at (280, -12, 15), Part 1's fillet arc at (10.937, -24.226, 20) after 20 notches, Part 1's top face at (30, -15, 20). Wires from b91/curvedef.js: [length, from, to, [degree, poles, knots, rational, z of the first and last pole]]",
  "note": "measure-matrix (tests/ui-parity/starts.json; its about gives every part and Sketch 10's entities). Picks: Sketch 10's r 6 circle at (96, -67, 0), line at (25, -60, 0), arc at (75.392, -64, 0) after 20 wheel notches, spline at (116, -60.13, 0) after 30 notches (then f); Part 9's top elliptic edge at (336, -15.196, 10), Part 8's top spline edge at (280, -12, 15), Part 1's fillet arc at (10.937, -24.226, 20) after 20 notches, Part 1's top face at (30, -15, 20). Wires from b91/curvedef.js: [length, from, to, [degree, poles, knots, rational, z of the first and last pole]]. Edit curve remembers nothing: ec116-peek1 (before) and ec116-peek2 (after) open the same (Curves empty, nothing ticked, Show details ticked); nothing to restore.",
  "takes": {
@@ -17427,6 +17427,54 @@
      "errors": {}
     }
    ]
+  },
+  "ec499-line": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, Sketch 10's line (25,-60): details; ✓: the wire (degree, poles).. Live: Sketch 10's line: chip 'Edge of Sketch 10'; the dialog: Approximate, Elevate, Planarize, Edit control points, Show details (Degree, Control points, Spans), Show deviation. ✓: Edit curve 1 OK. (Curve geometry not captured: live's FeatureScript read answered 429.)"
+  },
+  "ec499-line-elevate": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the line, Elevate, Target degree 3: details; ✓.. Live: the line, Elevate: Target degree appears; 3: ✓ OK (elevate, elevationDegree 3). (Curve geometry not captured: live's FeatureScript read answered 429.)"
+  },
+  "ec499-circle-elevate-2": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the r 6 circle (degree 3), Elevate, Target degree 2 (below the curve's): details, error? ✓.. Live: the r 6 circle (degree 3), Elevate, Target degree 2 (below the curve's): ✓ commits Edit curve 1 with INFO (not an error)."
+  },
+  "ec499-circle-elevate-30": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the r 6 circle, Elevate, Target degree 30: clamped? details; ✓.. Live: the r 6 circle, Elevate, Target degree 30: accepted, ✓: Edit curve 1 OK. (Curve geometry not captured: live's FeatureScript read answered 429.)"
+  },
+  "ec499-circle-approx-tol": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the r 6 circle, Approximate, Show deviation, Tolerance 1 mm: control points, deviation; ✓.. Live: Approximate adds Target degree, Maximum control points, Tolerance, Keep start derivative, Keep end derivative; Show deviation adds Maximum deviation; Tolerance 1 mm: ✓ OK. (Curve geometry not captured: live's FeatureScript read answered 429.)"
+  },
+  "ec499-spline-approx-3": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, Sketch 10's spline (30 notches), Approximate, Show deviation, Maximum control points 3: details, deviation; ✓.. Live: Sketch 10's spline, Approximate, Show deviation, Maximum control points 3 (with Target degree 3): ✓ commits Edit curve 1 in ERROR."
+  },
+  "ec499-approx-degree-1": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the r 6 circle, Approximate, Target degree 1: details; ✓.. Live: the r 6 circle, Approximate, Target degree 1: ✓ commits Edit curve 1 in ERROR, row tooltip 'Edit curve 1 did not regenerate properly: A parameter value is not valid.'"
+  },
+  "ec499-elevate-approx": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the r 6 circle, Elevate then Approximate: both ticked? which fields; ✓.. Live: Elevate then Approximate: both stay ticked, both groups shown (two Target degree fields); ✓ commits Edit curve 1 with INFO."
+  },
+  "ec499-inner-circle": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the r 3 circle at (93,-67): details; ✓: wire.. Live: the r 3 circle: chip 'Edge of Sketch 10'; ✓ OK. (Curve geometry not captured: live's FeatureScript read answered 429.)"
+  },
+  "ec499-cyl-edge": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, Part 2's top circular edge (90,-15,20): chip, details; ✓: wire.. Live: Part 2's top circular edge: chip 'Edge of Extrude 2'; ✓ OK (a model edge is taken). (Curve geometry not captured: live's FeatureScript read answered 429.)"
+  },
+  "ec499-ellipse-planarize": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, Part 9's top elliptic edge, Planarize: details; ✓.. Live: Part 9's elliptic top edge: chip 'Edge of Extrude 6'; Planarize adds Best fit and Lock ends; ✓ OK. (Curve geometry not captured: live's FeatureScript read answered 429.)"
+  },
+  "ec499-details-off": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the r 6 circle, Show details unticked: fields left; ✓.. Live: Show details unticked: Degree, Control points and Spans hidden; ✓ OK (showDetails off)."
+  },
+  "ec499-presel": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): the r 6 circle selected first, then Edit curve: Curves filled? ✓.. Live: the r 6 circle selected first, then Edit curve: Curves opens filled ('Edge of Sketch 10'); ✓ OK."
+  },
+  "ec499-undo": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the r 6 circle, ✓; Ctrl+Z: feature gone?. Live: Edit curve 1 made; Escape, Ctrl+Z: the feature is gone."
+  },
+  "ec499-delete-chip": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the r 6 circle, then the circle clicked again: chip removed? details; Escape.. Live: the r 6 circle again with the chip in: not removed; the click picks a control point instead: Edit control points turns on with XYZ, Control point indices (CLEAR), Control point index 6, Points overrides (Add point override). Escape: no feature."
+  },
+  "ec499-reedit-elevate": {
+   "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the r 6 circle, ✓; double-click the row, Elevate 5, ✓.. Live: Edit curve 1 made; double-click the row: reopens with its chip; Elevate, Target degree 5, ✓: OK (elevationDegree 5). (Curve geometry not captured: live's FeatureScript read answered 429.)"
   }
  }
 }

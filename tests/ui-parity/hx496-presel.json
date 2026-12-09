@@ -1,0 +1,83 @@
+{
+ "name": "hx496-presel",
+ "about": "pin (the r5 pin's cylindrical face): the pin's face selected first, then Helix: the face field filled? \u2713 at the defaults.. Live: the pin's face selected first, then Helix: the face field opens filled ('Face of Extrude 1'); \u2713 at the defaults: Helix 1 OK (4 turns, CW). (Curve geometry not captured: live's FeatureScript read answered 429.)",
+ "area": "features",
+ "source": "live batch 496 (thin row: Helix)",
+ "start": "pin",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     3.536,
+     -3.536,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "opened"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 8000
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Helix 1"
+   },
+   "ms": 1500
+  }
+ ]
+}

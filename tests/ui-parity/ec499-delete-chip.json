@@ -1,0 +1,103 @@
+{
+ "name": "ec499-delete-chip",
+ "about": "measure-matrix (Sketch 10: line (20,-60)-(40,-60), circles r 6 and r 3 at (90,-67), arc r 12, spline; Part 2 cylinder r 10 at (80,-15) z 0..20; Part 9 elliptic cylinder): Edit curve, the r 6 circle, then the circle clicked again: chip removed? details; Escape.. Live: the r 6 circle again with the chip in: not removed; the click picks a control point instead: Edit control points turns on with XYZ, Control point indices (CLEAR), Control point index 6, Points overrides (Add point override). Escape: no feature.",
+ "area": "features",
+ "source": "live batch 499 (thin row: Edit curve)",
+ "start": "measure-matrix",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Helix",
+    "menu": "Edit curve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     96,
+     -67,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "once"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     96,
+     -67,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "twice"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "after-esc"
+  }
+ ]
+}
