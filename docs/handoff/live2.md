@@ -1,30 +1,39 @@
-# live2 handoff (2026-12-09 20:11 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-09 20:25 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
+Markers go to rt/run.log; wait on them with until-loops.
 
-## Lead order 12-09 (re-sent after compaction): state
-1. DONE: Show-constraints glyphs, every type, for skasm (batch 572, kit l24/b572). Answer:
-   /root/onshape-research/live/skasm/constraint-glyphs-1209/index.md. REQUESTS has an answered row, behaviours.md has a section, and
-   skasm was told at 20:0x.
-   - Zooms: z1 fit 5.63, z2 4.73, z3 3.16 and z4 0.98 px/mm (z4 = 30 wheel notches; gen.py z4). Analyses are cg572-*.txt
-     (b572/ana.py; ~/tmp/live/ovl.py for overlap hover, ztop.py for draw order).
-   - Collisions: nothing moves, merges or hides (tile flags hidden/expanded stay false). At z4 icons overlap and MIDPOINT draws
-     on top: it is the first indicator and also in a warning state, so it's open which of the two puts it on top. Hover goes
-     to the nearest centre, except inside the on-top icon.
-   - Takes NOT landed: the sketches are REST-built and the actions ran inside live-only JS (act.tpl.js), so conv49 leaves an
-     empty start + "dblclick Sketch 1" only. Replayable takes would need a start file holding the scenes plus runner-step
-     retakes. The lead decides whether that is worth it.
-2. DONE: bool seed 30 (chamfer): live/bool/seed30-chamfer-1209/index.md, REQUESTS answered, bool told. Live gives 0.263121 mm³
-   with 5 faces (OCCT's 0.263 order). Built as REST features in a scratch doc (deleted forever) and read via bodydetails +
-   massproperties; script ~/tmp/live/s30/b30.js is the pattern for the next seed. Seed 79 is dropped (bool 19:49: no longer
-   differs).
-3. WAITING: Helix (hx496-revs-5, chain l24/b565/chainhx2.sh on L4). It needs the FeatureScript endpoint, which still answered
-   429 at 20:11. Features, bodydetails and massproperties answer 200. Check with ~/tmp/live/s30/s30.js
-   (CDP=9342 KS=... node /root/live-pw/kern/nrunpg.mjs); once it stops 429ing, run the chain.
+## Queue (lead 12-09 20:2x/20:3x), in order
+0. psui FRONT: B574 dc574-dbl-selected-unselected (kit l24/b574, start block). A double-click on (a) an unselected face, (b) a
+   selected face, (c) an unselected edge, (d) a selected edge, as runner steps, plus a live-only reader (js/dc-block.js; CDP presses
+   120 ms apart; after1 = the selection after the first press, readMs = time to read it) writing l24/b574/dc-block.json.
+   Queued on L2 after the B573 probes (marker "B574 L2 DONE").
+   - Expected from B570: dbl on an unselected face/edge → nothing selected; dbl on a selected edge → still selected.
+     dc411-face-click-dbl clears the face with Escape before its dbl, so it is case (a).
+   - When done: read the per-step selection (rt/out/dc574-*.json) and dc-block.json. Tell psui (agent_status first). Then:
+     notes.json, ../b212/apply.py, conv49, scmeta.py; this one IS replayable, so land it.
+1. B573 replayable constraint-glyph takes (kit l24/b573, gen.py). Scenes are drawn in the UI (cc153/cc206 pattern); each glyph is
+   aimed at by live px with ours_on {"constraint_glyph": "<type>"}. Probe takes cg573-probe-{lines,curves,act} (L2) and
+   {points,stack,stack-z4} (L4) write shots/<take>/gpx.json (glyph type → px, read with live's hover flag).
+   - Probe findings so far (lines, points), to fix in gen.py SCENES before the real takes:
+     (a) Inference adds extra constraints: L1 starting at the origin → origin COINCIDENT; endpoints aligned with the origin or
+         other points → point HORIZONTAL/VERTICAL. Shift scenes off the axes and keep every endpoint's x and y ≥3 mm apart.
+         Suggested lines scene: L1 (3.3,4.1)-(33.3,4.1), L2 (48.3,-0.9)-(48.3,31.6), L3 (6.2,16.1)-(23.7,28.4),
+         L4 (28.1,11.9)-(44.6,26.3), L5 (57.7,2.3)-(72.5,14.6). Constraint clicks go at their midpoints.
+     (b) A Point tool click right after another point is lost (P2 and P4 missing, so Midpoint and Symmetric never ran). Draw a run
+         of points in one Point tool session, with W(600) after the tool click.
+   - Then the real set (lead: the smallest set that covers the rules): placement takes lines (H, V, PAR, PERP, EQU),
+     curves (CONC, TAN, EQU arc/circle, FIX circle), points (COI, MID, SYM, FIX point); one stack row (creation order); one z4
+     collision (stack + MIDPOINT, 30 wheel notches at world [15,0,0]); actions on the 'act' scene (L1 H + L2 V): hover, click,
+     Shift+click, Delete, right-click, one take each.
+   - Each take: OPEN + scene + FIT + shot + per-glyph hover/click by px (gpx.json) with ours_on, plus shots. No live-only JS in the
+     real takes. Answer facts: live/skasm/constraint-glyphs-1209/index.md. Land with scmeta.py (Show constraints false).
+2. Helix via the UI: hx496-revs-5 (sc already drives the dialog). Its curve read is now REST
+   (l24/b565/js/helixrest.js: bodydetails + tessellatededges → length, start/end, z range) in place of the FS curvedef.js.
+   Queued on L4 after the B573 probes (marker "B568HX L4 DONE"). Read rt/out/hx496-revs-5.json and write it up where the hx496
+   answers live.
+3. Asked psui, core and skasm at 20:1x for live captures they're waiting on; queue their replies.
 
-## Show constraints (ruling 76ad9cf2ae)
-The account setting has been OFF since 18:04 and read false at 20:11 (~/tmp/live/scon.js). Takes tick the box inside and record
-the setting (show_constraints_account + config_files via l24/scmeta.py).
-
-## Landed / queued
-B571 fillet glyphs on main (0d506f07ab). B572: research only (see 1).
+## Done this session
+- B572 answer (constraint glyphs, z1-z4) → skasm. Seed 30 → bool (live 0.263121 mm³, 5 faces; scratch doc deleted forever).
+- Show constraints account setting OFF (read 20:11 via ~/tmp/live/scon.js).
