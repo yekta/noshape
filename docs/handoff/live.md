@@ -1,4 +1,4 @@
-# live handoff (2026-12-09 12:43 UTC): RESUME HERE
+# live handoff (2026-12-09 13:20 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
@@ -9,7 +9,8 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   (B554 sh455 retake, skasm told), 652d4a5c (B555+B556, docs/parity/extrude-offset-scope-boxselect-depth-live-1209.json,
   lead told), 628cdf74f7 (B557, 10 midpoint retakes,
   docs/parity/midpoint-retake-depth-live-1209.json), fab38179 (B558, 15 takes,
-  docs/parity/presel-midpoint-arc-depth-live-1209.json). The lead reports lands; a failed land is the next task. Never poll land.sh --status.
+  docs/parity/presel-midpoint-arc-depth-live-1209.json), c08860d7d0 (B559, Up to next across a gap, 5 takes,
+  docs/parity/extrude-up-to-next-gap-depth-live-1209.json). The lead reports lands; a failed land is the next task. Never poll land.sh --status.
 
 ## Findings to keep
 - Drag-trim needs a SLOW held drag (60 moves); Extend = two clicks. sel.js can't see dimensions/glyphs: use pixel diffs
@@ -38,6 +39,12 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   3 maker-plate measure takes got Live notes (they measure points), not retaken (two-arcs needs both corners on screen).
 - Edge targets need >= ~10 px from the midpoint and the ends (ex545 (50,12,15) on a 10 mm edge snapped to the vertex).
 
+## B559 Up to next across a gap (queued c08860d7d0)
+- up-to-next start + disc (Plane 1 circle extruded 5 mm, z 30..35): Extrude from the block top (whole face, r5 fully under,
+  r5 partly under; Add + Merge with all; 1 mm Starting offset) Up to next always ERROR: tooltip "Up to next termination
+  problem, consider switching it to up to part." (hover the feature + b61/js/tip.js, filter 'regenerate'). Live fails here.
+- Starting offset: ticking adds Blind + Depth (25 mm); with Up to next picked {"field":"Depth"} is the offset's depth.
+
 ## REQUESTS
 - Answered 12-09: skasm 10:33 (B554), bool 11:01 Shell 2732 (live/bool/shell-2732-1209: OK 3757.4686, 13 faces, both walls
   one face; built over REST, bool told). Open 12-08 rows (dr454, sf468, insert-dxf, bool seed 18) were done 12-08 (STATE
@@ -47,12 +54,10 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   /featurescript is 429: use massproperties / bodydetails / features.
 
 ## Helix (B501)
-- curvedef still 429: 06:19, 06:46, 07:55, 08:51, 10:26, 11:1x UTC (B555 HX probe); /featurescript also 429 at 11:0x.
+- curvedef still 429: 06:19, 06:46, 07:55, 08:51, 10:26, 11:1x, 12:46 UTC (B555/B558 HX probes); /featurescript also 429 at 11:0x.
   status in rt/out/hx496-revs-5.json. Once not 429, rerun hx496-* (lists l24/b501/l2, l4).
 
 ## Next batches (lead's order: sketch interaction, Boolean/Extrude dialogs, hover/select in combined states)
-- Midpoint audit covered dialog-open clicks only (B557); preselection clicks before a dialog not yet audited.
-- Up to next with a body fully above (needs a start with a gap; overlap's Part 2 covers only part of Part 1's top).
 - Trim hover timing at a zoom where glyphs are small; Escape with a dimension selected (B553 saw no change).
 
 ## Pipeline (scratch /root/live2-scratch/l24)
