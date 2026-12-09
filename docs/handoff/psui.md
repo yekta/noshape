@@ -32,36 +32,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 22:3x (Yekta thread; read narrowly; hand off at 180k)
-- CRATE TESTS ON THE MACS ONLY (lead): `NOSHAPE_RB_HOST=ymini2` (or ymini; ymini's slot is often the lead's mac-watch)
-  tools/tiers/rb.sh bash -c "$(cat s.sh)"; vibex9 = app builds + replays only. Keep the panic text (grep -A12 panicked).
-- QUEUED 3bc37a56 (worktree psui, branch psui-dg; folds f41b5ae1 / 6db8cbf8 / c56a3b93): vertex square, double-click per
-  B574 + B577 (faces and vertices end EMPTY, a face's double-click clears an edge selected with it; only a SELECTED EDGE
-  comes back selected), 7.8 px line reach (row 77), row 76 region field 6 px via its curve (386d8afd0d), rows 111 / 763
-  (4ad0f7eb6b: glyph centred +30,+30 from the POINTER per drift-1120 sk crops; dragged section arrow #2c61a3 = sv-drag).
-  Fail -> fix forward.
-- UNCOMMITTED in worktree psui (row 38, P0 feel): a shown sketch's point lights in a vertex's square (-7..+6 px of its
-  rounded place, live hover-pick-1120 sk-along / sk-perp fit exactly): render PickClass::SketchPoint (renderer.rs),
-  app-core viewport (exact = the square; out of the origin cover), scene builder class_fn / vertex_point_fn, and
-  sketch.rs shown_sketch_hover_id (square instead of the 8.5 px circle). Test sketch_hover
-  a_shown_sketchs_line_and_point_reach_outside_sketch_mode_as_live (-7/-8/+6/+7 per axis). Run t-sp.sh on ymini2 (log
-  /root/psui-scratch/t-sp.log, T-DONE): if green also run noshape-scene / noshape-app-core / noshape-render lib tests,
-  then commit "psui: a shown sketch's point lights in a vertex's square, as live" + land.sh. Row 38 already "=" in diff.
-  RUN 22:5x: 353/355; FAILS: (a) the new reach test: +7 px along screen y off the corner still lights the point (entity
-  0; -8 x/y and +7 x fixed): look for a second path (GPU pick exact_of None -> the ±7 fallback in renderer.rs, or the
-  hover hold); (b) sketch_hover a_shown_circles_centre_and_region_go_dark_with_the_move_away (line ~945) wants the centre
-  lit 7 px off: read its live source; if live's 7 was toward -x/-y it fits the square, else ask live2.
-- Feel rows: only "Tangent arc: where it can start" (line ~2021) left at ≈: live data too coarse; REQUESTS "psui 12-09
-  22:15" asks live2 for 1 px walks (told live2). Match on its answer.
-- NEXT after row 38: live2 hover-in-dialog matrix (take 4d4626f264, live/psui/hover-dialog-1209/index.md): (1) field
-  focus changes no hover; opening a dialog closes Measure, [ in a dialog doesn't reopen it; (2) face hover = boundary
-  lines #ffc685, fill unchanged; unselected edge band #ffc685 4-5 px; Fillet: a hovered vertex lights an edge; Extrude:
-  an edge / vertex lights its face; items already in the field change nothing on hover; (3) preselection kept: Fillet
-  faces + edges (drops vertices, edge points), Extrude faces only; (4) Extrude: the selected face's centre hovers the
-  arrow manipulator (#4878b0), no entity lit. Check each against ours, test, fix.
-- B568 Section view: es233-loft3 side is a cone in live, ours not axial -> core loft item (told lead).
-- After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404, dc574 + dc577 (live2's takes);
-  remembered seeds for B558 and hole452 takes; tick FIELD-ESCAPE-REVERTS-INVALID, CONSTRAINED-SURFACE-PRESELECT;
+## RESUME HERE 12-09 23:43 (Yekta thread; read narrowly; hand off at 180k)
+- CRATE TESTS ON THE MACS ONLY (lead): `NOSHAPE_RB_HOST=ymini2` (or ymini) tools/tiers/rb.sh bash -c "$(cat s.sh)";
+  vibex9 = app builds + replays only. Before each run `git diff --name-only | xargs touch -c` (rb.sh keeps mtimes).
+- QUEUED f174340d (worktree psui, branch psui-dg; folds 3bc37a56): B574/B577 double-click, rows 76/77/111/763, row 38
+  (c085fa2434: a shown sketch point lights in the vertex square; one rule app-core viewport `in_vertex_square`, device px,
+  used by PickRules and `Viewport::pointer_in_vertex_square` in shown_sketch_hover_id; the old fails were a test point on
+  a half pixel at 2x), live2 hover-dialog matrix (1): a feature dialog (not sketch) closes Measure and `[` in it does
+  nothing (start_feature + MeasureTool action, test measure_feel a_feature_dialog_closes_measure); (2)-(4) already as
+  live (tests exist; added ps_audit fillet_keeps_preselected_faces_and_edges_extrude_faces). Fail -> fix forward.
+- NEXT (P0 feel, row ~2021 "Tangent arc: where it can start"): live2 batch 581, live/psui/tarc-start-1209/index.md,
+  notes /root/live2-scratch/l24/b581/notes.json. Live: in sketch mode (Tangent arc tool AND Select) a line's end E lights
+  while the pointer's pixel centre is within 8 px of E on BOTH axes (= pointer pixel -8..+7 of round(E); 16 px square,
+  diagonal 11.3 lit); inward the line lights from 8; a click or press-drag starts the arc at E wherever E or the line is
+  lit (-x k 0..12 all start at E, tangent), nothing elsewhere; Select only: past the end the Front plane's outline lights.
+  Ours: point reach in sketch mode = 10 px circle (part-studio sketch.rs in_sketch_reach ~1068, sketch_pick_at r 10 px,
+  the 8.5 px own-curve takeover ~1131); Tangent arc start (scene sketch_mode.rs ~4788) = inference CoincidentPoint (15 px
+  inference square, keep for snaps) else nearest_point within 10 px. Plan: editor helper "point in the 16 px pick
+  square" via plane_to_screen (sketch_mode.rs ~4037: floor(pointer)+0.5 vs the point, |d| <= 8 both axes); use it for
+  sketch-mode point hover/pick and the Tangent arc start; a click on a lit curve with ends starts at its nearest end.
+  Tests: sketch_hover walk per axis (+8 lit, +9 not; diagonal 8 lit) and a Tangent arc start walk; then row -> "=".
+- THEN: once core's 695951d9 (loft cone) lands, replay es233-loft3-face s38 on vibex9 to close MENUS-399-416 (Section
+  view offered there; lead 12-09 23:3x).
+- After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404, dc574 + dc577, hd579-* (live2's
+  takes); remembered seeds for B558 and hole452 takes; tick FIELD-ESCAPE-REVERTS-INVALID, CONSTRAINED-SURFACE-PRESELECT;
   REQUESTS "Hole depth not remembered" -> resolved by B569.
 
 - QUEUED 244fc957 (9 commits, folds 783abd71): pref434, ARROW-DRAG-401-404, asm371, vt469 (eval_num_in names a wrong-kind
