@@ -24,7 +24,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   Live 2732 = 13 faces (live/bool/shell-2732-1209); ours 14, OCCT 15. TICKETS (8d081da089): UNIFY-OPPOSITE-CYLINDER-
   FRAMES (PARKED by lead; 1223's walls on +z/-z frames; REQUESTS "bool 12-09 11:16" asks live for 1223) and
   SHELL-SLAB-SHORT-OF-OPENING (2732's 4.27 mm2 flat strip at the inner wall's end).
-- RESUME HERE (12-09 ~16:00 UTC, compacted again). Order: A v0.4.92 retry fix, B SHELL-SLAB-SHORT-OF-OPENING.
+- RESUME HERE (12-09 13:27 UTC, compacted again). Order: A v0.4.92 retry fix, B SHELL-SLAB-SHORT-OF-OPENING.
 - SPLIT NAMES RELANDED: QUEUED e95ae9ae (bool-splitg 8a7ec90c3b). The e2e failure was my rebase: the e2e.rs conflict
   brought back old `symmetric: true` lines in two of main's tests; main's lines restored, 363 ops e2e pass (Mac).
 - A v0.4.92 P0 = 1eeff709d0's OCCT retry in by_slabs (the loop `for which : {Either, Occt}`: when unify leaves an
