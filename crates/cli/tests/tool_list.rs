@@ -19,7 +19,7 @@ fn default_tool_list_fits_an_agents_context() {
     let init = rpc(&mut ctx, "initialize", json!({ "protocolVersion": "2025-06-18" }), false);
     let tools = rpc(&mut ctx, "tools/list", json!({}), false);
     let up_front = tools.to_string().len() + init["instructions"].as_str().unwrap().len();
-    assert!(up_front < 40_000, "tool list + instructions: {up_front} characters");
+    assert!(up_front < 38_000, "tool list + instructions: {up_front} characters");
     assert_eq!(tools["tools"].as_array().unwrap().len(), CORE.len());
 }
 

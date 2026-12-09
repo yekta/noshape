@@ -112,14 +112,14 @@ pub fn tool_list(all: bool) -> Vec<Value> {
     crate::core_tools::CORE.iter().filter_map(|c| registry::by_tool_name(c.tool).map(|op| compact_tool(op, c))).collect()
 }
 
-/// A field's description in short: its first sentence, at most about 100
+/// A field's description in short: its first sentence, at most about 80
 /// characters.
 fn first_sentence(d: &str) -> String {
     let s = d.split_once(". ").map_or(d, |(a, _)| a).trim_end_matches('.');
-    if s.chars().count() <= 100 {
+    if s.chars().count() <= 80 {
         return s.to_string();
     }
-    let cut: String = s.chars().take(100).collect();
+    let cut: String = s.chars().take(80).collect();
     format!("{}…", cut.rsplit_once(' ').map_or(cut.as_str(), |(a, _)| a))
 }
 
@@ -128,11 +128,15 @@ fn first_sentence(d: &str) -> String {
 /// ones required; other fields stay accepted (no additionalProperties: false).
 fn compact_tool(op: &registry::Op, c: &crate::core_tools::Core) -> Value {
     let mut props = serde_json::Map::new();
-    if op.fields.iter().any(|f| f.name == "doc") {
+    if op.fields.iter().any(|f| f.name == "doc" && f.required) {
         props.insert("doc".into(), json!({ "type": "string" }));
     }
     for (name, brief) in c.fields {
         let Some(f) = op.fields.iter().find(|f| f.name == *name) else { continue };
+        // `doc` and `tab` are on nearly every tool and the instructions say what they take: left out unless required.
+        if matches!(*name, "doc" | "tab") && !f.required {
+            continue;
+        }
         let mut schema = f.schema.clone();
         if schema.to_string().len() > 200 {
             let mut short = json!({ "type": schema["type"].clone() });
@@ -141,8 +145,7 @@ fn compact_tool(op: &registry::Op, c: &crate::core_tools::Core) -> Value {
             }
             schema = short;
         }
-        // `tab` is on most tools and says the same: its name is enough here (ops_describe has the rest).
-        let d = if !brief.is_empty() { brief.to_string() } else if *name == "tab" { String::new() } else { first_sentence(f.description) };
+        let d = if brief.is_empty() { first_sentence(f.description) } else { brief.to_string() };
         if !d.is_empty() {
             schema["description"] = Value::String(d);
         }
