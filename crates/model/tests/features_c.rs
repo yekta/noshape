@@ -2889,6 +2889,35 @@ fn up_to_next_reaches_a_part_across_a_gap() {
     }
 }
 
+/// Up to next from a profile on a part's own face (live seed 18's in-face region): out of the part nothing is ahead and
+/// it refuses (EXTRUDE_UPTO_NEXT_NO_DIVISION); flipped into the part it stops at the far face.
+#[test]
+fn up_to_next_from_a_parts_face_refuses_outward_and_crosses_it_flipped() {
+    for (op, flip) in [("INTERSECT", false), ("NEW", false), ("INTERSECT", true), ("NEW", true)] {
+        let mut s = block();
+        let top = top_plane_at(&mut s, 25.0);
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(DVec2::new(mm(50.0), mm(25.0)), mm(10.0));
+        let sid = s.sketch(Reference::FeaturePlane(top), sk);
+        let circle = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(circle));
+            p.set("endBound", en("UP_TO_NEXT"));
+            p.set("oppositeDirection", ParamValue::Bool(flip));
+            p.set("operationType", en(op));
+            p.set("defaultScope", ParamValue::Bool(true));
+        });
+        if !flip {
+            assert_eq!(s.last_status(), (FeatureStatus::Error, "Up to next termination problem, consider switching it to up to part.".to_string()), "{op}");
+            continue;
+        }
+        let r = s.ok();
+        let pin = std::f64::consts::PI * mm(10.0).powi(2) * mm(25.0);
+        let small = r.context.bodies.iter().map(|b| b.shape.volume().unwrap()).fold(f64::MAX, f64::min);
+        assert!(near(small, pin, 1e-12), "{op}: {small}");
+    }
+}
+
 /// Live's texts (err18, docs/parity/error-wording.md): Up to next with nothing ahead, a revolve whose axis crosses
 /// its profile, and a loft of two profiles sketched on one plane.
 #[test]
