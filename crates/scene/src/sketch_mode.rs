@@ -445,6 +445,9 @@ pub struct GlyphInfo {
     pub offset: Option<DVec2>,
     /// The constraint refers to external (used / projected) geometry.
     pub external: bool,
+    /// A second entity's copy of the glyph: Show constraints on draws a constraint once, on its first entity (live
+    /// constraint-glyphs-1209).
+    pub copy: bool,
 }
 
 /// How far inference reaches on screen, in pixels: snapping to points and curves, a line turning horizontal or
@@ -7536,7 +7539,7 @@ impl SketchEditor {
             if matches!(c.kind, ConstraintKind::Midpoint { .. }) && c.kind.entities().iter().all(|e| text_box.contains(&e.0)) {
                 continue;
             }
-            for e in glyph_entities(sk, &c.kind) {
+            for (i, e) in glyph_entities(sk, &c.kind).into_iter().enumerate() {
                 let anchor = match c.kind {
                     ConstraintKind::Flow { a, b } if a == e => flow_anchor(sk, a, b),
                     _ => glyph_anchor(sk, e),
@@ -7545,7 +7548,7 @@ impl SketchEditor {
                 let offset = data.glyph_offsets.get(&glyph_key(c.id, e)).map(|o| DVec2::new(o[0], o[1]));
                 // The Origin's glyphs are the usual grey on white (live).
                 let external = c.kind.entities().iter().any(|x| sk.entity(*x).is_some_and(|x| x.external) && !is_origin(sk, *x));
-                out.push(GlyphInfo { constraint: c.id, icon, entity: e, anchor, on_point: is_point(sk, e), offset, external });
+                out.push(GlyphInfo { constraint: c.id, icon, entity: e, anchor, on_point: is_point(sk, e), offset, external, copy: i > 0 });
             }
         }
         // Use links: the use glyph on the projected entity and at its ends
@@ -7563,7 +7566,7 @@ impl SketchEditor {
             for g in at {
                 let Some(anchor) = glyph_anchor(sk, g) else { continue };
                 let offset = data.glyph_offsets.get(&glyph_key(cid, g)).map(|o| DVec2::new(o[0], o[1]));
-                out.push(GlyphInfo { constraint: cid, icon: "use", entity: g, anchor, on_point: is_point(sk, g), offset, external: true });
+                out.push(GlyphInfo { constraint: cid, icon: "use", entity: g, anchor, on_point: is_point(sk, g), offset, external: true, copy: false });
             }
         }
         // Shared ends: a Coincident glyph at each (live: one per corner of a
@@ -7574,7 +7577,7 @@ impl SketchEditor {
             let offset = data.glyph_offsets.get(&glyph_key(cid, p)).map(|o| DVec2::new(o[0], o[1]));
             let external = curves.iter().all(|c| sk.entity(*c).is_some_and(|x| x.external));
             let at = out.iter().position(|g| g.entity == p).unwrap_or(out.len());
-            out.insert(at, GlyphInfo { constraint: cid, icon: "coincident", entity: p, anchor, on_point: true, offset, external });
+            out.insert(at, GlyphInfo { constraint: cid, icon: "coincident", entity: p, anchor, on_point: true, offset, external, copy: false });
         }
         out
     }

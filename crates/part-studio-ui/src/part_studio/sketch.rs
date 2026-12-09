@@ -837,13 +837,18 @@ impl PartStudioView {
         // Below and right of the tile a fresh margin is a pixel less (the pointer's pixel centre); a held one is not.
         let within = |b: f32, v: f32, (m, far): (f32, f32)| b - m <= v && v < b + 20.0 + far;
         let margin = |c| if Some(c) == lit { (GLYPH_HOLD_MARGIN, GLYPH_HOLD_MARGIN) } else { (GLYPH_MARGIN, GLYPH_MARGIN - 1.0) };
-        self.ui.glyph_boxes.iter().find(|(c, _, bx, by)| within(*bx, x, margin(*c)) && within(*by, y, margin(*c))).map(|(c, ..)| *c)
+        let hits: Vec<_> = self.ui.glyph_boxes.iter().filter(|(c, _, bx, by)| within(*bx, x, margin(*c)) && within(*by, y, margin(*c))).collect();
+        // Overlapping squares: the tile drawn on top inside its own box, else the nearest centre (live
+        // constraint-glyphs-1209).
+        let on_tile = |bx: f32, by: f32| (bx..bx + 20.0).contains(&x) && (by..by + 20.0).contains(&y);
+        let off = |bx: f32, by: f32| (bx + 10.0 - x).powi(2) + (by + 10.0 - y).powi(2);
+        hits.iter().rev().find(|(_, _, bx, by)| on_tile(*bx, *by)).or_else(|| hits.iter().min_by(|a, b| off(a.2, a.3).total_cmp(&off(b.2, b.3)))).map(|(c, ..)| *c)
     }
 
     fn glyph_under(&self, at: DVec2) -> (Option<noshape_sketch::ConstraintId>, bool) {
         let (x, y) = (at.x as f32, at.y as f32);
         let boxes = &self.ui.glyph_boxes;
-        let on = boxes.iter().find(|(_, _, bx, by)| (*bx..=*bx + 20.0).contains(&x) && (*by..=*by + 20.0).contains(&y)).map(|(c, ..)| *c);
+        let on = boxes.iter().rev().find(|(_, _, bx, by)| (*bx..=*bx + 20.0).contains(&x) && (*by..=*by + 20.0).contains(&y)).map(|(c, ..)| *c);
         let row = on.is_some()
             || boxes.iter().any(|(_, e, bx, by)| {
                 (*by..=*by + 20.0).contains(&y)
@@ -6260,7 +6265,8 @@ impl PartStudioView {
         // FEEL-OFFSET-PREVIEW-LOOK.)
         let badged: &[noshape_sketch::EntityId] = if ed.offset_pending.is_some() { &[] } else { &ed.selection };
         let all = if show_all {
-            all
+            // Each constraint once, on its first entity (live constraint-glyphs-1209).
+            all.into_iter().filter(|g| !g.copy).collect()
         } else {
             let focus: Vec<noshape_sketch::EntityId> = hovered.into_iter().chain(recent.iter().copied()).chain(badged.iter().copied()).collect();
             ed.focus_glyphs(&data, all, &focus)
@@ -6384,6 +6390,13 @@ impl PartStudioView {
                         // glyphs to the right (live cc206-concentric-fixed-second sel and con, of156-fix-dim fix).
                         side_leader = kf == 0.0;
                         (x, y, -30.0 + 22.0 * kf, -9.0)
+                    } else if let (true, Some(noshape_sketch::Curve2::Arc { center, .. })) = (show_all, data.sketch.curve(g.entity)) {
+                        // Show constraints on, an arc's row is centred 20 px out from its middle along the radius
+                        // (live constraint-glyphs-1209).
+                        let Some((ox, oy)) = project(center) else { continue };
+                        let (ux, uy) = (x - ox, y - oy);
+                        let len = (ux * ux + uy * uy).sqrt().max(1e-3);
+                        (x + ux / len * 20.0, y + uy / len * 20.0, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -10.0)
                     } else {
                         (x, y, 6.0 + 22.0 * kf, 6.0)
                     }

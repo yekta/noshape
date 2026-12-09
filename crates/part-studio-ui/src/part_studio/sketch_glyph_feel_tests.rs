@@ -748,3 +748,62 @@ fn a_circles_rim_just_below_its_centres_glyph_lights_the_circle(cx: &mut TestApp
         pointer.move_to(cx, &view, away);
     }
 }
+
+/// Live constraint-glyphs-1209 (Show constraints on): a constraint is drawn once, on its first entity (an Equal of two
+/// lines only in the first line's row), and an arc's row is centred 20 px out from its middle along the radius.
+#[gpui::test]
+fn show_constraints_draws_each_constraint_once_and_an_arcs_row_20_px_out(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-once-arc", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (750., 420.));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Arc3, w, cx))).unwrap();
+    for at in [(300., 520.), (500., 520.), (400., 480.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (equal, first, fix, arc) = cx
+        .update(|cx| {
+            view.update(cx, |v, cx| {
+                v.with_sketch(cx, |_, data| {
+                    let lines: Vec<_> = data.sketch.entities().filter(|e| matches!(data.sketch.curve(e.id), Some(noshape_sketch::Curve2::Line { .. }))).map(|e| e.id).collect();
+                    let arc = data.sketch.entities().find(|e| matches!(data.sketch.curve(e.id), Some(noshape_sketch::Curve2::Arc { .. }))).expect("the arc").id;
+                    let equal = data.sketch.add_constraint(noshape_sketch::ConstraintKind::Equal { a: lines[0], b: lines[1] }).unwrap();
+                    let fix = data.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: arc }).unwrap();
+                    (equal, lines[0], fix, arc)
+                })
+            })
+        })
+        .expect("in a sketch");
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let ed = v.sketch.as_mut().expect("sketch mode");
+            ed.set_show_constraints(true);
+            ed.selection.clear();
+            ed.cursor = None;
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    let boxes = cx.update(|cx| view.read(cx).ui.glyph_boxes.clone());
+    let on: Vec<_> = boxes.iter().filter(|b| b.0 == equal).map(|b| b.1).collect();
+    assert_eq!(on, vec![first], "the Equal once, on its first line");
+    assert!(boxes.iter().any(|b| b.0 == fix && b.1 == arc), "the arc's Fix shown");
+    let (mid, out) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let data = v.sketch_data(cx).unwrap();
+        let Some(noshape_sketch::Curve2::Arc { center, radius, start_angle, end_angle }) = data.sketch.curve(arc) else { panic!("the arc's curve") };
+        let a = (start_angle + end_angle) / 2.0;
+        let vp = v.viewport.read(cx);
+        let m = vp.project(ed.frame.to_world(center + DVec2::new(a.cos(), a.sin()) * radius)).unwrap();
+        let c = vp.project(ed.frame.to_world(center)).unwrap();
+        (m, (m - c).normalize())
+    });
+    let row: Vec<_> = boxes.iter().filter(|b| b.1 == arc).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0)).collect();
+    let centre = row.iter().copied().sum::<DVec2>() / row.len() as f64;
+    let want = mid + out * 20.0;
+    assert!((centre - want).length() <= 1.5, "the arc's row centred 20 px out from its middle: {centre:?}, want {want:?} ({row:?})");
+}
