@@ -1,0 +1,302 @@
+{
+ "name": "hd579-fillet-nofield-measure",
+ "about": "block, iso after f: face (40, 18, 4), edge (40, 0, 3) and vertex (0, 0, 10) selected first, then [ (the Measure panel opens; opening the dialog closes it, so [ is pressed again after the picks); Fillet opened (Radius 0.5 mm, Enter), then with Entities to fillet focused face (25, 0, 6), edge (14, 30, 10) and vertex (0, 30, 10) clicked, then the Radius field clicked (the query field not focused). Then a hover (800 ms) on each: the unselected face (28, 20, 10), edge (12, 0, 0), vertex (40, 30, 0); the three clicked in the dialog; the three selected before it. Live-only reads: an 80 px crop at each target (rest and hovered), the preselection ids and the focused control.. Live: Fillet 1 opens with Entities to fillet = Face of Extrude 1 only: of the three preselected, the vertex (Fillet takes no vertices) and the edge drop out; the Measure panel had listed the edge pick at (40, 0, 3) as \"Edge point\" (its midpoint point, not the edge), and B580 (fillet580-preselect-recheck) shows a real preselected edge IS kept. After the picks the field reads Face, Face, Edge, Edge (the vertex click (0, 30, 10) takes an edge, JHt). Hover (80 px crops, changed px vs rest): unselected face (28, 20, 10): its boundary lines light (id JHK), the fill unchanged; its line beside the picked face's edge turns uniform #ffaf25; unselected edge (12, 0, 0): #ffc685 band, 4 px across at the centre (centre px #ffc06a), id JHR; unselected vertex (40, 30, 0): lights an edge (JHZ), the same band; everything in the field (the picked face, edge, vertex\u2192edge and the preselected face) changes nothing when hovered; the dropped edge point (40, 0, 3): band 5 px (id JHF, the edge); the dropped vertex (0, 0, 10): lights an edge (JHV). Query field focused vs Radius focused: identical crops and ids. Measure: [ before the tool opens the panel with the three chips; opening the dialog closes it and [ inside the dialog does NOT reopen it (mpdump open false after each press), so the hovers are the same as without it.",
+ "area": "part-studio",
+ "source": "live batch 579 (lead 12-09 21:45: hover look inside a feature dialog, field focused or not, Measure panel open or not)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     18,
+     4
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     0,
+     3
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "0.5"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Entities to fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     25,
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     14,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Radius"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     28,
+     20,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     12,
+     0,
+     0
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     40,
+     30,
+     0
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     25,
+     0,
+     6
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     14,
+     30,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     0,
+     30,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     40,
+     18,
+     4
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     0,
+     3
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}

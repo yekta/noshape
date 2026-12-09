@@ -1,0 +1,295 @@
+{
+ "name": "hd579-extrude-nofield",
+ "about": "two-blocks, iso after f: face (15, 30, 20), edge (40, 0, 6) and vertex (0, 0, 20) selected first; Extrude opened (Depth 1 mm, Enter), then with Faces and sketch regions to extrude focused face (72, 12, 10), edge (66, 20, 10) and vertex (80, 0, 10) clicked, then the Depth field clicked (the query field not focused). Then a hover (800 ms) on each: the unselected face (25, 0, 8), edge (70, 0, 0), vertex (40, 0, 0); the three clicked in the dialog; the three selected before it. Live-only reads: an 80 px crop at each target (rest and hovered), the preselection ids and the focused control.. Live: Extrude 3 opens with Faces and sketch regions to extrude = Face of Extrude 1 only (the preselected edge and vertex drop out: Extrude takes faces and regions); after the picks Face of Extrude 1, Face of Extrude 2. Hover: an unselected face (25, 0, 8): its boundary lines #ffc685 (2 px), the fill unchanged (id JHC); an unselected edge (70, 0, 0) or vertex (40, 0, 0) lights the adjacent face's boundary (JKC / JHC), never the edge or vertex itself; the picked top face (72, 12, 10) and an edge (66, 20, 10) or vertex (80, 0, 10) on it: the face (JKK) is the hover, nothing changes; the preselected face's centre (15, 30, 20) is on the Extrude arrow manipulator: no entity lit, the arrow turns blue (#4878b0 / #3868a0, 428 px); the dropped edge (40, 0, 6) and vertex (0, 0, 20) light their face's boundary (JHO / JHC). Query field focused vs Depth focused: identical crops and ids.",
+ "area": "part-studio",
+ "source": "live batch 579 (lead 12-09 21:45: hover look inside a feature dialog, field focused or not, Measure panel open or not)",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     15,
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "1"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Faces and sketch regions to extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     72,
+     12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     66,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     80,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     25,
+     0,
+     8
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     70,
+     0,
+     0
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     40,
+     0,
+     0
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     72,
+     12,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     66,
+     20,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     80,
+     0,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     15,
+     30,
+     20
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     0,
+     6
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     20
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}

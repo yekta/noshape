@@ -1,0 +1,55 @@
+{
+ "name": "import-two-steps-toast-queue",
+ "start": "empty",
+ "area": "import",
+ "source": "live batch 578 (qa REQUESTS 12-08 08:2x, retake of B472's)",
+ "about": "empty: Insert new tab \u203a Import\u2026, two STEP files picked at once (uip-hole-block.step, uip-blend-block.step), OK, then 60 s: the notices on screen (live polls them every 200 ms from the OK click; shots t01-t12 1 s apart, t13-t24 4 s apart). One notice at a time or stacked?. Live: one notice at a time, queued. At 14.0 s after the OK click a bubble under the top bar (x 384-1535, y 85, 29 px high, .osx-message-bubble-container) reads \"uip-hole-block.step has been imported. Open document \u00d7 Close\"; at 18.9 s it is replaced in place by \"uip-blend-block.step has been imported. Open document \u00d7 Close\" (each shown ~5 s); gone at 23.9 s, nothing more up to 60 s. Only the notifications badge (9+) stays. The two files' notices never stack.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert new tab"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Import\u2026"
+   }
+  },
+  {
+   "do": "pick_files",
+   "files": [
+    "uip-hole-block.step",
+    "uip-blend-block.step"
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}

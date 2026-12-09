@@ -1,0 +1,106 @@
+{
+ "name": "asm-replicate-match-order",
+ "start": "pin-block-holes",
+ "area": "assembly",
+ "source": "live batch 578 (qa REQUESTS 12-08 08:2x, retake of B472's)",
+ "about": "pin-block-holes: the pin (Part 2 <1>) Revolute-mated in the block's y 0 hole (holes at y 0, 20, 40); Replicate: the pin as the instance (Revolute 1 fills in), the default Match faces in parts, its Parts to find match in field clicked, the block's top face (picks Part 1), \u2713. The instance list (names, transforms: which copy is <2> and <3>) and the Mate features list after. Live has no 'Match edges on face' type.. Live: Replicate 1 OK. Part 2 <2> sits in the y 20 hole (translation (-60, 20, -5) mm) and Part 2 <3> in the y 40 hole ((-60, 40, -5)): copies are numbered outward from the original's hole. The Mate features list keeps Revolute 1 only (the copies get no mates of their own); the feature list gains a Replicate 1 row.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Replicate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     60,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "instance"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Parts to find match in"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     30,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "part"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}
