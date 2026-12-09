@@ -1195,7 +1195,7 @@ impl UiState {
             sm_cell_focus: None,
             dyn_suppression: None,
             recent_tools: Vec::new(),
-            orient_on_edit: false,
+            orient_on_edit: noshape_scene::sketch_mode::sketch_options().auto_normal_view,
             orient_pending: false,
             remembered: Default::default(),
             default_geometry_collapsed: false,

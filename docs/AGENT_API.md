@@ -7895,7 +7895,7 @@ Examples:
 | `expand` | integer |  | The dialog's Expand slider in steps: a Part Studio's 0 to 10 (distance), an assembly's 0 to its number of instance groups. |
 | `expand_by` | one of `connectivity`, `distance` |  | Assembly: Expand: connectivity (mates; the default) or distance. Changing it starts at 0 steps. |
 | `highlight_boundary` | boolean |  | Part Studio: Highlight boundary edges. |
-| `orient_on_edit` | boolean |  | Part Studio: Orient normal to sketch on edit. |
+| `orient_on_edit` | boolean |  | Part Studio: Orient normal to sketch on edit (kept per user, for every Part Studio, as live's account setting). |
 | `thickness_analysis` | boolean |  | Part Studio: false = Turn thickness analysis off (run the analysis with analysis_thickness). |
 | `context_hidden` | array of string |  | Part Studio: the shown Assembly context's Hide/show instances: the top-level instances (names or ids, context_list) to hide; [] shows all. |
 | `context_show_internal` | boolean |  | Part Studio: the Assembly context banner's Show internal geometry. |

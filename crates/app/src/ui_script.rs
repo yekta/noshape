@@ -1167,7 +1167,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                                 sleep(cx, wait).await;
                             }
                             for k in (1..=plan.moves).filter(|_| path.is_none()) {
-                                let p = a + (b - a) * (k as f32 / plan.moves as f32);
+                                let p = drag_move(a, b, k, plan.moves);
                                 let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: Some(plan.button), modifiers: mods }), cx));
                                 if k < plan.moves || plan.settle {
                                     sleep(cx, plan.interval_ms).await;
@@ -1260,6 +1260,10 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                     }
                 }
                 "wait" => {
+                    // A wait live's take reloaded the page in (its runner ignores the key).
+                    if step["reload"] == true {
+                        let _ = ws.update_in(cx, |w, window, cx| w.reload(window, cx));
+                    }
                     match step["until"].as_str() {
                         Some("ms") => {
                             sleep(cx, step["ms"].as_u64().unwrap_or(500)).await;
@@ -1964,6 +1968,14 @@ struct DragPlan {
     hold: bool,
 }
 
+/// A drag's `k`th of `moves` pointer moves from `a` to `b`, at whole pixels: Chrome truncates live's runner's
+/// fractional moves (live pref434-onshape-constrained-alt: 100 px right turns 94 px, its first 6 px levelling the view;
+/// 100 px up turns 93).
+fn drag_move(a: Point<Pixels>, b: Point<Pixels>, k: usize, moves: usize) -> Point<Pixels> {
+    let p = a + (b - a) * (k as f32 / moves as f32);
+    point(px(f32::from(p.x).floor()), px(f32::from(p.y).floor()))
+}
+
 fn drag_plan(step: &Value) -> DragPlan {
     let button = match step["button"].as_str() {
         Some("right") => MouseButton::Right,
@@ -2034,6 +2046,18 @@ mod tests {
         let pan = super::drag_plan(&json!({ "do": "drag", "button": "middle", "moves": 0 }));
         assert_eq!((pan.button, pan.moves), (MouseButton::Middle, 1));
         assert!(!pan.hold && super::drag_plan(&json!({ "do": "drag", "hold": true })).hold, "held only when asked");
+    }
+
+    /// A drag's moves land on whole pixels, as Chrome gives live's: 100 px right starts with 6 px, 100 px up with 7, and
+    /// both end on the target (live pref434-onshape-constrained-alt s8/s20: the first move levels, 94 and 93 px turn).
+    #[test]
+    fn a_drags_moves_are_whole_pixels_as_chromes() {
+        use gpui_kit::{point, px};
+        let a = point(px(960.), px(560.));
+        let (right, up) = (point(px(1060.), px(560.)), point(px(960.), px(460.)));
+        assert_eq!(super::drag_move(a, right, 1, 15), point(px(966.), px(560.)));
+        assert_eq!(super::drag_move(a, up, 1, 15), point(px(960.), px(553.)));
+        assert_eq!((super::drag_move(a, right, 15, 15), super::drag_move(a, up, 15, 15)), (right, up));
     }
 
     /// ver-compare-*: comparing, the compare panel's picked row is the selection (a row clicked in the panel); a face

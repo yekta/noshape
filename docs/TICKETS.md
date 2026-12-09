@@ -429,6 +429,9 @@ Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already 
   live's (navigation.rs bindings tests). Open: -onshape-constrained-alt s8 0.106/0.101 (Alt+right-drag 100 px turns live
   52.46°, ours 52.11°); -perspective-reload s10, -orient-normal-reload s16: live's page reload is a plain wait in the take
   (ours has no reload step: it would reopen at the document's view, perspective off, orient-normal kept).
+  psui 12-09 12:42: the runner's drag moves land on whole pixels as Chrome's (live's 100 px Alt drag turns 94 px right,
+  93 up: 0.5581°/px both, our formula); Orient normal to sketch on edit is kept per user (sketchAutoNormalView, in
+  sketch-options.json); the two -reload takes' reload wait carries "reload": true (ours reopens the document in place).
 - [ ] P2 **CASCADE-438 (core + psui)**: core: ce438-fillet-edge-repick s26 field state ok/error; -sketch-plane-repick s26 "Missing Entity"/
   "Missing Face"; -two-level-cascade s31 row 1 hidden false/true. psui: ce438-delete-extrude-key/-menu s8, -delete-two-rows s10,
   -delete-undo-redo s18 tooltip lacks live's ". 1 missing selection"; -sketch-plane-menu s26 menu row "Show dimensions"/"Add selection to folder…".
@@ -479,6 +482,8 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
 - [ ] P2 **ARROW-DRAG-401-404 (psui)** (ad401-3px-one, ad404-1px-fast16, -2px-fast16, -3px-fast4 s12 field 2 checked false/true: a
   1-3 px arrow drag flips it in ours).
   psui 12-08 21:5x (d120 p3, tree 25a01d59): all four still differ (a 1-3 px drag still flips the arrow).
+  psui 12-09 12:42: fixed: a press moved at all inside the dead zone is no click on release (no flip, no field focused);
+  test an_arrow_moved_inside_its_dead_zone_is_no_click. Replay the four after it lands.
 - [ ] P2 **MENUS-399-416 (psui)** (ms416-delete-with-dependents, -delete-key-two s9: live no menu, ours the feature context menu;
   ms416-ctrl-then-shift s7 row 1 "Hide other sketches"/"Section view…", -related-sketches s7 row 2 "Section view…"/"Show all
   sketches", cp415-feature-menu-two s8 row 1 "Section view…"/"Hide other sketches" (the two-row menu's order); msr400-sphere-revolve

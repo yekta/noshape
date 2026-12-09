@@ -1078,6 +1078,9 @@ pub struct SketchOptions {
     pub show_constraints: bool,
     pub show_expressions: bool,
     pub show_errors: bool,
+    /// The Camera menu's "Orient normal to sketch on edit" (`sketchAutoNormalView`, off by default; still on after a
+    /// reload: live pref434-orient-normal-reload).
+    pub auto_normal_view: bool,
 }
 
 impl Default for SketchOptions {
@@ -1085,7 +1088,7 @@ impl Default for SketchOptions {
         // Live (1940: today's dialog template has Show constraints unticked
         // for a user who never saved it; sketch/311's ☑ was an older
         // template): Show errors alone ticked.
-        Self { show_constraints: false, show_expressions: false, show_errors: true }
+        Self { show_constraints: false, show_expressions: false, show_errors: true, auto_normal_view: false }
     }
 }
 
@@ -1115,6 +1118,11 @@ pub fn save_sketch_options(o: SketchOptions) {
     {
         let _ = std::fs::write(sketch_options_path(), b);
     }
+}
+
+/// Turns the Camera menu's "Orient normal to sketch on edit" on or off for the user (every Part Studio opened next).
+pub fn save_auto_normal_view(on: bool) {
+    save_sketch_options(SketchOptions { auto_normal_view: on, ..sketch_options() });
 }
 
 /// Inference guide lines and snap markers (`INFERENCE_SNAP_LINE_COLOR`).
@@ -2671,8 +2679,10 @@ impl SketchEditor {
     /// Accepting the sketch saves its dialog options when they changed
     /// (Onshape `commitFeature`: `sketchOptionsWereChanged` → `saveSketchOptions`).
     pub fn save_options_if_changed(&self) {
-        let now = SketchOptions { show_constraints: self.show_constraints, show_expressions: self.show_expressions, show_errors: self.show_errors };
-        if now != self.opened_options {
+        // (Orient normal, beside them, as the Camera menu left it.)
+        let auto_normal_view = sketch_options().auto_normal_view;
+        let now = SketchOptions { show_constraints: self.show_constraints, show_expressions: self.show_expressions, show_errors: self.show_errors, auto_normal_view };
+        if now != (SketchOptions { auto_normal_view, ..self.opened_options }) {
             save_sketch_options(now);
         }
     }
@@ -12318,7 +12328,10 @@ mod tests {
     #[test]
     fn sketch_options_default_as_live() {
         let o = SketchOptions::default();
-        assert!(!o.show_constraints && o.show_errors && !o.show_expressions);
+        assert!(!o.show_constraints && o.show_errors && !o.show_expressions && !o.auto_normal_view);
+        // A file saved before Orient normal was kept reads it off.
+        let old: SketchOptions = serde_json::from_str(r#"{"show_constraints":true,"show_expressions":false,"show_errors":true}"#).unwrap();
+        assert_eq!(old, SketchOptions { show_constraints: true, ..SketchOptions::default() });
     }
 
     #[test]

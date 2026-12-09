@@ -227,7 +227,6 @@ impl Isolation {
 pub struct TabDisplay {
     pub isolate: Option<Isolation>,
     pub highlight_boundary: bool,
-    pub orient_on_edit: bool,
     /// The shown Assembly context's hidden top-level instances (`inst:` ids).
     pub context_hidden: Vec<String>,
     /// The context banner's Show internal geometry, Select transparent

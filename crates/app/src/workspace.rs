@@ -457,6 +457,20 @@ impl Workspace {
         crate::last_viewed::note(&s.path, s.branch, self.active);
     }
 
+    /// The page reloaded (a scenario's `reload`): the document opened again in this window from its file, on the same
+    /// tab; what only the session held (perspective) starts over, the user's settings stay (live pref434-*-reload).
+    pub(crate) fn reload(&self, window: &mut Window, cx: &mut Context<Self>) {
+        let (path, tab, gpu) = (self.doc.read(cx).session.path.clone(), self.active, self.gpu.clone());
+        window.defer(cx, move |window, cx| match crate::files::navigate_in_place(window, path, gpu, cx) {
+            Ok(ws) => {
+                if let Some(t) = tab {
+                    ws.update(cx, |w, cx| w.activate(t, window, cx));
+                }
+            }
+            Err(e) => log::warn!("reload: {e:#}"),
+        });
+    }
+
     pub(crate) fn activate(&mut self, tab: TabId, window: &mut Window, cx: &mut Context<Self>) {
         self.reveal_active_tab = true;
         if let Some(prev) = self.active.filter(|p| *p != tab) {

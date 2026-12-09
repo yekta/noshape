@@ -70,6 +70,7 @@ impl PartStudioView {
             }),
             Action::Orient => {
                 self.ui.orient_on_edit = !self.ui.orient_on_edit;
+                noshape_scene::sketch_mode::save_auto_normal_view(self.ui.orient_on_edit);
                 cx.notify();
             }
             Action::Display(dm) => self.set_display_mode(dm, w, cx),

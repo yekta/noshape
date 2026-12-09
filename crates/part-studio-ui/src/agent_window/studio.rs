@@ -38,6 +38,7 @@ impl PartStudioView {
             }
             DisplaySet::OrientOnEdit(on) => {
                 self.ui.orient_on_edit = on;
+                noshape_scene::sketch_mode::save_auto_normal_view(on);
                 cx.notify();
             }
             DisplaySet::ThicknessOff => self.thickness_off(cx),

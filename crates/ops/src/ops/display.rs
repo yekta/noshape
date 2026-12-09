@@ -33,7 +33,7 @@ pub fn ops() -> Vec<Op> {
             opt("expand", json!({ "type": "integer", "minimum": 0 }), "The dialog's Expand slider in steps: a Part Studio's 0 to 10 (distance), an assembly's 0 to its number of instance groups."),
             opt("expand_by", json!({ "type": "string", "enum": ["connectivity", "distance"] }), "Assembly: Expand: connectivity (mates; the default) or distance. Changing it starts at 0 steps."),
             opt("highlight_boundary", b(), "Part Studio: Highlight boundary edges."),
-            opt("orient_on_edit", b(), "Part Studio: Orient normal to sketch on edit."),
+            opt("orient_on_edit", b(), "Part Studio: Orient normal to sketch on edit (kept per user, for every Part Studio, as live's account setting)."),
             opt("thickness_analysis", b(), "Part Studio: false = Turn thickness analysis off (run the analysis with analysis_thickness)."),
             opt("context_hidden", strings(), "Part Studio: the shown Assembly context's Hide/show instances: the top-level instances (names or ids, context_list) to hide; [] shows all."),
             opt("context_show_internal", b(), "Part Studio: the Assembly context banner's Show internal geometry."),
@@ -91,7 +91,7 @@ pub(crate) fn display_json(d: &TabDisplay, assembly: bool) -> Value {
         v["context_show_internal"] = json!(d.context_show_internal.unwrap_or(false));
         v["context_select_transparent"] = json!(d.context_select_transparent.unwrap_or(true));
         v["context_transparency"] = json!(d.context_transparency.unwrap_or(CONTEXT_TRANSPARENCY));
-        v["orient_on_edit"] = json!(d.orient_on_edit);
+        v["orient_on_edit"] = json!(noshape_scene::sketch_mode::sketch_options().auto_normal_view);
     }
     v
 }
@@ -152,7 +152,7 @@ fn display(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         sets.push(DisplaySet::HighlightBoundary(on));
     }
     if let Some(on) = only("orient_on_edit", false)? {
-        d.orient_on_edit = on;
+        noshape_scene::sketch_mode::save_auto_normal_view(on);
         sets.push(DisplaySet::OrientOnEdit(on));
     }
     if let Some(on) = only("thickness_analysis", false)? {

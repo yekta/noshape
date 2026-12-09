@@ -3953,7 +3953,7 @@ impl PartStudioView {
             // Live (sketch/00): the options and the diagnostics button show
             // before the sketch plane is picked too, with the saved options.
             let opts = match this.sketch.as_ref() {
-                Some(ed) => crate::sketch_mode::SketchOptions { show_constraints: ed.show_constraints, show_expressions: ed.show_expressions, show_errors: ed.show_errors },
+                Some(ed) => crate::sketch_mode::SketchOptions { show_constraints: ed.show_constraints, show_expressions: ed.show_expressions, show_errors: ed.show_errors, ..Default::default() },
                 None => this.sketch_pending_options.unwrap_or_else(crate::sketch_mode::sketch_options),
             };
             let pal = p();
@@ -3970,7 +3970,7 @@ impl PartStudioView {
                         view.update(cx, |this, cx| {
                             match &mut this.sketch {
                                 Some(ed) => {
-                                    let mut o = crate::sketch_mode::SketchOptions { show_constraints: ed.show_constraints, show_expressions: ed.show_expressions, show_errors: ed.show_errors };
+                                    let mut o = crate::sketch_mode::SketchOptions { show_constraints: ed.show_constraints, show_expressions: ed.show_expressions, show_errors: ed.show_errors, ..Default::default() };
                                     f(&mut o);
                                     ed.set_show_constraints(o.show_constraints);
                                     ed.show_expressions = o.show_expressions;
