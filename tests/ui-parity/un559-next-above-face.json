@@ -1,0 +1,204 @@
+{
+ "name": "un559-next-above-face",
+ "about": "up-to-next (block 40 x 30 x 10, circle r12 at (20, 15) on Plane 1 z 30): the circle extruded 5 mm up (disc z 30..35, New, Part 2: a body fully above with a 20 mm gap); then Extrude of the block's whole top face (picked at (5, 5, 10)), end type Up to next (up; the disc covers only part of the face): preview, title, \u2713, the result; hover Extrude 3 in the list: its error tooltip. Live: The circle on Plane 1 extruded 5 mm (Extrude 2 OK: Part 2, the disc z 30..35, 2261.95 mm3). Extrude 3 of the block's whole top face ('Face of Extrude 1'), New: picking Up to next turns the title red at once (no bound field: the fields read Up to next, Offset distance, Direction, Starting offset, Draft, Second end position). \u2713 commits Extrude 3 in error; Part 1 stays 12000 mm3. Hovering Extrude 3 in the list: 'Extrude 3 did not regenerate properly: Up to next termination problem, consider switching it to up to part.'",
+ "area": "part-studio",
+ "source": "live batch 559: Up to next with a body fully above (gap), 2026-12-09",
+ "start": "up-to-next",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     14,
+     15,
+     30
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "shift+e"
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "disc"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Solid"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     5,
+     5,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Blind",
+    "pick": "Up to next"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "utn"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 3"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "tip"
+  }
+ ]
+}
