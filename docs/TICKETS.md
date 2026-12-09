@@ -4,6 +4,23 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## bool 12-09 11:2x: Shell walls left in pieces or short of an opening (sweep seeds 1223, 2732); parked (lead 12-09)
+- [ ] P3 **UNIFY-OPPOSITE-CYLINDER-FRAMES (bool)** (PARKED, lead 12-09: changes face counts in both modes and the
+  persistent names downstream features use; needs live captures and the full gate): Shell's slab results keep one
+  cylinder's pieces on opposite frames of its axis (+z and -z), which OCCT's unify never merges (gp_Ax1::IsCoaxial
+  wants the same direction). Seed 1223's second Shell: the boss's inner wall (r 3.87, axis through x 0.19 y 2.99) is in
+  5 touching pieces with OCCT's Boolean, 8 with ours (+z from z 4.5, -z from z 23.13), plus 4 touching pieces of the
+  r 5.37 wall on one frame that ours leaves apart (49 faces OCCT, 50 ours; live shows a connected cylinder region as one
+  face). Fix: before unify, move each face on the opposite frame onto the reference cylinder (its pcurves turned 180
+  degrees in uv, in place so the history stays). Live capture requested: REQUESTS "bool 12-09 11:16" (files
+  live/bool/shell-1223-1209/).
+- [ ] P3 **SHELL-SLAB-SHORT-OF-OPENING (bool)**: live 2732 (live/bool/shell-2732-1209: 13 faces, inner wall one face
+  712.25 mm2, 3757.4686 mm3): ours and OCCT's have a 4.27 mm2 flat strip at the inner wall's end (x -15.66 y 5.59, z
+  2.19-11.8), so ours 14 faces (OCCT 15, its inner wall also in two). The outer wall's slab ends in a radial cap where
+  the wall meets the removed face (y 5.8), so its inner wall stops at y 5.38; the strip up to the opening is another
+  slab's flat side (volume 0.008 mm3 short of live). Fix: a slab next to a removed face runs past that edge and is
+  clipped at the removed face's surface (as "a slab clipped at a removed face's plane" does for slabs that run long).
+
 ## core 12-09 10:1x: OCCT fillet retries skipped where they never win (regen gaps #2); parked (lead 12-09)
 - [ ] P3 **FILLET-RETRY-SKIP (core)** (PARKED, lead 12-09 10:1x: ~320 ms in one doc on evidence from 2 calls, the gate
   host vibex8 down, a skipped retry that would have won turns a fillet into an error): checked_blend's 3 retries (eps
