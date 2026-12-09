@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 17:43 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 21:09 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,44 +8,33 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-09 19:3x RESUME HERE (newest; older blocks in archive/skasm.md).
-  - QUEUED bc0c3778 (P0 Windows CI, lead 18:4x): cli tool_list 40002 > 40000 after my 174cc30c93. The compact tool list
-    leaves out `doc` / `tab` unless required, field notes cut at 80 chars, test limit 38_000; Linux 37733 (worktree
-    skasm-occt). If it fails: fix forward there.
-  - QUEUED 7b8ed085 (was cb51802c46: DRW441 Insert view's parent = EDGE + seed on the 4 fillet takes; 4434 landed as
-    c0c58b5bbe).
-  - NOT QUEUED: c5d03681db in skasm-seed (bulk seed, 1051 takes). Lead 18:4x: the cut-off is 12-04 ~12:00 to 12-09 18:04
-    (live2 set the account back to off; B571+ takes carry show_constraints false themselves). Before land.sh: rebase and
-    check no sketch take recorded before 18:04 landed since 8358c91236 without the seed. Land after seedrun chunk 0 looks
-    sane; flip list after all 4 chunks (systemd skasm-seedrun, log ~/tmp/skasm/seedrun.log, anchored ^PARTDONE/^EXIT).
-  - IN FLIGHT on vibex9's slot (queue 4+ deep behind qa's :478 job): skasm-rp7 (ue470 x2 + dep7, rp7.log), skasm-rp8
-    (dr463-balloon-second-pick, sp466-handle-shorten, cp465-paste-constraints: fixed this morning by 2b60a1d831,
-    b56c197173, 5106cbabfa; their TICKETS rows are 12-08 and unverified), skasm-rp9 (12 fixed-to-verify takes:
-    om204 x2, us201, tf203 x2, tr171, sketch-vb-place-cparc (8a15b52ff5), sf468 x2 (79cd26a932), ac476 x3). Logs
-    ~/tmp/skasm/rp{7,8,9}.log: `grep -E "^[a-z0-9-]+: |^score"`. Close the rows that match.
-  - SIGSEGV FIRST (lead 18:4x), before the glyph layout. DRAWING-UI-RARE-SIGSEGV facts 12-09 18:4x:
-    - The BRepLib::Plane eager init is already on main (occt_statics_ready). Trap run (~/tmp/skasm/mac-trap.sh +
-      trap-edit.py: thePlane replaced by a TrapPlane whose destructor prints a backtrace): 2 SIGSEGVs in 1222 runs,
-      NO "PLANE FREED". The plane is never released by its refcount, so its block is freed raw or overwritten: a
-      double free of a stale pointer, or a use-after-free write. The old .ips had fault 0xc8 (vtable 0) and
-      0x86c9e08266ddea72 (a macOS free-list pointer): the plane's block went through the free list.
-    - trap2 on ymini (log ~/tmp/skasm/mac-trap2.log): 2 more SIGSEGVs in ~5200 runs; my SIGSEGV handler printed
-      nothing (another handler wins: install it after the kernel's on_crash). Running and skasm-macasan on ymini2 after skasm-mactrap (ASan runtime via
-      DYLD_INSERT_LIBRARIES on the plain test binary: reports a double free with alloc/free stacks; log
-      ~/tmp/skasm/mac-asan.log). ReportCrash is throttled (no new .ips).
-    - Known race (fix candidate, not yet the proven cause): HLRTopoBRep_DSFiller::ProcessEdges calls
-      B.UpdateVertex(VF, ..., newE) on the INPUT shape's vertices; a sheet's views run HLR on one shared shape at once
-      (and exact_chunked's `around` bodies are other chunks' own). ~/tmp/skasm/hlr-copy.patch (topology copy per
-      view) cut the rate ~6x on 12-08 but didn't end it.
-  - GLYPHS (after the SIGSEGV): live2's answer live/skasm/fillet-glyphs-1209/index.md (B571 takes gl571-*): an end's
-    1-icon COINCIDENT tile 17.5 px up-left (2 icons 22.5, 3 icons 27), 20 px icons at a 22 px pitch, line strips 20 px
-    below / right of the midpoint, tangents in the lines' strips, each constraint drawn once, hit = icon + 5 px
-    square, nearest centre wins, glyph beats a point within its 7 px reach; the old corner keeps a tile. Lead: live2 is
-    capturing every constraint type; implement our layout from that when it lands. Then un-park
-    ~/tmp/skasm/glyph-end-test-full.patch.
-  - extend-to-circle-refs follow-up: REQUESTS 17:38 unanswered.
-  - HOSTS: vibex8 gone. Replays vibex9 via slot; crate tests via rb.sh (vibex9 unslotted, or ymini2 / ymini through
-    worktree skasm-mac, detached to the change's HEAD).
+- 12-09 21:09 RESUME HERE (newest; older blocks in archive/skasm.md).
+  - QUEUED 66db69e2 from skasm-occt (2 commits): (a) DRAWING-UI-RARE-SIGSEGV fix: SQLite's first-use set-up races
+    on ARM (ASan run: 3/3 a jump to 0 in sqlite3_initialize; probe ~/noshape-host/skasm-keep/sqlrace on ymini2: 10/80000
+    crashes before, 0/80000 after); `noshape_store::connect` (a Once-guarded first open) at every open; TICKETS row
+    closed in it. (b) tool list 37012 Linux (+~7 Windows): instructions pinned LF in .gitattributes (Windows CRLF was
+    +29), no repeats of tool descriptions, array bounds left to ops_describe, first_sentence no longer ends at "e.g.".
+    bc0c3778 landed as 0f86b7277b. If 66db69e2 fails: fix forward in skasm-occt.
+  - GLYPHS (live2 constraint-glyphs-1209, every type): commit in worktree skasm-glyph (branch agent/skasm-glyph,
+    Mac tests from skasm-mac detached at it, ymini): Show constraints on draws a constraint once on its first entity
+    (GlyphInfo.copy), an arc's row 20 px out from its middle, overlapping hit squares: top tile inside its box, else
+    nearest centre; test show_constraints_draws_each_constraint_once_and_an_arcs_row_20_px_out; sketch_glyph:: 15/15;
+    full psui lib was running (log ~/tmp/skasm/glyph-t2.log). Also carries TICKETS rp8 lines. Then land.sh from
+    skasm-glyph. Still to check against the spec: point tiles 17.5/22.5/27 (ours 17/22/27), creation order, click /
+    Shift+click replaces / Esc keeps / Delete / right-click passes through. live2 batch 573 (replayable glyph takes,
+    ours_on constraint_glyph) is coming: replay it when it lands.
+  - SEED ae95c59f7d in skasm-seed (rebased on main; 1056 takes = 1051 + dc570-sketch, rv565-new-studio-read,
+    -orig-sketch, -other-doc-read, -set-sketch). Lead: land it after chunk 0 (vibex9 seedrun unit, running ~21:00;
+    results `grep "^before 0\|^after 0" ~/tmp/skasm/seedrun.log`). Flip list to the lead after all 4 chunks.
+  - REPLAYS: lead 21:0x: replays on vibe2 via slot, builds/crate tests on the Macs, NOT vibex9. Unit skasm-v2
+    (~/tmp/skasm/v2-run.sh, log v2.log): build on vibe2, rp7 parts ue470b + dep7, rp9 (12 fixed takes), seed chunks 1-3
+    (before/after one ticket each). On vibex9 only chunk 0 and rp7 part ue470a still run (their later parts were made
+    no-ops: seed-part.sh / rp-part.sh; originals *-orig.sh). If ue470a times out (rb.sh timeout 6000), rerun it on vibe2.
+  - rp8 read: sp466-handle-shorten and cp465-paste-constraints MATCH (TICKETS lines in skasm-glyph's commit);
+    dr463-balloon-second-pick s20 fixed, now s23: live no dialog / ours the Callout panel still open: next fix.
+  - REQUESTS open: skasm 12-09 17:38 (sk563 what wakes the centre). Told live2 (via lead) nothing else is needed.
+  - HOSTS: vibex8 gone. Crate tests: rb.sh with NOSHAPE_RB_HOST=ymini / ymini2 from worktree skasm-mac (detach it at
+    the change's HEAD). Replays: vibe2 via ~/bin/slot (free -g >= 15 first), parts <= 90 min.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,

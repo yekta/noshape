@@ -4306,3 +4306,43 @@ sketch-slot-on-arc + /root/skasm-scratch/used.txt), add sketch-offset-open-chain
   5. Live answers to check against ours: ac476 (arc ended on the Origin: no COINCIDENT; (3) HORIZONTAL at y=0
      crossing); dr454 hole table (panel stays open after the origin pick; nothing placed until ✓). cd458 waits on
      REQUESTS 12-08 19:24. el466, asm453-revolute parked.
+
+## 12-09 19:3x block (moved 12-09 21:1x)
+- 12-09 19:3x RESUME HERE (newest; older blocks in archive/skasm.md).
+  - QUEUED bc0c3778 (P0 Windows CI, lead 18:4x): cli tool_list 40002 > 40000 after my 174cc30c93. The compact tool list
+    leaves out `doc` / `tab` unless required, field notes cut at 80 chars, test limit 38_000; Linux 37733 (worktree
+    skasm-occt). If it fails: fix forward there.
+  - QUEUED 7b8ed085 (was cb51802c46: DRW441 Insert view's parent = EDGE + seed on the 4 fillet takes; 4434 landed as
+    c0c58b5bbe).
+  - NOT QUEUED: c5d03681db in skasm-seed (bulk seed, 1051 takes). Lead 18:4x: the cut-off is 12-04 ~12:00 to 12-09 18:04
+    (live2 set the account back to off; B571+ takes carry show_constraints false themselves). Before land.sh: rebase and
+    check no sketch take recorded before 18:04 landed since 8358c91236 without the seed. Land after seedrun chunk 0 looks
+    sane; flip list after all 4 chunks (systemd skasm-seedrun, log ~/tmp/skasm/seedrun.log, anchored ^PARTDONE/^EXIT).
+  - IN FLIGHT on vibex9's slot (queue 4+ deep behind qa's :478 job): skasm-rp7 (ue470 x2 + dep7, rp7.log), skasm-rp8
+    (dr463-balloon-second-pick, sp466-handle-shorten, cp465-paste-constraints: fixed this morning by 2b60a1d831,
+    b56c197173, 5106cbabfa; their TICKETS rows are 12-08 and unverified), skasm-rp9 (12 fixed-to-verify takes:
+    om204 x2, us201, tf203 x2, tr171, sketch-vb-place-cparc (8a15b52ff5), sf468 x2 (79cd26a932), ac476 x3). Logs
+    ~/tmp/skasm/rp{7,8,9}.log: `grep -E "^[a-z0-9-]+: |^score"`. Close the rows that match.
+  - SIGSEGV FIRST (lead 18:4x), before the glyph layout. DRAWING-UI-RARE-SIGSEGV facts 12-09 18:4x:
+    - The BRepLib::Plane eager init is already on main (occt_statics_ready). Trap run (~/tmp/skasm/mac-trap.sh +
+      trap-edit.py: thePlane replaced by a TrapPlane whose destructor prints a backtrace): 2 SIGSEGVs in 1222 runs,
+      NO "PLANE FREED". The plane is never released by its refcount, so its block is freed raw or overwritten: a
+      double free of a stale pointer, or a use-after-free write. The old .ips had fault 0xc8 (vtable 0) and
+      0x86c9e08266ddea72 (a macOS free-list pointer): the plane's block went through the free list.
+    - trap2 on ymini (log ~/tmp/skasm/mac-trap2.log): 2 more SIGSEGVs in ~5200 runs; my SIGSEGV handler printed
+      nothing (another handler wins: install it after the kernel's on_crash). Running and skasm-macasan on ymini2 after skasm-mactrap (ASan runtime via
+      DYLD_INSERT_LIBRARIES on the plain test binary: reports a double free with alloc/free stacks; log
+      ~/tmp/skasm/mac-asan.log). ReportCrash is throttled (no new .ips).
+    - Known race (fix candidate, not yet the proven cause): HLRTopoBRep_DSFiller::ProcessEdges calls
+      B.UpdateVertex(VF, ..., newE) on the INPUT shape's vertices; a sheet's views run HLR on one shared shape at once
+      (and exact_chunked's `around` bodies are other chunks' own). ~/tmp/skasm/hlr-copy.patch (topology copy per
+      view) cut the rate ~6x on 12-08 but didn't end it.
+  - GLYPHS (after the SIGSEGV): live2's answer live/skasm/fillet-glyphs-1209/index.md (B571 takes gl571-*): an end's
+    1-icon COINCIDENT tile 17.5 px up-left (2 icons 22.5, 3 icons 27), 20 px icons at a 22 px pitch, line strips 20 px
+    below / right of the midpoint, tangents in the lines' strips, each constraint drawn once, hit = icon + 5 px
+    square, nearest centre wins, glyph beats a point within its 7 px reach; the old corner keeps a tile. Lead: live2 is
+    capturing every constraint type; implement our layout from that when it lands. Then un-park
+    ~/tmp/skasm/glyph-end-test-full.patch.
+  - extend-to-circle-refs follow-up: REQUESTS 17:38 unanswered.
+  - HOSTS: vibex8 gone. Replays vibex9 via slot; crate tests via rb.sh (vibex9 unslotted, or ymini2 / ymini through
+    worktree skasm-mac, detached to the change's HEAD).
