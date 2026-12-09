@@ -499,8 +499,8 @@ fn sweep() {
 
 /// Sweep seed 2732's Shell (1.3 mm from one flat face of a disc with a slot cut through it): its outer wall one face,
 /// as live has it. Our Boolean's union of the slabs left the wall's pieces on three frames of its cylinder, which unify
-/// kept apart (27 faces). Live has 13 (live/bool/shell-2732-1209); ours 14 keeps a flat strip at the inner wall's end
-/// (TICKETS SHELL-SLAB-SHORT-OF-OPENING), OCCT's Boolean 15.
+/// kept apart (27 faces). Live has 13 (live/bool/shell-2732-1209), its inner wall one face up to the slot: the filler
+/// along the slot's edge ran on along the cylinder's tangent and left a flat strip there (14 faces, 0.008 mm3 short).
 #[test]
 fn sweep_seed_2732_shell_keeps_its_outer_wall_whole() {
     let dir = std::env::temp_dir().join(format!("noshape-sweep-2732-{}", std::process::id()));
@@ -510,7 +510,9 @@ fn sweep_seed_2732_shell_keeps_its_outer_wall_whole() {
     let shell = out["steps"].as_array().unwrap().iter().find(|s| s["type"] == "shell").expect("a Shell step");
     assert_eq!(shell["status"], "Ok", "{shell}");
     let faces: usize = shell["topology"][0].as_str().unwrap().split('/').next().unwrap().parse().unwrap();
-    assert!(faces <= 14, "{shell}");
+    assert_eq!(faces, 13, "{shell}");
+    let v = shell["volumes"][0].as_f64().unwrap();
+    assert!((v - 3757.4686).abs() < 0.004, "{shell}");
 }
 
 /// Sweep seed 1223's second Shell (0.85 mm from two faces of the first Shell's result): OCCT's one fuse of its 64 slabs
