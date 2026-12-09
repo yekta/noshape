@@ -1,0 +1,7 @@
+{
+ "takes": {
+  "tz560-trim-hover-fit": "Fit zoom (about 6.2 px/mm). Trim: hovering the left piece (9, 10) lights only the horizontal line's part from (5, 10) to the crossing (20, 10) orange; the upper piece (20, 18) lights only the vertical's part above the crossing, the lower piece (20, 6) only the part below it; empty space lights nothing. The still shot at the right piece (23, 10) shows no change, but the onset timing runs saw it light. Hover onset medians (CDP screencast, 3 runs each, ms from the pointer move to the first changed frame): left 223 (433/207/223), right 253 (190/253/752), upper 206 (206/347/147).",
+  "tz560-trim-hover-zoom-in": "8 wheel notches in at (20, 10) (about 10 px/mm). Each hover lights only its piece: the right piece (23, 10) from the crossing to (25, 10), the left piece from (5, 10) to the crossing, the upper and lower pieces of the vertical. Empty space lights nothing. Onset medians: left 216, right 194 (211/190/194), upper 505 (527/143/505).",
+  "tz560-trim-hover-zoom-out": "4 wheel notches out at (20, 10) (about 4.7 px/mm). The left, upper and lower pieces light alone as at fit. At the right piece (23, 10) the pointer is on a constraint glyph (its white box at about (23, 11) turns yellow) and the whole vertical line lights orange: the glyph's hover wins and no trim piece lights. The onset timing runs from (23, 13) saw no change. Onset medians: left 173, upper 104 (111/104/101)."
+ }
+}
