@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 20:54 UTC). Lead 12-09: parity model differences, core groups worst first, land each fix with its
+RESUME HERE (12-09 22:08 UTC). Lead 12-09: parity model differences, core groups worst first, land each fix with its
  parity doc moving, report per group (<=5 lines). Order: 1 fillets, 2 curves (pipe Bridging curve first), 3 loft/sweep,
  4 fill/boundary/constrained, 6 one-offs (composite part gives a wire body, wrap, replace face, offset surface, enclose,
  flex PCB). Group 5 (Boolean counts) -> bool; sheet metal parked. Baseline: Mac parity run 12-09 11:52 (core-scratch/
@@ -18,11 +18,23 @@ RESUME HERE (12-09 20:54 UTC). Lead 12-09: parity model differences, core groups
   grows over it, live SZCKD); (3) general loft path: a convex line piece ending free on a non-square face runs on 2r.
   LIVE: live/core/trunk-hanger-37-ends-1209/index.md (34 B-spline faces, ends trimmed by slanted planes SZCSD/SZCKD/
   SZCGD/SZCCD). Our blend faces = 34 now; the 6 extra faces are small planes 0.5746/1.0157/1.6342 x2 at x -18.65..
-  -20.8, y +-1.6..2.3, z ~27: the convex chain's sharp joints at edges 75-32-33-34-76 (top end chamfer x -20.22 ->
-  -20.9). Live covers them with blend faces SZCKB 16.296 / SZCOB 21.385 / SZCSB 16.294 (ours 16.62 x2 + 15.43).
-  Rolling balls fail there ("faces tangent": tangency_ball has no tangency check, 90 deg corners at x -7.5), the
-  general loft path builds per-edge pieces with sharp-joint gaps. NEXT: make those joint pieces meet (or fix
-  tangency_ball so the ball path runs), compare to live's 3 faces.
+  -20.8, y +-1.6..2.3, z ~27 (75 - 6 = live's 69). FOUND 12-09: they are the gaps where the groove's rounds meet at
+  the convex chain's sharp joints on the slanted end face 5 (edges 34/33/32 share face 5; their other faces wall 18,
+  floor 19, wall 17 meet at CONCAVE unpicked edges K along x at y +-1.875 z 27.709). Pass 2 general loft path: per-
+  edge pieces; the sharp-joint run-on arm (blend_section ~1838) only runs on when the probe past the joint is outside
+  the part; here it is inside, so the pieces end square at the joint and leave wedge gaps (slivers of faces 5/18/19).
+  TRIED (core-scratch/th37-joint-wip-on-37bf141b.patch, last variant; Mac probe .thm3.sh):
+  (a) run on 2r + cut by the plane through the two contacts' crossing on face 5 bisecting the lines: 79 faces, vol
+   12571.51 (live 12571.40), rounds 16.396x2 / 21.196 (live 16.296 / 21.385) but 5 new slivers per side along K
+   (B's run-on cuts under the wall below the floor plane, wall triangle on B's side, A's mitre face).
+  (b) (a) + A may cut on B's side above the floor (wedge cut): boolean invalid (cut face on the floor) -> whole-chain
+   fallback, 106 faces.
+  (c) square-ended own pieces + common(A run-on, B run-on) (ball path's rule): 73 faces but vol 12571.22 (over-cut)
+   and 4 planes left; trimming each run-on's air margin beyond its own face changed nothing. The 0.5746 sliver (also
+   on main) is on plane 18 extended below the floor: piece 34's own tool reaching under the floor near K.
+  NEXT: a real corner rule: per zone near the joint, mat(18) only -> A's round, mat(19) only -> B's, both -> both cut
+  (A ext n B ext), with run-ons only valid up to the axes' crossing P; or a tangency check in tangency_ball so the
+  rolling-ball path runs (risky). Decision asked of the lead (park the 6 slivers vs keep going).
  Probe (core-mac, branch core-kh-probe, uncommitted, never land): regen_profile::tmpdbg_faces_after_feature;
   .thm3.sh = NOSHAPE_BLEND_DEBUG run of 3.7 on the saved doc (ymini2 ~/noshape-host/tmp/core/thd.log; grep "TMPDBG
   after face"); .p1.sh <tag> = T1 + full release parity on the Mac (pall-<tag>.log; diff vs st2-old.log normalized to
