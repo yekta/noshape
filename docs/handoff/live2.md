@@ -1,37 +1,30 @@
-# live2 handoff (2026-12-09 19:43 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-09 20:11 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 
-## Lead order 12-09 ~18:5x (in order)
-1. Show-constraints glyphs, every type, for skasm (batch 572, kit l24/b572). DONE (takes, data in hand):
-   - Scans (REST-built sketch via js/mk.tpl.js, Accept v2 header required; dblclick Sketch 1; Show constraints ticked in take):
-     cg572-{lines,curves,points,stack}-z1, {lines,curves,stack}-z2 (3 wheel notches out). All analysed:
-     /root/onshape-research/live/skasm/constraint-glyphs-1209/cg572-*.txt (python3 l24/b572/ana.py <take>), raw scan/act json there.
-   - Actions: cg572-act-{lines-z1,lines-z2,curves-z1,stack-z1} (act.json copied there).
-   - RUNNING at handoff: B572Z = cg572-curves-z3 (L2), cg572-stack-z3 + cg572-lines-z3 (L4), 10 notches out, for collisions
-     (z1/z2 scenes had no overlapping glyphs). Markers "B572Z L2 DONE" / "B572Z L4 DONE" in rt/run.log. Then ana.py them.
-   - LEFT: write live/skasm/constraint-glyphs-1209/index.md, tick REQUESTS (no skasm row: lead's order; add one answered), tell
-     skasm; notes.json + apply + conv49 + l24/scmeta.py (config_files show_constraints false) + doc
-     docs/parity/constraint-glyphs-depth-live-1209.json + land (take set: the 7 z1/z2 scans + 4 act + z3).
-   - Findings so far: a constraint's glyph is drawn once, on its FIRST entity's indicator (localFirst; point constraints on
-     the first point's tile; endpoint coincidences on the shared point). Anchors: line midpoint, circle leftmost point, arc
-     midpoint, point itself. Offsets (px, y down): point tile up-left 17.5 (1 icon), 22.5 (2), 27 (3); horizontal line 20 below,
-     vertical 20 right, slanted line along its lower-right normal at 10+10(|nx|+|ny|) px (= 20*leaderOffset); circle 20 left;
-     arc 20 outward at its midpoint. Row: creation order of the sketch's constraints (not the indicator list order), 22 px
-     pitch, centred. Same px at both zooms. Hit area icon+5 px square (30x30). Hover lights the constraint's entities;
-     hovering an entity flags its glyphs. Click: glyph selected (iconData.selected 2, orange ~(242,177,4)), model selection
-     empty; Shift+click another glyph REPLACES (one selected); Escape does not clear it; Delete removes that constraint only
-     (entities kept); right-click goes through to the plane under it (plain sketch menu "Confirm Sketch 1, Hide Top plane,
-     ...", no constraint menu). Midpoint glyph solveStatus 2 (REST sketch feature state WARNING in all scenes).
-2. bool's Boolean seeds waiting on a live capture: asked bool 18:5x for the list (doc, feature, rollback, what to compare); no
-   reply yet. bool's REQUESTS seeds 30 and 79 are the ones the lead names: capture face types/areas/counts via bodydetails
-   (~/tmp/live/th37.js pattern: /api/partstudios/d/../w/../e/../bodydetails?includeSurfaces=true&rollbackBarIndex=N, via
-   nrunpg.mjs KS=<body> CDP=9342 when lane 2 is idle).
-3. Helix: curvedef still 429 at 18:40 (hx496-revs-5, chain l24/b565/chainhx2.sh on L4). Retry.
+## Lead order 12-09 (re-sent after compaction): state
+1. DONE: Show-constraints glyphs, every type, for skasm (batch 572, kit l24/b572). Answer:
+   /root/onshape-research/live/skasm/constraint-glyphs-1209/index.md. REQUESTS has an answered row, behaviours.md has a section, and
+   skasm was told at 20:0x.
+   - Zooms: z1 fit 5.63, z2 4.73, z3 3.16 and z4 0.98 px/mm (z4 = 30 wheel notches; gen.py z4). Analyses are cg572-*.txt
+     (b572/ana.py; ~/tmp/live/ovl.py for overlap hover, ztop.py for draw order).
+   - Collisions: nothing moves, merges or hides (tile flags hidden/expanded stay false). At z4 icons overlap and MIDPOINT draws
+     on top: it is the first indicator and also in a warning state, so it's open which of the two puts it on top. Hover goes
+     to the nearest centre, except inside the on-top icon.
+   - Takes NOT landed: the sketches are REST-built and the actions ran inside live-only JS (act.tpl.js), so conv49 leaves an
+     empty start + "dblclick Sketch 1" only. Replayable takes would need a start file holding the scenes plus runner-step
+     retakes. The lead decides whether that is worth it.
+2. DONE: bool seed 30 (chamfer): live/bool/seed30-chamfer-1209/index.md, REQUESTS answered, bool told. Live gives 0.263121 mm³
+   with 5 faces (OCCT's 0.263 order). Built as REST features in a scratch doc (deleted forever) and read via bodydetails +
+   massproperties; script ~/tmp/live/s30/b30.js is the pattern for the next seed. Seed 79 is dropped (bool 19:49: no longer
+   differs).
+3. WAITING: Helix (hx496-revs-5, chain l24/b565/chainhx2.sh on L4). It needs the FeatureScript endpoint, which still answered
+   429 at 20:11. Features, bodydetails and massproperties answer 200. Check with ~/tmp/live/s30/s30.js
+   (CDP=9342 KS=... node /root/live-pw/kern/nrunpg.mjs); once it stops 429ing, run the chain.
 
 ## Show constraints (ruling 76ad9cf2ae)
-Account setting OFF since 18:04 (~/tmp/live/scon.js reads/resets over REST). Takes tick the box inside; check scon.js after a
-batch that accepts a sketch. Each take records it (show_constraints_account + config_files via l24/scmeta.py).
+The account setting has been OFF since 18:04 and read false at 20:11 (~/tmp/live/scon.js). Takes tick the box inside and record
+the setting (show_constraints_account + config_files via l24/scmeta.py).
 
 ## Landed / queued
-B571 fillet glyphs queued c06350ab (answer live/skasm/fillet-glyphs-1209, skasm told). B555-B570 on main.
+B571 fillet glyphs on main (0d506f07ab). B572: research only (see 1).
