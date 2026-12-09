@@ -10,6 +10,13 @@ RESUME HERE (12-09 00:29 UTC). QUEUED (all reported): core-p0 0afb95d3 (P0 batch
  closed_run_on (blend_section.rs ~869-1133) cuts each run-on piece by every face it meets in turn: extend_face* +
  k::split per face. Plan: one cut per run-on (all walls in one split, or the first closing face found from the
  cheap distances before any split). Time with core-mac .f3mac.sh ab <base> <new> 6 (build tags via .f3mac.sh build).
+ TRACE (12-09 00:4x, uncommitted F3TRACE eprintlns in core-mac, saved core-scratch/f3trace.patch; Mac f3-tr):
+ 2 tools x 2 run-ons, 204 + 144 ms. Near end: met [30 (-3.5), 1]: split by 30 gives 1 cell -> corner (a split only
+ to learn it doesn't span) and the corner phase splits again by all walls. Far end: faces 4 and 9 tie at -60.97:
+ tie_cuts splits by BOTH, the loop uses 9 (at_end). So ~4 OCCT splits per tool; the waste is the tie cut by 4 and
+ the near-end probe split. Ideas: cut the at_end tie first and stop once it cuts across; probe "spans the tool"
+ without a split (wall vs the run-on's section outline); fold the near probe into the corner split. Revert the
+ trace (git checkout the file) before any commit.
  fp491/mg491 takes need a starts.json start before ours can replay them (told the lead).
  UE470: my uip/outg replays were of the old takes (inch seeds); every first difference is already filed by qa
  (skasm s25 plane pick; Hole seed now METRIC). Nothing to send; qa's uipv-ue470c rescore pending.
