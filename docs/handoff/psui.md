@@ -32,22 +32,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 20:58 (Yekta thread; read narrowly; hand off at 190k)
-- CRATE TESTS ON THE MACS ONLY (lead 20:5x): `NOSHAPE_RB_HOST=ymini2` (or ymini) tools/tiers/rb.sh …; vibex9 = app builds
-  + replays only. Scripts /root/psui-scratch/t-*.sh; keep the panic text (grep -A12 panicked), GPU tests run on the Mac.
-- QUEUED f41b5ae1 (worktree psui, branch psui-dg; folds c56a3b93 / 65c6f252): 7017b6010f (edge double-click lights its
-  feature + sketch), f0da00f604 (vertex reach = live's 14 px square, PickClass::Point; midpoint_over_vertex; B569 Hole
-  depth test), 840391f3c6 (double-click: a face's second press only deselects, an edge's toggles: live2 B574 a-d:
-  face 1->0, selected face 0->0, edge 1->0, selected edge 0->1), 9c8d6f08a0 (sketch line reaches 7.8 px into its region:
-  fc11d iso 7.69 lit / 8.65 not; feel rows 41 =, 77 =, 76 ≠). psui lib targeted tests green (dbl 15, reach/hover 298),
-  full psui lib earlier 1096/1 (the 1 fixed: an empty click ends a double-click). Fail -> fix forward. 9e6c73be landed?
-  check land.sh --status once.
-- NEXT (P0 feel), row 76: in Extrude's region field, a small circle's region lights from outside only to 4 px (live 6),
-  and at one rim point lit 0, not 1, lit 2-3 (a refused raw pick under the pointer hides it: rehover filters ONE raw pick
-  by field_takes, behaviors.rs ~3640). Fix idea: pick through what the field refuses (viewport pick_at_pointer_without /
-  _within with field_takes as the filter) so the region (or its curve -> curve_region) wins within live's reach. Test
-  draft (rim along the ellipse normal, iso): ~/agents/psui-keep/region-test-wip.diff (sketch_hover_feel_tests
-  a_small_circles_region_lights_in_a_region_field; expects 0-6 lit, 7-9 not). Then rows 111 (glyph ±2 px), 763.
+## RESUME HERE 12-09 21:2x (Yekta thread; read narrowly; hand off at 190k)
+- CRATE TESTS ON THE MACS ONLY (lead): `NOSHAPE_RB_HOST=ymini2` (or ymini) tools/tiers/rb.sh bash -c "$(cat s.sh)";
+  vibex9 = app builds + replays only. Keep the panic text in scripts (grep -A12 panicked).
+- QUEUED f41b5ae1 (worktree psui, branch psui-dg; folds c56a3b93 / 65c6f252): 7017b6010f edge double-click lights
+  feature + sketch; f0da00f604 vertex reach = live's 14 px square + B569 Hole depth test; 840391f3c6 double-click per
+  live2 B574 (unselected face/edge 1->0; a SELECTED FACE stays deselected 0->0; a SELECTED EDGE is selected again 0->1);
+  9c8d6f08a0 sketch line reaches 7.8 px into its region (fc11d iso). Fail -> fix forward.
+- UNCOMMITTED in worktree psui (row 76, P0 feel): sketch.rs shown_sketch_hover_id: a region field takes a curve that
+  bounds a region at the curve's reach (bounds_region; out_of_reach also skips refused); highlighted_hover already maps
+  the curve to its region. Test sketch_hover a_small_circles_region_lights_in_a_region_field (iso, two rim points,
+  walking in: lit 0-6, not 7-9) PASSES on ymini2. Wider run t-hm.sh (hover_matrix dialogs_feel sketch_hover region
+  shown_sketch) on ymini2, log /root/psui-scratch/t-hm.log (T-DONE at end): if green, commit ("psui: a region field
+  lights a region 6 px outside it through its curve, as live") + land.sh; interaction-feel row 76 already "=" in diff.
+- Feel rows: 41 "=" (outline edge = the Edge row, reach-px-1119), 77 "=" (7.8 px), 76 "=" pending the above,
+  111 (inference glyph, within live2's ±2 px) next, then 763.
 - B568 Section view: our rule fits all live2 faces; es233-loft3 side is a cone in live, ours not axial -> core loft
   cone-recognition item (told lead 20:1x).
 - REQUESTS "psui 12-09 20:16" (selected face double-click) answered by live2 B574 (matches ours; take lands with live2's
