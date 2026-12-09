@@ -1,4 +1,4 @@
-# live handoff (2026-12-09 12:13 UTC): RESUME HERE
+# live handoff (2026-12-09 12:43 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
@@ -8,7 +8,8 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
 - Batches 537-552, b651f3cc63 (548/549 notes), 12919ffa31 (B550), 323285d16c (B552), ffa5dba0ee (B553+B553b), a10c3a1fc1
   (B554 sh455 retake, skasm told), 652d4a5c (B555+B556, docs/parity/extrude-offset-scope-boxselect-depth-live-1209.json,
   lead told), 628cdf74f7 (B557, 10 midpoint retakes,
-  docs/parity/midpoint-retake-depth-live-1209.json). The lead reports lands; a failed land is the next task. Never poll land.sh --status.
+  docs/parity/midpoint-retake-depth-live-1209.json), fab38179 (B558, 15 takes,
+  docs/parity/presel-midpoint-arc-depth-live-1209.json). The lead reports lands; a failed land is the next task. Never poll land.sh --status.
 
 ## Findings to keep
 - Drag-trim needs a SLOW held drag (60 moves); Extend = two clicks. sel.js can't see dimensions/glyphs: use pixel diffs
@@ -26,8 +27,16 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   dp120 (Delete part) take no model edge / sketch line even off the midpoint (real).
 - Audit false positives: single-item Direction fields (feat20, mf132, mf492) where the edge replaced the auto face. feat20 was
   NOT retaken (its (0,8,0) click hit the front face JHC; rt/sc restored from orig); mf132/mf492 retakes match the old result.
-- Left as is: ahc68 x2, oc125, ec499, trim-curve-new-edit-reedit, sel27; tc114-solid-edge unchecked. Preselection (no dialog)
-  midpoint clicks not audited yet: next item.
+- Left as is: ahc68 x2, oc125, ec499, trim-curve-new-edit-reedit, sel27; tc114-solid-edge unchecked. 
+
+## B558 preselection midpoint audit (queued fab38179)
+- List /root/onshape-research/live/presel-midpoint-audit-1209.txt: 25 takes preselect an edge midpoint (POINT). 14 already say
+  so (B551 notes), left as is. 8 claimed "edge selected/dropped": retaken off the midpoint (ch222, fl221, hs363 x2, ex545,
+  tb408, select-edge-then-chamfer-tool, mea44): preselected edges DO carry into Fillet/Chamfer; Extrude drops one.
+- Arc pick kind (ms558-arc-pick-*): at the default view maker-plate's R8 arc is ~30 px: 225/245/252 deg pick the midpoint
+  POINT, 256/260 the end VERTEX, never the arc; after 30 wheel notches (~130 px) 245 deg picks the arc (Fillet takes it). The
+  3 maker-plate measure takes got Live notes (they measure points), not retaken (two-arcs needs both corners on screen).
+- Edge targets need >= ~10 px from the midpoint and the ends (ex545 (50,12,15) on a 10 mm edge snapped to the vertex).
 
 ## REQUESTS
 - Answered 12-09: skasm 10:33 (B554), bool 11:01 Shell 2732 (live/bool/shell-2732-1209: OK 3757.4686, 13 faces, both walls
