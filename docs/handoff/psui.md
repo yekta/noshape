@@ -32,28 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 21:2x (Yekta thread; read narrowly; hand off at 190k)
-- CRATE TESTS ON THE MACS ONLY (lead): `NOSHAPE_RB_HOST=ymini2` (or ymini) tools/tiers/rb.sh bash -c "$(cat s.sh)";
-  vibex9 = app builds + replays only. Keep the panic text in scripts (grep -A12 panicked).
-- QUEUED f41b5ae1 (worktree psui, branch psui-dg; folds c56a3b93 / 65c6f252): 7017b6010f edge double-click lights
-  feature + sketch; f0da00f604 vertex reach = live's 14 px square + B569 Hole depth test; 840391f3c6 double-click per
-  live2 B574 (unselected face/edge 1->0; a SELECTED FACE stays deselected 0->0; a SELECTED EDGE is selected again 0->1);
-  9c8d6f08a0 sketch line reaches 7.8 px into its region (fc11d iso). Fail -> fix forward.
-- UNCOMMITTED in worktree psui (row 76, P0 feel): sketch.rs shown_sketch_hover_id: a region field takes a curve that
-  bounds a region at the curve's reach (bounds_region; out_of_reach also skips refused); highlighted_hover already maps
-  the curve to its region. Test sketch_hover a_small_circles_region_lights_in_a_region_field (iso, two rim points,
-  walking in: lit 0-6, not 7-9) PASSES on ymini2. Wider run t-hm.sh (hover_matrix dialogs_feel sketch_hover region
-  shown_sketch) on ymini2, log /root/psui-scratch/t-hm.log (T-DONE at end): if green, commit ("psui: a region field
-  lights a region 6 px outside it through its curve, as live") + land.sh; interaction-feel row 76 already "=" in diff.
-- Feel rows: 41 "=" (outline edge = the Edge row, reach-px-1119), 77 "=" (7.8 px), 76 "=" pending the above,
-  111 (inference glyph, within live2's ±2 px) next, then 763.
-- B568 Section view: our rule fits all live2 faces; es233-loft3 side is a cone in live, ours not axial -> core loft
-  cone-recognition item (told lead 20:1x).
-- REQUESTS "psui 12-09 20:16" (selected face double-click) answered by live2 B574 (matches ours; take lands with live2's
-  next batch: replay dc574-dbl-selected-unselected then).
-- After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404; remembered seeds for B558 and
-  hole452 takes; tick FIELD-ESCAPE-REVERTS-INVALID, CONSTRAINED-SURFACE-PRESELECT; REQUESTS "Hole depth not remembered"
-  -> resolved by B569.
+## RESUME HERE 12-09 22:3x (Yekta thread; read narrowly; hand off at 180k)
+- CRATE TESTS ON THE MACS ONLY (lead): `NOSHAPE_RB_HOST=ymini2` (or ymini; ymini's slot is often the lead's mac-watch)
+  tools/tiers/rb.sh bash -c "$(cat s.sh)"; vibex9 = app builds + replays only. Keep the panic text (grep -A12 panicked).
+- QUEUED 3bc37a56 (worktree psui, branch psui-dg; folds f41b5ae1 / 6db8cbf8 / c56a3b93): vertex square, double-click per
+  B574 + B577 (faces and vertices end EMPTY, a face's double-click clears an edge selected with it; only a SELECTED EDGE
+  comes back selected), 7.8 px line reach (row 77), row 76 region field 6 px via its curve (386d8afd0d), rows 111 / 763
+  (4ad0f7eb6b: glyph centred +30,+30 from the POINTER per drift-1120 sk crops; dragged section arrow #2c61a3 = sv-drag).
+  Fail -> fix forward.
+- UNCOMMITTED in worktree psui (row 38, P0 feel): a shown sketch's point lights in a vertex's square (-7..+6 px of its
+  rounded place, live hover-pick-1120 sk-along / sk-perp fit exactly): render PickClass::SketchPoint (renderer.rs),
+  app-core viewport (exact = the square; out of the origin cover), scene builder class_fn / vertex_point_fn, and
+  sketch.rs shown_sketch_hover_id (square instead of the 8.5 px circle). Test sketch_hover
+  a_shown_sketchs_line_and_point_reach_outside_sketch_mode_as_live (-7/-8/+6/+7 per axis). Run t-sp.sh on ymini2 (log
+  /root/psui-scratch/t-sp.log, T-DONE): if green also run noshape-scene / noshape-app-core / noshape-render lib tests,
+  then commit "psui: a shown sketch's point lights in a vertex's square, as live" + land.sh. Row 38 already "=" in diff.
+- Feel rows: only "Tangent arc: where it can start" (line ~2021) left at ≈: live data too coarse; REQUESTS "psui 12-09
+  22:15" asks live2 for 1 px walks (told live2). Match on its answer.
+- B568 Section view: es233-loft3 side is a cone in live, ours not axial -> core loft item (told lead).
+- After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404, dc574 + dc577 (live2's takes);
+  remembered seeds for B558 and hole452 takes; tick FIELD-ESCAPE-REVERTS-INVALID, CONSTRAINED-SURFACE-PRESELECT;
+  REQUESTS "Hole depth not remembered" -> resolved by B569.
 
 - QUEUED 244fc957 (9 commits, folds 783abd71): pref434, ARROW-DRAG-401-404, asm371, vt469 (eval_num_in names a wrong-kind
   value "Cannot use 0 deg (angle) as length." via format_quantity_exact + ° -> " deg"; Variable cell blur), 61 take seeds
