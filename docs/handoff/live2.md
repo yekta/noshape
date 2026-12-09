@@ -1,24 +1,41 @@
-# live2 handoff (2026-12-09 23:25 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-09 23:58 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
-with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>).
+with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Both lanes are idle.
 
-## In flight at handoff (2026-12-09 23:2x; markers in l24/rt/run.log)
-- live2-b582-l2c (lanelong.sh, 60 min cap): dr582-balloon-three-picks (skasm 12-09 22:27, dr463 s23) → "B582 L2C DONE". Its first run timed
-  out at the 25 min lane cap (drawing state reads ~35 s each); now 33 steps, b582/js/w-*.js poll DRW.dialog every 500 ms. Read the
-  w-* js results (panel open/closed timeline after each pick/placement), then notes + land + tell skasm.
-- live2-b581-l2s (after B582): tarc581-tool-press-b (diagonals) → "B581 L2S DONE".
-- Then run ~/tmp/live/scon.js (sketch batch) and land B581.
+## FRONT OF QUEUE: bool seeds 117 / 897 (REQUESTS "bool 12-09 23:40"; bool's held Shell stack + par gate wait on them)
+- Builders: /root/live2-scratch/aud/seedkit.js (NEAR = nearest entity by evDistance like ours' query_entities near, picks by
+  transient id; sketches convert world points into Onshape's own face frame; region by an inside point; retries 429),
+  s117.js, s897.js. Run: `(cat KIT.js; echo "globalThis.VAR897='asgiven';"; cat s897.js) > s897a.body.js` then
+  `cd /root/live-pw/kern && CDP=9342 PAGEURL=cad.onshape.com KS=/root/live2-scratch/aud/s897a.body.js node nrunpg.mjs`.
+  Our replays (green CLI over MCP, /root/tmp/live/s117/r117.py, r897.py + r897.out: frames, regions, picks, volumes per step).
+  Outputs to live/bool/sweep-117-897-1209/ (run-*.txt, faces-*.txt).
+- Seed 117 DONE in live, not yet reported to bool / REQUESTS:
+  - Ours' Extrude 3 (Remove 24 mm from Plane 1 = Right +6.35) cuts toward -x (8438.99); live with the feature as given
+    (oppositeDirection false) cuts +x: 8533.6276. Variant B = Remove opposite (ours' geometry): 8439.0000, Extrude 4 9753.1975
+    (ours 9753.1876).
+  - Shell pick 2 (-18.28,20.546,11.728) is a distance TIE (13.306) between the rim cylinder and the top plane; ours took the top.
+  - Shell 1 (rim JQK r14.35 866.335 mm², 3 loops = closed full turn with the hole's loop; top JUC 646.925, 1 loop):
+    variant B **OK 4278.1381 mm³, 28 faces (8 cyl, 20 plane)**; variant A OK 3905.1722, 28 faces. Both removed faces are open:
+    no wall at r14.35 or z 9.7; only the floor plate's edge strip stays on r14.35 (JVu 258.038, z 0..7.715 with the hole's tube).
+  - Ours candidates: main 4168.47/41, e9ebc846f6 4278.63/44, 96a9c1be43 4280.04/34, 1223 rule 5658.31/37.
+- Seed 897 RUNNING at handoff (background node; 429 throttled twice). Result in run-897asgiven.txt. Ours (green): Extrude 2 (Up to
+  next Add) ERROR, Shell 1 45673.4533/33, Mirror 78928.2657/82, Shell 2 ERROR, Fillet 79034.3960/85, Extrude 5 79537.4625/94.
+  First attempt reached Sketch 5 and found no region at ours' inside point (live's face 5 regions differ): look at run-897asgiven.txt.
+  If live's Extrude 2 changes the part, also run VAR897='noE2'.
+- Then write REQUESTS "Done" + live/bool/sweep-117-897-1209/index.md and tell bool (b94ca62b in roster).
 
-## B581 Tangent arc start (psui 12-09 22:15), kit l24/b581 (gen.py, walk.tpl.js, tab.py <take>; crops live/psui/tarc-start-1209/)
-- KEY "t" IS THE TANGENT CONSTRAINT, not Tangent arc (sketch-key-t-after-line made no arc). Takes use the arc flyout ▸ Tangent arc;
-  js re-picks it after each press (Escape twice). E is read from the sketch model: the line ends at (40.2033, 0), 4.076 px/mm.
-- Done (lane 4): tarc581-tool-walk, tarc581-select-walk, tarc581-tool-press-a (+x/-x/+y/-y, k 0..12), tarc581-tool-drag.
-  Tool on: E (JFE) lights to 8 px on +x, +y, +x+y and 7 px in the other directions, the same approaching and leaving; inward (-x) the line
-  (JFB) from 8 px. A click (or press-drag) starts an arc whenever E or the line is lit: +x and +y 0..8, -y 0..7, -x 0..12 (the same arc
-  from E, 498 px); beyond that nothing. Select: E lights to the same 8/7 px; past the end on +x the Front plane's edge (JCC) lights.
-  No arcs left in the sketches. Notes still to write (press-b results for the diagonals).
+## Done this session (queued; told)
+- B582 dr582-balloon-three-picks (46353739, skasm told): Callout panel stays open ~650 s through 3 picks/placements and idle
+  gaps, closes only on Escape; leaders snap to edge midpoints (ModeMid); numbers follow the part (1, 2, 1).
+- B581 tarc581-* 5 takes (psui told; live/psui/tarc-start-1209/index.md): E lights in an 8 px SQUARE (pixel centres within 8 px
+  on both axes); click / press-drag start the arc at E wherever E or the line is lit (inward line from 8 px), nowhere else.
+- B583 tc583-circle-rim-past-line-end (d44ee0a1, REQUESTS skasm 23:21 ticked; skasm NOT yet told): TANGENT at 5-40 mm past
+  the end with the rim click on the extension; at 1.9 mm the end point wins (COINCIDENT); cg573 s29's rim click is ~50 px off
+  the extension, hence no TANGENT. Tell skasm.
+- core loft knots (REQUESTS core 23:14 ticked, core told; live/core/hk-loft-knots-1209.json): vertex knots are profile joints;
+  joints 0.4674/0.5326 (jump 0.166 /mm) get none; a guides-off copy offered.
 
 ## Landed / queued since 752a6bf377
 - 4d4626f264 B578-B580 (11 takes, qa + psui told): Fillet keeps preselected faces/edges, drops vertices and edge points (the earlier
