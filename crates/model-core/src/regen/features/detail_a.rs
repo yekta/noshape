@@ -1115,7 +1115,7 @@ pub fn modify_fillet(ev: &mut EvalCtx) -> FResult<()> {
                 (r - radius).abs() <= 1e-5 + 1e-9
             });
         let del: Vec<Shape> = fillet_faces.iter().map(|f| faces[*f].clone()).collect();
-        let res = match k::delete_faces(&body.shape, &del) {
+        let res = match k::delete_faces_filling_rounds(&body.shape, &del) {
             Ok(r) => r,
             Err(_) if as_asked => continue,
             Err(e) => return Err(kerr("Could not modify selected fillets.")(e)),

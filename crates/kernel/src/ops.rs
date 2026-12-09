@@ -865,6 +865,17 @@ pub fn draft_parting_curve(shape: &Shape, faces: &[Shape], edges: &[Shape], pull
 /// Delete faces and heal the gap by extending neighbors
 /// (BRepAlgoAPI_Defeaturing).
 pub fn delete_faces(shape: &Shape, faces: &[Shape]) -> Result<OpResult> {
+    delete_faces_with(shape, faces, false)
+}
+
+/// [`delete_faces`], with rounds OCCT hands back as they were filled in instead (mf109's Modify fillet: a 2 mm round
+/// along a spline wall's top edge). Only there: the fill's split costs seconds where it finds nothing (16 s on
+/// cli-draft-hang2's Draft 4).
+pub fn delete_faces_filling_rounds(shape: &Shape, faces: &[Shape]) -> Result<OpResult> {
+    delete_faces_with(shape, faces, true)
+}
+
+fn delete_faces_with(shape: &Shape, faces: &[Shape], fill: bool) -> Result<OpResult> {
     // Rounds between planes (a rounded box): the planes made again where they meet (NOSHAPE_DEFEATURE_OCCT: OCCT's).
     if std::env::var_os("NOSHAPE_DEFEATURE_OCCT").is_none()
         && let Some(r) = crate::rounds::delete_planar_rounds(shape, faces)
@@ -873,6 +884,9 @@ pub fn delete_faces(shape: &Shape, faces: &[Shape]) -> Result<OpResult> {
     }
     let l = vec_to_list(faces);
     let r = op(ffi::op_defeature(shape.raw(), &l))?;
+    if !fill {
+        return Ok(r);
+    }
     // Handed back as it was (OCCT unable to remove them): rounds filled in instead.
     let same = || r.shape.faces().len() == shape.faces().len() && matches!((crate::volume_properties(shape), crate::volume_properties(&r.shape)), (Ok(a), Ok(b)) if (a.mass - b.mass).abs() <= 1e-12 * a.mass.abs().max(1e-9));
     if same() && let Some(filled) = crate::rounds::fill_rounds(shape, faces) {
