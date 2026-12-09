@@ -1,15 +1,20 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 22:16 UTC). NEXT (lead 12-09 22:1x): 3.7 slivers PARKED (TICKETS 3.7-JOINT-SLIVERS,
- 6112c62d50); now face-blend Face blend 1, then hunting-knife Fillet 8, then cf-setback-fillet, then MENUS-399-416. Lead 12-09: parity model differences, core groups worst first, land each fix with its
- parity doc moving, report per group (<=5 lines). Order: 1 fillets, 2 curves (pipe Bridging curve first), 3 loft/sweep,
- 4 fill/boundary/constrained, 6 one-offs (composite part gives a wire body, wrap, replace face, offset surface, enclose,
- flex PCB). Group 5 (Boolean counts) -> bool; sheet metal parked. Baseline: Mac parity run 12-09 11:52 (core-scratch/
- st2-old.log: 151/189 docs, 2487/2681 feats). After group 1: give the lead the trimmed round's size (docs/features back,
- days, risk) for an unpark decision. QUEUED AFTER 3.7 (lead): TICKETS MENUS-399-416 (es233-loft3: a ruled loft between
- two coaxial circles must give a cone face, r30 9.46 deg as live2 B568, so Section view is offered; psui found it).
- GROUP 1 state: knifehandle Fillet 1 = parked trimmed round (not a regression; lead agreed). Left: trunk-hanger 3.7 rest,
-  face-blend Face blend 1, body-draft Fillet 2 (pinch corner, native blend faces: parked?), hunting-knife Fillet 8,
-  cf-setback-fillet; impeller parked.
+RESUME HERE (12-09 23:16 UTC). NEXT (lead 12-09 23:1x): MENUS-399-416 (es233-loft3: a ruled loft between two coaxial
+ circles must give a CONE face, r30 9.46 deg as live2 B568, so Section view is offered; TICKETS row line ~568, psui found
+ it), then group 2 curves (pipe Bridging curve first), then groups 3, 4 (incl. cf-setback's fill patch) and 6. Baseline:
+ Mac parity run 12-09 11:52 (core-scratch/st2-old.log). Report per group, <=5 lines; land each fix with its doc moving.
+ GROUP 1 DONE (lead decisions 12-09 23:1x): QUEUED 9a6609d6 (core-fb worktree; suite rows only): face-blend-partial-fillet
+  6/16 -> 15/16 (LIVE_SCATTER + LIVE_LINES_AS_OTHER for Face blend 1/3 and Fillet 2: live SPLINE fits, straight edges read
+  OTHER; its top face 911.1963 vs its volume/20 911.1875, ours the exact conic 911.1831). PARKED: its Fillet 3 with body-
+  draft Fillet 2 (TICKETS FILLET-OVER-TIGHT-ELLIPSE, 99c5fe9ade: section_blend folds piece 1, "pinched corner filled:
+  false", line pieces BSpline not cylinders); hunting-knife Fillet 8 (HK-FILLET8-TIP-RING; live REQUESTS 12-09 23:14 asks
+  live2 which loft knots break the edge); knifehandle trimmed round; 3.7-JOINT-SLIVERS. TO GROUP 4: cf-setback-fillet
+  Setback Fillet 1: our OCCT-plate G1 fill at the corner (-21, 14.6, -17.9) is 35.64 mm2 vs live RABC 34.44 (others match
+  to 0.03); ours 4117.541 vs live area_band [4115.566, 4117.238], volume ok; no fill warning; next: G1-deviation probe.
+ Probes (core-mac, uncommitted, never land): regen_profile::tmpdbg_faces_after_feature now passes the doc's Feature
+  Studios (custom features run) and prints edges when NOSHAPE_BODY_EDGES=all|<x min mm>. Scripts: .fb.sh <tag> [docs]
+  (release parity of given docs, ~/noshape-host/tmp/core/fb-<tag>.log), .fb3.sh (face-blend Fillet 3), .hk.sh (knife
+  Fillet 8), .cfs.sh (setback); saved docs in ~/noshape-host/tmp/core/fb/ on ymini. ymini2's slot often held: use ymini.
  TRUNK-HANGER 3.7: QUEUED 37bf141b (core-th37 worktree): 83 -> 75 faces, area 5296.85 -> 5287.40, vol 12572.59 ->
   12572.53 (live 69 / 5280.52 / 12571.40). Mac full parity: no other doc moved (151/190, 2487/2681 same; per-doc first
   differences identical). T1 features_c::a_concave_round_ending_in_a_slanted_face_runs_into_it. What it does:
