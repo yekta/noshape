@@ -1,0 +1,85 @@
+{
+ "name": "hs543-rclick-other-face",
+ "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): top face selected, right-click Part 2's top face: the menu, and is Part 2's face added / does the selection change?; Esc. Live: Top face selected, right-click on Part 2's top face: a shorter menu for both (198 \u00d7 429 px: 'Hide 2 parts, Isolate\u2026, Make transparent\u2026, Section view\u2026, Check interference\u2026, Copy 2 items, Export\u2026, Clear selection, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, View normal to, Delete 2 parts\u2026, Delete 2 features, Assign material for 2 parts\u2026, Edit appearance for 2 parts\u2026'). The right-clicked face is only preselected and the selection stays the one face; after Esc it is still one.",
+ "area": "part-studio",
+ "source": "live: select clicks, batch 543, 2026-12-09",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     15,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     45,
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

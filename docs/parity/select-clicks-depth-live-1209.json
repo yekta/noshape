@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-09 06:49-06:55 UTC, depth batch 543 (click / Ctrl / Shift / double / right-click on selected and unselected faces and edges, clearing; Linux Chrome, Ctrl = Control), start overlap, lanes 2 and 4; live2 batch 543 (overlap)",
+ "takes": {
+  "hs543-click-selected-face": "Clicking Part 1's top face selects it; a plain click on the same face elsewhere deselects it (selection empty). A click toggles.",
+  "hs543-click-second-face-adds": "Top face selected, then a plain click on Part 2's top face adds it: both faces are selected. Plain clicks add to the selection; no Ctrl or Shift is needed.",
+  "hs543-shift-click-second": "Top face selected, then Shift+click on the front face: both faces are selected (the same as a plain click, nothing extra such as tangent faces).",
+  "hs543-ctrl-click-selected": "Top face selected, then Ctrl+click on it opens the viewport context menu (226 × 694 px at x 1147, y 2: 'Edit Extrude 1…, Edit Sketch 1…, Show dimensions, …, Copy Part 1, Create Drawing of Part 1…, …'), the same menu as a right-click: this is the hs540 'panel'. The face stays selected; Esc closes the menu and keeps the selection.",
+  "hs543-ctrl-click-unselected": "Nothing selected, Ctrl+click on the top face: no selection; the same face context menu opens (226 × 672 px), ending with a select item instead of Clear selection. Ctrl+click acts as a right-click.",
+  "hs543-click-empty-clears": "Two faces selected (Part 1's top and Part 2's top), then a click on empty space clears the selection.",
+  "hs543-esc-clears": "Two faces selected, then Esc with no dialog open: the selection stays (both faces). Esc does not clear a viewport selection.",
+  "hs543-face-then-its-edge": "Top face selected, then a click on its front edge adds the edge: face and edge are both selected.",
+  "hs543-dblclick-edge": "Double-click on Part 1's top front edge with nothing selected: nothing is selected afterwards (the two clicks select and deselect); no chain or loop selection.",
+  "hs543-dblclick-face": "Double-click on Part 1's top face: nothing is selected afterwards (select then deselect) and no dialog opens.",
+  "hs543-rclick-selected-face": "Top face selected, right-click on it: the face menu (Edit Extrude 1…, Edit Sketch 1…, Show dimensions, Show dependencies of Extrude 1…, New sketch…, Offset plane…, Extrude…, Revolve…, Hide Part 1, Hide other parts, Hide all parts, Isolate…, Make transparent…, Section view…, Copy Part 1, Create Drawing of Part 1…, Export as DXF/DWG…, Export…, Where used for Part 1…, Clear selection, …); the selection is kept, and Esc closes the menu.",
+  "hs543-rclick-other-face": "Top face selected, right-click on Part 2's top face: a shorter menu for both (198 × 429 px: 'Hide 2 parts, Isolate…, Make transparent…, Section view…, Check interference…, Copy 2 items, Export…, Clear selection, Select, Select other…, Add comment, Zoom to fit, Zoom to selection, View normal to, Delete 2 parts…, Delete 2 features, Assign material for 2 parts…, Edit appearance for 2 parts…'). The right-clicked face is only preselected and the selection stays the one face; after Esc it is still one."
+ }
+}

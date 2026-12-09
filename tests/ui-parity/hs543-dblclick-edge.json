@@ -1,0 +1,57 @@
+{
+ "name": "hs543-dblclick-edge",
+ "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): double-click Part 1's top front edge: one edge or a chain / loop selected?. Live: Double-click on Part 1's top front edge with nothing selected: nothing is selected afterwards (the two clicks select and deselect); no chain or loop selection.",
+ "area": "part-studio",
+ "source": "live: select clicks, batch 543, 2026-12-09",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "rest"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "edge": [
+     15,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  }
+ ]
+}
