@@ -1,8 +1,8 @@
 {
  "name": "fl221-face-then-edge",
- "about": "block (40 x 30 x 10, Part 1): Fillet, the top face, then its front edge (20, 0, 10) clicked (removed or kept?), Radius 2, ✓. Live: The top face fills the field as 'Face of Extrude 1'. Clicking its front edge adds nothing: the field still holds only the face. On ✓ with Radius 2 mm, all four top edges are filleted: Part 1 is 11883.19 mm³ with 10 faces.",
+ "about": "block (40 x 30 x 10, Part 1): Fillet, the top face, then its front edge (10, 0, 10) clicked (removed or kept?), Radius 2, \u2713. Retaken 12-09 (batch 557) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click picks a point). Live: The top face gives 'Face of Extrude 1'; the edge at (10, 0, 10) adds 'Edge of Extrude 1' (two chips). Radius 2, Tab, \u2713: Fillet 1 OK with both entities.",
  "area": "part-studio",
- "source": "live: depth batch 221 (Fillet interaction), 2026-12-05",
+ "source": "live batch 557: edge clicks moved off the midpoint (was [20, 0, 10]); live: depth batch 221 (Fillet interaction), 2026-12-05",
  "start": "block",
  "studioOnly": true,
  "steps": [
@@ -53,7 +53,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]
@@ -140,15 +140,5 @@
    "do": "shot",
    "name": "ok"
   }
- ],
- "remembered": {
-  "fillet": {
-   "": {
-    "blendControlType": "RADIUS"
-   },
-   "length:Millimeter": {
-    "radius": "2 mm"
-   }
-  }
- }
+ ]
 }

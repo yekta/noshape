@@ -1,0 +1,15 @@
+{
+ "source": "live batch 557 (edge clicks moved off the midpoint), 2026-12-09",
+ "takes": {
+  "ex220-surface-edge": "Surface tab: the field is 'Sketch curves to extrude'. A click on the front top edge at (10, 0, 10), off its midpoint, lights nothing under the cursor and adds nothing: the field stays empty and red, as it did with the midpoint click, so this field does not take a solid's edge. ✓ leaves Extrude 2 with status ERROR.",
+  "feat19-fillet-pick-flow": "Edge (10, 0, 10) gives 'Edge of Extrude 1'; the top face adds 'Face of Extrude 1' (two chips); a second click on the same edge removes it (only the face left); the face again empties the field, which turns red. ✓ with the empty field closes the dialog and leaves Fillet 1 in the list in error.",
+  "feat19-timings-fillet-shell": "Edge (10, 0, 10) click to preview 351, 153, 116 ms, click again to gone 164, 154, 115 ms (the midpoint click had picked nothing); Radius Enter to updated 54, 51, 113 ms; ✓ to committed 286 ms. Shell: top face click to preview 237, 193 ms, again to gone 146, 144 ms; thickness Enter 66, 57, 82 ms; ✓ 200 ms. The Fillet field ends with 'Edge of Extrude 1', the Shell field with 'Face of Extrude 1'.",
+  "fl221-face-then-edge": "The top face gives 'Face of Extrude 1'; the edge at (10, 0, 10) adds 'Edge of Extrude 1' (two chips). Radius 2, Tab, ✓: Fillet 1 OK with both entities.",
+  "fl221-edge-twice": "Edge (10, 0, 10) gives 'Edge of Extrude 1'; a second click on it (the cursor not moved, so no new hover) removes it: the field is empty and red. Escape closes the dialog with no feature.",
+  "rh439-proj-model-edge": "Projected curve opens on Curve to face. Edge (10, 0, 10) goes into Edges ('Edge of Extrude 1', the midpoint click had added nothing); the Sketch 3 edge at (20, 0, 20) adds 'Edge of Sketch 3' (two chips). Direction stays empty and red. Escape closes the dialog.",
+  "mf132-translate-inplane": "Translate puts the moved face itself in Direction ('Face of Extrude 1'); the edge at (10, 0, 10) replaces it with 'Edge of Extrude 1' (one item, as with the midpoint click: the batch 557 audit flagged this take only because the count stayed 1). Distance, Tab, ✓: Move face 1 OK.",
+  "mf492-translate-up": "Translate puts the moved face itself in Direction; the vertical edge at (40, 0, 3) replaces it with 'Edge of Extrude 1' (one item, as with the click at (40, 0, 5): the audit flagged it only because the count stayed 1). Distance, Tab, ✓: Move face 1 OK.",
+  "fi548-edge-toggle-off": "Edge (10, 0, 10) gives 'Edge of Extrude 1' (selection JHV). The second click on the same edge at (25, 0, 10) lights nothing and leaves the edge in the field (selection still JHV): unlike a second click on the same spot (fl221-edge-twice), it does not remove it. Hovering (10, 0, 10) after lights JHV. Escape.",
+  "dp120-sketch-line": "After the 10-notch wheel zoom, the click on Sketch 10's line at (25, -60, 0) lights nothing and adds nothing: Entities to delete stays empty and red (Delete part takes parts, not sketch curves). The parts list stays at 9; ✓ leaves no failed feature."
+ }
+}

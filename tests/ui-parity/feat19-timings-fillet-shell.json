@@ -1,16 +1,9 @@
 {
  "name": "feat19-timings-fillet-shell",
- "about": "block: Fillet then Shell timing cells (live-only CDP inputs, frames saved): edge click \u2192 preview / click again \u2192 gone (3 \u00d7 each), Radius Enter \u2192 updated (3 \u00d7), \u2713 \u2192 committed; then Shell: top face click \u2192 preview / again \u2192 gone (2 \u00d7 each), thickness Enter (3 \u00d7), \u2713",
+ "about": "block: Fillet then Shell timing cells (live-only CDP inputs, frames saved): edge click \u2192 preview / click again \u2192 gone (3 \u00d7 each), Radius Enter \u2192 updated (3 \u00d7), \u2713 \u2192 committed; then Shell: top face click \u2192 preview / again \u2192 gone (2 \u00d7 each), thickness Enter (3 \u00d7), \u2713 Retaken 12-09 (batch 557) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click picks a point). Live: Edge (10, 0, 10) click to preview 351, 153, 116 ms, click again to gone 164, 154, 115 ms (the midpoint click had picked nothing); Radius Enter to updated 54, 51, 113 ms; \u2713 to committed 286 ms. Shell: top face click to preview 237, 193 ms, again to gone 146, 144 ms; thickness Enter 66, 57, 82 ms; \u2713 200 ms. The Fillet field ends with 'Edge of Extrude 1', the Shell field with 'Face of Extrude 1'.",
  "area": "part-studio",
- "source": "live batch 19 (lead 11-29: the feature dialogs makers use most)",
+ "source": "live batch 557: edge clicks moved off the midpoint (was [20, 0, 10]); live batch 19 (lead 11-29: the feature dialogs makers use most)",
  "start": "block",
- "remembered": {
-  "fillet": {
-   "length:Millimeter": {
-    "radius": "10.14 mm"
-   }
-  }
- },
  "steps": [
   {
    "do": "click",
@@ -121,7 +114,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]

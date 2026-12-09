@@ -1,8 +1,8 @@
 {
  "name": "fl221-edge-twice",
- "about": "block (40 x 30 x 10, Part 1): Fillet, the front top edge clicked twice (the field, the preview), Escape. Live: The dialog opened at Measurement Radius, Radius 2 mm (remembered). Clicking the front top edge a second time does not take it out: the field still holds one 'Edge of Extrude 1'. Escape leaves Part 1 at 12000 mm³.",
+ "about": "block (40 x 30 x 10, Part 1): Fillet, the front top edge clicked twice (the field, the preview), Escape. Retaken 12-09 (batch 557) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click picks a point). Live: Edge (10, 0, 10) gives 'Edge of Extrude 1'; a second click on it (the cursor not moved, so no new hover) removes it: the field is empty and red. Escape closes the dialog with no feature.",
  "area": "part-studio",
- "source": "live: depth batch 221 (Fillet interaction), 2026-12-05",
+ "source": "live batch 557: edge clicks moved off the midpoint (was [20, 0, 10]); live: depth batch 221 (Fillet interaction), 2026-12-05",
  "start": "block",
  "studioOnly": true,
  "steps": [
@@ -25,7 +25,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]
@@ -53,7 +53,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]
@@ -90,15 +90,5 @@
    "do": "shot",
    "name": "esc"
   }
- ],
- "remembered": {
-  "fillet": {
-   "": {
-    "blendControlType": "RADIUS"
-   },
-   "length:Millimeter": {
-    "radius": "2 mm"
-   }
-  }
- }
+ ]
 }

@@ -1,6 +1,6 @@
 {
  "scenario": "fl221-edge-twice",
- "recorded": "2026-12-05T18:39:55.691Z",
+ "recorded": "2026-12-09T11:56:21.605Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -9,15 +9,15 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "e88e9f90fed302c7a6e16694",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "7ad39d2fe9d63a92532b7b39",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 24604,
-   "tmove": 24670,
-   "moves": 1,
-   "tdown": 24990,
+   "ti": 58298,
+   "tmove": 58430,
+   "moves": 2,
+   "tdown": 61267,
    "at": [
     411,
     58
@@ -166,7 +166,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -248,7 +248,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -365,8 +365,8 @@
     },
     "measure": null
    },
-   "t": 27604,
-   "te": 27605
+   "t": 66363,
+   "te": 66363
   },
   {
    "step": 2,
@@ -375,7 +375,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 27605,
+   "ti": 66363,
    "state": {
     "focus": {
      "kind": "field",
@@ -426,7 +426,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -508,7 +508,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -625,8 +625,8 @@
     },
     "measure": null
    },
-   "t": 32030,
-   "te": 32030
+   "t": 71589,
+   "te": 71589
   },
   {
    "step": 3,
@@ -636,7 +636,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 32030,
+   "ti": 71589,
    "state": {
     "focus": {
      "kind": "field",
@@ -687,7 +687,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -769,7 +769,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -886,8 +886,8 @@
     },
     "measure": null
    },
-   "t": 34793,
-   "te": 34793
+   "t": 74684,
+   "te": 74684
   },
   {
    "step": 4,
@@ -895,27 +895,27 @@
     "do": "click",
     "on": {
      "edge": [
-      20,
+      10,
       0,
       10
      ]
     }
    },
    "ok": true,
-   "ti": 34793,
-   "tmove": 34838,
-   "moves": 1,
+   "ti": 74684,
+   "tmove": 74995,
+   "moves": 2,
    "hover": [
     "JHV"
    ],
-   "tdown": 36257,
+   "tdown": 79370,
    "at": [
-    1145,
-    506
+    1114,
+    497
    ],
    "atExact": [
-    1145.4001500855486,
-    505.70763489509716
+    1113.9500751649864,
+    496.62878030475554
    ],
    "state": {
     "focus": {
@@ -966,7 +966,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1050,7 +1050,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1173,8 +1173,8 @@
     },
     "measure": null
    },
-   "t": 38319,
-   "te": 38319
+   "t": 83322,
+   "te": 83322
   },
   {
    "step": 5,
@@ -1184,7 +1184,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 38319,
+   "ti": 83322,
    "state": {
     "focus": {
      "kind": "none"
@@ -1234,7 +1234,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1318,7 +1318,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1441,8 +1441,8 @@
     },
     "measure": null
    },
-   "t": 41076,
-   "te": 41076
+   "t": 86416,
+   "te": 86416
   },
   {
    "step": 6,
@@ -1451,7 +1451,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 41076,
+   "ti": 86417,
    "state": {
     "focus": {
      "kind": "none"
@@ -1501,7 +1501,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1585,7 +1585,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1708,8 +1708,8 @@
     },
     "measure": null
    },
-   "t": 45503,
-   "te": 45503
+   "t": 91237,
+   "te": 91237
   },
   {
    "step": 7,
@@ -1719,7 +1719,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 45503,
+   "ti": 91237,
    "state": {
     "focus": {
      "kind": "none"
@@ -1769,7 +1769,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1853,7 +1853,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1976,8 +1976,8 @@
     },
     "measure": null
    },
-   "t": 48525,
-   "te": 48525,
+   "t": 94720,
+   "te": 94720,
    "liveRead": [
     {
      "read": "dlgdom",
@@ -2310,7 +2310,7 @@
     "name": "once"
    },
    "ok": true,
-   "ti": 52213,
+   "ti": 99187,
    "shot": "/root/live-scratch/uipshots/fl221-edge-twice-once.png",
    "state": {
     "focus": {
@@ -2361,7 +2361,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2445,7 +2445,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2568,8 +2568,8 @@
     },
     "measure": null
    },
-   "t": 54287,
-   "te": 54287
+   "t": 101755,
+   "te": 101755
   },
   {
    "step": 9,
@@ -2577,25 +2577,25 @@
     "do": "click",
     "on": {
      "edge": [
-      20,
+      10,
       0,
       10
      ]
     }
    },
    "ok": true,
-   "ti": 54287,
-   "tmove": 54344,
-   "moves": 1,
+   "ti": 101755,
+   "tmove": 101876,
+   "moves": 2,
    "hover": [],
-   "tdown": 58075,
+   "tdown": 105802,
    "at": [
-    1145,
-    506
+    1114,
+    497
    ],
    "atExact": [
-    1145.4001500855486,
-    505.70763489509716
+    1113.9500751649864,
+    496.62878030475554
    ],
    "state": {
     "focus": {
@@ -2603,7 +2603,7 @@
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "ok",
+     "titleState": "error",
      "kind": "feature",
      "tabs": [
       {
@@ -2619,11 +2619,9 @@
       {
        "label": "Entities to fillet",
        "kind": "query",
-       "items": [
-        "Edge of Extrude 1"
-       ],
+       "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Tangent propagation",
@@ -2646,7 +2644,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2687,7 +2685,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "ok",
+      "titleState": "error",
       "kind": "feature",
       "tabs": [
        {
@@ -2703,11 +2701,9 @@
        {
         "label": "Entities to fillet",
         "kind": "query",
-        "items": [
-         "Edge of Extrude 1"
-        ],
+        "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Tangent propagation",
@@ -2730,7 +2726,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2772,14 +2768,8 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "EDGE",
-       "owner": "Part 1",
-       "id": "JHV"
-      }
-     ]
+     "count": 0,
+     "items": []
     },
     "features": {
      "rows": [
@@ -2797,18 +2787,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       },
       {
        "name": "Fillet 1",
-       "state": "ok",
+       "state": "error",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "edited selected ns-list-item-error"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -2853,8 +2843,8 @@
     },
     "measure": null
    },
-   "t": 59953,
-   "te": 59953
+   "t": 108484,
+   "te": 108484
   },
   {
    "step": 10,
@@ -2864,14 +2854,14 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 59953,
+   "ti": 108484,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "ok",
+     "titleState": "error",
      "kind": "feature",
      "tabs": [
       {
@@ -2887,11 +2877,9 @@
       {
        "label": "Entities to fillet",
        "kind": "query",
-       "items": [
-        "Edge of Extrude 1"
-       ],
+       "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Tangent propagation",
@@ -2914,7 +2902,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2955,7 +2943,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "ok",
+      "titleState": "error",
       "kind": "feature",
       "tabs": [
        {
@@ -2971,11 +2959,9 @@
        {
         "label": "Entities to fillet",
         "kind": "query",
-        "items": [
-         "Edge of Extrude 1"
-        ],
+        "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Tangent propagation",
@@ -2998,7 +2984,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -3040,14 +3026,8 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "EDGE",
-       "owner": "Part 1",
-       "id": "JHV"
-      }
-     ]
+     "count": 0,
+     "items": []
     },
     "features": {
      "rows": [
@@ -3065,18 +3045,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       },
       {
        "name": "Fillet 1",
-       "state": "ok",
+       "state": "error",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "edited selected ns-list-item-error"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -3121,8 +3101,8 @@
     },
     "measure": null
    },
-   "t": 62677,
-   "te": 62677
+   "t": 111351,
+   "te": 111351
   },
   {
    "step": 11,
@@ -3131,14 +3111,14 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 62677,
+   "ti": 111351,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "ok",
+     "titleState": "error",
      "kind": "feature",
      "tabs": [
       {
@@ -3154,11 +3134,9 @@
       {
        "label": "Entities to fillet",
        "kind": "query",
-       "items": [
-        "Edge of Extrude 1"
-       ],
+       "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Tangent propagation",
@@ -3181,7 +3159,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -3222,7 +3200,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "ok",
+      "titleState": "error",
       "kind": "feature",
       "tabs": [
        {
@@ -3238,11 +3216,9 @@
        {
         "label": "Entities to fillet",
         "kind": "query",
-        "items": [
-         "Edge of Extrude 1"
-        ],
+        "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Tangent propagation",
@@ -3265,7 +3241,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -3307,14 +3283,8 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "EDGE",
-       "owner": "Part 1",
-       "id": "JHV"
-      }
-     ]
+     "count": 0,
+     "items": []
     },
     "features": {
      "rows": [
@@ -3332,18 +3302,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       },
       {
        "name": "Fillet 1",
-       "state": "ok",
+       "state": "error",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "edited selected ns-list-item-error"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -3388,8 +3358,8 @@
     },
     "measure": null
    },
-   "t": 66994,
-   "te": 66994
+   "t": 115923,
+   "te": 115923
   },
   {
    "step": 12,
@@ -3399,14 +3369,14 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 66994,
+   "ti": 115924,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "ok",
+     "titleState": "error",
      "kind": "feature",
      "tabs": [
       {
@@ -3422,11 +3392,9 @@
       {
        "label": "Entities to fillet",
        "kind": "query",
-       "items": [
-        "Edge of Extrude 1"
-       ],
+       "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Tangent propagation",
@@ -3449,7 +3417,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -3490,7 +3458,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "ok",
+      "titleState": "error",
       "kind": "feature",
       "tabs": [
        {
@@ -3506,11 +3474,9 @@
        {
         "label": "Entities to fillet",
         "kind": "query",
-        "items": [
-         "Edge of Extrude 1"
-        ],
+        "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Tangent propagation",
@@ -3533,7 +3499,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -3575,14 +3541,8 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "EDGE",
-       "owner": "Part 1",
-       "id": "JHV"
-      }
-     ]
+     "count": 0,
+     "items": []
     },
     "features": {
      "rows": [
@@ -3600,18 +3560,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       },
       {
        "name": "Fillet 1",
-       "state": "ok",
+       "state": "error",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "edited selected ns-list-item-error"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -3656,29 +3616,29 @@
     },
     "measure": null
    },
-   "t": 70031,
-   "te": 70031,
+   "t": 119223,
+   "te": 119223,
    "liveRead": [
     {
      "read": "dlgdom",
      "result": {
-      "text": "Fillet 1 Edge Full round Entities to fillet Edge of Extrude 1 \u00d7 Tangent propagation Measurement Radius Control Distance Radius Asymmetric Partial fillet Variable fillet Allow edge overflow Smooth fillet corners",
+      "text": "Fillet 1 Edge Full round Entities to fillet Tangent propagation Measurement Radius Control Distance Radius Asymmetric Partial fillet Variable fillet Allow edge overflow Smooth fillet corners",
       "arr": [],
       "items": [
        [
         "div",
-        "ns-dialog-title-container",
+        "ns-dialog-title-container has-regen-error",
         "Fillet 1"
        ],
        [
         "span",
-        "ns-dialog-title",
+        "ns-dialog-title has-regen-error",
         "Fillet 1"
        ],
        [
         "osx-parameter-group",
         "ng-star-inserted",
-        "Edge Full round Entities to fillet Edge of Extrude 1 \u00d7"
+        "Edge Full round Entities to fillet"
        ],
        [
         "div",
@@ -3723,27 +3683,27 @@
        [
         "div",
         "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "Entities to fillet Edge of Extrude 1 \u00d7"
+        "Entities to fillet"
        ],
        [
         "osx-query-list-parameter",
         "ng-star-inserted",
-        "Entities to fillet Edge of Extrude 1 \u00d7"
+        "Entities to fillet"
        ],
        [
         "div",
         "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "Entities to fillet Edge of Extrude 1 \u00d7"
+        "Entities to fillet"
        ],
        [
         "div",
         "os-row os-grow ng-star-inserted",
-        "Entities to fillet Edge of Extrude 1 \u00d7"
+        "Entities to fillet"
        ],
        [
         "div",
         "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
-        "Entities to fillet Edge of Extrude 1 \u00d7"
+        "Entities to fillet"
        ],
        [
         "div",
@@ -3752,33 +3712,8 @@
        ],
        [
         "label",
-        "os-param-query-list-label os-grow os-param-query-list-small-label",
+        "os-param-query-list-label os-grow",
         "Entities to fillet"
-       ],
-       [
-        "ul",
-        "os-param-list-container",
-        "Edge of Extrude 1 \u00d7"
-       ],
-       [
-        "li",
-        "os-param-selection-list-entry ng-star-inserted",
-        "Edge of Extrude 1 \u00d7"
-       ],
-       [
-        "span",
-        "os-selection-item-line",
-        "Edge of Extrude 1"
-       ],
-       [
-        "span",
-        "os-param-query-list-entry-text",
-        "Edge of Extrude 1"
-       ],
-       [
-        "span",
-        "os-param-selection-list-entry-delete ng-star-inserted",
-        "\u00d7"
        ],
        [
         "div",
@@ -3964,6 +3899,31 @@
         "span",
         "os-param-checkbox-label ng-star-inserted",
         "Asymmetric"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Partial fillet"
+       ],
+       [
+        "div",
+        "os-param-group-collapsible-container ng-star-inserted",
+        "Partial fillet"
+       ],
+       [
+        "div",
+        "os-param-group-header",
+        "Partial fillet"
+       ],
+       [
+        "div",
+        "os-param-group-driving-parameter os-parameter-list-item ng-star-inserted",
+        "Partial fillet"
+       ],
+       [
+        "osx-boolean-parameter",
+        "ng-star-inserted",
+        "Partial fillet"
        ]
       ]
      }
@@ -3976,8 +3936,48 @@
        "[object SVGAnimatedString]",
        "",
        "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
        53,
        286
+      ],
+      [
+       "div",
+       "os-list-item edited selected ns-list-item-error ns-user-feature",
+       "Fillet 1",
+       "",
+       40,
+       326
+      ],
+      [
+       "div",
+       "ns-dialog-title-container has-regen-error",
+       "Fillet 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "span",
+       "ns-dialog-title has-regen-error",
+       "Fillet 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "div",
+       "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
+       "Entities to fillet",
+       "",
+       249,
+       141
       ]
      ]
     }
@@ -3990,7 +3990,7 @@
     "name": "twice"
    },
    "ok": true,
-   "ti": 73661,
+   "ti": 123164,
    "shot": "/root/live-scratch/uipshots/fl221-edge-twice-twice.png",
    "state": {
     "focus": {
@@ -3998,7 +3998,7 @@
     },
     "dialog": {
      "title": "Fillet 1",
-     "titleState": "ok",
+     "titleState": "error",
      "kind": "feature",
      "tabs": [
       {
@@ -4014,11 +4014,9 @@
       {
        "label": "Entities to fillet",
        "kind": "query",
-       "items": [
-        "Edge of Extrude 1"
-       ],
+       "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Tangent propagation",
@@ -4041,7 +4039,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -4082,7 +4080,7 @@
     "dialogs": [
      {
       "title": "Fillet 1",
-      "titleState": "ok",
+      "titleState": "error",
       "kind": "feature",
       "tabs": [
        {
@@ -4098,11 +4096,9 @@
        {
         "label": "Entities to fillet",
         "kind": "query",
-        "items": [
-         "Edge of Extrude 1"
-        ],
+        "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Tangent propagation",
@@ -4125,7 +4121,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -4167,14 +4163,8 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "EDGE",
-       "owner": "Part 1",
-       "id": "JHV"
-      }
-     ]
+     "count": 0,
+     "items": []
     },
     "features": {
      "rows": [
@@ -4192,18 +4182,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       },
       {
        "name": "Fillet 1",
-       "state": "ok",
+       "state": "error",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "edited selected ns-list-item-error"
       }
      ],
      "rollbackAfter": "Fillet 1"
@@ -4248,8 +4238,8 @@
     },
     "measure": null
    },
-   "t": 75788,
-   "te": 75788
+   "t": 125435,
+   "te": 125435
   },
   {
    "step": 14,
@@ -4258,16 +4248,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 75788,
+   "ti": 125435,
    "pointer": {
     "at": [
-     1145,
-     505
+     1113,
+     496
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 75794,
+   "tdown": 125447,
    "state": {
     "focus": {
      "kind": "none"
@@ -4343,8 +4333,8 @@
     },
     "measure": null
    },
-   "t": 79327,
-   "te": 79328
+   "t": 129232,
+   "te": 129232
   },
   {
    "step": 15,
@@ -4354,7 +4344,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 79328,
+   "ti": 129232,
    "state": {
     "focus": {
      "kind": "none"
@@ -4430,49 +4420,13 @@
     },
     "measure": null
    },
-   "t": 82025,
-   "te": 82025,
+   "t": 132171,
+   "te": 132171,
    "liveRead": [
     {
      "read": "topo",
      "result": {
-      "bodies": [
-       {
-        "area": 1200,
-        "bbox": [
-         0,
-         0,
-         0,
-         40,
-         30,
-         0
-        ],
-        "edges": 4,
-        "faceTypes": {
-         "PLANE": 1
-        },
-        "faces": 1,
-        "solid": false
-       },
-       {
-        "bbox": [
-         0,
-         0,
-         0,
-         40,
-         30,
-         10
-        ],
-        "edges": 12,
-        "faceTypes": {
-         "PLANE": 6
-        },
-        "faces": 6,
-        "name": "Part 1",
-        "solid": true,
-        "volume": 12000
-       }
-      ]
+      "bodies": []
      }
     },
     {
@@ -4567,7 +4521,7 @@
     "name": "esc"
    },
    "ok": true,
-   "ti": 89847,
+   "ti": 141174,
    "shot": "/root/live-scratch/uipshots/fl221-edge-twice-esc.png",
    "state": {
     "focus": {
@@ -4644,9 +4598,9 @@
     },
     "measure": null
    },
-   "t": 91836,
-   "te": 91836
+   "t": 143526,
+   "te": 143526
   }
  ],
- "t0_epoch_ms": 1796495971185
+ "t0_epoch_ms": 1796817323563
 }

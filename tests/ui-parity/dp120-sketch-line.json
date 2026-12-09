@@ -1,12 +1,10 @@
 {
  "name": "dp120-sketch-line",
- "about": "Delete part, Sketch 10's line at (30, -60, 0) clicked after a 10-notch wheel zoom (a sketch taken?) (DOM, parts list), \u2713. Live: a 10-notch wheel zoom on Sketch 10's line at (30, -60, 0) and a click there: nothing is taken (no chip, the selection empty), Entities to delete stays red, the title red, \u2713 disabled; the click on \u2713 does nothing and the dialog stays open; all nine parts unchanged.",
+ "about": "Delete part, Sketch 10's line at (25, -60, 0) clicked after a 10-notch wheel zoom (a sketch taken?) (DOM, parts list), \u2713 Retaken 12-09 (batch 557) with the edge clicked at (25, -60, 0), off its midpoint (a midpoint click picks a point). Live: After the 10-notch wheel zoom, the click on Sketch 10's line at (25, -60, 0) lights nothing and adds nothing: Entities to delete stays empty and red (Delete part takes parts, not sketch curves). The parts list stays at 9; \u2713 leaves no failed feature.",
  "area": "part-studio",
- "source": "live batch 120 (standing approval: Delete part)",
+ "source": "live batch 557: edge clicks moved off the midpoint (was [30, -60, 0]); live batch 120 (standing approval: Delete part)",
  "start": "measure-matrix",
- "remembered": {
-  "deleteBodies": {}
- },
+ "studioOnly": true,
  "steps": [
   {
    "do": "key",
@@ -36,7 +34,7 @@
    "do": "wheel",
    "on": {
     "edge": [
-     30,
+     25,
      -60,
      0
     ]
@@ -53,7 +51,7 @@
    "do": "click",
    "on": {
     "edge": [
-     30,
+     25,
      -60,
      0
     ]

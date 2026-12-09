@@ -1,8 +1,8 @@
 {
  "name": "mf132-translate-inplane",
- "about": "block: the top face, Translate, Direction the top front edge (20, 0, 10) (in the face's plane), Distance 5, \u2713; the row's tooltip",
+ "about": "block: the top face, Translate, Direction the top front edge (10, 0, 10) (in the face's plane), Distance 5, \u2713; the row's tooltip Retaken 12-09 (batch 557) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click picks a point). Live: Translate puts the moved face itself in Direction ('Face of Extrude 1'); the edge at (10, 0, 10) replaces it with 'Edge of Extrude 1' (one item, as with the midpoint click: the batch 557 audit flagged this take only because the count stayed 1). Distance, Tab, \u2713: Move face 1 OK.",
  "area": "part-studio",
- "source": "live batch 132 (standing approval: Move face)",
+ "source": "live batch 557: edge clicks moved off the midpoint (was [20, 0, 10]); live batch 132 (standing approval: Move face)",
  "start": "block",
  "studioOnly": true,
  "steps": [
@@ -81,7 +81,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]

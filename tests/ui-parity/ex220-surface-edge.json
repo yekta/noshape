@@ -1,8 +1,8 @@
 {
  "name": "ex220-surface-edge",
- "about": "block (40 x 30 x 10, Part 1): Extrude, Surface tab, the front top edge (20, 0, 10) picked (the preview), \u2713. Live: On the Surface tab the field is 'Sketch curves to extrude'. A click on the block's front top edge adds nothing, because a solid's edge is not taken. \u2713 commits Extrude 2 in error with EXTRUDE_SURF_NO_CURVE.",
+ "about": "block (40 x 30 x 10, Part 1): Extrude, Surface tab, the front top edge (10, 0, 10) picked (the preview), \u2713. Retaken 12-09 (batch 557) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click picks a point). Live: Surface tab: the field is 'Sketch curves to extrude'. A click on the front top edge at (10, 0, 10), off its midpoint, lights nothing under the cursor and adds nothing: the field stays empty and red, as it did with the midpoint click, so this field does not take a solid's edge. \u2713 leaves Extrude 2 with status ERROR.",
  "area": "part-studio",
- "source": "live: depth batch 220 (Extrude interaction), 2026-12-05",
+ "source": "live batch 557: edge clicks moved off the midpoint (was [20, 0, 10]); live: depth batch 220 (Extrude interaction), 2026-12-05",
  "start": "block",
  "studioOnly": true,
  "steps": [
@@ -36,7 +36,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]
@@ -79,12 +79,5 @@
    "do": "shot",
    "name": "ok"
   }
- ],
- "remembered": {
-  "extrude": {
-   "": {
-    "bodyType": "SOLID"
-   }
-  }
- }
+ ]
 }

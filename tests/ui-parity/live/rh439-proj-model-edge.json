@@ -1,23 +1,23 @@
 {
  "scenario": "rh439-proj-model-edge",
- "recorded": "2026-12-07T00:23:01.412Z",
+ "recorded": "2026-12-09T11:58:42.709Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   1079
+   992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "5ac2a90f1a3f1bfca514d55b",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "57a586c1bc86eb63a37b1b89",
   "start": "curves",
-  "startElement": "caaadf1688d673a38c427800",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "5f0adb03f7c8a33d7b305fb8",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -105,9 +105,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 419.494,
+   "width_mm": 460.686,
    "height_mm": 243.974,
-   "mmPerPixel": 0.250744,
+   "mmPerPixel": 0.275365,
    "orthographic": true
   },
   "measure": null
@@ -120,7 +120,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 25084,
+   "ti": 46038,
    "pointer": {
     "at": [
      1000,
@@ -129,7 +129,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 25091,
+   "tdown": 46061,
    "state": {
     "focus": {
      "kind": "none"
@@ -216,15 +216,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 27124,
-   "te": 27125
+   "t": 48500,
+   "te": 48501
   },
   {
    "step": 2,
@@ -234,7 +234,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 27125,
+   "ti": 48501,
    "state": {
     "focus": {
      "kind": "none"
@@ -321,15 +321,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 30495,
-   "te": 30495
+   "t": 52222,
+   "te": 52222
   },
   {
    "step": 3,
@@ -341,10 +341,10 @@
     }
    },
    "ok": true,
-   "ti": 30495,
-   "tmove": 30561,
-   "moves": 3,
-   "tdown": 31731,
+   "ti": 52222,
+   "tmove": 52379,
+   "moves": 5,
+   "tdown": 54130,
    "at": [
     1185,
     58
@@ -357,7 +357,7 @@
     "focus": {
      "kind": "field",
      "tag": "div",
-     "label": "First sketch",
+     "label": "Edges",
      "dialog": "Projected curve 1"
     },
     "dialog": {
@@ -367,23 +367,42 @@
      "tabs": [
       {
        "label": "Two sketches",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Curve to face",
-       "selected": false
+       "selected": true
       }
      ],
      "fields": [
       {
-       "label": "First sketch",
+       "label": "Edges",
        "kind": "query",
        "items": [],
        "active": true,
        "state": "error"
       },
       {
-       "label": "Second sketch",
+       "label": null,
+       "kind": "enum",
+       "text": "Direction",
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Targets",
        "kind": "query",
        "items": [],
        "active": false,
@@ -407,23 +426,42 @@
       "tabs": [
        {
         "label": "Two sketches",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Curve to face",
-        "selected": false
+        "selected": true
        }
       ],
       "fields": [
        {
-        "label": "First sketch",
+        "label": "Edges",
         "kind": "query",
         "items": [],
         "active": true,
         "state": "error"
        },
        {
-        "label": "Second sketch",
+        "label": null,
+        "kind": "enum",
+        "text": "Direction",
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Targets",
         "kind": "query",
         "items": [],
         "active": false,
@@ -529,15 +567,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 36484,
-   "te": 36484
+   "t": 61911,
+   "te": 61911
   },
   {
    "step": 4,
@@ -546,12 +584,12 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 36484,
+   "ti": 61911,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
-     "label": "First sketch",
+     "label": "Edges",
      "dialog": "Projected curve 1"
     },
     "dialog": {
@@ -561,23 +599,42 @@
      "tabs": [
       {
        "label": "Two sketches",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Curve to face",
-       "selected": false
+       "selected": true
       }
      ],
      "fields": [
       {
-       "label": "First sketch",
+       "label": "Edges",
        "kind": "query",
        "items": [],
        "active": true,
        "state": "error"
       },
       {
-       "label": "Second sketch",
+       "label": null,
+       "kind": "enum",
+       "text": "Direction",
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Targets",
        "kind": "query",
        "items": [],
        "active": false,
@@ -601,23 +658,42 @@
       "tabs": [
        {
         "label": "Two sketches",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Curve to face",
-        "selected": false
+        "selected": true
        }
       ],
       "fields": [
        {
-        "label": "First sketch",
+        "label": "Edges",
         "kind": "query",
         "items": [],
         "active": true,
         "state": "error"
        },
        {
-        "label": "Second sketch",
+        "label": null,
+        "kind": "enum",
+        "text": "Direction",
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Targets",
         "kind": "query",
         "items": [],
         "active": false,
@@ -723,15 +799,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 40875,
-   "te": 40875
+   "t": 67013,
+   "te": 67013
   },
   {
    "step": 5,
@@ -741,12 +817,12 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 40875,
+   "ti": 67013,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
-     "label": "First sketch",
+     "label": "Edges",
      "dialog": "Projected curve 1"
     },
     "dialog": {
@@ -756,23 +832,42 @@
      "tabs": [
       {
        "label": "Two sketches",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Curve to face",
-       "selected": false
+       "selected": true
       }
      ],
      "fields": [
       {
-       "label": "First sketch",
+       "label": "Edges",
        "kind": "query",
        "items": [],
        "active": true,
        "state": "error"
       },
       {
-       "label": "Second sketch",
+       "label": null,
+       "kind": "enum",
+       "text": "Direction",
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Targets",
        "kind": "query",
        "items": [],
        "active": false,
@@ -796,23 +891,42 @@
       "tabs": [
        {
         "label": "Two sketches",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Curve to face",
-        "selected": false
+        "selected": true
        }
       ],
       "fields": [
        {
-        "label": "First sketch",
+        "label": "Edges",
         "kind": "query",
         "items": [],
         "active": true,
         "state": "error"
        },
        {
-        "label": "Second sketch",
+        "label": null,
+        "kind": "enum",
+        "text": "Direction",
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Targets",
         "kind": "query",
         "items": [],
         "active": false,
@@ -918,15 +1032,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 43638,
-   "te": 43638
+   "t": 70201,
+   "te": 70201
   },
   {
    "step": 6,
@@ -934,25 +1048,27 @@
     "do": "click",
     "on": {
      "edge": [
-      20,
+      10,
       0,
       10
      ]
     }
    },
    "ok": true,
-   "ti": 43638,
-   "tmove": 43723,
-   "moves": 1,
-   "hover": [],
-   "tdown": 47341,
+   "ti": 70202,
+   "tmove": 70320,
+   "moves": 2,
+   "hover": [
+    "JHV"
+   ],
+   "tdown": 72667,
    "at": [
-    1152,
-    548
+    1114,
+    497
    ],
    "atExact": [
-    1151.5765743170182,
-    547.9023963637017
+    1113.9500751649864,
+    496.6287803048117
    ],
    "state": {
     "focus": {
@@ -965,23 +1081,44 @@
      "tabs": [
       {
        "label": "Two sketches",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Curve to face",
-       "selected": false
+       "selected": true
       }
      ],
      "fields": [
       {
-       "label": "First sketch",
+       "label": "Edges",
+       "kind": "query",
+       "items": [
+        "Edge of Extrude 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Direction",
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
        "kind": "query",
        "items": [],
-       "active": true,
+       "active": false,
        "state": "error"
       },
       {
-       "label": "Second sketch",
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Targets",
        "kind": "query",
        "items": [],
        "active": false,
@@ -995,7 +1132,7 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
@@ -1005,23 +1142,44 @@
       "tabs": [
        {
         "label": "Two sketches",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Curve to face",
-        "selected": false
+        "selected": true
        }
       ],
       "fields": [
        {
-        "label": "First sketch",
+        "label": "Edges",
+        "kind": "query",
+        "items": [
+         "Edge of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Direction",
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
         "kind": "query",
         "items": [],
-        "active": true,
+        "active": false,
         "state": "error"
        },
        {
-        "label": "Second sketch",
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Targets",
         "kind": "query",
         "items": [],
         "active": false,
@@ -1035,14 +1193,20 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1060,9 +1224,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Sketch 2",
@@ -1099,7 +1263,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -1127,15 +1291,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 49279,
-   "te": 49279
+   "t": 76196,
+   "te": 76196
   },
   {
    "step": 7,
@@ -1145,7 +1309,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 49279,
+   "ti": 76196,
    "state": {
     "focus": {
      "kind": "none"
@@ -1157,23 +1321,44 @@
      "tabs": [
       {
        "label": "Two sketches",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Curve to face",
-       "selected": false
+       "selected": true
       }
      ],
      "fields": [
       {
-       "label": "First sketch",
+       "label": "Edges",
+       "kind": "query",
+       "items": [
+        "Edge of Extrude 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Direction",
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
        "kind": "query",
        "items": [],
-       "active": true,
+       "active": false,
        "state": "error"
       },
       {
-       "label": "Second sketch",
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Targets",
        "kind": "query",
        "items": [],
        "active": false,
@@ -1187,7 +1372,7 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
@@ -1197,23 +1382,44 @@
       "tabs": [
        {
         "label": "Two sketches",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Curve to face",
-        "selected": false
+        "selected": true
        }
       ],
       "fields": [
        {
-        "label": "First sketch",
+        "label": "Edges",
+        "kind": "query",
+        "items": [
+         "Edge of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Direction",
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
         "kind": "query",
         "items": [],
-        "active": true,
+        "active": false,
         "state": "error"
        },
        {
-        "label": "Second sketch",
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Targets",
         "kind": "query",
         "items": [],
         "active": false,
@@ -1227,14 +1433,20 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1252,9 +1464,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Sketch 2",
@@ -1291,7 +1503,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -1319,15 +1531,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 52003,
-   "te": 52003
+   "t": 79318,
+   "te": 79318
   },
   {
    "step": 8,
@@ -1337,7 +1549,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 52003,
+   "ti": 79318,
    "state": {
     "focus": {
      "kind": "none"
@@ -1349,23 +1561,44 @@
      "tabs": [
       {
        "label": "Two sketches",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Curve to face",
-       "selected": false
+       "selected": true
       }
      ],
      "fields": [
       {
-       "label": "First sketch",
+       "label": "Edges",
+       "kind": "query",
+       "items": [
+        "Edge of Extrude 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Direction",
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
        "kind": "query",
        "items": [],
-       "active": true,
+       "active": false,
        "state": "error"
       },
       {
-       "label": "Second sketch",
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Targets",
        "kind": "query",
        "items": [],
        "active": false,
@@ -1379,7 +1612,7 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
@@ -1389,23 +1622,44 @@
       "tabs": [
        {
         "label": "Two sketches",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Curve to face",
-        "selected": false
+        "selected": true
        }
       ],
       "fields": [
        {
-        "label": "First sketch",
+        "label": "Edges",
+        "kind": "query",
+        "items": [
+         "Edge of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Direction",
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
         "kind": "query",
         "items": [],
-        "active": true,
+        "active": false,
         "state": "error"
        },
        {
-        "label": "Second sketch",
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Targets",
         "kind": "query",
         "items": [],
         "active": false,
@@ -1419,14 +1673,20 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1444,9 +1704,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Sketch 2",
@@ -1483,7 +1743,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -1511,20 +1771,20 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 55015,
-   "te": 55016,
+   "t": 82550,
+   "te": 82550,
    "liveRead": [
     {
      "read": "dlgdom",
      "result": {
-      "text": "Projected curve 1 Two sketches Curve to face First sketch Second sketch Approximate",
+      "text": "Projected curve 1 Two sketches Curve to face Edges Edge of Extrude 1 \u00d7 Direction Direction Targets Approximate",
       "arr": [],
       "items": [
        [
@@ -1559,7 +1819,7 @@
        ],
        [
         "div",
-        "option os-active os-param-form-item ng-star-inserted",
+        "option os-param-form-item ng-star-inserted",
         "Two sketches"
        ],
        [
@@ -1569,7 +1829,7 @@
        ],
        [
         "div",
-        "option os-param-form-item ng-star-inserted",
+        "option os-active os-param-form-item ng-star-inserted",
         "Curve to face"
        ],
        [
@@ -1580,72 +1840,182 @@
        [
         "div",
         "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "First sketch"
+        "Edges Edge of Extrude 1 \u00d7"
        ],
        [
         "osx-query-list-parameter",
         "ng-star-inserted",
-        "First sketch"
+        "Edges Edge of Extrude 1 \u00d7"
        ],
        [
         "div",
         "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "First sketch"
+        "Edges Edge of Extrude 1 \u00d7"
        ],
        [
         "div",
         "os-row os-grow ng-star-inserted",
-        "First sketch"
+        "Edges Edge of Extrude 1 \u00d7"
        ],
        [
         "div",
         "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
-        "First sketch"
+        "Edges Edge of Extrude 1 \u00d7"
        ],
        [
         "div",
         "os-param-query-list-header",
-        "First sketch"
+        "Edges"
        ],
        [
         "label",
-        "os-param-query-list-label os-grow",
-        "First sketch"
+        "os-param-query-list-label os-grow os-param-query-list-small-label",
+        "Edges"
+       ],
+       [
+        "ul",
+        "os-param-list-container",
+        "Edge of Extrude 1 \u00d7"
+       ],
+       [
+        "li",
+        "os-param-selection-list-entry ng-star-inserted",
+        "Edge of Extrude 1 \u00d7"
+       ],
+       [
+        "span",
+        "os-selection-item-line",
+        "Edge of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text",
+        "Edge of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
        ],
        [
         "div",
-        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "Second sketch"
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Direction"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "Direction"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-select ng-star-inserted",
+        "Direction"
+       ],
+       [
+        "div",
+        "select-container-wrapper",
+        "Direction"
+       ],
+       [
+        "osx-select",
+        "select-input",
+        "Direction"
+       ],
+       [
+        "div",
+        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+        "Direction"
+       ],
+       [
+        "div",
+        "osx-select-match os-select-match",
+        "Direction"
+       ],
+       [
+        "span",
+        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+        "Direction"
+       ],
+       [
+        "span",
+        "os-select-match-text float-start ng-star-inserted",
+        "Direction"
+       ],
+       [
+        "span",
+        "",
+        "Direction"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column os-param-fill-both-columns os-",
+        "Direction"
        ],
        [
         "osx-query-list-parameter",
         "ng-star-inserted",
-        "Second sketch"
+        "Direction"
        ],
        [
         "div",
         "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "Second sketch"
+        "Direction"
        ],
        [
         "div",
         "os-row os-grow ng-star-inserted",
-        "Second sketch"
+        "Direction"
        ],
        [
         "div",
-        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize",
-        "Second sketch"
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
+        "Direction"
        ],
        [
         "div",
         "os-param-query-list-header",
-        "Second sketch"
+        "Direction"
        ],
        [
         "label",
         "os-param-query-list-label os-grow",
-        "Second sketch"
+        "Direction"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Targets"
+       ],
+       [
+        "osx-query-list-parameter",
+        "ng-star-inserted",
+        "Targets"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
+        "Targets"
+       ],
+       [
+        "div",
+        "os-row os-grow ng-star-inserted",
+        "Targets"
+       ],
+       [
+        "div",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize",
+        "Targets"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Targets"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow",
+        "Targets"
        ],
        [
         "osx-parameter-group",
@@ -1753,10 +2123,10 @@
       [
        "div",
        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
-       "First sketch",
+       "Direction",
        "",
        249,
-       141
+       221
       ]
      ]
     }
@@ -1769,7 +2139,7 @@
     "name": "edge"
    },
    "ok": true,
-   "ti": 60855,
+   "ti": 88918,
    "shot": "/root/live-scratch/uipshots/rh439-proj-model-edge-edge.png",
    "state": {
     "focus": {
@@ -1782,23 +2152,44 @@
      "tabs": [
       {
        "label": "Two sketches",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Curve to face",
-       "selected": false
+       "selected": true
       }
      ],
      "fields": [
       {
-       "label": "First sketch",
+       "label": "Edges",
+       "kind": "query",
+       "items": [
+        "Edge of Extrude 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Direction",
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
        "kind": "query",
        "items": [],
-       "active": true,
+       "active": false,
        "state": "error"
       },
       {
-       "label": "Second sketch",
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Targets",
        "kind": "query",
        "items": [],
        "active": false,
@@ -1812,7 +2203,7 @@
       }
      ],
      "error": null,
-     "ok": "disabled"
+     "ok": "enabled"
     },
     "dialogs": [
      {
@@ -1822,23 +2213,44 @@
       "tabs": [
        {
         "label": "Two sketches",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Curve to face",
-        "selected": false
+        "selected": true
        }
       ],
       "fields": [
        {
-        "label": "First sketch",
+        "label": "Edges",
+        "kind": "query",
+        "items": [
+         "Edge of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Direction",
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
         "kind": "query",
         "items": [],
-        "active": true,
+        "active": false,
         "state": "error"
        },
        {
-        "label": "Second sketch",
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Targets",
         "kind": "query",
         "items": [],
         "active": false,
@@ -1852,14 +2264,20 @@
        }
       ],
       "error": null,
-      "ok": "disabled"
+      "ok": "enabled"
      }
     ],
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1877,9 +2295,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Sketch 2",
@@ -1916,7 +2334,7 @@
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -1944,15 +2362,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 62928,
-   "te": 62928
+   "t": 91111,
+   "te": 91111
   },
   {
    "step": 10,
@@ -1967,20 +2385,20 @@
     }
    },
    "ok": true,
-   "ti": 62928,
-   "tmove": 62983,
-   "moves": 1,
+   "ti": 91111,
+   "tmove": 91170,
+   "moves": 2,
    "hover": [
     "JJB"
    ],
-   "tdown": 64372,
+   "tdown": 92523,
    "at": [
-    1152,
-    513
+    1145,
+    474
    ],
    "atExact": [
-    1151.5765743833792,
-    513.3641091392619
+    1145.4001503299728,
+    474.25756060962334
    ],
    "state": {
     "focus": {
@@ -1993,29 +2411,49 @@
      "tabs": [
       {
        "label": "Two sketches",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Curve to face",
-       "selected": false
+       "selected": true
       }
      ],
      "fields": [
       {
-       "label": "First sketch",
+       "label": "Edges",
        "kind": "query",
        "items": [
+        "Edge of Extrude 1",
         "Edge of Sketch 3"
        ],
        "active": true,
        "state": "ok"
       },
       {
-       "label": "Second sketch",
+       "label": null,
+       "kind": "enum",
+       "text": "Direction",
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
        "kind": "query",
        "items": [],
        "active": false,
        "state": "error"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Targets",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
       },
       {
        "label": "Approximate",
@@ -2035,29 +2473,49 @@
       "tabs": [
        {
         "label": "Two sketches",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Curve to face",
-        "selected": false
+        "selected": true
        }
       ],
       "fields": [
        {
-        "label": "First sketch",
+        "label": "Edges",
         "kind": "query",
         "items": [
+         "Edge of Extrude 1",
          "Edge of Sketch 3"
         ],
         "active": true,
         "state": "ok"
        },
        {
-        "label": "Second sketch",
+        "label": null,
+        "kind": "enum",
+        "text": "Direction",
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
         "kind": "query",
         "items": [],
         "active": false,
         "state": "error"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Targets",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
        },
        {
         "label": "Approximate",
@@ -2073,8 +2531,13 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 1,
+     "count": 2,
      "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
       {
        "kind": "SKETCH_ENTITY",
        "owner": "Sketch 3",
@@ -2098,9 +2561,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Sketch 2",
@@ -2165,15 +2628,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 66578,
-   "te": 66578
+   "t": 94903,
+   "te": 94903
   },
   {
    "step": 11,
@@ -2183,7 +2646,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 66579,
+   "ti": 94903,
    "state": {
     "focus": {
      "kind": "none"
@@ -2195,29 +2658,49 @@
      "tabs": [
       {
        "label": "Two sketches",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Curve to face",
-       "selected": false
+       "selected": true
       }
      ],
      "fields": [
       {
-       "label": "First sketch",
+       "label": "Edges",
        "kind": "query",
        "items": [
+        "Edge of Extrude 1",
         "Edge of Sketch 3"
        ],
        "active": true,
        "state": "ok"
       },
       {
-       "label": "Second sketch",
+       "label": null,
+       "kind": "enum",
+       "text": "Direction",
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
        "kind": "query",
        "items": [],
        "active": false,
        "state": "error"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Targets",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
       },
       {
        "label": "Approximate",
@@ -2237,29 +2720,49 @@
       "tabs": [
        {
         "label": "Two sketches",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Curve to face",
-        "selected": false
+        "selected": true
        }
       ],
       "fields": [
        {
-        "label": "First sketch",
+        "label": "Edges",
         "kind": "query",
         "items": [
+         "Edge of Extrude 1",
          "Edge of Sketch 3"
         ],
         "active": true,
         "state": "ok"
        },
        {
-        "label": "Second sketch",
+        "label": null,
+        "kind": "enum",
+        "text": "Direction",
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
         "kind": "query",
         "items": [],
         "active": false,
         "state": "error"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Targets",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
        },
        {
         "label": "Approximate",
@@ -2275,8 +2778,13 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 1,
+     "count": 2,
      "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
       {
        "kind": "SKETCH_ENTITY",
        "owner": "Sketch 3",
@@ -2300,9 +2808,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Sketch 2",
@@ -2367,15 +2875,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 69284,
-   "te": 69284
+   "t": 97839,
+   "te": 97839
   },
   {
    "step": 12,
@@ -2385,7 +2893,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 69284,
+   "ti": 97839,
    "state": {
     "focus": {
      "kind": "none"
@@ -2397,29 +2905,49 @@
      "tabs": [
       {
        "label": "Two sketches",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Curve to face",
-       "selected": false
+       "selected": true
       }
      ],
      "fields": [
       {
-       "label": "First sketch",
+       "label": "Edges",
        "kind": "query",
        "items": [
+        "Edge of Extrude 1",
         "Edge of Sketch 3"
        ],
        "active": true,
        "state": "ok"
       },
       {
-       "label": "Second sketch",
+       "label": null,
+       "kind": "enum",
+       "text": "Direction",
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
        "kind": "query",
        "items": [],
        "active": false,
        "state": "error"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Targets",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
       },
       {
        "label": "Approximate",
@@ -2439,29 +2967,49 @@
       "tabs": [
        {
         "label": "Two sketches",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Curve to face",
-        "selected": false
+        "selected": true
        }
       ],
       "fields": [
        {
-        "label": "First sketch",
+        "label": "Edges",
         "kind": "query",
         "items": [
+         "Edge of Extrude 1",
          "Edge of Sketch 3"
         ],
         "active": true,
         "state": "ok"
        },
        {
-        "label": "Second sketch",
+        "label": null,
+        "kind": "enum",
+        "text": "Direction",
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
         "kind": "query",
         "items": [],
         "active": false,
         "state": "error"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Targets",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
        },
        {
         "label": "Approximate",
@@ -2477,8 +3025,13 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 1,
+     "count": 2,
      "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
       {
        "kind": "SKETCH_ENTITY",
        "owner": "Sketch 3",
@@ -2502,9 +3055,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Sketch 2",
@@ -2569,20 +3122,20 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 72312,
-   "te": 72312,
+   "t": 101179,
+   "te": 101179,
    "liveRead": [
     {
      "read": "dlgdom",
      "result": {
-      "text": "Projected curve 1 Two sketches Curve to face First sketch Edge of Sketch 3 \u00d7 Second sketch Approximate",
+      "text": "Projected curve 1 Two sketches Curve to face Edges Edge of Extrude 1 \u00d7 Edge of Sketch 3 \u00d7 Direction Direction Targets Approximate",
       "arr": [],
       "items": [
        [
@@ -2617,7 +3170,7 @@
        ],
        [
         "div",
-        "option os-active os-param-form-item ng-star-inserted",
+        "option os-param-form-item ng-star-inserted",
         "Two sketches"
        ],
        [
@@ -2627,7 +3180,7 @@
        ],
        [
         "div",
-        "option os-param-form-item ng-star-inserted",
+        "option os-active os-param-form-item ng-star-inserted",
         "Curve to face"
        ],
        [
@@ -2638,42 +3191,57 @@
        [
         "div",
         "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "First sketch Edge of Sketch 3 \u00d7"
+        "Edges Edge of Extrude 1 \u00d7 Edge of Sketch 3 \u00d7"
        ],
        [
         "osx-query-list-parameter",
         "ng-star-inserted",
-        "First sketch Edge of Sketch 3 \u00d7"
+        "Edges Edge of Extrude 1 \u00d7 Edge of Sketch 3 \u00d7"
        ],
        [
         "div",
         "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "First sketch Edge of Sketch 3 \u00d7"
+        "Edges Edge of Extrude 1 \u00d7 Edge of Sketch 3 \u00d7"
        ],
        [
         "div",
         "os-row os-grow ng-star-inserted",
-        "First sketch Edge of Sketch 3 \u00d7"
+        "Edges Edge of Extrude 1 \u00d7 Edge of Sketch 3 \u00d7"
        ],
        [
         "div",
         "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
-        "First sketch Edge of Sketch 3 \u00d7"
+        "Edges Edge of Extrude 1 \u00d7 Edge of Sketch 3 \u00d7"
        ],
        [
         "div",
         "os-param-query-list-header",
-        "First sketch"
+        "Edges"
        ],
        [
         "label",
         "os-param-query-list-label os-grow os-param-query-list-small-label",
-        "First sketch"
+        "Edges"
        ],
        [
-        "ul",
-        "os-param-list-container",
-        "Edge of Sketch 3 \u00d7"
+        "li",
+        "os-param-selection-list-entry ng-star-inserted",
+        "Edge of Extrude 1 \u00d7"
+       ],
+       [
+        "span",
+        "os-selection-item-line",
+        "Edge of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-query-list-entry-text",
+        "Edge of Extrude 1"
+       ],
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
        ],
        [
         "li",
@@ -2697,38 +3265,123 @@
        ],
        [
         "div",
-        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "Second sketch"
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Direction"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "Direction"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-select ng-star-inserted",
+        "Direction"
+       ],
+       [
+        "div",
+        "select-container-wrapper",
+        "Direction"
+       ],
+       [
+        "osx-select",
+        "select-input",
+        "Direction"
+       ],
+       [
+        "div",
+        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+        "Direction"
+       ],
+       [
+        "div",
+        "osx-select-match os-select-match",
+        "Direction"
+       ],
+       [
+        "span",
+        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+        "Direction"
+       ],
+       [
+        "span",
+        "os-select-match-text float-start ng-star-inserted",
+        "Direction"
+       ],
+       [
+        "span",
+        "",
+        "Direction"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column os-param-fill-both-columns os-",
+        "Direction"
        ],
        [
         "osx-query-list-parameter",
         "ng-star-inserted",
-        "Second sketch"
+        "Direction"
        ],
        [
         "div",
         "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "Second sketch"
+        "Direction"
        ],
        [
         "div",
         "os-row os-grow ng-star-inserted",
-        "Second sketch"
+        "Direction"
        ],
        [
         "div",
         "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
-        "Second sketch"
+        "Direction"
        ],
        [
         "div",
         "os-param-query-list-header",
-        "Second sketch"
+        "Direction"
        ],
        [
         "label",
         "os-param-query-list-label os-grow",
-        "Second sketch"
+        "Direction"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Targets"
+       ],
+       [
+        "osx-query-list-parameter",
+        "ng-star-inserted",
+        "Targets"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
+        "Targets"
+       ],
+       [
+        "div",
+        "os-row os-grow ng-star-inserted",
+        "Targets"
+       ],
+       [
+        "div",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize",
+        "Targets"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Targets"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow",
+        "Targets"
        ],
        [
         "osx-parameter-group",
@@ -2836,10 +3489,10 @@
       [
        "div",
        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
-       "Second sketch",
+       "Direction",
        "",
        249,
-       188
+       245
       ]
      ]
     }
@@ -2852,7 +3505,7 @@
     "name": "line"
    },
    "ok": true,
-   "ti": 78030,
+   "ti": 107765,
    "shot": "/root/live-scratch/uipshots/rh439-proj-model-edge-line.png",
    "state": {
     "focus": {
@@ -2865,29 +3518,49 @@
      "tabs": [
       {
        "label": "Two sketches",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Curve to face",
-       "selected": false
+       "selected": true
       }
      ],
      "fields": [
       {
-       "label": "First sketch",
+       "label": "Edges",
        "kind": "query",
        "items": [
+        "Edge of Extrude 1",
         "Edge of Sketch 3"
        ],
        "active": true,
        "state": "ok"
       },
       {
-       "label": "Second sketch",
+       "label": null,
+       "kind": "enum",
+       "text": "Direction",
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
        "kind": "query",
        "items": [],
        "active": false,
        "state": "error"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Targets",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
       },
       {
        "label": "Approximate",
@@ -2907,29 +3580,49 @@
       "tabs": [
        {
         "label": "Two sketches",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Curve to face",
-        "selected": false
+        "selected": true
        }
       ],
       "fields": [
        {
-        "label": "First sketch",
+        "label": "Edges",
         "kind": "query",
         "items": [
+         "Edge of Extrude 1",
          "Edge of Sketch 3"
         ],
         "active": true,
         "state": "ok"
        },
        {
-        "label": "Second sketch",
+        "label": null,
+        "kind": "enum",
+        "text": "Direction",
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
         "kind": "query",
         "items": [],
         "active": false,
         "state": "error"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Targets",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
        },
        {
         "label": "Approximate",
@@ -2945,8 +3638,13 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 1,
+     "count": 2,
      "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHV"
+      },
       {
        "kind": "SKETCH_ENTITY",
        "owner": "Sketch 3",
@@ -2970,9 +3668,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Sketch 2",
@@ -3037,15 +3735,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 80040,
-   "te": 80040
+   "t": 110035,
+   "te": 110036
   },
   {
    "step": 14,
@@ -3054,16 +3752,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 80040,
+   "ti": 110036,
    "pointer": {
     "at": [
-     1151,
-     513
+     1145,
+     474
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 80049,
+   "tdown": 110044,
    "state": {
     "focus": {
      "kind": "none"
@@ -3150,15 +3848,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 83514,
-   "te": 83514
+   "t": 113655,
+   "te": 113655
   },
   {
    "step": 15,
@@ -3168,7 +3866,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 83514,
+   "ti": 113655,
    "state": {
     "focus": {
      "kind": "none"
@@ -3255,16 +3953,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 86271,
-   "te": 86271
+   "t": 116678,
+   "te": 116678
   }
  ],
- "t0_epoch_ms": 1796602956456
+ "t0_epoch_ms": 1796817476949
 }

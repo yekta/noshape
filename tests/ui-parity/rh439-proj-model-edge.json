@@ -1,8 +1,8 @@
 {
  "name": "rh439-proj-model-edge",
- "about": "curves (block; Sketch 2 a line on Top at y -20, Sketch 3 a line on Front at z 20, both x -10..50): Projected curve open, a block edge (20, 0, 10) clicked (taken by a sketch field?), then Sketch 3's line: the fields; Escape. Live: Projected curve, Two sketches. A click at the model-edge position (20, 0, 10) adds nothing: First sketch stays empty and in error, so only sketch edges are accepted. A click on Sketch 3's line then fills First sketch with \"Edge of Sketch 3\", and the error moves to the Second sketch field. Escape cancels.",
+ "about": "curves (block; Sketch 2 a line on Top at y -20, Sketch 3 a line on Front at z 20, both x -10..50): Projected curve open, a block edge (10, 0, 10) clicked (taken by a sketch field?), then Sketch 3's line: the fields; Escape. Retaken 12-09 (batch 557) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click picks a point). Live: Projected curve opens on Curve to face. Edge (10, 0, 10) goes into Edges ('Edge of Extrude 1', the midpoint click had added nothing); the Sketch 3 edge at (20, 0, 20) adds 'Edge of Sketch 3' (two chips). Direction stays empty and red. Escape closes the dialog.",
  "area": "part-studio",
- "source": "live: Rib, Helix and Projected curve, batch 439, 2026-12-06",
+ "source": "live batch 557: edge clicks moved off the midpoint (was [20, 0, 10]); live: Rib, Helix and Projected curve, batch 439, 2026-12-06",
  "start": "curves",
  "studioOnly": true,
  "steps": [
@@ -35,7 +35,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]

@@ -1,8 +1,8 @@
 {
  "name": "fi548-edge-toggle-off",
- "about": "block (40 x 30 x 10): Fillet: front top edge clicked (in), clicked again at another spot (25,0,10) (out?), hover it after. Live: Fillet: the front top edge is clicked in. A second click at (25,0,10) gets no hover and the pick stays (one chip). Hovering the edge at (20,0,10) afterwards preselects the picked edge (pre and sel both JHV).",
+ "about": "block (40 x 30 x 10): Fillet: front top edge clicked (in), clicked again at another spot (25,0,10) (out?), hover it after. Retaken 12-09 (batch 557) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click picks a point). Live: Edge (10, 0, 10) gives 'Edge of Extrude 1' (selection JHV). The second click on the same edge at (25, 0, 10) lights nothing and leaves the edge in the field (selection still JHV): unlike a second click on the same spot (fl221-edge-twice), it does not remove it. Hovering (10, 0, 10) after lights JHV. Escape.",
  "area": "part-studio",
- "source": "live: Fillet/Chamfer/Shell/Draft picks x hover/select, batch 548, 2026-12-09",
+ "source": "live batch 557: edge clicks moved off the midpoint (was [20, 0, 10]); live: Fillet/Chamfer/Shell/Draft picks x hover/select, batch 548, 2026-12-09",
  "start": "block",
  "studioOnly": true,
  "steps": [
@@ -25,7 +25,7 @@
    "do": "click",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]
@@ -81,7 +81,7 @@
    "do": "hover",
    "on": {
     "edge": [
-     20,
+     10,
      0,
      10
     ]

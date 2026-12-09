@@ -1,8 +1,8 @@
 {
  "name": "mf492-translate-up",
- "about": "block: the top face, Translate, Direction a vertical edge (40,0,5), Distance 4: the top rises to z 14? volume (16800?).. Live: Translate shows Direction (the edge chip 'Edge of Extrude 1'), End type Blind, Distance; with the vertical edge (40,0,5) and Distance 4 the top moves DOWN 4 mm (the edge's own sense): OK, Part 1 z 0..6, 7200 mm\u00b3",
+ "about": "block: the top face, Translate, Direction a vertical edge (40,0,3), Distance 4: the top rises to z 14? volume (16800?).. Retaken 12-09 (batch 557) with the edge clicked at (40, 0, 3), off its midpoint (a midpoint click picks a point). Live: Translate puts the moved face itself in Direction; the vertical edge at (40, 0, 3) replaces it with 'Edge of Extrude 1' (one item, as with the click at (40, 0, 5): the audit flagged it only because the count stayed 1). Distance, Tab, \u2713: Move face 1 OK.",
  "area": "features",
- "source": "live batch 492 (thin row: Move face)",
+ "source": "live batch 557: edge clicks moved off the midpoint (was [40, 0, 5]); live batch 492 (thin row: Move face)",
  "start": "block",
  "steps": [
   {
@@ -82,7 +82,7 @@
     "edge": [
      40,
      0,
-     5
+     3
     ]
    }
   },
