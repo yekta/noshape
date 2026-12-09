@@ -1,4 +1,4 @@
-# live handoff (2026-12-09 14:40 UTC): RESUME HERE
+# live handoff (2026-12-09 14:42 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
@@ -58,9 +58,20 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   stays open, whether or not the pointer is moved off first. A click on empty space over the face deselects the dimension and
   selects the face.
 
-## Next
-- Queue empty (both lead-listed items done 12-09). Ask the lead for the next batch.
-- Takes reset the studio after each run: to read sketch constraint references, commit with ✓ and run
+## Next (lead 12-09 ~14:45, in order)
+1. DONE 14:42: bool 14:32 seed 1223 (REST, aud/sh1223b.js, studio "bool shell 1223d"): (a) Up-to-face Extrude ERROR, (b) Opposite
+   2-face Shell ERROR, Shell 1 r5.37 wall 594.15 mm², (c) Shell 2 OK 1814.3143 / 23 faces. bool told. (Extrude REST names:
+   endBound 'UP_TO_SURFACE' + endBoundEntityFace.)
+2. Remembered-values survey for psui (not started): Extrude depth, Revolve angle, Shell thickness, Fillet, Chamfer, Draft, Hole,
+   Thicken, Offset surface, linear/circular pattern counts + spacing, sketch fillet radius, Plane offset. Per dialog: read the
+   opening values (these are the ORIGINALS: record them), commit a non-default value, open a new instance in a new Part Studio
+   (and another document: maker-plate start) and read every field. Then restore each original by committing it. B561 method:
+   l24/b561/gen.py (READ = tool + b561/js/fval.js; SETV = field click, mod+a, type, Tab; OK button). Known: Fillet/Chamfer/
+   Draft are per account on the server (B561); every lane shares the account, so run the survey on one lane, nothing else
+   committing those features meanwhile. Answer psui in live/REQUESTS.md + live/psui/remembered-values-1209/.
+3. Helix curvedef re-probe (hx496-*, lists l24/b501/l2, l4) if no longer 429.
+4. Depth: sketch Mirror, sketch linear/circular pattern, Use/Project edges, each x hover/select/preselect.
+- Takes reset the studio after each run: to read sketch constraint references, commit with the check mark and run
   l24/b563/js/featcons.js in the same take (REST from the page, unwraps the old message format).
 
 ## REQUESTS
