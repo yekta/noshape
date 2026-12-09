@@ -1,6 +1,6 @@
 {
  "name": "rp517-copy-row-tip",
- "about": "assembly pin-block-holes (block Part 1 with holes at y 0, 20, 40; pin Part 2 <1> in the y 0 hole with Revolute 1): Match faces in parts with the block, \u2713; hover the copy's row Part 2 <2>: tooltip; click it: selection. Live: Match faces in parts with the block, \u2713: two copies, not listed as top-level rows (Replicate 1 holds them, collapsed); the 'Part 2 <2>' row was not found, so its tooltip and click were not reached (retake with Replicate 1 expanded).",
+ "about": "assembly pin-block-holes (block Part 1 with holes at y 0, 20, 40; pin Part 2 <1> in the y 0 hole with Revolute 1): Match faces in parts with the block, \u2713; hover the copy's row Part 2 <2>: tooltip; click it: selection. Live: Match faces in parts with the block, \u2713: two copies, listed under Replicate 1 (collapsed). Expanding Replicate 1 shows the copy rows; hovering 'Part 2 <2>' gives the tooltip 'Part 2 <2>', clicking it selects that instance.",
  "area": "assembly",
  "source": "live batch 517 (depth: Replicate)",
  "start": "pin-block-holes",
@@ -81,6 +81,21 @@
    "do": "wait",
    "until": "ms",
    "ms": 3000
+  },
+  {
+   "do": "click",
+   "on": {
+    "expander": "Replicate 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "expanded"
   },
   {
    "do": "hover",

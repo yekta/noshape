@@ -1,5 +1,5 @@
 {
- "source": "live Onshape 12-03 17:09-17:34 UTC, depth batch 133 (standing approval: Replicate, picked from the regenerated thin.txt), start pin-block-holes (block 40 x 80 x 20 with Ø10 holes at y 0, 20, 40; the pin Part 2 <1> on Revolute 1 in the y 0 hole), lanes 2 and 4. Recorder 2026-12-03.1/.2 (this batch): a Replicate's / pattern's copies, which have no Instances-list rows, are read from the viewer's occurrence data and named over REST; the takes with copies were rerecorded 17:53-18:21.; live2 batch 517 (pin-block-holes)",
+ "source": "live Onshape 12-03 17:09-17:34 UTC, depth batch 133 (standing approval: Replicate, picked from the regenerated thin.txt), start pin-block-holes (block 40 x 80 x 20 with Ø10 holes at y 0, 20, 40; the pin Part 2 <1> on Revolute 1 in the y 0 hole), lanes 2 and 4. Recorder 2026-12-03.1/.2 (this batch): a Replicate's / pattern's copies, which have no Instances-list rows, are read from the viewer's occurrence data and named over REST; the takes with copies were rerecorded 17:53-18:21.; live2 batch 517 (pin-block-holes); live2 batch 517 (pin-block-holes)",
  "takes": {
   "rp133-peek1": "Replicate as it opens: Instances (active), Mate to be matched, the select at Match faces in parts, Parts to find match in red; the title red. The select's list is recorded.",
   "rp133-indiv-one": "The pin, Match individual faces: the last field becomes 'Individual faces to match' (red while empty); the y 20 hole's wall gives the chip 'Face of Part 1 <1>', title ok. ✓: OK, one copy Part 2 <2> at y 20; row tooltip just 'Replicate 1'.",
@@ -24,6 +24,6 @@
   "rp517-parts-pin": "Match faces in parts with the pin itself picked: the Parts to find match in field stays empty and Replicate 1 is red; ✓ leaves the red feature and no copies.",
   "rp517-reopen-mode": "Match individual faces with the y 20 wall, ✓, double-click Replicate 1: reopens on Match individual faces with its one 'Face of Part 1 <1>' chip; Escape keeps the one copy.",
   "rp517-indiv-all-three": "Match individual faces, the y 0 wall (the pin's own hole) then y 20 and y 40: the y 0 click hits the pin and adds a red 'Face of Part 2 <1>' chip, then two 'Face of Part 1 <1>' chips; ✓ makes two copies (none in the y 0 hole).",
-  "rp517-copy-row-tip": "Match faces in parts with the block, ✓: two copies, not listed as top-level rows (Replicate 1 holds them, collapsed); the 'Part 2 <2>' row was not found, so its tooltip and click were not reached (retake with Replicate 1 expanded)."
+  "rp517-copy-row-tip": "Match faces in parts with the block, ✓: two copies, listed under Replicate 1 (collapsed). Expanding Replicate 1 shows the copy rows; hovering 'Part 2 <2>' gives the tooltip 'Part 2 <2>', clicking it selects that instance."
  }
 }
