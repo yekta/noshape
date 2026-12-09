@@ -5880,6 +5880,21 @@ fn a_graphics_press_or_an_edit_leaves_a_variable_cell(cx: &mut TestAppContext) {
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ids[1], w, cx))).unwrap();
     draw(cx, window);
     assert!(!lit(cx), "another feature's edit: rib_diameter no longer lit");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    // Being edited (vt469-value-commit-keys s32-s35): the press commits the typed value and leaves the table too.
+    select(cx);
+    keys(cx, window, &["3"]);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input(" mm");
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::Click { pick: None, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(var_values(cx, &view)[0].1, "3 mm", "the press commits the edit");
+    assert!(!lit(cx), "a press in the graphics while editing: nothing lit");
 }
 
 /// Live vt469-type-select s13: a Variable type cell's open list is Onshape's select, read as a dropdown with the
@@ -7593,6 +7608,35 @@ fn only_radius_and_measurement_carry_and_a_cancel_remembers_nothing(cx: &mut Tes
     let failed = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().any(|f| f.type_id == "fillet"));
     assert!(failed, "the failing Fillet committed");
     assert_eq!(opens("fillet", cx).params.expr("radius").map(|x| x.text.clone()), Some("6 mm".to_string()), "a committed Fillet that fails is remembered");
+}
+
+/// Commits a new `ty` dialog with `id` set to `text` (nothing selected, so the feature fails) and returns what the next
+/// one opens with.
+fn commit_then_reopen(cx: &mut TestAppContext, name: &str, ty: &str, id: &str, text: &str) -> Option<String> {
+    let (window, view) = part_studio(cx, name);
+    let mm = noshape_units::UnitPrefs::default();
+    view.update(cx, |v, _| v.ui.remembered.clear());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(ty, w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the dialog");
+    dialog.update(cx, |d, cx| d.set_value(id, noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(text)), cx));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    assert!(cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().any(|f| f.type_id == ty)), "the failing {ty} committed");
+    let mut f = cx.update(|cx| view.read(cx).studio(cx).unwrap().new_feature(ty, &mm).unwrap());
+    cx.update(|cx| view.read(cx).apply_remembered(&mut f, &mm));
+    f.params.expr(id).map(|x| x.text.clone())
+}
+
+/// Live (live2 field-defaults-1209, B561): Chamfer opens with the Distance last committed with ✓ (kept per user).
+#[gpui::test]
+fn a_chamfer_opens_with_the_last_committed_distance(cx: &mut TestAppContext) {
+    assert_eq!(commit_then_reopen(cx, "remembered-chamfer", "chamfer", "width", "1 mm"), Some("1 mm".to_string()));
+}
+
+/// Live (live2 field-defaults-1209, B561): Draft opens with the Draft angle last committed with ✓, an errored Draft's too.
+#[gpui::test]
+fn a_draft_opens_with_the_last_committed_angle_even_an_errored_one(cx: &mut TestAppContext) {
+    assert_eq!(commit_then_reopen(cx, "remembered-draft", "draft", "angle", "6 deg"), Some("6 deg".to_string()));
 }
 
 /// A view with a cached slice holding a nested cached row, and a focusable element outside both: counts their renders.

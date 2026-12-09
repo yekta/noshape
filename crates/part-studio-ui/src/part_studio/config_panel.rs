@@ -220,10 +220,12 @@ impl PartStudioView {
                 // Enter hands the keyboard back to the Part Studio (its
                 // shortcuts work again), like Onshape; the Configurations box's field keeps it, its value selected
                 // (live config-variable-input-change).
-                // A Variable table cell: Enter leaves it selected (live vt469-value-commit-keys); a blur ends its edit.
+                // A Variable table cell: Enter and Tab leave it selected (live vt469-value-commit-keys); a blur to
+                // elsewhere (a press in the graphics, s35) leaves the table, nothing lit.
                 if this.ui.pvar_cell.as_ref().is_some_and(|(c, editing)| *c == k && *editing) {
-                    this.ui.pvar_cell = Some((k.clone(), false));
-                    if matches!(ev, InputEvent::PressEnter { .. }) {
+                    let enter = matches!(ev, InputEvent::PressEnter { .. });
+                    this.ui.pvar_cell = (enter || this.panel_row_focus.is_focused(window)).then(|| (k.clone(), false));
+                    if enter {
                         window.focus(&this.panel_row_focus, cx);
                     }
                     cx.notify();

@@ -2230,6 +2230,32 @@ fn a_length_variable_valued_in_degrees_fails_as_live() {
     assert_eq!((last.status, last.message.clone().unwrap_or_default()), (FeatureStatus::Error, "Variable not found, is suppressed, or has not been set.".to_string()));
 }
 
+/// Live (vt469-type-select): an Extrude whose Depth is `#width` after width turned into an angle (0 deg) names the
+/// value: "Cannot use 0 deg (angle) as length.".
+#[test]
+fn a_depth_given_an_angle_variable_names_its_value_as_live() {
+    let mut s = Studio::new();
+    s.add("assignVariable", |p| {
+        p.set("name", ParamValue::Text("width".into()));
+        p.set("variableType", en("ANGLE"));
+        p.set("angleValue", expr("0 deg"));
+    });
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(DVec2::ZERO, mm(4.0));
+    let sketch = s.add("sketch", |p| {
+        p.set("sketchPlane", q(Reference::Plane(DatumPlane::Top)));
+        p.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })));
+    });
+    let rc = s.region(sketch);
+    s.add("extrude", move |p| {
+        p.set("entities", q(rc));
+        p.set("depth", expr("#width"));
+    });
+    let r = s.regen();
+    let last = r.display.features.last().unwrap();
+    assert_eq!((last.status, last.message.clone().unwrap_or_default()), (FeatureStatus::Error, "Cannot use 0 deg (angle) as length.".to_string()));
+}
+
 /// Live (live2 feature-dialogs-1119): a Linear pattern's Instance count of 2.5 is refused ("Enter a valid expression.",
 /// the field marked); 1 + 2 is 3.
 #[test]
