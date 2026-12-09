@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 12:53 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 14:33 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,25 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-09 12:50 RESUME HERE (newest).
+- 12-09 14:33 RESUME HERE (newest). FIRST (lead order): c30d917d FAILED in the land queue at 14:05 (tests, batch of 1):
+  part-studio-ui `part_studio::sketch::ui_tests::a_double_click_on_a_fillet_arc_leaves_nothing_selected_with_real_events`
+  (sketch_ui_tests.rs:13018; 1078 pass, 1 fail). e8c78dc1 folds it (CHECKING since 14:05), likely fails the same way.
+  Fix forward in skasm-drag: read the test (and its sibling at :12993), likely 8ac1711533's fillet R label on the arc's
+  end / dimension-click change catching the double click. Run `cargo test -p noshape-part-studio-ui --lib
+  a_double_click_on_a_fillet_arc` on vibex9 (NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh), then the whole psui lib, then
+  land.sh from skasm-drag, report the QUEUED sha to the lead.
+  UNCOMMITTED in skasm-drag (tested: scene lib all pass, sketch onshape_ux new test passes, psui check clean; the
+  psui sketch lib run was in flight): circle radius by a model edge TANGENT to it (apply_external_snap + link_edge_snap,
+  test a_circles_rim_clicked_near_a_model_edge_is_tangent_to_it); extend reaching a line selects it (te150 s45 test
+  updated); Trim keeps its selection on a glyph (`on_glyph` set by the host before pointer_move); tests
+  trimming_both_arms_of_a_cross_leaves_one_coincident_at_the_corner (sketch) and
+  a_slow_trim_drag_through_two_arms_of_a_cross_leaves_one_coincident (scene) both pass (dep6's trim diff was a build
+  from before 8ac1711533); new GPU UI test a_line_tools_click_on_a_lit_glyph_selects_it_and_starts_no_line (live2
+  glyph-click-line-tool-1209), not yet run: run it, fix if red. TICKETS has dep5/dep6 + live2 14:30 paragraphs.
+  Commit all of it with or after the fix. dep2 (dr443) 7/7 match. ue470 replay (skasm-ue470 unit, log
+  /root/tmp/skasm/ue470.log) still waits for vibex9's slot. Next replay takes: /root/tmp/skasm/next-replay.txt
+  (cd458-arc-end-hover for qa, sk553 x5, sk550-trim-hover-selected).
+- 12-09 12:50 RESUME HERE (older).
   - QUEUED e8c78dc1 from skasm-drag (folds c30d917d + 766e16a7a0 B547 offset: a click on the face under a pending
     offset places it). Mac: psui offset 7/7, scene, clippy clean. If it fails: fix forward in skasm-drag.
   - skasm-drag UNCOMMITTED: docs/TICKETS.md DEPTH-2234 "replay dep5 (B550)" paragraph; ride it with the next code commit.
