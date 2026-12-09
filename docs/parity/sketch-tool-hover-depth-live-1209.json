@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-09 08:23-08:58 UTC, depth batch 547 (hover and selection with sketch tools active: Line, Circle, Use, Dimension, Trim, Offset, Mirror, q, constraint glyphs, Escape vs selection; Linux Chrome), start block, lanes 2 and 4; live2 batch 547 (block)",
+ "takes": {
+  "sk547-line-tool-hover-line": "With the Line tool active (not drawing), hovering the line's body and its end both give a hover look (the line, then the end point, are preselected). Hovering the block's front edge at (15,0) preselects nothing.",
+  "sk547-line-rubber-hover-mid": "Line started at (15,20), with the rubber band hovering (15,5.3): the existing line is preselected. Clicking there ends the new line exactly on the midpoint (15.11,5.07) with a MIDPOINT constraint. The new line is exactly vertical but gets no VERTICAL constraint (only HORIZONTAL on the old line and MIDPOINT).",
+  "sk547-circle-tool-hover-centre": "Circle tool active: hovering the existing circle's centre preselects the centre point, and hovering the rim preselects the circle. A new circle started on the centre gets a COINCIDENT between the two centres (not CONCENTRIC), r8.",
+  "sk547-selected-line-then-tool": "Line selected, then l: the selection clears as the Line tool starts. Hovering the (no longer selected) line with the tool active preselects it. The first and second Escape leave nothing selected.",
+  "sk547-use-tool-hover-edge": "Use (u): hovering the block's front edge at (15,0) preselects the edge, and hovering the corner (0,0) also preselects the edge (not the vertex). Clicking the edge projects it as a line (0,0)-(40,0) with three PROJECTED constraints. After Escape, hovering there preselects the projected sketch line.",
+  "sk547-dim-tool-hover-edge": "Dimension (d): the block's front edge is hoverable (preselected) as well as the sketch line. Clicking the edge, then the line, and placing gives a DISTANCE of 10.04 between the line and the model edge.",
+  "sk547-trim-hover-selected": "In both takes the second, vertical line B was not created (only A, HORIZONTAL, exists after drawing), so nothing crosses A. Retake with m: A selected, then m (Trim) keeps the selection (unlike l, which clears it). With Trim active, hovering A's right half (A selected) and the empty spot at (15,12) preselects nothing. Clicking A at (20,5) removes the whole of A (no intersections), leaving the sketch empty.",
+  "sk547-q-on-selected": "Line selected, then q: the selection stays. Hovering the selected line gives no preselection (a selected entity shows no hover), and moving off leaves it selected.",
+  "sk547-glyph-hover-line-tool": "With the Line tool active, hovering the Horizontal glyph's spot under the line preselects nothing, and a click there selects nothing. The glyph is not a hover or pick target while drawing.",
+  "sk547-offset-tool-hover": "Offset (o): hovering the line preselects it, and clicking it selects it. Clicking at (15,10), 5 mm above the line, creates the offset line at y 0.07 (5 mm below, on the other side) with DISTANCE 5 and OFFSET. The offset went the opposite way from the click.",
+  "sk547-mirror-hover-after-axis": "Mirror: B clicked as the mirror line stays selected. Hovering A then preselects it, and clicking A creates the mirrored copy (35.02,5.07)-(25.06,15.02) with MIRROR constraints (three: the line and its two ends).",
+  "sk547-two-selected-esc-tool": "Two lines selected, then l: the selection clears at once, as the Line tool starts. The two Escapes find nothing selected."
+ }
+}
