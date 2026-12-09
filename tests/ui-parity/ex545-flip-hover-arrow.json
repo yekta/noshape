@@ -1,0 +1,136 @@
+{
+ "name": "ex545-flip-hover-arrow",
+ "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): Extrude from Part 2's top face, New, Depth 10: the direction-flip arrow clicked: preview goes down into Part 2/Part 1, which body results?. Live: Extrude from Part 2's top face (default Add, scope Part 2) switched to New, then the flip arrow clicked: status ok, and \u2713 commits with no feature errors.",
+ "area": "part-studio",
+ "source": "live: Extrude/Boolean dialogs x hover/select, batch 545, 2026-12-09",
+ "start": "overlap",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Solid"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "New"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "new"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "flip"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "flipped"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

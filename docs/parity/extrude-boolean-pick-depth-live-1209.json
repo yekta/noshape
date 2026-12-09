@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-09 07:20-07:45 UTC, depth batch 545 (Extrude Merge scope / Up to part picks and hover, preselection into Extrude and Boolean, tab switches keeping picks, toggling picks off), start overlap, lanes 2 and 4; live2 batch 545 (overlap)",
+ "takes": {
+  "ex545-add-scope-default": "Extrude from Part 1's top face, Add tab: Merge scope opens empty and required (the dialog is in error); it is not filled with Part 1. Hovering Part 2 and Part 1 gives each part's hover look.",
+  "ex545-scope-pick-toggle": "Add, Merge scope field: clicking Part 2 adds it (status ok). Hovering Part 2 once picked gives no hover look. Clicking Part 2 again removes it (scope empty, back in error). A second click on a picked part toggles it off.",
+  "ex545-remove-scope-chip-hover": "Extrude from Part 2's own top face opens as Add with Merge scope = Part 2 filled in automatically. The Remove tab keeps Part 2 in the scope. Hovering the scope chip leaves the face selection as it is.",
+  "ex545-presel-two-faces": "Part 1's and Part 2's top faces both selected, then Extrude: both faces go into the region field ('Face of Extrude 1', 'Face of Extrude 2'), New, status ok. They stay selected.",
+  "ex545-presel-edge": "Part 2's top edge selected, then Extrude: the edge is dropped (the region field is empty, the dialog is in error) and the selection clears.",
+  "ex545-empty-click-keeps-picks": "Extrude with Part 1's top face picked, then a click on empty space: the pick stays in the region field and the face stays selected. Escape closes the dialog and clears the selection.",
+  "ex545-up-to-part-hover": "End type Up to part: the field is required (error) until a part is picked. Hovering Part 2 gives its part hover look; clicking it fills the field with Part 2 (ok). Hovering Part 2 once picked gives no hover look.",
+  "ex545-flip-hover-arrow": "Extrude from Part 2's top face (default Add, scope Part 2) switched to New, then the flip arrow clicked: status ok, and ✓ commits with no feature errors.",
+  "bo545-tab-switch-keeps-tools": "Union with Tools = Part 1 + Part 2. On the Subtract tab both stay in Tools, Targets is empty and the dialog is in error, and the viewport selection display clears. On the Intersect tab both are in Tools again, status ok, and they show as selected.",
+  "bo545-target-twice": "Subtract with Tools = Part 2. In Targets, Part 1 is clicked in, then clicked again on another face, which removes it (Targets empty). Clicking Part 2 in Targets puts Part 2 in Targets while it is still in Tools: both fields hold Part 2 and the status reads ok.",
+  "bo545-presel-two-parts-union": "Two top faces (Part 1, Part 2) selected, then Boolean: Union with Tools = Part 1, Part 2 (the faces become their parts). Enter commits with no feature errors.",
+  "bo545-hover-feature-list-in-dialog": "Boolean Subtract filled in. Hovering Extrude 1 and Extrude 2 in the Feature list adds no viewport preselection in sel.js; the picks and selection are unchanged."
+ }
+}
