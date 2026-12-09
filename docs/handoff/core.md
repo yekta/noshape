@@ -2,10 +2,28 @@
 RESUME HERE (12-09 04:40 UTC). QUEUED (all reported): core-p0 2a6ea8c3 (rebased stack: P0 batches, FILLET-DRAG-221
  box, 491 (b)(c) tests); core-mac 07096faa (tight boxes + edge_in_face + tie-first run-on cut, Mac ~950 -> ~915 ms);
  core-hd 435e53b0 (ue470 Hole seeds: live's remembered Up to next + M5 lengths; UE470-HOLE-DEPTH-FROM-VERTEX TO RESCORE).
- NOW (lead 12-09 ~08:40 UTC ruling on the top-5): #1 blend probes (frame_at orients once per smooth run, signs carried
- by continuity; face_reach cached per face pair; parity corpus 0 feature differences), then #2 OCCT fillet retries
- (decline memo per edge set), then #5 Derived. #3 (round-into-body OCCT Boolean after the Rust refusal) and #4 (Rust
- Boolean in general) are bool's: do NOT add a skip of the Rust try. Report ms per doc (Mac, release) per land.
+ NOW (lead 12-09 ~07:40 UTC): #1 STEP 1 IN FLIGHT, uncommitted in core-mac (patch /root/core-scratch/sgn.patch):
+ sections()' fillet stations take their frame from per-edge signs (frame_at once at each chain edge's middle, u/m as
+ signs against normal_at_point x tangent; stations rebuild u, m from the face normal; frame_at only where the middle
+ fails). Mac release A/B (core-mac .fab.sh tie sgn 3 <docs>, f3-tie vs f3-sgn, quiet Mac): impeller 6361->6143
+ (Stevenrohr 1424->1222, Fillet 4 226->164), knifehandle 2425->2064 (F1 1142->771), mutualtrim 124->69,
+ britatap 1887->1817, trunk-hanger flat; 0 status changes. Parity corpus: with-change log vibex9
+ ~/tmp/core/pall-sgn.log (190 docs); BASELINE running as local unit core-pall-base (/root/core-scratch/pall-base.sh:
+ reverts the file, rb.sh .parall.sh base on vibex9, re-applies the patch, writes REAPPLIED to
+ /root/core-scratch/pall-base.out). CHECK core-mac git diff has the patch back before editing. Compare the features-
+ match lines of pall-sgn.log vs pall-base.log (strip "(slowest:" and times); 0 differences -> commit
+ ("core: a round's stations orient from each edge's sides, probed once at its middle"), bool's gate not needed
+ (model-core only), land from core-mac, report Mac ms per doc. Lead: skip the rest of #1 (face_reach ~150 ms in one
+ doc, not cacheable per pair; leftover bboxes/touch tests are in the parked closed_run_on).
+ THEN #2 (lead): decline memo per edge set for the OCCT fillet retries (impeller). NOTE: kernel DeclineMemo
+ (crates/kernel/src/boolean.rs) only lives across regens of one Regenerator: a cold open gains nothing. Impeller
+ profile: op_fillet as_is fails -> scaled: checked.first fails -> 3 retries (eps 1e-7/1e-6/1e-5) fail -> overflows
+ check -> fail; the round comes from our section path (Stevenrohr 370 ms, Ansaugflansch 691, Flansch 1458 incl.
+ past_end defeature 490). Idea for the cold open: run fillet_overflows right after checked.first fails and skip the
+ retries when it hits (features.cpp checked_blend ~7650, fallback chain ~12260); corpus-check the retries never
+ succeed when overflows hits; kernel C++ -> bool's gate. Tell the lead the memo limit before building.
+ THEN #5: Derived 1 regenerates its source studio each open (~130 ms Mac; live 66 likely cached): reuse the source
+ tab's results / the persistent result store.
  TOP-5 (84 gaps/34 docs from fg-1209.jsonl, vibex8 excess; every gap doc kernel-profiled on the Mac, f3-tie binary,
  NOSHAPE_KERNEL_PROFILE=1, profiles core-scratch/gaps/kpd/<doc>.err, grouping core-scratch/gaps/classify.py; the Mac
  is ~2.7x faster than vibex8, ~half the 84 drop under the bar there):
