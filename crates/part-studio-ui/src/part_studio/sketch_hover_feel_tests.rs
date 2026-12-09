@@ -678,8 +678,8 @@ fn only_a_sketch_tool_picks_on_every_move(cx: &mut TestAppContext) {
 }
 
 /// qa REGION-PICK-SKETCH-SHOWN (live session-1118 step 5): with Extrude's "Faces and sketch regions" field active, a
-/// small shown circle's region lights on its centre and between the centre and the rim; the field takes no sketch
-/// points or curves, so their reach outside sketch mode doesn't apply.
+/// small shown circle's region lights on its centre and between the centre and the rim, and from outside to 6 px past
+/// the rim (live fc-1120 (3)): the field takes the circle for its region at its reach, not the centre point.
 #[gpui::test]
 fn a_small_circles_region_lights_in_a_region_field(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -689,13 +689,21 @@ fn a_small_circles_region_lights_in_a_region_field(cx: &mut TestAppContext) {
     click(cx, window, &view, (593., 350.));
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
-    let (feature, c) = cx.update(|cx| {
+    let (feature, c, rim) = cx.update(|cx| {
         let v = view.read(cx);
         let ed = v.sketch.as_ref().unwrap();
         let data = v.sketch_data(cx).unwrap();
         let circle = data.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Circle).unwrap().id;
-        let Some(noshape_sketch::Curve2::Circle { center, .. }) = data.sketch.curve(circle) else { panic!("a circle") };
-        (ed.feature, v.viewport.read(cx).project(ed.frame.to_world(center)).unwrap())
+        let Some(noshape_sketch::Curve2::Circle { center, radius }) = data.sketch.curve(circle) else { panic!("a circle") };
+        let vp = v.viewport.read(cx);
+        let at = |a: f64| vp.project(ed.frame.to_world(center + DVec2::new(a.cos(), a.sin()) * radius)).unwrap();
+        let c = vp.project(ed.frame.to_world(center)).unwrap();
+        // The rim's screen point and outward normal at two places (the circle is an ellipse in iso).
+        let rim = [0.0, std::f64::consts::FRAC_PI_2].map(|a| {
+            let n = (at(a + 1e-4) - at(a - 1e-4)).perp().normalize();
+            (at(a), if n.dot(at(a) - c) < 0.0 { -n } else { n })
+        });
+        (ed.feature, c, rim)
     });
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
         v.finish_sketch(w, cx);
@@ -705,12 +713,26 @@ fn a_small_circles_region_lights_in_a_region_field(cx: &mut TestAppContext) {
     .unwrap();
     wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
     let pointer = Pointer::new(cx, window, &view);
+    // What is drawn lit (a curve under the field lights its region).
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).highlighted_hover(cx));
+    let region_lit = |cx: &mut TestAppContext| matches!(lit(cx).as_slice(), [Reference::SketchRegion { sketch, .. }] if *sketch == feature);
     let mut wrong = Vec::new();
     for off in [DVec2::ZERO, DVec2::new(5.0, 0.0), DVec2::new(0.0, -7.0)] {
         pointer.move_to(cx, &view, c + off);
-        let got = hovered(cx, &view);
-        if !matches!(&got, Some(Reference::SketchRegion { sketch, .. }) if *sketch == feature) {
-            wrong.push(format!("{off:?} off the centre: lit {got:?}, not the region"));
+        if !region_lit(cx) {
+            wrong.push(format!("{off:?} off the centre: lit {:?}, not the region", lit(cx)));
+        }
+    }
+    // Coming in from outside it lights 6 px past its rim, not 7 (live fc-1120 (3)).
+    for (p, n) in rim {
+        pointer.move_to(cx, &view, p + n * 20.0);
+        let mut lit: Vec<bool> = (0..=9).rev().map(|d| {
+            pointer.move_to(cx, &view, p + n * d as f64);
+            region_lit(cx)
+        }).collect();
+        lit.reverse();
+        if lit.iter().take(7).any(|l| !l) || lit[7..].iter().any(|l| *l) {
+            wrong.push(format!("0..9 px outside the rim at {p:?} along {n:?}: lit {lit:?}"));
         }
     }
     // The click puts the region in Extrude's field.

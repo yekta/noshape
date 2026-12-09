@@ -1254,7 +1254,10 @@ impl PartStudioView {
             let s = self.display.sketches.iter().find(|s| s.feature == *sketch)?;
             Some(s.points.iter().any(|q| q.entity == *entity))
         };
-        let refused = |i: u32| kind(i).is_some_and(|point| if point { !takes_points } else { !takes_curves });
+        // A region field takes a curve for the region it bounds, at the curve's reach (live fc-1120 (3): lit 6 px outside).
+        let bounds_region = |i: u32| field.zip(built.picks.get(i)).is_some_and(|(f, t)| self.curve_region(&t.reference, f).is_some());
+        let refused = |i: u32| kind(i).is_some_and(|point| if point { !takes_points } else { !takes_curves && !bounds_region(i) });
+        let takes_curves = takes_curves || field.is_some_and(|f| f.intersects(noshape_model::params::QueryFilter::SKETCH_REGION));
         let id = match id {
             Some(i) if refused(i) => self.viewport.read(cx).pick_at_pointer_without(&refused).flatten(),
             _ => id,
@@ -1291,7 +1294,7 @@ impl PartStudioView {
         if !takes_curves {
             return id;
         }
-        let out_of_reach = |i: u32| built.picks.get(i).and_then(|t| curve_distance(&t.reference)).is_some_and(|d| d > CURVE_REACH);
+        let out_of_reach = |i: u32| refused(i) || built.picks.get(i).and_then(|t| curve_distance(&t.reference)).is_some_and(|d| d > CURVE_REACH);
         let picked = match id {
             Some(i) if out_of_reach(i) => vp.pick_at_pointer_without(&out_of_reach).flatten(),
             _ => id,
