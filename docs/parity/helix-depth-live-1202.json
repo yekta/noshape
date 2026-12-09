@@ -1,5 +1,5 @@
 {
- "source": "live batch 111 (standing approval: Helix); live batches 496/501 (2026-12-09): pin and block; curve geometry not captured (FeatureScript read 429)",
+ "source": "live batch 111 (standing approval: Helix); live batches 496/501 (2026-12-09): pin and block; curve geometry read by REST on 12-09 21:0x (parts?includeWireBodies, tessellatededges?partId): the FeatureScript read answered 429",
  "start": "four starts. pin: a Ø10 x 30 pin (circle r5 at the origin on Top extruded 30), its face picked at (3.536, -3.536, 15), its top edge at (3.536, -3.536, 30). block-fillet: block 40 x 30 x 10 with the top front edge R2, its face at (20, 0.586, 9.414). block: 40 x 30 x 10, the vertical edge at (40, 0, 5). hole-sketch: box 40 x 30 x 10 below Top and Sketch 2, a circle r3 at (20, 15) on Top, picked at (22.121, 12.879, 0). Wires read over /featurescript (length, end points, curve definition).",
  "note": "four starts. pin: a Ø10 x 30 pin (circle r5 at the origin on Top extruded 30), its face picked at (3.536, -3.536, 15), its top edge at (3.536, -3.536, 30). block-fillet: block 40 x 30 x 10 with the top front edge R2, its face at (20, 0.586, 9.414). block: 40 x 30 x 10, the vertical edge at (40, 0, 5). hole-sketch: box 40 x 30 x 10 below Top and Sketch 2, a circle r3 at (20, 15) on Top, picked at (22.121, 12.879, 0). Wires read over /featurescript (length, end points, curve definition). Helix remembers nothing: every take opened on Cylinder/Cone with Turns, Start angle 0 deg, Height, Target revolutions 4, Clockwise, and a closing peek opened the same after ✓s with Pitch, Turns and pitch, Counterclockwise, the flip, and the Axis and Circle tabs.",
  "takes": {
@@ -1789,46 +1789,46 @@
    "about": "pin (the r5 pin's cylindrical face): Helix, the pin's face, then the Input type dropdown (Turns) opened: its rows. Escape twice.. Live: the pin's face: chip 'Face of Extrude 1'; the Cylinder/Cone tab shows Input type Turns, Start condition Start angle, End condition Height, Target revolutions, Clockwise, Show start and end profiles. Input type opened: its rows; Escape twice leaves no feature."
   },
   "hx496-revs-0": {
-   "about": "pin (the r5 pin's cylindrical face): Helix, Target revolutions 0: field error? status after ✓, row tooltip.. Live: Target revolutions 0: the field and the title turn red; ✓ commits Helix 1 in ERROR, row tooltip 'Helix 1 did not regenerate properly: A parameter value is not valid.'"
+   "about": "pin (the r5 pin's cylindrical face): Helix, Target revolutions 0: field error? status after ✓, row tooltip.. Live: Target revolutions 0: the field and the title turn red; ✓ commits Helix 1 in ERROR, row tooltip 'Helix 1 did not regenerate properly: A parameter value is not valid.' Curve (REST, live 12-09 21:0x): no wire body."
   },
   "hx496-revs-neg": {
-   "about": "pin (the r5 pin's cylindrical face): Helix, Target revolutions -2: field error or the other hand? status after ✓.. Live: Target revolutions -2: as 0, the field and title red, ✓ commits Helix 1 in ERROR ('A parameter value is not valid.'); no left-hand helix."
+   "about": "pin (the r5 pin's cylindrical face): Helix, Target revolutions -2: field error or the other hand? status after ✓.. Live: Target revolutions -2: as 0, the field and title red, ✓ commits Helix 1 in ERROR ('A parameter value is not valid.'); no left-hand helix. Curve (REST, live 12-09 21:0x): no wire body."
   },
   "hx496-revs-frac": {
-   "about": "pin (the r5 pin's cylindrical face): Helix, Target revolutions 2.25, ✓: the end point a quarter turn on.. Live: Target revolutions 2.25 accepted: ✓ Helix 1 OK (revolutions 2.25, TURNS, CW). (Curve geometry not captured: live's FeatureScript read answered 429.)"
+   "about": "pin (the r5 pin's cylindrical face): Helix, Target revolutions 2.25, ✓: the end point a quarter turn on.. Live: Target revolutions 2.25 accepted: ✓ Helix 1 OK (revolutions 2.25, TURNS, CW). Curve (REST, live 12-09 21:0x): one wire edge, 76.788 mm, from (5, 0, 30) to (0, -5, 0): 2.25 turns, ending a quarter turn clockwise."
   },
   "hx496-revs-5": {
-   "about": "pin (the r5 pin's cylindrical face): Helix, Target revolutions 5, ✓: length, start/end points.. Live: Target revolutions 5: ✓ Helix 1 OK (revolutions 5). (Curve geometry not captured: live's FeatureScript read answered 429.)"
+   "about": "pin (the r5 pin's cylindrical face): Helix, Target revolutions 5, ✓: length, start/end points.. Curve read over REST (bodydetails + tessellated edges; the FeatureScript endpoint answered 429). Curve (REST, live 12-09 21:0x): one wire edge 'Curve 1', 159.918 mm, from (5, 0, 30) down to (5, 0, 0): 5 turns over the pin's 30 mm."
   },
   "hx496-pitch-big": {
-   "about": "pin (the r5 pin's cylindrical face): Helix, Input type Pitch, Target pitch 100 (more than the pin's height): less than a turn? length.. Live: Input type Pitch swaps Target revolutions for Target pitch; Target pitch 100 mm (more than the pin's height): ✓ Helix 1 OK, no error (helicalPitch 100 mm). (Curve geometry not captured: live's FeatureScript read answered 429.)"
+   "about": "pin (the r5 pin's cylindrical face): Helix, Input type Pitch, Target pitch 100 (more than the pin's height): less than a turn? length.. Live: Input type Pitch swaps Target revolutions for Target pitch; Target pitch 100 mm (more than the pin's height): ✓ Helix 1 OK, no error (helicalPitch 100 mm). Curve (REST, live 12-09 21:0x): one wire edge, 31.446 mm, from (5, 0, 30) to (-1.545, -4.755, 0): 0.3 turn clockwise seen from +z, over the full 30 mm."
   },
   "hx496-pitch-2": {
-   "about": "pin (the r5 pin's cylindrical face): Helix, Input type Pitch, Target pitch 2, ✓: revolutions follow the height; length.. Live: Input type Pitch, Target pitch 2 mm: ✓ Helix 1 OK (helicalPitch 2 mm). (Curve geometry not captured: live's FeatureScript read answered 429.)"
+   "about": "pin (the r5 pin's cylindrical face): Helix, Input type Pitch, Target pitch 2, ✓: revolutions follow the height; length.. Live: Input type Pitch, Target pitch 2 mm: ✓ Helix 1 OK (helicalPitch 2 mm). Curve (REST, live 12-09 21:0x): one wire edge, 472.191 mm, (5, 0, 30) to (5, 0, 0): 15 turns at pitch 2 over 30 mm."
   },
   "hx496-angle-180": {
-   "about": "pin (the r5 pin's cylindrical face): Helix, Start angle 180, ✓: the start point on the other side.. Live: Start angle 180: ✓ Helix 1 OK (startAngle 180 deg). (Curve geometry not captured: live's FeatureScript read answered 429.)"
+   "about": "pin (the r5 pin's cylindrical face): Helix, Start angle 180, ✓: the start point on the other side.. Live: Start angle 180: ✓ Helix 1 OK (startAngle 180 deg). Curve (REST, live 12-09 21:0x): one wire edge, 129.195 mm (4 turns), from (-5, 0, 30) to (-5, 0, 0): the start rotated 180 degrees."
   },
   "hx496-presel": {
-   "about": "pin (the r5 pin's cylindrical face): the pin's face selected first, then Helix: the face field filled? ✓ at the defaults.. Live: the pin's face selected first, then Helix: the face field opens filled ('Face of Extrude 1'); ✓ at the defaults: Helix 1 OK (4 turns, CW). (Curve geometry not captured: live's FeatureScript read answered 429.)"
+   "about": "pin (the r5 pin's cylindrical face): the pin's face selected first, then Helix: the face field filled? ✓ at the defaults.. Live: the pin's face selected first, then Helix: the face field opens filled ('Face of Extrude 1'); ✓ at the defaults: Helix 1 OK (4 turns, CW). Curve (REST, live 12-09 21:0x): one wire edge, 129.195 mm (the default 4 turns), from (5, 0, 30) to (5, 0, 0)."
   },
   "hx496-flat-face": {
    "about": "pin (the r5 pin's cylindrical face): Helix, the pin's flat top face (0,0,30) on the Cylinder/Cone tab: taken or refused? Escape.. Live: the pin's flat top face on the Cylinder/Cone tab is refused: the field stays empty and red, the title in error. Escape: no feature."
   },
   "hx496-reedit": {
-   "about": "pin (the r5 pin's cylindrical face): Helix at the defaults, ✓; double-click the row, Target revolutions 2, ✓: the length follows.. Live: Helix 1 at the defaults (4 turns); double-click the row: the dialog reopens with its face; Target revolutions 2, ✓: OK (revolutions 2). (Curve geometry not captured: live's FeatureScript read answered 429.)"
+   "about": "pin (the r5 pin's cylindrical face): Helix at the defaults, ✓; double-click the row, Target revolutions 2, ✓: the length follows.. Live: Helix 1 at the defaults (4 turns); double-click the row: the dialog reopens with its face; Target revolutions 2, ✓: OK (revolutions 2). Curve (REST, live 12-09 21:0x): 4 turns first (129.195 mm), after the re-edit to 2 turns 69.626 mm; both (5, 0, 30) to (5, 0, 0)."
   },
   "hx496-axis-height-0": {
-   "about": "block: Helix, Axis tab, the vertical edge (40,0,5), Start radius 5, Height 0: field error? status after ✓.. Live: the Axis tab adds Helix axis, Start radius, Height and End radius; the vertical edge: chip 'Edge of Extrude 1'; Start radius 5, Height 0: field and title red; ✓ commits Helix 1 in ERROR ('A parameter value is not valid.')."
+   "about": "block: Helix, Axis tab, the vertical edge (40,0,5), Start radius 5, Height 0: field error? status after ✓.. Live: the Axis tab adds Helix axis, Start radius, Height and End radius; the vertical edge: chip 'Edge of Extrude 1'; Start radius 5, Height 0: field and title red; ✓ commits Helix 1 in ERROR ('A parameter value is not valid.'). Curve (REST, live 12-09 21:0x): no wire body."
   },
   "hx496-pick-twice": {
-   "about": "pin (the r5 pin's cylindrical face): Helix, the pin's face clicked twice: the second click takes it out? Escape.. Live: the pin's face clicked twice: the second click does not take it out (chip 'Face of Extrude 1' stays). Escape: no feature."
+   "about": "pin (the r5 pin's cylindrical face): Helix, the pin's face clicked twice: the second click takes it out? Escape.. Live: the pin's face clicked twice: the second click does not take it out (chip 'Face of Extrude 1' stays). Escape: no feature. Curve (REST, live 12-09 21:0x): no wire body."
   },
   "hx496-escape": {
-   "about": "pin (the r5 pin's cylindrical face): Helix, the face, Target revolutions 6, Escape: no feature.. Live: the face, Target revolutions 6, Escape: no feature, Extrude 1 last."
+   "about": "pin (the r5 pin's cylindrical face): Helix, the face, Target revolutions 6, Escape: no feature.. Live: the face, Target revolutions 6, Escape: no feature, Extrude 1 last. Curve (REST, live 12-09 21:0x): no wire body."
   },
   "hx496-delete-key": {
-   "about": "pin (the r5 pin's cylindrical face): Helix 1 made, then the row selected and Delete: gone, no dialog.. Live: Helix 1 made; its row selected and Delete: the row is gone at once (no dialog), Extrude 1 last."
+   "about": "pin (the r5 pin's cylindrical face): Helix 1 made, then the row selected and Delete: gone, no dialog.. Live: Helix 1 made; its row selected and Delete: the row is gone at once (no dialog), Extrude 1 last. Curve (REST, live 12-09 21:0x): before Delete one wire edge, 129.195 mm (4 turns), (5, 0, 30) to (5, 0, 0); after Delete no wire body."
   }
  }
 }
