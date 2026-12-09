@@ -2,7 +2,7 @@
  "name": "tm460-regen-spinner",
  "about": "block (40 x 30 x 10): a slow feature: Linear pattern of Part 1 along the front bottom edge, 50 mm, count typed 150 + Tab (DOM poll: spinner, overlay, text, \u2713 state, 8 s); then \u2713 (poll 10 s); also an Extrude \u2713 (fast) poll. (retake 469: each \u2713 is a runner click step; a background DOM poll times it from the page's pointerdown, spd/poll-*.json under b469). Live: Retake 469 (\u2713 clicked by the runner, a background DOM poll timed from the page's pointerdown). Extrude \u2713: the dialog is gone at +286 ms and no spinner or working-progress shows at any poll. Linear pattern of Part 1, count 150 + Tab: the bottom-centre spinner (.os-spinner-spinning at page (965,933), 30 px, with the working-progress holder) shows from +1538 to +2016 ms, no text under it, \u2713 stays enabled. Pattern \u2713: the dialog is gone at +283 ms with no spinner; the 150 parts follow. So the spinner shows only for work that runs past ~1.5 s, and never for a \u2713 whose result the preview already computed. (Take 460 saw a 38 ms spinner blink at +1128 on the pattern \u2713.)",
  "area": "part-studio",
- "source": "live: batch 460 (lead 12-07), 2026-12-07",
+ "source": "live: batch 460 (lead 12-07), 2026-12-07; retaken in batch 500: Instance count 150 typed by runner steps (the batch 460 poll script that typed it was dropped from the scenario)",
  "start": "block",
  "studioOnly": true,
  "steps": [
@@ -170,6 +170,41 @@
   {
    "do": "shot",
    "name": "lp-set"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Instance count"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Instance count"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "150"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 12000
   },
   {
    "do": "wait",

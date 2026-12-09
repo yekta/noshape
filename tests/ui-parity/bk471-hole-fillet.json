@@ -1,8 +1,8 @@
 {
  "name": "bk471-hole-fillet",
- "about": "empty. A beginner's L-bracket: Sketch on Front, the L profile (0,0)-(60,0)-(60,8)-(8,8)-(8,40)-(0,40)-close (world x, z; Extrude 1 goes to y -30) (sketched on Front so the inner corner faces the iso camera) with the line tool, dimensions 60, 40, 8, 8; Extrude (its region clicked) 30 mm (untimed); then timed: a sketch on the flange top face z=8 with a point at (38,-15,8), Hole at the point (remembered type), Fillet the inner corner edge (8,-15,8) (remembered radius).. Live: Sketch 2 on the flange top (Face of Extrude 1), a point at (38,-15,8); Hole: the dialog opens as 'M5x0.80 \u21a7 12 mm' and is renamed 'M5x0.80 \u21a7 8 mm' once the point (Vertex of Sketch 2) is picked (Up to next through the 8 mm flange); Merge scope Part 1. Fillet 1: the inner corner edge (Edge of Extrude 1). Every row ok. First change / settle ms: Sketch tool 399/515, face 178, point 181, sketch \u2713 529; Hole tool 839/1390, point 652/1734, \u2713 407/1295; Fillet tool 184/1112, edge 423/882, \u2713 292/1275.",
+ "about": "empty. A beginner's L-bracket: Sketch on Front, the L profile (0,0)-(60,0)-(60,8)-(8,8)-(8,40)-(0,40)-close (world x, z; Extrude 1 goes to y -30) (sketched on Front so the inner corner faces the iso camera) with the line tool, dimensions 60, 40, 8, 8; Extrude (its region clicked) 30 mm (untimed); then timed: a sketch on the flange top face z=8 with a point at (38,-15,8), Hole at the point (remembered type), Fillet the inner corner edge (8,-15,8) (remembered radius).",
  "area": "part-studio",
- "source": "live batch 471 (lead 12-08: beginner's first-hour bracket, timed)",
+ "source": "live batch 471 (lead 12-08: beginner's first-hour bracket, timed); retaken in batch 500 with the pointer hovering along its way to each Dimension pick and place (DECISIONS 12-08, qa run-2257)",
  "start": "empty",
  "steps": [
   {
@@ -253,6 +253,36 @@
    "ms": 400
   },
   {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     4.95,
+     0.0
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     9.9,
+     0.0
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15,
+     0
+    ]
+   },
+   "ms": 400
+  },
+  {
    "do": "click",
    "on": {
     "sketch_point": [
@@ -276,10 +306,30 @@
    "on": {
     "sketch_point": [
      15.0,
-     -4.0
+     -2.64
     ]
    },
-   "ms": 300
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15.0,
+     -5.28
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15,
+     -8
+    ]
+   },
+   "ms": 400
   },
   {
    "do": "click",
@@ -356,6 +406,36 @@
    "ms": 400
   },
   {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     10.05,
+     3.880000000000001
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     5.1,
+     15.760000000000002
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     28
+    ]
+   },
+   "ms": 400
+  },
+  {
    "do": "click",
    "on": {
     "sketch_point": [
@@ -378,11 +458,31 @@
    "do": "hover",
    "on": {
     "sketch_point": [
-     -4.0,
+     -2.64,
      28.0
     ]
    },
-   "ms": 300
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -5.28,
+     28.0
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -8,
+     28
+    ]
+   },
+   "ms": 400
   },
   {
    "do": "click",
@@ -459,6 +559,36 @@
    "ms": 400
   },
   {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     7.84,
+     18.759999999999998
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     23.68,
+     9.52
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40,
+     0
+    ]
+   },
+   "ms": 400
+  },
+  {
    "do": "click",
    "on": {
     "sketch_point": [
@@ -475,6 +605,36 @@
   {
    "do": "wait",
    "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40.0,
+     2.64
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40.0,
+     5.28
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40,
+     8
+    ]
+   },
    "ms": 400
   },
   {
@@ -500,11 +660,31 @@
    "do": "hover",
    "on": {
     "sketch_point": [
-     55.0,
-     6.0
+     49.9,
+     6.68
     ]
    },
-   "ms": 300
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     59.8,
+     5.359999999999999
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     70,
+     4
+    ]
+   },
+   "ms": 400
   },
   {
    "do": "click",
@@ -581,6 +761,36 @@
    "ms": 400
   },
   {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     46.9,
+     10.600000000000001
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     23.799999999999997,
+     17.200000000000003
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     24
+    ]
+   },
+   "ms": 400
+  },
+  {
    "do": "click",
    "on": {
     "sketch_point": [
@@ -597,6 +807,36 @@
   {
    "do": "wait",
    "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     2.64,
+     24.0
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     5.28,
+     24.0
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     8,
+     24
+    ]
+   },
    "ms": 400
   },
   {
@@ -622,11 +862,31 @@
    "do": "hover",
    "on": {
     "sketch_point": [
-     6.0,
-     20.0
+     6.68,
+     21.36
     ]
    },
-   "ms": 300
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     5.359999999999999,
+     18.72
+    ]
+   },
+   "ms": 150
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     4,
+     16
+    ]
+   },
+   "ms": 400
   },
   {
    "do": "click",
