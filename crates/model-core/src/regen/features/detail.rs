@@ -1901,6 +1901,11 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
         {
             continue;
         }
+        // A boss's end arc whose chamfer leaves of the end plane only a disc: OCCT's stops short at the arc's ends (sweep
+        // seed 30: two end faces, 0.263176 mm³ where live's cone runs on round to 0.263121).
+        if matches!(super::blend_section::arc_chamfer_run_on(ev, bi, &edges, spec, &reference, true), Ok(true)) {
+            continue;
+        }
         // Where OCCT can't build it (c2-hunting-knife's Chamfer 1: an offset and angle along a blade's B-spline grind
         // face): as sections along the edges, each from its reference face. (A distance-and-angle or two-distance
         // chamfer, sections to fall back on: OCCT's invalid result not retried at slightly smaller sizes, 0.2 s there.)
@@ -1931,7 +1936,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
                     // Halterung: a tube's end, two of its edges 0.31 mm splines OCCT's chamfer fails on): as a cut.
                     _ if matches!(super::blend_section::rim_chamfer_cut(ev, bi, &edges, spec, &reference), Ok(true)) => continue,
                     // An arch's rim arc (asm-isaac-ball's e54410 Chamfer 1): the section revolved, run on round the axis.
-                    _ if matches!(super::blend_section::arc_chamfer_run_on(ev, bi, &edges, spec, &reference), Ok(true)) => continue,
+                    _ if matches!(super::blend_section::arc_chamfer_run_on(ev, bi, &edges, spec, &reference, false), Ok(true)) => continue,
                     // A body failing for no reason Onshape names waits on the others: one its chamfer is too wide
                     // for says so (cli-draft-hang's Chamfer 3, live "Distance of chamfer on face too large.").
                     _ if !e.to_string().contains("chamfer distance too large") => {

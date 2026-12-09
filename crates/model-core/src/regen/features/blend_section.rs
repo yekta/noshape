@@ -4838,6 +4838,34 @@ pub fn rim_chamfer_cut(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::Ch
     Ok(true)
 }
 
+/// Whether a chamfer `d` wide on a boss's end plane leaves of it only a disc about the axis: each of its other edges
+/// between R - d and R from the axis (sweep seed 30: a D-shaped end, 0.5 mm off an R 0.53 arc whose chord runs 0.05 mm
+/// from the axis; live's cone runs on round the axis, the end a disc of R 0.03).
+fn cap_closes(plane: &Shape, edge: &Shape, rim: &Rim, d: f64, tol: f64) -> FResult<bool> {
+    if rim.out > 0.0 || d >= rim.rc {
+        return Ok(false);
+    }
+    let from_axis = |q: DVec3| {
+        let off = q - rim.origin;
+        (off - rim.axis * off.dot(rim.axis)).length()
+    };
+    let mut others = 0;
+    for e in plane.edges() {
+        if e.is_same(edge) {
+            continue;
+        }
+        others += 1;
+        let i = e.edge_info()?;
+        for n in 0..=32 {
+            let r = from_axis(e.point_at(i.first_param + (i.last_param - i.first_param) * n as f64 / 32.0)?);
+            if r <= rim.rc - d + tol || r > rim.rc + tol {
+                return Ok(false);
+            }
+        }
+    }
+    Ok(others > 0)
+}
+
 /// A face an arc chamfer's run-on stops at ([`arc_chamfer_run_on`]): a plane, or a cylinder's origin, axis and radius.
 enum Stop {
     Wall(k::Plane),
@@ -4848,13 +4876,18 @@ enum Stop {
 /// Chamfer 1: 2 / 5 mm on an arch's R 10.5 rim, ending at z 0 beside 0.19 mm ledges): the chamfer's section revolved, run
 /// on round the axis past each end, as live's (one cone face, ending on the side planes and the ledges). The part less
 /// the revolved section kept inside the faces along the axis its run-ons meet. False where it doesn't apply or doesn't
-/// come out one valid solid with less volume.
-pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::ChamferSpec, reference: &[Shape]) -> FResult<bool> {
+/// come out one valid solid with less volume. `closing`: only where each chamfer leaves of its plane a disc
+/// ([`cap_closes`]; OCCT's stops short at the arc's ends there), its run-ons meeting round the axis.
+pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::ChamferSpec, reference: &[Shape], closing: bool) -> FResult<bool> {
     use super::sheetmetal_util::body_named;
     use rayon::prelude::*;
     use std::f64::consts::{PI, TAU};
     let body = ev.ctx.bodies[bi].clone();
     let shape = &body.shape;
+    let arc = |e: usize| shape.sub_shape(ShapeType::Edge, e).and_then(|s| s.edge_info()).is_ok_and(|i| matches!(i.curve, k::Curve::Circle { .. }));
+    if closing && !edges.iter().all(|&e| arc(e)) {
+        return Ok(false);
+    }
     let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
     let tol = scale * 1e-7;
     let faces = shape.faces();
@@ -4892,7 +4925,11 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
         if half >= PI - 1e-3 {
             return Ok(false);
         }
-        let ext = (0.9 * (PI - half)).min(PI / 3.0);
+        let closes = cap_closes(&faces[pair[0]], &edge, &rim, d, tol)?;
+        if closing && !closes {
+            return Ok(false);
+        }
+        let ext = if closes { PI - half } else { (0.9 * (PI - half)).min(PI / 3.0) };
         let ring = k::revolve_between(&section, rim.origin, rim.axis, -(half + ext), half + ext)?.shape;
         // Cut at each end by the half plane from the axis through it.
         let big = 4.0 * scale;
@@ -4914,7 +4951,10 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
             }
             Ok(None)
         };
-        let (Some(run0), Some(run1)) = (beyond(info.start)?, beyond(info.end)?) else { return Ok(false) };
+        // (Run-ons meeting round the axis: one cell, both.)
+        let back = || cells.iter().find(|c| side(c).is_ok_and(|a| a.abs() > half)).cloned();
+        let ends = if closes { (back(), back()) } else { (beyond(info.start)?, beyond(info.end)?) };
+        let (Some(run0), Some(run1)) = ends else { return Ok(false) };
         let Some(middle) = cells.iter().find(|c| side(c).is_ok_and(|a| a.abs() < half)).cloned() else { return Ok(false) };
         // The whole ring kept on the arc's side of the faces along the axis its run-ons meet, extended: planes (e54410:
         // the ledges at z 0 and the side planes y 9.5 / 30.5: live's cone ends on them, the part going on past them)
@@ -4965,7 +5005,7 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
             Ok(std::array::from_fn(|i| DVec3::new([b.min.x, b.max.x][i & 1], [b.min.y, b.max.y][(i >> 1) & 1], [b.min.z, b.max.z][i >> 2])))
         };
         let arc_cell = middle.clone();
-        let mut pieces = vec![middle, run0, run1];
+        let mut pieces = if closes { vec![middle, run0] } else { vec![middle, run0, run1] };
         for &(origin, axis, radius) in &rounds {
             let base = origin + axis * (rim.p - origin).dot(axis) - axis * (2.0 * scale);
             let drum = k::make_cylinder(&k::Plane::from_normal(base, axis), radius, 4.0 * scale, TAU)?;

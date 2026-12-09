@@ -462,6 +462,22 @@ fn one(seed: u64, dir: &std::path::Path) -> Value {
     json!({ "seed": seed, "steps": steps, "end": end })
 }
 
+/// Sweep seed 30's Chamfer, 0.5 mm of the 190° arc of a D-shaped end (R 0.53, its chord 0.05 mm from the axis): live's cone
+/// runs on round the axis and leaves the end a disc of R 0.03, 5 faces, 0.263121 mm³ (live/bool/seed30-chamfer-1209).
+/// OCCT's chamfer stopped at the arc's ends: 7 faces, two of them end faces, or a B-spline patch in the other face order.
+#[test]
+fn sweep_seed_30_chamfer_runs_its_cone_round() {
+    let dir = std::env::temp_dir().join(format!("noshape-sweep-30-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let out = one(30, &dir);
+    let _ = std::fs::remove_dir(&dir);
+    let chamfer = out["steps"].as_array().unwrap().iter().find(|s| s["type"] == "chamfer").expect("a Chamfer step");
+    assert_eq!(chamfer["status"], "Ok", "{chamfer}");
+    let faces: usize = chamfer["topology"][0].as_str().unwrap().split('/').next().unwrap().parse().unwrap();
+    assert_eq!(faces, 5, "{chamfer}");
+    assert!((chamfer["volumes"][0].as_f64().unwrap() - 0.263121).abs() < 0.001, "{chamfer}");
+}
+
 #[test]
 #[ignore = "T2: thousands of generated models; run with NOSHAPE_SWEEP_SEEDS and NOSHAPE_SWEEP_OUT"]
 fn sweep() {
