@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 17:37 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 17:43 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -29,7 +29,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     "EXIT"; outputs vibex9 ~/tmp/skasm/uip-{ue470a,ue470b,dep7}. At 17:37 still waiting in vibex9's slot queue (3 ahead).
     Read per-take lines: grep -E "^[a-z0-9-]+: |^score" /root/tmp/skasm/rp7.log. Per-step diffs: run.py --compare-only
     with --live <masked copy> (see /root/tmp/skasm/dr441c for the tab-masked example).
-  - NEXT: rp7 results (ue470 after s102, DEPTH-2234 takes); extend-to-circle-refs (TICKETS DEPTH-2234).
+  - NEXT: (1) when 4434c939 has landed or failed (check main / the lead's report), land.sh f35b278ec5 from skasm-drag
+    (fix forward first if 4434c939 failed) and report the QUEUED sha; (2) the rp7 results (ue470 after s102, DEPTH-2234
+    takes; cd458 in dep7 predates f35b278ec5, so rerun it after); (3) extend-to-circle-refs (TICKETS DEPTH-2234): live
+    answered 12-09 14:28 (start HORIZONTAL to the centre only with the rim on the centre's row; ours clears `woken` on
+    set_tool); the rule is unclear, so a follow-up (c)/(d)/(e) went to live/REQUESTS.md at 17:4x.
+  - HOSTS (17:43, lead): vibex8 is gone for good. Replays on vibex9 via ~/bin/slot; builds and crate tests on ymini2
+    (NOSHAPE_RB_HOST=ymini2, worktree skasm-mac: detach to skasm-drag's HEAD, copy the changed files in, touch them).
   - Cleanup: skasm-b454's untracked sk537/sk542/sk547 take copies (exact names).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
