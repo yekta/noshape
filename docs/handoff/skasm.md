@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 14:33 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 17:37 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,24 +8,28 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-09 16:23 RESUME HERE (newest; older blocks in archive/skasm.md).
-  - QUEUED 4434c939 (folds c30d917d + e8c78dc1, both FAILED): the fillet dbl-click tests now use R12 (the R label on the
-    arc's end covered the middle at R5 there); also lit-glyph click with a drawing tool selects it (glyph-click-line-tool),
-    ue470 s102 HORIZONTAL kept on a used edge (scene a_chain_closing_level_onto_a_model_edge_is_horizontal), sk553 rim
-    tangent / extend selects / trim over glyph. Tested: scene sketch_mode 375, sketch onshape_ux 63, psui lib on the Mac
-    1080 + both fillet tests on vibex9. If it fails: fix forward in skasm-drag, land.sh again.
-  - Replay 13:31 build (21 takes): 7 match: sp466-handle-shorten, cp465-paste-constraints (DONE), cd458-rect-corner-origin,
-    sk537-tangent-arc-end-drag, dr441 dim-two-views / export-dxf / view-delete-parent. dr441 export-empty-drawing and
-    insert-* differ only by the tab name "Part 1 Drawing 2" (take artefact: DRW441 done apart from that).
-  - IN FLIGHT: systemd skasm-rp7 (/root/tmp/skasm/rp-run.sh: unslotted build, then 3 slot tickets: ue470a (4 takes),
-    ue470b (5), dep7 (next-replay.txt 7 takes + cd458-fillet-arc-end-drag)); log /root/tmp/skasm/rp7.log ends "EXIT";
-    outputs vibex9 ~/tmp/skasm/uip-{ue470a,ue470b,dep7}. Replays: parts of 90 min or less, one slot ticket each (lead).
-  - NEXT: cd458-fillet-arc-end-drag s37: live's drag from the fillet's tangent end (25,20) moves nothing (Show
-    constraints on: a glyph box sits over the arc end, live2 12-08 18:53); ours resizes the rectangle (30x20 -> 25x24).
-    Our tiles follow live's rule (strip 17 px up-left of each point, sketch.rs ~6361), so the lower tangent end's tile
-    should lie over (25,20) as live's does: check in the app (Show constraints on? hover_constraint after the 600 ms hover
-    at s32?) why our press there drags the point instead of the tile (host glyph mouse_down `lit` / glyph_yielded, sketch.rs
-    ~6529). Then the rp7 results; extend-to-circle-refs stays open (TICKETS DEPTH-2234).
+- 12-09 17:37 RESUME HERE (newest; older blocks in archive/skasm.md).
+  - 4434c939 (folds c30d917d + e8c78dc1) CHECKING in the land queue since 17:12. If it fails: fix forward in skasm-drag.
+  - COMMITTED, NOT QUEUED: f35b278ec5 in skasm-drag (on 4434c939): land.sh it from skasm-drag once 4434c939 has
+    landed or failed (queuing now would fold and restart it). Tested: psui lib on the Mac 1083 pass + clippy clean,
+    drawing-ui lib 233 pass (vibex9). Contents:
+    - cd458-fillet-arc-end-drag s37: over a dimension label's text (label_width_px wide, 16 px high) the label keeps
+      the press, even from the point right under it (sketch.rs pointer_on_label_text; live cd463-fillet-arc-end-probe
+      pixels: the R5 label lights and drags, geometry unchanged). Geometry still takes it toward the 27 px box's edge
+      (sk28 s19) and with Show constraints on (live sf468-fillet-status s42: a tile covers the arc's end there, the R5
+      text sits 18 px below it, the double-click opens no box). Test a_press_on_a_fillets_arc_end_under_its_label_drags_the_label.
+    - DRW441: Insert view's continuation reads its parent as EDGE (live with every recorder since 11-18; only live2
+      11-15.4's drw-insert-view-top-1to1 s7 read VIEW, which now differs). TICKETS DRW441 rows closed: the rest match
+      (qa run-0750 + replay 15:25); insert-* differ only by live's take artefacts (tab "Part 1 Drawing 2", the lane
+      copy's Part Studio list in the Insert picker s3-s6).
+  - OPEN QUESTION for live: with Show constraints on, live's R5 label sits below the tangent point (sf468 shot), with it
+    off over it (cd463). Ours always centres it on the arc's upper end. Worth a capture if sf468-like takes differ.
+  - IN FLIGHT: systemd skasm-rp7 (build 13:3x, before f35b278ec5): 3 slot tickets ue470a (4 takes), ue470b (5), dep7
+    (next-replay.txt 7 + cd458-fillet-arc-end-drag, which still shows the old drag); log /root/tmp/skasm/rp7.log ends
+    "EXIT"; outputs vibex9 ~/tmp/skasm/uip-{ue470a,ue470b,dep7}. At 17:37 still waiting in vibex9's slot queue (3 ahead).
+    Read per-take lines: grep -E "^[a-z0-9-]+: |^score" /root/tmp/skasm/rp7.log. Per-step diffs: run.py --compare-only
+    with --live <masked copy> (see /root/tmp/skasm/dr441c for the tab-masked example).
+  - NEXT: rp7 results (ue470 after s102, DEPTH-2234 takes); extend-to-circle-refs (TICKETS DEPTH-2234).
   - Cleanup: skasm-b454's untracked sk537/sk542/sk547 take copies (exact names).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
