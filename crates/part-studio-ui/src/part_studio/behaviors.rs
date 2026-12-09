@@ -1584,10 +1584,16 @@ impl PartStudioView {
 
     /// The double-clicked face's feature and sketch while that selection stands (drawn through the parts).
     pub(super) fn dblclick_sketches(&self) -> Vec<FeatureId> {
-        match &self.ui.dblclick_related {
-            Some((lit, sel)) if *sel == self.selection => lit.iter().copied().collect(),
-            _ => Vec::new(),
-        }
+        self.dblclick_lit().map(|lit| lit.iter().copied().collect()).unwrap_or_default()
+    }
+
+    /// What a double click lit, while the selection is still the one it left or only curves of the sketch it shows
+    /// (drawn over the part, a click there picks them: live ed465-dblclick-graphics s12, the edge double-clicked
+    /// through Sketch 1's line ends with nothing selected).
+    fn dblclick_lit(&self) -> Option<&HashSet<FeatureId>> {
+        let (lit, sel) = self.ui.dblclick_related.as_ref()?;
+        let own = |r: &Reference| matches!(r, Reference::SketchEntity { sketch, .. } if lit.contains(sketch));
+        (*sel == self.selection || (!self.selection.is_empty() && self.selection.iter().all(own))).then_some(lit)
     }
 
     pub(super) fn with_dblclick_sketch(&self, d: Arc<StudioDisplay>) -> Arc<StudioDisplay> {
@@ -1604,8 +1610,7 @@ impl PartStudioView {
 
     pub(super) fn related_features(&self, cx: &App) -> HashSet<FeatureId> {
         let mut out = self.variable_users(cx);
-        if let Some((lit, sel)) = &self.ui.dblclick_related
-            && *sel == self.selection
+        if let Some(lit) = self.dblclick_lit()
             && self.selected_features.is_empty()
         {
             out.extend(lit.iter().copied());

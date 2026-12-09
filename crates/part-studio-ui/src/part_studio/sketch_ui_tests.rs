@@ -7105,6 +7105,83 @@ fn a_fillet_face_double_clicked_lights_no_row(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| (view.read(cx).related_features(cx).len(), view.read(cx).selection.len())), (0, 0), "(related rows, selected)");
 }
 
+/// Live hs543-dblclick-edge (overlap): Part 1's top front edge double-clicked with nothing selected ends unselected with
+/// Extrude 1 and Sketch 1 lit, as a face's double click.
+#[gpui::test]
+fn an_edge_double_clicked_lights_its_feature_and_sketch(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "dblclick-edge", Some(starts["overlap"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).built.is_some());
+    let at = std::rc::Rc::new(std::cell::Cell::new(std::time::Instant::now()));
+    let clock = at.clone();
+    cx.update(|cx| view.read(cx).viewport.clone().update(cx, |v, _| v.set_clock(move || clock.get())));
+    let (pick, lit) = cx.update(|cx| {
+        let v = view.read(cx);
+        let s = v.studio(cx).expect("the studio");
+        let id = |n: &str| s.features.iter().find(|f| f.name == n).map(|f| f.id).expect(n);
+        let (extrude, sketch) = (id("Extrude 1"), id("Sketch 1"));
+        let b = v.built.as_ref().expect("the scene");
+        let edge = (1..20_000).find(|i| b.picks.get(*i).is_some_and(|t| t.kind == noshape_scene::builder::PickKind::Edge && v.creating_feature(&t.reference, cx) == Some(extrude)));
+        (edge, std::collections::HashSet::from([extrude, sketch]))
+    });
+    assert!(pick.is_some(), "an edge of Extrude 1 in the scene");
+    for _ in 0..2 {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        at.set(at.get() + std::time::Duration::from_millis(200));
+    }
+    assert_eq!(cx.update(|cx| (view.read(cx).related_features(cx), view.read(cx).selection.len())), (lit, 0), "(related rows, selected)");
+}
+
+/// Live ed465-dblclick-graphics s6-s12 (block-fillet): the top face double-clicked draws Sketch 1 over the part; a double
+/// click on its line there (the top right edge's pixels) selects and deselects it: nothing selected, Sketch 1 and
+/// Extrude 1 still lit.
+#[gpui::test]
+fn a_double_click_on_a_shown_sketchs_line_ends_with_nothing_selected(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "dblclick-shown-sketch", Some(starts["block-fillet"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).built.is_some());
+    let at = std::rc::Rc::new(std::cell::Cell::new(std::time::Instant::now()));
+    let clock = at.clone();
+    cx.update(|cx| view.read(cx).viewport.clone().update(cx, |v, _| v.set_clock(move || clock.get())));
+    let (extrude, sketch) = cx.update(|cx| {
+        let s = view.read(cx).studio(cx).expect("the studio").clone();
+        let id = |n: &str| s.features.iter().find(|f| f.name == n).map(|f| f.id).expect(n);
+        (id("Extrude 1"), id("Sketch 1"))
+    });
+    let find = |cx: &mut TestAppContext, want: &dyn Fn(&Reference, &PartStudioView, &gpui_kit::App) -> bool| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let b = v.built.as_ref().expect("the scene");
+            (1..20_000).find(|i| b.picks.get(*i).is_some_and(|t| want(&t.reference, v, cx)))
+        })
+    };
+    let double = |cx: &mut TestAppContext, pick: Option<u32>| {
+        for _ in 0..2 {
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
+            }))
+            .unwrap();
+            draw(cx, window);
+            at.set(at.get() + std::time::Duration::from_millis(200));
+        }
+        at.set(at.get() + std::time::Duration::from_millis(1000));
+    };
+    let face = find(cx, &|r, v, cx| matches!(r, Reference::Face(_)) && v.creating_feature(r, cx) == Some(extrude));
+    double(cx, face);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let line = find(cx, &|r, _, _| matches!(r, Reference::SketchEntity { sketch: s, .. } if s == &sketch));
+    assert!(line.is_some(), "Sketch 1 drawn after the face's double click");
+    double(cx, line);
+    let lit = std::collections::HashSet::from([extrude, sketch]);
+    assert_eq!(cx.update(|cx| (view.read(cx).related_features(cx), view.read(cx).selection.len())), (lit, 0), "(related rows, selected)");
+}
+
 /// Live (analysis-deviation; behaviours "psui (Deviation analysis panel, in full)"): a face preselected opens Deviation
 /// analysis on its Surface tab, the face as the Source, read-only Max / Min, "Max and min location" on, "Absolute
 /// values" off, then Scale; reopened over an edge it opens on Curve with both chains empty.

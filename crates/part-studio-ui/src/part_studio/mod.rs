@@ -3283,8 +3283,9 @@ impl PartStudioView {
                     // A part face double-clicked: its second click deselects it as a click does but never selects it
                     // (live dc411-face-click-dbl: selected before, none after), and the face's feature and that feature's
                     // sketch stay lit in the list (live 1957 (4), behaviours 4644); a face of a feature made from no
-                    // sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face).
-                    Some(t) if dbl && t.kind == PickKind::Face && !self.show_mass && self.sketch.is_none() => {
+                    // sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face). An edge alike (live
+                    // hs543-dblclick-edge: Part 1's edge, Sketch 1 and Extrude 1 lit, nothing selected).
+                    Some(t) if dbl && matches!(t.kind, PickKind::Face | PickKind::Edge) && !self.show_mass && self.sketch.is_none() => {
                         let made = self.creating_feature(&t.reference, cx);
                         let sketch = made.and_then(|f| self.studio(cx).and_then(|s| s.feature(f).and_then(|g| noshape_model::interaction::source_sketch(&s.features, g))));
                         if self.selection.contains(&t.reference) {
