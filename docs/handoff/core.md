@@ -1,22 +1,17 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 12:58 UTC). Lead 12-09 12:5x queue: (1) crash957 149 vs live 153 edges, (2) P2 LOFT-ANALYTIC-COAXIAL,
- (3) P2 HELIX-439. SPEED-CHAMFER-TANGENT-ARC CLOSED (54a10c6b51).
- (1) STATE: not a regeneration difference: pre-chamfer3.x_t was written by OUR XT writer (header APPL=Noshape); live never
-  rebuilt crash957. Our native body: 50 faces / 149 shown edges / 95 vertices (query_parts). Our own importer reads that
-  x_t (and a fresh export of the body) as 50 / 153 / 99, as live's import (153). So the writer leaves 4 edges split with
-  4 vertices that our shown topology joins (ShownTopology.joined: pieces OCCT split at a cylinder seam). kernel/cpp/xt.cpp
-  already fuses them (fused_arcs, ~line 1130: same circle, vertex with exactly 2 kept edges, both between the same two
-  faces); one condition fails here (guess: the faces differ, e.g. a cylinder face split at its seam joined by
-  seam_pieces_joined, so fa != fb). IN FLIGHT: core-mac has an UNCOMMITTED scratch test appended to
-  crates/kernel/tests/export.rs (scratch_xt_split_arcs, #[ignore]; never land it) + .scr.sh: reads
-  vibex9 ~/tmp/core/pre-chamfer3.step (our STEP of the same body), writes/reads XT, prints each new vertex and the
-  native edges/faces there. Run: tools/tiers/rb.sh bash .scr.sh (vibex9). Then fix xt.cpp (kernel C++: bool's gate +
-  a kernel export test), expect 149 edges on reimport.
- (2) LOFT-ANALYTIC-COAXIAL is ALREADY FIXED by core e099b6b8af + ecf588ca0b (12-06, op_loft analytic step; T1
-  kernel_robustness a_loft_through_coaxial_circles_is_a_cylinder_or_cone): close its TICKETS row (~534); psui's
-  Section view menu row is psui's. (3) HELIX-439 (TICKETS ~385, take rh439-helix-circle-edge s4: Helix Cylinder/Cone
-  tab, click on the top circle edge (5,0,30) of an r5 x 30 cylinder: live takes 'Face of Extrude 1', title ok; ours
-  error). TICKETS ~559 says 'rh439-helix-circle-edge is skasm 45de25f8': check that commit first (may be done).
+RESUME HERE (12-09 15:13 UTC). Lead 12-09 queue done except the x_t land; then queue empty (asked the lead for next).
+ (1) crash957 149 vs 153: OURS, the x_t writer (live imported our x_t). OCCT splits the drafted plane's ellipses at
+  4 hole cylinders' seams; fused_arcs (xt.cpp) fused circles only, and one piece of each was refit as a B-spline
+  (deviation > kPrecision: refit), read back as its own edge. FIX: branch core-xt-ellipse 2f1547e236 in core-mac
+  (fused_arcs joins one circle or ellipse: conic_of/same_conic) + kernel test export::
+  an_ellipse_cut_at_a_cylinder_seam_writes_as_one_arc (written as 1 ellipse for OCCT's 2; synthetic bodies never
+  reproduce the B-spline refit: 15 variants tried, crash957's own body stays out of the repo). crash957 BREP after
+  Draft 2 (vibex9 ~/tmp/core/c957d.noshape.Draft 2.0.brep, via ops regen_profile::bodies_after_feature
+  NOSHAPE_BODY_DOC/UPTO) reads back 149 with it. HELD: Mac kernel tests running (.kmac.sh), and the lead decides
+  bool's gate (writer only, no Boolean). Land: git diff --name-only origin/main | xargs touch -c; land.sh.
+ (2) UPTO-NEXT-ACROSS-GAP (live B559): main already extrudes to the disc; test features_c::
+  up_to_next_reaches_a_part_across_a_gap QUEUED 0753ce76 (c5958b4f77). Close the TICKETS row when it lands.
+ (3) HELIX-439 and LOFT-ANALYTIC-COAXIAL closed in TICKETS (5736488842): both already on main.
  Repro tools: core-scratch/cta/r3.sh (Mac chamfer timing), r4/r5.sh (export+reimport counts). Linux release CLI of main
   58b8ef9677: vibex9 ~/tmp/core/cta-base.
  Done before it: P0 stack QUEUED 11514f7f (core-p0; cli tool_list fix 3baccbf9fb). #5 closed (TICKETS
