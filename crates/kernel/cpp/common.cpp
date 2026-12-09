@@ -3277,6 +3277,14 @@ std::string bridge_name(const char* mangled)
 }
 } // namespace
 
+void occt_statics_ready()
+{
+  // BRepLib::Plane(), the plane of every 2D edge (BRepLib_MakeEdge2d): two threads' first ones at once (a drawing's
+  // views' exact HLR) each made it, and one freed the plane the other was using (DRAWING-HLR-SIGTRAP).
+  static const bool ready = !BRepLib::Plane().IsNull();
+  (void)ready;
+}
+
 namespace {
 // -1: not read yet (NOSHAPE_KERNEL_PROFILE decides), else off / on (set_kernel_profile).
 std::atomic<int> g_kernel_profile{-1};

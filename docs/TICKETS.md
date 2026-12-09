@@ -62,11 +62,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   tool has. Same e2e.
 
 ## lead 12-08 20:5x: user P0s, agent API of v0.4.91, and main's macOS SIGTRAP; owner skasm
-- [ ] P0 **DRAWING-HLR-SIGTRAP (skasm)** (open): main's macOS CI (run 48130049960) died with SIGTRAP in drawing-ui
-  --lib. Reproduced on ymini2: 2 in 291 loops of drawing_ui_tests::a_box_* / a_bom_border / a_cached_sheet (3 threads),
-  both an xzone malloc trap (heap corruption detected) in Standard::Allocate under OCCT's exact HLR Update
-  (HLRBRep_Data::Update) of a view computed on a rayon worker. The corrupting write is elsewhere; their part is a plain
-  block (no outlines). Next: the same loop under guard malloc (libgmalloc) for the writer's stack.
+- [x] P0 **DRAWING-HLR-SIGTRAP (skasm)** (fixed, queued): main's macOS CI (run 48130049960) died with SIGTRAP in
+  drawing-ui --lib (ymini2: ~4 in 600 loops of drawing_ui_tests::a_box_* / a_bom_border / a_cached_sheet, 3 threads;
+  0 with HLR serialized). Cause: BRepLib::Plane(), the plane of every 2D edge (HLRBRep::MakeEdge), is made on first
+  use without a lock: two views' exact HLR at once in a fresh process each made it, one freed the plane the other used
+  (a fault the crash guard recovered in 6 of 600 runs, then heap corruption trapped later by xzone malloc). It is made
+  once before any bridge call (occt_statics_ready).
 - [x] P0 **SKETCH-TEXT-FAR-CORNER-ALIGNMENT (skasm)** (fixed, queued): a text's second click (its height) gave its
   inferred Vertical / Horizontal / Coincident to the box's far corner, which need not be under it (the box is as wide
   as its text): a text on a rectangle's corner or above another text left the sketch over defined. The second click's

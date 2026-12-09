@@ -405,6 +405,8 @@ int run_budgeted(double cpu_seconds, F&& f)
   return 0;
 }
 
+// OCCT's statics made on first use without a lock, made once before any bridge call's work.
+void occt_statics_ready();
 bool kernel_profile_on();
 // The profile's clock: wall time, or this thread's CPU time with
 // NOSHAPE_KERNEL_PROFILE=cpu (comparisons on a loaded machine; Linux), =proc for the process (pool threads too).
@@ -529,6 +531,7 @@ static void trycatch_timed(Try&& func, Fail&& fail) noexcept;
 template <typename Try, typename Fail>
 static void trycatch(Try&& func, Fail&& fail) noexcept
 {
+  noshape::occt_statics_ready();
   // NOSHAPE_KERNEL_PROFILE: time every bridge call by function (printed at
   // exit, common.cpp).
   if (noshape::kernel_profile_on())
