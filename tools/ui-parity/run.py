@@ -246,7 +246,10 @@ def live_pointer_from(live):
         focus = (s.get("state") or {}).get("focus") if isinstance(s.get("state"), dict) else None
         in_iframe = isinstance(focus, dict) and focus.get("tag") == "iframe"
         parked = None if in_iframe else xy((s.get("pointer") or {}).get("at") if isinstance(s.get("pointer"), dict) else None)
-        last = parked or xy(s.get("at")) or xy(timed) or last
+        # A drag's `at` is its start and end: the pointer rests at the end (ta466-line-dragback s25: from the start, the
+        # Line chain's end, the click's approach went back over it and turned the chain to a tangent arc).
+        drag_end = xy(s["at"][-1]) if isinstance(s.get("at"), list) and s["at"] and isinstance(s["at"][-1], list) else None
+        last = parked or xy(s.get("at")) or drag_end or xy(timed) or last
     return out
 
 
