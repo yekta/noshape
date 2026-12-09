@@ -442,7 +442,9 @@ Take, first differing step, live / ours.
   with ours' default (off): decision for the lead.
   extend-to-circle-refs-1209: the second HORIZONTAL is line.start to circle.center, only when the pointer rested on
   the rim at (29,15), on the centre's row, before Escape; rested at (40,40) or on the rim at (25,19) there is none (and
-  after (40,40) the line is PARALLEL, not HORIZONTAL). Open: what keeps the centre woken; no change until a rule fits.
+  after (40,40) the line is PARALLEL, not HORIZONTAL). sk575 (live2 12-09 20:52): the centre wakes when the pointer passes
+  over it between two moves (rim to start through the centre), so a start on its row or column beyond it aligns; a rim
+  on the row is neither needed nor enough. Done in 171281d348 (test a_centre_passed_over_on_the_way_to_a_lines_start_aligns_it).
 
 ## qa 12-07 22:04: depth run-2021 (qa-depq, 41 takes on green a94b2a838: batches 454-457 + live's retakes; suites/uipdepq-1204/run-2021): 33/41 scenarios, 1550/1617 states
 
