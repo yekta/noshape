@@ -1180,6 +1180,38 @@ fn n_in_a_sketch_already_viewed_normal_turns_to_its_other_side(cx: &mut TestAppC
     assert!(fwd.distance(glam::DVec3::Z) < 1e-6, "Sketch 2 on the top face looks up from below: {fwd:?}");
 }
 
+/// Live wr212-presel (wrap-cylinder at fit): a click inside Sketch 2's square, in front of the cylinder's side, selects
+/// the square's region (FACE), not one of its lines 2 mm away.
+#[gpui::test]
+fn a_click_inside_a_region_in_front_of_a_cylinder_selects_the_region(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "wrap-presel", Some(starts["wrap-cylinder"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let pointer = Pointer::new(cx, window, &view);
+    let at = view.update(cx, |v, cx| {
+        let (lo, hi) = v.fit_bounds().expect("something to fit");
+        v.viewport.update(cx, |vp, cx| {
+            let size = vp.size();
+            noshape_scene::camera_ops::fit_camera_to_box(&mut vp.camera, lo, hi, size, 0.0);
+            vp.request_frame(cx);
+            vp.project(glam::DVec3::new(-0.003, -0.010, 0.015)).expect("on screen")
+        })
+    });
+    draw(cx, window);
+    pointer.move_to(cx, &view, at + glam::DVec2::new(30.0, 30.0));
+    pointer.move_to(cx, &view, at);
+    let hover = cx.update(|cx| view.read(cx).hover.clone());
+    pointer.click(cx, &view, at);
+    let got = cx.update(|cx| view.read(cx).selection.clone());
+    let mm_per_px = cx.update(|cx| {
+        let vp = view.read(cx).viewport.read(cx);
+        vp.camera.world_per_pixel(vp.size().y) * 1e3
+    });
+    assert!(matches!(got.as_slice(), [Reference::SketchRegion { .. }]), "at {at:?} ({mm_per_px:.4} mm/px): hover {hover:?}, selected {got:?}");
+}
+
 /// Live cp227-axis-twice: Circular pattern's axis edge clicked a second time, under the pattern's preview, leaves Axis of
 /// pattern (empty, the dialog in error); the first click puts it in.
 #[gpui::test]

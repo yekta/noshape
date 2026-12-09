@@ -7613,18 +7613,26 @@ fn only_radius_and_measurement_carry_and_a_cancel_remembers_nothing(cx: &mut Tes
 /// Commits a new `ty` dialog with `id` set to `text` (nothing selected, so the feature fails) and returns what the next
 /// one opens with.
 fn commit_then_reopen(cx: &mut TestAppContext, name: &str, ty: &str, id: &str, text: &str) -> Option<String> {
+    let set = [(id, noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(text)))];
+    commit_then_reopen_with(cx, name, ty, &set).expr(id).map(|x| x.text.clone())
+}
+
+/// A new `ty` committed with ✓ after `set`, then the next new `ty`'s values as its dialog opens them.
+fn commit_then_reopen_with(cx: &mut TestAppContext, name: &str, ty: &str, set: &[(&str, noshape_model::ParamValue)]) -> noshape_model::params::ParamValues {
     let (window, view) = part_studio(cx, name);
     let mm = noshape_units::UnitPrefs::default();
     view.update(cx, |v, _| v.ui.remembered.clear());
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(ty, w, cx))).unwrap();
     let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the dialog");
-    dialog.update(cx, |d, cx| d.set_value(id, noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(text)), cx));
+    for (id, v) in set {
+        dialog.update(cx, |d, cx| d.set_value(id, v.clone(), cx));
+    }
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
     assert!(cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().any(|f| f.type_id == ty)), "the failing {ty} committed");
     let mut f = cx.update(|cx| view.read(cx).studio(cx).unwrap().new_feature(ty, &mm).unwrap());
     cx.update(|cx| view.read(cx).apply_remembered(&mut f, &mm));
-    f.params.expr(id).map(|x| x.text.clone())
+    f.params
 }
 
 /// Live (live2 field-defaults-1209, B561): Chamfer opens with the Distance last committed with ✓ (kept per user).
@@ -7637,6 +7645,42 @@ fn a_chamfer_opens_with_the_last_committed_distance(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_draft_opens_with_the_last_committed_angle_even_an_errored_one(cx: &mut TestAppContext) {
     assert_eq!(commit_then_reopen(cx, "remembered-draft", "draft", "angle", "6 deg"), Some("6 deg".to_string()));
+}
+
+/// Live B565 (live2 remembered-values survey 12-09): Offset surface opens with the Offset last committed.
+#[gpui::test]
+fn an_offset_surface_opens_with_the_last_committed_offset(cx: &mut TestAppContext) {
+    assert_eq!(commit_then_reopen(cx, "remembered-offset", "offsetSurface", "offset", "1.7 mm"), Some("1.7 mm".to_string()));
+}
+
+/// Live B565: Hole opens with the last committed standard and style (Inch, Counterbore).
+#[gpui::test]
+fn a_hole_opens_with_the_last_committed_standard_and_style(cx: &mut TestAppContext) {
+    use noshape_model::ParamValue::Enum;
+    let got = commit_then_reopen_with(cx, "remembered-hole", "hole", &[("unitsSystem", Enum("INCH".into())), ("styleV2", Enum("C_BORE".into()))]);
+    assert!(got.is("unitsSystem", "INCH") && got.is("styleV2", "C_BORE"), "{got:?}");
+}
+
+/// Live B565: Sweep opens with the last committed Creation type and Profile control, even an errored Sweep's.
+#[gpui::test]
+fn a_sweep_opens_with_the_last_committed_type_and_profile_control(cx: &mut TestAppContext) {
+    use noshape_model::ParamValue::Enum;
+    let got = commit_then_reopen_with(cx, "remembered-sweep", "sweep", &[("bodyType", Enum("SURFACE".into())), ("profileControl", Enum("KEEP_ORIENTATION".into()))]);
+    assert!(got.is("bodyType", "SURFACE") && got.is("profileControl", "KEEP_ORIENTATION"), "{got:?}");
+}
+
+/// Live B565: Boolean opens with Keep tools as last committed.
+#[gpui::test]
+fn a_boolean_opens_with_the_last_committed_keep_tools(cx: &mut TestAppContext) {
+    let got = commit_then_reopen_with(cx, "remembered-boolean", "booleanBodies", &[("keepTools", noshape_model::ParamValue::Bool(true))]);
+    assert!(got.bool("keepTools"));
+}
+
+/// Live B565: Extrude's depth and Shell's thickness are not remembered (each opens with its default again).
+#[gpui::test]
+fn extrude_depth_and_shell_thickness_open_with_their_defaults(cx: &mut TestAppContext) {
+    assert_ne!(commit_then_reopen(cx, "remembered-extrude", "extrude", "depth", "17 mm"), Some("17 mm".to_string()));
+    assert_ne!(commit_then_reopen(cx, "remembered-shell", "shell", "thickness", "3.3 mm"), Some("3.3 mm".to_string()));
 }
 
 /// A view with a cached slice holding a nested cached row, and a focusable element outside both: counts their renders.
