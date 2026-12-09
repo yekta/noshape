@@ -1,30 +1,19 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 08:3x UTC). LANDED: 07096faa (521abfd0), 2a6ea8c3, 435e53b0.
- ORDER (lead 12-09 08:3x): land #1 step 1 -> #2 retry-win count (report counts BEFORE coding a skip) -> SP3 profile
- -> wider fillet work. ROUND-DIRECT-MERGE parked behind #1/#2 (4-6 days, high risk, bool's gate; vibex8 down).
- #1 STEP 1, uncommitted in core-mac (patch /root/core-scratch/sgn.patch): sections()' fillet stations take their
- frame from per-edge signs (frame_at once at each chain edge's middle; stations rebuild u, m from the face normal).
- Mac release A/B (core-mac .fab.sh tie sgn 3 <docs>): impeller 6361->6143, knifehandle 2425->2064 (F1 1142->771),
- mutualtrim 124->69, britatap 1887->1817, trunk-hanger flat; 0 status changes. Parity: with-change log vibex9
- ~/tmp/core/pall-sgn.log; BASELINE = local unit core-pall-base (/root/core-scratch/pall-base.sh: reverts the file,
- rb.sh .parall.sh base on vibex9 via slot, re-applies the patch, writes REAPPLIED to /root/core-scratch/pall-base.out;
- waited behind qa's suites since 07:27). CHECK core-mac git diff has the patch back. Compare features-match lines of
- pall-sgn.log vs pall-base.log (strip "(slowest:" and times); 0 differences -> commit ("core: a round's stations
- orient from each edge's sides, probed once at its middle"), model-core only, land from core-mac, report Mac ms/doc.
- #2 (lead: count, no memo): retry-win count. Logging-only patch /root/core-scratch/cnt.patch (never land) applied in
- worktree core-p0 (at origin/main 7b008f47): checked_blend prints BLENDRETRY what= first=threw|false|invalid|skipped
- tag=1 extended / 2 body / 0 other res=win7|win6|win5|repair*|invalid_input|lose|off (NOSHAPE_BLEND_RETRY_LOG=1;
- ops::with_blend_try_tag in detail.rs' occt closure). Local unit core-cnt runs core-p0 .cnt.sh via rb.sh on vibex9:
- parity models -> ~/tmp/core/cnt-parity.log, blend corpus (vibex9 ~/agents/core-keep/blend-corpus) ->
- cnt-blend.log; DONE in /root/core-scratch/cnt.out. Count: python3 /root/core-scratch/cnt/count.py <logs>. Bool's
- gate corpora are Boolean replays (no fillet calls). Skip a retry class only where it never wins; then bool's gate
- (vibex8) + qa's user-document check before landing. Impeller Mac retries: 224+319+416 ms (Stevenrohr,
- Ansaugflansch, Flansch); overflow check is deferred there (with_fillet_overflow_deferred), so overflows-first is out.
- SP3 (SURFACE-PATTERN-FS-TIME, next after #2): 1060 vs live 497, a gap only above 994. Outside-kernel time scales
- with the FS loop's grid cells (SP3 ~500 ms/784, SP4 ~815/1600), not dimples; unattributed (interpreter loops,
- evFaceTangentPlane, or naming of opPattern/opBoolean with 85 tools). Mac sample when the slot is free; attribution
- to the lead before coding. FS source: /root/core-scratch/sp/fs-source.fs.
- THEN #5: Derived 1 regenerates its source studio each open (~130 ms Mac; live 66).
+RESUME HERE (12-09 10:2x UTC). QUEUED 9a3c5477 (#1 step 1: a round's stations orient from each edge's sides, probed
+ once at its middle; parity corpus 190 docs 0 feature differences vs baseline; Mac release ms/doc: impeller
+ 6361->6143, knifehandle 2425->2064, mutualtrim 124->69, britatap 1887->1817, trunk-hanger flat). Reported.
+ NEXT (lead 12-09 10:2x): #1 STEP 2 (blend probes, ~10 s of gaps left; the lead re-sends its scope after compaction),
+ THEN #5 Derived 1 (Mac 170-215 ms vs live 66; regenerates its source studio each open).
+ CLOSED: #2 dropped (TICKETS FILLET-RETRY-SKIP parked with the count). SP3 attributed, not a gap on the Mac (TICKETS
+ SURFACE-PATTERN-FS-TIME, owner bool, low). ROUND-DIRECT-MERGE parked behind #1 (4-6 days, high risk, bool's gate).
+ What's left of #1 after step 1 (impeller Stevenrohr, knifehandle F1): face_reach (~2747 min_distance calls, ~150 ms
+ in Stevenrohr; a bisection per cliff station, not cacheable per face pair); closed_run_on boxes/touch tests
+ (parked FILLET-RUN-ON-CLOSE-DIRECT). Profiles: core-scratch/gaps/kps/<doc>.sgn.err (f3-sgn), kpd/<doc>.err (f3-tie).
+ Mac binaries ~/noshape-host/tmp/core f3-tie (07096faa) and f3-sgn (step 1); A/B: core-mac .fab.sh tie sgn 3 <docs>
+ via ssh ymini2 'bash -s'; parity corpus: core-mac .parall.sh <tag> on vibex9 via slot (~33 min run + queue);
+ compare features-match lines minus "(slowest:" and times (core-scratch/pall-*.cmp method).
+ Worktrees: core-mac (step 1 committed, queued), core-p0 (at origin/main + logging-only cnt.patch, uncommitted: NEVER
+ land; git checkout . before reuse), core-hd (handoffs/TICKETS).
  TOP-5 (84 gaps/34 docs from fg-1209.jsonl, vibex8 excess; every gap doc kernel-profiled on the Mac, f3-tie binary,
  NOSHAPE_KERNEL_PROFILE=1, profiles core-scratch/gaps/kpd/<doc>.err, grouping core-scratch/gaps/classify.py; the Mac
  is ~2.7x faster than vibex8, ~half the 84 drop under the bar there):

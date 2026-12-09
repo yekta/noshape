@@ -18,7 +18,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   pick up: a wider count (qa's user documents), then bool's gate and qa's user-document check.
 
 ## bool 12-09 07:4x: Surface Pattern 3's time outside the kernel (regen gaps #4); for core, lead routes
-- [ ] P2 **SURFACE-PATTERN-FS-TIME (core)**: cf-surface-pattern's Surface Pattern 3 (custom feature
+- [ ] P3 **SURFACE-PATTERN-FS-TIME (bool, low priority)** (core 12-09 10:2x, Mac release sample of 5 opens: SP3 773 ms vs live 497 = 1.56x, not a gap on the Mac (vibex8's 1060 was the host); the custom features' active samples: op_boolean 88% (brep Boolean 66%, kernel layer 23%), query eval 5%, op_pattern + renaming 3%, evFaceTangentPlane 0.5%, the FS interpreter 1%; sample core-scratch/gaps/g-cf-surface-pattern.sample): cf-surface-pattern's Surface Pattern 3 (custom feature
   custom:21420694ee95ec3e:surfacePattern, 85 dimples on a B-spline face) takes 1060 ms in ours (release CLI, median;
   /root/core-scratch/gaps/fg-1209.jsonl), live 497. Mac release kernel profile (NOSHAPE_KERNEL_PROFILE,
   core-scratch/gaps/kpd/cf-surface-pattern.err): kernel 562 ms = op_boolean 487 (our Boolean 395 + unify.usd 88),
