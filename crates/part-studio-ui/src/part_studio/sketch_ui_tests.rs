@@ -11440,6 +11440,83 @@ fn up_to_face_takes_the_start_face_and_up_to_vertex_no_face(cx: &mut TestAppCont
     assert_eq!((after_face, after_corner), (0, 1), "Up to vertex entries after Part 2's top face, then its corner");
 }
 
+/// Live ex556-up-to-face-offset-3/-8, ex555-up-to-face-offset-hover (overlap; Extrude from Part 1's top, z 10, up to
+/// Part 2's top, z 15): Offset distance opens at 25 mm, measured back toward the start face, so 25 mm and 8 mm fail
+/// (z -10, z 7: behind the start) and 3 mm (z 12) is ok; unticking it gives the plain Up to face, ok.
+#[gpui::test]
+fn up_to_face_offset_opens_at_25_mm_measured_back_toward_the_start(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "up-to-offset", Some(starts["overlap"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 2);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![part_face(v, false, 0.01)];
+        v.start_feature("extrude", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    let top = cx.update(|cx| part_face(view.read(cx), true, 0.015));
+    let set = |cx: &mut TestAppContext, k: &str, v: ParamValue| {
+        dialog.update(cx, |d, cx| d.set_value(k, v, cx));
+        for _ in 0..2 {
+            draw(cx, window);
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        }
+        cx.update(|cx| dialog.read(cx).title_red())
+    };
+    set(cx, "endBound", ParamValue::Enum("UP_TO_SURFACE".into()));
+    let plain = set(cx, "endBoundEntityFace", ParamValue::Query(vec![top]));
+    let ticked = set(cx, "hasOffset", ParamValue::Bool(true));
+    // Typed as live: the field focused with its text selected, the number, Tab.
+    let typed = |cx: &mut TestAppContext, n: &str| {
+        cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("offsetDistance", w, cx))).unwrap();
+        draw(cx, window);
+        keys(cx, window, &[n, "tab"]);
+        for _ in 0..2 {
+            draw(cx, window);
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        }
+        cx.update(|cx| dialog.read(cx).title_red())
+    };
+    let three = typed(cx, "3");
+    let eight = typed(cx, "8");
+    let unticked = set(cx, "hasOffset", ParamValue::Bool(false));
+    assert_eq!((plain, ticked, three, eight, unticked), (false, true, false, true, false), "title red: up to the top, offset 25, 3, 8 mm, unticked");
+}
+
+/// Live ex555-remove-scope-chip-x, ex556-remove-scope-x: in a Remove with Merge scope 'Part 2', a click on the chip
+/// itself keeps it and makes Merge scope the active field, so a part click then goes into it ('Part 2', 'Part 1');
+/// the chip's x empties the field and the title turns red.
+#[gpui::test]
+fn a_merge_scope_chip_click_activates_the_field_and_its_x_empties_it(cx: &mut TestAppContext) {
+    let (window, view, dialog) = remove_scoped_to_part_2(cx, "scope-chip");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.click_query("entities", w, cx))).unwrap();
+    draw(cx, window);
+    let chip = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("chip-booleanScope-0").expect("the Part 2 chip");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(chip.origin + gpui_kit::point(px(20.), chip.size.height / 2.), Modifiers::default());
+    draw(cx, window);
+    let active = cx.update(|cx| dialog.read(cx).active_filter().map(|x| x.0));
+    assert_eq!((active.as_deref(), merge_scope(cx, &view, &dialog)), (Some("booleanScope"), vec!["Part 2".to_string()]), "a chip click: Merge scope active, Part 2 kept");
+    let front = |v: &PartStudioView| {
+        let b = v.display.bodies.iter().find(|b| b.name == "Part 1").expect("Part 1");
+        let f = b.face_refs.iter().find(|f| v.frame_of_ref(f).is_some_and(|fr| fr.normal.y < -0.99)).expect("Part 1's front face");
+        v.built.as_ref().unwrap().picks.ids_for(f).first().copied().expect("its pick")
+    };
+    click_pick(cx, window, &view, front, glam::DVec3::new(0.01, 0.0, 0.005));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(merge_scope(cx, &view, &dialog), ["Part 2", "Part 1"], "the part click goes into Merge scope");
+    for _ in 0..2 {
+        let x = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("chipx-booleanScope-0").expect("the chip's x");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(x.center(), Modifiers::default());
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+    }
+    let after = cx.update(|cx| (dialog.read(cx).feature.params.query("booleanScope").len(), dialog.read(cx).title_red()));
+    assert_eq!(after, (0, true), "(Merge scope entries, title red) after both x clicks");
+}
+
 /// Live ut460-vertex s32 (and cs105-front-face s9: "Vertex of Origin"): in a dialog the click on a part's corner at
 /// the origin is the Origin's, which Merge scope doesn't take: Part 1 stays out.
 #[gpui::test]
