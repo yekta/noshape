@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 11:43 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 12:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,25 +8,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-09 12:30 RESUME HERE (newest; the 12:1x block below is history).
-  - IN FLIGHT, skasm-drag UNCOMMITTED on top of 9b3ce257ab (queued c30d917d): B547 sk547-offset-tool-hover fix. With a
-    line's offset pending, a click on the sketch's own face went to offset_loop ("Can only offset a single chain at
-    once.", nothing made); live places the offset and opens its 5 mm box. Fix: part-studio-ui sketch.rs face-offset
-    branch needs `offset_pending.is_none()`; scene offset_loop returns none when pending (toast removed there; the
-    off-chain curve toast at ~3425 stays). UI test a_click_on_the_own_face_places_a_pending_offset (sketch_ui_tests.rs):
-    first version failed only because its click sat on the preview's arrow; fixed to click opposite the preview.
-    Mac rerun was running (bthv7s9qn: skasm-mac worktree, `cargo test -p noshape-part-studio-ui --lib offset`); NOTE
-    skasm-mac's sketch_ui_tests.rs is the synced copy, its sketch.rs/sketch_mode.rs = skasm-drag's. Scene offset tests
-    passed. NEXT: if green, clippy (-p noshape-scene -p noshape-part-studio-ui), commit "skasm: a click on the face
-    under a pending offset places it (live sk547-offset-tool-hover)", land.sh from skasm-drag.
-  - B547 sk547-trim-hover-selected s25 entities 1/2: live made no line B (click (15,3) on A's Horizontal glyph with
-    the Line tool). Conflicts with sk547-glyph-hover-line-tool/sk553 evidence: REQUESTS "skasm 12-09 12:19" asks live
-    for a retake; no code change until it answers.
-  - REPLAYS: dep4 (B547) 10/12 read (the two above). Still waiting on vibex9's slot: skasm-deprun (dep2 dr443),
-    skasm-deprun5 (dep5 B550, 20 takes), skasm-deprun6 (dep6 B553 16 sk553-*, from skasm-drag). Logs
-    /root/tmp/skasm/depN.log end "score"/"EXIT"; outputs vibex9 ~/tmp/skasm/uip-depN/<take>.json (state per step).
-    Read each, ticket diffs in TICKETS DEPTH-2234, fix. After c30d917d lands rerun sk537-tangent-arc-end-drag and
-    cd458-fillet-arc-end-drag.
+- 12-09 12:50 RESUME HERE (newest).
+  - QUEUED e8c78dc1 from skasm-drag (folds c30d917d + 766e16a7a0 B547 offset: a click on the face under a pending
+    offset places it). Mac: psui offset 7/7, scene, clippy clean. If it fails: fix forward in skasm-drag.
+  - skasm-drag UNCOMMITTED: docs/TICKETS.md DEPTH-2234 "replay dep5 (B550)" paragraph; ride it with the next code commit.
+  - dep5 B550 15/20 read: artefacts (trim-b-top glyph click; trim-wide-drag / trim-hover-selected burst moves);
+    extend-(wide-)to-circle second HORIZONTAL: REQUESTS "skasm 12-09 12:45". B547 trim-hover-selected: REQUESTS
+    "skasm 12-09 12:19". No code change until live answers.
+  - Units skasm-deprun (dep2 dr443) and skasm-deprun6 (dep6 B553) still wait on vibex9's slot; logs /root/tmp/skasm/depN.log.
+  - After e8c78dc1 lands: rerun sk537-tangent-arc-end-drag, cd458-fillet-arc-end-drag. Then delete skasm-b454's
+    untracked sk537/sk542/sk547 take copies by exact name (after dep2/dep6 finish).
+  - LEAD ORDER 12-09 12:50: 1. P1 UE470-SKETCH-CLICK-PICKS-RIGHT-PLANE rescore vs live retakes (d8815952/9681249266),
+    fix; 2. sp466-handle-shorten s34 (self-intersect message) + cp465-paste-constraints s60 (point x), fail on f1c68b69;
+    3. DEPTH-2234 leftovers (cd458-fillet-arc-end-drag s37, cd458-rect-corner-origin s22); then DRW441 drawing rows.
 - 12-09 12:10 RESUME HERE (older).
   - QUEUED c30d917d from skasm-drag: 4b2c057e75 (Perpendicular turns the later drawn) + 9b3ce257ab: drag holds the
     other points of a small undimensioned line/arc/circle group, releasing latest id first, Equal-only last
