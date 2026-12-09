@@ -1,38 +1,41 @@
-# live handoff (2026-12-09 10:43 UTC): RESUME HERE
+# live handoff (2026-12-09 11:17 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
 Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at most 5 lines, sent on a land, a failure or a decision.
 
 ## Queued to land (worktree /root/.local/share/motile/worktrees/noshape/776dfea9, branch live-takes3-1126)
-- Batches 537-552 with their docs (docs/parity/*-depth-live-1209.json), the batch 544 pick-order fix and b651f3cc63 (batches
-  548/549 notes: their "preselected edges" were midpoint clicks = points). Last: 12919ffa31 (B550 + wide retake),
-  323285d16c (B552). The lead reports lands; a failed land is the next task (fix forward). Never poll land.sh --status.
+- Batches 537-552 with their docs, b651f3cc63 (548/549 notes corrected: midpoint clicks pick points), 12919ffa31 (B550),
+  323285d16c (B552), ffa5dba0ee (B553 + B553b, docs/parity/sketch-dim-extend-dragtrim-depth-live-1209.json), a10c3a1fc1
+  (B554: sh455-line / sh455-origin-vertical retaken without probe steps, skasm 10:33; skasm told). The lead reports lands; a
+  failed land is the next task (fix forward). Never poll land.sh --status.
+
+## Findings to keep (B553/B553b)
+- Drag-trim works with a SLOW held drag (60 moves, 80 ms) at fit zoom too: every piece crossed is trimmed while held, one
+  undo per piece. B550's fast drag did nothing. Extend = two clicks (end, then target); one click or a drag does nothing.
+- sel.js does not list dimensions or glyphs; read them by pixel diff (~/tmp/live/pdiff.py a.png b.png prints changed px + bbox).
+- On block, (35,25) is NOT empty: it is the top face JJC under the sketch.
 
 ## In flight
-- B553 (12 takes, l24/b553: sketch dimension hover/select in combined states; Extend via x: click at the end, hover sweep, drag,
-  circle beyond B), units live2-b553-l2/l4, markers "B553 L2 DONE" / "B553 L4 DONE".
-- B553b (4 takes, l24/b553b, lead add 10:3x), chained after B553 in units live2-b553b-l2/l4, markers "B553B L2/L4 DONE":
-  slow held drag-trims (60 moves, 80 ms) zoomed 4 wheel notches (dy -120) and at fit, Control+z twice after; a two-click Extend.
-  A background wait was armed for "B553B L2 DONE" + "B553B L4 DONE"; if lost, check run.log for the markers.
-- When done: read sketch takes with `python3 l24/b544/sum.py 'rt/out/sk553-*.json'`; tool state in b552/js/tools.js output
-  (filter classes other than is-activatable/is-button). Notes for both into one doc, commit, land, report.
-- behaviours.md:54574 (earlier live): drag-trim trims each piece its trail crosses while held, one undo per piece; Extend
-  needs two clicks (click 1 picks the end, click 2 places it); one click, an end click or a drag extends nothing. B550/B552
-  single-click Extend "extends nothing" is therefore expected; B553's single-click Extend takes will be too.
+- B555 (7 takes, l24/b555/gen.py; units live2-b555-l2/l4, markers "B555 L2 DONE" / "B555 L4 DONE"; lane 2 waits for the
+  Helix probe marker "B555 HX DONE"): Up to face Offset distance with 3 mm typed, offset field hover/focus, Merge scope chip x
+  then a Part 1 click, Merge scope field click then Part 1 (overlap); sketch box select window around line+dim+glyph, around the
+  dim text only, crossing box (block). Read with b539/sum.py (dialogs) and b544/sum.py (sketch), pixel diffs for dims.
 
 ## REQUESTS
-- skasm 12-09 10:33 (REQUESTS.md:9613): retake sh455-line and sh455-origin-vertical as written, no steps cut between shots,
-  and record undo/redo state at each shot (their recorded undo.redo turns true at a shot with no step before it). Next after B553b.
+- Answered 12-09: skasm 10:33 (B554), bool 11:01 Shell 2732 (live/bool/shell-2732-1209: OK 3757.4686 mm³, 13 faces, both
+  cylinder walls one face; built over REST because /featurescript answered 429; bool told).
+- REST from a page: /root/live2-scratch/aud/rest-c.sh <script.js> (lane 2's Chrome, CDP 9342; never while a lane-2 batch
+  runs). It prints only 2 lines: for full output run node nrunpg.mjs with KS=<body> into a file (see aud/sh2732b.js).
 
 ## Helix (B501)
-- curvedef still 429: 06:19, 06:46, 07:55, 08:51, 10:26 UTC. Probe: append hx496-revs-5 to a lane list, read the curvedef js
+- curvedef still 429: 06:19, 06:46, 07:55, 08:51, 10:26 UTC; /featurescript also 429 at 11:0x. Re-probe 11:15 (B555 HX). Probe: append hx496-revs-5 to a lane list, read the curvedef js
   status in rt/out/hx496-revs-5.json. Once not 429, rerun hx496-* (lists l24/b501/l2, l4).
 
 ## Next batches (lead's order: sketch interaction, Boolean/Extrude dialogs, hover/select in combined states)
 - Audit older takes that click an edge at its midpoint before any dialog (they select a point, sel type 9).
-- More Boolean/Extrude: Up to face offset value and sign, Up to next with a body above, Remove scope chip removal by its X.
-- Sketch: box select over dimensions/glyphs; Trim hover timing at a zoom where glyphs are small.
+- Up to next with a body fully above (needs a start with a gap; overlap's Part 2 covers only part of Part 1's top).
+- Trim hover timing at a zoom where glyphs are small; Escape with a dimension selected (B553 saw no change).
 
 ## Pipeline (scratch /root/live2-scratch/l24)
 1. Write bNNN/gen.py. Sketch batches reuse the b537 helpers (`exec(open(b537/gen.py).read().split('names=[]')[0])`); dialog batches
