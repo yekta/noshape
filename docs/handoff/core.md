@@ -1,5 +1,6 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 22:08 UTC). Lead 12-09: parity model differences, core groups worst first, land each fix with its
+RESUME HERE (12-09 22:16 UTC). NEXT (lead 12-09 22:1x): 3.7 slivers PARKED (TICKETS 3.7-JOINT-SLIVERS,
+ 6112c62d50); now face-blend Face blend 1, then hunting-knife Fillet 8, then cf-setback-fillet, then MENUS-399-416. Lead 12-09: parity model differences, core groups worst first, land each fix with its
  parity doc moving, report per group (<=5 lines). Order: 1 fillets, 2 curves (pipe Bridging curve first), 3 loft/sweep,
  4 fill/boundary/constrained, 6 one-offs (composite part gives a wire body, wrap, replace face, offset surface, enclose,
  flex PCB). Group 5 (Boolean counts) -> bool; sheet metal parked. Baseline: Mac parity run 12-09 11:52 (core-scratch/
@@ -34,7 +35,7 @@ RESUME HERE (12-09 22:08 UTC). Lead 12-09: parity model differences, core groups
    on main) is on plane 18 extended below the floor: piece 34's own tool reaching under the floor near K.
   NEXT: a real corner rule: per zone near the joint, mat(18) only -> A's round, mat(19) only -> B's, both -> both cut
   (A ext n B ext), with run-ons only valid up to the axes' crossing P; or a tangency check in tangency_ball so the
-  rolling-ball path runs (risky). Decision asked of the lead (park the 6 slivers vs keep going).
+  rolling-ball path runs (risky). PARKED by the lead 12-09 (TICKETS 3.7-JOINT-SLIVERS).
  Probe (core-mac, branch core-kh-probe, uncommitted, never land): regen_profile::tmpdbg_faces_after_feature;
   .thm3.sh = NOSHAPE_BLEND_DEBUG run of 3.7 on the saved doc (ymini2 ~/noshape-host/tmp/core/thd.log; grep "TMPDBG
   after face"); .p1.sh <tag> = T1 + full release parity on the Mac (pall-<tag>.log; diff vs st2-old.log normalized to
