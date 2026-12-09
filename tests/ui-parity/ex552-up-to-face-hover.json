@@ -1,0 +1,217 @@
+{
+ "name": "ex552-up-to-face-hover",
+ "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): Extrude from Part 1's top face (15,15,10), end type Up to face: hover Part 2's top face (candidate), Part 1's front face; click Part 2's top; hover it (picked); preview; \u2713. Live: Extrude from Part 1's top face, end type Up to face: the 'Up to face' field opens empty and required (error). Hovering Part 2's top face preselects it, and so does Part 1's front face (any face is a candidate). Clicking Part 2's top puts 'Face of Extrude 2' in the field (status ok) and selects it. Hovering it again preselects it while picked; moving off leaves it selected. \u2713 commits with no feature errors.",
+ "area": "part-studio",
+ "source": "live: Extrude Up to bounds, Boolean Offset, Remove scope, Extend diagnostics, batch 552, 2026-12-09",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Solid"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     15,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Blind",
+    "pick": "Up to face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "utf"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     45,
+     15,
+     15
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-cand"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-p1-front"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     45,
+     15,
+     15
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-picked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ],
+ "studioOnly": true
+}
