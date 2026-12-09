@@ -1,42 +1,42 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 00:43 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 02:28 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-09 00:33 RESUME HERE (newest; the older blocks below are history).
-  - QUEUED 10f37099 from skasm-mac (7 commits: the P0 (6)(7a)(8) stack + batch 2 A-E + fix-forward 3b8aec5a: a spline
-    handle arm collapses only when a Coincident holds its tip; fe0786f1fb had broken scene
-    spline_and_bezier_drags_snap_as_live). Lead told. Batch 2 Mac failures were: the first dimension scales the whole
-    sketch (live), so the test now dimensions a lone line first; tool list 43k -> <40k (compact list drops `tab` text, one
-    ops_call sentence in mcp_instructions.md line 3 instead of the generated off-list paragraph).
-  - WAITING in skasm-b454 (branch agent/skasm-probe, on 80d07f10): f8bbf9606a Split (Face) whole sketch = its edges (new
-    QueryFilter::NO_SKETCH_BODY set by `BodyType.WIRE && SketchObject.NO`; run.rs curves_only honours it; e2e no longer
-    ticks useSketchPlaneDirection); 5519ee4775 cd458 point tiles (strip centred -(17+5(n-1)), psui OK'd); ff08e7761e
-    (= the fix-forward, drops on rebase); f15ffb2893 UE470-LINE-PERPENDICULAR (inference.rs: a Line-tool level line started
-    on an upright held/used line off its midpoint is Perpendicular; live ue470 s95). Land from skasm-b454 AFTER 10f37099 is
-    on main (git fetch; land.sh rebases, the duplicate commits drop). Tested on vibex8: views_and_split, custom, sketch,
-    scene, sketch_glyph 13, part-studio-ui full 1069 (tiles); part-studio-ui full with the inference change was running
-    (/root/tmp/skasm/x8-psui2.log). TICKETS: mark UE470-LINE-PERPENDICULAR fixed in that land.
-  - (D) live answered (live/skasm/fillet-radius-1208): refused with "A dimension cannot be created between these items."
-    as ours; with Show constraints on, live showed no bubble (ours always does; not changed, cause unknown).
-  - SIGTRAP (DRAWING-HLR-SIGTRAP), 00:43: needs parallel tests (RUST_TEST_THREADS=1 0/600, =3 ~4/600 with
-    MallocGuardEdges=1 MallocScribble=1; libgmalloc 0/650 hides it). The trap is xzone freelist corruption detected at random
-    allocations (GPUI Window::new, render Uploader, HLRTopoBRep_DSFiller::Insert, GeomAdaptor): a cross-thread write.
-    Ruled out: HLR on one shared box from 6 threads (0 in 540k); NOSHAPE_MESH_CACHE=0 (2/600); model-core persist.rs
-    read_cache off (3/600). Also seen: rc 101 "no line on the first view" (drawing_ui_tests.rs:80), a view losing its HLR
-    data (as hlr.cpp's comment on views computed at once). RUNNING when compacted: /root/tmp/skasm/mac-hl.sh (log
-    mac-hl.log): 600 runs with a process-wide mutex at project_hlr's entry (patched on the Mac copy only, restored
-    after), then a 600-run baseline. If serialized = 0: OCCT HLR is not thread-safe across views -> fix in
-    crates/kernel/cpp/hlr.cpp (serialize Update, or find the shared state). If not: look for other shared state across
-    parallel drawing-ui tests (GPUI test globals, unsafe Send/Sync OcShape ffi.rs:1020, unlocked triangulation readers
-    such as BRepBndLib::Add(shape, box) with its default useTriangulation, common.cpp:1482/2257, geom.cpp:1745/1848).
-  - skasm-b454 (Split default, cd458 tiles, UE470-LINE-PERPENDICULAR) lands after 10f37099 is on main. part-studio-ui
-    full run with the inference change: /root/tmp/skasm/x8-psui2.log (vibex8), check it first.
-  - ta466 p2 rerun still owed (run.py patch /root/tmp/skasm/run-py-ta466.patch).
+- 12-09 02:28 RESUME HERE (newest; the older blocks below are history).
+  - QUEUED 10f37099 from skasm-mac (P0 (6)(7a)(8) + batch 2 A-E + spline fix-forward 3b8aec5a). Not on main at 02:28.
+  - QUEUED e5cce65c from worktree skasm-runpy (ta466 run.py alone: a drag step's live pointer rests at its end). p2
+    rerun clean: pref434 camera diffs are the same lines as qa's main suites, sec456-arrow-stem-drag 19/19. Once it
+    lands, remove worktree skasm-runpy (git worktree remove, exact name).
+  - WAITING in skasm-b454 (agent/skasm-probe): f8bbf9606a Split whole sketch = its edges; 5519ee4775 cd458 tiles;
+    ff08e7761e (= fix-forward, drops on rebase); f15ffb2893 UE470-LINE-PERPENDICULAR (part-studio-ui full 1069 pass on
+    vibex8); 3910f3d6de DRAWING-HLR-SIGTRAP fix; 2ac0997f36 TICKETS P2 DRAWING-UI-RARE-SIGSEGV. Land from skasm-b454 when
+    10f37099 is on main AND the gate passes (git fetch; land.sh). In that land also mark UE470-LINE-PERPENDICULAR fixed
+    in TICKETS (the row is on main, not in this branch's base). Tell the lead the QUEUED sha.
+  - SIGTRAP FIX 3910f3d6de: BRepLib::Plane() (the plane of every 2D edge, HLRBRep::MakeEdge > BRepLib_MakeEdge2d) is made
+    lazily without a lock; two views' first exact HLR at once made it twice, one freed the one in use (crash guard
+    recovered the fault: NOSHAPE_GUARD_TRACE=1 showed 6/600 runs; the heap stayed corrupt, xzone trapped later). Fix:
+    noshape::occt_statics_ready() (common.cpp, a magic static calling BRepLib::Plane()) at the top of rust::behavior::
+    trycatch (noshape_occt.hpp). Mac 0 recovered / 0 SIGTRAP in 7566 runs (was ~7/1200). Tests: Linux vibex8 kernel
+    hlr 13 + drawing-ui 233 pass, no warnings; Mac kernel --test all 674 + --lib 11 pass. Lead asked (12-09): portable
+    C++ (it is), bool's gate before landing: RUNNING as systemd unit skasm-gate-plane, log /root/tmp/skasm/gate-plane.out
+    ("== GATE DONE rc N"; rc 3 = CHECK), against main a1691bf7d on vibex8. It makes worktree skasm-b454-gate and
+    /root/skasm-b454-scratch: remove the worktree by exact name after.
+  - P2 DRAWING-UI-RARE-SIGSEGV (lead: chase after the stack lands): with the plane fix, 3 SIGSEGV in 7566 runs, all in
+    BRepLib_MakeEdge2d::Init at BRepLib::Plane()->Value with the plane's vtable pointer 0 (far 0xc8): its block handed
+    out again (calloc), so a double free elsewhere in parallel HLR. Suspect: a sheet's views run exact HLR on one shape
+    at once and HLRTopoBRep_DSFiller::ProcessEdges writes UpdateVertex into its vertices. Test: plane + exact HLR on a
+    topology copy (BRepBuilderAPI_Copy(s.shape,false,false), copyEdges in source order via ModifiedShape, Emitter
+    onCopy for exact_chunked/exact_pass; patch /root/tmp/skasm/copy.patch): 0 in 7200 runs; a second 7200
+    RUNNING (mac-cp3.log). If again 0: commit copy.patch (with a short comment: HLR writes into its input) as the
+    P2 fix, after the stack lands; mark the row fixed.
+  - Mac scripts (patch the Mac copy only, restore after): /root/tmp/skasm/mac-pl3.sh (hunt, reads DiagnosticReports
+    .ips), mac-cp2.sh (plane+copy), mac-ips.sh / mac-ips2.sh (crash report threads/registers), mac-dis.sh (lldb).
+    Run as `cd skasm-mac && NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat script)"`.
 - 12-08 21:29 RESUME HERE (older).
   1. LAND P0s (6)(7a)(8): code uncommitted in skasm-b454 (on 2fb6a1b9, the queued stack; run.py's ta466 change is
      also uncommitted there: keep it OUT of this commit, land it alone later from /root/tmp/skasm/run-py-ta466.patch).
