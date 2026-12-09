@@ -106,6 +106,12 @@
 #include <Geom_Line.hxx>
 #include <GeomAPI_ExtremaCurveCurve.hxx>
 #include <Geom2d_Curve.hxx>
+#include <gp.hxx>
+#include <gp_Ax2d.hxx>
+#include <gp_Dir2d.hxx>
+#include <gp_Pnt2d.hxx>
+#include <gp_Trsf2d.hxx>
+#include <gp_Vec2d.hxx>
 #include <gp_Lin2d.hxx>
 #include <BRepTools.hxx>
 #include <BRepTools_WireExplorer.hxx>
@@ -10411,6 +10417,8 @@ static bool by_quadrics_tried(const TopoDS_Shape& solid, const std::vector<TopoD
   return ok2;
 }
 
+void pass_sources(const TopoDS_Shape& from, BRepAlgoAPI_BooleanOperation& op, SourceMap& sources);
+
 // Face `f`'s surface (a plane or a cylinder) over its parameter box grown by `m` (a cylinder's at most all round),
 // thickened by `d` as its slab: where its offset runs on past its edges.
 TopoDS_Shape extended_slab(const TopoDS_Face& f, double d, double m, SourceMap& sources)
@@ -10424,8 +10432,27 @@ TopoDS_Shape extended_slab(const TopoDS_Face& f, double d, double m, SourceMap& 
   else if (s.GetType() == GeomAbs_Cylinder)
   {
     const double r = s.Cylinder().Radius(), uc = (u0 + u1) / 2, du = (u1 - u0) / 2 + m / r;
-    big = du >= M_PI ? BRepBuilderAPI_MakeFace(s.Cylinder(), u0, u0 + 2 * M_PI, v0 - m, v1 + m).Face()
-                     : BRepBuilderAPI_MakeFace(s.Cylinder(), uc - du, uc + du, v0 - m, v1 + m).Face();
+    if (du >= M_PI)
+    {
+      // All round: two halves' slabs fused (one face across its seam gives no slab: seed 1223's boss, its concave
+      // fillers left on the tangent planes).
+      TopoDS_Shape halves[2];
+      for (int k = 0; k < 2; ++k)
+      {
+        TopoDS_Face h = BRepBuilderAPI_MakeFace(s.Cylinder(), u0 + k * M_PI, u0 + (k + 1) * M_PI, v0 - m, v1 + m).Face();
+        h.Orientation(f.Orientation());
+        halves[k] = slab(h, d, f, sources);
+        if (halves[k].IsNull())
+          return TopoDS_Shape();
+      }
+      BRepAlgoAPI_Fuse fu(halves[0], halves[1]);
+      if (!fu.IsDone() || solid_count(fu.Shape()) != 1)
+        return TopoDS_Shape();
+      pass_sources(halves[0], fu, sources);
+      pass_sources(halves[1], fu, sources);
+      return single_solid(fu.Shape());
+    }
+    big = BRepBuilderAPI_MakeFace(s.Cylinder(), uc - du, uc + du, v0 - m, v1 + m).Face();
   }
   else
     return TopoDS_Shape();
@@ -10816,6 +10843,128 @@ bool opposite_axis_cylinders(const TopoDS_Shape& s)
     cs.push_back(c);
   }
   return false;
+}
+
+// Cylinder faces of `s` on one axis line and radius, each put on the frame and the turn of the largest: unify then
+// merges them into one face (seed 1223's boss: its inner wall's pieces on two frames, one left-handed, stayed five
+// faces; its outer wall's pieces a turn apart made one face wound 1.5 turns, unorientable). Each face's edges get their
+// curves on the new frame (a turn, mirror or shift of the old ones). `s` itself, `h` untouched, where nothing moves.
+TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, HHist& h)
+{
+  struct Cyl
+  {
+    TopoDS_Face face;
+    gp_Cylinder cy;
+    double      area;
+  };
+  std::vector<Cyl> cyls;
+  for (TopExp_Explorer x(s, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Face&  f = TopoDS::Face(x.Current());
+    BRepAdaptor_Surface a(f, false);
+    if (a.GetType() != GeomAbs_Cylinder || std::any_of(cyls.begin(), cyls.end(), [&](const Cyl& c) { return c.face.IsSame(f); }))
+      continue;
+    GProp_GProps g;
+    BRepGProp::SurfaceProperties(f, g);
+    cyls.push_back({f, a.Cylinder(), g.Mass()});
+  }
+  const auto same_line = [](const gp_Cylinder& a, const gp_Cylinder& b) {
+    const double tol = 1e-7 * (1 + a.Radius());
+    return std::abs(a.Radius() - b.Radius()) < tol && a.Axis().IsParallel(b.Axis(), 1e-9) &&
+           gp_Lin(a.Axis()).Distance(b.Location()) < tol;
+  };
+  const auto same_frame = [](const gp_Cylinder& a, const gp_Cylinder& b) {
+    const gp_Ax3 &p = a.Position(), &q = b.Position();
+    return p.Location().Distance(q.Location()) < 1e-12 && p.Direction().IsEqual(q.Direction(), 1e-12) &&
+           p.XDirection().IsEqual(q.XDirection(), 1e-12) && p.Direct() == q.Direct();
+  };
+  occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape;
+  bool                           moved = false;
+  BRep_Builder                   bb;
+  for (const Cyl& c : cyls)
+  {
+    const Cyl* to = &c;
+    for (const Cyl& o : cyls)
+      if (same_line(c.cy, o.cy) && o.area > to->area)
+        to = &o;
+    if (to == &c)
+      continue;
+    const bool same = same_frame(c.cy, to->cy);
+    // (u, v) on c's frame -> (su * u + cu, sv * v + cv) on the target's.
+    double u0 = 0, v0 = 0, uu = 0.5, vu = 0, uv = 0, vv = 1;
+    if (!same)
+    {
+      ElSLib::Parameters(to->cy, ElSLib::Value(0, 0, c.cy), u0, v0);
+      ElSLib::Parameters(to->cy, ElSLib::Value(0.5, 0, c.cy), uu, vu);
+      ElSLib::Parameters(to->cy, ElSLib::Value(0, 1, c.cy), uv, vv);
+    }
+    const double su = std::remainder(uu - u0, 2 * M_PI) > 0 ? 1.0 : -1.0, sv = vv - v0 > 0 ? 1.0 : -1.0;
+    // A mirror (one frame left-handed): the target's normal is on the other side, the face and its wires turn over.
+    const bool mirror = su != sv;
+    gp_Trsf2d  tr;
+    if (mirror)
+      tr.SetMirror(gp_Ax2d(gp::Origin2d(), su < 0 ? gp_Dir2d(0, 1) : gp_Dir2d(1, 0)));
+    else if (su < 0)
+      tr.SetRotation(gp::Origin2d(), M_PI);
+    gp_Trsf2d sh;
+    sh.SetTranslation(gp_Vec2d(u0, v0));
+    tr.PreMultiply(sh);
+    // And onto the target's period (a piece a turn off the rest gave unify a face wound 1.5 turns).
+    double a0, a1, b0, b1, r0, r1, q0, q1;
+    BRepTools::UVBounds(c.face, a0, a1, b0, b1);
+    BRepTools::UVBounds(to->face, r0, r1, q0, q1);
+    const double turns = std::floor((gp_Pnt2d((a0 + a1) / 2, (b0 + b1) / 2).Transformed(tr).X() - r0) / (2 * M_PI));
+    if (same && turns == 0)
+      continue;
+    if (turns != 0)
+    {
+      gp_Trsf2d per;
+      per.SetTranslation(gp_Vec2d(-2 * M_PI * turns, 0));
+      tr.PreMultiply(per);
+    }
+    TopLoc_Location                   loc;
+    BRep_Tool::Surface(c.face, loc);
+    occ::handle<Geom_Surface>         ns  = new Geom_CylindricalSurface(to->cy);
+    if (!loc.IsIdentity())
+      ns = occ::down_cast<Geom_Surface>(ns->Transformed(loc.Transformation().Inverted()));
+    const TopoDS_Face fw = TopoDS::Face(c.face.Oriented(TopAbs_FORWARD));
+    TopoDS_Face       nf;
+    bb.MakeFace(nf, ns, loc, BRep_Tool::Tolerance(fw));
+    for (TopoDS_Iterator w(fw); w.More(); w.Next())
+    {
+      for (TopExp_Explorer e(w.Value(), TopAbs_EDGE); e.More(); e.Next())
+      {
+        const TopoDS_Edge& ed = TopoDS::Edge(e.Current());
+        double             f1, l1;
+        const occ::handle<Geom2d_Curve> c1 = BRep_Tool::CurveOnSurface(TopoDS::Edge(ed.Oriented(TopAbs_FORWARD)), fw, f1, l1);
+        if (c1.IsNull())
+          return s;
+        const occ::handle<Geom2d_Curve> n1 = occ::down_cast<Geom2d_Curve>(c1->Transformed(tr));
+        if (BRep_Tool::IsClosed(ed, fw))
+        {
+          if (mirror)
+            return s;
+          double f2, l2;
+          const occ::handle<Geom2d_Curve> c2 = BRep_Tool::CurveOnSurface(TopoDS::Edge(ed.Oriented(TopAbs_REVERSED)), fw, f2, l2);
+          if (c2.IsNull())
+            return s;
+          bb.UpdateEdge(TopoDS::Edge(ed.Oriented(TopAbs_FORWARD)), n1, occ::down_cast<Geom2d_Curve>(c2->Transformed(tr)), ns, loc, BRep_Tool::Tolerance(ed));
+        }
+        else
+          bb.UpdateEdge(ed, n1, ns, loc, BRep_Tool::Tolerance(ed));
+      }
+      bb.Add(nf, mirror ? w.Value().Reversed() : w.Value());
+    }
+    rs->Replace(fw, mirror ? nf.Reversed() : nf);
+    moved = true;
+  }
+  if (!moved)
+    return s;
+  const TopoDS_Shape r = rs->Apply(s);
+  if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+    std::fprintf(stderr, "slabs: cylinder faces put on one frame (valid %d)\n", (int)BRepCheck_Analyzer(r).IsValid());
+  h = rs->History();
+  return r;
 }
 
 bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t,
@@ -11930,11 +12079,18 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     // (Before unify, which can turn the common's own edges into seams in place: `split` is checked after it.)
     const bool opposite =
       which == QuickWhich::Either && !pocket && rust_boolean_on() && opposite_axis_cylinders(r) && valid_solid(r);
+    HHist framed;
+    r = cylinders_on_one_frame(r, framed);
     ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
     usd.SetLinearTolerance(1e-7);
     usd.SetAngularTolerance(1e-10);
     usd.Build();
     hs = usd.History();
+    if (!framed.IsNull())
+    {
+      framed->Merge(hs);
+      hs = framed;
+    }
     lap("unify");
     split = single_solid(r);
     r = single_solid(usd.Shape());

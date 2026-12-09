@@ -1940,7 +1940,8 @@ fn a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order() {
 /// Sweep seed 1223's part (tests/data/shell/seed1223-ours-input.brep, NOSHAPE_DUMP_OPS: metres), shelled 1.5 mm in
 /// from face 3. OCCT's fuse of the slabs widened a vertex to 0.38 mm, which the part kept and its next Shell failed on.
 /// Live (live/bool/shell-1223-1209): 1904.1012 mm3 in 18 faces; the boss over the block's edge keeps its wall below the
-/// opening (ours cut it 1.5 mm past the block's outline: 1891.88 mm3, 28 faces).
+/// opening (ours cut it 1.5 mm past the block's outline: 1891.88 mm3, 28 faces), and the boss's concave corners follow
+/// its round inner wall (they stayed on flat tangent planes: 0.22 mm3 short, two faces too many).
 #[test]
 fn shell_on_sweep_seed_1223_keeps_its_edges_tight() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
