@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 21:09 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 22:26 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,33 +8,29 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-09 21:09 RESUME HERE (newest; older blocks in archive/skasm.md).
-  - QUEUED 66db69e2 from skasm-occt (2 commits): (a) DRAWING-UI-RARE-SIGSEGV fix: SQLite's first-use set-up races
-    on ARM (ASan run: 3/3 a jump to 0 in sqlite3_initialize; probe ~/noshape-host/skasm-keep/sqlrace on ymini2: 10/80000
-    crashes before, 0/80000 after); `noshape_store::connect` (a Once-guarded first open) at every open; TICKETS row
-    closed in it. (b) tool list 37012 Linux (+~7 Windows): instructions pinned LF in .gitattributes (Windows CRLF was
-    +29), no repeats of tool descriptions, array bounds left to ops_describe, first_sentence no longer ends at "e.g.".
-    bc0c3778 landed as 0f86b7277b. If 66db69e2 fails: fix forward in skasm-occt.
-  - GLYPHS (live2 constraint-glyphs-1209, every type): commit in worktree skasm-glyph (branch agent/skasm-glyph,
-    Mac tests from skasm-mac detached at it, ymini): Show constraints on draws a constraint once on its first entity
-    (GlyphInfo.copy), an arc's row 20 px out from its middle, overlapping hit squares: top tile inside its box, else
-    nearest centre; test show_constraints_draws_each_constraint_once_and_an_arcs_row_20_px_out; sketch_glyph:: 15/15;
-    full psui lib was running (log ~/tmp/skasm/glyph-t2.log). Also carries TICKETS rp8 lines. Then land.sh from
-    skasm-glyph. Still to check against the spec: point tiles 17.5/22.5/27 (ours 17/22/27), creation order, click /
-    Shift+click replaces / Esc keeps / Delete / right-click passes through. live2 batch 573 (replayable glyph takes,
-    ours_on constraint_glyph) is coming: replay it when it lands.
-  - SEED ae95c59f7d in skasm-seed (rebased on main; 1056 takes = 1051 + dc570-sketch, rv565-new-studio-read,
-    -orig-sketch, -other-doc-read, -set-sketch). Lead: land it after chunk 0 (vibex9 seedrun unit, running ~21:00;
-    results `grep "^before 0\|^after 0" ~/tmp/skasm/seedrun.log`). Flip list to the lead after all 4 chunks.
-  - REPLAYS: lead 21:0x: replays on vibe2 via slot, builds/crate tests on the Macs, NOT vibex9. Unit skasm-v2
-    (~/tmp/skasm/v2-run.sh, log v2.log): build on vibe2, rp7 parts ue470b + dep7, rp9 (12 fixed takes), seed chunks 1-3
-    (before/after one ticket each). On vibex9 only chunk 0 and rp7 part ue470a still run (their later parts were made
-    no-ops: seed-part.sh / rp-part.sh; originals *-orig.sh). If ue470a times out (rb.sh timeout 6000), rerun it on vibe2.
-  - rp8 read: sp466-handle-shorten and cp465-paste-constraints MATCH (TICKETS lines in skasm-glyph's commit);
-    dr463-balloon-second-pick s20 fixed, now s23: live no dialog / ours the Callout panel still open: next fix.
-  - REQUESTS open: skasm 12-09 17:38 (sk563 what wakes the centre). Told live2 (via lead) nothing else is needed.
-  - HOSTS: vibex8 gone. Crate tests: rb.sh with NOSHAPE_RB_HOST=ymini / ymini2 from worktree skasm-mac (detach it at
-    the change's HEAD). Replays: vibe2 via ~/bin/slot (free -g >= 15 first), parts <= 90 min.
+- 12-09 22:26 RESUME HERE (newest; older blocks in archive/skasm.md).
+  - QUEUED 66db69e2 from skasm-occt (SQLite ARM first-use race fix = DRAWING-UI-RARE-SIGSEGV; MCP tool list cut).
+    If it fails: fix forward in skasm-occt.
+  - QUEUED c148361d from skasm-glyph (folds 130d450b), 4 commits: (a) glyphs once per constraint on its first entity,
+    arc row 20 px out, overlapping hit squares (top tile inside its box, else nearest centre); (b) TICKETS rp8 lines;
+    (c) 171281d348 sk575: a circle centre the pointer passes over between two moves wakes (test
+    a_centre_passed_over_on_the_way_to_a_lines_start_aligns_it); (d) TICKETS sk575. scene lib 410/410, psui lib
+    1097/1097, clippy clean (ymini). If it fails: fix forward in skasm-glyph.
+  - SEED ae95c59f7d (skasm-seed) STAYS (lead 12-09 21:5x; DECISIONS 76ad9cf2ae): takes from 12-04 ~12:00 to 12-09 18:04
+    ran with Show constraints on; from B571 on a take's own show_constraints_account decides. Old chunk 0 (pre-glyph
+    build, vibex9, stopped at 75/79 after): 61 -> 60 of 79 (te455-trim-hover loses = real glyph gap). Unit skasm-s2
+    (~/tmp/skasm/s2-run.sh, log s2.log): chunks 0-3 before/after on vibe2 on the glyph build (skasm-glyph 171281d348),
+    one ticket each, after r575. Land ae95c59f7d after chunk 0, then send the lead the flips; then chunks 1-3.
+  - Unit skasm-r575 (log r575.log): vibe2 replay of sk575 x3 + cg573 x8 + dm455/sk553 on 171281d348. cg573-stack and
+    cg573-lines-z4-collision are in queue branch 776dfea9-f5f50a9c (B573, 10 takes): replay them once they land.
+  - Unit skasm-v2 (v2.log): rp7 parts ue470b + dep7, rp9 on vibe2 (old build); its seed iterations are no-ops
+    (seed-part2.sh; original seed-part2-orig.sh). vibex9 seedrun + stuck ue470b orphan stopped 21:3x.
+  - Glyph spec still to check: point tiles 17.5/22.5/27 (ours 17/22/27), creation order, Shift+click replaces, Esc
+    keeps, Delete, right-click passes through (cg573-act-* takes).
+  - dr463-balloon-second-pick s23: live no dialog / ours the Callout panel still open: next fix.
+  - REQUESTS: none open (sk563 answered by sk575).
+  - HOSTS: vibex8 gone; not vibex9. Crate tests: rb.sh NOSHAPE_RB_HOST=ymini / ymini2 from skasm-mac (detach at the
+    change's HEAD). Replays: vibe2 via ~/bin/slot, parts <= 90 min.
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
