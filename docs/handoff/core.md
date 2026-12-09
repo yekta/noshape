@@ -1,11 +1,13 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 15:12 UTC). Lead 12-09 15:1x: x_t fix needs NO bool gate (gate = Boolean/Shell/brep only).
- NOW: land 2f1547e236 (core-mac branch core-xt-ellipse) on green: kernel crate tests + the export/import (exchange
-  round-trip) tests on vibex9 Linux (find them: crates/ops/tests exchange/import/export files), Mac kernel run was
-  started (.kmac.sh -> /root/core-scratch/cta/kmac.out, read it). Then git diff --name-only origin/main | xargs touch -c;
-  NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh from core-mac; report the land to the lead.
- THEN, worst first (TICKETS): open rows of FEATURE-ERRORS-223-232 and FILLET-DRAG-221 (partly verified 12-08),
-  then UE470-HOLE-DEPTH-FROM-VERTEX, then UPTO-NEXT-NO-DIVISION-PARTIAL. P0 stack 11514f7f LANDED (0c8f2a802c).
+RESUME HERE (12-09 16:02 UTC).
+ QUEUED 5a591b3e (core-mac, 3 commits): c5958b4f77 Up to next across a gap test, 2f1547e236 x_t ellipse fix (green on
+  vibex9: kernel 681 ok, ops export/import/round_trip/parasolid 65 ok; Mac kernel 675 ok; no bool gate needed),
+  13111f52ea test features_c::up_to_next_from_a_parts_face_refuses_outward_and_crosses_it_flipped. On land: close
+  UPTO-NEXT-ACROSS-GAP in TICKETS.
+ Lead's list DONE from core's side (TICKETS 34ba5d5e4a): FEATURE-ERRORS-223-232 and FILLET-DRAG-221 TO RESCORE (qa):
+  fixes on main (f4b3762db1 pl230/sh225, 5952b6eeda es233, 0e903ec07f fl221-two-edges-drag); rt402 parked (ROUTING
+  below). UE470-HOLE-DEPTH-FROM-VERTEX was the seed (to rescore). UPTO-NEXT-NO-DIVISION-PARTIAL closed (dc28c045ef).
+ NEXT: ask the lead for the next item.
  (1) crash957 149 vs 153: OURS, the x_t writer (live imported our x_t). OCCT splits the drafted plane's ellipses at
   4 hole cylinders' seams; fused_arcs (xt.cpp) fused circles only, and one piece of each was refit as a B-spline
   (deviation > kPrecision: refit), read back as its own edge. FIX 2f1547e236: fused_arcs joins one circle or ellipse
