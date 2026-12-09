@@ -424,6 +424,11 @@ Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already 
   "(1)"; -slider-animate-limits s30 menu row "Apply limit position"/"Reset".
 - [ ] P2 **VIEW-PREFS-434 (psui)**: pref434-constrained-default s8, -onshape-constrained-alt s8, -orient-normal-reload s16, -perspective-reload
   s10, -preset-acad s20, -preset-creo/-nx/-sw s8: camera direction x after the preference's drag or reload (e.g. creo 0.26/-0.577).
+  psui 12-09 12:26: the preset/constrained takes set live's preference over REST, ours ran with defaults: they now seed
+  config_files mouse-controls.json (constrained-default, preset-acad/-creo/-nx/-sw, reverse-wheel); the bindings are as
+  live's (navigation.rs bindings tests). Open: -onshape-constrained-alt s8 0.106/0.101 (Alt+right-drag 100 px turns live
+  52.46°, ours 52.11°); -perspective-reload s10, -orient-normal-reload s16: live's page reload is a plain wait in the take
+  (ours has no reload step: it would reopen at the document's view, perspective off, orient-normal kept).
 - [ ] P2 **CASCADE-438 (core + psui)**: core: ce438-fillet-edge-repick s26 field state ok/error; -sketch-plane-repick s26 "Missing Entity"/
   "Missing Face"; -two-level-cascade s31 row 1 hidden false/true. psui: ce438-delete-extrude-key/-menu s8, -delete-two-rows s10,
   -delete-undo-redo s18 tooltip lacks live's ". 1 missing selection"; -sketch-plane-menu s26 menu row "Show dimensions"/"Add selection to folder…".
