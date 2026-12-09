@@ -495,21 +495,31 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             // midpoint, Perpendicular (live inference-1866 (d) 11-26).
             let px = r / SNAP_RADIUS_PX;
             // Live perp-reach-vertical-1123: off a held vertical line, from 9 px out to its exact midpoint, a
-            // horizontal line stays Horizontal; only a vertical line takes Perpendicular (to a held horizontal one).
+            // horizontal line stays Horizontal; it takes Perpendicular only started on the line off its midpoint.
+            // Started on the line itself, off its midpoint and ends (live ue470 s95: on a used upright edge 4 mm off its
+            // midpoint, a horizontal line takes Perpendicular).
+            let on_inside = |w: EntityId, la: DVec2, lb: DVec2| {
+                let on = 1e-9 * (1.0 + a.length());
+                starts_on(w) && [la, lb, (la + lb) * 0.5].iter().all(|&p| (p - a).length() > on)
+            };
             let square_near = |horizontal: bool| {
-                if horizontal {
-                    return None;
-                }
                 sk.entities().map(|e| e.id).find(|&w| {
                     let Some(Curve2::Line { a: la, b: lb }) = sk.curve(w) else { return false };
                     let t = (lb - la).normalize_or_zero();
-                    if excluded(sk, ctx, w) || t.x.abs() <= 1.0 - 1e-12 || !direction_held(sk, w) {
+                    let across = if horizontal { t.y.abs() } else { t.x.abs() };
+                    if excluded(sk, ctx, w) || across <= 1.0 - 1e-12 || !direction_held(sk, w) {
                         return false;
                     }
-                    // A used (projected) line: Vertical when started within its span (live us172-line-snap from its
-                    // midpoint, us172-trim-top across it), Perpendicular from past its end, however far (live
+                    if horizontal {
+                        return ctx.tool == SketchTool::Line && on_inside(w, la, lb);
+                    }
+                    // A used (projected) line: Vertical when started on its midpoint or off it within its span (live
+                    // us172-line-snap, us172-trim-top), Perpendicular from past its end, however far (live
                     // us201-mirror-the-used: 10 mm past it, 15 mm below).
                     if sk.entity(w).is_some_and(|e| e.external) {
+                        if on_inside(w, la, lb) {
+                            return true;
+                        }
                         let along = (a - la).dot(t);
                         let slack = 1e-9 * (1.0 + a.length());
                         return along < -slack || along > (lb - la).length() + slack;
@@ -777,6 +787,21 @@ mod tests {
         assert_eq!(up(1.0, -0.5), vec![AutoConstraint::VerticalLine]);
         assert_eq!(up(0.0, -1.5), vec![AutoConstraint::VerticalLine]);
         assert_eq!(up(4.0, -2.0), vec![AutoConstraint::PerpendicularTo(used)]);
+    }
+
+    /// Live ue470 s95: a horizontal line started on a used upright line 4 mm off its midpoint is Perpendicular to it;
+    /// from its midpoint, Horizontal (live perp-reach-vertical-1123).
+    #[test]
+    fn level_from_a_used_upright_line_off_its_midpoint_is_perpendicular() {
+        let mut sk = Sketch::new();
+        let used = sk.add_line(v(30.0, -20.0), v(30.0, 20.0));
+        sk.entity_mut(used).unwrap().external = true;
+        let left = |y: f64| {
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(30.0, y)), snap_radius: 0.5, ..Default::default() };
+            infer(&sk, v(20.0, y + 0.01), &ctx).into_iter().next().unwrap().constraints
+        };
+        assert_eq!(left(-4.0), vec![AutoConstraint::PerpendicularTo(used)]);
+        assert_eq!(left(0.0), vec![AutoConstraint::HorizontalLine]);
     }
 
     /// Live hist25-chain-in-sketch: a chain's second line, started at the first one's end 15 px over a held edge and
