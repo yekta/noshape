@@ -1,16 +1,21 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 15:11 UTC). Lead 12-09 queue done except the x_t land; then queue empty (asked the lead for next).
+RESUME HERE (12-09 15:12 UTC). Lead 12-09 15:1x: x_t fix needs NO bool gate (gate = Boolean/Shell/brep only).
+ NOW: land 2f1547e236 (core-mac branch core-xt-ellipse) on green: kernel crate tests + the export/import (exchange
+  round-trip) tests on vibex9 Linux (find them: crates/ops/tests exchange/import/export files), Mac kernel run was
+  started (.kmac.sh -> /root/core-scratch/cta/kmac.out, read it). Then git diff --name-only origin/main | xargs touch -c;
+  NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh from core-mac; report the land to the lead.
+ THEN, worst first (TICKETS): open rows of FEATURE-ERRORS-223-232 and FILLET-DRAG-221 (partly verified 12-08),
+  then UE470-HOLE-DEPTH-FROM-VERTEX, then UPTO-NEXT-NO-DIVISION-PARTIAL. P0 stack 11514f7f LANDED (0c8f2a802c).
  (1) crash957 149 vs 153: OURS, the x_t writer (live imported our x_t). OCCT splits the drafted plane's ellipses at
   4 hole cylinders' seams; fused_arcs (xt.cpp) fused circles only, and one piece of each was refit as a B-spline
-  (deviation > kPrecision: refit), read back as its own edge. FIX: branch core-xt-ellipse 2f1547e236 in core-mac
-  (fused_arcs joins one circle or ellipse: conic_of/same_conic) + kernel test export::
-  an_ellipse_cut_at_a_cylinder_seam_writes_as_one_arc (written as 1 ellipse for OCCT's 2; synthetic bodies never
-  reproduce the B-spline refit: 15 variants tried, crash957's own body stays out of the repo). crash957 BREP after
-  Draft 2 (vibex9 ~/tmp/core/c957d.noshape.Draft 2.0.brep, via ops regen_profile::bodies_after_feature
-  NOSHAPE_BODY_DOC/UPTO) reads back 149 with it. HELD: Mac kernel tests running (.kmac.sh), and the lead decides
-  bool's gate (writer only, no Boolean). Land: git diff --name-only origin/main | xargs touch -c; land.sh.
+  (deviation > kPrecision: refit), read back as its own edge. FIX 2f1547e236: fused_arcs joins one circle or ellipse
+  (conic_of/same_conic) + kernel test export::an_ellipse_cut_at_a_cylinder_seam_writes_as_one_arc (written as 1
+  ellipse for OCCT's 2; synthetic bodies never reproduce the refit: 15 variants; crash957's body stays out of the
+  repo). crash957 BREP after Draft 2 (vibex9 ~/tmp/core/c957d.noshape.Draft 2.0.brep, ops regen_profile::
+  bodies_after_feature NOSHAPE_BODY_DOC/UPTO) reads back 149 with it.
  (2) UPTO-NEXT-ACROSS-GAP (live B559): main already extrudes to the disc; test features_c::
-  up_to_next_reaches_a_part_across_a_gap QUEUED 0753ce76 (c5958b4f77). Close the TICKETS row when it lands.
+  up_to_next_reaches_a_part_across_a_gap QUEUED 0753ce76 (c5958b4f77, also under 2f1547e236 in core-xt-ellipse).
+  Close the TICKETS row when it lands.
  (3) HELIX-439 and LOFT-ANALYTIC-COAXIAL closed in TICKETS (5736488842): both already on main.
  Repro tools: core-scratch/cta/r3.sh (Mac chamfer timing), r4/r5.sh (export+reimport counts). Linux release CLI of main
   58b8ef9677: vibex9 ~/tmp/core/cta-base.
