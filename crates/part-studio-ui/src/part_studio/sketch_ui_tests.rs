@@ -11375,6 +11375,71 @@ fn a_merge_scope_click_takes_the_part_the_model_before_shows(cx: &mut TestAppCon
     assert_eq!(cx.update(|cx| dialog.read(cx).feature.params.query("entities").len()), 1, "the Faces field keeps Part 2's top");
 }
 
+/// Live ex552-remove-scope-click-off: Remove scoped to Part 2, Faces active: a click on Part 1's front face goes into
+/// Faces, a second click takes it out again; Merge scope stays Part 2.
+#[gpui::test]
+fn a_remove_time_part_click_goes_to_the_faces_field_not_the_scope(cx: &mut TestAppContext) {
+    let (window, view, dialog) = remove_scoped_to_part_2(cx, "scope-click-off");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.click_query("entities", w, cx))).unwrap();
+    draw(cx, window);
+    let front = |v: &PartStudioView| {
+        let b = v.display.bodies.iter().find(|b| b.name == "Part 1").expect("Part 1");
+        let f = b.face_refs.iter().find(|f| v.frame_of_ref(f).is_some_and(|fr| fr.normal.y < -0.99)).expect("Part 1's front face");
+        v.built.as_ref().unwrap().picks.ids_for(f).first().copied().expect("its pick")
+    };
+    let mut got = Vec::new();
+    for _ in 0..2 {
+        click_pick(cx, window, &view, front, glam::DVec3::new(0.01, 0.0, 0.005));
+        got.push((cx.update(|cx| dialog.read(cx).feature.params.query("entities").len()), merge_scope(cx, &view, &dialog)));
+    }
+    assert_eq!(got, [(2, vec!["Part 2".to_string()]), (1, vec!["Part 2".to_string()])], "(Faces entries, Merge scope) after each click");
+}
+
+/// Live ex552-up-to-face-own-face / -up-to-vertex-hover: Extrude from Part 1's top face; Up to face takes that same
+/// face (the feature then fails, the title red); Up to vertex takes Part 2's corner but not its top face.
+#[gpui::test]
+fn up_to_face_takes_the_start_face_and_up_to_vertex_no_face(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "up-to-bounds", Some(starts["overlap"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 2);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![part_face(v, false, 0.01)];
+        v.start_feature("extrude", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    let pick_of = |v: &PartStudioView, r: &Reference| v.built.as_ref().unwrap().picks.ids_for(r).first().copied().expect("a pick");
+    let bound = |cx: &mut TestAppContext, end: &str, field: &str| {
+        dialog.update(cx, |d, cx| d.set_value("endBound", ParamValue::Enum(end.into()), cx));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.click_query(field, w, cx))).unwrap();
+        draw(cx, window);
+    };
+
+    bound(cx, "UP_TO_SURFACE", "endBoundEntityFace");
+    click_pick(cx, window, &view, |v| pick_of(v, &part_face(v, false, 0.01)), glam::DVec3::new(0.01, 0.01, 0.01));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let start = cx.update(|cx| part_face(view.read(cx), false, 0.01));
+    let own = cx.update(|cx| (dialog.read(cx).feature.params.query("endBoundEntityFace").to_vec(), dialog.read(cx).title_red()));
+    assert_eq!(own, (vec![start], true), "(Up to face, title red) after the start face is clicked");
+
+    bound(cx, "UP_TO_VERTEX", "endBoundEntityVertex");
+    click_pick(cx, window, &view, |v| pick_of(v, &part_face(v, true, 0.015)), glam::DVec3::new(0.04, 0.015, 0.015));
+    let after_face = cx.update(|cx| dialog.read(cx).feature.params.query("endBoundEntityVertex").len());
+    let corner = |v: &PartStudioView| {
+        let picks = &v.built.as_ref().unwrap().picks;
+        (0..picks.len() as u32)
+            .find(|&i| picks.get(i).is_some_and(|t| t.kind == crate::scene_builder::PickKind::Vertex && t.anchor.is_some_and(|a| (a - glam::DVec3::new(0.05, 0.02, 0.015)).length() < 1e-9)))
+            .expect("Part 2's top corner")
+    };
+    click_pick(cx, window, &view, corner, glam::DVec3::new(0.05, 0.02, 0.015));
+    let after_corner = cx.update(|cx| dialog.read(cx).feature.params.query("endBoundEntityVertex").len());
+    assert_eq!((after_face, after_corner), (0, 1), "Up to vertex entries after Part 2's top face, then its corner");
+}
+
 /// Live ut460-vertex s32 (and cs105-front-face s9: "Vertex of Origin"): in a dialog the click on a part's corner at
 /// the origin is the Origin's, which Merge scope doesn't take: Part 1 stays out.
 #[gpui::test]

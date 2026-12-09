@@ -169,6 +169,31 @@ fn a_preselected_edge_carries_into_fillet_its_midpoint_does_not(cx: &mut TestApp
     assert_eq!(got, [(true, true), (false, false)], "(edge in Entities to fillet, edge still lit): edge picked off its midpoint, at it");
 }
 
+/// Live dr549-presel-face / sh549-presel-two-faces: a preselected face goes into Draft's Neutral plane (Entities to
+/// draft stays empty, the face no longer lit); two go into Shell's Faces to remove and stay lit as its picks.
+#[gpui::test]
+fn preselected_faces_fill_drafts_neutral_plane_and_shells_faces_to_remove(cx: &mut TestAppContext) {
+    let mut got = Vec::new();
+    for (feature, n) in [("draft", 1), ("shell", 2)] {
+        let (window, view, _, _) = block_part(cx, &format!("audit-presel-{feature}"));
+        let faces = cx.update(|cx| {
+            let v = view.read(cx);
+            let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+            b.face_refs[..n].to_vec()
+        });
+        view.update(cx, |v, _| v.selection = faces.clone());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(feature, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+        let lit = cx.update(|cx| faces.iter().filter(|f| d.read(cx).active_refs().contains(f)).count());
+        got.push(match feature {
+            "draft" => (picks(cx, &d, "neutralPlane") == faces && picks(cx, &d, "draftFaces").is_empty(), lit == 0),
+            _ => (picks(cx, &d, "entities") == faces, lit == 2),
+        });
+    }
+    assert_eq!(got, [(true, true), (true, true)], "(fields as live, lit as live): Draft, Shell");
+}
+
 /// Live cs62-preselect: a vertex selected before Constrained surface opens it as the Vertices' one entry, ✓ enabled
 /// (a preselection is an edit) while the field is still red.
 #[gpui::test]
