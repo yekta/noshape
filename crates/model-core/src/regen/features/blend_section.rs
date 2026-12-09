@@ -1387,6 +1387,28 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             .collect(),
         false => Vec::new(),
     };
+    // A round's stations: each edge's sides as signs against its faces' normals, probed once at its middle (the probes
+    // at every station were most of c2-impeller-loft's and c2-surf-workshop-knifehandle's fillets).
+    let edge_signs: Vec<Option<[(f64, f64); 2]>> = match edge_frames.is_empty() {
+        true => chain
+            .iter()
+            .map(|c| {
+                let info = c.shape.edge_info().ok()?;
+                let m = 0.5 * (info.first_param + info.last_param);
+                let fs = ef.get(c.index).filter(|f| f.len() == 2)?;
+                let ff = [&faces[fs[0] as usize], &faces[fs[1] as usize]];
+                let (p, t) = (c.shape.point_at(m).ok()?, c.shape.tangent_at(m).ok()?.normalize() * if c.forward { 1.0 } else { -1.0 });
+                let fr = frame_at(shape, ff, p, t, scale).ok()?;
+                let mut signs = [(0.0, 0.0); 2];
+                for k in 0..2 {
+                    let n = ff[k].normal_at_point(p).ok()?.normalize();
+                    signs[k] = (fr.u[k].dot(n.cross(t).normalize()).signum(), fr.m[k].dot(n).signum());
+                }
+                Some(signs)
+            })
+            .collect(),
+        false => Vec::new(),
+    };
     // A chamfer's chord feet on each free-form face, by chain distance: the next station's projection starts at the
     // nearest (c2-hunting-knife's Chamfer 1: 195 projections of a point off the face, 35 ms).
     let feet: std::sync::Mutex<std::collections::HashMap<u32, Vec<(f64, DVec2)>>> = Default::default();
@@ -1438,7 +1460,18 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                         }
                         Some(fr)
                     }
-                    None => None,
+                    None => match edge_signs.get(i).and_then(|s| s.as_ref()) {
+                        Some(signs) => {
+                            let mut fr = Frame { u: [DVec3::ZERO; 2], m: [DVec3::ZERO; 2], extent: [f64::INFINITY; 2], air: false };
+                            for (k, face) in ff.iter().enumerate() {
+                                let n = face.normal_at_point(p)?.normalize();
+                                fr.u[k] = n.cross(tangent).normalize() * signs[k].0;
+                                fr.m[k] = n * signs[k].1;
+                            }
+                            Some(fr)
+                        }
+                        None => None,
+                    },
                 };
                 let fr = match oriented.map_or_else(|| frame_at(shape, ff, p, tangent, scale), Ok) {
                     Ok(fr) => fr,
