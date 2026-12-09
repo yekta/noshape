@@ -2386,10 +2386,11 @@ fn a_click_whose_pick_fails_is_picked_again(cx: &mut TestAppContext) {
     assert!(matches!(selection.as_slice(), [Reference::Face(_)]), "the top face selected, got {selection:?}");
 }
 
-/// Live2 double-click-1209: a selected face double-clicked (both clicks sent at once, as the OS does) stays selected: the
-/// first click takes it out, the second brings it back.
+/// Live dc411-face-click-dbl s11: a selected face double-clicked (both clicks sent at once, as the OS does) ends with
+/// nothing selected: the first click takes it out, the second never brings it back (a selected edge's does: live2
+/// double-click-1209).
 #[gpui::test]
-fn a_selected_face_double_clicked_stays_selected(cx: &mut TestAppContext) {
+fn a_selected_face_double_clicked_ends_deselected(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view, top, _) = block_part(cx, "dbl-selected-face");
@@ -2422,5 +2423,5 @@ fn a_selected_face_double_clicked_stays_selected(cx: &mut TestAppContext) {
     })
     .unwrap();
     pointer.settle(cx, &view);
-    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![top], "double-clicked: off, then on");
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), Vec::<Reference>::new(), "double-clicked: nothing selected");
 }
