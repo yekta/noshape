@@ -1,0 +1,17 @@
+{
+ "source": "live Onshape 12-09 06:21-06:43 UTC, depth batch 542 (inference while drawing: snaps and automatic constraints, Shift, alignment; 6 takes retaken after a 401 at about 06:30), start block (sketch on the top face, n, f, Show constraints on), lanes 2 and 4; live2 batch 542 (block)",
+ "takes": {
+  "sk542-line-near-horizontal": "A line from (5,5) with its end clicked at (20,5.6), slightly off horizontal: the end snaps to y 5.07, level with the start, and a Horizontal constraint is added.",
+  "sk542-line-near-vertical": "A line from (8,4) with its end clicked at (8.5,20): the end snaps to x 8.18, the start's x, and a Vertical constraint is added.",
+  "sk542-line-onto-line-end": "A line ended at (15.3,12.2), next to another line's end: while hovering, the other line's end point is preselected; on click the end lands exactly on it, with one Coincident.",
+  "sk542-chain-perpendicular": "Polyline (5,5) → (20,5) → (20.6,18): the first segment gets Horizontal, the joint Coincident, and the near-vertical second segment gets Vertical (not Perpendicular), snapped to x 20.09.",
+  "sk542-chain-oblique": "Polyline (5,5) → (15,5) → (25,10): the first segment gets Horizontal and the joint Coincident; the oblique second segment gets no constraint.",
+  "sk542-circle-centre-on-midpoint": "A line (5,5)-(25,5), then a circle with its centre clicked at (15.2,5.2): while hovering the centre position, the line is preselected; the centre snaps to the line's midpoint (15.11, 5.07) with a Midpoint constraint.",
+  "sk542-line-from-circle-centre": "A circle at (20,15), r 5; a line started at (20.2,15.2): the start snaps onto the circle's centre with one Coincident, and the free end gets no constraint.",
+  "sk542-line-end-on-circle": "A circle at (20,15), r 5; a line from (5,25) ended at (16.5,18.6) near the rim: while hovering, the circle is preselected; the end lands on the rim (16.66, 18.63) with one Coincident, and no Tangent.",
+  "sk542-alignment-with-point": "Line A starts at (5,20); line B goes from (30,5) up to (30.3,20.4), roughly level with A's start: B gets Vertical, but its end stays at y 20.53 and does not snap to y 20.18. No alignment constraint and no snap to another point's level.",
+  "sk542-shift-suppresses": "A line from (5,5) with Shift held on the end click at (20,5.6): no constraint is added and the end stays off horizontal (y 5.78). Shift turns inference off.",
+  "sk542-rect-corner-on-line-end": "Pressing r drew a Center point rectangle (the last-used rectangle type): the first click near the line's end (12.3,10.2) put the construction centre point exactly on the end (Coincident), and the rectangle came out with Midpoint ×2, Perpendicular, Parallel ×2, Horizontal and 4 corner Coincidents.",
+  "sk542-line-end-on-origin": "A line from (10,10) ended at (0.3,0.3): while hovering, the origin point is preselected; the end snaps exactly to (0, 0) with one Coincident."
+ }
+}
