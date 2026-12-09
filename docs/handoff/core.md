@@ -12,6 +12,12 @@ RESUME HERE (12-09 04:40 UTC). QUEUED (all reported): core-p0 2a6ea8c3 (rebased 
  Fillet 3 676/11, genesis Fillet 1 668/116), importDerived 7 docs 1.5 s (c2-surf-intro-* Derived 1 ~320/66),
  booleanBodies 8/5 docs 1.1 s, chamfer 4 1.1 s, shell 3 1.1 s, extrude 8 0.9 s, splitPart 7 0.9 s. NEXT: Mac profiles
  of the top fillets (britatap F1, impeller Stevenrohr/Flansch) -> group by cause -> top-5 to the lead before coding.
+ PROFILE 1 (Mac, core-mac .gs.sh <tag> <doc> <secs>: 5 opens of ~/noshape-host/core-keep/gaps/<doc>.noshape, sampled;
+ f3-tie binary; read core-scratch/prof/g-<doc>.sample): britatap Fillet 1 = 2356 ms on the Mac (live 39): sections'
+ bool_named_with 5561 of ~6900 samples = OCCT op_boolean 4958 (IntersectShapes 3467, VolumeProperties 308) + our
+ rust_boolean tried first and refused 907 + wrong_cut 603; blend_direct 389, ball_tools 281. NEXT: impeller
+ Stevenrohr zum Halter / Flansch zum Stroemungskanal / Ansaugflansch the same way (copy the saved docs from vibex8
+ ~/qa-parity/saved to the Mac core-keep/gaps), then group.
  PARKED (lead 12-09): RUN-ON REDESIGN (TICKETS FILLET-RUN-ON-CLOSE-DIRECT). Reach (release parity_models, vibex8,
  timer patch core-scratch/runon-timer.patch, RUNON_TIME=1): 7 closed_run_on calls in 234 docs, 4 fillets in 3 docs:
  c2-impeller-loft Fillet 3 1044-1671 ms (Mac ~350 of its ~915), c2-surf-workshop-knifehandle 600-640 + ~185 ms,
