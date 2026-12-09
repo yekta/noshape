@@ -1,41 +1,37 @@
-# live2 handoff (final, 2026-11-19 21:08 UTC): live2 merged into live
+# live2 handoff (2026-12-09 19:43 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
-The user merged live2 into live (lead 11-19 ~21:08). A fresh live thread on Unbind takes over BOTH lanes. Full history: /root/onshape-research/live/HANDOFF-live2.md
-(CURRENT section and below) and HANDOFF-live2-archive.md.
+Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 
-## Lanes
-- Lane 1: Xvfb :121, Chrome CDP 9341, tab file /root/live2-scratch/.tab1. Live's since 21:00. Signed in again 16:3x (the session had expired; log in with
-  /root/live-pw login.mjs once the tab is on /signin, credentials from /root/.config/noshape/onshape.env, never printed).
-- Lane 2: Xvfb :122, CDP 9342, tab /root/live2-scratch/.tab2. Idle, signed in, on its home doc b53c9686. State files: .nstate-uip-2.json (uip doc b53c9686);
-  .nstate-uip-2b.json (uip doc a1e7207b) has the sm-box / frame-l starts that -2 lacks.
-- Ours app display: unit live2-xvfb125 (Xvfb :125) still up for /root/live2-scratch/doc1/oopen2.sh <file> (binary /root/green/noshape). Stop it with
-  systemctl when not needed.
-- Rule: never run REST on a lane while a batch drives its tab (16:29 collision).
+## Lead order 12-09 ~18:5x (in order)
+1. Show-constraints glyphs, every type, for skasm (batch 572, kit l24/b572). DONE (takes, data in hand):
+   - Scans (REST-built sketch via js/mk.tpl.js, Accept v2 header required; dblclick Sketch 1; Show constraints ticked in take):
+     cg572-{lines,curves,points,stack}-z1, {lines,curves,stack}-z2 (3 wheel notches out). All analysed:
+     /root/onshape-research/live/skasm/constraint-glyphs-1209/cg572-*.txt (python3 l24/b572/ana.py <take>), raw scan/act json there.
+   - Actions: cg572-act-{lines-z1,lines-z2,curves-z1,stack-z1} (act.json copied there).
+   - RUNNING at handoff: B572Z = cg572-curves-z3 (L2), cg572-stack-z3 + cg572-lines-z3 (L4), 10 notches out, for collisions
+     (z1/z2 scenes had no overlapping glyphs). Markers "B572Z L2 DONE" / "B572Z L4 DONE" in rt/run.log. Then ana.py them.
+   - LEFT: write live/skasm/constraint-glyphs-1209/index.md, tick REQUESTS (no skasm row: lead's order; add one answered), tell
+     skasm; notes.json + apply + conv49 + l24/scmeta.py (config_files show_constraints false) + doc
+     docs/parity/constraint-glyphs-depth-live-1209.json + land (take set: the 7 z1/z2 scans + 4 act + z3).
+   - Findings so far: a constraint's glyph is drawn once, on its FIRST entity's indicator (localFirst; point constraints on
+     the first point's tile; endpoint coincidences on the shared point). Anchors: line midpoint, circle leftmost point, arc
+     midpoint, point itself. Offsets (px, y down): point tile up-left 17.5 (1 icon), 22.5 (2), 27 (3); horizontal line 20 below,
+     vertical 20 right, slanted line along its lower-right normal at 10+10(|nx|+|ny|) px (= 20*leaderOffset); circle 20 left;
+     arc 20 outward at its midpoint. Row: creation order of the sketch's constraints (not the indicator list order), 22 px
+     pitch, centred. Same px at both zooms. Hit area icon+5 px square (30x30). Hover lights the constraint's entities;
+     hovering an entity flags its glyphs. Click: glyph selected (iconData.selected 2, orange ~(242,177,4)), model selection
+     empty; Shift+click another glyph REPLACES (one selected); Escape does not clear it; Delete removes that constraint only
+     (entities kept); right-click goes through to the plane under it (plain sketch menu "Confirm Sketch 1, Hide Top plane,
+     ...", no constraint menu). Midpoint glyph solveStatus 2 (REST sketch feature state WARNING in all scenes).
+2. bool's Boolean seeds waiting on a live capture: asked bool 18:5x for the list (doc, feature, rollback, what to compare); no
+   reply yet. bool's REQUESTS seeds 30 and 79 are the ones the lead names: capture face types/areas/counts via bodydetails
+   (~/tmp/live/th37.js pattern: /api/partstudios/d/../w/../e/../bodydetails?includeSurfaces=true&rollbackBarIndex=N, via
+   nrunpg.mjs KS=<body> CDP=9342 when lane 2 is idle).
+3. Helix: curvedef still 429 at 18:40 (hx496-revs-5, chain l24/b565/chainhx2.sh on L4). Retry.
 
-## Kits (all in /root/live2-scratch)
-- Recorder uip/run.mjs (VERSION 2026-11-18.1, records camera), via bin/r.mjs. New: a {"do":"js","file":…} step runs a file with page / sleep / STATE / out.
-- bin/batch.sh: N LIST SCD OUT RUN FORCE TMO, plus UIPS=<state file>.
-- REST: aud/rest-c.sh <script.js> with CDP / TMO env (hdr-rest.js + nrunpg.mjs; K.req / K.add / K.del / K.use / K.B).
-  - smc1-3.js: fromSpec(featureType, name, overrides) from /root/live-pw/kern/.specs-cache.json, plus a creator probe (qCreatedBy per feature,
-    lastModifyingOperationId).
-  - smshot.js: REST shadedviews with a custom viewMatrix.
-  - epo.js: extrude part order; ww/s0.js + s1.js: Loft variants on a copy.
-- qa39/: atpath.py <names> prints NEW / OLD / OURS at qa's failing path (rows.txt of qa run 1119-1610-eb3b06a8-uipr); out/ holds today's live takes.
-- diag/diag.js: real-pointer (xdotool) submenu trials with a rAF log.
+## Show constraints (ruling 76ad9cf2ae)
+Account setting OFF since 18:04 (~/tmp/live/scon.js reads/resets over REST). Takes tick the box inside; check scon.js after a
+batch that accepts a sketch. Each take records it (show_constraints_account + config_files via l24/scmeta.py).
 
-## In flight / queued to land (tools/tiers/land.sh --status, NOSHAPE_LAND_QUEUE_HOST=vibe2, from /root/live2-scratch/wt branch live2-rec)
-- 60784916 drw-constraint-tangent retake (CHECKING at 21:09). cf70e676 sketch-vertical-key with camera (QUEUED). If either fails: fix forward.
-- Landed today: ae7a6d55 trims (Shift+Z; trim-drag twice), 1da77c2a dimension-variable, 2b23e54b GTOL.
-
-## Open threads someone may still ask for
-- skasm / qa: sketch-line-chain rule. Live gives VERTICAL (the 11-03 reference holds). Only the chain (−144.866, 65.193) → (−122.366, 65.193) →
-  (−122.366, 20.193) gives PERPENDICULAR. Offered skasm a ±1–3 px sweep of the 3rd click (pixel-angle tie-break?). qa wants the verdict when skasm
-  settles it. Takes: live/skasm/feel-1119/line-chain/.
-- psui: told live has NO safe triangle (live/psui/submenu-diag-1119/). If psui disputes, the diag kit reruns in one go on lane 2.
-- studios: Replicate rule sent (copy always on Top's y 30 edge at (81,184)). Pro retakes REQUESTS 21:02 are for live (unclaimed).
-- Open REQUESTS held by live2: NONE. Every row claimed by live2 is ticked (last: skasm 17:13, 18:10, 19:37; psui 16:37, 21:04; core 17:07).
-
-## Scratch documents to delete forever when their owners are done (deldoc + purge)
-- 30252aa1db52e1cc6e1e8b12 "live2 ww sections 1119" (core wave-washer sections).
-- 92c09715ec48b5b2f26bc53b "live2 sm creators 1119" (skasm SM creators + epo A..E studios).
-- 774e3a4879cb3bfa271dece1 (asm/skasm/psui captures): the lead said it stays open.
+## Landed / queued
+B571 fillet glyphs queued c06350ab (answer live/skasm/fillet-glyphs-1209, skasm told). B555-B570 on main.
