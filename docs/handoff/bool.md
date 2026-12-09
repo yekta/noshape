@@ -4,57 +4,41 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UTC.
 
-## RESUME HERE (12-09 10:54 UTC)
-- HOSTS: vibex8 DOWN since ~05:40 (user knows). Lead: the Shell gate WAITS for vibex8 (corpora only there). Kernel
-  debugging + tests on the Mac slot (bool-mt), not vibex9 (qa's P0 bisect).
-- WAITERS / GATES (systemd, local; `systemctl is-active <unit>` + the .out; never land.sh --status):
-  - bool-land-p0c (/root/bool-scratch/land-p0.sh, out land-p0.out): waits for core's subject "a Remove missing by its
-    direction names oppositeDirection" on main (core 2a6ea8c3), then `git rebase --onto origin/main a6174d40` in
-    bool-p0front, expects 3 commits (528100d7c3 Front Remove `hint` e2e + TICKETS; eb43a1bd58 Union of parts apart
-    INFO + hint; 06efe8c848 gate.sh target keeper), land.sh. TODO: QUEUED sha to lead. REBASE FAILED / STACK NOT 3:
-    by hand (e2e.rs append conflicts so far: keep both tests), land.sh, report.
-  - bool-gate-shellorder (/root/bool-scratch/gate-chain3.sh, out gate-shellorder.out): RE-ARMED 10:5x on 6761d978f6
-    (worktree bool-shellorder); waits for vibex8 up, then gates. Clean (GATE DONE rc 3) -> land.sh from
-    bool-shellorder (e2e/tests conflicts by hand), QUEUED sha to lead. bool-gate-par chains after it (8408acc9c5).
-- SHELL STACK bool-shellorder: COMMITTED 6761d978f6 (one commit; base e9ebc846f6). Same tree in Mac bool-mt (its old
-  TMP probes saved in /root/bool-scratch/mt-probe-2732.diff).
-  - 1223: slab fuse widened a vertex to 0.38 mm -> UpdateTolerances on the union; OCCT's one fuse of the 2nd Shell's 64
-    slabs came back INSIDE OUT (union vol -5.8e-9, part left 1886 mm3) or empty -> fuse_tree_scaled (boolean.cpp)
-    when the fuse is empty or smaller than its biggest slab. Sweep 1223 now 1491.504 mm3 = OCCT mode (50 faces vs its
-    49: one face split, not chased). The kernel fixture's round trip is not faithful for the 2nd Shell (only the 1st
-    Shell is tested from it).
-  - 2732: unmerged_neighbours -> OCCT retry, Kept/back_to_kept keeps ours if it fails. 14 faces = live (each wall one
-    face; OCCT's Boolean leaves the inner wall in two, 15).
-    GATE EXCEPTION (lead 11:0x): needs live's count: REQUESTS "bool 12-09 11:01: Shell of a notched disc" (files
-    live/bool/shell-2732-1209/); recipe: Top circle r17.93 New 13.1; Right offset 12.6, rect (5.8,2.19)-(16.23,16.24)
-    Remove Through All; Shell 1.3 the y=5.8 notch wall. Read the answer before the gate's diff list.
-  - Tests (pass on the Mac): kernel shell::shell_on_sweep_seed_1223_keeps_its_edges_tight; ops bool_sweep::
-    sweep_seed_1223_second_shell_hollows_the_part, sweep_seed_2732_shell_keeps_its_outer_wall_whole (== 14).
-  - Mac runs: `cd bool-mt && NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/
-    bool-keep/<script>` as systemd units; scripts dbg1223.sh, sw1223b-mac.sh, t3-mac.sh, sdbg-mac.sh/sdbg2-mac.sh (sweep seed + SHELL_DEBUG).
-- QUEUED this session: 1703 32cf9f42, 345 f248d02e, split names e0a10a62.
-- #3 CLOSED (lead 07:xx, option b): the 3 docs' late declines are one class, the round touching the body
-  tangentially; our decline is right and stays (no partial-on-face path). Numbers + causes in TICKETS
-  ROUND-DIRECT-MERGE (core), which is the fix. Recorded cases on vibex9 ~/agents/bool-keep/{khc,c-pipe,c-brita};
-  probe vibex9 ~/agents/bool-keep/rec.sh <doc> <tag> (records once, then tmp_decline_probe), bool-mt TMP probes
-  (TMP_NM: TMPF face uv segs, TMPO on_free_surface, TMPG get_sedge, TMPS pair samples, TMPP unsettled on-face piece)
-  uncommitted, never land them.
-- NOW: #4 SPEED (lead 12-09: go; bool-par current 11:0x: main has not touched brep/kernel since its base; full gate when vibex8 is back; report ms per doc vs live when each lands).
-  Findings sent to lead: Surface Pattern 3's ~500 ms outside the kernel is FeatureScript (TICKETS SURFACE-PATTERN-FS-TIME,
-  afe399fdee, core, lead routes). Boolean costs are diffuse; blend's fillets dominate impeller's gaps.
-  bool-par = (1) 934883fc1c PAR FIX (par_map -> par_map_each for of_face pieces, crossings, classify; same results)
-  + (2) 8408acc9c5 SPHERE PRUNE (free::apart off_ball + patches_off + test b_spline_strip_off_a_ball; surface-pattern
-  OCCT-ahead pairs 989 -> 815, same ok/declined in all 6 docs). Tests: brep lib 74 (vibex9 + Mac), kernel 674 (Mac), 0
-  warnings. Mac A/B (par off/on, median of 3, ms): impeller 1627->1570, surface-pattern 1071->1045 (SP3 cut 487->456),
-  parting-line 682->640, curve-pattern 169->168, loft-paths 145->142, hunting-knife 178->174.
-  Gate waiter unit bool-gate-par: gate-chain3.sh bool-par 8408acc9c5 par after bool-gate-shellorder ends (out
-  /root/bool-scratch/gate-par.out, "GATE DONE rc N"). On a clean gate: land.sh from bool-par, report ms per doc vs live.
-  (3) EMPTY-PAIR PRUNE: DROPPED (lead 12-09 agreed: below human scale). OCCT-empty ahead pairs (raw 0): impeller B-spline/B-spline 44 (75
-  cpu-ms), plane/B-spline 39 (61), cylinder/B-spline 15 (25), the rest <20 each; parting-line ~2 cpu-ms. Hulls overlap
-  (near faces); on 6 threads the wall saving is <~40 ms of impeller's 1570, below human scale.
-  Profiles: Mac p4-mac.sh from bool-mt (corpora Mac bool-keep/c4/c4-<doc>, copy /root/bool-scratch/c4); logs ->
-  /root/bool-scratch/p4m; p4sum-mac.py (phases), p4ah.py (ahead pairs). TMP probes in bool-mt (never land):
-  /root/bool-scratch/mt-probe-p4.diff (TMPPL/TMPOF prints inflate pl_place; turn off for timing).
+## RESUME HERE (12-09 11:5x UTC)
+- HOSTS: vibex8 DOWN since ~05:40. Shell/par gates WAIT for vibex8. All kernel debugging/tests/profiles on the Mac slot
+  (bool-mt via `cd bool-mt && NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/
+  bool-keep/<script>` as systemd units), not vibex9 (qa's P0 bisect). qa's v0.4.92 bisect landing on one of my commits
+  (773f13d8ad is in its window) goes FIRST.
+- WAITERS (systemd, local; never land.sh --status):
+  - bool-land-p0c (land-p0.sh, out land-p0.out): waits for core's "a Remove missing by its direction names
+    oppositeDirection" on main, rebases bool-p0front (3 commits), land.sh. TODO: QUEUED sha to lead; failure -> by hand.
+  - bool-gate-shellorder: gate-chain3.sh bool-shellorder 469a49ce5e (AMENDED from 6761d978f6: 2732 test faces <= 14,
+    message cites live 13). Clean (GATE DONE rc 3) -> land.sh from bool-shellorder, QUEUED sha to lead.
+  - bool-gate-par: chains after it, gates bool-par 8408acc9c5 (par fix + sphere prune); clean -> land.sh, report ms per
+    doc vs live (Mac A/B in the #4 notes below).
+- SHELL (469a49ce5e, one commit): 1223 fuse empty/inside-out -> fuse_tree_scaled, vertex tolerance put back; 2732
+  unmerged neighbours -> OCCT retry, Kept/back_to_kept. Sweep 1223 = 1491.504 (OCCT mode too). Tests pass on the Mac.
+  Live 2732 = 13 faces (live/bool/shell-2732-1209); ours 14, OCCT 15. TICKETS (8d081da089): UNIFY-OPPOSITE-CYLINDER-
+  FRAMES (PARKED by lead; 1223's walls on +z/-z frames; REQUESTS "bool 12-09 11:16" asks live for 1223) and
+  SHELL-SLAB-SHORT-OF-OPENING (2732's 4.27 mm2 flat strip at the inner wall's end).
+- NOW: SP3/SP4 PROFILE (lead 12-09: SURFACE-PATTERN-FS-TIME; find what scales with the tool count; REPORT THE
+  ATTRIBUTION BEFORE CODING). Mac tree bool-mt = shellorder (old 2732 test) + par stack + env-gated Shell probes
+  (TMP_FACES; never land). Scripts: bool-keep/sp-mac.sh (release kernel tests build, replays SP3 b4a465dd6f004398 x10
+  and SP4 b6a930094ac97158 x2 from bool-keep/c4/c4-cf-surface-pattern under `sample`; out bool-keep/sp/<case>/), sp2-mac.sh
+  (SP3 x10 with NOSHAPE_KERNEL_PROFILE at default / 1 / 2 rayon threads; run it via rb-main, not bare ssh).
+  Samples copied to /root/bool-scratch/sp/sp3.txt, sp4.txt; analyse with /root/skasm-scratch/bin/sample_{incl,under,
+  children,parents}.py (sample_under.py sp3.txt noshape_brep 45).
+  Findings so far (SP3 = Cut, 85 tools, 92 faces; replay differs from OCCT only in unify edge count 641 vs 636):
+  - Our Boolean (boolean.rust.brep) per SP3 run: 290 ms at 12 threads, 556 at 2, 785 at 1 (CPU ~785 ms); regen's 372 is
+    the parallel figure (so not run serially). sections_ahead (OCCT) ~65 ms in 3 calls. SP4: ours 520-580 ms vs OCCT 26 s.
+  - CPU (sample, inclusive under noshape_brep): NurbsCurve2::at 991 (651 self) + NurbsCurve::derivs 501 (431 self) =
+    curve evaluation the biggest single cost; via C2::at 968 from arrange::regions (pl_place, 651), Ctx::intervals_on
+    (777, boolean_in closure s1a), C2::numeric_intersections (572, closures s1q/s1y = crossings), free::ray_hits /
+    ray_newton (686/505, Ctx::ray_state 863 = classify by rays, closure s2s), C2::chords/sample_points inside a OnceLock
+    (cached per curve, ~450-720). memset 225 + alloc 723 (Vec initialise in a hot path: check which).
+  - NEXT: tie each to the tool count: count calls per tool (intervals_on per pcurve x faces? ray_state per piece x 85
+    tools?) and find any O(tools x pieces) loop (each piece ray-tested against all 85 tools' faces? crossings of every
+    pcurve pair on the 7 target faces?). Then report the attribution to the lead before coding.
 - SEED 18 DONE: TICKETS FILLET-CORNER-EDGE-ORDER (blend), not a Boolean bug.
 - J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after the P0 stack lands.
 - 1703 CLASS FIX QUEUED 32cf9f42 (glued cut: tool vertices + 4 points per edge IN/ON an arg).
