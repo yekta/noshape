@@ -3,7 +3,7 @@
 //! with the same history text. Rows are addressed by their index.
 
 use noshape_model::variables::{VarKind, VariableDef, VariableStudio, VsField};
-use noshape_units::{ExprValue, UnitPrefs};
+use noshape_units::{ExprValue, UnitPrefs, VariableScope};
 
 /// The last row's "Name" cell: a Length variable set to 0 in the
 /// document's length unit ("Add variable").
@@ -95,14 +95,20 @@ pub fn rename_variable(s: &mut VariableStudio, i: usize, name: &str) {
 /// The Value cell ("Edit variable"): a bare number takes the workspace
 /// unit of a Length / Angle variable; a configured value sets the shown
 /// configuration's row.
-pub fn set_value(s: &mut VariableStudio, i: usize, text: &str, units: &UnitPrefs) {
+pub fn set_value(s: &mut VariableStudio, i: usize, text: &str, units: &UnitPrefs, scope: &dyn VariableScope) {
     let Some(v) = s.variables.get(i) else { return };
-    let kind = match v.kind {
-        Some(VarKind::Length) => "LENGTH",
-        Some(VarKind::Angle) => "ANGLE",
-        _ => "",
+    let (kind, unit) = match v.kind {
+        Some(VarKind::Length) => ("LENGTH", Some(units.length.symbol())),
+        Some(VarKind::Angle) => ("ANGLE", Some(units.angle.symbol())),
+        _ => ("", None),
     };
-    let text = ExprValue::new(noshape_model::variable_table::with_workspace_unit(kind, text, units)).text;
+    let text = noshape_model::variable_table::with_workspace_unit(kind, text, units);
+    // An expression giving a bare number gets the unit around it (live vs418-length-given-number: "(#count * 10) mm").
+    let text = match unit {
+        Some(u) if noshape_units::evaluate(text.trim(), scope).is_ok_and(|q| q.is_unitless()) => format!("({}) {u}", text.trim()),
+        _ => text,
+    };
+    let text = ExprValue::new(text).text;
     let name = v.name.clone();
     if let Some(slot) = s.configured_text_mut(&name, VsField::Value) {
         *slot = text;

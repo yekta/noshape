@@ -751,20 +751,11 @@ fn is_expression(text: &str) -> bool {
     t.contains('#') || t.trim_start_matches(['-', '+']).contains(['+', '-', '*', '/', '(', '^'])
 }
 
-/// The length unit an expression is written in: the first unit symbol in
-/// it, else the unit of the first variable it references (followed a few
-/// levels deep).
-fn expression_unit(studio: &VariableStudio, text: &str, depth: usize) -> Option<noshape_units::LengthUnit> {
-    let words: Vec<&str> = text.split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '#')).filter(|w| !w.is_empty()).collect();
-    for w in &words {
-        if let Some(u) = noshape_units::LengthUnit::ALL.iter().find(|u| u.symbol() == *w) {
-            return Some(*u);
-        }
-    }
-    if depth > 4 {
-        return None;
-    }
-    words.iter().filter_map(|w| w.strip_prefix('#')).find_map(|name| studio.variables.iter().find(|v| v.name == name).and_then(|v| expression_unit(studio, &v.expr.text, depth + 1)))
+/// What a value cell shows at rest: an expression's result, or a length in another unit, in the document's units (live
+/// vs-fs-feel-1117: "2 in" reads 50.8 mm; vs418-value-mixed-expression: "1 in + #width" 65.4 mm); a literal with more
+/// decimals than the precision rounded.
+fn value_at_rest(text: &str, result: Option<noshape_units::Quantity>, units: &noshape_units::UnitPrefs) -> Option<String> {
+    result.filter(|_| is_expression(text) || foreign_length(text, units)).map(|q| noshape_units::format_quantity(q, units)).or_else(|| rounded_literal(text, units))
 }
 
 /// A borderless input whose text starts 7 px into its cell (Onshape).
@@ -1226,7 +1217,8 @@ impl VariableStudioView {
             // Shown in the user's decimal separator (stored canonically).
             let expr = self.cell(format!("e{i}"), noshape_units::localize(&v.expr.text), window, cx, move |this, val, cx| {
                 // A configured value: the shown configuration's row.
-                this.edit("Edit variable", cx, |s| noshape_ops::variable_studio::set_value(s, i, &val, &cell_units))
+                let scope = noshape_model::variables::studio_evaluation(&this.doc.read(cx).session.doc, this.tab);
+                this.edit("Edit variable", cx, |s| noshape_ops::variable_studio::set_value(s, i, &val, &cell_units, &scope))
             });
             // Convert to expression (live 652–656, as the Part Studio table): the
             // literal shows without its quotes; a failing expression is empty
@@ -1249,13 +1241,7 @@ impl VariableStudioView {
                 None => (None, None),
             };
             let editing = expr.read(cx).focus_handle(cx).is_focused(window);
-            let at_rest = result.filter(|_| is_expression(&v.expr.text)).map(|q| {
-                let unit = expression_unit(&studio, &v.expr.text, 0).unwrap_or(units.length);
-                noshape_units::format_quantity(q, &noshape_units::UnitPrefs { length: unit, ..units })
-            });
-            // A length written in another unit shows in the document's (live vs-fs-feel-1117: "2 in" -> "50.8 mm").
-            let at_rest = at_rest.or_else(|| result.filter(|_| foreign_length(&v.expr.text, &units)).map(|q| noshape_units::format_quantity(q, &units)));
-            let at_rest = at_rest.or_else(|| rounded_literal(&v.expr.text, &units));
+            let at_rest = value_at_rest(&v.expr.text, result, &units);
             let shown = at_rest.clone().filter(|_| !editing);
             // While editing: the value it had, a grey chip over the row above (live FEEL-VS-OLD-VALUE-CHIP).
             let old_value = at_rest.unwrap_or_else(|| noshape_units::localize(&v.expr.text));

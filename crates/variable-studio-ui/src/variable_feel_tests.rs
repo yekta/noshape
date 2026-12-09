@@ -1,6 +1,6 @@
 //! Variable Studio editing feel through real keystrokes (live vs-fs-feel-1117; qa VSFEEL-*, user P0 11-17).
 
-use super::{VariableStudioView, foreign_length, invalid_name};
+use super::{VariableStudioView, foreign_length, invalid_name, value_at_rest};
 use crate::doc_model::DocModel;
 use gpui_kit::{AnyWindowHandle, AppContext as _, Bounds, Entity, IntoElement, Keystroke, ParentElement as _, Point, Render, Styled as _, TestAppContext, Window, WindowBounds, WindowOptions, div, px, size};
 use serde_json::json;
@@ -34,6 +34,11 @@ fn keys(cx: &mut TestAppContext, window: AnyWindowHandle, keys: &[&str]) {
 
 /// A Variable Studio with one variable `w`, its add row's Name focused.
 fn studio(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<VariableStudioView>) {
+    studio_with(cx, name, &[("w", "LENGTH", "10 mm")])
+}
+
+/// A studio of `rows` (name, kind, value).
+fn studio_with(cx: &mut TestAppContext, name: &str, rows: &[(&str, &str, &str)]) -> (AnyWindowHandle, Entity<VariableStudioView>) {
     cx.update(gpui_kit::init);
     let dir = std::env::temp_dir().join(format!("noshape-variables-feel-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -47,7 +52,9 @@ fn studio(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Varia
         call("document_create", json!({ "path": path.to_str().unwrap() }));
         let tab = call("tab_create", json!({ "kind": "variablestudio" }));
         let tab = tab["tab"]["name"].as_str().unwrap().to_string();
-        call("variable_create", json!({ "tab": tab, "name": "w", "value": "10 mm" }));
+        for (name, kind, value) in rows {
+            call("variable_create", json!({ "tab": tab, "name": name, "kind": kind, "value": value }));
+        }
     }
     let session = crate::session::Session::open(&path).unwrap();
     let tab = session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::VariableStudio(_))).unwrap().id;
@@ -124,6 +131,46 @@ fn a_length_in_another_unit_shows_in_the_documents() {
     assert_eq!(noshape_units::format_quantity(q, &mm), "50.8 mm");
     let inch = noshape_units::UnitPrefs { length: noshape_units::LengthUnit::Inch, ..mm };
     assert!(!foreign_length("2 in", &inch) && foreign_length("10 mm", &inch));
+}
+
+/// Live vs418 (vs-vars: width 40 mm, height 30 mm, count 4): a Length given a unitless expression keeps it with the unit
+/// around it, "(#count * 10) mm", failing (count is below it); "1 in + #width" reads its result in the document's unit,
+/// 65.4 mm; a Number given "4 mm" keeps the text and fails.
+#[gpui::test]
+fn a_length_cells_unitless_expression_gets_the_unit_and_results_read_in_the_documents(cx: &mut TestAppContext) {
+    let (window, view) = studio_with(cx, "vs418", &[("width", "LENGTH", "40 mm"), ("height", "LENGTH", "30 mm"), ("count", "NUMBER", "4")]);
+    let commit = |cx: &mut TestAppContext, key: &str, text: &str| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.start_cell_edit(key, None, w, cx);
+                let st = v.inputs.get(key).map(|(st, _)| st.clone()).expect("the value cell");
+                st.update(cx, |s, cx| s.set_value(text.to_string(), w, cx));
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+        keys(cx, window, &["enter"]);
+        draw(cx, window);
+    };
+    let row = |cx: &mut TestAppContext, i: usize| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let doc = &v.doc.read(cx).session.doc;
+            let eval = noshape_model::variables::studio_evaluation(doc, v.tab);
+            let text = v.studio(cx).map(|s| s.variables[i].expr.text.clone()).unwrap_or_default();
+            let result = eval.results[i].as_ref().ok().copied();
+            (text.clone(), value_at_rest(&text, result, &doc.settings.units), result.is_some())
+        })
+    };
+    commit(cx, "e0", "#count * 10");
+    assert_eq!(row(cx, 0), ("(#count * 10) mm".to_string(), None, false), "the unit around it; it fails, count is below");
+    commit(cx, "e1", "1 in + #width");
+    let (_, shown, ok) = row(cx, 1);
+    assert!(!ok, "width fails, so height does too");
+    commit(cx, "e0", "40 mm");
+    assert_eq!(row(cx, 1), ("1 in + #width".to_string(), Some("65.4 mm".to_string()), true), "the document's unit (was {shown:?})");
+    commit(cx, "e2", "4 mm");
+    assert_eq!(row(cx, 2), ("4 mm".to_string(), None, false), "a Number keeps a length and fails");
 }
 
 /// Live vs-fs-feel-1117 v2-06 (qa VSFEEL): a value cell's tooltip ("10 mm", or "Error regenerating.") is centred over

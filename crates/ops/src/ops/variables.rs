@@ -114,7 +114,8 @@ fn vs_set_fields(od: &mut OpenDoc, tab: TabId, i: usize, a: &Args, kind: Option<
     }
     if let Some(v) = a.get("value") {
         let v = value_text(v)?;
-        vs_edit(od, tab, "Edit variable", |s| vs::set_value(s, i, &v, &units))?;
+        let scope = noshape_model::variables::studio_evaluation(od.doc(), tab);
+        vs_edit(od, tab, "Edit variable", |s| vs::set_value(s, i, &v, &units, &scope))?;
     }
     if let Some(d) = a.opt_str("description")? {
         let d = d.to_string();
@@ -639,7 +640,7 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let mut probe = vs_studio(od, tab)?.clone();
             vs::add_variable(&mut probe, &name, &units);
             let last = probe.variables.len() - 1;
-            vs::set_value(&mut probe, last, &value, &units);
+            vs::set_value(&mut probe, last, &value, &units, &noshape_model::variables::studio_evaluation(od.doc(), tab));
             let undefined = |e: &noshape_units::VarError| matches!(e, noshape_units::VarError::Undefined(_) | noshape_units::VarError::Eval(noshape_units::EvalError::UndefinedVariable(_)));
             if noshape_model::variables::studio_evaluation_as(od.doc(), tab, &probe).results.last().is_some_and(|r| r.as_ref().is_err_and(undefined)) {
                 return Err(OpError::param("value", &format!("Bad variable expression: {value}")));

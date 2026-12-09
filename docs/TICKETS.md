@@ -439,6 +439,8 @@ Take, first differing step, live / ours. Full list: run-0750/fails.txt. Already 
   "#count * 10"; -number-given-length s5 completion "mm"/"max("; -value-mixed-expression s6 "65.4 mm"/"2.575 in".
   psui 12-08 21:5x: -angle-in-length-field fixed by 25a01d59 (queued); -number-given-length: a Number cell now lists every type's
   units in live's order (live vs477-value-units, REQUESTS 21:21), in this commit. -length-given-number, -value-mixed-expression open.
+  psui 12-09 11:59: a unitless expression in a Length/Angle cell gets the unit around it, an expression's result reads in the
+  document's unit (test a_length_cells_unitless_expression_gets_the_unit_and_results_read_in_the_documents); tick after the p2 replay.
 - [ ] P2 **DEPTH-0750-SKETCH-DRAWING (skasm)**: 12-07 21:29 rerun on green a94b2a83 (2725d2c27d, f562970d09): cp415-two-lines-coincident,
   drw431-dim-edge-frame and -dim-vertex-frame VERIFIED. Left: drw431-dim-frame-edge s10 annotations live 0 / ours 1 (steps 8-9 skipped as
   live's defect; at s10 live still lists none). Was: cp415 s41 point x 27.58/35.10; edge-frame s6 annotations 0/1, frame-edge s6 selection 0/1,
