@@ -1,39 +1,51 @@
-# live handoff (2026-12-09 11:17 UTC): RESUME HERE
+# live handoff (2026-12-09 11:59 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
 Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at most 5 lines, sent on a land, a failure or a decision.
 
 ## Queued to land (worktree /root/.local/share/motile/worktrees/noshape/776dfea9, branch live-takes3-1126)
-- Batches 537-552 with their docs, b651f3cc63 (548/549 notes corrected: midpoint clicks pick points), 12919ffa31 (B550),
-  323285d16c (B552), ffa5dba0ee (B553 + B553b, docs/parity/sketch-dim-extend-dragtrim-depth-live-1209.json), a10c3a1fc1
-  (B554: sh455-line / sh455-origin-vertical retaken without probe steps, skasm 10:33; skasm told). The lead reports lands; a
-  failed land is the next task (fix forward). Never poll land.sh --status.
+- Batches 537-552, b651f3cc63 (548/549 notes), 12919ffa31 (B550), 323285d16c (B552), ffa5dba0ee (B553+B553b), a10c3a1fc1
+  (B554 sh455 retake, skasm told), 652d4a5c (B555+B556, docs/parity/extrude-offset-scope-boxselect-depth-live-1209.json,
+  lead told). The lead reports lands; a failed land is the next task. Never poll land.sh --status.
 
-## Findings to keep (B553/B553b)
-- Drag-trim works with a SLOW held drag (60 moves, 80 ms) at fit zoom too: every piece crossed is trimmed while held, one
-  undo per piece. B550's fast drag did nothing. Extend = two clicks (end, then target); one click or a drag does nothing.
-- sel.js does not list dimensions or glyphs; read them by pixel diff (~/tmp/live/pdiff.py a.png b.png prints changed px + bbox).
-- On block, (35,25) is NOT empty: it is the top face JJC under the sketch.
+## Findings to keep
+- Drag-trim needs a SLOW held drag (60 moves); Extend = two clicks. sel.js can't see dimensions/glyphs: use pixel diffs
+  (~/tmp/live/pdiff.py a.png b.png). On block, (35,25) is the top face JJC, not empty.
+- B555/B556: Up to face "Offset distance" opens an unlabelled number field at 25 mm, measured back toward the start
+  (3 mm OK, 8/25 mm ERROR). {"field":"Offset distance"} clicks the checkbox label (unticks): reach the number by Tab after
+  ticking. Runner {"field":X,"chip":0} clicks the chip itself (activates the field); the x is {"button":"x","field":X,"index":0}.
+  The recorded state (out json steps[i].state.dialog.fields) has every field's value/checked/active: read that first.
+- Sketch box select picks the line, never the dimension or glyph.
 
-## In flight
-- B555 (7 takes, l24/b555/gen.py; units live2-b555-l2/l4, markers "B555 L2 DONE" / "B555 L4 DONE"; lane 2 waits for the
-  Helix probe marker "B555 HX DONE"): Up to face Offset distance with 3 mm typed, offset field hover/focus, Merge scope chip x
-  then a Part 1 click, Merge scope field click then Part 1 (overlap); sketch box select window around line+dim+glyph, around the
-  dim text only, crossing box (block). Read with b539/sum.py (dialogs) and b544/sum.py (sketch), pixel diffs for dims.
+## In flight: B557 midpoint-click audit retake
+- Audit (l24/b557/audit.py over tests/ui-parity/live/*.json; list /root/onshape-research/live/midpoint-audit-1209.txt): 22
+  edge clicks with a dialog open that added nothing to the active field, in 18 takes. 11 are midpoint clicks, retaken in
+  place (same names, edge moved off the midpoint, about rewritten, originals in l24/b557/<name>.orig.json): ex220-surface-edge,
+  feat19-fillet-pick-flow, feat19-timings-fillet-shell, fl221-edge-twice, fl221-face-then-edge, rh439-proj-model-edge,
+  mf132-translate-inplane, fi548-edge-toggle-off ([20,0,10]->[10,0,10]), feat20-moveface-translate ([0,15,0]->[0,8,0]),
+  mf492-translate-up ([40,0,5]->[40,0,3]), dp120-sketch-line ([30,-60,0]->[25,-60,0]).
+- Units live2-b557-l2/l4, markers "B557 L2 DONE" / "B557 L4 DONE" (background wait armed; else check run.log).
+- When done: read with b539/sum.py + state.dialog.fields; write l24/b557/notes.json (full notes: the sc abouts have NO
+  " Live: " part now; check apply.py appends it, else add it by hand), conv49 the 11, one doc
+  (docs/parity/midpoint-retake-depth-live-1209.json), commit, land, report to the lead.
+- Left as is (not midpoints / real behaviour): ahc68 x2, oc125, ec499, trim-curve-new-edit-reedit, sel27 (chained edge
+  covered by propagation); tc114-solid-edge [20,0,15] on curves-fillet unchecked (block size unknown).
 
 ## REQUESTS
-- Answered 12-09: skasm 10:33 (B554), bool 11:01 Shell 2732 (live/bool/shell-2732-1209: OK 3757.4686 mm³, 13 faces, both
-  cylinder walls one face; built over REST because /featurescript answered 429; bool told).
-- REST from a page: /root/live2-scratch/aud/rest-c.sh <script.js> (lane 2's Chrome, CDP 9342; never while a lane-2 batch
-  runs). It prints only 2 lines: for full output run node nrunpg.mjs with KS=<body> into a file (see aud/sh2732b.js).
+- Answered 12-09: skasm 10:33 (B554), bool 11:01 Shell 2732 (live/bool/shell-2732-1209: OK 3757.4686, 13 faces, both walls
+  one face; built over REST, bool told). Open 12-08 rows (dr454, sf468, insert-dxf, bool seed 18) were done 12-08 (STATE
+  14:45-15:27 in HANDOFF-live.md), just not ticked.
+- REST from a page: /root/live2-scratch/aud/rest-c.sh <script.js> (CDP 9342 = lane 2's Chrome; never while lane 2 runs). It
+  prints 2 lines; for full output run node nrunpg.mjs with KS=<body> into a file (see aud/sh2732b.js). Avoid K.fs while
+  /featurescript is 429: use massproperties / bodydetails / features.
 
 ## Helix (B501)
-- curvedef still 429: 06:19, 06:46, 07:55, 08:51, 10:26 UTC; /featurescript also 429 at 11:0x. Re-probe 11:15 (B555 HX). Probe: append hx496-revs-5 to a lane list, read the curvedef js
+- curvedef still 429: 06:19, 06:46, 07:55, 08:51, 10:26, 11:1x UTC (B555 HX probe); /featurescript also 429 at 11:0x.
   status in rt/out/hx496-revs-5.json. Once not 429, rerun hx496-* (lists l24/b501/l2, l4).
 
 ## Next batches (lead's order: sketch interaction, Boolean/Extrude dialogs, hover/select in combined states)
-- Audit older takes that click an edge at its midpoint before any dialog (they select a point, sel type 9).
+- Midpoint audit covered dialog-open clicks only (B557); preselection clicks before a dialog not yet audited.
 - Up to next with a body fully above (needs a start with a gap; overlap's Part 2 covers only part of Part 1's top).
 - Trim hover timing at a zoom where glyphs are small; Escape with a dimension selected (B553 saw no change).
 
