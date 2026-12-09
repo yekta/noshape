@@ -1,6 +1,6 @@
 {
  "name": "gt477-tiles-r10",
- "about": "Sketch on Top, n, Show constraints on: corner rectangle (0,0)-(30,20), Sketch fillet on (30,20) typed R10; Escape twice (no tool). The corner region shot with Show constraints off and on (tiles = the difference), then the pointer on a 3 px grid over the corner region, a shot of the region and the hover at each spot (which entities light per tile). skasm 12-08 19:24.",
+ "about": "Sketch on Top, n, Show constraints on: corner rectangle (0,0)-(30,20), Sketch fillet on (30,20) typed R10; Escape twice (no tool). The corner region shot with Show constraints off and on (tiles = the difference), then the pointer on a 3 px grid over the corner region, a shot of the region and the hover at each spot (which entities light per tile). skasm 12-08 19:24. Retaken (batch 507) with runner steps only: the pixel scans are gone (live/skasm/glyph-tiles-1208 has their result); shots with Show constraints off and on. Live: Fillet R10: 6 entities, 15 constraints (8 coincident, 2 tangent, 2 parallel, 1 perpendicular, 1 horizontal, 1 radius); shots of the corner with Show constraints off and on (the tiles are the difference).",
  "area": "sketch",
  "source": "live batch 477 (skasm 12-08 19:24)",
  "start": "empty",
@@ -196,10 +196,6 @@
    "ms": 1200
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b219/js/skall.js"
-  },
-  {
    "do": "shot",
    "name": "fillet"
   },
@@ -216,8 +212,8 @@
    "ms": 1200
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b477/js/goff.js"
+   "do": "shot",
+   "name": "off"
   },
   {
    "do": "click",
@@ -230,14 +226,6 @@
    "do": "wait",
    "until": "ms",
    "ms": 1200
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b477/js/gscan.js"
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/b219/js/skall.js"
   },
   {
    "do": "shot",
