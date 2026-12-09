@@ -2220,6 +2220,10 @@ impl FeatureDialog {
         {
             self.typed_pending = true;
         }
+        // Esc then returns the field to its committed text, the dialog open (live vf465-autocomplete s35).
+        if let Some(base) = self.baselines.get(&c.key).cloned() {
+            state.update(cx, |s, _| s.set_escape_text(base.into(), window));
+        }
         cx.notify();
     }
 

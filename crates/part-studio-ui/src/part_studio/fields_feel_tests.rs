@@ -410,6 +410,30 @@ fn tab_takes_a_listed_variable_and_keeps_the_field(cx: &mut TestAppContext) {
     assert_eq!(state["undo"]["undo"], serde_json::json!(false), "{}", state["undo"]);
 }
 
+/// Live vf465-autocomplete s35: "#wi" + Enter takes #width as typed text; Esc puts Depth back to its committed value,
+/// the keyboard off it and the dialog open.
+#[gpui::test]
+fn escape_after_an_entered_variable_reverts_the_field(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fl-var-esc", Some(starts["vars"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    let before = dialog.update(cx, |d, cx| d.field_text("depth", cx));
+    type_in(cx, window, &dialog, "depth", "#wi", &["enter"]);
+    draw(cx, window);
+    assert_eq!(dialog.update(cx, |d, cx| d.field_text("depth", cx)).as_deref(), Some("#width"));
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(state["dialog"]["title"], serde_json::json!("Extrude 1"), "the dialog stays");
+    assert_eq!(state["focus"]["kind"], serde_json::json!("none"), "{}", state["focus"]);
+    assert_eq!(dialog.update(cx, |d, cx| d.field_text("depth", cx)), before);
+}
+
 /// Live var45-create-from-field s10: the Create variable popup's ✓ gives Depth the keyboard back with the caret at the
 /// end of "#h", nothing selected.
 #[gpui::test]

@@ -7008,6 +7008,23 @@ fn a_face_double_clicked_shows_its_features_sketch(cx: &mut TestAppContext) {
     at.set(at.get() + std::time::Duration::from_millis(800));
     click_at(cx, None);
     assert_eq!((shown(cx), related(cx), cx.update(|cx| view.read(cx).selection.len())), (0, 0, 0), "after an empty click: no sketch, no related row");
+    // The edge's second click reads a frame drawn while the sketch still showed: its line isn't taken (live
+    // ed465-dblclick-graphics s12: nothing selected).
+    at.set(at.get() + std::time::Duration::from_millis(800));
+    click_at(cx, pick);
+    at.set(at.get() + std::time::Duration::from_millis(200));
+    click_at(cx, pick);
+    let line = cx.update(|cx| view.read(cx).built.as_ref().and_then(|b| (1..20_000).find(|i| b.picks.get(*i).is_some_and(|t| matches!(t.reference, Reference::SketchEntity { .. })))));
+    assert!(line.is_some(), "the sketch shown after the face's double-click");
+    at.set(at.get() + std::time::Duration::from_millis(800));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::Click { pick: edge, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
+        v.on_viewport_event(&vp, &ViewportEvent::Click { pick: line, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
+    }))
+    .unwrap();
+    let sketch_picked = cx.update(|cx| view.read(cx).selection.iter().any(|r| matches!(r, Reference::SketchEntity { .. })));
+    assert!(!sketch_picked, "the hidden sketch's line taken from a stale frame");
 }
 
 

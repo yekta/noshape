@@ -3211,6 +3211,20 @@ impl PartStudioView {
                 }
                 // What lights is what a click takes: the shown sketches' reach.
                 let pick = self.shown_sketch_hover_id(*pick, cx);
+                // A sketch hidden again since the frame picked from (a double-clicked face's, the first click of an
+                // edge's double-click changed the selection) isn't taken (live ed465-dblclick-graphics s12: none selected).
+                let pickable = self.sketches_pickable_now();
+                let gone = |i: u32| {
+                    self.sketch.is_none()
+                        && self.built.as_ref().and_then(|b| b.picks.get(i)).is_some_and(|t| {
+                            matches!(t.reference, Reference::SketchEntity { .. } | Reference::SketchRegion { .. } | Reference::SketchRegionEdge { .. } | Reference::SketchCurveEnd { .. })
+                                && t.reference.depends_on().is_some_and(|f| !pickable.contains(&f) && self.display.sketches.iter().any(|s| s.hidden && s.feature == f))
+                        })
+                };
+                let pick = match pick {
+                    Some(i) if gone(i) => self.viewport.read(cx).pick_at_pointer_without(&gone).flatten(),
+                    p => p,
+                };
                 let target = pick.and_then(|id| self.built.as_ref()?.picks.get(id).cloned());
                 // Alt+click (or isolate without "Select transparent
                 // geometry") picks through transparent parts.
