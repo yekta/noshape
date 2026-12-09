@@ -32,15 +32,35 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 16:05 (Yekta thread; read narrowly; hand off at 180k; never end the turn only to wait)
-- WAITING (read in-turn, no polling loops ending the turn): replay units psui-replay-{p0,dep,b558,menus}-*.service, logs
-  /root/psui-scratch/replay-<tag>.log (REPLAY-DONE at the end); at 16:04 vibex9's slot ran dep (13:33), then b558,
-  bool's x9-time, menus. QUEUED land 244fc957. live2's sub-pixel vertex sweep (B558) and live's surface types
-  (es233) in REQUESTS. B557 waits for live batches 557/558 on main.
-- NEXT (lead 16:0x): the hover×state×context matrix rows of docs/parity/interaction-feel.md still open (≠ / ≈), worst
-  first, each by a unit or GPU feel test against live's takes as B558's (feel_tests.rs pattern: maker-plate start,
-  live camera rotation + mm/px, Pointer::move_to, read view.hover), fix, land. Pick-reach rows (38, 41, 43) wait for
-  the sweep.
+## RESUME HERE 12-09 17:11 (Yekta thread; read narrowly; hand off at 180k; never end the turn only to wait)
+- QUEUED 9e6c73be (12 commits, folds 244fc957): + kernel find_plane refuses a face whose own points leave the boundary's
+  plane (a sphere bounded by its seam meridian was "planar": msr400's menu had New sketch…/Extrude…); kernel 681, model
+  794, ops 570, menus/section 62 green. + B565 remembered-value tests (Offset surface, Hole, Sweep, Boolean, Face blend;
+  Extrude/Shell not) + wr212 region click test (passes: wr212's diff is an old replay) + vt469 Tab test. Fail -> fix
+  forward from worktree psui.
+- UNCOMMITTED in worktree psui (test run t-dbl.sh, log /root/psui-scratch/t-dbl.log, rb.sh; read T-DONE):
+  - mod.rs: an EDGE double-clicked lights its feature + sketch as a face does (live hs543-dblclick-edge s4); test
+    an_edge_double_clicked_lights_its_feature_and_sketch (passed).
+  - behaviors.rs dblclick_lit(): the double-click's shown sketch stays shown while only its own curves are selected
+    (live ed465-dblclick-graphics s12: our first click took Sketch 1's line drawn over the edge, which hid it, the second
+    took the edge -> 2 selected; live 0); test a_double_click_on_a_shown_sketchs_line_ends_with_nothing_selected.
+  - feel_tests.rs: B558 test a_small_arc_picks_its_midpoint_or_end_until_zoomed_in (keep uncommitted until the reach fix;
+    to commit the rest, cut it to ~/tmp/psui/b558-test.rs, commit, paste back before "/// Live wr212-presel").
+  If t-dbl is green: commit (mod.rs, behaviors.rs, sketch_ui_tests.rs), land.
+- B558 NEXT (lead 17:11: match exactly, with a test): live2 vertex-reach-1209: a vertex hovers iff -7 <= pointer -
+  round(vertex) <= +6 px on both axes (14x14 square), 672 rows at 2 zooms x 2 vertices, clicks 60/60, same with the edge
+  lit. Ours: builder.rs vertex PointSprite size 6 + PICK_RADIUS 5 (app-core viewport.rs) = ~8 px. Make the vertex pick
+  that square exactly (unit test over pointer offsets -8..+8 against round(vertex)), then the B558 252 deg case passes;
+  update interaction-feel rows 38/41/43 and commit the B558 test.
+- B561/B565 DONE: ours = live2 16:34 answer except "Hole depth (10->12)": asked live in REQUESTS ("Hole depth not
+  remembered"); match its answer (std hints holeDepthV3 REMEMBER).
+- REPLAYS read: menus 3/6 (rh439 x2 pass -> tick FIELD-ESCAPE-REVERTS-INVALID; es233 waits live's surface types; msr400
+  fixed in 9e6c73be; vt469-value-commit-keys s28 related false not reproduced by unit test: replay after land). b558
+  4/15: only real diff 252 deg (above); others are live's remembered 2 mm/1 mm fillet/chamfer: seed "remembered" on the
+  ms558/ch222/fl221/hs363/select-edge-then-chamfer takes once live's fab38179 is on main. p0 11/12 (hs543 fixed above).
+  dep2 hole452 x3: remembered Hole end type/depth seeds (live's account state), ed465 fixed above, vf465 x2 open.
+- Then: open feel rows (interaction-feel ≈ rows 76/77/2021 are 1 px), psui tickets CONSTRAINED-SURFACE-PRESELECT
+  (fixed 639e2d60, tick after a replay).
 
 - QUEUED 244fc957 (9 commits, folds 783abd71): pref434, ARROW-DRAG-401-404, asm371, vt469 (eval_num_in names a wrong-kind
   value "Cannot use 0 deg (angle) as length." via format_quantity_exact + ° -> " deg"; Variable cell blur), 61 take seeds
