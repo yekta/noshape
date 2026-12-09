@@ -1,4 +1,4 @@
-# live handoff (2026-12-09 13:28 UTC): RESUME HERE
+# live handoff (2026-12-09 14:29 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
@@ -10,7 +10,8 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   lead told), 628cdf74f7 (B557, 10 midpoint retakes,
   docs/parity/midpoint-retake-depth-live-1209.json), fab38179 (B558, 15 takes,
   docs/parity/presel-midpoint-arc-depth-live-1209.json), c08860d7d0 (B559, Up to next across a gap, 5 takes,
-  docs/parity/extrude-up-to-next-gap-depth-live-1209.json). The lead reports lands; a failed land is the next task. Never poll land.sh --status.
+  docs/parity/extrude-up-to-next-gap-depth-live-1209.json), 8541437350 (B560 Trim hover by zoom, 3 takes,
+  docs/parity/trim-hover-zoom-depth-live-1209.json). The lead reports lands; a failed land is the next task. Never poll land.sh --status.
 
 ## Findings to keep
 - Drag-trim needs a SLOW held drag (60 moves); Extend = two clicks. sel.js can't see dimensions/glyphs: use pixel diffs
@@ -45,29 +46,25 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   problem, consider switching it to up to part." (hover the feature + b61/js/tip.js, filter 'regenerate'). Live fails here.
 - Starting offset: ticking adds Blind + Depth (25 mm); with Up to next picked {"field":"Depth"} is the offset's depth.
 
-## In flight: B560 Trim hover timing by zoom (l24/b560)
-- tz560-trim-hover-fit / -zoom-in (8 wheel notches in at (15,10)) / -zoom-out (4 out): block top-face sketch, lines
-  (5,10)-(25,10) + (15,4)-(15,22), Trim, hover shots right (20,10) left (9,10) upper (15,18) lower (15,6), then onset
-  timings x3 each (CDP screencast, b442 method). Units live2-b560-l2 (fit, zoom-out) / -l4 (zoom-in), markers "B560 L2
-  DONE" / "B560 L4 DONE" in rt/run.log. When done: python3 l24/b560/an560.py (writes b560/timings560.json: first/settle ms
-  per tag trim-{right,left,upper}-{fit,in,out}-{1..3}); pixel-diff the hover shots vs base (~/tmp/live/pdiff.py,
-  /root/live-scratch/uipshots/<take>-<shot>.png: does the right piece light at each zoom? hs442 saw nothing at fit);
-  notes -> l24/b560/notes.json, apply.py, conv49, doc docs/parity/trim-hover-zoom-depth-live-1209.json, land, report.
-- Next after it: Escape with a dimension selected (not started; B553 saw no change on Escape): dimension clicked
-  (selected, lights), Escape, read state + pixel diff (sel.js can't see dimensions).
+## B560 Trim hover by zoom (queued 8541437350)
+- First run void: at fit zoom a Line tool click at (15,4) lands on line A's Horizontal glyph (box about 7 px above), selects
+  it and starts no line, so the vertical never existed (debug take tz560-l2v-debug). Retaken with the vertical at x=20.
+- Each hover lights only its piece (crossing to line end) at fit, 8 notches in, 4 out; zoomed out the right piece's spot
+  (23,10) is on a constraint glyph: the glyph lights yellow and the whole vertical orange, no trim piece. Onset ~100-250 ms.
 
-## REQUESTS held (answer each in live/REQUESTS.md "→ ANSWERED live2 (<date -u>)", files under live/<agent>/<name>-1209/)
-- psui 12-09 13:01: Fillet/Chamfer/Draft open with the last value (Radius 12 / 1 mm / 6 deg since 12-08): read, set 7 mm,
-  reopen; new document; reload; then restore 5 mm / 5 mm / 3 deg; say where it is stored.
-- skasm 12-09 12:45 (sk550-extend-to-circle): circle (25,15) rim (29,15), Esc Esc, l, line (5,15)-(15,15): the second
-  HORIZONTAL's references; controls (a) rest at (40,40) 1 s before Escape, (b) rim (25,19).
-- skasm 12-09 12:19 (sk547): Line tool click on A's Horizontal glyph (15,3.5): does it start a line? control at (10,3.5).
-- bool 12-09 11:16 (seed 1223): block + boss, Shell 1 / Shell 2 statuses, volumes, face counts, r 3.87 and r 5.37 walls
-  one face each?, faces.txt, plus the bottom+boss-top Opposite variant; files live/bool/shell-1223-1209/ (REST-only build
-  as aud/sh2732b.js; /featurescript may be 429: use massproperties/bodydetails).
+## Next
+- Escape with a dimension selected (not started; B553 saw no change on Escape): dimension clicked (selected, lights),
+  Escape, read state + pixel diff (sel.js can't see dimensions).
+- Takes reset the studio after each run: to read sketch constraint references, commit with ✓ and run
+  l24/b563/js/featcons.js in the same take (REST from the page, unwraps the old message format).
 
 ## REQUESTS
-- Answered 12-09: skasm 10:33 (B554), bool 11:01 Shell 2732 (live/bool/shell-2732-1209: OK 3757.4686, 13 faces, both walls
+- Answered 12-09 13:55-14:28 (all held REQUESTS done, agents told): psui 13:01 field defaults (B561: last committed value,
+  per account on the server, shared by all lanes; restored 5 mm / 5 mm / 3 deg; live/psui/field-defaults-1209), skasm 12:19
+  glyph click (B562: selects the glyph, no line; live/skasm/glyph-click-line-tool-1209), skasm 12:45 (B563: startSnap0 =
+  HORIZONTAL line.start to circle.center; live/skasm/extend-to-circle-refs-1209), bool 11:16 seed 1223 (REST, aud/sh1223.js:
+  Shell 1 1904.1012/18, Shell 2 1744.4544/24, both walls one face, variant OK 2447.1190/16; live/bool/shell-1223-1209).
+- Answered earlier 12-09: skasm 10:33 (B554), bool 11:01 Shell 2732 (live/bool/shell-2732-1209: OK 3757.4686, 13 faces, both walls
   one face; built over REST, bool told). Open 12-08 rows (dr454, sf468, insert-dxf, bool seed 18) were done 12-08 (STATE
   14:45-15:27 in HANDOFF-live.md), just not ticked.
 - REST from a page: /root/live2-scratch/aud/rest-c.sh <script.js> (CDP 9342 = lane 2's Chrome; never while lane 2 runs). It
