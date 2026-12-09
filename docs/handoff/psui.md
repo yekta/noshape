@@ -32,41 +32,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 18:29 (Yekta thread; read narrowly; hand off at 190k; never end the turn only to wait)
-- QUEUED 9e6c73be (12 commits; kernel find_plane sphere fix, B565 tests, wr212, vt469 Tab). Fail -> fix forward.
-- COMMITTED, NOT LANDED (worktree psui, branch psui-dg): 7017b6010f hs543/ed465 double-click (edge double-click lights its
-  feature + sketch; the shown sketch stays while only its lines are selected).
-- UNCOMMITTED in worktree psui (all to land together after the tests below):
-  - VERTEX REACH (live2 vertex-reach-1209, lead: match exactly): render renderer.rs new PickClass::Point (kept iff
-    `exact` = Some(0)), app-core viewport.rs PickRules::pick: a Point is in reach iff -(r+h) <= at - round(proj*scale) <=
-    r+h-1 on both axes (r pick radius 5, h = round(2*scale): -7..+6 at 1x); scene builder pick_class Vertex -> Point (asm
-    keeps PickClass::Vertex). behaviors.rs midpoint_over_vertex(): on a hovered vertex, the edge within 1 px of the pointer
-    (pick_at_pointer_within(1.0)) gives its midpoint if floor(pointer) is <= 7.5 px from it each way (8.5 while that
-    midpoint is lit); update_hover ignores midpoint_armed over a vertex. Evidence: live rows "0:<edgeId>" = that edge's
-    MIDPOINT (not the edge holding: live2's "clicked edge holds 2 px" exception is the arc midpoint); ms558 252 (-7,-3)
-    midpoint, 256 (-6,-2) vertex (live rounds pointer px; live V 1107.66,494.81). Tests (pass, t-vr.sh/t-vr.log):
-    feel_tests a_vertex_hovers_in_a_14_px_square_round_it (block corner + plate arc end, 2 zooms, 8-dir jumps + edge
-    passes) and the B558 test a_small_arc_picks_its_midpoint_or_end_until_zoomed_in (camera pinned to live's sub-pixel V,
-    live's click pixels). interaction-feel rows 34 + 43 updated to "=".
-  - B570 double-click = two clicks (live2 double-click-1209): mod.rs dbl branch now always toggles the second press
-    (`self.pick(t, cx)`; was only when selected). sketch_ui_tests an_edge_double_clicked_lights_its_feature_and_sketch
-    extended: face selected first kept; selected edge off-then-on stays; second press on another edge selects both.
-    NOT RUN yet: /root/psui-scratch/t-dbl2.sh (rb.sh bash -c "$(cat …)").
-  - B569 Hole: depth, end type, style already REMEMBER (solid.rs hole()); table apply writes holeDepthV3 only for tapered
-    pipe taps -> new model-data test hole_tables a_size_change_keeps_the_typed_hole_depth (NOT RUN: cargo test -p
-    noshape-model-data --lib hole_tables). Answer REQUESTS "Hole depth not remembered" item as resolved by B569.
-  - Running at handoff: t-wide.sh (render 20+68, scene 401+10, app-core 127 GREEN; part-studio-ui --lib pending), log
-    /root/psui-scratch/t-wide.log (T-DONE at end). If psui lib red, look for pick/hover/midpoint tests first.
-  Then: run t-dbl2 + model-data hole_tables, commit (subject e.g. "psui: a vertex lights in live's 14 px square; an
-  edge's midpoint beats it on the edge near it; a double-click is two clicks"), land.sh.
-- B568 Section view (live2 section-view-faces-1209): offered on cylinder (R8 fillet) and both loft cones (r30, 9.46 deg);
-  not on the 45 deg chamfer cone, torus, revolved or extruded spline faces. Ours (mod.rs axial_section_face: cylinder, or a
-  cone not made by Chamfer) matches all; es233-loft3's side is a cone in live, ours likely a BSpline -> no Section view:
-  check our loft3 face_surface; if BSpline, a loft-kernel cone recognition item (tell lead / core).
-- REPLAYS read earlier: menus rh439 x2 pass (tick FIELD-ESCAPE-REVERTS-INVALID); vt469-value-commit-keys s28 replay after
-  land; b558 other diffs = remembered seeds (ms558/ch222/fl221/hs363/select-edge-then-chamfer once live fab38179 on main);
-  dep2 hole452 x3 remembered Hole seeds; vf465 x2 open; CONSTRAINED-SURFACE-PRESELECT tick after a replay.
-- Next feel rows: interaction-feel 41 (silhouette: live lights at 6, lit to 9-10, behaviours l.40080), 76/77, 111, 763.
+## RESUME HERE 12-09 20:58 (Yekta thread; read narrowly; hand off at 190k)
+- CRATE TESTS ON THE MACS ONLY (lead 20:5x): `NOSHAPE_RB_HOST=ymini2` (or ymini) tools/tiers/rb.sh …; vibex9 = app builds
+  + replays only. Scripts /root/psui-scratch/t-*.sh; keep the panic text (grep -A12 panicked), GPU tests run on the Mac.
+- QUEUED f41b5ae1 (worktree psui, branch psui-dg; folds c56a3b93 / 65c6f252): 7017b6010f (edge double-click lights its
+  feature + sketch), f0da00f604 (vertex reach = live's 14 px square, PickClass::Point; midpoint_over_vertex; B569 Hole
+  depth test), 840391f3c6 (double-click: a face's second press only deselects, an edge's toggles: live2 B574 a-d:
+  face 1->0, selected face 0->0, edge 1->0, selected edge 0->1), 9c8d6f08a0 (sketch line reaches 7.8 px into its region:
+  fc11d iso 7.69 lit / 8.65 not; feel rows 41 =, 77 =, 76 ≠). psui lib targeted tests green (dbl 15, reach/hover 298),
+  full psui lib earlier 1096/1 (the 1 fixed: an empty click ends a double-click). Fail -> fix forward. 9e6c73be landed?
+  check land.sh --status once.
+- NEXT (P0 feel), row 76: in Extrude's region field, a small circle's region lights from outside only to 4 px (live 6),
+  and at one rim point lit 0, not 1, lit 2-3 (a refused raw pick under the pointer hides it: rehover filters ONE raw pick
+  by field_takes, behaviors.rs ~3640). Fix idea: pick through what the field refuses (viewport pick_at_pointer_without /
+  _within with field_takes as the filter) so the region (or its curve -> curve_region) wins within live's reach. Test
+  draft (rim along the ellipse normal, iso): ~/agents/psui-keep/region-test-wip.diff (sketch_hover_feel_tests
+  a_small_circles_region_lights_in_a_region_field; expects 0-6 lit, 7-9 not). Then rows 111 (glyph ±2 px), 763.
+- B568 Section view: our rule fits all live2 faces; es233-loft3 side is a cone in live, ours not axial -> core loft
+  cone-recognition item (told lead 20:1x).
+- REQUESTS "psui 12-09 20:16" (selected face double-click) answered by live2 B574 (matches ours; take lands with live2's
+  next batch: replay dc574-dbl-selected-unselected then).
+- After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404; remembered seeds for B558 and
+  hole452 takes; tick FIELD-ESCAPE-REVERTS-INVALID, CONSTRAINED-SURFACE-PRESELECT; REQUESTS "Hole depth not remembered"
+  -> resolved by B569.
 
 - QUEUED 244fc957 (9 commits, folds 783abd71): pref434, ARROW-DRAG-401-404, asm371, vt469 (eval_num_in names a wrong-kind
   value "Cannot use 0 deg (angle) as length." via format_quantity_exact + ° -> " deg"; Variable cell blur), 61 take seeds
