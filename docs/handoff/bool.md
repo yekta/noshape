@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 15:15 UTC.
 
-## RESUME HERE (12-09 15:15 UTC)
+## RESUME HERE (12-09 15:14 UTC)
 - HOSTS: vibex8 DOWN (bool gates wait for it). Kernel tests/probes on the Mac slot (bool-mt via `cd bool-mt &&
   NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/bool-keep/<script>`, systemd
   units; other shas via the WIP dance, runner = `sed -e 's/4f0648b5e5/<sha>/' -e 's/probe-mac.sh/<script>/'
@@ -26,7 +26,10 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 15:15 UT
   FIX in bool-shellorder 91a66d8c5f (clip_behind_openings: grow past the outline only where the kept face doesn't run
   on past it; mouth = the removed face itself when nothing grows): Shell 1 1903.88 / 21 faces, r 5.37 594.147. Left:
   0.22 mm3, the void r 3.87 in two frames (UNIFY-OPPOSITE-CYLINDER-FRAMES) + 2 flat faces z 6..7.44 at (3.67, 4.73)
-  and (0.78, -0.90) near where the void meets the cavity walls. Shell 2 now 1482.52 / 51 (live 1814.31 / 23): NEXT.
+  and (0.78, -0.90) near where the void meets the cavity walls. Shell 2 now 1482.52 / 51 (live 1814.31 / 23): live
+  KEEPS the removed r 5.37 wall whole (594.15, faces-1432-C.txt) and only pockets the side y -5.88 (floor y -5.23, rim
+  0.85, ~89.3 mm3 = all it removes); ours also cuts a band r 4.72-5.37 from the boss's 1.5 wall. Rule unknown: REQUESTS
+  "bool 12-09 15:13" asks (d) cylinder alone, (e) at 0.5 mm, (f) boss top alone, (g) two plane walls. NEXT when answered.
   91a66d8c5f's kernel test asserts live exactly (1904.1012 +-0.01, 18 faces) and FAILS; the sweep 1223 test (1491.504
   in 469a49ce5e) fails too: settle both before re-arming the gate. Probe: sh1223-mac.sh (TMP_FACES on the kernel
   test) in bool-mt, which has clip2.diff applied on its WIP.
