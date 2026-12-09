@@ -8,35 +8,35 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-09 17:37 RESUME HERE (newest; older blocks in archive/skasm.md).
+- 12-09 18:00 RESUME HERE (newest; older blocks in archive/skasm.md).
   - 4434c939 (folds c30d917d + e8c78dc1) CHECKING in the land queue since 17:12. If it fails: fix forward in skasm-drag.
-  - COMMITTED, NOT QUEUED: f35b278ec5 in skasm-drag (on 4434c939): land.sh it from skasm-drag once 4434c939 has
-    landed or failed (queuing now would fold and restart it). Tested: psui lib on the Mac 1083 pass + clippy clean,
-    drawing-ui lib 233 pass (vibex9). Contents:
-    - cd458-fillet-arc-end-drag s37: over a dimension label's text (label_width_px wide, 16 px high) the label keeps
-      the press, even from the point right under it (sketch.rs pointer_on_label_text; live cd463-fillet-arc-end-probe
-      pixels: the R5 label lights and drags, geometry unchanged). Geometry still takes it toward the 27 px box's edge
-      (sk28 s19) and with Show constraints on (live sf468-fillet-status s42: a tile covers the arc's end there, the R5
-      text sits 18 px below it, the double-click opens no box). Test a_press_on_a_fillets_arc_end_under_its_label_drags_the_label.
-    - DRW441: Insert view's continuation reads its parent as EDGE (live with every recorder since 11-18; only live2
-      11-15.4's drw-insert-view-top-1to1 s7 read VIEW, which now differs). TICKETS DRW441 rows closed: the rest match
-      (qa run-0750 + replay 15:25); insert-* differ only by live's take artefacts (tab "Part 1 Drawing 2", the lane
-      copy's Part Studio list in the Insert picker s3-s6).
-  - OPEN QUESTION for live: with Show constraints on, live's R5 label sits below the tangent point (sf468 shot), with it
-    off over it (cd463). Ours always centres it on the arc's upper end. Worth a capture if sf468-like takes differ.
-  - IN FLIGHT: systemd skasm-rp7 (build 13:3x, before f35b278ec5): 3 slot tickets ue470a (4 takes), ue470b (5), dep7
-    (next-replay.txt 7 + cd458-fillet-arc-end-drag, which still shows the old drag); log /root/tmp/skasm/rp7.log ends
-    "EXIT"; outputs vibex9 ~/tmp/skasm/uip-{ue470a,ue470b,dep7}. At 17:37 still waiting in vibex9's slot queue (3 ahead).
-    Read per-take lines: grep -E "^[a-z0-9-]+: |^score" /root/tmp/skasm/rp7.log. Per-step diffs: run.py --compare-only
-    with --live <masked copy> (see /root/tmp/skasm/dr441c for the tab-masked example).
-  - NEXT: (1) when 4434c939 has landed or failed (check main / the lead's report), land.sh f35b278ec5 from skasm-drag
-    (fix forward first if 4434c939 failed) and report the QUEUED sha; (2) the rp7 results (ue470 after s102, DEPTH-2234
-    takes; cd458 in dep7 predates f35b278ec5, so rerun it after); (3) extend-to-circle-refs (TICKETS DEPTH-2234): live
-    answered 12-09 14:28 (start HORIZONTAL to the centre only with the rim on the centre's row; ours clears `woken` on
-    set_tool); the rule is unclear, so a follow-up (c)/(d)/(e) went to live/REQUESTS.md at 17:4x.
-  - HOSTS (17:43, lead): vibex8 is gone for good. Replays on vibex9 via ~/bin/slot; builds and crate tests on ymini2
-    (NOSHAPE_RB_HOST=ymini2, worktree skasm-mac: detach to skasm-drag's HEAD, copy the changed files in, touch them).
-  - Cleanup: skasm-b454's untracked sk537/sk542/sk547 take copies (exact names).
+  - COMMITTED, NOT QUEUED: cb51802c46 in skasm-drag (on 4434c939; was f35b278ec5, amended): DRW441 Insert view's parent
+    reads EDGE (drawing-ui 233 pass) + config_files sketch-options.json show_constraints true on cd458-arc-end-hover,
+    cd458-fillet-arc-end-drag, cd463-fillet-arc-end-probe/-select-drag. The label-over-geometry rule is GONE (it was
+    wrong). land.sh it from skasm-drag once 4434c939 has landed or failed (lead: keep it as amended, land after 4434c939).
+  - cd458 s37 TRUTH (live2 REQUESTS 12-08 18:53): live's account had Show constraints ON from 12-04 ~12:00 (behaviours
+    "Show constraints was on in live's account"); a glyph box (20 px, centred on the tangent point) takes the press, drag
+    moves nothing. With it off live drags the corner (25.10 x 24.09) = ours. OPEN: ours draws no glyph over the tangent
+    point (Tangent glyph on its first entity's middle, glyph_entities sketch_mode.rs ~10621; shared-end Coincident up-left).
+    Glyph layout asked: live/REQUESTS "skasm 12-09 17:5x". Parked GPU test: /root/tmp/skasm/glyph-end-test-full.patch
+    (a_drag_from_a_fillets_tangent_end_under_its_glyph_moves_nothing; fails today: ours moves the corner).
+  - LEAD DECISION 12-09 ~17:58: every sketch take recorded with Show constraints on carries the seed; land it alone;
+    report flips both ways (list, each with reason); real gaps = tickets, not reverts. Cut-off: 12-04 12:00 (first take
+    sketch-parallel 12:02 / sc149 14:18). COMMITTED, NOT QUEUED: c5d03681db in worktree skasm-seed (branch
+    agent/skasm-seed): 1051 scenario files +5 lines each (1055 sketch takes since the cut minus the 4 in cb51802c46).
+    Land it (land.sh from skasm-seed) once the replay's first chunk shows sane results.
+  - IN FLIGHT: systemd skasm-seedrun (/root/tmp/skasm/seed-run.sh, seed-part.sh; log /root/tmp/skasm/seedrun.log ends
+    "EXIT"): build done, 4 slot tickets on vibex9, each 3 lanes, replays chunkK (314 takes = the 289 that never tick the
+    box + 25 that set it false/toggle; the 741 that tick set:true first can't change) BEFORE (seed stripped) and AFTER
+    (seed) from symlink trees ~/tmp/skasm/seedrun/{before,after}-K; outputs ~/tmp/skasm/seedrun/out-K-{before,after}.
+    Log lines "before K name: ..." / "after K name: ..." + score. Flip list = names whose verdict differs.
+  - IN FLIGHT: systemd skasm-rp7 (3 tickets ue470a/ue470b/dep7, log /root/tmp/skasm/rp7.log ends "EXIT"). vibex9's slot
+    at 18:0x: qa's Xvfb :478 job held it 1h43 (past 90 min), psui d120 x2 + qa exchange/parity ahead of ours.
+  - NEXT: (1) land cb51802c46 after 4434c939 resolves, report the QUEUED sha; (2) seedrun chunk 0 sane → land.sh
+    c5d03681db from skasm-seed, report; all 4 chunks → flip list to the lead, ticket real gaps; (3) rp7 results;
+    (4) the fillet glyph layout once live answers; (5) extend-to-circle-refs follow-up (REQUESTS 17:38).
+  - HOSTS: vibex8 gone. Replays vibex9 via slot; builds/crate tests ymini2 via worktree skasm-mac (detach to skasm-drag's
+    HEAD, copy changed files, touch). skasm-b454's untracked take copies: deleted (all identical to main).
 - 12-03 17:27 RESUME HERE (newest; the only current block; older blocks are in the archive).
   - Thread pinned to Bbedward. Ids only from /root/lead-scratch/roster.md.
   - QUEUED 5cd1de87 from worktree skasm (branch skasm-core7), 5 commits: measure canvas Origin, spline reach P0,
