@@ -13,8 +13,12 @@ RESUME HERE (12-09 17:00 UTC). Lead 12-09: parity model differences, core groups
   live runs each round on and trims it by the slanted end face (SZCSD: bottom contact to x -23.314; SZCKD leans over
   the round: bottom contact stops at x -20.767); ours (section blend, Extrusion faces) caps every round square at the
   end vertex x -22.04 and leaves sliver planes (2.23, 1.63, 1.02, 0.58, 0.38 mm2) + wrong y=0 ridge face (15.4 vs 21.4).
-  Next: synthetic T1 (a box edge ending on a slanted end face, both leans; conic 3.5 rho .35), then the end trim in
-  blend_section.rs (ball_tools / run-on). Probe: core-mac branch core-kh-probe (uncommitted regen_profile::
+  A lone conic round into a leaning end face is already trimmed right (probe features_c::tmpdbg_conic_round_into_a_
+  slanted_end, uncommitted in core-mac: Top trapezoid lean +-7.28 over 20, extruded 30, edge (y20,z30): rounds 217.48 /
+  212.26 vs 214.87 square, 7 faces, no slivers). So trunk-hanger's square ends come from its NEIGHBOURS: next, cut the
+  real body down (brep after half-split via regen_profile::bodies_after_feature, fillet only the 4 rounds ending at
+  x -22 + the y=0 ridge rounds) to find which neighbour (ridge rounds SZCKB/SZCOB at z 26-29, tangent chains) makes
+  ball_tools / the run-on cap square, then fix in blend_section.rs. Probe: core-mac branch core-kh-probe (uncommitted regen_profile::
   tmpdbg_faces_after_feature; .thm.sh/.thm2.sh on the Mac; saved doc ymini2 ~/noshape-host/tmp/core/th/; faces in
   core-scratch/thf.txt). Mac runs: NOSHAPE_RB_HOST=ymini2 (lead: Mac slot free).
  Old-commit Mac builds: run main's rb.sh (core-scratch/rb-main.sh); an old tree's rb.sh sources a gone env file.
