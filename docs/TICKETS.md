@@ -6,13 +6,15 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-09 14:31: v0.4.92 speed regression on user docs (release CLI, vibex9; release tag held); owner bool
 
-- [ ] P0 **SHELL-SPEED-0492 (bool)**: v0.4.92 (4a6bdea173) regenerates 3 user docs 1.5-1.8x slower than v0.4.91 / 0.4.89
+- [x] P0 **SHELL-SPEED-0492 (bool)** (fixed, queued 60d465a3): v0.4.92 (4a6bdea173) regenerates 3 user docs 1.5-1.8x slower than v0.4.91 / 0.4.89
   (CI Linux binaries: delete-crash 5.7 -> 9.1 s, fillet-hang 4.3 -> 6.5 s, draft-segv 9.0 -> 16.0 s; qa's own builds match
   CI). Bisect b1134a7e8b..4a6bdea173, 2 alternate runs per commit: fillet-hang 1.45-1.55x and delete-crash 1.52-1.70x
   from **1eeff709d0** (Hollow Shell wall pieces on two opposite-axis cylinder surfaces merged as OCCT's; 4374eee247 before it
   1.00x); draft-segv 1.83x from **11d7378200** (Shell fills the corners where concave edges meet a cylinder on our Boolean;
   5228bc8d55 before it 0.93x). Both kernel/cpp/shell.cpp. Rows: /root/qa-scratch/speed/bis0492/bisx9.txt; binaries
   vibex9 ~/agents/qa-keep/bis/x9-<sha>; timing: tools/userdocs.py there.
+  qa 12-09 15:2x: bool's 019af709ca (v3) vs CI v0.4.91, features SAME: draft-segv 0.94x, delete-crash 0.99x, fillet-hang 1.05x
+  over 6 alternating runs (v2 96c685302d had left fillet-hang at 1.54x). GO for the re-cut once 60d465a3 lands.
 
 ## core 12-09 13:23: Up to next toward a body above a gap (live B559, c08860d7d0, docs/parity/extrude-up-to-next-gap-depth-live-1209.json); owner core
 - [ ] P2 **UPTO-NEXT-ACROSS-GAP (core)**: start up-to-next (block 40x30x10; Sketch 2 r12 at (20,15) on Plane 1 extruded 5 mm: a disc part z 30..35). Extrude of a
