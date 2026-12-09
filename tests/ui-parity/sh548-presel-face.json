@@ -1,6 +1,6 @@
 {
  "name": "sh548-presel-face",
- "about": "block (40 x 30 x 10): top face selected, then Shell: the face goes into Faces to remove? preview; \u2713. Live: Top face selected, then Shell: the face goes into Faces to remove (status ok) and stays selected. \u2713 commits with no feature errors. Shell takes a preselected face, where Fillet dropped preselected edges (fi548-presel-two-edges).",
+ "about": "block (40 x 30 x 10): top face selected, then Shell: the face goes into Faces to remove? preview; \u2713. Live: Top face selected, then Shell: the face goes into Faces to remove (status ok) and stays selected. \u2713 commits with no feature errors. Shell takes a preselected face. fi548-presel-two-edges preselected the edges' midpoints (points), not the edges; edges picked off their midpoints carry into Fillet (batch 551).",
  "area": "part-studio",
  "source": "live: Fillet/Chamfer/Shell/Draft picks x hover/select, batch 548, 2026-12-09",
  "start": "block",

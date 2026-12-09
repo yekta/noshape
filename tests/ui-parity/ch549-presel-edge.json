@@ -1,6 +1,6 @@
 {
  "name": "ch549-presel-edge",
- "about": "block (40 x 30 x 10): front top edge selected, then Chamfer: the edge in Entities to chamfer?. Live: One edge preselected, then Chamfer: 'Entities to chamfer' opens empty and required and the edge selection is cleared. Chamfer drops a preselected edge like Fillet.",
+ "about": "block (40 x 30 x 10): front top edge selected, then Chamfer: the edge in Entities to chamfer?. Live: The front top edge was clicked at its midpoint (a point, sel type 9), then Chamfer: 'Entities to chamfer' opens empty and required and the point selection is cleared. Chamfer takes no points. An edge picked off its midpoint carries in (ch551-presel-one-edge-off-mid).",
  "area": "part-studio",
  "source": "live: preselection into Fillet/Chamfer/Draft/Shell, batch 549, 2026-12-09",
  "start": "block",

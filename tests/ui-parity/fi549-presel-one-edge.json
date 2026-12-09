@@ -1,6 +1,6 @@
 {
  "name": "fi549-presel-one-edge",
- "about": "block (40 x 30 x 10): front top edge selected, 2 s, then Fillet: is the edge in Entities to fillet? selection after. Live: One edge preselected (front top edge selected before any tool). Clicking Fillet opens the dialog with 'Entities to fillet' empty and required (error status), and the edge is no longer selected: Fillet drops a preselected edge.",
+ "about": "block (40 x 30 x 10): front top edge selected, 2 s, then Fillet: is the edge in Entities to fillet? selection after. Live: The front top edge was clicked at its midpoint (20,0,10), which selects the midpoint, a point (sel type 9), not the edge. Clicking Fillet opens the dialog with 'Entities to fillet' empty and required, and the point is no longer selected: Fillet takes no points. The same edge picked at (10,0,10) carries into Fillet (fi551-presel-one-edge-off-mid).",
  "area": "part-studio",
  "source": "live: preselection into Fillet/Chamfer/Draft/Shell, batch 549, 2026-12-09",
  "start": "block",

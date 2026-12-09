@@ -1,6 +1,6 @@
 {
  "name": "fi549-presel-two-edges-wait",
- "about": "block (40 x 30 x 10): front top and right top edges selected, 2 s, then Fillet: both in the field? (B548 found the field empty). Live: Two edges preselected (front top and right top, both selected), then a pause before clicking Fillet. The dialog opens with 'Entities to fillet' empty and the selection cleared, as in batch 548: Fillet drops preselected edges.",
+ "about": "block (40 x 30 x 10): front top and right top edges selected, 2 s, then Fillet: both in the field? (B548 found the field empty). Live: The front top and right top edges were clicked at their midpoints, which selects two points (sel type 9), not the edges, followed by a pause before Fillet. The dialog opens with 'Entities to fillet' empty and the selection cleared: Fillet takes no points. The edges picked off their midpoints carry in (fi551-presel-two-edges-off-mid).",
  "area": "part-studio",
  "source": "live: preselection into Fillet/Chamfer/Draft/Shell, batch 549, 2026-12-09",
  "start": "block",
