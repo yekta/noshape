@@ -2169,9 +2169,12 @@ impl SketchEditor {
         }
         // A centre point arc's end takes no point or curve, only alignments: it sets the sweep alone (live
         // cparc-end-1121: a point or a line's end, on its circle or off, gives VERTICAL to the centre, no COINCIDENT,
-        // the radius kept). The Origin is the exception (live sl468-arc-center-2: the end on it is COINCIDENT).
+        // the radius kept). The Origin on the circle is the exception (live sl468-arc-center-2: the end on it is
+        // COINCIDENT); a pixel off it, the end stays on the circle (live ac476-arc-end-origin).
         if self.tool == Tool::CenterArc && self.clicks.len() == 2 {
-            all.retain(|i| on_origin(i) || !matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant | InferenceKind::OnCurve));
+            let (c, r) = (self.clicks[0].pos, self.clicks[0].pos.distance(self.clicks[1].pos));
+            let on_circle = |i: &Inference| (i.position.distance(c) - r).abs() <= self.world_per_px * 1e-3;
+            all.retain(|i| (on_origin(i) && on_circle(i)) || !matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant | InferenceKind::OnCurve));
         }
         if self.no_point_snap {
             all.retain(|i| i.kind != InferenceKind::Endpoint);
@@ -13661,6 +13664,28 @@ mod tests {
         click(&mut ed, &mut d, v(0.0, 0.02));
         let kinds = d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>();
         assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { b: Some(_), .. })), "{kinds:?}");
+    }
+
+    /// Live ac476-arc-end-origin: with the Origin a pixel off the circle, the end clicked on it stays on the circle
+    /// (where it crosses the centre's horizontal), no COINCIDENT.
+    #[test]
+    fn a_centre_point_arc_end_on_the_origin_off_its_circle_is_not_coincident() {
+        let (mut ed, mut d) = editor(Tool::CenterArc);
+        let px = ed.world_per_px;
+        let (c, r) = (v(0.01 + px, 0.0), 0.01);
+        click(&mut ed, &mut d, c);
+        click(&mut ed, &mut d, c + v(r, 0.0));
+        for a in [0.6f64, 1.5, 2.6] {
+            ed.pointer_move(&mut d, c + DVec2::from_angle(a) * r, false, false);
+        }
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).map(|e| e.id).unwrap();
+        assert!(!d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { .. })), "{:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+        let Some(Curve2::Arc { radius, .. }) = d.sketch.curve(arc) else { panic!() };
+        assert!((radius - r).abs() < 1e-9, "radius {radius}");
+        let (a, b) = d.sketch.endpoints(arc).unwrap();
+        let ends = [d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap()];
+        assert!(ends.iter().any(|e| e.distance(v(px, 0.0)) < 1e-9), "ends {ends:?}");
     }
 
     /// Live sl468-arc-center-2: the end clicked on the Origin (on the circle) is COINCIDENT with it, unlike a sketch
