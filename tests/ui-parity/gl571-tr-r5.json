@@ -1,0 +1,206 @@
+{
+ "name": "gl571-tr-r5",
+ "about": "Corner rectangle (0,0)-(30,20) on Top, n, Show constraints ticked in the dialog (the account's setting is off), Sketch fillet R5 on the (30,20) corner, no tool. Every constraint glyph tile read from live's indicators (anchor, icons, type, box); each icon hovered 600 ms with a shot (what lights up: pixel diff against the unhovered shot); 1 px sweeps (x and y, +-16 px) through the right arc end's tile, the old corner's 2-icon tile, the (0,20) corner's tile and the top line's strip for the hit area. Live: Each arc end has a 1-icon COINCIDENT tile 17.5 px left and up of it (the right end's tile, 1165-1184 x 437-456, is centred on the top end (25,20), and that end's pixel hovers it); the old corner keeps a 2-icon tile (22.5 px up-left); TANGENT A sits in the top line's strip (PERPENDICULAR, HORIZONTAL, TANGENT, 22 px pitch, 20 px below the line's middle), TANGENT B alone in the right line's strip (20 px right). Each constraint is drawn once (14 of 19 icons). Hit area: the 20 px icon plus 5 px all round; hovering an icon lights its constraint's entities and preselects nothing.",
+ "area": "sketch",
+ "source": "live batch 571 (skasm 12-09 17:5x), 2026-12-09; account Show constraints OFF (Onshape's default, reset 18:04 UTC), ticked in the take",
+ "start": "empty",
+ "show_constraints_account": false,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "shift+f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "fillet"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}
