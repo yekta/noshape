@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 20:14 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 21:16 UTC.
 
-## RESUME HERE (12-09 20:14 UTC)
+## RESUME HERE (12-09 21:16 UTC)
 - HOSTS: vibex8 GONE: bool builds/gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9:
   crate tests + probes via rb.sh (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash
   /home/ngyekta/agents/bool-keep/<s>`). Mac ymini2 one slot (core holds it often; vibex9 is the fallback). systemd
@@ -20,13 +20,13 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 20:14 UT
   bool-1223-wip): e9ebc846f6, 469a49ce5e, bc288bb408, 91a66d8c5f, 96a9c1be43, eacc78a793 (= old "TMP mouth",
   reworded). PASS -> land.sh from bool-shellorder, tell the lead. THEN par 8408acc9c5 the same way (gate-v2.sh
   bool-par 8408acc9c5 par), one gate at a time.
-- ORDER (lead 12-09 20:2x): shellorder gate -> land, par gate -> land, then seed 30, then 1223 Shell 2's slab
-  builder (tools 34/13/35) with the lone-cylinder ERROR.
-- SEED 30 (live2 12-09, live/bool/seed30-chamfer-1209/index.md): live = OCCT's order: after Chamfer 0.5 mm the D part
-  is 0.263121 mm3, 5 faces (far cap a disc r 0.03 = 0.0028274 mm2; cylinder 0.611934, flat y=-0.74 0.637846, near cap
-  0.494158, 45 deg cone 0.694846). Ours (own Boolean on) 0.266: fix = our pieces' face order before the chamfer (the
-  Intersect extrude, step 4) or the chamfer's own order; T1 = these numbers. Steps: REQUESTS "bool 12-09 19:49";
-  traces /root/tmp/bool/sseed/30-{1,0}.{txt,jsonl}. Seed 79 no longer differs (dropped). 18/196 answered earlier.
+- ORDER (lead 12-09 20:2x): shellorder gate -> land, par gate -> land, (seed 30 done), 1223 Shell 2's slab
+  builder (tools 34/13/35) with the lone-cylinder ERROR (worked on while the gates run).
+- SEED 30 QUEUED 99490d08 (bf77e6f658, worktree bool-s30; lead told 21:15): live's chamfer runs its cone round the
+  axis, the D end a disc r 0.03; OCCT stopped at the arc ends (7 faces) in either face order. Fix in model-core:
+  arc_chamfer_run_on(.., closing=true) before OCCT when cap_closes (every other edge of the end plane between R-d and R
+  from the axis, boss), run-ons meeting round the axis. Ours 5 faces, areas = live's to 6 digits, 0.263115 (live
+  0.263121), both Booleans. T1 ops bool_sweep::sweep_seed_30_chamfer_runs_its_cone_round. Remove bool-s30 once landed.
 - 1223 SHELL 2 (live: (c) side y-5.88 + r5.37 cyl OK 1814.3143/23; (d)/(e) cyl alone ERROR; (f) boss top OK
   1862.1086/20; (g) side + end x12.12 OK 1718.6322/24). Ours: "TMP blind" (in bool-1223-wip: blind_hole_floor_too_thin
   only when the hole's face shares an edge with a removed face) is a real fix. Then case (g)'s 41 slab tools are
