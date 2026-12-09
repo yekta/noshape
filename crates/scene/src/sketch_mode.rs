@@ -11402,7 +11402,10 @@ fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
         let shared = sk.entities().any(|y| y.id != x && y.point_refs().iter().any(|p| *p == s || *p == e));
         !pinned(x) && !shared && !held_by(&[x], other) && !(held_by(&[s], other) && held_by(&[e], other))
     };
-    let turns_first = matches!(c, ConstraintTool::Parallel | ConstraintTool::Perpendicular) && !can_turn(*second, *first) && can_turn(*first, *second);
+    // Two lines both free to turn: the later drawn turns, whichever was picked first (live sk546-drag-perpendicular-end:
+    // Perpendicular picked B then A turns B, as A then B does in sk544-perpendicular-tool-sticky).
+    let later_first = first > second && can_turn(*second, *first);
+    let turns_first = matches!(c, ConstraintTool::Parallel | ConstraintTool::Perpendicular) && can_turn(*first, *second) && (later_first || !can_turn(*second, *first));
     let swapped = if equal { equal_mover(sk, *first, *second) == *first } else { pinned(*second) || turns_first };
     let (first, second) = if swapped { (second, first) } else { (first, second) };
     let (Some(Curve2::Line { a: a1, b: b1 }), Some(Curve2::Line { a, b })) = (sk.curve(*first), sk.curve(*second)) else { return };
@@ -14273,6 +14276,26 @@ mod tests {
             let ((a, b), (p, q)) = (line(&sk, level), line(&sk, own));
             assert!(a.distance(mm(5.23, -9.78)) < 1e-9 && b.distance(mm(40.2, -9.78)) < 1e-9, "{c:?}: the Horizontal line stays: {a} {b}");
             assert!(p.distance(to.0) < 2e-5 && q.distance(to.1) < 2e-5, "{c:?} held {held}: turned to {p} {q}, live {} {}", to.0, to.1);
+        }
+    }
+
+    /// Live sk546-drag-perpendicular-end and sk544-perpendicular-tool-sticky: Perpendicular on two free lines turns the
+    /// one drawn later about where the lines cross, in either pick order; the other stays.
+    #[test]
+    fn perpendicular_on_two_free_lines_turns_the_later_drawn() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let line = |sk: &Sketch, l| match sk.curve(l) { Some(Curve2::Line { a, b }) => (a, b), _ => panic!("a line") };
+        for reversed in [false, true] {
+            let mut sk = Sketch::new();
+            let a = sk.add_line(mm(5.0, 5.0), mm(20.0, 8.0));
+            let b = sk.add_line(mm(25.0, 5.0), mm(27.0, 20.0));
+            let picks = if reversed { [b, a] } else { [a, b] };
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Perpendicular, &picks), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Perpendicular, &picks));
+            let ((p, q), (s, e)) = (line(&sk, a), line(&sk, b));
+            assert!(p.distance(mm(5.0, 5.0)) < 1e-9 && q.distance(mm(20.0, 8.0)) < 1e-9, "reversed {reversed}: A stays: {p} {q}");
+            assert!((e - s).normalize().dot((q - p).normalize()).abs() < 1e-9, "perpendicular");
+            assert!(e.distance(mm(23.41, 20.05)) < 2e-4, "reversed {reversed}: B's top end turned to {e}, live (23.41, 20.05)");
         }
     }
 
