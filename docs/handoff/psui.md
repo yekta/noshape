@@ -32,36 +32,43 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## QUEUED 12-09 00:5x (land.sh --status once; fix forward from the SAME worktree)
-- a46a0e57 (worktree psui-cam; 914a4351 failed 00:17 on a conflict with skasm's queued 10f37099 in camera.rs /
-  AGENT_API.md): free camera P0: render_image + view_camera (action "view") take `view_direction` [x,y,z] + `up`
-  (default world Z; along Z the Top/Bottom view's up) through Camera::look_rotation, zoomed to fit. view_camera's two
-  fields now sit after `viewport` (off skasm's `refs` line). e2e free_camera_view_direction, TICKETS API-FREE-CAMERA
-  (tick on land). Remove worktree psui-cam once landed.
-- FOLLOW-UP after skasm's 10f37099 lands: add ("view_direction", ""), ("up", "") after ("view", "") on the
-  render_image line of crates/cli/src/core_tools.rs (dropped from a46a0e57: skasm's part_set_appearance line above it
-  conflicted). Agreed with skasm.
-- 1ebe3e36 (worktree psui; folds f6b5b69e / 8cc06ca7 = old bbf89c2a; adds dg393 x3: a press on a dialog's title or
-  preview slider leaves no focus, press_drops_keyboard): empty box keeps the focus; plane-less new sketch dropped;
-  closed sketch's curves open Extrude as a surface; Number cell lists every unit (live value-units-1208); asm418 mate row
-  flyout again after a click + group row as instance row; Draft's angle head at 70 px screen radius
-  (DRAFT_ARC_MIN_PX), face middle not a handle, no hover look (live draft-arc-1208). Mac tests green (mac-t6/t7.log).
-- b459r replay (00:4x): 22/23, 741/746; the one diff tm460-regen-spinner s32 is live's take (a dropped js step set
-  Instance count 150 between s31 and s32); sent to the lead for live. p4@main still waits for vibex9's slot
-  (task log /root/psui-scratch/d120-b459r.log, score ~/tmp/psui/d120-p4/score.log).
-- NEXT (lead 12-09 02:3x): the top psui TICKETS rows, qa's DEPTH rows first (P1 DEPTH-0625-VARIABLE-DIALOG-OK: tick
-  if 5ad4063a landed it, else replay vd469; P1 DEPTH-0625-VARIABLE-TABLE-CELLS: replay vt469 x6, 2ca15f40 + 3dd05498
-  may have fixed it; then P2 DEPTH-0625-CONFIG-TIPS, DEPTH-0404-FILLET-FOCUS, DEPTH-0252-OUTPUT, DEPTH-0157-HOLE,
-  DEPTH-0157-PSUI, DEPTH-2021-PSUI), then the interaction-feel hover x state matrix (docs/parity/interaction-feel.md).
-- WAITER ARMED (02:3x): systemd unit psui-land-after (/root/psui-scratch/bin/land-after.sh, log
-  /root/psui-scratch/land-after.log) runs land.sh in worktree psui once 1ebe3e36's subject is on origin/main (checks
-  every 5 min, gives up after 8 h). Read the log for the QUEUED sha and send it to the lead.
-- COMMITTED (worktree psui, ae453c17 on top of 1ebe3e36), queued by the waiter above. Assembly: a menu on an unselected row takes the
-  selection too (targets()), a connector row reads as its FEATURE, Hide / Fix unselect their instances. Mac: assembly-ui
-  282 green + the 2 new tests. TICKETS notes on ASM-MEASURE-436 / ASM-INSERT-AND-ROWS-418 (what is left).
-- DONE (02:2x) P1 ASM-MEASURE-436 replay: d120 msa436@main on vibex8 (d120.sh + list copied to vibex8 ~/agents/psui-keep),
-  log /root/psui-scratch/d120-msa436.log, score vibex8 ~/tmp/psui/d120-msa436/score.log. The B459 queue below is done
-  (asm453 mate_drag on main); its two leftovers (pl230-drag-through s12) stay unproven.
+## RESUME HERE 12-09 04:5x (Yekta thread; land.sh --status once; fix forward from the SAME worktree)
+- QUEUED a46a0e57 (worktree psui-cam): free camera P0 (render_image + view_camera `view_direction` / `up`); tick
+  TICKETS API-FREE-CAMERA on land, then remove worktree psui-cam. FOLLOW-UP after skasm's 10f37099 lands: add
+  ("view_direction", ""), ("up", "") after ("view", "") on core_tools.rs's render_image line.
+- QUEUED 9e663ed2 (worktree psui, was ae453c17; waiter fired 03:11 after 1ebe3e36 landed as 24585843): assembly menu
+  targets / connector row FEATURE / Hide+Fix unselect. Waiter unit psui-land-after finished (nothing to stop).
+- Worktrees psui-var / -upd / -asm removed (landed). psui-p0 is skasm's, left alone.
+- COMMITTED 296b49f7 in worktree psui (on 9e663ed2), NOT YET QUEUED: first thing, run tools/tiers/land.sh in worktree
+  psui (it refolds 9e663ed2's job) and send the QUEUED sha to the lead. part-studio-ui tests 19/19 green on vibex9.
+  - vt469-value-expression s17: ui_script.rs Variable table rows read a committed expression's result ("20 mm",
+    config_panel::shown_value of display.variables, not when the feature failed), as the cell shows it.
+  - vt469-type-select s17 / -value-commit-keys s35 / -rename-used s20: a selected cell's users stop being lit after a
+    type pick (new ui.pvar_unlit, behaviors.rs variable_users; reset wherever pvar_cell is set), a press in the
+    graphics (mod.rs on_viewport_event: press clears pvar_cell) or edit_feature (clears pvar_cell).
+  - vf465-bad-expr s36/s41: feature_dialog/ui_state.rs ui_focus falls through to the dialog's own fields when no
+    Create variable popup input has the keyboard; feature_dialog.rs DialogTab: under the popup a dialog field keeps
+    the keyboard (create_var_inputs now pub(super)). Test: fields_feel_tests create_variable_after_a_bad_value_...
+  - hole452 x8 s1: the 342e837b seeds (tapped M5) were stale after live's retake 84294c62 (live starts Inch Simple
+    Drilled 1/4): seeds now only isoHoleTableEx + each take's leftover end type / depth (chain-metric and
+    gap-through-all 7 mm, gap-up-to-next 25 mm, gap-blind-25 THROUGH). tests/ui-parity/hole452-*.json.
+- DEPTH REPLAY (d120 on vibex8 from main+9e663ed2, log /root/psui-scratch/d120-dep.log, scores vibex8
+  ~/tmp/psui/d120-dep{1,2,3}/score.log; lists dep1/2/3 in ~/agents/psui-keep):
+  - dep1 (vd469/vt469/cf469, 16): 12/16, 475/500: vd469 x8 and cf469 x2 MATCH: tick DEPTH-0625-VARIABLE-DIALOG-OK and
+    DEPTH-0625-CONFIG-TIPS on land; the 4 vt469 diffs are fixed above (re-replay dep1 after the land, then tick
+    DEPTH-0625-VARIABLE-TABLE-CELLS).
+  - dep2 (hole452 + tm/ed/vf/fl/sec/gd, 21): 9/21, 341/595. sec456 x2, tm460 x2, fl464, gd457 MATCH (DEPTH-2021-PSUI
+    done once dep2 re-replays clean). Open: ed465-dblclick-graphics s12 (an edge double-click after a face
+    double-click leaves Sketch 1's entity + the edge selected, live 0; the unit test with fixed pick ids passes, so
+    suspect stale GPU pick ids after the shown-for-now sketch hides on the first click); tm446-tab-menu-empty-then-view
+    s8 (live's Insert view "Insert" opens a document picker, kind feature, title the account's document "audit 1943
+    parts": ours has none; big, park or ask the lead); vf465-autocomplete s35 (Escape after a completion's Enter: live
+    keeps the dialog open, focus none; ours cancels; unclear why, needs a look at live's list state).
+  - dep3 (ap/ex/pp467, 30): was still waiting for vibex8's slot at 04:5x; read its score when done, file by owner.
+- Hover x state matrix: 124/125 =; the last cell (mate preview, another face of the part under it: live darkens the
+  whole face #4e6876 > #14374c, ours outline only, Inference pick mode) is asked of live in REQUESTS (psui 12-09 03:26).
+- NEXT after the above: the remaining DEPTH rows (DEPTH-0404-FILLET-FOCUS, DEPTH-0252-OUTPUT from dep3), then the
+  leftover interaction-feel tickets.
 
 ## RESUME HERE (12-08 21:55, Yekta thread): QUEUED 612d1529 + 25a01d59 + 5ad4063a; replays p3/p4 on vibex9
 
