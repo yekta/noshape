@@ -1,36 +1,21 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 11:13 UTC). #1 step 1 LANDED a12d52ca9e. IN FLIGHT: #1 STEP 2 (lead scope 12-09 10:3x: re-profile,
- take the largest probe kind, cut calls keeping results; parity corpus 190 docs 0 feature diffs vs baseline + Mac A/B 3
- runs; land; report numbers + what is left; out of scope closed_run_on / ROUND-DIRECT-MERGE; if left <~100 ms/doc on the
- Mac, say so and go to #5 Derived).
- PROFILE (Mac f3-sgn, 5 opens sampled, core-scratch/s2/*.sample, scripts core-scratch/gaps/inc.py + under.py; all on
- the main thread = wall ms/open): impeller face_reach 228, frame_at 168 (sections 114, cliff_faces 43, rim_of 10),
- touches 125; knifehandle touches 127, frame_at 23; trunk-hanger touches 57, frame_at 10; mutualtrim frame_at <=4.
- ALL touches time is inside closed_run_on (parked) -> out of scope. face_reach = 79% BRepExtrema min_distance (face
- classifier on ExtPF solutions), 21% normal_at_point.
- FINDINGS (f3-rl logging run, core-scratch/rl.log): impeller face_reach 210 calls; Stevenrohr zum Halter 43 calls hit
- the 60-iteration cap (61 probes, result 0): off probes' nearest-point guesses creep, hi never nears lo=0. An exact memo
- of repeated calls hits only 5/210 (repeats differ in last bits) -> dropped.
- CHANGE (core-mac, uncommitted, base 9346dc7a46): (a) reach_of: after 3 off probes in a row that keep >1/2 the bracket,
- halve from then on. CHANGES ANSWERS: 40 of Stevenrohr's calls 0 -> 0.08..0.87 mm (old 0 is a cap artefact). Lands
- only if the parity run shows 0 feature differences; else report to the lead (options: fix as correctness with a live
- check of Stevenrohr, or keep old). (b) sides_frame: frame_at at edge middles (edge_frames, edge_signs, cliff_faces)
- from topology (face uses edge Forward/Reversed: u = side of n x t_in_face, m = -n), frame_at fallback on seams.
- TEMP check code to REMOVE before commit: NOSHAPE_REACH_CHECK (REACHCHECK same/DIFF) in face_reach, NOSHAPE_FRAME_CHECK
- (FRAMECHECK) in sides_frame; .parck.sh exports both.
- RUNNING (systemd units, local): core-pbase = baseline parity at 9346dc7a46 from worktree core-p0 (cnt.patch discarded;
- saved /root/core-scratch/cnt.patch) -> core-scratch/pall-base2.out, log vibex9 ~/tmp/core/pall-base2.log;
- core-pchg = change run (checks on) -> pall-chg2.out, ~/tmp/core/pall-chg2.log; core-bld = Mac build f3-st2.
- NEXT: compare features-match lines base2 vs chg2 (minus "(slowest:" and times); grep -c "REACHCHECK DIFF" /
- "FRAMECHECK DIFF" in pall-chg2.log (FRAMECHECK must be 0 DIFF, else restrict sides_frame); Mac A/B: core-mac .fab.sh
- sgn st2 3 c2-impeller-loft c2-surf-workshop-knifehandle c2-genesis-trunk-hanger c2-surf-intro-mutualtrim via ssh
- ymini2 'bash -s' (source ~/noshape-host/env.sh first); impeller check run: core-scratch/rl.sh (B=<tag>). Then remove
- the check code, commit, land, report. After step 2 what is left in scope: impeller frame_at elsewhere (rim_of etc.) and
- face_reach residue; likely <100 ms/doc outside impeller -> #5 Derived 1 (Mac 170-215 ms vs live 66).
+RESUME HERE (12-09 11:55 UTC). #1 step 1 LANDED a12d52ca9e. #1 STEP 2 CLOSED, NOTHING LANDED (reported to the lead).
+ PROFILE (Mac f3-sgn, core-scratch/s2/*.sample, wall ms/open): impeller face_reach 228, frame_at 168, touches 125
+ (closed_run_on, parked); knifehandle touches 127, frame_at 23; trunk-hanger touches 57, frame_at 10; mutualtrim <=4.
+ TRIED (patches core-scratch/st2-full.patch, st2-sides.patch): (a) face_reach halving once guesses stall (Stevenrohr's
+ 43 capped calls return 0 after 61 probes): changes 40 answers 0 -> 0.08..0.87 mm and Fillet Stevenrohr zum Halter
+ 1280 -> 5298 ms on the Mac: dropped. (b) sides_frame (frame at edge middles from face/edge orientation): Mac parity
+ 190 docs 0 feature diffs, 1420 frames identical, 46 where frame_at failed now get a frame (44 impeller); Mac A/B 3 runs
+ no gain (impeller 6565 -> 6694, others within 2%): dropped.
+ LEFT: impeller face_reach ~230 ms needs a per-face cached vertex-face distance (C++ BRepExtrema_DistShapeShape
+ equivalent, kernel change, bool's gate) to keep answers identical; everything else outside parked closed_run_on is
+ <100 ms/doc on the Mac.
+ NEXT: #5 Derived 1 (c2-surf-intro-* 7 docs, Mac 170-215 ms vs live 66). Lead: DocStudios::context
+ (crates/ops/src/derived.rs) regenerates the source studio on a cold Regenerator per Derived eval; sample it on the Mac.
  CLOSED: #2 dropped (TICKETS FILLET-RETRY-SKIP). SP3 not a gap on the Mac (TICKETS SURFACE-PATTERN-FS-TIME, owner bool).
  ROUND-DIRECT-MERGE parked.
- Mac binaries ~/noshape-host/tmp/core: f3-tie, f3-sgn (step 1), f3-rl (logging), f3-rc (memo+check), f3-st2 (step 2).
- Worktrees: core-mac (step 2 WIP), core-p0 (baseline at 9346dc7a46, clean), core-hd (handoffs/TICKETS).
+ Mac binaries ~/noshape-host/tmp/core: f3-sgn (step 1), f3-sd (sides_frame + FRAME_CHECK/FRAME_OLD env).
+ Worktrees: core-mac (clean, scratch scripts), core-p0 (baseline at 9346dc7a46, clean), core-hd (handoffs/TICKETS).
  TOP-5 (84 gaps/34 docs from fg-1209.jsonl, vibex8 excess; every gap doc kernel-profiled on the Mac, f3-tie binary,
  NOSHAPE_KERNEL_PROFILE=1, profiles core-scratch/gaps/kpd/<doc>.err, grouping core-scratch/gaps/classify.py; the Mac
  is ~2.7x faster than vibex8, ~half the 84 drop under the bar there):
