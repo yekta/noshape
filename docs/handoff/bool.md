@@ -24,24 +24,23 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   Live 2732 = 13 faces (live/bool/shell-2732-1209); ours 14, OCCT 15. TICKETS (8d081da089): UNIFY-OPPOSITE-CYLINDER-
   FRAMES (PARKED by lead; 1223's walls on +z/-z frames; REQUESTS "bool 12-09 11:16" asks live for 1223) and
   SHELL-SLAB-SHORT-OF-OPENING (2732's 4.27 mm2 flat strip at the inner wall's end).
-- NOW: SP3/SP4 PROFILE (lead 12-09: SURFACE-PATTERN-FS-TIME; find what scales with the tool count; REPORT THE
-  ATTRIBUTION BEFORE CODING). Mac tree bool-mt = shellorder (old 2732 test) + par stack + env-gated Shell probes
-  (TMP_FACES; never land). Scripts: bool-keep/sp-mac.sh (release kernel tests build, replays SP3 b4a465dd6f004398 x10
-  and SP4 b6a930094ac97158 x2 from bool-keep/c4/c4-cf-surface-pattern under `sample`; out bool-keep/sp/<case>/), sp2-mac.sh
-  (SP3 x10 with NOSHAPE_KERNEL_PROFILE at default / 1 / 2 rayon threads; run it via rb-main, not bare ssh).
-  Samples copied to /root/bool-scratch/sp/sp3.txt, sp4.txt; analyse with /root/skasm-scratch/bin/sample_{incl,under,
-  children,parents}.py (sample_under.py sp3.txt noshape_brep 45).
-  Findings so far (SP3 = Cut, 85 tools, 92 faces; replay differs from OCCT only in unify edge count 641 vs 636):
-  - Our Boolean (boolean.rust.brep) per SP3 run: 290 ms at 12 threads, 556 at 2, 785 at 1 (CPU ~785 ms); regen's 372 is
-    the parallel figure (so not run serially). sections_ahead (OCCT) ~65 ms in 3 calls. SP4: ours 520-580 ms vs OCCT 26 s.
-  - CPU (sample, inclusive under noshape_brep): NurbsCurve2::at 991 (651 self) + NurbsCurve::derivs 501 (431 self) =
-    curve evaluation the biggest single cost; via C2::at 968 from arrange::regions (pl_place, 651), Ctx::intervals_on
-    (777, boolean_in closure s1a), C2::numeric_intersections (572, closures s1q/s1y = crossings), free::ray_hits /
-    ray_newton (686/505, Ctx::ray_state 863 = classify by rays, closure s2s), C2::chords/sample_points inside a OnceLock
-    (cached per curve, ~450-720). memset 225 + alloc 723 (Vec initialise in a hot path: check which).
-  - NEXT: tie each to the tool count: count calls per tool (intervals_on per pcurve x faces? ray_state per piece x 85
-    tools?) and find any O(tools x pieces) loop (each piece ray-tested against all 85 tools' faces? crossings of every
-    pcurve pair on the 7 target faces?). Then report the attribution to the lead before coding.
+- NOW: BOOLEAN RESTARTS (lead 12-09 go, SURFACE-PATTERN-FS-TIME (a)): find the vertex merges once, not by restarting
+  boolean_in. Results identical (full brep gate, 0 OCCT differences) and lands only through the gate when vibex8 returns;
+  Mac A/B on SP3/SP4 + the 14 Rust-Boolean gap docs. Then (b) as a separate commit.
+  - Step 1 (running): count restarts over the corpora: unit bool-rounds, rounds-mac.sh (TMP NOSHAPE_TMP_ROUNDS prints
+    TMPCASE/TMPROUND per boolean_with round; out /root/bool-scratch/rounds.out, logs ymini2 bool-keep/rounds.tgz).
+    Corpora copied from /root/bool-scratch/restore/corpora (no knurls/shfall: vibex8 only) to bool-keep/corpora.
+  - SP3 attribution (sp3n-mac.sh, TMP NOSHAPE_TMP_TOOLS=N keeps the first N tools, NOSHAPE_TMP_STAGES stage marks in
+    boolean_in): linear, ~10 ms CPU per tool (1 thread 5/10/20/40/85 tools: 28/96/255/387/865 ms; 12 threads 22/65/
+    123/184/373). Wall 373 at 85 tools: (a) 3 rounds; rounds 1-2 end at the 'vertices to merge first' check (~line
+    7184) after sections/places/crossings/split edges: 134 ms (36%); round 1's sections 71 (OCCT ahead inside), later
+    rounds' 11 (cached). (b) ~115 ms serial outside boolean_in (same at 1 and 12 threads: Body in/out?). (c) last round:
+    pieces 38 (arrange::regions), classification 39 (ray_state vs NURBS), places 14, crossings 11, sections 11.
+  - Merges are found by Pool::find_tol (a section end near two vertices) and split_params (two split points closer than
+    the band; a NURBS section end near a vertex): both need the sections, so "before the sections" means: keep round 1's
+    sections/places, or find round 2's cascade in round 1. Read why round 2 finds new groups first.
+  - Mac tree bool-mt carries TMP probes (stage marks, TMP_TOOLS, TMP_ROUNDS, TMP_FACES): NEVER land; strip before
+    committing (git diff crates/brep crates/kernel/tests/brep_replay.rs).
 - SEED 18 DONE: TICKETS FILLET-CORNER-EDGE-ORDER (blend), not a Boolean bug.
 - J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after the P0 stack lands.
 - 1703 CLASS FIX QUEUED 32cf9f42 (glued cut: tool vertices + 4 points per edge IN/ON an arg).
