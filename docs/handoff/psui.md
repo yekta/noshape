@@ -48,12 +48,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
     ~/tmp/psui/b558x, list-b558: 7 ms558 arc picks + 8 retaken presel takes). fab38179 not on main yet.
   - menus: unit psui-replay-menus-1444 (replay-unit-psui.sh, worktree psui): list-menus (es233-loft3-face, msr400-sphere-revolve,
     rh439 x2, vt469 x2), log replay-menus.log.
-- B558 (lead): live's midpoint reach on maker-plate's R8 arc at the default view: 245/252 deg (7-9.5 px off) pick the
-  midpoint POINT, 256/260 deg the end VERTEX; 30 notches in, 245 deg (35 px off) picks the arc. Ours: MIDPOINT_WINDOW_PX 9
-  (±9 px square, behaviors.rs ~5822), vertex 7 px: check ms558 replay; a vertex winning at 252 deg would be ours' diff.
-- MENUS-399-416: es233 s38 live has Curve/surface analysis… + Section view… on the loft side face (ours: no Section view,
-  axial_section_face is only Cylinder/Cone); msr400 s45 ours has New sketch… at row 4 (live none): read our state from
-  the menus replay first.
+- B558: GPU test feel_tests a_small_arc_picks_its_midpoint_or_end_until_zoomed_in (UNCOMMITTED in worktree psui; live's
+  camera + mm/px, our pointer at live's clicks): all match but 252 deg (ours vertex, live midpoint). Live's vertex at
+  1107.66 px: pointer px 1101 misses, 1102 takes it = ~6 px across (a 1 px point in the ±5 square); ours ~8 (builder.rs
+  vertex PointSprite size 6 + PICK_RADIUS 5) = interaction-feel "7 across / 9 diag". Lead 15:4x: wait for live2's sweep
+  (REQUESTS "model vertex pick reach, sub-pixel"), change once on it; then commit the test.
+- MENUS-399-416: es233 s38: live's Section view… on fillet cylinders, both lofts (loft3 is a guided, bulging loft: not a
+  cone), none on spline extrude / Chamfer cone / sweep / torus / spline revolve / sphere; REQUESTS asks live the surface
+  types. msr400 s45: our sphere isn't planar (frame_of_ref = face_plane), so ours' New sketch… comes from another target
+  under the click: read the menus replay.
 - FIELD-ESCAPE-REVERTS-INVALID (rh439): fixed 12-07 (93a8325b); tick after the menus replay.
 - AFTER LANDS, replay: B557 (628cdf74 not on main yet, list-b557.txt), pref434 x11, vs418/dg393, ad401/ad404 x4.
 
