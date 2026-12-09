@@ -362,6 +362,7 @@ Take, first differing step, live / ours.
   not be solved."; el466-axis-drag s29, -major-turn s27, -rim-drag s29 ellipse major x live 23.26 / ours 22.19; el466 PARKED until per-move states can be recorded (lead 12-08: major-end-1..4 release majors 20.059 / 19.649 / 26.849 / 34.341 fit no drop-point formula; behaviours.md 15:40); ar466-3pt-inference s49
   constraints live 3 / ours 2; ta466-line-dragback s17 tool live "Line" / ours "Tangent arc"; tx466-font-width s22 font live "Roboto" / ours
   "Open Sans"; tx466-rightclick-edit s26 menu row 11 live "Align view with vertical axis" / ours "Delete sketch entity".
+  - 12-09 20:5x replay rp8 (build 7b8ed085, after b56c197173): sp466-handle-shorten MATCHES (41 states).
 
 ## qa 12-08 02:3x: depth run-0157 (qa-depq, 71 takes on green 814cab9e2: batches 460-465, the hole452/tm446 retakes; suites/uipdepq-1204/run-0157): 39/71 scenarios, 1532/1933 states
 
@@ -384,6 +385,8 @@ are TAKES-459-FILLET-REMEMBERED: live's retake cb62f2e3ce is not in this green y
 - [ ] 12-08 17:43 on green f1c68b69 (uipv-sk0c6-1208, skasm 4a2da02bc9): cp465-paste-other-sketch matches (66 states); cp465-paste-constraints STILL FAILS s60 point x live -165.99 / ours -199.59 (was -225.54; 60/69). P2 **DEPTH-0157-SKETCH-DRAWING (skasm)** STILL FAILS 12-08 09:0x on green 94cf228f (uipv-sk468-1208, skasm f9e12dd806 + 0cbaa373b1/a2c941ce37/27707da07d): cp465-paste-constraints s60 point x live -165.99 / ours -225.54 (was -156.97; 60/69 states); cp465-paste-other-sketch s51 plane live "Front plane" / ours "Top plane"; dr463-balloon-second-pick s20 balloon text live "1" / ours "----" (20/29). sk28-split-point-drag and sk36-split-rect-bottom-then-drag match.: cd463-fillet-arc-end-probe s41 point x live 25.09 / ours 20.06 (as cd458); cd463-fillet-arc-end-select-drag
   s32 selection live 0 / ours 1; cp465-paste-constraints s60 point x live -165.99 / ours -156.97; cp465-paste-other-sketch s51 sketch plane live
   "Front plane" / ours "Top plane"; dr463-balloon-second-pick s20 balloon text live "1" / ours "----" (as DRW454-BALLOON).
+  - 12-09 20:5x replay rp8 (build 7b8ed085): cp465-paste-constraints MATCHES (69 states); dr463-balloon-second-pick s20
+    fixed (2b60a1d831), now s23 differs: live no dialog / ours the Callout panel still open (28/29).
 
 ## qa 12-08 00:11: depth run-2234 (qa-depq, 32 takes on green 8d2134dd5: batches 458-459; suites/uipdepq-1204/run-2234): 16/32 scenarios, 1003/1205 states
 
