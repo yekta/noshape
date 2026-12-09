@@ -30,11 +30,13 @@ impl FeatureDialog {
         }
         // A select's closed field or its open list (live: its hidden input, no label), a selection field, a checkbox
         // or a button.
-        if let Some((path, _)) = self.selects.iter().find(|(_, s)| s.read(cx).has_focus(window) || s.read(cx).is_open()) {
+        if let Some((path, sel)) = self.selects.iter().find(|(_, s)| s.read(cx).has_focus(window) || s.read(cx).is_open()) {
             // A select drawn with its label reads it (Fillet's Measurement); Extrude's end type has none, nor one
             // beside its icon (live hole-tip-angle-flat: Hole's tip angle).
             let label = self.spec_for_path(path).filter(|s| s.hints.has(Hints::SHOW_LABEL) && super::param_icon(self.ty.id, s.id).is_none()).map(|s| crate::i18n::spec(s.label));
-            return Some(json!({ "kind": "field", "label": label, "text": "", "selection": [0, 0], "all": false }));
+            // Open, its search box's text (live ap467-feature-then-fillet s26: "3" typed, the caret after it).
+            let (text, at) = sel.read(cx).search_text(cx).unwrap_or_default();
+            return Some(json!({ "kind": "field", "label": label, "text": text, "selection": [at.start, at.end], "all": false }));
         }
         // The Sketch dialog's plane field reads focused only while active and shown so (`plane_shows_focus`).
         let sketch_idle = |k: &str| self.feature.type_id == "sketch" && k.strip_prefix("q:").is_some_and(|p| !self.plane_shows_focus || self.active_query.as_deref() != Some(p));

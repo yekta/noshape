@@ -358,9 +358,11 @@ impl PartStudioView {
         // Live (ui-parity face-menu-add-appearance-to-face, feature-menu-add-appearance, sketch-row-menu-edit-appearance):
         // what the editor colours is selected while it is open.
         match &target {
+            // A feature among them selects its row (live ap467-feature-edit s23: Face appearance 1 of Extrude 2).
             EditTarget::Faces(faces, _) => {
-                self.selection = faces.clone();
-                self.selected_features.clear();
+                let (features, faces): (Vec<_>, Vec<_>) = faces.iter().cloned().partition(|r| matches!(r, Reference::Feature(_)));
+                self.selection = faces;
+                self.selected_features = features.into_iter().filter_map(|r| if let Reference::Feature(f) = r { Some(f) } else { None }).collect();
             }
             EditTarget::Feature(f, _) => {
                 self.selection.clear();

@@ -1,6 +1,6 @@
 {
  "name": "pp467-where-shows",
- "about": "doc-pin-block (Part Studio 1: Part 1 block -20..20 x -20..20 x 0..20, Part 2 the r5 pin at (60,0) z 0..30): Part 1 \u203a Properties\u2026: Name Bracket, Part number PN-100, Description Steel bracket, Save; then: the parts list row, its hover tooltip, the row menu, the Appearance panel row, Mass properties' chip, Fillet's edge chip, the row's Export\u2026 File name (Cancel). Live: Properties\u2026 fields: Name *, Description, Category, Part number, Revision, State * (In progress), Vendor, Project, Product line, Material (Unassigned), Title 1-3, Not revision managed, Exclude from all BOMs, Unit of measure (Each). Name Bracket, Part number PN-100, Description Steel bracket, Save: the parts list row and the Appearance panel show 'Bracket'; the row tooltip is 'Bracket' only (no number, description); the row menu says Copy Bracket / Create Drawing of Bracket\u2026; the row's Export\u2026 File name is 'Part Studio 1 - Bracket'; Fillet's edge chip still reads 'Edge of Extrude 1' (the feature, not the part).",
+ "about": "doc-pin-block (Part Studio 1: Part 1 block -20..20 x -20..20 x 0..20, Part 2 the r5 pin at (60,0) z 0..30): Part 1 › Properties…: Name Bracket, Part number PN-100, Description Steel bracket, Save; then: the parts list row, its hover tooltip, the row menu, the Appearance panel row, Mass properties' chip, Fillet's edge chip, the row's Export… File name (Cancel). Live: Properties… fields: Name *, Description, Category, Part number, Revision, State * (In progress), Vendor, Project, Product line, Material (Unassigned), Title 1-3, Not revision managed, Exclude from all BOMs, Unit of measure (Each). Name Bracket, Part number PN-100, Description Steel bracket, Save: the parts list row and the Appearance panel show 'Bracket'; the row tooltip is 'Bracket' only (no number, description); the row menu says Copy Bracket / Create Drawing of Bracket…; the row's Export… File name is 'Part Studio 1 - Bracket'; Fillet's edge chip still reads 'Edge of Extrude 1' (the feature, not the part).",
  "area": "part-studio",
  "source": "live: everyday part output, batch 467, 2026-12-07",
  "start": "doc-pin-block",
@@ -31,7 +31,7 @@
   {
    "do": "click",
    "on": {
-    "menu": "Properties\u2026"
+    "menu": "Properties…"
    }
   },
   {
@@ -261,7 +261,7 @@
   {
    "do": "click",
    "on": {
-    "menu": "Export\u2026"
+    "menu": "Export…"
    }
   },
   {
@@ -283,6 +283,64 @@
    "do": "wait",
    "until": "ms",
    "ms": 1200
+  }
+ ],
+ "reader_artefacts": [
+  {
+   "step": 34,
+   "keys": [
+    "selection.items"
+   ],
+   "why": "live's reader names the selection's owner by the part's old name (Part 1) while its parts list already reads Bracket"
+  },
+  {
+   "step": 35,
+   "keys": [
+    "selection.items"
+   ],
+   "why": "live's reader names the selection's owner by the part's old name (Part 1) while its parts list already reads Bracket"
+  },
+  {
+   "step": 36,
+   "keys": [
+    "selection.items"
+   ],
+   "why": "live's reader names the selection's owner by the part's old name (Part 1) while its parts list already reads Bracket"
+  },
+  {
+   "step": 37,
+   "keys": [
+    "selection.items"
+   ],
+   "why": "live's reader names the selection's owner by the part's old name (Part 1) while its parts list already reads Bracket"
+  },
+  {
+   "step": 38,
+   "keys": [
+    "selection.items"
+   ],
+   "why": "live's reader names the selection's owner by the part's old name (Part 1) while its parts list already reads Bracket"
+  },
+  {
+   "step": 42,
+   "keys": [
+    "selection.items"
+   ],
+   "why": "live's reader names the selection's owner by the part's old name (Part 1) while its parts list already reads Bracket"
+  },
+  {
+   "step": 43,
+   "keys": [
+    "selection.items"
+   ],
+   "why": "live's reader names the selection's owner by the part's old name (Part 1) while its parts list already reads Bracket"
+  },
+  {
+   "step": 44,
+   "keys": [
+    "selection.items"
+   ],
+   "why": "live's reader names the selection's owner by the part's old name (Part 1) while its parts list already reads Bracket"
   }
  ]
 }

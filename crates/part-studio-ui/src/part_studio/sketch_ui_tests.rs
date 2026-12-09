@@ -4940,6 +4940,11 @@ fn a_features_appearance_opens_as_live(cx: &mut TestAppContext) {
     // The panel's Add face appearance on no faces: black, ✓ off (live appearance-1123 q1-panel-add-face-appearance-click).
     let (rgb, ok) = (open(cx, EditTarget::Faces(Vec::new(), None)).2, cx.update(|cx| view.read(cx).ui.appearance_edit.as_ref().map(|e| e.acceptable())));
     assert_eq!((rgb, ok), ([0, 0, 0], Some(false)), "(colour, ✓ on) with no faces");
+    keys(cx, window, &["escape"]);
+    // A feature's face appearance edited from its panel row selects the feature's row (live ap467-feature-edit s23).
+    open(cx, EditTarget::Faces(vec![Reference::Feature(FeatureId(9002))], Some(0)));
+    let (selection, features) = cx.update(|cx| (view.read(cx).selection.len(), view.read(cx).selected_features.clone()));
+    assert_eq!((selection, features), (0, vec![FeatureId(9002)]), "(selection, selected rows)");
 }
 
 /// workflow-keyboard-mouse "p" (live request 1673): p sets the default planes' own visibility: with Top shown and

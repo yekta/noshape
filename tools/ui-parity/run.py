@@ -964,26 +964,24 @@ def normalize_live(state):
     if isinstance(msg, str) and (m := re.match(r"^(.*)( is being prepared for export\..*)$", msg, re.S)):
         name = re.sub(r"^start \S+( Copy \d+)?( - |$)", r"Part Studio 1\2", m.group(1))
         state["message"] = re.sub(r" Copy \d+( - |$)", r"\1", name) + m.group(2)
-    # The Properties modal as live's recorder reads it since 2026-11-08 (Description, the category row labelled by its
-    # value, Undo / Redo named), in its earlier form, ours' (part-menu-properties): no Description, "Category", the
-    # icon buttons unnamed.
+    # The Properties modal as live's recorder reads it since 2026-11-08 (the category row labelled by its value, Undo /
+    # Redo named), in its earlier form, ours' (part-menu-properties): "Category", the icon buttons unnamed. (Description
+    # is ours too now: live pp467-where-shows.)
     d = (state or {}).get("dialog")
     if isinstance(d, dict) and d.get("title") == "Properties" and isinstance(d.get("fields"), list):
-        f = [x for x in d["fields"] if not (isinstance(x, dict) and x.get("label") == "Description")]
+        f = list(d["fields"])
         for x in f:
             if isinstance(x, dict) and str(x.get("label", "")).startswith(("Onshape ", "Noshape ")):
                 x["label"], x["value"] = "Category", ""
         # Live's recorder from 2026-11-13.1 reads a part's Mass group first (its Override checkbox and the greyed
-        # computed value, parts-multi-properties); ours' "Mass Override" checkbox comes last.
+        # computed value, parts-multi-properties); ours' Override checkbox and Mass field come last.
         o = [x for x in f[:2] if isinstance(x, dict) and x.get("label") == "Override"]
         if len(o) == 2 and o[0].get("kind") == "checkbox" and o[1].get("kind") == "input":
-            f = f[2:] + [dict(o[0], label="Mass Override")]
+            f = f[2:] + [o[0], dict(o[1], label="Mass")]
         # From 2026-11-15 (rel-props-after-release): the category row labelled by its kind ("Part", empty), the Mass
         # group last as an Override checkbox and a "Mass" field.
         if len(f) > 1 and isinstance(f[1], dict) and f[1].get("label") in ("Part", "Assembly", "Drawing", "Part Studio", "Variable Studio", "Feature Studio", "File") and f[1].get("value") == "":
             f[1] = dict(f[1], label="Category")
-        if len(f) >= 2 and isinstance(f[-2], dict) and isinstance(f[-1], dict) and f[-2].get("label") == "Override" and f[-2].get("kind") == "checkbox" and f[-1].get("label") == "Mass":
-            f = f[:-2] + [dict(f[-2], label="Mass Override")]
         d["fields"] = f
         for k in ("buttons", "disabledButtons"):
             if isinstance(d.get(k), list):

@@ -852,7 +852,9 @@ fn rows() -> Vec<Row> {
             let open_after_enter = crate::properties_dialog::open_form().is_some() && cx.update_window(window, |_, w, cx| w.has_active_dialog(cx)).unwrap();
             keys(cx, window, &["escape"]);
             let open_after_esc = cx.update_window(window, |_, w, cx| w.has_active_dialog(cx)).unwrap();
-            expect((open_after_enter, open_after_esc), (true, true), "open after Enter, after Esc")
+            // Esc keeps the typed text and the keyboard (live pp467-escape-unsaved s9: Name "Lid", focused).
+            let (focused, vendor) = cx.update_window(window, |_, w, cx| (form.read(cx).focused_field(w, cx), form.read(cx).values(cx).meta.vendor)).unwrap();
+            expect((open_after_enter, open_after_esc, focused, vendor.as_deref()), (true, true, Some("Vendor"), Some("v")), "open after Enter, after Esc; the focused field and its text after Esc")
         } },
         Row { id: "Properties / Tab order", live: "Name, Description, Part number, Revision, Vendor, Project, Product line, Title 1-3, Not revision managed, Exclude from all BOMs (selects and read-only fields skipped)", gap: false, check: |cx| {
             let (window, view) = block(cx, "dlg-props-tab");
@@ -1199,6 +1201,19 @@ fn rows() -> Vec<Row> {
             keys(cx, window, &["escape"]);
             let after = (state(cx), cx.update(|cx| dialog.read(cx).feature.params.enum_("endBound").to_string()));
             expect((opened, moved, after), (Some(("Blind".to_string(), true)), Some(("Up to face".to_string(), true)), (None, "BLIND".to_string())), "(highlighted, search focused) opened, after Down Down; (open, End type) after Esc")
+        } },
+        Row { id: "keys / a dropdown's text matching nothing, then Tab", live: "the text stays in its search box, no list; Tab closes it and moves on (live ap467-feature-then-fillet s26-s27)", gap: false, check: |cx| {
+            let (window, view, dialog) = edit_extrude(cx, "dlg-dropdown-nomatch");
+            let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("os-select:sel-endBound").ok_or("no End type")?.center();
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+            draw(cx, window);
+            let select = cx.update(|cx| dialog.read(cx).select("endBound")).ok_or("no select")?;
+            keys(cx, window, &["3"]);
+            let focus = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+            let typed = (focus["text"].as_str().map(str::to_string), focus["selection"].clone(), cx.update(|cx| select.read(cx).is_open()));
+            keys(cx, window, &["tab"]);
+            let after = (cx.update(|cx| select.read(cx).is_open()), cx.update(|cx| dialog.read(cx).feature.params.enum_("endBound").to_string()));
+            expect((typed, after), ((Some("3".to_string()), serde_json::json!([1, 1]), true), (false, "BLIND".to_string())), "(focus text, selection, open) after 3; (open, End type) after Tab")
         } },
         Row { id: "keys / Ctrl+Enter in a value field is Enter", live: "the dialog stays open with the value applied, as plain Enter (live2 dialog-keys-1118)", gap: false, check: |cx| {
             let (window, view, dialog) = edit_extrude(cx, "dlg-ctrl-enter");

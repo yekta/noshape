@@ -175,6 +175,12 @@ impl OsSelect {
         Some((label, st.read(cx).focus_handle(cx).is_focused(window)))
     }
 
+    /// While open: the search box's text and selection.
+    pub fn search_text(&self, cx: &App) -> Option<(String, std::ops::Range<usize>)> {
+        let st = self.search.as_ref()?.read(cx);
+        Some((st.value().to_string(), st.selected_range()))
+    }
+
     /// Items matching the query, each with the byte range of the match.
     fn matches(&self) -> Vec<(usize, Option<std::ops::Range<usize>>)> {
         let q = self.query.trim().to_lowercase();
@@ -322,6 +328,11 @@ impl OsSelect {
         let pal = p();
         let accent = gpui_kit::rgb(0x1651b0);
         let m = self.matches();
+        // Typed text matching nothing: no list, the text kept (live ap467-feature-then-fillet s26).
+        if m.is_empty() {
+            crate::ui_script::note_list(None);
+            return div().into_any_element();
+        }
         let hl = self.highlight.min(m.len().saturating_sub(1));
         if crate::ui_script::active() {
             let rows: Vec<String> = m.iter().map(|(i, _)| self.items[*i].1.to_string()).collect();
@@ -513,7 +524,18 @@ impl Render for OsSelect {
                 this.scroll.scroll_to_item(this.highlight + 1);
                 cx.notify();
             }))
-            // Tab leaves the open list.
+            // Tab leaves the open list (as the dialog's Tab, which a key listener never sees: live
+            // ap467-feature-then-fillet s27).
+            .capture_action(cx.listener(|this, _: &crate::actions::DialogTab, window, cx| {
+                if this.is_open() {
+                    this.close(window, cx);
+                }
+            }))
+            .capture_action(cx.listener(|this, _: &crate::actions::DialogTabPrev, window, cx| {
+                if this.is_open() {
+                    this.close(window, cx);
+                }
+            }))
             .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                 if this.is_open() && ev.keystroke.key == "tab" {
                     this.close(window, cx);
