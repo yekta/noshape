@@ -1,15 +1,22 @@
-# live handoff (2026-12-09 18:01 UTC): RESUME HERE
+# live handoff (2026-12-09 18:40 UTC): RESUME HERE
 
 The live agent records live Onshape behaviour as ui-parity takes (tests/ui-parity/<n>.json and live/<n>.json) and docs/parity
 depth JSONs. Running notes: /root/onshape-research/live/HANDOFF-live.md (last STATE line). Earlier handoff: docs/handoff/archive/live.md.
 Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at most 5 lines, sent on a land, a failure or a decision.
 
 ## Queued to land (worktree /root/.local/share/motile/worktrees/noshape/776dfea9, branch live-takes3-1126)
-- Nothing from B555 on has landed yet: B555/556, B557, B558, B559, B560, B564, B566 were checking in the queue at 16:03 (the
-  queue carries them all with the latest job). Queued after them: B565 remembered values (f7e73577, 18 takes, doc
-  remembered-values-depth-live-1209.json) and B569 Hole depth (4 takes, doc hole-depth-remembered-depth-live-1209.json).
-- Also queued: B570 double-click (3 takes).
-- Not landed as takes (data only, in live/psui/): B567 vertex reach, B568 surface types. B566's doc "source" starts "; " (cosmetic).
+- B555-B570 are on main (B565, B569, B570 seen in origin/main at 18:40). Queued: B571 fillet glyphs (c06350ab, 3 takes
+  gl571-tr/bl/br-r5, doc fillet-glyphs-depth-live-1209.json).
+- Not landed as takes (data only): B567 vertex reach, B568 surface types (live/psui/), gl571-hit-r5 and gl571-grid-* (live/skasm/).
+
+## Show constraints (ruling 76ad9cf2ae, DECISIONS 12-09)
+- live's account is back on Onshape's default, Show constraints OFF, since 12-09 18:04 UTC (REST: ~/tmp/live/scon.js reads
+  /api/users/settings and POSTs /api/users/<id>/settings sketchShowConstraints false if it isn't; read back false at 18:04 and
+  after B571). Run it after any take that accepts a sketch with the box ticked (Onshape saves the options on accept).
+- Every take from B571 on records it: gens put "show_constraints_account": false in the take; after conv49 run
+  `python3 /root/live2-scratch/l24/scmeta.py <names>` (adds config_files sketch-options.json, show_constraints false; --on if the
+  account was on). Takes that need glyphs tick {"checkbox":"Show constraints","set":true} after the sketch opens. The old
+  b290/ins.py rule (tick in every sketch take) is retired.
 
 ## Findings to keep
 - Drag-trim needs a SLOW held drag (60 moves); Extend = two clicks. sel.js can't see dimensions/glyphs: use pixel diffs
@@ -55,27 +62,19 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   stays open, whether or not the pointer is moved off first. A click on empty space over the face deselects the dimension and
   selects the face.
 
-## State (12-09 18:01 UTC): both lanes idle; lead items (1) and (2) done, (3) Helix waits on 429
-- Done this session, all answered in REQUESTS: psui 13:57 remembered values (B565; restores reread: every value as found,
-  incl. Sweep Thin + Profile None and Boolean Keep tools ticked, which were the account's state before); psui 15:29 vertex reach
-  (B567: vertex hovers iff -7 <= pointer - round(vertex) <= +6 px on both axes, 14x14 square, all 672 rows at 2 zooms x 2
-  vertices; live/psui/vertex-reach-1209); psui 15:31 Section-view face types (B568, bodydetails; live/psui/section-view-faces-1209;
-  msr391-sweep unread: its Sweep errored on replay); psui 16:56 Hole depth (B569: depth, termination, hole type remembered;
-  Hole restored field for field, incl. Fastener fit Normal; live/psui/hole-depth-1209); bool 15:13 Shell (d)-(g) (REST
-  aud/sh1223d.js, live/bool/shell-1223-1209 faces-1520-*). psui was over 200k at 17:12, so the lead was asked to relay.
+## State (12-09 18:40 UTC): both lanes idle; lead items done except Helix (429)
+- Lead 12-09 ~18:05 items: (1) skasm 17:5x fillet glyphs: DONE, B571 queued, answered in REQUESTS, live/skasm/fillet-glyphs-1209
+  (kit l24/b571: hov.tpl.js hover+shot per icon, hit.tpl.js 1 px sweeps, grid.tpl.js 5 px hover grid; ana2.py / gana.py read
+  them). Live's hover flag is iconData[i].selected. Each end's Coincident tile sits 17.5 px up-left; tangents in line strips;
+  20 px icons at 22 px pitch; each constraint drawn once; hit area icon + 5 px square, nearest centre wins, glyph beats point.
+  (2) Helix: curvedef still 429 at 18:40 (hx496-revs-5).
+- Earlier today (all answered in REQUESTS): remembered values B565, vertex reach B567 (14x14 square), Section-view faces B568,
+  Hole depth B569, bool Shell (d)-(g), double-click B570 (two clicks, no chain), core trunk-hanger 3.7 (34 CONIC B-spline faces).
 - Remembered per account (live): Fillet, Chamfer, Draft, Offset surface, Hole (standard, style, size, type, termination, depth),
   Face blend, Sweep body type + Profile control, Boolean Keep tools. Not: Extrude, Revolve, Shell, Thicken, patterns, Plane,
   Move face, Rib, Helix. Sketch fillet radius: page only.
-- Hole fields are unlabelled in the DOM: read/set them by data-parameter-id (l24/b569/js/pv.js, setp.tpl.js). Hole type
-  Drilled sizes read "5", "6"; Tapped "M5". Switching back to Tapped resets Fastener fit to None.
-- Vertex sweep: one sweep (8 directions x 21 steps + clicks + edge passes) takes ~17 min; keep one sweep per take (1500 s limit).
-- Helix curvedef still 429 at 16:57 (hx496-revs-5). Retry later (lists l24/b501/l2, l4).
-- Lead 12-09 ~17:57 items: (1) double-click on edges for psui hs543: DONE, B570 queued (doc double-click-depth-live-1209.json,
-  live/psui/double-click-1209): a double-click is two clicks (select, toggle off) everywhere; no chain/loop/face; timing-free.
-  (2) core trunk-hanger 3.7 ends: DONE (live/core/trunk-hanger-37-ends-1209, bodydetails at rollback 63; core told): 34 B-spline
-  faces (CONIC), ends trimmed by slanted planes, no rolling-ball. (3) Helix: retry hx496-revs-5 when not 429.
-- Possible follow-up for (1) if psui wants it: the first click's selection inside a CDP double-click was not read separately
-  (pair mode reads it: the edge is selected after press 1). Next: ask the lead.
+- Hole fields are unlabelled in the DOM: read/set them by data-parameter-id (l24/b569/js/pv.js, setp.tpl.js).
+- Vertex sweep: one sweep per take (1500 s limit).
 
 - Takes reset the studio after each run: to read sketch constraint references, commit with the check mark and run
   l24/b563/js/featcons.js in the same take (REST from the page, unwraps the old message format).
@@ -95,7 +94,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports to the lead are at mos
   /featurescript is 429: use massproperties / bodydetails / features.
 
 ## Helix (B501)
-- curvedef still 429: 06:19, 06:46, 07:55, 08:51, 10:26, 11:1x, 12:46 UTC (B555/B558 HX probes); /featurescript also 429 at 11:0x.
+- curvedef still 429: 18:40, 16:57, 06:19, 06:46, 07:55, 08:51, 10:26, 11:1x, 12:46 UTC (B555/B558 HX probes); /featurescript also 429 at 11:0x.
   status in rt/out/hx496-revs-5.json. Once not 429, rerun hx496-* (lists l24/b501/l2, l4).
 
 ## Next batches (lead's order: sketch interaction, Boolean/Extrude dialogs, hover/select in combined states)
