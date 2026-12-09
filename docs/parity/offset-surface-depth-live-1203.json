@@ -1,5 +1,5 @@
 {
- "source": "live batch 119 (standing approval: Offset surface)",
+ "source": "live batch 119 (standing approval: Offset surface); batch 509 12-09 03:42 UTC (16 takes on measure-matrix, lanes 2 and 4)",
  "start": "measure-matrix (tests/ui-parity/starts.json; its about gives every part and Sketch 10's entities). Picks: Part 2's cylinder at (85, -23.66, 10), Part 5's cone at (152.5, -4.33, 10), Part 6's sphere at (194.33, -7.5, 15), Part 7's torus at (231.73, -13, 12), Part 8's extruded spline side at (280, -12, 3), Part 9's elliptic side at (336, -15.196, 5). Each take types its own Offset; the flip is the Offset field's Opposite direction button",
  "note": "measure-matrix (tests/ui-parity/starts.json; its about gives every part and Sketch 10's entities). Picks: Part 2's cylinder at (85, -23.66, 10), Part 5's cone at (152.5, -4.33, 10), Part 6's sphere at (194.33, -7.5, 15), Part 7's torus at (231.73, -13, 12), Part 8's extruded spline side at (280, -12, 3), Part 9's elliptic side at (336, -15.196, 5). Each take types its own Offset; the flip is the Offset field's Opposite direction button. Offset surface REMEMBERS Offset (as batch 74 found): os119-peek1 opened at 3 mm unflipped before the batch; each take's 'remembered' is the value it opened with; os119-restore committed 3 mm unflipped on the cylinder and os119-peek2 checked it. An inward offset equal to or larger than the radius (cylinder 10, sphere 12, torus tube 4) turns the title red and ends in ERROR DIRECT_EDIT_OFFSET_FACE_FAILED.",
  "takes": {
@@ -13334,6 +13334,51 @@
      "errors": {}
     }
    ]
+  },
+  "os509-plane-top": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 1's top face, Offset 5 mm: the preview; ✓: the surface. Live: Top face of the block picked, Offset 5 mm, OK: Offset surface 1 OK, a new 'Surface 1' in the Parts list (9 solids untouched)."
+  },
+  "os509-negative": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 1's top face, Offset typed -2: refused, or flipped? ✓. Live: Offset typed -2: the Offset field turns red (-2 mm, error) and the dialog title shows a regen error; OK does not commit: the dialog stays open and no Offset surface reaches the feature list."
+  },
+  "os509-expr": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 1's top face, Offset typed 2*3: the field shows? ✓. Live: Offset typed 2*3: field shows (2*3) mm, OK: Offset surface 1 OK, Surface 1 added."
+  },
+  "os509-part-row": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, then Part 1 clicked in the Parts list: taken (all its faces) or refused? ✓. Live: Part 1 clicked in the Parts list with the dialog open: the faces field stays empty (a part is not taken), Offset 2, OK: Offset surface 1 commits in ERROR, no surface."
+  },
+  "os509-pick-twice": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 1's top face, then the same face again: chip removed? Escape: no feature. Live: The same top face clicked twice: the second click removes it (field empty again); Escape: no feature added."
+  },
+  "os509-reedit": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 1's top face, Offset 5, ✓; double-click the row: the dialog's values; Offset 8, ✓. Live: Offset surface 1 made at 5 mm, reopened and set to 8, OK: OK at 8 mm, still one Surface 1."
+  },
+  "os509-ycyl-in-6": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 4's r 6 cylinder, Offset 6 mm (its radius), the flip: error? ✓. Live: Cylinder face picked, Offset 6 with Opposite direction (inward): title in regen error before OK; OK commits ERROR, hover tip 'Offset surface 1 did not regenerate properly: Could not offset selected faces as requested.', no surface."
+  },
+  "os509-sphere-in-10": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 6's r 10 sphere, Offset 10 mm (its radius), the flip: error? ✓. Live: Sphere face (r 10) picked, Offset 10 inward: ERROR, hover tip 'Offset surface 1 did not regenerate properly: Could not offset selected faces as requested.', no surface."
+  },
+  "os509-plane-zero": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 1's top face, Offset 0 mm: error or a copy? ✓. Live: Offset 0: accepted (no error); OK: Offset surface 1 OK at 0 mm, Surface 1 added (a copy of the face)."
+  },
+  "os509-units-in": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 1's top face, Offset typed 0.2 in: the field shows? ✓: surface height. Live: Offset typed '0.2 in': kept in inches (0.2 in), OK: Offset surface 1 OK, Surface 1 added."
+  },
+  "os509-two-faces": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 1's top face and front face (35,-30,10), Offset 2 mm: chips; ✓: one surface with two faces, or two?. Live: Top and front faces of Part 1: two 'Face of Extrude 1' chips, Offset 2, OK: OK, one Surface 1 (both faces in one surface body)."
+  },
+  "os509-presel": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Part 1's top face selected first, then Offset surface: the field filled? Offset 2, ✓. Live: Top face selected before opening Offset surface: the field opens with 'Face of Extrude 1'; Offset 2, OK: OK, Surface 1."
+  },
+  "os509-undo": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 1's top face, Offset 2, ✓; Ctrl+Z: the feature gone?. Live: Offset surface 1 made (2 mm, Surface 1), Escape, Ctrl+Z: the feature and Surface 1 are gone (last feature Sketch 10 again)."
+  },
+  "os509-ycyl-out": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 4's r 6 cylinder along y, Offset 2 mm: chip; ✓: r 8 surface. Live: Part 4's r 6 cylinder (chip 'Face of Extrude 4'), Offset 2 outward: OK, Surface 1 (r 8)."
+  },
+  "os509-pipe-in": {
+   "about": "measure-matrix (Part 1 block x 10..50, y -30..0, z 0..20; Part 3 cylinder r 4 at (80,-15) z -20..0; Part 4 cylinder r 6 along y at x 120, z 10, y -20..0; Part 6 sphere r 10 at (190,0,10)): Offset surface, Part 3's r 4 cylinder (below Part 2), Offset 3 mm, the flip: ✓: r 1 surface. Live: Part 3's r 4 cylinder (chip 'Face of Extrude 3'), Offset 3 with Opposite direction: OK (inward to r 1), Surface 1."
   }
  }
 }
