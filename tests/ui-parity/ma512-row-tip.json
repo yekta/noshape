@@ -1,0 +1,92 @@
+{
+ "name": "ma512-row-tip",
+ "about": "measure-matrix (9 parts, no materials): ABS on Part 1; the Parts list row hovered: its tooltip (material shown?). Live: ABS on Part 1; hovering its Parts list row shows no tooltip.",
+ "area": "part-studio",
+ "source": "live batch 512 (depth: Material)",
+ "start": "measure-matrix",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Assign material\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Material"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "type",
+   "text": "ABS"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "tip"
+  }
+ ]
+}

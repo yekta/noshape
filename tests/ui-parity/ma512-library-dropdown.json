@@ -1,0 +1,80 @@
+{
+ "name": "ma512-library-dropdown",
+ "about": "measure-matrix (9 parts, no materials): the library selector ('Onshape Material Library') clicked: the libraries offered. Live: The open Material list has 191 rows ('- None -' first, each with its density in lb/in\u00b3); the library selector offers only 'Onshape Material Library'.",
+ "area": "part-studio",
+ "source": "live batch 512 (depth: Material)",
+ "start": "measure-matrix",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Assign material\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Material"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dd"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Onshape Material Library"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "libs"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

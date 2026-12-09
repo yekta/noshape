@@ -1,5 +1,5 @@
 {
- "source": "live Onshape 12-03 14:26 UTC, depth batch 127 (standing approval), start block, lanes 2 and 4",
+ "source": "live Onshape 12-03 14:26 UTC, depth batch 127 (standing approval), start block, lanes 2 and 4; batch 512 12-09 03:53 UTC (12 takes on measure-matrix, lane 2)",
  "takes": {
   "ma127-peek1": "Assign material… opens on the Library tab, Onshape Material Library, '- None -' (No material assigned). The dropdown lists 190 materials plus '- None -', alphabetical, each with 'Density: x.xxxe-n lb/in3'. Typing 'alum' leaves 15 (substring match: Alumina Oxide, Aluminum…, Duralumin).",
   "ma127-nomatch": "'zzz': no list at all (no 'no results' row); the dialog still reads 'No material assigned'.",
@@ -12,6 +12,18 @@
   "ma127-undo": "ABS assigned, Ctrl+Z: the material is undone (Assign material… is offered again and opens on '- None -').",
   "ma127-ok-none": "OK with '- None -' on a part without a material: the dialog stays open, unchanged.",
   "ma127-custom-tab": "Custom tab: Name (empty, marked invalid), Density (lb/in³) 1, Poisson's ratio, Young's modulus (Pa), Tensile yield strength (Pa), Ultimate tensile strength (Pa), Compressive yield strength (Pa), Ultimate compressive strength (Pa), all empty. Escape closes the dialog; the next one opens on Library.",
-  "ma127-peek2": "Opens on Library, Onshape Material Library, '- None -': the dialog remembers nothing (no restore needed)."
+  "ma127-peek2": "Opens on Library, Onshape Material Library, '- None -': the dialog remembers nothing (no restore needed).",
+  "ma512-custom-ok": "Custom tab, Name 'Mat512', OK: Part 1's material is Mat512 (no library); the Parts list menu then offers 'Edit material…' and 'Show center of mass'.",
+  "ma512-custom-reopen": "Edit material… on a custom material opens on the Custom tab (active) with its fields.",
+  "ma512-redo": "ABS assigned; Ctrl+Z removes it (no material), Ctrl+Y puts ABS back; the menu offers 'Edit material…' again.",
+  "ma512-filter-case": "'abs' (lower case) lists 4: ABS, ABS, ABS M30, PC/ABS: the filter ignores case and matches inside names.",
+  "ma512-library-dropdown": "The open Material list has 191 rows ('- None -' first, each with its density in lb/in³); the library selector offers only 'Onshape Material Library'.",
+  "ma512-enter-commits": "ABS picked with Enter, a second Enter: the dialog stays open and the Material field shows nothing; no material assigned.",
+  "ma512-click-outside": "ABS picked, a click in empty graphics space: the dialog stays open with ABS shown, nothing assigned yet; Escape then closes it with no material.",
+  "ma512-row-tip": "ABS on Part 1; hovering its Parts list row shows no tooltip.",
+  "ma512-two-rows": "With Part 1 and Part 2 selected the row menu offers 'Assign material for 2 parts…' (also 'Edit appearance for 2 parts…', 'Check interference for 2 parts…'); the dialog opens on '- None -', ABS, OK: both parts get ABS.",
+  "ma512-mixed-edit": "Part 1 ABS, Part 2 Acrylic, both selected: the menu offers 'Edit material for 2 parts…'; the dialog opens showing ABS (the first part's material).",
+  "ma512-viewport-rclick": "The face's context menu in the graphics area has no material item (Edit Extrude 1…, Hide Part 1, Copy Part 1, Export as DXF/DWG…, Delete Part 1…, …).",
+  "ma512-filter-words": "'series steel' and 'steel series' both give no list: the filter matches one contiguous piece of the name, not separate words."
  }
 }

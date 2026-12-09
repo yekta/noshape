@@ -1,0 +1,38 @@
+{
+ "name": "ma512-viewport-rclick",
+ "about": "measure-matrix (9 parts, no materials): right-click Part 1's top face in the graphics area: the context menu (is a material item offered?). Live: The face's context menu in the graphics area has no material item (Edit Extrude 1\u2026, Hide Part 1, Copy Part 1, Export as DXF/DWG\u2026, Delete Part 1\u2026, \u2026).",
+ "area": "part-studio",
+ "source": "live batch 512 (depth: Material)",
+ "start": "measure-matrix",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     30,
+     -15,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}
