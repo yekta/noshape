@@ -31,6 +31,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     "Change to version…" drawing tab row exists now; dim-two-views s6: smart_click already ignores another view's
     pick, but if smart_pick finds nothing the click places (check the replay); view-delete-parent s3: live's rclick on
     the view landed on an edge (EDGE), ours VIEW: target resolution.
+  - NEXT on resume: when /root/tmp/skasm/ue470.log ends "EXIT" (a local waiter watched it; it dies with the session),
+    read its diffs (st5.py-style, outputs scp'd from vibex9 ~/tmp/skasm/uip-ue470/), fix in skasm-drag with tests
+    (Mac via skasm-mac), commit with the uncommitted TICKETS dep5 paragraph, land.sh. view-delete-parent: our {"view"}
+    target clicks the view box's centre (drawing_ui_state.rs ~45); live's landed on an edge at px (727,693).
   - vibex9's slot was held by a mistaken qa hold until ~12:50 (lead released it); vibex8 down.
 - 12-09 12:10 RESUME HERE (older).
   - QUEUED c30d917d from skasm-drag: 4b2c057e75 (Perpendicular turns the later drawn) + 9b3ce257ab: drag holds the
