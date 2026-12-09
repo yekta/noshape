@@ -2,22 +2,19 @@
 RESUME HERE (12-09 04:40 UTC). QUEUED (all reported): core-p0 2a6ea8c3 (rebased stack: P0 batches, FILLET-DRAG-221
  box, 491 (b)(c) tests); core-mac 07096faa (tight boxes + edge_in_face + tie-first run-on cut, Mac ~950 -> ~915 ms);
  core-hd 435e53b0 (ue470 Hole seeds: live's remembered Up to next + M5 lengths; UE470-HOLE-DEPTH-FROM-VERTEX TO RESCORE).
- NOW (lead 12-09): widest regen gaps: from the latest release parity speed data (SCORE / qa's 12-09 nightly on vibex8),
- features ours >=100 ms and >=2x live, grouped by shared cause (Mac profiles of the top ones); top-5 to the lead
- BEFORE coding, then attack the cause with the most docs x ms.
- GAPS DATA (12-09 05:xx, v0.4.91 release CLI on vibex8, 3 runs, 189 saved parity docs vs live per_feature_ms;
- core-scratch/gaps/featgap.py, result core-scratch/gaps/fg-1209.jsonl): 84 features >=100 ms and >=2x, 40.8 s excess;
- fillet 23 in 12 docs = 29.6 s (britatap Fillet 1 6116/39, impeller Stevenrohr zum Halter 4834/54, Ansaugflansch
- 4806/319, Flansch zum Stroemungskanal 4485/65, Fillet 3 3116/100, knifehandle Fillet 1 2209/204, Fillet 2 1309/416,
- Fillet 3 676/11, genesis Fillet 1 668/116), importDerived 7 docs 1.5 s (c2-surf-intro-* Derived 1 ~320/66),
- booleanBodies 8/5 docs 1.1 s, chamfer 4 1.1 s, shell 3 1.1 s, extrude 8 0.9 s, splitPart 7 0.9 s. NEXT: Mac profiles
- of the top fillets (britatap F1, impeller Stevenrohr/Flansch) -> group by cause -> top-5 to the lead before coding.
- PROFILE 1 (Mac, core-mac .gs.sh <tag> <doc> <secs>: 5 opens of ~/noshape-host/core-keep/gaps/<doc>.noshape, sampled;
- f3-tie binary; read core-scratch/prof/g-<doc>.sample): britatap Fillet 1 = 2356 ms on the Mac (live 39): sections'
- bool_named_with 5561 of ~6900 samples = OCCT op_boolean 4958 (IntersectShapes 3467, VolumeProperties 308) + our
- rust_boolean tried first and refused 907 + wrong_cut 603; blend_direct 389, ball_tools 281. NEXT: impeller
- Stevenrohr zum Halter / Flansch zum Stroemungskanal / Ansaugflansch the same way (copy the saved docs from vibex8
- ~/qa-parity/saved to the Mac core-keep/gaps), then group.
+ NOW (lead 12-09 ~08:40 UTC ruling on the top-5): #1 blend probes (frame_at orients once per smooth run, signs carried
+ by continuity; face_reach cached per face pair; parity corpus 0 feature differences), then #2 OCCT fillet retries
+ (decline memo per edge set), then #5 Derived. #3 (round-into-body OCCT Boolean after the Rust refusal) and #4 (Rust
+ Boolean in general) are bool's: do NOT add a skip of the Rust try. Report ms per doc (Mac, release) per land.
+ TOP-5 (84 gaps/34 docs from fg-1209.jsonl, vibex8 excess; every gap doc kernel-profiled on the Mac, f3-tie binary,
+ NOSHAPE_KERNEL_PROFILE=1, profiles core-scratch/gaps/kpd/<doc>.err, grouping core-scratch/gaps/classify.py; the Mac
+ is ~2.7x faster than vibex8, ~half the 84 drop under the bar there):
+ 1. probes (frame_at: 2 BRepExtrema distances + up to 4 ray classifies per section station; face_reach; touches)
+    5 docs/10 feats 10.9 s (Mac 3.2 s: impeller, knifehandle, mutualtrim, trunk-hanger). 2. OCCT fillet retries
+    (scaled, checked.retry x6, past_end defeature) 2 docs/4 feats 9.2 s (Mac 2.4 s, impeller). 3. britatap F1,
+    knifehandle F1, pipe Fillet-Outer: OCCT Boolean after Rust refuses, 8.4 s (Mac 2.3 s). 4. Rust Boolean 14 docs
+    5.3 s (Mac 0.8 s). 5. Derived 1 with no kernel time, c2-surf-intro-* 7 docs 1.5 s (Mac 170-215 vs live 66).
+ Mac samples (core-mac .gs.sh): core-scratch/gaps/g-<doc>.sample; callers: core-scratch/gaps/callers.py.
  PARKED (lead 12-09): RUN-ON REDESIGN (TICKETS FILLET-RUN-ON-CLOSE-DIRECT). Reach (release parity_models, vibex8,
  timer patch core-scratch/runon-timer.patch, RUNON_TIME=1): 7 closed_run_on calls in 234 docs, 4 fillets in 3 docs:
  c2-impeller-loft Fillet 3 1044-1671 ms (Mac ~350 of its ~915), c2-surf-workshop-knifehandle 600-640 + ~185 ms,
