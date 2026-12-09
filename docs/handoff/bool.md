@@ -20,6 +20,8 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 20:14 UT
   bool-1223-wip): e9ebc846f6, 469a49ce5e, bc288bb408, 91a66d8c5f, 96a9c1be43, eacc78a793 (= old "TMP mouth",
   reworded). PASS -> land.sh from bool-shellorder, tell the lead. THEN par 8408acc9c5 the same way (gate-v2.sh
   bool-par 8408acc9c5 par), one gate at a time.
+- ORDER (lead 12-09 20:2x): shellorder gate -> land, par gate -> land, then seed 30, then 1223 Shell 2's slab
+  builder (tools 34/13/35) with the lone-cylinder ERROR.
 - SEED 30 (live2 12-09, live/bool/seed30-chamfer-1209/index.md): live = OCCT's order: after Chamfer 0.5 mm the D part
   is 0.263121 mm3, 5 faces (far cap a disc r 0.03 = 0.0028274 mm2; cylinder 0.611934, flat y=-0.74 0.637846, near cap
   0.494158, 45 deg cone 0.694846). Ours (own Boolean on) 0.266: fix = our pieces' face order before the chamfer (the
@@ -35,8 +37,10 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 20:14 UT
   -2.38..5.88 z 4.50..5.35), 27. Next: dump those tools alone (tools-3.brep on vibex9 ~/tmp/bool/ubis, solid-3.brep)
   and see which faces are mis-oriented / open; fix their slab builder. Probe = Mac-tree diff
   /root/bool-scratch/mt-probe-ubis.diff (TMP_TOOLS_DUMP in shell.cpp, bool_replay::tmp_union_bisect / _pairs; scripts
-  vibex9 agents/bool-keep/ubis-x9.sh, upair-x9.sh). DECISION for the lead still open: lone all-round cylinder ((d)/(e)
-  live ERROR, ours (e) 1012 OK). Ops sweep test sweep_seed_1223_second_shell (asserts 1491.504) must become live's
+  vibex9 agents/bool-keep/ubis-x9.sh, upair-x9.sh). RULING (lead 12-09 20:2x): lone all-round cylinder
+  = match live: kept whole when another face opens ((c)/(f)/(g)); removed alone = ERROR with live's message and faulty
+  field (ill-posed, not a capacity failure). Ours (e) 1012 is likely the face silently ignored: if it is really a
+  valid open single solid, show the lead before changing it. Ops sweep test sweep_seed_1223_second_shell (asserts 1491.504) must become live's
   1814.3143/23 before Shell 2 lands.
 - Mac bool-mt: at a75812f53f (TMP tools probe) + the uncommitted ubis probe; old WIP 4bc278805d (TMP).
 - PARITY DIFFS (lead 16:0x, after 1223), core's run /root/core-scratch/pall-base.cmp: fan-blade Boolean 2 (56/139/84
