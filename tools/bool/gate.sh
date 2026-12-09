@@ -36,7 +36,7 @@ cj=${NOSHAPE_GATE_BUILD_JOBS:-6}
 # Builds straight through rb.sh, its cargo wrapper capping the jobs; only the replay and suites take the host's
 # ~/bin/slot (lead 11-29, DECISIONS 11-28: crate builds don't queue behind suites).
 bslot=
-jobs=8; threads=2; suite=1; spd=1; host=${NOSHAPE_GATE_HOST:-${NOSHAPE_RB_HOST:-vibex8}}; nightly=0; mainonly=0
+jobs=8; threads=2; suite=1; spd=1; host=${NOSHAPE_GATE_HOST:-${NOSHAPE_RB_HOST:-vibe2}}; nightly=0; mainonly=0
 [ "$target" = --nightly-kall ] && { nightly=1; target=origin/main; suite=0; spd=0; }
 [ "$target" = --main ] && { mainonly=1; target=origin/main; spd=0; }
 while [ $# -gt 0 ]; do
