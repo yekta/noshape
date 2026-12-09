@@ -65,7 +65,7 @@ pub const CORE: &[Core] = &[
     c("sketch_get", "A sketch's entities, constraints and dimensions (`dim:` ids, expressions), solve state, regions and frame.", &[("sketch", ""), ("tab", "")]),
     c("sketch_fillet", "Fillet sketch corners (`entities`: corner points or curve pairs) with `radius`: the first gets a radius dimension, the others Equal to it.", &[("sketch", ""), ("entities", ""), ("radius", ""), ("tab", "")]),
     c("sketch_text", "Add sketch text at `corner` (lower left) with `height`; `edit` (a text entity id) changes one.", &[("sketch", ""), ("text", ""), ("corner", ""), ("height", ""), ("edit", ""), ("tab", "")]),
-    c("variable_create", "Create a #variable usable in any expression (\"#width / 2\").", &[("name", ""), ("value", ""), ("kind", ""), ("tab", "")]),
+    c("variable_create", "Create a #variable usable in any expression (\"#width / 2\").", &[("name", ""), ("value", ""), ("kind", "Default: the value's own kind, else LENGTH."), ("tab", "")]),
     // Queries and output.
     c("query_parts", "The parts: id, name, volume, surface area, bounding box, face / edge counts.", &[("tab", ""), ("configuration", "")]),
     c(
