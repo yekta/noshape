@@ -3145,6 +3145,53 @@ fn the_flip_button_flips_on_click_takes_the_keyboard_and_ignores_space(cx: &mut 
     assert_eq!((cx.update(|cx| view.read(cx).edit.is_none()), kept), (true, Some(!before)), "Enter commits the dialog, flipped");
 }
 
+/// Live ad401-3px-one, ad404-1px-fast16 s12: a press on Extrude's depth arrow moved 1 or 3 px (inside the dead zone)
+/// and released changes nothing: no flip, Depth 25 mm, the field not focused; a press released where it was flips.
+#[gpui::test]
+fn an_arrow_moved_inside_its_dead_zone_is_no_click(cx: &mut TestAppContext) {
+    let (window, view, dialog) = edit_extrude(cx, "dlg-arrow-small-move");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    let (at, along) = cx
+        .update(|cx| {
+            let vp = vp.read(cx);
+            let &(a, b, _) = vp.manipulators.first()?;
+            let (pa, pb) = (vp.project(a)?, vp.project(b)?);
+            let mid = (pa + pb) * 0.5;
+            let o = vp.origin();
+            Some((gpui_kit::point(o.x + px(mid.x as f32), o.y + px(mid.y as f32)), (pb - pa).normalize_or_zero()))
+        })
+        .expect("the depth arrow");
+    let to = |d: f64| gpui_kit::point(at.x + px((along.x * d) as f32), at.y + px((along.y * d) as f32));
+    let state = |cx: &mut TestAppContext| {
+        let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        let focused = st["dialog"]["fields"].as_array().into_iter().flatten().any(|f| f["label"] == "Depth" && f["focused"] == true);
+        cx.update(|cx| {
+            let f = &dialog.read(cx).feature;
+            (f.params.bool("oppositeDirection"), f.params.expr("depth").map(|e| e.text.clone()), focused)
+        })
+    };
+    let press_move_release = |moves: &[f64], cx: &mut TestAppContext| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_event(gpui_kit::MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() });
+        vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: at, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+        for &d in moves {
+            vcx.simulate_event(gpui_kit::MouseMoveEvent { position: to(d), pressed_button: Some(gpui_kit::MouseButton::Left), modifiers: Modifiers::default() });
+        }
+        let end = moves.last().map_or(at, |&d| to(d));
+        vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: end, modifiers: Modifiers::default(), click_count: 1 });
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        state(cx)
+    };
+    let before = state(cx);
+    assert_eq!(press_move_release(&[3.0], cx), before, "3 px in one move");
+    assert_eq!(press_move_release(&[0.0, 1.0, 1.0], cx), before, "1 px");
+    let clicked = press_move_release(&[], cx);
+    assert_eq!((clicked.0, clicked.1), (!before.0, before.1), "a press released in place flips, Depth kept");
+}
+
 /// Live manip-drag-1125 (Extrude's depth arrow): while dragging, the value shows only in the Depth field, focused with
 /// its whole text selected (no box of its own); Ctrl+Z in the dialog changes nothing; after ✓ one Part Studio undo
 /// takes the edit back and redo brings it again.

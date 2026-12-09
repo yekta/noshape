@@ -859,7 +859,11 @@ impl PartStudioView {
                 // Nothing for the first 5 px, then the full distance from the press (live manip-drag-1125), as the section
                 // arrow (below).
                 if a.param != super::section::SECTION_PARAM {
-                    if self.ui.arrow_press.is_some_and(|q| q.distance(*position) < ARROW_DEAD_PX) {
+                    if let Some(q) = self.ui.arrow_press.filter(|q| q.distance(*position) < ARROW_DEAD_PX) {
+                        // Moved at all, the release is no click (live ad401-3px-one, ad404-1px-fast16: no flip).
+                        if q != *position {
+                            self.manip_drag = Some(ManipDrag { delta: 1.0, ..m });
+                        }
                         return true;
                     }
                     self.ui.arrow_press = None;
@@ -947,6 +951,11 @@ impl PartStudioView {
             // A click on an arrow flips it: std's flipManipulator (live 11-01, Extrude Through all) and a length
             // arrow too (live feel/dialogs.json: Extrude's depth arrow, offset 27 -> -27, the field still 27 mm).
             ViewportEvent::ToolUp { modifiers, .. } => {
+                // Moved, but not past the dead zone: nothing changes, no field is focused (live ad401-3px-one s12).
+                if a.param != super::section::SECTION_PARAM && self.manip_drag.is_some_and(|m| m.delta != 0.0) && self.ui.arrow_press.take().is_some() {
+                    self.manip_drag = None;
+                    return true;
+                }
                 let clicked = self.manip_drag.is_some_and(|m| m.delta == 0.0);
                 if !a.param.is_empty() && !(clicked && a.flip.is_some()) {
                     // A plain click on an arrow with no flip changes nothing and focuses no field (live walk6-4c, Fillet);
