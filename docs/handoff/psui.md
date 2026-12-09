@@ -32,35 +32,33 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 12:44 (Yekta thread; read narrowly: sed -n / grep, never whole files or logs; hand off at 180k)
-- LANDED 626d2248 (a49c4896). Still QUEUED 61aa3e67 (02a0e8e0 vs418 + c200e82a B555/B556 tests) + d4b5ea58 (pref434 seeds).
-- IN WORKTREE psui (uncommitted, branch psui-dg on d4b5ea58), tests running: `tools/tiers/rb.sh bash -c "$(cat
-  /root/psui-scratch/t-pref434.sh)"` -> /root/psui-scratch/t-pref434.log (ends rc=). Green -> scp vibex9
-  ~/agents/psui/src/docs/AGENT_API.md back (UPDATE_DOCS ran there), commit (2-3 commits: runner+reload+orient /
-  arrow / asm371), land.sh. Contents:
-  1. pref434: ui_script drag moves at whole pixels (`drag_move`, test a_drags_moves_are_whole_pixels_as_chromes): live's
-     Chrome floors moves; 100 px Alt drag = 94 px right / 93 up at 0.5581°/px = our formula (no speed change).
-     Orient normal to sketch on edit kept per user: SketchOptions.auto_normal_view (sketchAutoNormalView),
-     save_auto_normal_view from view_cube Action::Orient, agent studio DisplaySet::OrientOnEdit, ops display (TabDisplay
-     field removed); PartStudio ui init reads it. Workspace::reload (files::navigate_in_place, same tab) on a wait step
-     with "reload": true (ui_script); pref434-perspective-reload s9 and -orient-normal-reload s15 carry it.
-  2. ARROW-DRAG-401-404: manipulators.rs: a press moved at all inside ARROW_DEAD_PX sets delta 1; ToolUp with
-     arrow_press still set and delta != 0 = no-op (no flip, no focus). Test dialogs_feel_tests
-     an_arrow_moved_inside_its_dead_zone_is_no_click.
-  3. asm371: assembly_view.rs eval keeps preview placements while to_mate is None; test
-     a_chip_x_leaves_the_mates_preview_pose now advances the clock 100 ms + reads ui_state transforms.
-  TICKETS notes (VIEW-PREFS-434, ARROW-DRAG) are in the tree too.
-- REPLAYS: units psui-replay-{p0,fp,dep}-1030 never got vibex9's slot (qa holds it 2 h+); their 9000 s timeout ends
-  ~13:00 (log line REPLAY-DONE). Restart each with /root/psui-scratch/replay-unit.sh (timeout now 28800):
-  systemd-run --unit psui-replay-<tag>-HHMM -E HOME=/root -E PATH=$PATH /root/psui-scratch/replay-unit.sh p0 hos@main
-  sel@main ex538@main b545@main (fp: fp548@main; dep: dep1@main dep2@main dragf@main msa@main). psui-handoff must be
-  at origin/main first.
-- AFTER LANDS, replay: B557 (628cdf74 on queue, list-b557.txt), pref434 x11, vs418/dg393 (p2-left), ad401/ad404 x4.
-- NEXT feel list (lead 12:4x): B558 (live fab38179, presel-midpoint-arc-depth-live-1209.json, in live2's queue):
-  maker-plate's R8 arc ~30 px at the default view: every click on it picks its midpoint POINT or an end VERTEX, never
-  the arc; after 30 wheel notches it picks the arc (snap reach in px). Check ours at both zooms; replay the 8 retaken
-  preselection takes (preselected edges carry into Fillet/Chamfer; Extrude drops one, ex545). Then MENUS-399-416
-  (es233-loft3-face s38, msr400-sphere-revolve s45), FIELD-ESCAPE-REVERTS-INVALID (rh439).
+## RESUME HERE 12-09 13:13 (Yekta thread; read narrowly: sed -n / grep, never whole files or logs; hand off at 180k)
+- QUEUED 783abd71 (6 commits, folds d4b5ea58 + 61aa3e67 + a96e60d0): pref434 (ui_script drag_move whole pixels as
+  Chrome; Workspace::reload on a wait step "reload": true; Orient normal to sketch on edit kept per user =
+  SketchOptions.auto_normal_view), ARROW-DRAG-401-404 (dead-zone move = no click), asm371 (chip x keeps the mate preview
+  pose). Tests green (t-pref434.log). Fail -> fix forward from worktree psui (branch psui-dg).
+- IN WORKTREE psui (uncommitted on 783abd71), tests running -> /root/psui-scratch/t-vt469.log (script t-vt469.sh, ends
+  rc=). Green -> commit (a) vt469 code: model-core eval.rs eval_num_in names a wrong-kind value ("Cannot use 0 deg (angle)
+  as length.", variable_value folded into it, basic.rs uses ev.length/angle/real), features_c test
+  a_depth_given_an_angle_variable_names_its_value_as_live; config_panel.rs a cell's blur keeps it selected only on Enter
+  or to panel_row_focus (Tab), sketch_ui_tests a_graphics_press_or_an_edit_leaves_a_variable_cell extended; (b) 61 take
+  seeds "remembered" (fillet 12 mm / chamfer 1 mm / draft 6 deg, script ~/tmp/psui/seed.py) for takes recorded since 12-08
+  (live's account remembers them; REQUESTS "psui 12-09 13:0x" asks live to check + reset); (c) TICKETS notes
+  (VT469-DEPTH, TAKES-1208-REMEMBERED, MENUS, FIELD-ESCAPE). Then land.sh.
+- REPLAYS (units from psui-handoff = origin/main; logs /root/psui-scratch/replay-<tag>.log, REPLAY-DONE at the end):
+  - done: fp548, hos, dep1: only diffs the 12 mm/1 mm/6 deg defaults (now seeded) + the 2 vt469 (fixed above).
+  - running: p0 (sel, ex538, b545), dep (dep2, dragf, msa), b558 (15 takes of live fab38179 staged in vibex9
+    ~/tmp/psui/b558x, list-b558: 7 ms558 arc picks + 8 retaken presel takes). fab38179 not on main yet.
+  - to start after t-vt469 (from worktree psui, so with the fixes): list-menus (es233-loft3-face, msr400-sphere-revolve,
+    rh439 x2, vt469 x2): copy replay-unit.sh to cd worktree psui.
+- B558 (lead): live's midpoint reach on maker-plate's R8 arc at the default view: 245/252 deg (7-9.5 px off) pick the
+  midpoint POINT, 256/260 deg the end VERTEX; 30 notches in, 245 deg (35 px off) picks the arc. Ours: MIDPOINT_WINDOW_PX 9
+  (±9 px square, behaviors.rs ~5822), vertex 7 px: check ms558 replay; a vertex winning at 252 deg would be ours' diff.
+- MENUS-399-416: es233 s38 live has Curve/surface analysis… + Section view… on the loft side face (ours: no Section view,
+  axial_section_face is only Cylinder/Cone); msr400 s45 ours has New sketch… at row 4 (live none): read our state from
+  the menus replay first.
+- FIELD-ESCAPE-REVERTS-INVALID (rh439): fixed 12-07 (93a8325b); tick after the menus replay.
+- AFTER LANDS, replay: B557 (628cdf74 not on main yet, list-b557.txt), pref434 x11, vs418/dg393, ad401/ad404 x4.
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
 - QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
