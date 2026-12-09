@@ -6,8 +6,16 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## bool 12-09 06:0x: a round merged into the body by a general Boolean (core's regen gaps #3); for core
 - [ ] P2 **ROUND-DIRECT-MERGE (core)**: fillets whose round has torus/B-spline faces go through a general Boolean
-  into the body: ours declines them (lead 12-09: no torus/B-spline in our Boolean; bool makes the refusal fast), then
-  OCCT's. Mac release kernel profiles (core-scratch/gaps/kp-*.err): c2-surf-workshop-britatap Fillet 1 2.0 s (live
+  into the body: ours builds them and declines late, then OCCT's. Bool's classification (12-09, recorded cases,
+  dev on vibex9): all three are one class, the round touching the body tangentially, which our Boolean can't prove
+  right and rightly declines (lead 12-09: stays a decline, no partial-on-face path). knifehandle (case 856a411e, 5
+  faces): the round's spring edge lies on the body's B-spline face (0.16 um) but lifts 90 um near its end; OCCT's
+  sections of the round's two faces with that face are tangential, 0.04-1.2 mm off the edge, crossing it 16 times
+  ("a non-manifold result"). britatap (1af63eb0, 14 faces): the same, sections 0.2-0.33 mm beside edges the round
+  shares with the body ("a non-manifold result" x2, then "near its face's boundary"; d6ecfe6d, 21 faces, "fuzzy or a
+  mesh body" after 9.5 s dev). pipe (9602a556, 13 faces): the tool's cylinder hugs the body's B-spline face within
+  0-4.7 um, past the 0.2-1 um tolerances ("a piece's point on another solid's face"). Dev profile: britatap Fillet 1
+  20.4 s (ours 2.0 s, OCCT 7.1 s), knifehandle 6.2 s (0.9, 2.5), pipe 0.9 s (0.16, 0.48). Mac release kernel profiles (core-scratch/gaps/kp-*.err): c2-surf-workshop-britatap Fillet 1 2.0 s (live
   39 ms) = OCCT's Boolean ~1.2 s (boolean.build 564-592 ms, rounded_copies 260, fused_tools 252) + our refusal 252 +
   blend.direct 98; c2-surf-workshop-knifehandle Fillet 1 1.35 s (live 204) = OCCT 490 + refusal 144 + the fillet's
   own 256 min_distance / 128 classify_point 475 ms; c2-surf-workshop-pipe Fillet - Outer 164 ms (live 16) = OCCT 77 +

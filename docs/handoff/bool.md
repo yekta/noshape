@@ -4,10 +4,9 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UTC.
 
-## RESUME HERE (12-09 06:4x UTC)
-- HOSTS: vibex8 DOWN since ~05:40 (no ping; user knows). Lead: tests via rb.sh on vibex9, heavy runs ~/bin/slot there.
-  SHELL GATE: if vibex8 is still down at 08:00, stop bool-gate-shellorder and gate e9ebc846f6 on vibex9 via ~/bin/slot
-  (gate-chain3.sh with vibex9 host / NOSHAPE_RB_HOST=vibex9; one gate at a time). Mac slot often held by skasm-mac.
+## RESUME HERE (12-09 07:1x UTC)
+- HOSTS: vibex8 DOWN since ~05:40 (user knows). Lead 06:5x: the Shell gate WAITS for vibex8 (the gate's corpora
+  ~/agents/bool-corpora exist only there; no partial gate on vibex9). Tests via rb.sh on vibex9, heavy runs ~/bin/slot.
 - WAITERS / GATES (systemd, local; `systemctl is-active <unit>` + the .out; never land.sh --status):
   - bool-land-p0c (/root/bool-scratch/land-p0.sh, out land-p0.out): waits for core's subject "a Remove missing by its
     direction names oppositeDirection" on main (core 2a6ea8c3), then `git rebase --onto origin/main a6174d40` in
@@ -24,26 +23,14 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   occt 10633.034; 1930 both 18249.665 (OCCT order had lost the wall: 14091.8). T1 kernel shell:: 40 pass (vibex9);
   test shell.rs a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order, fixtures data/shell/seed*-input.brep.
   Seeds 2732/1791/1223 likely same class: rerun them in the next sweep.
-- NOW (lead 06:2x): #3 = MAKE THE LATE DECLINES SUCCEED, one cause at a time (no type refusal: decl-sum showed
-  ours builds the rounds then declines; /root/bool-scratch/decl-sum.txt). Rules: every corpus + parity56 at 0 OCCT
-  differences, live's volumes/faces for the 3 docs, a decline stays where the result can't be proven right. Live
-  (parity models live.jsonl): knifehandle Fillet 1 Blade 11 faces 10392.851 mm3; britatap Fillet 1 14 faces
-  651038.16; pipe Fillet - Outer 11 faces 27329.038. Causes: knifehandle F1 "a non-manifold result" (1); britatap F1
-  non-manifold x2 + "a piece's point near its face's boundary" + "fuzzy or a mesh body"; pipe "a piece's point on
-  another solid's face".
-  FIRST: knifehandle F1 = recorded case 856a411e57cdac18 (5 input faces, NURBS sections, 4 s dev) in vibex9
-  ~/agents/bool-keep/khc (corpus dir; 4 cases). Probe: bool-mt diff /root/bool-scratch/mt-probe-nm.diff (TMP_NM
-  eprintlns at boolean.rs's 3 non-manifold returns; bool_replay.rs tmp_decline_probe over TMP_CORPUS; TMP_DECLINE in
-  rust_boolean.cpp decline()); run vibex9 ~/agents/bool-keep/khnm.sh (set its corpus dir to ~/agents/bool-keep/khc).
-  FINDING (06:4x): face 0 (arg 0, free-form) is NOT split by its sections: piece 0 (face 0, keep Some(false)) holds
-  section edges 15/29/30/31/32/33/35/36/37/38 as INNER edges (both ways in its loop), so the kept round pieces on
-  face 3 (piece 8) and face 2 (pieces 4-7) have no partner -> 17 edges used once. Suspect face 0's 2D arrangement:
-  the section network doesn't close against its boundary edges 0-3 (ends not merged / outside its uv box). Next:
-  print face 0's uv points of the section ends vs its boundary (arrange.rs / free.rs), fix there; OCCT's result of
-  the case for comparison; then the e2e (knifehandle F1 live 11 faces 10392.851 mm3) + full gate.
-  #4: no declines in impeller, surface-pattern, curve-pattern, loft-paths, hunting-knife, parting-line: profile our
-  Boolean per doc (rust.brep / sections_ahead), send the lead the top causes BEFORE coding.
-  Direct-merge filed: TICKETS ROUND-DIRECT-MERGE (core).
+- #3 CLOSED (lead 07:xx, option b): the 3 docs' late declines are one class, the round touching the body
+  tangentially; our decline is right and stays (no partial-on-face path). Numbers + causes in TICKETS
+  ROUND-DIRECT-MERGE (core), which is the fix. Recorded cases on vibex9 ~/agents/bool-keep/{khc,c-pipe,c-brita};
+  probe vibex9 ~/agents/bool-keep/rec.sh <doc> <tag> (records once, then tmp_decline_probe), bool-mt TMP probes
+  (TMP_NM: TMPF face uv segs, TMPO on_free_surface, TMPG get_sedge, TMPS pair samples, TMPP unsettled on-face piece)
+  uncommitted, never land them.
+- NOW: #4: no declines in impeller, surface-pattern, curve-pattern, loft-paths, hunting-knife, parting-line: profile
+  our Boolean per doc (rust.brep / sections_ahead), send the lead the top causes BEFORE coding.
 - SEED 18 DONE: TICKETS FILLET-CORNER-EDGE-ORDER (blend), not a Boolean bug.
 - J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after the P0 stack lands.
 - 1703 CLASS FIX QUEUED 32cf9f42 (glued cut: tool vertices + 4 points per edge IN/ON an arg).
